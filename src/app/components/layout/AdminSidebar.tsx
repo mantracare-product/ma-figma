@@ -41,6 +41,7 @@ import {
   Radio,
   Workflow,
   DollarSign,
+  PlayCircle,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
@@ -77,6 +78,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
     billingOrders: true,
     productAnalytics: true,
     templates: false,
+    cms: true,
     integrations: false,
     settings: false,
   });
@@ -147,6 +149,13 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
         { id: "knowledge-base", label: "Knowledge Base", icon: BookOpen, path: "/admin/knowledge-base", moduleId: "knowledgeBase" },
         { id: "custom-fields", label: "Sections/Fields", icon: SlidersHorizontal, path: "/admin/custom-fields", moduleId: "customFields" },
         { id: "roles", label: "Roles & Permissions", icon: Shield, path: "/admin/roles", moduleId: "roles" },
+      ],
+    },
+    {
+      id: "cms",
+      title: "CMS",
+      items: [
+        { id: "how-it-works", label: "How It Works", icon: PlayCircle, path: "/admin/how-it-works", moduleId: "howItWorks" },
       ],
     },
     {

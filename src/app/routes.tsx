@@ -90,6 +90,7 @@ const AdminPlans = withLazy(() => import("./pages/admin/AdminPlans"));
 const AdminBilling = withLazy(() => import("./pages/admin/AdminBilling"));
 const AdminProductsServices = withLazy(() => import("./pages/admin/AdminProductsServices"));
 const AdminKnowledgeBase = withLazy(() => import("./pages/admin/AdminKnowledgeBase"));
+const AdminHowItWorks = withLazy(() => import("./pages/admin/AdminHowItWorks"));
 const AdminRolesPermissions = withLazy(() => import("./pages/admin/AdminRolesPermissions"));
 const AdminSidebarConfig = withLazy(() => import("./pages/admin/AdminSidebarConfig"));
 const AdminTelephony = withLazy(() => import("./pages/admin/AdminTelephony"));
@@ -308,6 +309,7 @@ export const router = createBrowserRouter([
           { path: "industry-services", Component: AdminProductsServices },
           { path: "knowledge-base", Component: AdminKnowledgeBase },
           { path: "knowledge", Component: AdminKnowledgeBase },
+          { path: "how-it-works", Component: AdminHowItWorks },
           { path: "roles", Component: AdminRolesPermissions },
           { path: "roles-permissions", Component: AdminRolesPermissions },
           { path: "roles-and-permissions", Component: AdminRolesPermissions },
