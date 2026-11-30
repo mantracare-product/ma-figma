@@ -22,6 +22,7 @@ import {
   useTasks,
   getPersonTaskProgress,
 } from "../../../lib/tasksStore";
+import { getEmbedVideoUrl, markNurtureCompleted, markNurtureStarted, isNurtureVisibleTo } from "../../../lib/taskNurtureStore";
 import type { Client } from "../../../lib/clientsStore";
 import { TaskEntity, TaskStudioItem } from "../../../types/task";
 import { CircularProgressRing } from "../../components/ui/CircularProgressRing";
@@ -48,7 +49,12 @@ export default function PatientTaskDetailPage() {
   // Scoping & Patient Security Check
   const isAuthorized = useMemo(() => {
     if (!task) return false;
-    // 1. Admin tasks must NEVER appear or be accessible in patient portal
+    // Feature nurture tasks use visibility override (must be live & include "portal" audience)
+    if (task.taskType === "feature_nurture") {
+      return isNurtureVisibleTo(task, "portal") && Boolean(activeClient);
+    }
+
+    // 1. Standard admin tasks must NEVER appear or be accessible in patient portal
     if (task.scopeLevel === "admin") return false;
 
     // 2. If no active client profile loaded, portal access is restricted
@@ -156,6 +162,11 @@ export default function PatientTaskDetailPage() {
   const completedItemsCount = items.length - incompleteItems.length;
 
   const handleStartTask = () => {
+    if (task.taskType === "feature_nurture") {
+      markNurtureStarted(task.id, patientId);
+      toast.success("Task started");
+      return;
+    }
     updateTask(task.id, {
       status: "in_progress",
       stageId: "task-stg-in-progress",
@@ -181,6 +192,16 @@ export default function PatientTaskDetailPage() {
         })
       : items;
 
+    if (task.taskType === "feature_nurture") {
+      if (markRemaining) {
+        updateTask(task.id, { studioItems: updatedStudioItems });
+      }
+      markNurtureCompleted(task.id, patientId);
+      setShowCompleteConfirm(false);
+      toast.success("Task marked as done");
+      return;
+    }
+
     updateTask(task.id, {
       ...(markRemaining ? { studioItems: updatedStudioItems } : {}),
       status: "completed",
@@ -200,8 +221,25 @@ export default function PatientTaskDetailPage() {
   };
 
   const handleToggleItemDone = (item: TaskStudioItem) => {
-    toggleStudioItemCompletion(task.id, item.id, patientId, patientName);
     const wasDone = !!(item.completion?.[patientId]?.done || item.completion?.[patientName]?.done);
+    toggleStudioItemCompletion(task.id, item.id, patientId, patientName);
+    if (task.taskType === "feature_nurture") {
+      if (!wasDone) {
+        const remainingOtherIncomplete = items.filter(
+          (it) =>
+            it.id !== item.id &&
+            !(it.completion?.[patientId]?.done || it.completion?.[patientName]?.done)
+        );
+        if (remainingOtherIncomplete.length === 0) {
+          markNurtureCompleted(task.id, patientId);
+          toast.success(`Completed "${item.title}" — Feature nurture marked complete ✓`);
+          return;
+        }
+        markNurtureStarted(task.id, patientId);
+      } else {
+        markNurtureStarted(task.id, patientId);
+      }
+    }
     if (!wasDone) {
       toast.success(`Completed "${item.title}"`);
     } else {
@@ -226,7 +264,7 @@ export default function PatientTaskDetailPage() {
         {task.isImportant && (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
             <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-            <span>High Priority</span>
+            <span>Important</span>
           </span>
         )}
       </div>
@@ -355,12 +393,21 @@ export default function PatientTaskDetailPage() {
               item.completion?.[patientId]?.done ||
               item.completion?.[patientName]?.done
             );
+            const isSequential = task.taskType === "feature_nurture" || Boolean(task.nurture?.enabled);
+            const prevItem = index > 0 ? group.items[index - 1] : null;
+            const isPrevDone = !prevItem || !!(
+              prevItem.completion?.[patientId]?.done ||
+              prevItem.completion?.[patientName]?.done
+            );
+            const isLocked = isSequential && index > 0 && !isPrevDone;
 
             return (
               <div
                 key={item.id}
                 className={`bg-white rounded-3xl border transition-all shadow-xs p-5 space-y-3.5 ${
-                  isDone
+                  isLocked
+                    ? "border-slate-200/70 bg-slate-50/70 opacity-65"
+                    : isDone
                     ? "border-emerald-200/80 bg-emerald-50/20"
                     : "border-slate-200/90 hover:border-slate-300"
                 }`}
@@ -401,34 +448,41 @@ export default function PatientTaskDetailPage() {
                     {item.isImportant && (
                       <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                     )}
-                    <button
-                      type="button"
-                      onClick={() => handleToggleItemDone(item)}
-                      className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
-                        isDone
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                          : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
-                      }`}
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      {isDone ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          <span>Completed</span>
-                          <span className="text-[10px] opacity-75 font-normal">(Undo)</span>
-                        </>
-                      ) : (
-                        <>
-                          <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
-                          <span>Mark as done</span>
-                        </>
-                      )}
-                    </button>
+                    {isLocked ? (
+                      <span className="px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Complete step {index} first</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleItemDone(item)}
+                        className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
+                          isDone
+                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                            : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
+                        }`}
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        {isDone ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                            <span>Completed</span>
+                            <span className="text-[10px] opacity-75 font-normal">(Undo)</span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
+                            <span>Mark as done</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                   </div>
                 </div>
 
                 {/* Resource Rendering */}
-                {item.resource && item.resource.value && (
+                {!isLocked && item.resource && item.resource.value && (
                   <div className="pt-1 w-full">
                     {/* Image */}
                     {item.resource.type === "image" && (
@@ -442,15 +496,28 @@ export default function PatientTaskDetailPage() {
                     )}
 
                     {/* Video */}
-                    {item.resource.type === "video" && (
-                      <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                        <video
-                          src={item.resource.value}
-                          controls
-                          className="w-full aspect-video max-h-[560px]"
-                        />
-                      </div>
-                    )}
+                    {item.resource.type === "video" && (() => {
+                      const embedUrl = getEmbedVideoUrl(item.resource.value);
+                      return embedUrl ? (
+                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                          <iframe
+                            src={embedUrl}
+                            title={item.title}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="w-full aspect-video max-h-[560px] border-0"
+                          />
+                        </div>
+                      ) : (
+                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                          <video
+                            src={item.resource.value}
+                            controls
+                            className="w-full aspect-video max-h-[560px]"
+                          />
+                        </div>
+                      );
+                    })()}
 
                     {/* URL */}
                     {item.resource.type === "url" && (

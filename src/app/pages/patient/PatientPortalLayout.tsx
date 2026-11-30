@@ -35,6 +35,7 @@ import {
 import { useOrganization } from "../../context/OrganizationContext";
 import DevPatientSwitcherModal from "./components/DevPatientSwitcherModal";
 import TopBarNotificationBell from "../../components/layout/TopBarNotificationBell";
+import TaskNurturePopup from "../../components/tasks/TaskNurturePopup";
 
 export const STAGE_ROUTES: Record<string, string> = {
   "Client Checked In": "/patient/book",
@@ -568,6 +569,14 @@ export default function PatientPortalLayout() {
         onClose={() => setIsDevSwitcherOpen(false)}
         onSelectPatient={(id) => handleSelectClient(id)}
         activePatientId={activeClient.id}
+      />
+
+      {/* Feature Nurture Entry Popup */}
+      <TaskNurturePopup
+        userId={activeClient.id}
+        userName={activeClient.name}
+        surface="portal"
+        baseRoute="/patient/tasks"
       />
     </div>
   );

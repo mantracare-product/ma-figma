@@ -31,6 +31,7 @@ import {
   getPersonTaskProgress,
   getTaskOverallProgress,
 } from "../../lib/tasksStore";
+import { getEmbedVideoUrl, markNurtureCompleted, markNurtureStarted, isNurtureVisibleTo } from "../../lib/taskNurtureStore";
 import { TaskEntity, TaskStatus, TaskStudioItem } from "../../types/task";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, DEFAULT_ENTITY_PROCESSES, Stage } from "../../lib/useProcessStore";
 import { useTeamMembers } from "../../lib/teamStore";
@@ -73,6 +74,9 @@ export default function TaskDetailPage() {
   const currentUserId = (user as any)?.id || (isAdmin ? "admin-1" : "usr-lead-physician");
 
   const isAssignedToUser = (t: TaskEntity) => {
+    if (isNurtureVisibleTo(t, isAdmin ? "admin" : "client")) {
+      return true;
+    }
     const u = currentUserName.toLowerCase();
     const aName = (t.assignee?.assigneeName || "").toLowerCase();
     const aRole = (t.assignee?.roleName || "").toLowerCase();
@@ -186,8 +190,25 @@ export default function TaskDetailPage() {
 
   // Mark item done handler (per-person)
   const handleToggleItemDone = (item: TaskStudioItem) => {
-    toggleStudioItemCompletion(task.id, item.id, currentUserId, currentUserName);
     const wasDone = !!(item.completion?.[currentUserId]?.done || item.completion?.[currentUserName]?.done);
+    toggleStudioItemCompletion(task.id, item.id, currentUserId, currentUserName);
+    if (task.taskType === "feature_nurture") {
+      if (!wasDone) {
+        const remainingOtherIncomplete = items.filter(
+          (it) =>
+            it.id !== item.id &&
+            !(it.completion?.[currentUserId]?.done || it.completion?.[currentUserName]?.done)
+        );
+        if (remainingOtherIncomplete.length === 0) {
+          markNurtureCompleted(task.id, currentUserId);
+          toast.success(`Completed "${item.title}" — Feature nurture marked complete ✓`);
+          return;
+        }
+        markNurtureStarted(task.id, currentUserId);
+      } else {
+        markNurtureStarted(task.id, currentUserId);
+      }
+    }
     if (!wasDone) {
       toast.success(`Completed "${item.title}"`);
     } else {
@@ -219,6 +240,11 @@ export default function TaskDetailPage() {
   const completedItemsCount = items.length - incompleteItems.length;
 
   const handleStartTask = () => {
+    if (task.taskType === "feature_nurture") {
+      markNurtureStarted(task.id, currentUserId);
+      toast.success("Task started");
+      return;
+    }
     const inProgressStage = taskStages.find(
       (s) => s.systemCategory === "in_progress" || s.name.toLowerCase() === "task started"
     );
@@ -232,6 +258,27 @@ export default function TaskDetailPage() {
 
   const completeTaskNow = (markRemaining: boolean) => {
     const now = new Date().toLocaleString();
+    if (task.taskType === "feature_nurture") {
+      const updatedStudioItems = markRemaining
+        ? items.map((item) => {
+            const alreadyDone = !!(
+              item.completion?.[currentUserId]?.done || item.completion?.[currentUserName]?.done
+            );
+            if (alreadyDone) return item;
+            return {
+              ...item,
+              completion: {
+                ...(item.completion || {}),
+                [currentUserId]: { done: true, doneAt: now },
+              },
+            };
+          })
+        : items;
+      updateTask(task.id, { studioItems: updatedStudioItems });
+      markNurtureCompleted(task.id, currentUserId);
+      toast.success("Task marked as completed");
+      return;
+    }
     const completedStage = taskStages.find(
       (s) => s.systemCategory === "completed" || s.name.toLowerCase() === "task completed"
     );
@@ -340,199 +387,143 @@ export default function TaskDetailPage() {
                   ? "border-amber-200 bg-amber-50 text-amber-600"
                   : "border-gray-200 bg-white text-slate-400 hover:text-amber-500"
               }`}
-              title={task.isImportant ? "High Priority" : "Mark Priority"}
+              title={task.isImportant ? "Important" : "Mark as important"}
             >
               <Star className={`w-4 h-4 ${task.isImportant ? "fill-amber-500" : ""}`} />
             </button>
+            {task.isImportant && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+                <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                <span>Important</span>
+              </span>
+            )}
           </div>
         </div>
 
-        {/* ── 1. FIRST BLOCK: "TASK INFO" ── */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs space-y-5">
-          {/* Header Row: Title, Code, and Important Badge */}
+        {/* ── 1. FIRST BLOCK: "TASK INFO" (Matches clean Client Portal card) ── */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                <span className="font-mono text-[11px] font-semibold text-slate-500">
                   {task.code}
                 </span>
-                {task.isImportant && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/60">
-                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                    <span>Important</span>
-                  </span>
-                )}
-                {/* Workflow stage badge (ONLY shown in Tasks by me / Admin; hidden in My Tasks) */}
                 {!isMyTask && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#1456f0] border border-blue-200/60">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1456f0] border border-blue-200/60">
                     {task.stageName || "Task Created"}
                   </span>
                 )}
               </div>
 
               <h1
-                className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug"
+                className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {task.title}
               </h1>
+
+              <p className="text-xs text-slate-500">
+                Assigned by {task.creator?.name || "your team"} • {task.createdAt}
+              </p>
             </div>
 
-            {/* Overall status & action buttons */}
-            <div className="shrink-0 flex items-center gap-2 flex-wrap justify-end">
+            <div className="shrink-0 flex items-center">
+              <CircularProgressRing
+                value={isMyTask ? myProgress.completed : overallProgress.finishedPeopleCount}
+                max={isMyTask ? myProgress.total : overallProgress.totalPeopleCount}
+                size={36}
+                strokeWidth={3.5}
+                indicatorColor={
+                  (isMyTask ? myProgress.isFinished : overallProgress.isAllDone)
+                    ? "#10b981"
+                    : "#1456f0"
+                }
+              />
+            </div>
+          </div>
+
+          {/* Description */}
+          {task.description && (
+            <div className="px-4 py-3 rounded-lg bg-slate-50/80 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              {task.description}
+            </div>
+          )}
+
+          {/* Task Details Strip & Actions */}
+          <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-slate-100 text-xs text-slate-600">
+            <div className="flex items-center gap-4 flex-wrap">
+              {!isAdmin && task.deadline && (
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Calendar className="w-4 h-4 text-blue-600" />
+                  <span>Due: {task.deadline}</span>
+                </div>
+              )}
+
+              {items.length > 0 && (
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Clock className="w-4 h-4 text-slate-400" />
+                  <span>
+                    {isMyTask
+                      ? `${myProgress.completed}/${myProgress.total} items completed (${myProgress.percent}%)`
+                      : `${overallProgress.finishedPeopleCount}/${overallProgress.totalPeopleCount} people finished`}
+                  </span>
+                </div>
+              )}
+
+              {task.observers && task.observers.length > 0 && (
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Eye className="w-4 h-4 text-amber-500" />
+                  <span>
+                    Observers: {task.observers.map((o) => o.name).join(", ")}
+                  </span>
+                </div>
+              )}
+
+              {!isMyTask && overallProgress.breakdown.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setShowPeopleBreakdown(!showPeopleBreakdown)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                >
+                  <span>{showPeopleBreakdown ? "Hide breakdown" : "View breakdown"}</span>
+                  {showPeopleBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
               {!isStarted && !isCompleted && (
                 <button
                   type="button"
                   onClick={handleStartTask}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 text-[#1456f0]" />
                   <span>Start</span>
                 </button>
               )}
 
-              {!isCompleted && (
+              {!isCompleted ? (
                 <button
                   type="button"
                   onClick={handleMarkTaskDoneClick}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Mark as done</span>
                 </button>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Completed</span>
+                </span>
               )}
-
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                  isCompleted
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                    : isStarted
-                    ? "bg-amber-50 text-amber-700 border border-amber-200/80"
-                    : "bg-slate-100 text-slate-700 border border-slate-200"
-                }`}
-              >
-                {isCompleted ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Completed</span>
-                  </>
-                ) : isStarted ? (
-                  <>
-                    <Clock className="w-3.5 h-3.5 text-amber-600" />
-                    <span>In Progress</span>
-                  </>
-                ) : (
-                  <>
-                    <Clock className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Pending</span>
-                  </>
-                )}
-              </span>
             </div>
           </div>
 
-          {/* Description */}
-          {task.description && (
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/70 px-4 py-3 rounded-lg border border-slate-200/70">
-              {task.description}
-            </p>
-          )}
-
-          {/* Metadata Row: Observers (& Deadline for non-Admin tasks) */}
-          <div className={`grid grid-cols-1 ${isAdmin ? "" : "sm:grid-cols-2"} gap-4 pt-1 border-t border-slate-100 text-xs`}>
-            {/* Deadline (omitted for Admin tasks) */}
-            {!isAdmin && (
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
-                <Calendar className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Deadline
-                </span>
-                <span className="font-semibold text-slate-800">
-                  {task.deadline || "No scheduled deadline"}
-                </span>
-              </div>
-            </div>
-            )}
-
-            {/* Observers */}
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <Eye className="w-3.5 h-3.5" />
-              </div>
-              <div className="min-w-0">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                  Observers ({task.observers?.length || 0})
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap truncate">
-                  {task.observers && task.observers.length > 0 ? (
-                    task.observers.map((o) => (
-                      <span
-                        key={o.id}
-                        className="text-xs font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md"
-                      >
-                        {o.name}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-slate-400 italic">None</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Per-person Progress Summary ── */}
-          <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/70 space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CircularProgressRing
-                  value={isMyTask ? myProgress.completed : overallProgress.finishedPeopleCount}
-                  max={isMyTask ? myProgress.total : overallProgress.totalPeopleCount}
-                  size={24}
-                  strokeWidth={3}
-                  indicatorColor={
-                    (isMyTask ? myProgress.isFinished : overallProgress.isAllDone)
-                      ? "#10b981"
-                      : "#1456f0"
-                  }
-                />
-                <div>
-                  <span className="text-xs font-bold text-slate-900 block" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {isMyTask
-                      ? `Your Progress: ${myProgress.completed}/${myProgress.total} Items Completed`
-                      : `Overall Completion: ${overallProgress.finishedPeopleCount}/${overallProgress.totalPeopleCount} People Finished`}
-                  </span>
-                  <span className="text-[11px] text-slate-500 font-medium">
-                    {isMyTask
-                      ? myProgress.isFinished
-                        ? "You have completed all items assigned to you"
-                        : "Check off your deliverables below as you finish them"
-                      : overallProgress.isAllDone
-                      ? "All responsible people have completed every deliverable"
-                      : "Task completes when all responsible members finish"}
-                  </span>
-                </div>
-              </div>
-
-              {/* In Tasks by me: toggle expandable per-person breakdown */}
-              {!isMyTask && overallProgress.breakdown.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setShowPeopleBreakdown(!showPeopleBreakdown)}
-                  className="flex items-center gap-1 text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
-                >
-                  <span>{showPeopleBreakdown ? "Hide Details" : "View Breakdown"}</span>
-                  {showPeopleBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
-              )}
-            </div>
-
-            {/* Expandable Per-Person Breakdown (Tasks by me) */}
-            {!isMyTask && showPeopleBreakdown && (
-              <div className="pt-3 border-t border-slate-200/60 space-y-2 animate-in fade-in duration-150">
+          {/* Expandable Per-Person Breakdown (Tasks by me) */}
+          {!isMyTask && showPeopleBreakdown && (
+            <div className="pt-3 border-t border-slate-200/60 space-y-2 animate-in fade-in duration-150">
                 {overallProgress.breakdown.map((b) => (
                   <div
                     key={b.person.id}
@@ -563,7 +554,6 @@ export default function TaskDetailPage() {
                 ))}
               </div>
             )}
-          </div>
         </div>
 
         {/* ── 2. BELOW IT: CHECKLISTS ── */}
@@ -606,12 +596,21 @@ export default function TaskDetailPage() {
                 item.completion?.[currentUserId]?.done ||
                 item.completion?.[currentUserName]?.done
               );
+              const isSequential = task.taskType === "feature_nurture" || Boolean(task.nurture?.enabled);
+              const prevItem = index > 0 ? group.items[index - 1] : null;
+              const isPrevDone = !prevItem || !!(
+                prevItem.completion?.[currentUserId]?.done ||
+                prevItem.completion?.[currentUserName]?.done
+              );
+              const isLocked = isSequential && index > 0 && !isPrevDone;
 
               return (
                 <div
                   key={item.id}
                   className={`bg-white rounded-2xl border transition-all shadow-xs p-5 space-y-3.5 ${
-                    isDoneByMe
+                    isLocked
+                      ? "border-slate-200/70 bg-slate-50/70 opacity-65"
+                      : isDoneByMe
                       ? "border-emerald-200/80 bg-emerald-50/20"
                       : "border-slate-200/90 hover:border-slate-300"
                   }`}
@@ -652,34 +651,41 @@ export default function TaskDetailPage() {
                       {item.isImportant && (
                         <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                       )}
-                      <button
-                        type="button"
-                        onClick={() => handleToggleItemDone(item)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
-                          isDoneByMe
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                            : "bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 hover:border-emerald-300 hover:text-emerald-700"
-                        }`}
-                        style={{ fontFamily: "Outfit, sans-serif" }}
-                      >
-                        {isDoneByMe ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                            <span>Done</span>
-                            <span className="text-[10px] opacity-75 ml-0.5">(Undo)</span>
-                          </>
-                        ) : (
-                          <>
-                            <CheckSquare className="w-3.5 h-3.5 text-slate-400" />
-                            <span>Mark as done</span>
-                          </>
-                        )}
-                      </button>
+                      {isLocked ? (
+                        <span className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Complete step {index} first</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleItemDone(item)}
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
+                            isDoneByMe
+                              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                              : "bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 hover:border-emerald-300 hover:text-emerald-700"
+                          }`}
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          {isDoneByMe ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Done</span>
+                              <span className="text-[10px] opacity-75 ml-0.5">(Undo)</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckSquare className="w-3.5 h-3.5 text-slate-400" />
+                              <span>Mark as done</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
 
                   {/* ── Resource Rendering ── */}
-                  {item.resource && item.resource.value && (
+                  {!isLocked && item.resource && item.resource.value && (
                     <div className="pt-1 w-full">
                       {/* Image Resource */}
                       {item.resource.type === "image" && (
@@ -693,15 +699,28 @@ export default function TaskDetailPage() {
                       )}
 
                       {/* Video Resource */}
-                      {item.resource.type === "video" && (
-                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                          <video
-                            src={item.resource.value}
-                            controls
-                            className="w-full aspect-video max-h-[560px]"
-                          />
-                        </div>
-                      )}
+                      {item.resource.type === "video" && (() => {
+                        const embedUrl = getEmbedVideoUrl(item.resource.value);
+                        return embedUrl ? (
+                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                            <iframe
+                              src={embedUrl}
+                              title={item.title}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="w-full aspect-video max-h-[560px] border-0"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                            <video
+                              src={item.resource.value}
+                              controls
+                              className="w-full aspect-video max-h-[560px]"
+                            />
+                          </div>
+                        );
+                      })()}
 
                       {/* URL Resource */}
                       {item.resource.type === "url" && (

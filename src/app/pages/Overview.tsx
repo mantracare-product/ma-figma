@@ -46,6 +46,7 @@ import PageHeader from "../components/layout/PageHeader";
 import { getStoredCallLogs, PROCESS_LOGS_STORE_EVENT, type CallLog } from "../../lib/processLogsStore";
 import { isFreshWorkspace } from "../../lib/onboardingWorkspace";
 import { getStoredTasks, TASKS_STORE_EVENT } from "../../lib/tasksStore";
+import { isNurtureVisibleTo } from "../../lib/taskNurtureStore";
 import type { TaskEntity } from "../../types/task";
 import {
   getStoredNotifications,
@@ -682,6 +683,9 @@ export default function Overview() {
     const currentUserName = (user?.name || "Dr. Alistair Mehta").toLowerCase();
     const userName = (user?.name || "").toLowerCase();
     return tasks.filter((t) => {
+      if (t.taskType === "feature_nurture") {
+        return isNurtureVisibleTo(t, "client");
+      }
       if (t.scopeLevel === "admin") return false;
       const aName = (t.assignee?.assigneeName || "").toLowerCase();
       const aRole = (t.assignee?.roleName || "").toLowerCase();

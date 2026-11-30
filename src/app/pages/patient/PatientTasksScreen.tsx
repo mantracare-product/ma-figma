@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTasks, getPersonTaskProgress } from "../../../lib/tasksStore";
+import { useTaskNurture, isNurtureVisibleTo } from "../../../lib/taskNurtureStore";
 import type { Client } from "../../../lib/clientsStore";
 import { TaskEntity } from "../../../types/task";
 import { CircularProgressRing } from "../../components/ui/CircularProgressRing";
@@ -25,6 +26,7 @@ export default function PatientTasksScreen() {
   const navigate = useNavigate();
 
   const { tasks } = useTasks();
+  const { getState: getNurtureState } = useTaskNurture();
 
   const [activeTab, setActiveTab] = useState<"all" | "pending" | "completed">("pending");
   const [searchQuery, setSearchQuery] = useState("");
@@ -39,7 +41,12 @@ export default function PatientTasksScreen() {
     const clientId = (activeClient.id || "").toLowerCase().trim();
 
     return tasks.filter((t) => {
-      // 0. Admin tasks must NEVER appear in the Patient Portal
+      // Feature nurture tasks use visibility override (must be live & include "portal" audience)
+      if (t.taskType === "feature_nurture") {
+        return isNurtureVisibleTo(t, "portal");
+      }
+
+      // 0. Standard admin tasks must NEVER appear in the Patient Portal
       if (t.scopeLevel === "admin") return false;
 
       // 1. Must be a task targeted to a patient/client or portal
@@ -90,7 +97,8 @@ export default function PatientTasksScreen() {
   const filteredTasks = useMemo(() => {
     return clientTasks.filter((t) => {
       const prog = getPersonTaskProgress(t, patientId) || getPersonTaskProgress(t, patientName);
-      const isFinished = prog.isFinished || t.status === "completed";
+      const nurtureDone = t.taskType === "feature_nurture" && getNurtureState(t.id, patientId)?.status === "completed";
+      const isFinished = prog.isFinished || nurtureDone || (t.taskType !== "feature_nurture" && t.status === "completed");
 
       // Status filter
       if (activeTab === "pending" && isFinished) return false;
@@ -114,7 +122,8 @@ export default function PatientTasksScreen() {
     let completed = 0;
     clientTasks.forEach((t) => {
       const prog = getPersonTaskProgress(t, patientId) || getPersonTaskProgress(t, patientName);
-      if (prog.isFinished || t.status === "completed") completed++;
+      const nurtureDone = t.taskType === "feature_nurture" && getNurtureState(t.id, patientId)?.status === "completed";
+      if (prog.isFinished || nurtureDone || (t.taskType !== "feature_nurture" && t.status === "completed")) completed++;
     });
     const pending = total - completed;
     return { total, completed, pending };

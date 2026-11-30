@@ -12,6 +12,9 @@ import TableComponent, { TableColumn, TableRowAction } from "../components/ui/Ta
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { Tooltip } from "../components/ui/Tooltip";
 import { useTasks, getPersonTaskProgress, getTaskOverallProgress } from "../../lib/tasksStore";
+import { useTaskNurture, summarizeNurtureResources, isNurtureVisibleTo } from "../../lib/taskNurtureStore";
+import { useTeamMembers } from "../../lib/teamStore";
+import { initialClients } from "../../data/canonicalClients";
 import { TaskEntity } from "../../types/task";
 import { useProcessStore, DEFAULT_ENTITY_PROCESSES, DEFAULT_TASK_PROCESSES } from "../../lib/useProcessStore";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
@@ -45,6 +48,9 @@ export default function Tasks() {
     addSubtask,
     toggleSubtask,
   } = useTasks();
+  const { getStartedCount } = useTaskNurture();
+  const { teamMembers } = useTeamMembers();
+  const totalNurtureUsers = Math.max(1, teamMembers.length + initialClients.length);
 
   const { processes } = useProcessStore();
   const taskWorkflows = useMemo(() => {
@@ -180,11 +186,17 @@ export default function Tasks() {
   }, [searchParams, isAdmin, navigate]);
 
   // Main task click handler:
-  // "for the task that i created show the task edititng drawere only , for the task assigned to me show pages"
+  // In Admin mode: always open the Admin edit drawer.
+  // In Client mode: "for the task that i created show the task edititng drawere only , for the task assigned to me show pages"
   const handleOpenTask = (task: TaskEntity) => {
+    if (isAdmin) {
+      setTaskToEdit(task);
+      setShowQuickCreate(true);
+      return;
+    }
     if (isAssignedToMe(task)) {
       // Assigned to me: show pages
-      navigate(isAdmin ? `/admin/tasks/${task.id}` : `/tasks/${task.id}`);
+      navigate(`/tasks/${task.id}`);
     } else {
       // Created by me: show task editing drawer only
       setTaskToEdit(task);
@@ -206,6 +218,9 @@ export default function Tasks() {
 
   // Determine if a task is directly assigned to the current user
   const isAssignedToMe = (t: TaskEntity) => {
+    if (isNurtureVisibleTo(t, "client")) {
+      return true;
+    }
     const u = currentUserName.toLowerCase();
     const aName = (t.assignee?.assigneeName || "").toLowerCase();
     const aRole = (t.assignee?.roleName || "").toLowerCase();
@@ -263,6 +278,12 @@ export default function Tasks() {
     let myCount = 0;
     let byMeCount = 0;
     tasks.forEach((t) => {
+      if (t.taskType === "feature_nurture") {
+        if (isNurtureVisibleTo(t, "client")) {
+          myCount++;
+        }
+        return;
+      }
       if (t.scopeLevel === "admin") return;
       if (isAssignedToMe(t)) {
         myCount++;
@@ -276,13 +297,20 @@ export default function Tasks() {
   const filteredTasks = useMemo(() => {
     return tasks.filter((t) => {
       // 1. Role / Scope Isolation:
-      // In Admin workspace (/admin/tasks), ONLY admin-level tasks appear.
-      if (isAdmin && t.scopeLevel !== "admin") {
-        return false;
+      // In Admin workspace (/admin/tasks), admin-level tasks AND popup-enabled tasks appear.
+      if (isAdmin) {
+        if (t.scopeLevel !== "admin" && !t.nurture?.enabled && t.taskType !== "feature_nurture") {
+          return false;
+        }
       }
-      // In Client workspace (/tasks), corporate administrative tasks are omitted
-      if (!isAdmin && t.scopeLevel === "admin") {
-        return false;
+      // In Client workspace (/tasks), corporate administrative tasks are omitted;
+      // feature nurture tasks appear only if live and audience includes "client"
+      if (!isAdmin) {
+        if (t.taskType === "feature_nurture") {
+          if (!isNurtureVisibleTo(t, "client")) return false;
+        } else if (t.scopeLevel === "admin") {
+          return false;
+        }
       }
 
       // 2. Client Tab Separation: "My Tasks" vs "Tasks by me"
@@ -376,12 +404,12 @@ export default function Tasks() {
     ];
 
     if (isAdmin) {
-      // ADMIN WORKSPACE COLUMNS
+      // ADMIN WORKSPACE COLUMNS: Task ID, Task Name, Scope, Role / Responsible, Popup, Checklists, Resources
       baseCols.push(
         {
           key: "title",
           header: "TASK NAME",
-          minWidth: "240px",
+          minWidth: "220px",
           align: "left",
           render: (task) => (
             <Tooltip content={task.title || "NA"}>
@@ -400,8 +428,8 @@ export default function Tasks() {
         {
           key: "scope",
           header: "SCOPE",
-          width: "200px",
-          minWidth: "200px",
+          width: "180px",
+          minWidth: "160px",
           align: "left",
           render: (task) => {
             const scopeDisplay =
@@ -419,27 +447,10 @@ export default function Tasks() {
           },
         },
         {
-          key: "organization",
-          header: "ORGANIZATION",
-          width: "200px",
-          minWidth: "200px",
-          align: "left",
-          render: (task) => {
-            const orgDisplay = task.assignee?.orgName || "NA";
-            return (
-              <Tooltip content={orgDisplay}>
-                <span className="text-xs font-semibold text-slate-800 truncate block cursor-default">
-                  {orgDisplay}
-                </span>
-              </Tooltip>
-            );
-          },
-        },
-        {
           key: "assignee",
           header: "ROLE / RESPONSIBLE",
-          width: "180px",
-          minWidth: "180px",
+          width: "170px",
+          minWidth: "160px",
           align: "left",
           render: (task) => {
             const roleOrAssignee = task.assignee?.roleName || task.assignee?.assigneeName || "NA";
@@ -452,6 +463,85 @@ export default function Tasks() {
                 </div>
               </Tooltip>
             );
+          },
+        },
+        {
+          key: "is_popup",
+          header: "POPUP",
+          width: "100px",
+          minWidth: "90px",
+          align: "left",
+          render: (task) => {
+            const isPopup = Boolean(task.nurture?.enabled) || task.taskType === "feature_nurture";
+            return (
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                  isPopup
+                    ? "bg-blue-50 text-[#1456f0] border-blue-200"
+                    : "bg-slate-100 text-slate-600 border-slate-200"
+                }`}
+              >
+                {isPopup ? "Yes" : "No"}
+              </span>
+            );
+          },
+        },
+        {
+          key: "checklists_count",
+          header: "CHECKLISTS",
+          width: "140px",
+          minWidth: "120px",
+          align: "left",
+          render: (task) => {
+            const studioItems = task.studioItems || [];
+            const distinctChecklists = new Set(
+              studioItems.map((si) => si.checklistId || si.checklistTitle || "default")
+            );
+            const checklistCount =
+              studioItems.length > 0
+                ? distinctChecklists.size
+                : task.checklists?.length || 0;
+            const itemCount =
+              studioItems.length > 0
+                ? studioItems.length
+                : (task.checklists || []).reduce((acc, c) => acc + (c.items?.length || 0), 0);
+            if (checklistCount === 0 && itemCount === 0) {
+              return <span className="text-xs text-slate-400">—</span>;
+            }
+            return (
+              <span className="text-xs font-medium text-slate-700 tabular-nums">
+                {checklistCount} {checklistCount === 1 ? "checklist" : "checklists"} ({itemCount})
+              </span>
+            );
+          },
+        },
+        {
+          key: "resources",
+          header: "RESOURCES",
+          width: "180px",
+          minWidth: "150px",
+          align: "left",
+          render: (task) => {
+            const studioResources = (task.studioItems || []).filter((si) => Boolean(si.resource));
+            if (studioResources.length > 0) {
+              const summary = summarizeNurtureResources(task);
+              return (
+                <Tooltip content={summary}>
+                  <span className="text-xs text-slate-700 font-medium truncate block">
+                    {summary}
+                  </span>
+                </Tooltip>
+              );
+            }
+            const attachCount = task.attachments?.length || 0;
+            if (attachCount > 0) {
+              return (
+                <span className="text-xs text-slate-700 font-medium">
+                  {attachCount} {attachCount === 1 ? "file" : "files"}
+                </span>
+              );
+            }
+            return <span className="text-xs text-slate-400">—</span>;
           },
         }
       );
@@ -609,7 +699,7 @@ export default function Tasks() {
       });
     }
 
-    // Common ending columns (DEADLINE omitted in Admin workspace)
+    // Common ending columns (DEADLINE & CHECKLIST omitted in Admin workspace)
     if (!isAdmin) {
       baseCols.push({
         key: "deadline",
@@ -623,16 +713,15 @@ export default function Tasks() {
           </span>
         ),
       });
-    }
 
-    baseCols.push({
-      key: "checklists",
+      baseCols.push({
+        key: "checklists",
         header: "CHECKLIST",
         width: "140px",
         minWidth: "120px",
         align: "left",
         render: (task) => {
-          if (!isAdmin && clientTab === "my_tasks") {
+          if (clientTab === "my_tasks") {
             const prog = getPersonTaskProgress(task, currentUserName);
             if (prog.total === 0) return <span className="font-mono text-xs text-slate-700 tabular-nums">NA</span>;
             return (
@@ -641,7 +730,6 @@ export default function Tasks() {
               </span>
             );
           } else {
-            // "Tasks by me" or Admin workspace
             const overall = getTaskOverallProgress(task);
             if (overall.totalPeopleCount > 1) {
               const tooltipContent = overall.breakdown
@@ -665,6 +753,7 @@ export default function Tasks() {
           }
         },
       });
+    }
 
     return baseCols;
   }, [isAdmin, clientTab, taskStages, updateTaskStage]);
@@ -796,8 +885,14 @@ export default function Tasks() {
                   label: "New Task",
                   icon: <Plus className="w-4 h-4" />,
                   onClick: () => {
-                    setQuickDraftForDrawer(null);
-                    setShowQuickCreateModal(true);
+                    if (isAdmin) {
+                      setTaskToEdit(null);
+                      setQuickDraftForDrawer(null);
+                      setShowQuickCreate(true);
+                    } else {
+                      setQuickDraftForDrawer(null);
+                      setShowQuickCreateModal(true);
+                    }
                   },
                 }
           }

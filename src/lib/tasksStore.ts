@@ -49,7 +49,12 @@ export function checkAndNotifyOverdueTasks(): void {
   const now = new Date();
 
   tasks.forEach((task) => {
-    if (task.status === "completed" || task.scopeLevel === "admin" || notifiedIds.has(task.id)) {
+    if (
+      task.status === "completed" ||
+      task.scopeLevel === "admin" ||
+      task.taskType === "feature_nurture" ||
+      notifiedIds.has(task.id)
+    ) {
       return;
     }
 
@@ -783,8 +788,21 @@ export function migrateTaskEntity(t: any): TaskEntity {
 
   const scopeLevel = t.scopeLevel || initialMatching?.scopeLevel || "client";
 
+  const nurture =
+    t.taskType === "feature_nurture" && t.nurture
+      ? {
+          ...t.nurture,
+          audience:
+            Array.isArray(t.nurture.audience) && t.nurture.audience.length > 0
+              ? t.nurture.audience
+              : ["client", "portal"],
+        }
+      : t.nurture;
+
   return {
     ...t,
+    taskType: t.taskType || "standard",
+    nurture,
     isPage: undefined, // Removed from active use per requirements
     subtasks: [],
     scopeLevel,
@@ -825,11 +843,31 @@ export function getStoredTasks(): TaskEntity[] {
 export function saveStoredTasks(tasks: TaskEntity[]): void {
   try {
     localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
-    window.dispatchEvent(new CustomEvent(TASKS_STORE_EVENT, { detail: tasks }));
-    window.dispatchEvent(new Event("storage"));
-  } catch (err) {
-    console.error("Failed to persist tasks:", err);
+  } catch {
+    // QuotaExceededError fallback: strip oversized inline base64 data URLs (>50KB) so the task still persists
+    try {
+      const compact = tasks.map((t) => ({
+        ...t,
+        attachments: (t.attachments || []).map((a) =>
+          a.url && a.url.startsWith("data:") && a.url.length > 50000
+            ? { ...a, url: "" }
+            : a
+        ),
+        studioItems: (t.studioItems || []).map((si) =>
+          si.resource?.value &&
+          si.resource.value.startsWith("data:") &&
+          si.resource.value.length > 50000
+            ? { ...si, resource: { ...si.resource, value: "" } }
+            : si
+        ),
+      }));
+      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(compact));
+    } catch (err2) {
+      console.error("Failed to persist tasks:", err2);
+    }
   }
+  window.dispatchEvent(new CustomEvent(TASKS_STORE_EVENT, { detail: tasks }));
+  window.dispatchEvent(new Event("storage"));
 }
 
 export function useTasks() {

@@ -15,6 +15,7 @@ import AdminSidebar from "./AdminSidebar";
 import logo from "../../../imports/ma_logo.png";
 import { Menu, X } from "lucide-react";
 import TeamMemberDrawer, { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
+import TaskNurturePopup from "../tasks/TaskNurturePopup";
 import { useAuth } from "../../context/AuthContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { HowItWorksModal } from "../help/HowItWorksModal";
@@ -154,6 +155,14 @@ export default function AdminLayout() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         member={profileMember}
+      />
+
+      {/* Feature Nurture Entry Popup (for admin audience) */}
+      <TaskNurturePopup
+        userId={String((user as any)?.id || user?.email || "admin-1")}
+        userName={user?.name || "Platform Administrator"}
+        surface="admin"
+        baseRoute="/admin/tasks"
       />
 
       {/* Global How It Works Modal Fallback */}

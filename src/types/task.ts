@@ -2,6 +2,32 @@ export type TaskStatus = "pending" | "in_progress" | "review" | "completed" | "d
 
 export type TaskScopeLevel = "admin" | "client" | "portal";
 
+export type TaskType = "standard" | "feature_nurture";
+
+export type NurtureSurface = "admin" | "client" | "portal";
+
+export type NurtureTriggerEvent = "on_login" | "on_signup" | "on_page_visit" | "scheduled";
+
+export interface TaskNurtureTrigger {
+  event: NurtureTriggerEvent;
+  pagePath?: string;
+  scheduledAt?: string;
+}
+
+export interface TaskNurtureConfig {
+  enabled?: boolean;
+  description: string;
+  status: "draft" | "live";
+  audience: NurtureSurface[];
+  trigger?: TaskNurtureTrigger;
+  popup: {
+    maxShows: number;
+    gapDays: number;
+    stopOnStart: boolean;
+    stopOnComplete: boolean;
+  };
+}
+
 export interface TaskAssigneeScope {
   scopeLevel: "admin" | "org" | "org_role" | "client" | "contact";
   adminScopeId?: string;
@@ -129,6 +155,8 @@ export interface TaskEntity {
   code: string;
   title: string;
   description: string;
+  taskType?: TaskType;
+  nurture?: TaskNurtureConfig;
   status: TaskStatus;
   stageId?: string;
   stageName?: string;

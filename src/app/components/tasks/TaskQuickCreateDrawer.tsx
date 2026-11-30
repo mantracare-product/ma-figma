@@ -14,7 +14,9 @@ import {
   Eye,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
   ChevronRight,
+  ExternalLink,
   ArrowRight,
   ArrowLeft,
   Check,
@@ -54,7 +56,12 @@ import {
   TaskStudioItemResource,
   TaskStudioResourceType,
   TaskResponsiblePerson,
+  TaskType,
+  TaskNurtureConfig,
+  NurtureSurface,
+  NurtureTriggerEvent,
 } from "../../../types/task";
+import { getEmbedVideoUrl, summarizeNurtureResources } from "../../../lib/taskNurtureStore";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, Stage } from "../../../lib/useProcessStore";
 import { useTeamMembers } from "../../../lib/teamStore";
 import { initialClients } from "../../../data/canonicalClients";
@@ -289,16 +296,14 @@ function SearchableMultiSelectPicker({
                     <div
                       key={opt.id}
                       onClick={() => handleToggle(opt.id)}
-                      className={`flex items-center gap-2.5 p-2 rounded-md text-xs cursor-pointer transition-colors ${
-                        isChecked ? "bg-blue-50/40 text-blue-900 font-medium" : "hover:bg-slate-50 text-slate-700"
-                      }`}
+                      className={`flex items-center gap-2.5 p-2 rounded-md text-xs cursor-pointer transition-colors ${isChecked ? "bg-blue-50/40 text-blue-900 font-medium" : "hover:bg-slate-50 text-slate-700"
+                        }`}
                     >
                       <div
-                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                          isChecked
-                            ? "bg-blue-600 border-blue-600 text-white"
-                            : "border-slate-300 bg-white"
-                        }`}
+                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isChecked
+                          ? "bg-blue-600 border-blue-600 text-white"
+                          : "border-slate-300 bg-white"
+                          }`}
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                       </div>
@@ -380,11 +385,10 @@ function StudioItemCard({
           <button
             type="button"
             onClick={() => onUpdate(item.id, { isImportant: !item.isImportant })}
-            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-              item.isImportant
-                ? "bg-amber-50 text-amber-500 border-amber-200"
-                : "bg-white text-slate-300 hover:text-amber-500 border-slate-200"
-            }`}
+            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${item.isImportant
+              ? "bg-amber-50 text-amber-500 border-amber-200"
+              : "bg-white text-slate-300 hover:text-amber-500 border-slate-200"
+              }`}
             title={item.isImportant ? "Important" : "Mark as important"}
           >
             <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-amber-500" : ""}`} />
@@ -449,17 +453,16 @@ function StudioItemCard({
                 resourceSource: rType === "url" ? "url" : "upload",
               });
             }}
-            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${
-              item.resourceType === rType
-                ? "bg-[#1E293B] text-white border-[#1E293B] shadow-2xs"
-                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-            }`}
+            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${item.resourceType === rType
+              ? "bg-[#1E293B] text-white border-[#1E293B] shadow-2xs"
+              : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+              }`}
           >
             {rType === "none"
               ? "None"
               : rType === "html"
-              ? "HTML Block"
-              : rType.charAt(0).toUpperCase() + rType.slice(1)}
+                ? "HTML Block"
+                : rType.charAt(0).toUpperCase() + rType.slice(1)}
           </button>
         ))}
       </div>
@@ -490,22 +493,20 @@ function StudioItemCard({
                 <button
                   type="button"
                   onClick={() => onUpdate(item.id, { resourceSource: "upload" })}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                    item.resourceSource === "upload" || !item.resourceSource
-                      ? "bg-white text-slate-900 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${item.resourceSource === "upload" || !item.resourceSource
+                    ? "bg-white text-slate-900 shadow-2xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
-                  Direct Upload (max 1MB)
+                  Direct Upload
                 </button>
                 <button
                   type="button"
                   onClick={() => onUpdate(item.id, { resourceSource: "url" })}
-                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                    item.resourceSource === "url"
-                      ? "bg-white text-slate-900 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${item.resourceSource === "url"
+                    ? "bg-white text-slate-900 shadow-2xs font-bold"
+                    : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Online URL
                 </button>
@@ -530,7 +531,7 @@ function StudioItemCard({
                       className="px-3.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs hover:border-slate-300"
                     >
                       <Upload className="w-3.5 h-3.5 text-slate-500" />
-                      <span>{item.resourceValue && item.resourceName ? "Replace File" : "Choose File (Max 1MB)"}</span>
+                      <span>{item.resourceValue && item.resourceName ? "Replace File" : "Choose File"}</span>
                     </button>
                     {item.resourceName && (
                       <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs">
@@ -596,15 +597,28 @@ function StudioItemCard({
                 </div>
               )}
 
-              {item.resourceType === "video" && (
-                <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-black">
-                  <video
-                    src={item.resourceValue}
-                    controls
-                    className="w-full max-h-36 object-contain"
-                  />
-                </div>
-              )}
+              {item.resourceType === "video" && (() => {
+                const embedUrl = getEmbedVideoUrl(item.resourceValue);
+                return embedUrl ? (
+                  <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-black">
+                    <iframe
+                      src={embedUrl}
+                      title={item.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full aspect-video max-h-36 border-0"
+                    />
+                  </div>
+                ) : (
+                  <div className="max-w-xs rounded-xl overflow-hidden border border-slate-200 bg-black">
+                    <video
+                      src={item.resourceValue}
+                      controls
+                      className="w-full max-h-36 object-contain"
+                    />
+                  </div>
+                );
+              })()}
 
               {item.resourceType === "url" && (
                 <a
@@ -671,8 +685,20 @@ export default function TaskQuickCreateDrawer({
   const [step, setStep] = useState<1 | 2>(1);
 
   // ── Step 1: Configure Fields ──
+  const [showAsPopup, setShowAsPopup] = useState<boolean>(false);
+  const effectiveShowAsPopup = isAdmin && showAsPopup;
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [nurtureMaxShows, setNurtureMaxShows] = useState<number>(3);
+  const [nurtureGapDays, setNurtureGapDays] = useState<number>(1);
+  const [nurtureStopOnStart, setNurtureStopOnStart] = useState<boolean>(true);
+  const [nurtureStopOnComplete, setNurtureStopOnComplete] = useState<boolean>(true);
+  const [nurtureStatus, setNurtureStatus] = useState<"draft" | "live">("draft");
+  const [nurtureAudience, setNurtureAudience] = useState<NurtureSurface[]>(["client", "portal"]);
+  const [nurtureTriggerEvent, setNurtureTriggerEvent] = useState<NurtureTriggerEvent>("on_login");
+  const [nurtureTriggerPage, setNurtureTriggerPage] = useState<string>("/");
+  const [nurtureScheduledAt, setNurtureScheduledAt] = useState<string>("");
+  const [previewSlideIndex, setPreviewSlideIndex] = useState<number>(0);
 
   // Responsible Mode: "team" vs "contact" (Clinic) or "admin_org_role" (Admin)
   const [responsibleType, setResponsibleType] = useState<"team" | "contact">("team");
@@ -705,6 +731,8 @@ export default function TaskQuickCreateDrawer({
 
   // Admin Control (Scope Rules) & Roles
   const [adminScopingRules, setAdminScopingRules] = useState<ScopingRule[]>([]);
+  const [adminUserType, setAdminUserType] = useState<"app" | "portal">("app");
+  const [adminAssignAllAppUsers, setAdminAssignAllAppUsers] = useState<boolean>(false);
   const [selectedAdminRoles, setSelectedAdminRoles] = useState<string[]>(["Lead Physician"]);
 
   const availableAdminRoles = useMemo(() => {
@@ -898,9 +926,34 @@ export default function TaskQuickCreateDrawer({
     lastTaskToEditIdRef.current = currentTaskId;
 
     if (taskToEdit) {
+      setShowAsPopup(Boolean(taskToEdit.nurture?.enabled || taskToEdit.taskType === "feature_nurture"));
       setTitle(taskToEdit.title || "");
-      setDescription(taskToEdit.description || "");
+      setDescription(taskToEdit.nurture?.description || taskToEdit.description || "");
       setIsImportant(Boolean(taskToEdit.isImportant));
+      if (taskToEdit.nurture) {
+        setNurtureMaxShows(taskToEdit.nurture.popup?.maxShows ?? 3);
+        setNurtureGapDays(taskToEdit.nurture.popup?.gapDays ?? 1);
+        setNurtureStopOnStart(taskToEdit.nurture.popup?.stopOnStart ?? true);
+        setNurtureStopOnComplete(taskToEdit.nurture.popup?.stopOnComplete ?? true);
+        setNurtureStatus(taskToEdit.nurture.status || "draft");
+        const sanitizedAudience = Array.isArray(taskToEdit.nurture.audience)
+          ? taskToEdit.nurture.audience.filter((a): a is NurtureSurface => a === "client" || a === "portal")
+          : [];
+        setNurtureAudience(sanitizedAudience.length > 0 ? sanitizedAudience : ["client", "portal"]);
+        setNurtureTriggerEvent(taskToEdit.nurture.trigger?.event || "on_login");
+        setNurtureTriggerPage(taskToEdit.nurture.trigger?.pagePath || "/overview");
+        setNurtureScheduledAt(taskToEdit.nurture.trigger?.scheduledAt || "");
+      } else {
+        setNurtureMaxShows(3);
+        setNurtureGapDays(1);
+        setNurtureStopOnStart(true);
+        setNurtureStopOnComplete(true);
+        setNurtureStatus("draft");
+        setNurtureAudience(["client", "portal"]);
+        setNurtureTriggerEvent("on_login");
+        setNurtureTriggerPage("/overview");
+        setNurtureScheduledAt("");
+      }
 
       if (taskToEdit.workflowId) {
         setSelectedPipelineId(taskToEdit.workflowId);
@@ -931,7 +984,17 @@ export default function TaskQuickCreateDrawer({
         setAdminScopingRules([]);
       }
 
-      if (taskToEdit.targetRole) {
+      const isPortalTarget =
+        taskToEdit.targetRole === "Client Portal" ||
+        (taskToEdit.nurture?.audience?.includes("portal") && !taskToEdit.nurture?.audience?.includes("client"));
+      setAdminUserType(isPortalTarget ? "portal" : "app");
+      setAdminAssignAllAppUsers(
+        !isPortalTarget &&
+        (taskToEdit.targetRole === "All Users" ||
+          Boolean(taskToEdit.responsiblePeople?.some((p) => p.id === "all-app-users" || p.id === "all-users")))
+      );
+
+      if (taskToEdit.targetRole && taskToEdit.targetRole !== "All Users" && taskToEdit.targetRole !== "Client Portal") {
         const roles = taskToEdit.targetRole.split(",").map((r) => r.trim()).filter(Boolean);
         setSelectedAdminRoles(roles.length > 0 ? roles : [taskToEdit.targetRole]);
       } else if (taskToEdit.responsiblePeople && taskToEdit.responsiblePeople.length > 0) {
@@ -1057,9 +1120,19 @@ export default function TaskQuickCreateDrawer({
       }
     } else {
       // Clear for new task
+      setShowAsPopup(false);
       setTitle("");
       setDescription("");
       setIsImportant(false);
+      setNurtureMaxShows(3);
+      setNurtureGapDays(1);
+      setNurtureStopOnStart(true);
+      setNurtureStopOnComplete(true);
+      setNurtureStatus("draft");
+      setNurtureAudience(["client", "portal"]);
+      setNurtureTriggerEvent("on_login");
+      setNurtureTriggerPage("/overview");
+      setNurtureScheduledAt("");
       setTaskAttachments([]);
       setRepeatEnabled(false);
       setSelectedObserverMemberIds([]);
@@ -1116,6 +1189,28 @@ export default function TaskQuickCreateDrawer({
         .map((r) => r.industryCategory)
         .filter(Boolean)
         .join(", ");
+      if (adminUserType === "portal") {
+        return [
+          {
+            id: "all-portal-users",
+            name: "All Users",
+            role: "Client Portal",
+            type: "org_role",
+            category: activeCats || "Global",
+          },
+        ];
+      }
+      if (adminAssignAllAppUsers) {
+        return [
+          {
+            id: "all-app-users",
+            name: "All Users",
+            role: "App",
+            type: "org_role",
+            category: activeCats || "Global",
+          },
+        ];
+      }
       return selectedAdminRoles.map((role, idx) => ({
         id: `admin-role-${idx}`,
         name: role,
@@ -1157,14 +1252,14 @@ export default function TaskQuickCreateDrawer({
       } else {
         return teamMembers[0]
           ? [
-              {
-                id: String(teamMembers[0].id),
-                name: teamMembers[0].name,
-                role: teamMembers[0].role,
-                type: "member" as const,
-                avatar: (teamMembers[0] as any)?.avatar,
-              },
-            ]
+            {
+              id: String(teamMembers[0].id),
+              name: teamMembers[0].name,
+              role: teamMembers[0].role,
+              type: "member" as const,
+              avatar: (teamMembers[0] as any)?.avatar,
+            },
+          ]
           : [];
       }
     } else {
@@ -1204,14 +1299,14 @@ export default function TaskQuickCreateDrawer({
       } else {
         return initialClients[0]
           ? [
-              {
-                id: initialClients[0].id,
-                name: initialClients[0].name,
-                role: initialClients[0].contactType || initialClients[0].contact_type || "Client",
-                category: initialClients[0].contactType || initialClients[0].contact_type || "Client",
-                type: "contact" as const,
-              },
-            ]
+            {
+              id: initialClients[0].id,
+              name: initialClients[0].name,
+              role: initialClients[0].contactType || initialClients[0].contact_type || "Client",
+              category: initialClients[0].contactType || initialClients[0].contact_type || "Client",
+              type: "contact" as const,
+            },
+          ]
           : [];
       }
     }
@@ -1237,9 +1332,8 @@ export default function TaskQuickCreateDrawer({
 
   const deadlineFormatted = useMemo(() => {
     if (!deadlineDate) return undefined;
-    return `${new Date(deadlineDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}${
-      deadlineTime ? `, ${deadlineTime}` : ""
-    }`;
+    return `${new Date(deadlineDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}${deadlineTime ? `, ${deadlineTime}` : ""
+      }`;
   }, [deadlineDate, deadlineTime]);
 
   // Synchronize admin org roles
@@ -1290,25 +1384,45 @@ export default function TaskQuickCreateDrawer({
     setSelectedObserverMemberIds((prev) => prev.filter((x) => x !== id));
   };
 
-  // ── File Upload Helper (Base64 + 1MB limit) ──
+  // ── File Upload Helper (Base64 <= 512KB, ObjectURL for larger videos/files up to 50MB) ──
   const handleItemFileUpload = (itemId: string, file: File) => {
-    if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error(`File size exceeds 1MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB). Please choose a smaller file.`);
+    const maxBytes = 50 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      toast.error(`File size exceeds 50MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`);
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
-      const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
+    const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(file.size / 1024)} KB`;
+
+    if (file.size > 512 * 1024) {
+      const objectUrl = URL.createObjectURL(file);
       setStudioItems((prev) =>
         prev.map((it) =>
           it.id === itemId
             ? {
-                ...it,
-                resourceValue: dataUrl,
-                resourceName: file.name,
-                resourceSize: sizeStr,
-              }
+              ...it,
+              resourceValue: objectUrl,
+              resourceName: file.name,
+              resourceSize: sizeStr,
+            }
+            : it
+        )
+      );
+      toast.success(`Attached "${file.name}"`);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      setStudioItems((prev) =>
+        prev.map((it) =>
+          it.id === itemId
+            ? {
+              ...it,
+              resourceValue: dataUrl,
+              resourceName: file.name,
+              resourceSize: sizeStr,
+            }
             : it
         )
       );
@@ -1339,11 +1453,16 @@ export default function TaskQuickCreateDrawer({
   };
 
   const handleRenameChecklist = (chkId: string, newTitle: string) => {
+    const defaultChkId = studioChecklists[0]?.id || "chk-default-1";
     setStudioChecklists((prev) =>
       prev.map((c) => (c.id === chkId ? { ...c, title: newTitle } : c))
     );
     setStudioItems((prev) =>
-      prev.map((it) => (it.checklistId === chkId ? { ...it, checklistTitle: newTitle } : it))
+      prev.map((it) =>
+        (it.checklistId || defaultChkId) === chkId
+          ? { ...it, checklistId: chkId, checklistTitle: newTitle }
+          : it
+      )
     );
   };
 
@@ -1397,10 +1516,21 @@ export default function TaskQuickCreateDrawer({
     setStudioItems(items);
   };
 
+  const effectivePopupAudience = useMemo<NurtureSurface[]>(() => {
+    if (isAdmin) {
+      return adminUserType === "portal" ? ["portal"] : ["client"];
+    }
+    return responsibleType === "contact" ? ["portal"] : ["client"];
+  }, [isAdmin, adminUserType, responsibleType]);
+
   // ── Validation & Step Progression ──
   const handleNextStep = () => {
     if (!title.trim()) {
       toast.error("Please enter a Task Title");
+      return;
+    }
+    if (isAdmin && adminUserType === "app" && !adminAssignAllAppUsers && selectedAdminRoles.length === 0) {
+      toast.error("Please select All Users or at least one permission / role");
       return;
     }
     if (!isAdmin && !selectedPipelineId) {
@@ -1410,7 +1540,7 @@ export default function TaskQuickCreateDrawer({
     setStep(2);
   };
 
-  const handleFinalCreate = () => {
+  const handleFinalCreate = (overrideNurtureStatus?: "draft" | "live") => {
     const emptyTitleItem = studioItems.find((it) => !it.title.trim());
     if (emptyTitleItem) {
       toast.error("Every studio item must have a title");
@@ -1459,7 +1589,36 @@ export default function TaskQuickCreateDrawer({
       };
     });
 
-    // Primary Assignee for backward compatibility
+    // Build optional "Show as popup" config (Admin only)
+    let nurtureConfig: TaskNurtureConfig | undefined = undefined;
+    if (effectiveShowAsPopup) {
+      const effectiveStatus: "draft" | "live" = overrideNurtureStatus || "live";
+      nurtureConfig = {
+        enabled: true,
+        description: description.trim(),
+        status: effectiveStatus,
+        audience: effectivePopupAudience.length > 0 ? effectivePopupAudience : ["client"],
+        trigger: {
+          event: nurtureTriggerEvent,
+          pagePath: nurtureTriggerEvent === "on_page_visit" ? nurtureTriggerPage.trim() || "/overview" : undefined,
+          scheduledAt: nurtureTriggerEvent === "scheduled" ? nurtureScheduledAt : undefined,
+        },
+        popup: {
+          maxShows: Math.max(1, nurtureMaxShows || 3),
+          gapDays: Math.max(0, nurtureGapDays ?? 1),
+          stopOnStart: nurtureStopOnStart,
+          stopOnComplete: nurtureStopOnComplete,
+        },
+      };
+    }
+
+    const effectiveObservers = (isAdmin ? adminUserType === "app" : responsibleType === "team") ? observers : [];
+    const adminTargetRoleValue =
+      adminUserType === "portal"
+        ? "Client Portal"
+        : adminAssignAllAppUsers
+          ? "All Users"
+          : selectedAdminRoles.join(", ");
     const firstResp = responsiblePeople[0] || {
       id: "resp-1",
       name: "Assigned Staff",
@@ -1517,6 +1676,8 @@ export default function TaskQuickCreateDrawer({
       onUpdateTask(taskToEdit.id, {
         title: title.trim(),
         description: description.trim(),
+        taskType: effectiveShowAsPopup ? "feature_nurture" : "standard",
+        nurture: nurtureConfig,
         workflowId: selectedPipeline.id,
         workflowName: selectedPipeline.name,
         isImportant,
@@ -1531,8 +1692,8 @@ export default function TaskQuickCreateDrawer({
         deadlineTime: isAdmin ? undefined : deadlineTime || undefined,
         recurrence: isAdmin ? undefined : recurrence,
         timePlanning,
-        observers,
-        targetRole: isAdmin ? selectedAdminRoles.join(", ") : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
+        observers: effectiveObservers,
+        targetRole: isAdmin ? adminTargetRoleValue : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
         targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
         targetOrgId: undefined,
         targetOrgName: undefined,
@@ -1571,6 +1732,8 @@ export default function TaskQuickCreateDrawer({
           return {
             title: title.trim(),
             description: description.trim(),
+            taskType: effectiveShowAsPopup ? "feature_nurture" : "standard",
+            nurture: nurtureConfig,
             creator: {
               id: user?.email || (isAdmin ? "admin-1" : "member-1"),
               name: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
@@ -1587,7 +1750,7 @@ export default function TaskQuickCreateDrawer({
             assignees: [indivAssignee],
             responsiblePeople: [r],
             responsibleType: isAdmin ? "org_role" : r.type === "contact" ? "contact" : "team",
-            targetRole: isAdmin ? selectedAdminRoles.join(", ") : r.role || undefined,
+            targetRole: isAdmin ? adminTargetRoleValue : r.role || undefined,
             targetCategory:
               r.type === "contact" && selectedContactCategory !== "All Categories"
                 ? selectedContactCategory
@@ -1609,7 +1772,7 @@ export default function TaskQuickCreateDrawer({
                 })),
               },
             ],
-            observers,
+            observers: effectiveObservers,
             subtasks: [],
             recurrence,
             timePlanning,
@@ -1634,6 +1797,8 @@ export default function TaskQuickCreateDrawer({
     const newTaskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt"> = {
       title: title.trim(),
       description: description.trim(),
+      taskType: showAsPopup ? "feature_nurture" : "standard",
+      nurture: nurtureConfig,
       creator: {
         id: user?.email || (isAdmin ? "admin-1" : "member-1"),
         name: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
@@ -1650,7 +1815,7 @@ export default function TaskQuickCreateDrawer({
       assignees: allAssignees,
       responsiblePeople,
       responsibleType: isAdmin ? "org_role" : responsibleType,
-      targetRole: isAdmin ? selectedAdminRoles.join(", ") : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
+      targetRole: isAdmin ? adminTargetRoleValue : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
       targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
       scopingRules: isAdmin ? adminScopingRules : undefined,
       studioItems: finalStudioItems,
@@ -1669,7 +1834,7 @@ export default function TaskQuickCreateDrawer({
           })),
         },
       ],
-      observers,
+      observers: effectiveObservers,
       subtasks: [],
       recurrence,
       timePlanning,
@@ -1706,11 +1871,17 @@ export default function TaskQuickCreateDrawer({
             ? "Step 1: Configure task scope & assignment"
             : "Step 2: Task Studio & checklists"
           : step === 1
-          ? "Step 1: Configure task scope & assignment"
-          : "Step 2: Task Studio & checklists"
+            ? "Step 1: Configure task scope & assignment"
+            : "Step 2: Task Studio & checklists"
       }
       icon={<CheckSquare className="w-5 h-5 text-slate-700" />}
-      width={step === 2 ? "max-w-[760px]" : "max-w-[640px]"}
+      width={
+        step === 2 && effectiveShowAsPopup
+          ? "max-w-[960px]"
+          : step === 2
+            ? "max-w-[760px]"
+            : "max-w-[640px]"
+      }
       zIndex={650}
       headerRight={
         <div className="flex items-center gap-3">
@@ -1719,11 +1890,10 @@ export default function TaskQuickCreateDrawer({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                step === 1
-                  ? "bg-[#1E293B] text-white shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${step === 1
+                ? "bg-[#1E293B] text-white shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+                }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span>1</span>
@@ -1736,11 +1906,10 @@ export default function TaskQuickCreateDrawer({
                 if (title.trim()) setStep(2);
                 else toast.error("Please enter a Task Title first");
               }}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                step === 2
-                  ? "bg-[#1E293B] text-white shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${step === 2
+                ? "bg-[#1E293B] text-white shadow-2xs"
+                : "text-slate-600 hover:text-slate-900"
+                }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span>2</span>
@@ -1780,17 +1949,39 @@ export default function TaskQuickCreateDrawer({
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Configure</span>
+                <span>{effectiveShowAsPopup ? "Back" : "Back to Configure"}</span>
               </button>
-              <button
-                type="button"
-                onClick={handleFinalCreate}
-                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                <Check className="w-4 h-4" />
-                <span>{taskToEdit ? "Save Changes" : "Create Task"}</span>
-              </button>
+              {effectiveShowAsPopup ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleFinalCreate("draft")}
+                    className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Save as Draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleFinalCreate("live")}
+                    className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{taskToEdit ? "Publish Changes" : "Publish Task"}</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleFinalCreate()}
+                  className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <Check className="w-4 h-4" />
+                  <span>{taskToEdit ? "Save Changes" : "Create Task"}</span>
+                </button>
+              )}
             </>
           )}
         </div>
@@ -1802,7 +1993,7 @@ export default function TaskQuickCreateDrawer({
       ───────────────────────────────────────────────────────────── */}
       {step === 1 && (
         <div className="space-y-3.5 animate-in fade-in duration-150" style={{ fontFamily: "Outfit, sans-serif" }}>
-          {/* 1. Task Title (Required) */}
+          {/* 1. Task Title & Description (Required) */}
           <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
             <div>
               <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
@@ -1820,7 +2011,7 @@ export default function TaskQuickCreateDrawer({
 
             <div>
               <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
-                <span>Description</span>
+                <span>{effectiveShowAsPopup ? "Description (also shown in popup)" : "Description"}</span>
               </label>
               <textarea
                 rows={3}
@@ -1832,7 +2023,7 @@ export default function TaskQuickCreateDrawer({
             </div>
           </div>
 
-          {/* Admin Control (Scope Rules) - Only in Admin Mode */}
+          {/* 2. Admin Control (Scope Rules) - Only in Admin Mode, above Mark as Important & Assignee */}
           {isAdmin && (
             <div className="space-y-2">
               <AdminControlAccordion
@@ -1846,36 +2037,51 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
 
-          {/* 3. Assignee */}
+          {/* Mark as Important Toggle (Above Assignee in both Admin & Client) */}
+          <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-white">
+            <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+              <span>Mark as important</span>
+              <InfoTooltip content="Flags this task with high urgency priority." />
+            </label>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isImportant}
+                onChange={(e) => setIsImportant(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          </div>
+
+          {/* 3. Assignee (incorporates Audience) */}
           <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-slate-900">
                   Assignee
                 </span>
-                <InfoTooltip content="Select the team member or contact this task is assigned to." />
+                <InfoTooltip content="Select who receives this task: user type, all users, or specific permissions / people." />
               </div>
               {!isAdmin && (
                 <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
                   <button
                     type="button"
                     onClick={() => setResponsibleType("team")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                      responsibleType === "team"
-                        ? "bg-white text-blue-700 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${responsibleType === "team"
+                      ? "bg-white text-blue-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
                   >
                     Team Members
                   </button>
                   <button
                     type="button"
                     onClick={() => setResponsibleType("contact")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                      responsibleType === "contact"
-                        ? "bg-white text-blue-700 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${responsibleType === "contact"
+                      ? "bg-white text-blue-700 shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                      }`}
                   >
                     Contacts
                   </button>
@@ -1883,62 +2089,113 @@ export default function TaskQuickCreateDrawer({
               )}
             </div>
 
-            {/* Admin Responsible: Render Roles based on Admin Control scope, organizations removed */}
+            {/* Admin Responsible: User Type dropdown (App / Client Portal), then Permission/Role dropdown for App only */}
             {isAdmin ? (
               <div className="space-y-3">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[13px] font-medium text-slate-700">
-                      Assign to role(s)
-                    </label>
-                    {adminScopingRules.length > 0 && (
-                      <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
-                        Filtered by Scope ({adminScopingRules.map((r) => r.industryCategory || "All").join(", ")})
-                      </span>
-                    )}
-                  </div>
+                  <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                    User type <span className="text-red-500">*</span>
+                  </label>
                   <select
+                    value={adminUserType}
                     onChange={(e) => {
-                      if (e.target.value) toggleAdminRoleSelection(e.target.value);
-                      e.target.value = "";
+                      const nextType = e.target.value as "app" | "portal";
+                      setAdminUserType(nextType);
+                      if (nextType === "portal" && !nurtureTriggerPage.startsWith("/patient")) {
+                        setNurtureTriggerPage("/patient");
+                      } else if (nextType === "app" && nurtureTriggerPage.startsWith("/patient")) {
+                        setNurtureTriggerPage("/");
+                      }
                     }}
-                    defaultValue=""
                     className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
                   >
-                    <option value="" disabled>
-                      Select role to assign...
-                    </option>
-                    {availableAdminRoles.map((role) => (
-                      <option key={role} value={role}>
-                        {role} {selectedAdminRoles.includes(role) ? "✓ (Selected)" : ""}
-                      </option>
-                    ))}
+                    <option value="app">App (Team Members)</option>
+                    <option value="portal">Client Portal (Patients &amp; Clients)</option>
                   </select>
                 </div>
 
-                {/* Selected Role Chips */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {selectedAdminRoles.length === 0 ? (
-                    <p className="text-xs text-slate-400">No roles selected. Select at least one role above.</p>
-                  ) : (
-                    selectedAdminRoles.map((role) => (
-                      <span
-                        key={role}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                {adminUserType === "app" ? (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[13px] font-medium text-slate-700">
+                          Permission / Role
+                        </label>
+                        {adminScopingRules.length > 0 && (
+                          <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
+                            Filtered by Scope ({adminScopingRules.map((r) => r.industryCategory || "All").join(", ")})
+                          </span>
+                        )}
+                      </div>
+                      <select
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === "__ALL_USERS__") {
+                            setAdminAssignAllAppUsers(true);
+                          } else if (val) {
+                            setAdminAssignAllAppUsers(false);
+                            toggleAdminRoleSelection(val);
+                          }
+                          e.target.value = "";
+                        }}
+                        defaultValue=""
+                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
                       >
-                        <span>{role}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeAdminRoleChip(role)}
-                          className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
-                          title={`Remove ${role}`}
-                        >
-                          <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-                        </button>
-                      </span>
-                    ))
-                  )}
-                </div>
+                        <option value="" disabled>
+                          Select All Users or permission / role...
+                        </option>
+                        <option value="__ALL_USERS__">
+                          All Users {adminAssignAllAppUsers ? "✓ (Selected)" : ""}
+                        </option>
+                        {availableAdminRoles.map((role) => (
+                          <option key={role} value={role}>
+                            {role} {!adminAssignAllAppUsers && selectedAdminRoles.includes(role) ? "✓ (Selected)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Selected Chip(s) */}
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {adminAssignAllAppUsers ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                          <span>All App Users</span>
+                          <button
+                            type="button"
+                            onClick={() => setAdminAssignAllAppUsers(false)}
+                            className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                            title="Remove All Users"
+                          >
+                            <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                          </button>
+                        </span>
+                      ) : selectedAdminRoles.length === 0 ? (
+                        <p className="text-xs text-slate-400">Select All Users or at least one permission / role above.</p>
+                      ) : (
+                        selectedAdminRoles.map((role) => (
+                          <span
+                            key={role}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                          >
+                            <span>{role}</span>
+                            <button
+                              type="button"
+                              onClick={() => removeAdminRoleChip(role)}
+                              className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                              title={`Remove ${role}`}
+                            >
+                              <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+                    Assigned to <strong>All Client Portal Users</strong> (patients &amp; clients).
+                  </p>
+                )}
               </div>
             ) : responsibleType === "team" ? (
               /* Clinic Team Members: Vertically aligned Role -> Searchable Multi-select members */
@@ -2089,23 +2346,6 @@ export default function TaskQuickCreateDrawer({
             )}
           </div>
 
-          {/* 4. Mark as Important Toggle (Above Stages) */}
-          <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-white">
-            <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
-              <span>Mark as important</span>
-              <InfoTooltip content="Flags this task with high urgency priority." />
-            </label>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isImportant}
-                onChange={(e) => setIsImportant(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
-          </div>
-
           {/* 5. Stages (Required; omitted for Admin tasks) */}
           {!isAdmin && (
             <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-1.5">
@@ -2138,9 +2378,8 @@ export default function TaskQuickCreateDrawer({
                 <button
                   type="button"
                   onClick={() => setOpenSettingsRow(openSettingsRow === "schedule" ? null : "schedule")}
-                  className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
-                    openSettingsRow === "schedule" ? "rounded-t-lg" : "rounded-lg"
-                  }`}
+                  className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "schedule" ? "rounded-t-lg" : "rounded-lg"
+                    }`}
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-bold text-slate-900">Deadline</span>
@@ -2187,231 +2426,352 @@ export default function TaskQuickCreateDrawer({
 
             {/* Row B: Repeat task (Inline recurrence settings — Client only; hidden for Admin) */}
             {!isAdmin && (
-            <div className="border border-slate-200 rounded-lg bg-white">
-              <button
-                type="button"
-                onClick={() => setOpenSettingsRow(openSettingsRow === "repeat" ? null : "repeat")}
-                className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
-                  openSettingsRow === "repeat" ? "rounded-t-lg" : "rounded-lg"
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Repeat task</span>
-                  <InfoTooltip content="Automatically creates this task again on a schedule you choose." />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">
-                    {repeatChipSummary}
-                  </span>
-                  {openSettingsRow === "repeat" ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
-                  )}
-                </div>
-              </button>
-
-              {openSettingsRow === "repeat" && (
-                <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-                  {/* Enable Repeat Toggle */}
-                  <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
-                      <span>Repeat this task</span>
-                      <InfoTooltip content="Create new tasks automatically on this schedule." />
-                    </label>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={repeatEnabled}
-                        onChange={(e) => setRepeatEnabled(e.target.checked)}
-                        className="sr-only peer"
-                      />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
+              <div className="border border-slate-200 rounded-lg bg-white">
+                <button
+                  type="button"
+                  onClick={() => setOpenSettingsRow(openSettingsRow === "repeat" ? null : "repeat")}
+                  className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "repeat" ? "rounded-t-lg" : "rounded-lg"
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-slate-900">Repeat task</span>
+                    <InfoTooltip content="Automatically creates this task again on a schedule you choose." />
                   </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-slate-500">
+                      {repeatChipSummary}
+                    </span>
+                    {openSettingsRow === "repeat" ? (
+                      <ChevronUp className="w-4 h-4 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    )}
+                  </div>
+                </button>
 
-                  {repeatEnabled && (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Every</label>
-                          <input
-                            type="number"
-                            min={1}
-                            value={repeatInterval}
-                            onChange={(e) => setRepeatInterval(Math.max(1, parseInt(e.target.value) || 1))}
-                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 tabular-nums"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Unit</label>
-                          <select
-                            value={repeatUnit}
-                            onChange={(e) => setRepeatUnit(e.target.value as any)}
-                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
-                          >
-                            <option value="days">Days</option>
-                            <option value="weeks">Weeks</option>
-                            <option value="months">Months</option>
-                            <option value="years">Years</option>
-                          </select>
-                        </div>
-                      </div>
+                {openSettingsRow === "repeat" && (
+                  <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                    {/* Enable Repeat Toggle */}
+                    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
+                      <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+                        <span>Repeat this task</span>
+                        <InfoTooltip content="Create new tasks automatically on this schedule." />
+                      </label>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={repeatEnabled}
+                          onChange={(e) => setRepeatEnabled(e.target.checked)}
+                          className="sr-only peer"
+                        />
+                        <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      </label>
+                    </div>
 
-                      {/* Stop Conditions */}
-                      <div className="space-y-2">
-                        <label className="text-[13px] font-medium text-slate-700 block">End recurrence</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(["never", "count", "date"] as const).map((r) => (
-                            <button
-                              key={r}
-                              type="button"
-                              onClick={() => setRepeatStopRule(r)}
-                              className={`h-9 rounded-lg text-xs font-semibold capitalize border transition-colors cursor-pointer ${
-                                repeatStopRule === r
-                                  ? "bg-slate-900 text-white border-slate-900"
-                                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                              }`}
-                            >
-                              {r}
-                            </button>
-                          ))}
-                        </div>
-
-                        {repeatStopRule === "count" && (
-                          <div className="pt-1">
-                            <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop after (occurrences)</label>
+                    {repeatEnabled && (
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Every</label>
                             <input
                               type="number"
                               min={1}
-                              value={repeatStopCount}
-                              onChange={(e) => setRepeatStopCount(Math.max(1, parseInt(e.target.value) || 1))}
-                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              value={repeatInterval}
+                              onChange={(e) => setRepeatInterval(Math.max(1, parseInt(e.target.value) || 1))}
+                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 tabular-nums"
                             />
                           </div>
-                        )}
+                          <div>
+                            <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Unit</label>
+                            <select
+                              value={repeatUnit}
+                              onChange={(e) => setRepeatUnit(e.target.value as any)}
+                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                            >
+                              <option value="days">Days</option>
+                              <option value="weeks">Weeks</option>
+                              <option value="months">Months</option>
+                              <option value="years">Years</option>
+                            </select>
+                          </div>
+                        </div>
 
-                        {repeatStopRule === "date" && (
-                          <div className="pt-1">
-                            <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop on date</label>
-                            <input
-                              type="date"
-                              value={repeatStopDate}
-                              onChange={(e) => setRepeatStopDate(e.target.value)}
-                              className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            />
+                        {/* Stop Conditions */}
+                        <div className="space-y-2">
+                          <label className="text-[13px] font-medium text-slate-700 block">End recurrence</label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {(["never", "count", "date"] as const).map((r) => (
+                              <button
+                                key={r}
+                                type="button"
+                                onClick={() => setRepeatStopRule(r)}
+                                className={`h-9 rounded-lg text-xs font-semibold capitalize border transition-colors cursor-pointer ${repeatStopRule === r
+                                  ? "bg-slate-900 text-white border-slate-900"
+                                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                  }`}
+                              >
+                                {r}
+                              </button>
+                            ))}
                           </div>
-                        )}
+
+                          {repeatStopRule === "count" && (
+                            <div className="pt-1">
+                              <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop after (occurrences)</label>
+                              <input
+                                type="number"
+                                min={1}
+                                value={repeatStopCount}
+                                onChange={(e) => setRepeatStopCount(Math.max(1, parseInt(e.target.value) || 1))}
+                                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              />
+                            </div>
+                          )}
+
+                          {repeatStopRule === "date" && (
+                            <div className="pt-1">
+                              <label className="text-[12px] font-medium text-slate-600 block mb-1">Stop on date</label>
+                              <input
+                                type="date"
+                                value={repeatStopDate}
+                                onChange={(e) => setRepeatStopDate(e.target.value)}
+                                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                              />
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
-            {/* Row C: Observers */}
-            <div className="border border-slate-200 rounded-lg bg-white">
-              <button
-                type="button"
-                onClick={() => setOpenSettingsRow(openSettingsRow === "observers" ? null : "observers")}
-                className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
-                  openSettingsRow === "observers" ? "rounded-t-lg" : "rounded-lg"
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Observers</span>
-                  <InfoTooltip content="Observers receive notifications and progress updates without direct responsibility." />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-slate-500">
-                    {computedObservers.length} {computedObservers.length === 1 ? "Observer" : "Observers"}
-                  </span>
-                  {openSettingsRow === "observers" ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
-                  )}
-                </div>
-              </button>
+            {/* Row C: Observers (Team level only) */}
+            {(isAdmin ? adminUserType === "app" : responsibleType === "team") && (
+              <div className="border border-slate-200 rounded-lg bg-white">
+                <button
+                  type="button"
+                  onClick={() => setOpenSettingsRow(openSettingsRow === "observers" ? null : "observers")}
+                  className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "observers" ? "rounded-t-lg" : "rounded-lg"
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-slate-900">Observers</span>
+                    <InfoTooltip content="Observers receive notifications and progress updates without direct responsibility." />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-slate-500">
+                      {computedObservers.length} {computedObservers.length === 1 ? "Observer" : "Observers"}
+                    </span>
+                    {openSettingsRow === "observers" ? (
+                      <ChevronUp className="w-4 h-4 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    )}
+                  </div>
+                </button>
 
-              {openSettingsRow === "observers" && (
-                <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                {openSettingsRow === "observers" && (
+                  <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+                    <div className="space-y-3">
+                      <div>
+                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Role</label>
+                        <select
+                          value={observerRoleFilter}
+                          onChange={(e) => {
+                            setObserverRoleFilter(e.target.value);
+                            setSelectedObserverMemberIds([]);
+                          }}
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                        >
+                          {availableRoles.map((r) => (
+                            <option key={r} value={r}>
+                              {r}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <SearchableMultiSelectPicker
+                          label="Select observer members"
+                          placeholder="Select observers..."
+                          searchPlaceholder="Search team members by name or role..."
+                          options={filteredObserverTeamMembers.map((m) => ({
+                            id: String(m.id),
+                            name: m.name,
+                            subtitle: m.role,
+                          }))}
+                          selectedIds={selectedObserverMemberIds}
+                          onChange={setSelectedObserverMemberIds}
+                          autoRoleText={
+                            observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0
+                              ? `All ${observerRoleFilter} members (${filteredObserverTeamMembers.length} observers)`
+                              : undefined
+                          }
+                        />
+                      </div>
+
+                      {/* If role is selected and no members picked: show role-wide banner */}
+                      {observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0 && (
+                        <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
+                          All <strong>{filteredObserverTeamMembers.length} {observerRoleFilter}</strong> members will observe this task.
+                        </div>
+                      )}
+
+                      {/* Active observer chips */}
+                      {selectedObserverMemberIds.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {selectedObserverMemberIds.map((id) => {
+                            const m = teamMembers.find((tm) => String(tm.id) === id);
+                            return (
+                              <span
+                                key={id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                              >
+                                <span>{m?.name || "Member"}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveObserver(id)}
+                                  className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                  title="Remove observer"
+                                >
+                                  <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                                </button>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Show as Popup Setting Card (Admin only, below Observers) */}
+          {isAdmin && (
+            <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${showAsPopup ? "bg-blue-50 text-[#1456f0]" : "bg-slate-100 text-slate-500"}`}>
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-sm font-bold text-slate-900 block">Show as popup</span>
+                    <span className="text-[11px] text-slate-500">
+                      Present this task as an interactive entry popup to the selected assignees.
+                    </span>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={showAsPopup}
+                    onChange={(e) => setShowAsPopup(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#1456f0]"></div>
+                </label>
+              </div>
+
+              {showAsPopup && (
+                <div className="px-4 py-4 border-t border-slate-100 space-y-4 bg-slate-50/40">
+                  {/* Trigger Event */}
                   <div className="space-y-3">
                     <div>
-                      <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Role</label>
+                      <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                        Trigger event
+                      </label>
                       <select
-                        value={observerRoleFilter}
-                        onChange={(e) => {
-                          setObserverRoleFilter(e.target.value);
-                          setSelectedObserverMemberIds([]);
-                        }}
-                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+                        value={nurtureTriggerEvent}
+                        onChange={(e) => setNurtureTriggerEvent(e.target.value as NurtureTriggerEvent)}
+                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
                       >
-                        {availableRoles.map((r) => (
-                          <option key={r} value={r}>
-                            {r}
-                          </option>
-                        ))}
+                        <option value="on_login">When user logs in</option>
+                        <option value="on_signup">When user signs up</option>
+                        <option value="on_page_visit">When user visits a specific page</option>
+                        <option value="scheduled">Scheduled date &amp; time</option>
                       </select>
                     </div>
 
-                    <div>
-                      <SearchableMultiSelectPicker
-                        label="Select observer members"
-                        placeholder="Select observers..."
-                        searchPlaceholder="Search team members by name or role..."
-                        options={filteredObserverTeamMembers.map((m) => ({
-                          id: String(m.id),
-                          name: m.name,
-                          subtitle: m.role,
-                        }))}
-                        selectedIds={selectedObserverMemberIds}
-                        onChange={setSelectedObserverMemberIds}
-                        autoRoleText={
-                          observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0
-                            ? `All ${observerRoleFilter} members (${filteredObserverTeamMembers.length} observers)`
-                            : undefined
-                        }
-                      />
-                    </div>
-
-                    {/* If role is selected and no members picked: show role-wide banner */}
-                    {observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0 && (
-                      <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
-                        All <strong>{filteredObserverTeamMembers.length} {observerRoleFilter}</strong> members will observe this task.
+                    {nurtureTriggerEvent === "on_page_visit" && (
+                      <div>
+                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                          Page path ({adminUserType === "portal" ? "Client Portal" : "App"})
+                        </label>
+                        <select
+                          value={nurtureTriggerPage}
+                          onChange={(e) => setNurtureTriggerPage(e.target.value)}
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                        >
+                          {adminUserType === "portal" ? (
+                            <>
+                              <option value="/patient">Portal Home (/patient)</option>
+                              <option value="/patient/status">Visit Status (/patient/status)</option>
+                              <option value="/patient/checkin">Check-In (/patient/checkin)</option>
+                              <option value="/patient/book">Book Appointment (/patient/book)</option>
+                              <option value="/patient/tasks">Tasks (/patient/tasks)</option>
+                              <option value="/patient/documents">Documents (/patient/documents)</option>
+                              <option value="/patient/forms">Forms (/patient/forms)</option>
+                              <option value="/patient/profile">Profile (/patient/profile)</option>
+                              <option value="/patient/pharmacy">Pharmacy (/patient/pharmacy)</option>
+                              <option value="/patient/bill">Bills (/patient/bill)</option>
+                              <option value="/patient/pay">Payments (/patient/pay)</option>
+                              <option value="/patient/messages">Messages (/patient/messages)</option>
+                              <option value="/patient/care-bot">Care Bot (/patient/care-bot)</option>
+                            </>
+                          ) : (
+                            <>
+                              <option value="/">Overview (/)</option>
+                              <option value="/scribe">AI Scribe (/scribe)</option>
+                              <option value="/clients">Contacts (/clients)</option>
+                              <option value="/call-logs">Call Logs (/call-logs)</option>
+                              <option value="/deals">Deals (/deals)</option>
+                              <option value="/process">Process (/process)</option>
+                              <option value="/tasks">Tasks (/tasks)</option>
+                              <option value="/automation">Automation (/automation)</option>
+                              <option value="/knowledge-base">Knowledge Base (/knowledge-base)</option>
+                              <option value="/web-forms">Web Forms (/web-forms)</option>
+                              <option value="/organizations">Organizations (/organizations)</option>
+                              <option value="/users">User Management (/users)</option>
+                              <option value="/payments">Payments (/payments)</option>
+                              <option value="/invoices">Invoices (/invoices)</option>
+                              <option value="/claims">Claims (/claims)</option>
+                              <option value="/reports">Reports (/reports)</option>
+                              <option value="/transactions">Transactions (/transactions)</option>
+                              <option value="/services">Services (/services)</option>
+                              <option value="/appointments">Appointments (/appointments)</option>
+                              <option value="/chats">Chats (/chats)</option>
+                              <option value="/settings">Settings (/settings)</option>
+                              <option value="/billing">Billing (/billing)</option>
+                              <option value="/profile">Profile (/profile)</option>
+                            </>
+                          )}
+                        </select>
                       </div>
                     )}
 
-                    {/* Active observer chips */}
-                    {selectedObserverMemberIds.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {selectedObserverMemberIds.map((id) => {
-                          const m = teamMembers.find((tm) => String(tm.id) === id);
-                          return (
-                            <span
-                              key={id}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
-                            >
-                              <span>{m?.name || "Member"}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveObserver(id)}
-                                className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
-                                title="Remove observer"
-                              >
-                                <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-                              </button>
-                            </span>
-                          );
-                        })}
+                    {nurtureTriggerEvent === "scheduled" && (
+                      <div>
+                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                          Show starting at
+                        </label>
+                        <input
+                          type="datetime-local"
+                          value={nurtureScheduledAt}
+                          onChange={(e) => setNurtureScheduledAt(e.target.value)}
+                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        />
                       </div>
                     )}
                   </div>
                 </div>
               )}
             </div>
-          </div>
+          )}
         </div>
       )}
 
@@ -2465,173 +2825,365 @@ export default function TaskQuickCreateDrawer({
 
           {/* ── SUB-VIEW A: BUILDER ── */}
           {studioTab === "builder" && (
-            <div className="space-y-3">
-              {/* General Task Resources / File Attachments */}
-              <div className="border border-slate-200 rounded-xl bg-white p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Paperclip className="w-4 h-4 text-slate-500" />
-                    <div>
-                      <span className="text-xs font-bold text-slate-900 block">
-                        Resources &amp; Files
-                      </span>
-                      <span className="text-[11px] text-slate-500">
-                        Attach files or reference documents directly to this task.
-                      </span>
-                    </div>
-                  </div>
-                  <input
-                    ref={taskAttachmentInputRef}
-                    type="file"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      if (files.length === 0) return;
-                      files.forEach((f, idx) => {
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          const dataUrl =
-                            typeof reader.result === "string"
-                              ? reader.result
-                              : URL.createObjectURL(f);
-                          setTaskAttachments((prev) => [
-                            ...prev,
-                            {
-                              id: `tatt-${Date.now()}-${idx}`,
-                              name: f.name,
-                              size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
-                              url: dataUrl,
-                              type: f.type || "application/octet-stream",
-                              uploadedAt: new Date().toISOString(),
-                            },
-                          ]);
-                        };
-                        reader.readAsDataURL(f);
-                      });
-                      e.target.value = "";
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => taskAttachmentInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
-                    <span>Attach file</span>
-                  </button>
-                </div>
-
-                {taskAttachments.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {taskAttachments.map((att) => (
-                      <span
-                        key={att.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
-                      >
-                        <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
-                        <span className="truncate max-w-[220px]">{att.name}</span>
-                        <span className="text-[10px] text-slate-400">{att.size}</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
-                          }
-                          className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
-                          title="Remove resource"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {studioChecklists.map((chk) => {
-                const chkItems = studioItems.filter(
-                  (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
-                );
-                return (
-                  <div
-                    key={chk.id}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
-                        <input
-                          type="text"
-                          value={chk.title}
-                          onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
-                          placeholder="Checklist title..."
-                          className="flex-1 min-w-0 text-xs sm:text-sm font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        />
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
-                          {chkItems.length} {chkItems.length === 1 ? "item" : "items"}
+            <div className={showAsPopup ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start" : ""}>
+              <div className={showAsPopup ? "lg:col-span-7 space-y-3" : "space-y-3"}>
+                {/* General Task Resources / File Attachments */}
+                <div className="border border-slate-200 rounded-xl bg-white p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Paperclip className="w-4 h-4 text-slate-500" />
+                      <div>
+                        <span className="text-xs font-bold text-slate-900 block">
+                          Resources &amp; Files
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          Attach files or reference documents directly to this task.
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteChecklist(chk.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
-                        title="Delete checklist"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    </div>
+                    <input
+                      ref={taskAttachmentInputRef}
+                      type="file"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length === 0) return;
+                        files.forEach((f, idx) => {
+                          const addAttachment = (url: string) => {
+                            setTaskAttachments((prev) => [
+                              ...prev,
+                              {
+                                id: `tatt-${Date.now()}-${idx}`,
+                                name: f.name,
+                                size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+                                url,
+                                type: f.type || "application/octet-stream",
+                                uploadedAt: new Date().toISOString(),
+                              },
+                            ]);
+                          };
+                          if (f.size > 512 * 1024) {
+                            addAttachment(URL.createObjectURL(f));
+                          } else {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const dataUrl =
+                                typeof reader.result === "string"
+                                  ? reader.result
+                                  : URL.createObjectURL(f);
+                              addAttachment(dataUrl);
+                            };
+                            reader.readAsDataURL(f);
+                          }
+                        });
+                        e.target.value = "";
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => taskAttachmentInputRef.current?.click()}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
+                      <span>Attach file</span>
+                    </button>
+                  </div>
+
+                  {taskAttachments.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {taskAttachments.map((att) => (
+                        <span
+                          key={att.id}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                        >
+                          <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                          <span className="truncate max-w-[220px]">{att.name}</span>
+                          <span className="text-[10px] text-slate-400">{att.size}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
+                            }
+                            className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                            title="Remove resource"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {studioChecklists.map((chk) => {
+                  const chkItems = studioItems.filter(
+                    (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
+                  );
+                  return (
+                    <div
+                      key={chk.id}
+                      className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
+                          <input
+                            type="text"
+                            value={chk.title}
+                            onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
+                            placeholder="Checklist title..."
+                            className="flex-1 min-w-0 text-xs sm:text-sm font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
+                            style={{ fontFamily: "Outfit, sans-serif" }}
+                          />
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
+                            {chkItems.length} {chkItems.length === 1 ? "item" : "items"}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChecklist(chk.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
+                          title="Delete checklist"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {chkItems.length === 0 ? (
+                        <div className="text-center py-4 text-xs text-slate-400 bg-white/70 rounded-xl border border-dashed border-slate-200">
+                          No items in this checklist yet.
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {chkItems.map((item, localIdx) => {
+                            const globalIdx = studioItems.findIndex((si) => si.id === item.id);
+                            return (
+                              <StudioItemCard
+                                key={item.id}
+                                item={item}
+                                index={localIdx}
+                                totalItems={chkItems.length}
+                                onUpdate={handleUpdateStudioItem}
+                                onMove={(_, dir) => handleMoveStudioItem(globalIdx, dir)}
+                                onDelete={handleDeleteStudioItem}
+                                onFileUpload={handleItemFileUpload}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      <div className="flex justify-end pt-1">
+                        <button
+                          type="button"
+                          onClick={() => handleAddStudioItem(chk.id)}
+                          className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add Item</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Bottom Actions: Add Checklist */}
+                <div className="flex justify-end pt-2 pb-1">
+                  <button
+                    type="button"
+                    onClick={handleAddChecklist}
+                    className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <Plus className="w-4 h-4 text-[#1456f0]" />
+                    <span>Add Checklist</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Live "What users see on entry" Popup Preview (Admin only when Show as popup is ON) */}
+              {effectiveShowAsPopup && (() => {
+                const safeSlideIdx = Math.min(previewSlideIndex, Math.max(0, studioItems.length - 1));
+                const currentSlide = studioItems[safeSlideIdx];
+
+                return (
+                  <div className="lg:col-span-5 lg:sticky lg:top-0 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        What users see on entry
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-400">Live preview</span>
                     </div>
 
-                    {chkItems.length === 0 ? (
-                      <div className="text-center py-4 text-xs text-slate-400 bg-white/70 rounded-xl border border-dashed border-slate-200">
-                        No items in this checklist yet.
+                    <div className="rounded-2xl border border-slate-200 bg-white shadow-md p-4 space-y-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 leading-snug">
+                            {title.trim() || "Untitled task"}
+                          </h4>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                            {description.trim() || "Your short description will appear here."}
+                          </p>
+                        </div>
+                        <X className="w-3.5 h-3.5 text-slate-300 shrink-0 mt-0.5" />
                       </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {chkItems.map((item, localIdx) => {
-                          const globalIdx = studioItems.findIndex((si) => si.id === item.id);
-                          return (
-                            <StudioItemCard
-                              key={item.id}
-                              item={item}
-                              index={localIdx}
-                              totalItems={chkItems.length}
-                              onUpdate={handleUpdateStudioItem}
-                              onMove={(_, dir) => handleMoveStudioItem(globalIdx, dir)}
-                              onDelete={handleDeleteStudioItem}
-                              onFileUpload={handleItemFileUpload}
-                            />
-                          );
-                        })}
-                      </div>
-                    )}
 
-                    <div className="flex justify-end pt-1">
-                      <button
-                        type="button"
-                        onClick={() => handleAddStudioItem(chk.id)}
-                        className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Item</span>
-                      </button>
+                      {/* Checklist Item Slides Preview */}
+                      {studioItems.length > 0 && currentSlide && (() => {
+                        const defaultChkId = studioChecklists[0]?.id || "chk-default-1";
+                        const slideChkId = currentSlide.checklistId || defaultChkId;
+                        const slideChkTitle =
+                          studioChecklists.find((c) => c.id === slideChkId)?.title ||
+                          currentSlide.checklistTitle ||
+                          "Checklist";
+                        const checklistGroupItems = studioItems.filter(
+                          (it) => (it.checklistId || defaultChkId) === slideChkId
+                        );
+                        const checklistItemIdx = Math.max(
+                          0,
+                          checklistGroupItems.findIndex((it) => it.id === currentSlide.id)
+                        );
+                        return (
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700 tabular-nums">
+                                {slideChkTitle}
+                                {checklistGroupItems.length > 1
+                                  ? ` · ${checklistItemIdx + 1}/${checklistGroupItems.length}`
+                                  : ""}
+                              </span>
+                              {currentSlide.isImportant && (
+                                <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                              )}
+                            </div>
+                            {studioItems.length > 1 && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  disabled={safeSlideIdx === 0}
+                                  onClick={() => setPreviewSlideIndex((i) => Math.max(0, i - 1))}
+                                  className="p-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ChevronLeft className="w-3 h-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={safeSlideIdx >= studioItems.length - 1}
+                                  onClick={() => setPreviewSlideIndex((i) => Math.min(studioItems.length - 1, i + 1))}
+                                  className="p-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+                                >
+                                  <ChevronRight className="w-3 h-3" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+
+                          {currentSlide.resourceType === "video" && (
+                            currentSlide.resourceValue ? (() => {
+                              const embedUrl = getEmbedVideoUrl(currentSlide.resourceValue);
+                              return embedUrl ? (
+                                <div className="rounded-lg overflow-hidden border border-slate-800 bg-black">
+                                  <iframe
+                                    key={currentSlide.id}
+                                    src={embedUrl}
+                                    title={currentSlide.title}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    className="w-full aspect-video max-h-36 border-0"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="rounded-lg overflow-hidden border border-slate-800 bg-black">
+                                  <video
+                                    key={currentSlide.id}
+                                    src={currentSlide.resourceValue}
+                                    controls
+                                    className="w-full aspect-video max-h-36"
+                                  />
+                                </div>
+                              );
+                            })() : (
+                              <div className="rounded-lg bg-slate-900 aspect-video max-h-32 flex flex-col items-center justify-center text-white border border-slate-800">
+                                <div className="w-9 h-9 rounded-full bg-white/95 text-[#1456f0] flex items-center justify-center shadow-md">
+                                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                                </div>
+                              </div>
+                            )
+                          )}
+
+                          {currentSlide.resourceType === "image" && currentSlide.resourceValue && (
+                            <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
+                              <img
+                                src={currentSlide.resourceValue}
+                                alt={currentSlide.title}
+                                className="w-full max-h-32 object-contain"
+                              />
+                            </div>
+                          )}
+
+                          {currentSlide.resourceType === "url" && currentSlide.resourceValue && (
+                            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-[#1456f0] font-medium truncate">
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{currentSlide.resourceValue}</span>
+                            </div>
+                          )}
+
+                          {currentSlide.resourceType === "file" && currentSlide.resourceValue && (
+                            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 font-medium truncate">
+                              <FileText className="w-3 h-3 text-slate-400 shrink-0" />
+                              <span className="truncate">{currentSlide.resourceName || currentSlide.title}</span>
+                            </div>
+                          )}
+
+                          <div>
+                            <h5 className="text-xs font-bold text-slate-900 leading-snug">
+                              {currentSlide.title || "Untitled step"}
+                            </h5>
+                            {currentSlide.description && (
+                              <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                                {currentSlide.description}
+                              </p>
+                            )}
+                          </div>
+
+                          {studioItems.length > 1 && (
+                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                              {studioItems.map((it, idx) => (
+                                <button
+                                  key={it.id}
+                                  type="button"
+                                  onClick={() => setPreviewSlideIndex(idx)}
+                                  className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === safeSlideIdx
+                                    ? "w-4 bg-[#1456f0]"
+                                    : "w-1.5 bg-slate-300 hover:bg-slate-400"
+                                    }`}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        );
+                      })()}
+
+                      <div className="flex items-center justify-between gap-1.5 pt-1">
+                        <div className="py-1.5 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-[11px] font-semibold text-center">
+                          View resources
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <div className="py-1.5 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-[11px] font-semibold text-center">
+                            Start
+                          </div>
+                          <div className="py-1.5 px-3 rounded-xl bg-[#1456f0] text-white text-[11px] font-bold text-center">
+                            Mark done
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 );
-              })}
-
-              {/* Bottom Actions: Add Checklist */}
-              <div className="flex justify-end pt-2 pb-1">
-                <button
-                  type="button"
-                  onClick={handleAddChecklist}
-                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Plus className="w-4 h-4 text-[#1456f0]" />
-                  <span>Add Checklist</span>
-                </button>
-              </div>
+              })()}
             </div>
           )}
 
@@ -2778,28 +3330,25 @@ export default function TaskQuickCreateDrawer({
                               return (
                                 <div
                                   key={item.id}
-                                  className={`rounded-2xl border p-4 space-y-3 transition-all ${
-                                    isDone
-                                      ? "bg-emerald-50/20 border-emerald-200/80"
-                                      : "bg-white border-slate-200/90 shadow-xs hover:border-slate-300"
-                                  }`}
+                                  className={`rounded-2xl border p-4 space-y-3 transition-all ${isDone
+                                    ? "bg-emerald-50/20 border-emerald-200/80"
+                                    : "bg-white border-slate-200/90 shadow-xs hover:border-slate-300"
+                                    }`}
                                 >
                                   <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-start gap-3 flex-1 min-w-0">
                                       <span
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
-                                          isDone
-                                            ? "bg-emerald-600 text-white"
-                                            : "bg-blue-50 text-blue-700 border border-blue-200/70"
-                                        }`}
+                                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${isDone
+                                          ? "bg-emerald-600 text-white"
+                                          : "bg-blue-50 text-blue-700 border border-blue-200/70"
+                                          }`}
                                       >
                                         {isDone ? "✓" : idx + 1}
                                       </span>
                                       <div className="min-w-0 flex-1">
                                         <h4
-                                          className={`text-sm font-bold leading-snug ${
-                                            isDone ? "line-through text-slate-400" : "text-slate-900"
-                                          }`}
+                                          className={`text-sm font-bold leading-snug ${isDone ? "line-through text-slate-400" : "text-slate-900"
+                                            }`}
                                           style={{ fontFamily: "Outfit, sans-serif" }}
                                         >
                                           {item.title || `Item ${idx + 1}`}
@@ -2827,11 +3376,10 @@ export default function TaskQuickCreateDrawer({
                                             toast.success(`Completed "${item.title || "Item"}" (Preview)`);
                                           }
                                         }}
-                                        className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
-                                          isDone
-                                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                                            : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
-                                        }`}
+                                        className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${isDone
+                                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                                          : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
+                                          }`}
                                         style={{ fontFamily: "Outfit, sans-serif" }}
                                       >
                                         {isDone ? (
@@ -2865,15 +3413,28 @@ export default function TaskQuickCreateDrawer({
                                         </div>
                                       )}
 
-                                      {item.resourceType === "video" && (
-                                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                                          <video
-                                            src={item.resourceValue}
-                                            controls
-                                            className="w-full aspect-video max-h-[560px]"
-                                          />
-                                        </div>
-                                      )}
+                                      {item.resourceType === "video" && (() => {
+                                        const embedUrl = getEmbedVideoUrl(item.resourceValue);
+                                        return embedUrl ? (
+                                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                                            <iframe
+                                              src={embedUrl}
+                                              title={item.title}
+                                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                              allowFullScreen
+                                              className="w-full aspect-video max-h-[560px] border-0"
+                                            />
+                                          </div>
+                                        ) : (
+                                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                                            <video
+                                              src={item.resourceValue}
+                                              controls
+                                              className="w-full aspect-video max-h-[560px]"
+                                            />
+                                          </div>
+                                        );
+                                      })()}
 
                                       {item.resourceType === "url" && (
                                         <a

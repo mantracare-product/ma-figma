@@ -153,6 +153,14 @@ export default function Signup() {
       }
 
       localStorage.setItem("verify_origin", "signup");
+      localStorage.removeItem("onboarding_complete");
+      localStorage.removeItem("user_organization");
+      sessionStorage.setItem("mantra_just_signed_up", "1");
+      Object.keys(sessionStorage).forEach((k) => {
+        if (k.startsWith("mantra_nurture_session_")) {
+          sessionStorage.removeItem(k);
+        }
+      });
       localStorage.setItem("login_email", cleanEmail);
       if (cleanWebsite) {
         localStorage.setItem("signup_website", cleanWebsite);

@@ -41,6 +41,10 @@ import {
 } from "../../../lib/useProcessStore";
 import { initializeFreshSignupWorkspace } from "../../../lib/onboardingWorkspace";
 import {
+  INITIAL_CATEGORIES,
+  getIndustriesForCategory,
+} from "../../../data/industryReferenceData";
+import {
   ALL_REQUIREMENT_NAMES,
   computeDefaultCategory,
   computeRecommendedTier,
@@ -80,82 +84,11 @@ export const COUNTRIES = [
   "Other",
 ];
 
-export const INDUSTRY_OPTIONS = [
-  "Healthcare & Clinic",
-  "Dental Practice",
-  "Wellness & Therapy",
-  "Veterinary Care",
-  "Legal & Advisory",
-  "Home & Field Services",
-  "IT & Tech",
-  "Other Business",
-];
+export const INDUSTRY_OPTIONS = INITIAL_CATEGORIES.filter((c) => c.isActive).map((c) => c.name);
 
-export const CATEGORY_SPECIALTIES: Record<string, string[]> = {
-  "Healthcare & Clinic": [
-    "General Physician",
-    "Dentist",
-    "Dermatologist",
-    "Cardiologist",
-    "Pediatrician",
-    "Therapist / Mental Health",
-    "Orthopedic",
-    "Gynecologist / OBGYN",
-    "Ophthalmologist",
-    "ENT Specialist",
-    "Physical Therapy",
-    "Diagnostics",
-  ],
-  "Dental Practice": [
-    "General Dentist",
-    "Orthodontist",
-    "Periodontist",
-    "Endodontist",
-    "Pediatric Dentist",
-    "Oral Surgeon",
-  ],
-  "Wellness & Therapy": [
-    "Psychologist",
-    "Licensed Counselor",
-    "Life & Health Coach",
-    "Chiropractor",
-    "Acupuncturist",
-    "Nutritionist",
-  ],
-  "Veterinary Care": [
-    "Small Animal Clinic",
-    "General Veterinary",
-    "Emergency Pet Hospital",
-    "Equine / Large Animal",
-    "Exotic Animals",
-  ],
-  "Legal & Advisory": [
-    "Law Firm",
-    "Accounting & CPA",
-    "Financial Advisory",
-    "Estate Planning",
-    "Tax Consulting",
-  ],
-  "Home & Field Services": [
-    "HVAC & Climate",
-    "Plumbing",
-    "Electrical",
-    "Roofing & Construction",
-    "Cleaning Services",
-  ],
-  "IT & Tech": [
-    "Software & SaaS",
-    "IT Support & Managed Services",
-    "Cybersecurity",
-    "Web & App Development",
-  ],
-  "Other Business": [
-    "Consulting",
-    "Retail & Commerce",
-    "Automotive",
-    "Custom Service",
-  ],
-};
+export const CATEGORY_SPECIALTIES: Record<string, string[]> = Object.fromEntries(
+  INITIAL_CATEGORIES.map((c) => [c.name, c.industries])
+);
 
 const ALL_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 
@@ -847,7 +780,9 @@ export default function Onboarding() {
     return inviteSession?.confirmedData?.country || "India";
   });
   const [selectedIndustry, setSelectedIndustry] = useState(() => {
-    return inviteSession?.confirmedData?.industry || "Healthcare & Clinic";
+    const raw = inviteSession?.confirmedData?.industry || "Healthcare";
+    if (raw === "Healthcare & Clinic") return "Healthcare";
+    return INDUSTRY_OPTIONS.includes(raw) ? raw : INITIAL_CATEGORIES[0]?.name || "Healthcare";
   });
   const [selectedServiceCategory, setSelectedServiceCategory] = useState(() => {
     return (
@@ -857,9 +792,9 @@ export default function Onboarding() {
     );
   });
 
-  // Keep category specialty in sync when industry changes
+  // Keep industry in sync when industry category changes
   useEffect(() => {
-    const specs = CATEGORY_SPECIALTIES[selectedIndustry] || [];
+    const specs = getIndustriesForCategory(selectedIndustry);
     if (specs.length > 0 && !specs.includes(selectedServiceCategory)) {
       setSelectedServiceCategory(specs[0]);
     }
@@ -1332,6 +1267,12 @@ export default function Onboarding() {
     localStorage.setItem("active_organization_name", cleanOrgName);
     localStorage.setItem("onboarding_complete", "true");
     localStorage.removeItem("verify_origin");
+    sessionStorage.setItem("mantra_just_signed_up", "1");
+    Object.keys(sessionStorage).forEach((k) => {
+      if (k.startsWith("mantra_nurture_session_")) {
+        sessionStorage.removeItem(k);
+      }
+    });
     if (isPricingFlow) {
       localStorage.removeItem("pricing_flow_selection");
       localStorage.removeItem("pending_onboarding_payment");
@@ -1565,19 +1506,19 @@ export default function Onboarding() {
                   required
                 />
 
-                {/* 3. Industry (Pre-filled) */}
+                {/* 3. Industry Category (from Admin catalog) */}
                 <CustomDropdown
-                  label="Industry"
+                  label="Industry category"
                   options={INDUSTRY_OPTIONS}
                   value={selectedIndustry}
                   onChange={(val) => setSelectedIndustry(val)}
                   required
                 />
 
-                {/* 4. Primary Service & Specialty (Pre-filled) */}
+                {/* 4. Industry (from Admin catalog) */}
                 <CustomDropdown
-                  label="Primary service & category"
-                  options={CATEGORY_SPECIALTIES[selectedIndustry] || []}
+                  label="Industry"
+                  options={getIndustriesForCategory(selectedIndustry)}
                   value={selectedServiceCategory}
                   onChange={(val) => setSelectedServiceCategory(val)}
                   required

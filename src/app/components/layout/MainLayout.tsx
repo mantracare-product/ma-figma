@@ -8,6 +8,7 @@ import { useSidebar } from "../../context/SidebarContext";
 import { useSidebarMenu } from "../../context/SidebarMenuContext";
 import TopBarNotificationBell from "./TopBarNotificationBell";
 import TeamMemberDrawer, { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
+import TaskNurturePopup from "../tasks/TaskNurturePopup";
 import { useAuth } from "../../context/AuthContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { HowItWorksModal } from "../help/HowItWorksModal";
@@ -126,6 +127,14 @@ export default function MainLayout() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         member={profileMember}
+      />
+
+      {/* Feature Nurture Entry Popup */}
+      <TaskNurturePopup
+        userId={String((user as any)?.id || user?.email || "usr-lead-physician")}
+        userName={user?.name || "Dr. Alistair Mehta"}
+        surface="client"
+        baseRoute="/tasks"
       />
 
       {/* Global How It Works Modal Fallback */}

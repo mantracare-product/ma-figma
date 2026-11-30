@@ -22,6 +22,14 @@ export default function GuestRoute({ children }: GuestRouteProps) {
       return <>{children}</>;
     }
 
+    if (
+      location.pathname === "/signup" ||
+      location.pathname === "/login" ||
+      location.pathname === "/verify"
+    ) {
+      return <>{children}</>;
+    }
+
     const isSignup =
       (location.state as any)?.from === "signup" ||
       localStorage.getItem("verify_origin") === "signup";
