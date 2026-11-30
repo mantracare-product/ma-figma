@@ -619,6 +619,518 @@ export const INITIAL_TASKS: TaskEntity[] = [
   },
 ];
 
+interface DemoPopupSpec {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  surface: "client" | "portal";
+  trigger: {
+    event: "on_login" | "on_signup" | "on_page_visit" | "scheduled";
+    pagePath?: string;
+    scheduledAt?: string;
+  };
+  targetRole: string;
+  isImportant?: boolean;
+  scopeCategory?: string;
+  observers?: Array<{ id: string; name: string; role: string }>;
+  items: Array<{
+    id: string;
+    title: string;
+    description: string;
+    checklistId: string;
+    checklistTitle: string;
+    isImportant?: boolean;
+    resource?: {
+      type: "image" | "video" | "url";
+      source?: "upload" | "url";
+      value: string;
+      name?: string;
+    };
+  }>;
+}
+
+function buildDemoPopupTask(spec: DemoPopupSpec): TaskEntity {
+  const isPortal = spec.surface === "portal";
+  const isAllUsers = spec.targetRole === "All Users" || spec.targetRole === "Client Portal";
+  const respId = isPortal ? "all-portal-users" : isAllUsers ? "all-app-users" : `role-${spec.id}`;
+  const respName = isAllUsers ? "All Users" : spec.targetRole;
+  const scopeCat = spec.scopeCategory || "Healthcare";
+
+  const checklistsMap = new Map<string, { id: string; title: string; items: any[] }>();
+  spec.items.forEach((it) => {
+    if (!checklistsMap.has(it.checklistId)) {
+      checklistsMap.set(it.checklistId, { id: it.checklistId, title: it.checklistTitle, items: [] });
+    }
+    checklistsMap.get(it.checklistId)!.items.push({
+      id: it.id,
+      text: it.title,
+      isCompleted: false,
+      isImportant: Boolean(it.isImportant),
+    });
+  });
+
+  return {
+    id: spec.id,
+    code: spec.code,
+    title: spec.title,
+    description: spec.description,
+    taskType: "feature_nurture",
+    nurture: {
+      enabled: true,
+      description: spec.description,
+      status: "live",
+      audience: [spec.surface],
+      trigger: spec.trigger,
+      popup: { maxShows: 3, gapDays: 1, stopOnStart: true, stopOnComplete: true },
+    },
+    creator: { id: "admin-1", name: "Platform Administrator", role: "SuperAdmin" },
+    createdAt: "2026-11-30 09:00 AM",
+    updatedAt: "2026-11-30 09:00 AM",
+    status: "pending",
+    stageName: "Task Created",
+    stageId: "task-stg-created",
+    workflowId: "wf-tasks-default",
+    workflowName: "Clinical & Operational Tasks",
+    isImportant: Boolean(spec.isImportant),
+    scopeLevel: "admin",
+    targetRole: spec.targetRole,
+    scopingRules: [
+      {
+        id: `sc-${spec.id}`,
+        industryCategory: scopeCat,
+        industries: [],
+        locations: [],
+      },
+    ],
+    assignee: {
+      scopeLevel: "org_role",
+      assigneeName: respName,
+      roleName: spec.targetRole,
+      adminScopeName: scopeCat,
+    },
+    assignees: [
+      {
+        scopeLevel: "org_role",
+        assigneeName: respName,
+        roleName: spec.targetRole,
+        adminScopeName: scopeCat,
+      },
+    ],
+    responsiblePeople: [
+      { id: respId, name: respName, role: spec.targetRole, type: "org_role", category: scopeCat },
+    ],
+    responsibleType: "org_role",
+    studioItems: spec.items.map((it, idx) => ({
+      id: it.id,
+      title: it.title,
+      description: it.description,
+      checklistId: it.checklistId,
+      checklistTitle: it.checklistTitle,
+      resource: it.resource,
+      isImportant: Boolean(it.isImportant),
+      order: idx,
+      completion: {},
+    })),
+    checklists: Array.from(checklistsMap.values()),
+    observers: spec.observers || [],
+    subtasks: [],
+    attachments: [],
+  };
+}
+
+const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
+  buildDemoPopupTask({
+    id: "tsk-demo-app-signup",
+    code: "TSK-201",
+    title: "Welcome to MantraAssist — Workspace Quickstart",
+    description: "Complete these essential setup steps to configure your clinic workspace, telephony, and team.",
+    surface: "client",
+    trigger: { event: "on_signup" },
+    targetRole: "All Users",
+    isImportant: true,
+    observers: [{ id: "obs-demo-1", name: "Dr. Alistair Mehta", role: "Lead Physician" }],
+    items: [
+      {
+        id: "demo-201-1",
+        title: "Watch the 2-minute workspace walkthrough",
+        description: "See how AI Receptionist, Tasks, and Patient Portal work together.",
+        checklistId: "chk-201-1",
+        checklistTitle: "1. Organization Setup",
+        isImportant: true,
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://youtu.be/211UG5b9swI",
+          name: "Workspace Walkthrough",
+        },
+      },
+      {
+        id: "demo-201-2",
+        title: "Verify clinic hours & primary location",
+        description: "Confirm your opening hours and address for automated patient booking.",
+        checklistId: "chk-201-1",
+        checklistTitle: "1. Organization Setup",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80",
+          name: "Clinic Setup",
+        },
+      },
+      {
+        id: "demo-201-3",
+        title: "Configure AI telephony & call routing",
+        description: "Connect your clinic phone line so AI can answer and triage calls 24/7.",
+        checklistId: "chk-201-2",
+        checklistTitle: "2. Team & Telephony",
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+          name: "Telephony Setup",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-login",
+    code: "TSK-202",
+    title: "What's New: AI Scribe & Smart Task Studio",
+    description: "Explore the latest release designed to cut clinical documentation time in half.",
+    surface: "client",
+    trigger: { event: "on_login" },
+    targetRole: "All Users",
+    isImportant: true,
+    observers: [{ id: "obs-demo-2", name: "Elena Rostova", role: "Care Coordinator" }],
+    items: [
+      {
+        id: "demo-202-1",
+        title: "Preview Smart Task Studio & Sequential Checklists",
+        description: "Watch how guided checklists keep every team member aligned.",
+        checklistId: "chk-202-1",
+        checklistTitle: "Feature Highlights",
+        isImportant: true,
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+          name: "Feature Highlights Video",
+        },
+      },
+      {
+        id: "demo-202-2",
+        title: "Review Clinical AI Scribe Templates",
+        description: "One-click SOAP note generation directly from patient encounters.",
+        checklistId: "chk-202-1",
+        checklistTitle: "Feature Highlights",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80",
+          name: "AI Scribe Preview",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-tasks",
+    code: "TSK-203",
+    title: "Mastering Sequential Checklists & Team Tasks",
+    description: "Learn how to assign, track, and complete multi-step clinical workflows.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/tasks" },
+    targetRole: "All Users",
+    items: [
+      {
+        id: "demo-203-1",
+        title: "Create your first team checklist",
+        description: "Group deliverables into clear sequential steps with attachments.",
+        checklistId: "chk-203-1",
+        checklistTitle: "Tasks Guide",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+          name: "Tasks Workflow",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-clients",
+    code: "TSK-204",
+    title: "Patient Intake & Contact Directory Tour",
+    description: "Manage patient demographics, insurance cards, and visit history in one view.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/clients" },
+    targetRole: "Lead Physician",
+    items: [
+      {
+        id: "demo-204-1",
+        title: "Explore unified patient profiles",
+        description: "Access clinical notes, documents, and billing status from a single screen.",
+        checklistId: "chk-204-1",
+        checklistTitle: "Directory Essentials",
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+          name: "Patient Directory Tour",
+        },
+      },
+      {
+        id: "demo-204-2",
+        title: "Verify insurance & intake forms",
+        description: "Automated eligibility checks run prior to every scheduled visit.",
+        checklistId: "chk-204-1",
+        checklistTitle: "Directory Essentials",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&w=1200&q=80",
+          name: "Patient Intake",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-appointments",
+    code: "TSK-205",
+    title: "Automated Appointment Reminders & No-Show Prevention",
+    description: "Reduce missed visits with SMS, WhatsApp, and voice confirmation workflows.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/appointments" },
+    targetRole: "All Users",
+    items: [
+      {
+        id: "demo-205-1",
+        title: "Enable 24-hour patient reminders",
+        description: "Automatically confirm or reschedule upcoming clinic appointments.",
+        checklistId: "chk-205-1",
+        checklistTitle: "Scheduling Setup",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1200&q=80",
+          name: "Calendar Reminders",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-chats",
+    code: "TSK-206",
+    title: "Omnichannel Inbox: WhatsApp, SMS & Email Agents",
+    description: "Respond to patient inquiries across every channel from one unified inbox.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/chats" },
+    targetRole: "All Users",
+    items: [
+      {
+        id: "demo-206-1",
+        title: "Test AI-assisted replies in Chats",
+        description: "Draft accurate responses using your clinic knowledge base.",
+        checklistId: "chk-206-1",
+        checklistTitle: "Inbox Walkthrough",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80",
+          name: "Omnichannel Inbox",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-scribe",
+    code: "TSK-207",
+    title: "AI Scribe Clinical Note Generation Guide",
+    description: "Capture ambient consultations and export structured SOAP notes in seconds.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/scribe" },
+    targetRole: "Physician",
+    items: [
+      {
+        id: "demo-207-1",
+        title: "Record a sample encounter",
+        description: "See real-time transcription and ICD-10 coding suggestions.",
+        checklistId: "chk-207-1",
+        checklistTitle: "AI Scribe Quickstart",
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+          name: "AI Scribe Demo",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-invoices",
+    code: "TSK-208",
+    title: "Smart Billing & Claims Reconciliation",
+    description: "Track patient invoices, ERA postings, and pending insurance claims effortlessly.",
+    surface: "client",
+    trigger: { event: "on_page_visit", pagePath: "/invoices" },
+    targetRole: "All Users",
+    items: [
+      {
+        id: "demo-208-1",
+        title: "Review automated invoice generation",
+        description: "Send payment links directly to the patient portal.",
+        checklistId: "chk-208-1",
+        checklistTitle: "Billing Overview",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
+          name: "Billing & Invoices",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-app-scheduled",
+    code: "TSK-209",
+    title: "Q4 HIPAA & Compliance Readiness Checklist",
+    description: "Scheduled quarterly audit for clinic staff permissions and data security.",
+    surface: "client",
+    trigger: { event: "scheduled", scheduledAt: "2026-11-01T09:00" },
+    targetRole: "All Users",
+    isImportant: true,
+    items: [
+      {
+        id: "demo-209-1",
+        title: "Audit active team roles & access logs",
+        description: "Ensure only authorized personnel have access to PHI.",
+        checklistId: "chk-209-1",
+        checklistTitle: "Compliance Audit",
+        isImportant: true,
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
+          name: "Security Audit",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-portal-login",
+    code: "TSK-210",
+    title: "Welcome to Your Patient Care Portal",
+    description: "Everything you need for your upcoming visit, tasks, and care plan in one place.",
+    surface: "portal",
+    trigger: { event: "on_login" },
+    targetRole: "Client Portal",
+    isImportant: true,
+    items: [
+      {
+        id: "demo-210-1",
+        title: "Watch your 1-minute Patient Portal tour",
+        description: "Learn how to view tasks, upload documents, and message your care team.",
+        checklistId: "chk-210-1",
+        checklistTitle: "1. Getting Started",
+        isImportant: true,
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+          name: "Patient Portal Tour",
+        },
+      },
+      {
+        id: "demo-210-2",
+        title: "Complete your pre-visit health questionnaire",
+        description: "Helps your doctor prepare before your appointment.",
+        checklistId: "chk-210-2",
+        checklistTitle: "2. Pre-Visit Prep",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1200&q=80",
+          name: "Pre-Visit Checklist",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-portal-tasks",
+    code: "TSK-211",
+    title: "How to Complete Your Care Tasks & Checklists",
+    description: "Follow your care team's step-by-step instructions and mark each item done.",
+    surface: "portal",
+    trigger: { event: "on_page_visit", pagePath: "/patient/tasks" },
+    targetRole: "Client Portal",
+    items: [
+      {
+        id: "demo-211-1",
+        title: "Review each care step in order",
+        description: "Completed steps automatically notify your clinical care coordinator.",
+        checklistId: "chk-211-1",
+        checklistTitle: "Care Tasks Guide",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=80",
+          name: "Patient Care Tasks",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-portal-book",
+    code: "TSK-212",
+    title: "Online Appointment Booking & Check-In Guide",
+    description: "Schedule your visit or check in from your phone before arriving at the clinic.",
+    surface: "portal",
+    trigger: { event: "on_page_visit", pagePath: "/patient/book" },
+    targetRole: "Client Portal",
+    items: [
+      {
+        id: "demo-212-1",
+        title: "Choose your preferred provider & time slot",
+        description: "Instant confirmation with calendar reminders.",
+        checklistId: "chk-212-1",
+        checklistTitle: "Booking Guide",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80",
+          name: "Online Booking",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-portal-bill",
+    code: "TSK-213",
+    title: "Viewing Statements & Making Online Payments",
+    description: "View itemized visit statements and pay securely online anytime.",
+    surface: "portal",
+    trigger: { event: "on_page_visit", pagePath: "/patient/bill" },
+    targetRole: "Client Portal",
+    items: [
+      {
+        id: "demo-213-1",
+        title: "Download statements or pay via card/UPI",
+        description: "Receipts are saved automatically in your portal.",
+        checklistId: "chk-213-1",
+        checklistTitle: "Billing Help",
+        resource: {
+          type: "image",
+          source: "url",
+          value: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1200&q=80",
+          name: "Online Payments",
+        },
+      },
+    ],
+  }),
+];
+
+INITIAL_TASKS.push(...DEMO_MANAGEMENT_TASKS);
+
 export function getPersonTaskProgress(task: TaskEntity, personIdOrName?: string) {
   const items = task.studioItems || [];
   if (items.length === 0) {

@@ -375,27 +375,26 @@ export default function TaskDetailPage() {
               </>
             )}
 
-            {/* Importance star */}
-            <button
-              type="button"
-              onClick={() => {
-                updateTask(task.id, { isImportant: !task.isImportant });
-                toast.success(task.isImportant ? "Unmarked important" : "Marked as important");
-              }}
-              className={`p-1.5 rounded-xl border transition-colors cursor-pointer shadow-2xs ${
-                task.isImportant
-                  ? "border-amber-200 bg-amber-50 text-amber-600"
-                  : "border-gray-200 bg-white text-slate-400 hover:text-amber-500"
-              }`}
-              title={task.isImportant ? "Important" : "Mark as important"}
-            >
-              <Star className={`w-4 h-4 ${task.isImportant ? "fill-amber-500" : ""}`} />
-            </button>
-            {task.isImportant && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-                <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+            {/* Important badge (single star pill; clickable to toggle when !isMyTask) */}
+            {(task.isImportant || !isMyTask) && (
+              <button
+                type="button"
+                disabled={isMyTask}
+                onClick={() => {
+                  if (isMyTask) return;
+                  updateTask(task.id, { isImportant: !task.isImportant });
+                  toast.success(task.isImportant ? "Unmarked important" : "Marked as important");
+                }}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-colors ${
+                  task.isImportant
+                    ? "bg-amber-50 text-amber-800 border-amber-200/80"
+                    : "bg-white text-slate-500 border-slate-200 hover:border-amber-200 hover:text-amber-600"
+                } ${!isMyTask ? "cursor-pointer" : "cursor-default"}`}
+                title={task.isImportant ? "Important" : "Mark as important"}
+              >
+                <Star className={`w-3 h-3 ${task.isImportant ? "fill-amber-500 text-amber-500" : "text-slate-400"}`} />
                 <span>Important</span>
-              </span>
+              </button>
             )}
           </div>
         </div>
