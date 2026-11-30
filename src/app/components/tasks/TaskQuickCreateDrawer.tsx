@@ -33,6 +33,7 @@ import {
   Download,
   Search,
   ListTodo,
+  Play,
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { CircularProgressRing } from "../ui/CircularProgressRing";
@@ -1845,12 +1846,15 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
 
-          {/* 3. Task Responsible */}
+          {/* 3. Assignee */}
           <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-slate-900">
-                Task responsible
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold text-slate-900">
+                  Assignee
+                </span>
+                <InfoTooltip content="Select the team member or contact this task is assigned to." />
+              </div>
               {!isAdmin && (
                 <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
                   <button
@@ -2435,35 +2439,27 @@ export default function TaskQuickCreateDrawer({
             </div>
 
             <div className="flex items-center gap-2">
-              {/* Segmented Switcher: Builder vs Preview */}
-              <div className="inline-flex p-0.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setStudioTab("builder")}
-                  className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-                    studioTab === "builder"
-                      ? "bg-white text-slate-900 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Builder</span>
-                </button>
+              {studioTab === "builder" ? (
                 <button
                   type="button"
                   onClick={() => setStudioTab("preview")}
-                  className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-                    studioTab === "preview"
-                      ? "bg-white text-slate-900 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  <Eye className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Task Preview</span>
+                  <Eye className="w-3.5 h-3.5 text-[#1456f0]" />
+                  <span>Show Preview</span>
                 </button>
-              </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setStudioTab("builder")}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Back</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -2639,353 +2635,342 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
 
-          {/* ── SUB-VIEW B: LIVE TASK PREVIEW ── */}
+          {/* ── SUB-VIEW B: TASK PREVIEW (Matches Task / Patient Portal Page) ── */}
           {studioTab === "preview" && (
-            <div className="space-y-4 animate-in fade-in duration-150">
-              {/* Preview Mode Callout Banner */}
-              <div className="bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/80 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                  <span className="font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Live Assignee Preview
-                  </span>
-                  <span className="text-slate-500 truncate hidden sm:inline">
-                    &bull; Simulates how assignees interact with this task on their screen
+            <div className="space-y-5 animate-in fade-in duration-150">
+              {isImportant && (
+                <div className="flex justify-end">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                    <span>High Priority</span>
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStudioTab("builder")}
-                  className="px-2.5 py-1 bg-white hover:bg-slate-50 text-slate-700 font-bold border border-slate-200 rounded-lg text-[11px] shrink-0 transition-colors shadow-2xs cursor-pointer"
-                >
-                  Back to Builder
-                </button>
-              </div>
+              )}
 
-              {/* 1. Task Info Block (Single-Column) */}
-              <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
-                        TSK-PREVIEW
-                      </span>
-                      {!isAdmin && (
-                        <>
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                            {selectedPipeline?.name || "Task Pipeline"}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                            {stageName}
-                          </span>
-                        </>
-                      )}
-                    </div>
+              {/* 1. Task Info Block */}
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1 min-w-0 flex-1">
                     <h2
-                      className="text-base sm:text-lg font-bold text-slate-900 tracking-tight"
+                      className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {title.trim() || "Untitled Task"}
                     </h2>
-                    <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap leading-relaxed">
-                      {description.trim() || "No description provided."}
+                    <p className="text-xs text-slate-500">
+                      {currentResponsiblePeople.length > 0
+                        ? `Assigned to ${currentResponsiblePeople.map((p) => p.name).join(", ")}`
+                        : "No assignees selected"}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {isImportant && (
-                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold shrink-0">
-                        <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                        <span>Important</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Metadata: Schedule & Progress */}
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-4 flex-wrap text-slate-600">
-                    {!isAdmin && deadlineFormatted && (
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="font-medium">Due {deadlineFormatted}</span>
-                      </div>
-                    )}
-                    {!isAdmin && repeatEnabled && (
-                      <div className="flex items-center gap-1.5">
-                        <Repeat className="w-3.5 h-3.5 text-slate-400" />
-                        <span>
-                          Repeats every {repeatInterval} {repeatUnit}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Progress Ring */}
-                  <div className="flex items-center gap-2">
+                  <div className="shrink-0 flex items-center">
                     <CircularProgressRing
                       value={previewDoneCount}
                       max={studioItems.length}
-                      size={24}
-                      strokeWidth={3}
+                      size={36}
+                      strokeWidth={3.5}
                       indicatorColor={
                         previewDoneCount === studioItems.length && studioItems.length > 0
                           ? "#10b981"
                           : "#1456f0"
                       }
                     />
-                    <span className="font-mono text-xs font-bold text-slate-800 tabular-nums">
-                      {previewDoneCount}/{studioItems.length} items ({previewPercent}%)
-                    </span>
                   </div>
                 </div>
 
-                {/* Responsible Assignees & Observers */}
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Responsible:
-                    </span>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {currentResponsiblePeople.length > 0 ? (
-                        currentResponsiblePeople.map((p, idx) => (
-                          <span
-                            key={idx}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200/80"
-                          >
-                            <User className="w-3 h-3 text-slate-400" />
-                            <span>{p.name}</span>
-                          </span>
-                        ))
-                      ) : (
-                        <span className="text-slate-400 italic">No assignees selected</span>
-                      )}
-                    </div>
+                {/* Description */}
+                {description.trim() && (
+                  <div className="px-4 py-3 rounded-lg bg-slate-50/80 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                    {description.trim()}
+                  </div>
+                )}
+
+                {/* Task Details Strip & Actions */}
+                <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-slate-100 text-xs text-slate-600">
+                  <div className="flex items-center gap-4 flex-wrap">
+                    {!isAdmin && deadlineFormatted && (
+                      <div className="flex items-center gap-1.5 font-medium">
+                        <Calendar className="w-4 h-4 text-blue-600" />
+                        <span>Due: {deadlineFormatted}</span>
+                      </div>
+                    )}
+
+                    {studioItems.length > 0 && (
+                      <div className="flex items-center gap-1.5 font-medium">
+                        <Clock className="w-4 h-4 text-slate-400" />
+                        <span>
+                          {previewDoneCount}/{studioItems.length} items completed ({previewPercent}%)
+                        </span>
+                      </div>
+                    )}
                   </div>
 
-                  {observers.length > 0 && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Observers:
-                      </span>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {observers.map((o) => (
-                          <span
-                            key={o.id}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-semibold border border-blue-100"
-                          >
-                            <Eye className="w-3 h-3 text-blue-500" />
-                            <span>{o.name}</span>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 text-[#1456f0]" />
+                      <span>Start</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextDone: Record<string, boolean> = {};
+                        studioItems.forEach((it) => {
+                          nextDone[it.id] = true;
+                        });
+                        setPreviewDoneItems(nextDone);
+                        toast.success("Task marked as done (Preview)");
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                    >
+                      <CheckSquare className="w-3.5 h-3.5" />
+                      <span>Mark as done</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* 2. Deliverables List Preview */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between px-1">
-                  <span
-                    className="text-xs font-bold uppercase tracking-wider text-slate-500"
+              {/* 2. Checklists */}
+              {studioItems.length > 0 && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between px-2">
+                    <h2
+                      className="text-xs font-bold uppercase tracking-wider text-slate-500"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Checklists ({studioItems.length})
+                    </h2>
+                    <span className="text-xs text-slate-400 font-medium">
+                      Check off each item as completed
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {studioChecklists
+                      .map((chk) => ({
+                        ...chk,
+                        chkItems: studioItems.filter(
+                          (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
+                        ),
+                      }))
+                      .filter((g) => g.chkItems.length > 0)
+                      .map((group) => (
+                        <div
+                          key={group.id}
+                          className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3"
+                        >
+                          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                            <div className="flex items-center gap-2">
+                              <ListTodo className="w-4 h-4 text-[#1456f0]" />
+                              <span className="text-xs sm:text-sm font-bold text-slate-900">{group.title}</span>
+                            </div>
+                            <span className="text-[11px] font-medium text-slate-500">
+                              {group.chkItems.filter((it) => Boolean(previewDoneItems[it.id])).length}/{group.chkItems.length} done
+                            </span>
+                          </div>
+                          <div className="space-y-2.5">
+                            {group.chkItems.map((item, idx) => {
+                              const isDone = Boolean(previewDoneItems[item.id]);
+
+                              return (
+                                <div
+                                  key={item.id}
+                                  className={`rounded-2xl border p-4 space-y-3 transition-all ${
+                                    isDone
+                                      ? "bg-emerald-50/20 border-emerald-200/80"
+                                      : "bg-white border-slate-200/90 shadow-xs hover:border-slate-300"
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                                      <span
+                                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
+                                          isDone
+                                            ? "bg-emerald-600 text-white"
+                                            : "bg-blue-50 text-blue-700 border border-blue-200/70"
+                                        }`}
+                                      >
+                                        {isDone ? "✓" : idx + 1}
+                                      </span>
+                                      <div className="min-w-0 flex-1">
+                                        <h4
+                                          className={`text-sm font-bold leading-snug ${
+                                            isDone ? "line-through text-slate-400" : "text-slate-900"
+                                          }`}
+                                          style={{ fontFamily: "Outfit, sans-serif" }}
+                                        >
+                                          {item.title || `Item ${idx + 1}`}
+                                        </h4>
+                                        {item.description && (
+                                          <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap leading-relaxed">
+                                            {item.description}
+                                          </p>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      {item.isImportant && (
+                                        <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setPreviewDoneItems((prev) => ({
+                                            ...prev,
+                                            [item.id]: !prev[item.id],
+                                          }));
+                                          if (!isDone) {
+                                            toast.success(`Completed "${item.title || "Item"}" (Preview)`);
+                                          }
+                                        }}
+                                        className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
+                                          isDone
+                                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                                            : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
+                                        }`}
+                                        style={{ fontFamily: "Outfit, sans-serif" }}
+                                      >
+                                        {isDone ? (
+                                          <>
+                                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                            <span>Completed</span>
+                                            <span className="text-[10px] opacity-75 font-normal">(Undo)</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
+                                            <span>Mark as done</span>
+                                          </>
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {item.resourceType !== "none" && item.resourceValue && (
+                                    <div className="pt-1 w-full">
+                                      {item.resourceType === "image" && (
+                                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                                          <img
+                                            src={item.resourceValue}
+                                            alt={item.title}
+                                            className="w-full h-auto max-h-[560px] object-contain"
+                                            onError={(e) => {
+                                              (e.target as HTMLElement).style.display = "none";
+                                            }}
+                                          />
+                                        </div>
+                                      )}
+
+                                      {item.resourceType === "video" && (
+                                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                                          <video
+                                            src={item.resourceValue}
+                                            controls
+                                            className="w-full aspect-video max-h-[560px]"
+                                          />
+                                        </div>
+                                      )}
+
+                                      {item.resourceType === "url" && (
+                                        <a
+                                          href={item.resourceValue}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                                        >
+                                          <LinkIcon className="w-3.5 h-3.5 shrink-0" />
+                                          <span className="truncate">{item.resourceValue}</span>
+                                        </a>
+                                      )}
+
+                                      {item.resourceType === "file" && (
+                                        <a
+                                          href={item.resourceValue}
+                                          download={item.resourceName || "document"}
+                                          className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                                        >
+                                          <div className="flex items-center gap-2 min-w-0">
+                                            <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                                            <span className="truncate">{item.resourceName || "Download Document"}</span>
+                                            {item.resourceSize && (
+                                              <span className="text-[10px] text-slate-400 font-mono">
+                                                ({item.resourceSize})
+                                              </span>
+                                            )}
+                                          </div>
+                                          <Download className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                        </a>
+                                      )}
+
+                                      {item.resourceType === "html" && (
+                                        <div className="w-full rounded-xl border border-slate-200 overflow-hidden bg-white p-3">
+                                          <iframe
+                                            srcDoc={`<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;}*,*::before,*::after{box-sizing:border-box;}body>div,body>table,body>section,body>article,body>main,body>center{max-width:100%!important;width:100%!important;margin:0!important;}img,table,video{max-width:100%;height:auto;}</style>${item.resourceValue}`}
+                                            sandbox="allow-same-origin"
+                                            title={item.title}
+                                            onLoad={(e) => {
+                                              const doc = e.currentTarget.contentWindow?.document;
+                                              const h = doc?.body?.scrollHeight || doc?.documentElement?.scrollHeight;
+                                              if (h) {
+                                                e.currentTarget.style.height = `${h}px`;
+                                              }
+                                            }}
+                                            className="w-full block border-0"
+                                          />
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. Resources & Files */}
+              {taskAttachments.length > 0 && (
+                <div className="space-y-3">
+                  <h2
+                    className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    Checklists ({studioItems.length})
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    Click &ldquo;Mark as done&rdquo; below to test completion
-                  </span>
-                </div>
-
-                {studioItems.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-slate-200/90 p-8 text-center text-slate-500 text-xs">
-                    No checklists added yet. Switch to the Builder tab to add items.
-                  </div>
-                ) : (
-                  studioChecklists
-                    .map((chk) => ({
-                      ...chk,
-                      chkItems: studioItems.filter(
-                        (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
-                      ),
-                    }))
-                    .filter((g) => g.chkItems.length > 0)
-                    .map((group) => (
-                      <div
-                        key={group.id}
-                        className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 space-y-3"
-                      >
-                        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                          <div className="flex items-center gap-2">
-                            <ListTodo className="w-4 h-4 text-[#1456f0]" />
-                            <span className="text-xs font-bold text-slate-900">{group.title}</span>
-                          </div>
-                          <span className="text-[11px] font-medium text-slate-500">
-                            {group.chkItems.filter((it) => Boolean(previewDoneItems[it.id])).length}/{group.chkItems.length} done
-                          </span>
-                        </div>
-                        <div className="space-y-2.5">
-                          {group.chkItems.map((item, idx) => {
-                    const isDone = Boolean(previewDoneItems[item.id]);
-
-                    return (
-                      <div
-                        key={item.id}
-                        className={`rounded-2xl border p-4 transition-all ${
-                          isDone
-                            ? "bg-emerald-50/40 border-emerald-200"
-                            : "bg-white border-slate-200/90 shadow-xs hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                            <span
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-[11px] font-bold shrink-0 mt-0.5 ${
-                                isDone
-                                  ? "bg-emerald-600 text-white"
-                                  : "bg-slate-100 text-slate-700 border border-slate-200"
-                              }`}
-                            >
-                              {isDone ? "✓" : idx + 1}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <h4
-                                  className={`text-xs font-bold transition-colors ${
-                                    isDone ? "line-through text-slate-400" : "text-slate-900"
-                                  }`}
-                                  style={{ fontFamily: "Outfit, sans-serif" }}
-                                >
-                                  {item.title || `Item ${idx + 1}`}
-                                </h4>
-                                {item.isImportant && (
-                                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                                )}
-                              </div>
-                              {item.description && (
-                                <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap leading-relaxed">
-                                  {item.description}
-                                </p>
-                              )}
+                    Resources &amp; Files ({taskAttachments.length})
+                  </h2>
+                  <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {taskAttachments.map((att) => (
+                        <a
+                          key={att.id}
+                          href={att.url}
+                          download={att.name}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                              <FileText className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-900 truncate">{att.name}</p>
+                              {att.size && <p className="text-[11px] text-slate-400">{att.size}</p>}
                             </div>
                           </div>
-
-                          {/* Toggle Done simulation button */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPreviewDoneItems((prev) => ({
-                                ...prev,
-                                [item.id]: !prev[item.id],
-                              }));
-                              if (!isDone) {
-                                toast.success(`Completed "${item.title || "Item"}" (Preview)`);
-                              }
-                            }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
-                              isDone
-                                ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                                : "bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 hover:border-emerald-300 hover:text-emerald-700"
-                            }`}
-                            style={{ fontFamily: "Outfit, sans-serif" }}
-                          >
-                            {isDone ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                                <span>Done</span>
-                                <span className="text-[10px] opacity-75 ml-0.5">(Undo)</span>
-                              </>
-                            ) : (
-                              <>
-                                <CheckSquare className="w-3.5 h-3.5 text-slate-400" />
-                                <span>Mark as done</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-
-                        {/* Rendered resource in Preview */}
-                        {item.resourceType !== "none" && item.resourceValue && (
-                          <div className="mt-3 pt-3 border-t border-slate-100">
-                            {/* Image */}
-                            {item.resourceType === "image" && (
-                              <div className="rounded-xl overflow-hidden border border-slate-200 bg-white p-1 max-w-md">
-                                <img
-                                  src={item.resourceValue}
-                                  alt={item.title}
-                                  className="w-full max-h-56 object-cover rounded-lg"
-                                  onError={(e) => {
-                                    (e.target as HTMLElement).style.display = "none";
-                                  }}
-                                />
-                              </div>
-                            )}
-
-                            {/* Video */}
-                            {item.resourceType === "video" && (
-                              <div className="rounded-xl overflow-hidden border border-slate-200 bg-black max-w-md">
-                                <video
-                                  src={item.resourceValue}
-                                  controls
-                                  className="w-full max-h-56 object-contain"
-                                />
-                              </div>
-                            )}
-
-                            {/* External URL */}
-                            {item.resourceType === "url" && (
-                              <a
-                                href={item.resourceValue}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 transition-colors"
-                              >
-                                <span>Open External Resource</span>
-                                <LinkIcon className="w-3 h-3" />
-                              </a>
-                            )}
-
-                            {/* File Attachment Tile */}
-                            {item.resourceType === "file" && (
-                              <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800">
-                                <FileText className="w-4 h-4 text-slate-500" />
-                                <span className="font-mono">{item.resourceName || "Attachment"}</span>
-                                <span className="text-slate-400 font-mono text-[10px]">
-                                  ({item.resourceSize || "Document"})
-                                </span>
-                                <a
-                                  href={item.resourceValue}
-                                  download={item.resourceName || "deliverable-file"}
-                                  className="p-1 hover:bg-slate-200 rounded-md text-slate-600 ml-1"
-                                  title="Download File"
-                                >
-                                  <Download className="w-3.5 h-3.5" />
-                                </a>
-                              </div>
-                            )}
-
-                            {/* HTML Block Sandbox */}
-                            {item.resourceType === "html" && (
-                              <div className="border border-slate-300 rounded-xl overflow-hidden bg-white">
-                                <iframe
-                                  srcDoc={item.resourceValue}
-                                  sandbox="allow-same-origin"
-                                  title="Sandboxed HTML Preview"
-                                  className="w-full h-44 border-0 overflow-auto"
-                                />
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                        </div>
-                      </div>
-                    ))
-                )}
-              </div>
+                          <Download className="w-4 h-4 text-slate-400 shrink-0" />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
