@@ -40,6 +40,7 @@ import {
   MessageSquare,
   Check,
   LayoutDashboard,
+  Bell,
 } from "lucide-react";
 import PageHeader from "../components/layout/PageHeader";
 import { getStoredCallLogs, PROCESS_LOGS_STORE_EVENT, type CallLog } from "../../lib/processLogsStore";
@@ -48,11 +49,14 @@ import { getStoredTasks, TASKS_STORE_EVENT } from "../../lib/tasksStore";
 import type { TaskEntity } from "../../types/task";
 import {
   getStoredNotifications,
+  markNotificationAsRead,
   NOTIFICATIONS_STORE_EVENT,
+  OPEN_NOTIFICATIONS_DRAWER_EVENT,
   InAppNotification,
 } from "../../lib/notificationsStore";
 import { CircularProgressRing } from "../components/ui/CircularProgressRing";
 import { useInvoices } from "../context/InvoiceContext";
+import { useAuth } from "../context/AuthContext";
 import { ReportDefinition } from "../types/invoiceTypes";
 import ReportViewerModal from "../components/reports/ReportViewerModal";
 import {
@@ -583,8 +587,9 @@ export default function Overview() {
   // Storage and store event subscriptions
   const [callLogs, setCallLogs] = useState<CallLog[]>(() => getStoredCallLogs());
   const [tasks, setTasks] = useState<TaskEntity[]>(() => getStoredTasks());
-  const [, setNotifications] = useState<InAppNotification[]>(() => getStoredNotifications());
+  const [notifications, setNotifications] = useState<InAppNotification[]>(() => getStoredNotifications());
 
+  const { user } = useAuth();
   const { reports, getReportRows } = useInvoices();
   const [pinnedReportIds, setPinnedReportIds] = useState<string[]>(() => getPinnedReportIds());
   const [selectedReport, setSelectedReport] = useState<ReportDefinition | null>(null);
@@ -672,10 +677,76 @@ export default function Overview() {
   const successRate = totalCalls > 0 ? `${((completedCalls / totalCalls) * 100).toFixed(1)}%` : "0.0%";
   const avgDuration = isFresh ? "0m 00s" : "0m 14s";
 
-  // Most recent tasks for banner (maximum 3)
+  // Filter to tasks assigned to the current user (exclude tasks created for others)
+  const assignedTasks = useMemo(() => {
+    const currentUserName = (user?.name || "Dr. Alistair Mehta").toLowerCase();
+    const userName = (user?.name || "").toLowerCase();
+    return tasks.filter((t) => {
+      if (t.scopeLevel === "admin") return false;
+      const aName = (t.assignee?.assigneeName || "").toLowerCase();
+      const aRole = (t.assignee?.roleName || "").toLowerCase();
+      if (
+        aName &&
+        (aName.includes(currentUserName) ||
+          currentUserName.includes(aName) ||
+          aName.includes("alistair") ||
+          aName.includes("lead physician"))
+      ) {
+        return true;
+      }
+      if (
+        aRole &&
+        (aRole.includes("lead physician") ||
+          aRole.includes("physician") ||
+          aRole.includes("clinician"))
+      ) {
+        return true;
+      }
+      if (
+        t.assignees &&
+        t.assignees.some((a) => {
+          const name = (a.assigneeName || "").toLowerCase();
+          return (
+            name.includes(currentUserName) ||
+            currentUserName.includes(name) ||
+            name.includes("alistair") ||
+            name.includes("lead physician")
+          );
+        })
+      ) {
+        return true;
+      }
+      if (
+        t.responsiblePeople &&
+        t.responsiblePeople.some((p) => {
+          const pName = (p.name || "").toLowerCase();
+          return (
+            pName.includes(currentUserName) ||
+            currentUserName.includes(pName) ||
+            pName.includes("alistair") ||
+            (userName && (pName.includes(userName) || userName.includes(pName)))
+          );
+        })
+      ) {
+        return true;
+      }
+      return false;
+    });
+  }, [tasks, user]);
+
+  // Most recent assigned tasks for banner (maximum 2)
   const displayedTasks = useMemo(() => {
-    return tasks.slice(0, 3);
-  }, [tasks]);
+    return assignedTasks.slice(0, 2);
+  }, [assignedTasks]);
+
+  // Most recent notifications for banner (maximum 2)
+  const displayedNotifications = useMemo(() => {
+    return notifications.slice(0, 2);
+  }, [notifications]);
+
+  const unreadNotificationsCount = useMemo(() => {
+    return notifications.filter((n) => !n.read).length;
+  }, [notifications]);
 
   // Current active tab object
   const currentTab = useMemo(() => {
@@ -842,11 +913,11 @@ export default function Overview() {
       <div className="px-10 sm:px-12 pt-4 pb-7.5 sm:pt-5 sm:pb-8 w-full">
         {/* Strict 6-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 items-start">
-          {/* FULL-WIDTH ACTIVE TASKS BANNER (Most recent tasks, maximum 3) */}
-          <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-white/80 backdrop-blur-xl rounded-[24px] border border-white/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+          {/* LEFT HALF: ACTIVE TASKS (Recent tasks, maximum 3) */}
+          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-white/80 backdrop-blur-xl rounded-[24px] border border-white/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-3.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0">
                   <CheckSquare className="w-4 h-4" />
                 </div>
                 <div>
@@ -858,7 +929,7 @@ export default function Overview() {
                       Active Tasks
                     </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 tabular-nums">
-                      {tasks.length} total
+                      {assignedTasks.length} total
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400">
@@ -869,20 +940,20 @@ export default function Overview() {
 
               <Link
                 to="/tasks"
-                className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <span>View all tasks</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            {/* Tasks List: Maximum 3 tasks in a single row */}
+            {/* Tasks List: Maximum 3 recent tasks */}
             {displayedTasks.length === 0 ? (
-              <div className="py-6 text-center text-xs text-slate-400 italic">
+              <div className="py-6 text-center text-xs text-slate-400 italic flex-1 flex items-center justify-center">
                 No active tasks.
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div className="space-y-2.5 flex-1">
                 {displayedTasks.map((task) => {
                   const allItems = task.checklists?.flatMap((c) => c.items) || [];
                   const completedItems = allItems.filter((i) => i.isCompleted);
@@ -894,7 +965,7 @@ export default function Overview() {
                     <div
                       key={task.id}
                       onClick={() => navigate(targetUrl)}
-                      className="p-3.5 rounded-2xl bg-slate-50/70 hover:bg-blue-50/50 border border-slate-100 hover:border-blue-200/60 transition-all cursor-pointer flex items-center justify-between gap-3 group min-w-0"
+                      className="p-3 rounded-2xl bg-slate-50/70 hover:bg-blue-50/50 border border-slate-100 hover:border-blue-200/60 transition-all cursor-pointer flex items-center justify-between gap-3 group min-w-0"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
                         {totalItems > 0 ? (
@@ -921,9 +992,6 @@ export default function Overview() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            {task.isImportant && (
-                              <Star className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
-                            )}
                             <span
                               className={`text-xs font-semibold truncate ${
                                 isCompleted
@@ -951,8 +1019,125 @@ export default function Overview() {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
+                        {task.isImportant && (
+                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                        )}
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200/80 shadow-2xs">
                           {task.stageName || "Task Created"}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#1456f0] group-hover:translate-x-0.5 transition-all" />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT HALF: VERY RECENT NOTIFICATIONS (maximum 3) */}
+          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-white/80 backdrop-blur-xl rounded-[24px] border border-white/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-3.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3
+                      className="text-xs font-bold uppercase tracking-wider text-slate-900"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Recent Notifications
+                    </h3>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                        unreadNotificationsCount > 0
+                          ? "bg-blue-50 text-[#1456f0]"
+                          : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {unreadNotificationsCount > 0
+                        ? `${unreadNotificationsCount} unread`
+                        : `${notifications.length} total`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Latest team updates, messages &amp; system alerts
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_DRAWER_EVENT))}
+                className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <span>View all</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {/* Notifications List: Maximum 3 very recent notifications */}
+            {displayedNotifications.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400 italic flex-1 flex items-center justify-center">
+                No recent notifications.
+              </div>
+            ) : (
+              <div className="space-y-2.5 flex-1">
+                {displayedNotifications.map((notif) => {
+                  const NotifIcon =
+                    notif.type === "task"
+                      ? CheckSquare
+                      : notif.type === "chat"
+                      ? MessageSquare
+                      : Bell;
+                  const iconStyles =
+                    notif.type === "task"
+                      ? "bg-blue-50 text-[#1456f0]"
+                      : notif.type === "chat"
+                      ? "bg-emerald-50 text-emerald-600"
+                      : "bg-indigo-50 text-indigo-600";
+
+                  return (
+                    <div
+                      key={notif.id}
+                      onClick={() => {
+                        if (!notif.read) markNotificationAsRead(notif.id);
+                        if (notif.link) {
+                          navigate(notif.link);
+                        } else {
+                          window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_DRAWER_EVENT));
+                        }
+                      }}
+                      className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 group min-w-0 ${
+                        !notif.read
+                          ? "bg-blue-50/40 hover:bg-blue-50/70 border-blue-100/80"
+                          : "bg-slate-50/70 hover:bg-slate-100/70 border-slate-100"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${iconStyles}`}>
+                          <NotifIcon className="w-3.5 h-3.5" />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {!notif.read && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#1456f0] shrink-0" />
+                            )}
+                            <span className="text-xs font-semibold text-slate-900 group-hover:text-[#1456f0] truncate">
+                              {notif.title}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            {notif.message}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[10px] font-medium text-slate-400 whitespace-nowrap">
+                          {notif.timestamp}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#1456f0] group-hover:translate-x-0.5 transition-all" />
                       </div>

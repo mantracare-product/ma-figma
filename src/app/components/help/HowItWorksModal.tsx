@@ -195,6 +195,11 @@ interface HowItWorksButtonProps {
 }
 
 export function HowItWorksButton({ label, onClick }: HowItWorksButtonProps) {
+  const location = useLocation();
+  if (location.pathname.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <button
       type="button"
