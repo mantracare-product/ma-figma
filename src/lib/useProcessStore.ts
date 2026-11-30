@@ -649,6 +649,17 @@ export function createDefaultStagesForEntity(entityType: EntityType, processIdPr
         isInitial: true,
       },
       {
+        id: `${processIdPrefix}-task-in-progress`,
+        name: "Task Started",
+        description: "Task work is currently in progress",
+        status: "active",
+        color: "#F59E0B",
+        systemCategory: "in_progress",
+        isSystemCategoryRequired: true,
+        isPredefined: true,
+        stageCategory: "in_progress",
+      },
+      {
         id: `${processIdPrefix}-task-completed`,
         name: "Task Completed",
         description: "All requirements met and verified (Won)",
@@ -811,6 +822,7 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
     },
     stages: [
       { id: "task-stg-created", name: "Task Created", description: "Task initialized and scheduled", status: "active", color: "#3B82F6", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "task-stg-in-progress", name: "Task Started", description: "Task work is currently in progress", status: "active", color: "#F59E0B", systemCategory: "in_progress", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true },
       { id: "task-stg-completed", name: "Task Completed", description: "All requirements met and verified (Won)", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "task-stg-overdue", name: "Task Overdue", description: "Deadline passed without completion (Lost)", status: "active", color: "#EF4444", systemCategory: "overdue", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
@@ -834,6 +846,7 @@ export const DEFAULT_TASK_PROCESSES: Process[] = [
     },
     stages: [
       { id: "task-stg-created", name: "Task Created", description: "Task initialized and scheduled", status: "active", color: "#3B82F6", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "task-stg-in-progress", name: "Task Started", description: "Task work is currently in progress", status: "active", color: "#F59E0B", systemCategory: "in_progress", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true },
       { id: "task-stg-completed", name: "Task Completed", description: "All requirements met and verified (Won)", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "task-stg-overdue", name: "Task Overdue", description: "Deadline passed without completion (Lost)", status: "active", color: "#EF4444", systemCategory: "overdue", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
@@ -853,6 +866,7 @@ export const DEFAULT_TASK_PROCESSES: Process[] = [
     },
     stages: [
       { id: "task-stg-created", name: "Task Created", description: "Task initialized and scheduled", status: "active", color: "#3B82F6", systemCategory: "created", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true, isInitial: true, stagePosition: "initial" },
+      { id: "task-stg-in-progress", name: "Task Started", description: "Task work is currently in progress", status: "active", color: "#F59E0B", systemCategory: "in_progress", stageCategory: "in_progress", isSystemCategoryRequired: true, isPredefined: true },
       { id: "task-stg-completed", name: "Task Completed", description: "All requirements met and verified (Won)", status: "active", color: "#10B981", systemCategory: "completed", stageCategory: "success", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "task-stg-overdue", name: "Task Overdue", description: "Deadline passed without completion (Lost)", status: "active", color: "#EF4444", systemCategory: "overdue", stageCategory: "lost", isSystemCategoryRequired: true, isPredefined: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
@@ -885,7 +899,7 @@ export function isPredefinedStage(stage: Stage | null | undefined, entityType?: 
     }
   }
   if (ent === "task") {
-    if (["task created", "task completed", "task overdue", "created", "completed", "overdue"].includes(nameLower)) {
+    if (["task created", "task started", "in progress", "task completed", "task overdue", "created", "completed", "overdue"].includes(nameLower)) {
       return true;
     }
   }
@@ -1363,7 +1377,7 @@ export function getStoredProcesses(): Process[] {
     return p;
   });
 
-  // Ensure task entity processes use fixed stages: Task Created, Task Completed, Task Overdue
+  // Ensure task entity processes use fixed stages: Task Created, Task Started, Task Completed, Task Overdue
   list = list.map((p) => {
     if (p.entityType === "task") {
       const hasTaskCreated = p.stages.some((s) => (s.name || "").toLowerCase() === "task created");
@@ -1373,6 +1387,30 @@ export function getStoredProcesses(): Process[] {
           ...p,
           name: p.name || "Task Workflow",
           stages: DEFAULT_ENTITY_PROCESSES.task.stages,
+        };
+      }
+      const hasTaskStarted = p.stages.some(
+        (s) => (s.name || "").toLowerCase() === "task started" || s.systemCategory === "in_progress"
+      );
+      if (!hasTaskStarted) {
+        changed = true;
+        const createdIdx = p.stages.findIndex((s) => (s.name || "").toLowerCase() === "task created");
+        const insertAt = createdIdx >= 0 ? createdIdx + 1 : 1;
+        const nextStages = [...p.stages];
+        nextStages.splice(insertAt, 0, {
+          id: "task-stg-in-progress",
+          name: "Task Started",
+          description: "Task work is currently in progress",
+          status: "active",
+          color: "#F59E0B",
+          systemCategory: "in_progress",
+          stageCategory: "in_progress",
+          isSystemCategoryRequired: true,
+          isPredefined: true,
+        });
+        return {
+          ...p,
+          stages: nextStages,
         };
       }
     }

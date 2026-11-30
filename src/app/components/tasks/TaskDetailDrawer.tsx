@@ -270,6 +270,7 @@ export default function TaskDetailDrawer({
                   >
                     {(taskStages && taskStages.length > 0 ? taskStages : [
                       { id: "task-stg-created", name: "Task Created" },
+                      { id: "task-stg-in-progress", name: "Task Started" },
                       { id: "task-stg-completed", name: "Task Completed" },
                       { id: "task-stg-overdue", name: "Task Overdue" },
                     ]).map((stg) => (

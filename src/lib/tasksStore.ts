@@ -716,8 +716,8 @@ export function migrateTaskEntity(t: any): TaskEntity {
   }
 
   // 2. Migrate / Construct Studio Items (Checklists + HTML Page Content)
-  let studioItems: TaskStudioItem[] = t.studioItems || [];
-  if (!studioItems || studioItems.length === 0) {
+  let studioItems: TaskStudioItem[] = Array.isArray(t.studioItems) ? t.studioItems : [];
+  if (t.studioItems === undefined) {
     studioItems = [];
 
     // If task was configured with isPage & htmlContent, insert first item with HTML block resource
@@ -757,25 +757,6 @@ export function migrateTaskEntity(t: any): TaskEntity {
             completion: compMap,
           });
         });
-      });
-    }
-
-    // If still empty, add a default studio item
-    if (studioItems.length === 0) {
-      const compMap: Record<string, TaskItemCompletion> = {};
-      if (t.status === "completed") {
-        responsiblePeople.forEach((p) => {
-          compMap[p.id] = { done: true, doneAt: t.updatedAt };
-          if (p.name) compMap[p.name] = { done: true, doneAt: t.updatedAt };
-        });
-      }
-      studioItems.push({
-        id: `item-base-${t.id}`,
-        title: t.title,
-        description: t.description || "",
-        isImportant: !!t.isImportant,
-        order: 0,
-        completion: compMap,
       });
     }
   }

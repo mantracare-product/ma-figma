@@ -32,6 +32,7 @@ import {
   Info,
   Download,
   Search,
+  ListTodo,
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { CircularProgressRing } from "../ui/CircularProgressRing";
@@ -60,6 +61,7 @@ import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
 import { AdminControlAccordion } from "../../pages/admin/components/AdminControlAccordion";
 import type { ScopingRule } from "../../context/FieldRegistryContext";
+import type { QuickTaskDraft } from "./TaskQuickCreateModal";
 
 export interface TaskQuickCreateDrawerProps {
   isOpen: boolean;
@@ -68,6 +70,7 @@ export interface TaskQuickCreateDrawerProps {
   onCreateMultipleTasks?: (tasksData: Array<Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt">>) => TaskEntity[] | void;
   onUpdateTask?: (id: string, patch: Partial<TaskEntity>) => void;
   taskToEdit?: TaskEntity | null;
+  initialDraft?: QuickTaskDraft | null;
   isAdmin?: boolean;
   taskStages?: Stage[];
   defaultWorkflowName?: string;
@@ -322,6 +325,8 @@ interface StudioDraftItem {
   id: string;
   title: string;
   description: string;
+  checklistId?: string;
+  checklistTitle?: string;
   isImportant: boolean;
   resourceType: "none" | TaskStudioResourceType;
   resourceSource: "upload" | "url";
@@ -362,7 +367,7 @@ function StudioItemCard({
           </span>
           <input
             type="text"
-            placeholder="Deliverable title (required)..."
+            placeholder="Checklist item title (required)..."
             value={item.title}
             onChange={(e) => onUpdate(item.id, { title: e.target.value })}
             className="text-xs font-bold text-slate-900 w-full p-1.5 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-blue-500 focus:bg-slate-50 rounded transition-all focus:outline-none"
@@ -645,6 +650,7 @@ export default function TaskQuickCreateDrawer({
   onCreateMultipleTasks,
   onUpdateTask,
   taskToEdit = null,
+  initialDraft = null,
   isAdmin = false,
   taskStages = [],
   defaultWorkflowName,
@@ -777,6 +783,8 @@ export default function TaskQuickCreateDrawer({
   });
   const [deadlineTime, setDeadlineTime] = useState("17:00");
   const [isImportant, setIsImportant] = useState(false);
+  const [taskAttachments, setTaskAttachments] = useState<TaskFileAttachment[]>([]);
+  const taskAttachmentInputRef = useRef<HTMLInputElement>(null);
 
   // Settings: Repeat
   const [repeatEnabled, setRepeatEnabled] = useState(false);
@@ -832,6 +840,9 @@ export default function TaskQuickCreateDrawer({
   const observers = computedObservers;
 
   // ── Step 2: Task Studio State ──
+  const [studioChecklists, setStudioChecklists] = useState<Array<{ id: string; title: string }>>([
+    { id: "chk-default-1", title: "Checklist #1" },
+  ]);
   const [studioItems, setStudioItems] = useState<StudioDraftItem[]>([
     {
       id: "draft-item-1",
@@ -962,11 +973,21 @@ export default function TaskQuickCreateDrawer({
       }
 
       if (taskToEdit.studioItems && taskToEdit.studioItems.length > 0) {
-        setStudioItems(
-          taskToEdit.studioItems.map((si) => ({
+        const derivedChecklists: Array<{ id: string; title: string }> = [];
+        const seenChk = new Set<string>();
+        const mappedItems: StudioDraftItem[] = taskToEdit.studioItems.map((si) => {
+          const cId = si.checklistId || si.checklistTitle || "chk-default-1";
+          const cTitle = si.checklistTitle || "Checklist #1";
+          if (!seenChk.has(cId)) {
+            seenChk.add(cId);
+            derivedChecklists.push({ id: cId, title: cTitle });
+          }
+          return {
             id: si.id,
             title: si.title,
             description: si.description || "",
+            checklistId: cId,
+            checklistTitle: cTitle,
             isImportant: Boolean(si.isImportant),
             resourceType: si.resource?.type || "none",
             resourceSource: si.resource?.source || "upload",
@@ -974,21 +995,81 @@ export default function TaskQuickCreateDrawer({
             resourceName: si.resource?.name || "",
             resourceSize: si.resource?.size || "",
             isExpanded: false,
-          }))
-        );
+          };
+        });
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
+      } else {
+        setStudioChecklists([]);
+        setStudioItems([]);
+      }
+      setTaskAttachments(taskToEdit.attachments || []);
+    } else if (initialDraft) {
+      setTitle(initialDraft.title || "");
+      setDescription(initialDraft.description || "");
+      setIsImportant(Boolean(initialDraft.isImportant));
+      setRepeatEnabled(false);
+      setSelectedObserverMemberIds([]);
+      setAdminScopingRules([]);
+      setSelectedAdminRoles(["Lead Physician"]);
+      if (initialDraft.workflowId) setSelectedPipelineId(initialDraft.workflowId);
+      if (initialDraft.assigneeType === "contact" && initialDraft.assigneeContactId) {
+        setResponsibleType("contact");
+        setSelectedContactIds([initialDraft.assigneeContactId]);
+      } else if (initialDraft.assigneeMemberId) {
+        setResponsibleType("team");
+        setSelectedTeamMemberIds([initialDraft.assigneeMemberId]);
+      }
+      if (initialDraft.deadlineDate) setDeadlineDate(initialDraft.deadlineDate);
+      if (initialDraft.deadlineTime) setDeadlineTime(initialDraft.deadlineTime);
+      setTaskAttachments(initialDraft.attachments || []);
+      if (initialDraft.checklistItems.length > 0) {
+        const derivedChecklists: Array<{ id: string; title: string }> = [];
+        const seenChk = new Set<string>();
+        const mappedItems: StudioDraftItem[] = initialDraft.checklistItems.map((ci) => {
+          const cId = ci.checklistId || ci.checklistTitle || "chk-default-1";
+          const cTitle = ci.checklistTitle || "Checklist #1";
+          if (!seenChk.has(cId)) {
+            seenChk.add(cId);
+            derivedChecklists.push({ id: cId, title: cTitle });
+          }
+          return {
+            id: ci.id,
+            title: ci.text,
+            description: "",
+            checklistId: cId,
+            checklistTitle: cTitle,
+            isImportant: false,
+            resourceType: "none",
+            resourceSource: "upload",
+            resourceValue: "",
+            resourceName: "",
+            resourceSize: "",
+            isExpanded: false,
+          };
+        });
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
+      } else {
+        setStudioChecklists([]);
+        setStudioItems([]);
       }
     } else {
       // Clear for new task
       setTitle("");
       setDescription("");
       setIsImportant(false);
+      setTaskAttachments([]);
       setRepeatEnabled(false);
       setSelectedObserverMemberIds([]);
       setAdminScopingRules([]);
       setSelectedAdminRoles(["Lead Physician"]);
+      setStudioChecklists([{ id: "chk-default-1", title: "Checklist #1" }]);
       setStudioItems([
         {
           id: "draft-item-1",
+          checklistId: "chk-default-1",
+          checklistTitle: "Checklist #1",
           title: "Review patient chart & clinical intake baseline",
           description: "Verify diagnostic codes and medical baseline history prior to evaluation.",
           isImportant: true,
@@ -1248,13 +1329,45 @@ export default function TaskQuickCreateDrawer({
     }
   };
 
-  // ── Studio Item Management ──
-  const handleAddStudioItem = () => {
-    const nextNum = studioItems.length + 1;
+  // ── Studio Checklist & Item Management ──
+  const handleAddChecklist = () => {
+    const nextNum = studioChecklists.length + 1;
+    const newChkId = `chk-${Date.now()}-${nextNum}`;
+    const newChkTitle = `Checklist #${nextNum}`;
+    setStudioChecklists((prev) => [...prev, { id: newChkId, title: newChkTitle }]);
+  };
+
+  const handleRenameChecklist = (chkId: string, newTitle: string) => {
+    setStudioChecklists((prev) =>
+      prev.map((c) => (c.id === chkId ? { ...c, title: newTitle } : c))
+    );
+    setStudioItems((prev) =>
+      prev.map((it) => (it.checklistId === chkId ? { ...it, checklistTitle: newTitle } : it))
+    );
+  };
+
+  const handleDeleteChecklist = (chkId: string) => {
+    setStudioChecklists((prev) => prev.filter((c) => c.id !== chkId));
+    setStudioItems((prev) => prev.filter((it) => (it.checklistId || "chk-default-1") !== chkId));
+  };
+
+  const handleAddStudioItem = (chkId?: string) => {
+    const targetChk =
+      studioChecklists.find((c) => c.id === chkId) ||
+      studioChecklists[0] || { id: "chk-default-1", title: "Checklist #1" };
+    if (studioChecklists.length === 0) {
+      setStudioChecklists([targetChk]);
+    }
+    const itemsInChk = studioItems.filter(
+      (it) => (it.checklistId || "chk-default-1") === targetChk.id
+    );
+    const nextNum = itemsInChk.length + 1;
     const newItem: StudioDraftItem = {
-      id: `draft-item-${Date.now()}-${nextNum}`,
-      title: `Task Deliverable ${nextNum}`,
+      id: `draft-item-${Date.now()}-${Math.random()}`,
+      title: `Checklist Item ${nextNum}`,
       description: "",
+      checklistId: targetChk.id,
+      checklistTitle: targetChk.title,
       isImportant: false,
       resourceType: "none",
       resourceSource: "upload",
@@ -1271,10 +1384,6 @@ export default function TaskQuickCreateDrawer({
   };
 
   const handleDeleteStudioItem = (id: string) => {
-    if (studioItems.length <= 1) {
-      toast.error("A task must have at least one studio deliverable item");
-      return;
-    }
     setStudioItems((prev) => prev.filter((it) => it.id !== id));
   };
 
@@ -1294,18 +1403,13 @@ export default function TaskQuickCreateDrawer({
       return;
     }
     if (!isAdmin && !selectedPipelineId) {
-      toast.error("Please select a Workflow Pipeline");
+      toast.error("Please select Stages");
       return;
     }
     setStep(2);
   };
 
   const handleFinalCreate = () => {
-    // Validate Studio Items
-    if (studioItems.length === 0) {
-      toast.error("Task Studio requires at least one item");
-      return;
-    }
     const emptyTitleItem = studioItems.find((it) => !it.title.trim());
     if (emptyTitleItem) {
       toast.error("Every studio item must have a title");
@@ -1340,10 +1444,13 @@ export default function TaskQuickCreateDrawer({
           size: draft.resourceSize,
         };
       }
+      const matchedChk = studioChecklists.find((c) => c.id === draft.checklistId);
       return {
         id: draft.id,
         title: draft.title.trim(),
         description: draft.description.trim() || undefined,
+        checklistId: draft.checklistId || studioChecklists[0]?.id || "chk-default-1",
+        checklistTitle: (matchedChk?.title || draft.checklistTitle || "Checklist #1").trim() || "Checklist #1",
         resource,
         isImportant: draft.isImportant,
         order: idx,
@@ -1429,6 +1536,7 @@ export default function TaskQuickCreateDrawer({
         targetOrgId: undefined,
         targetOrgName: undefined,
         scopingRules: isAdmin ? adminScopingRules : taskToEdit.scopingRules,
+        attachments: taskAttachments,
       });
       toast.success(`Task ${taskToEdit.code} updated successfully`);
       onClose();
@@ -1504,7 +1612,7 @@ export default function TaskQuickCreateDrawer({
             subtasks: [],
             recurrence,
             timePlanning,
-            attachments: [],
+            attachments: taskAttachments,
           };
         }
       );
@@ -1564,7 +1672,7 @@ export default function TaskQuickCreateDrawer({
       subtasks: [],
       recurrence,
       timePlanning,
-      attachments: [],
+      attachments: taskAttachments,
     };
 
     onCreateTask(newTaskData);
@@ -1595,10 +1703,10 @@ export default function TaskQuickCreateDrawer({
         taskToEdit
           ? step === 1
             ? "Step 1: Configure task scope & assignment"
-            : "Step 2: Task Studio & deliverables"
+            : "Step 2: Task Studio & checklists"
           : step === 1
           ? "Step 1: Configure task scope & assignment"
-          : "Step 2: Task Studio & deliverables"
+          : "Step 2: Task Studio & checklists"
       }
       icon={<CheckSquare className="w-5 h-5 text-slate-700" />}
       width={step === 2 ? "max-w-[760px]" : "max-w-[640px]"}
@@ -1977,15 +2085,32 @@ export default function TaskQuickCreateDrawer({
             )}
           </div>
 
-          {/* 4. Workflow (Required, pipeline name only; omitted for Admin tasks) */}
+          {/* 4. Mark as Important Toggle (Above Stages) */}
+          <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-white">
+            <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+              <span>Mark as important</span>
+              <InfoTooltip content="Flags this task with high urgency priority." />
+            </label>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isImportant}
+                onChange={(e) => setIsImportant(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+            </label>
+          </div>
+
+          {/* 5. Stages (Required; omitted for Admin tasks) */}
           {!isAdmin && (
             <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-1.5">
               <div className="flex items-center">
                 <label className="flex items-center text-[13px] font-medium text-slate-700">
-                  <span>Workflow pipeline</span>
+                  <span>Stages</span>
                   <span className="text-red-500 ml-0.5">*</span>
                 </label>
-                <InfoTooltip content="The task will automatically begin in the pipeline's starting stage." />
+                <InfoTooltip content="The task will start in the first stage of the selected group." />
               </div>
               <select
                 value={selectedPipelineId}
@@ -2001,26 +2126,9 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
 
-          {/* 5. Settings Accordion Rows (Scheduling omitted for Admin tasks) */}
+          {/* 6. Settings Accordion Rows (Deadline & Repeat task — omitted for Admin tasks) */}
           <div className="space-y-3.5">
-            {/* Mark as Important Toggle */}
-            <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-white">
-              <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
-                <span>Mark as important</span>
-                <InfoTooltip content="Flags this task with high urgency priority." />
-              </label>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isImportant}
-                  onChange={(e) => setIsImportant(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
-            </div>
-
-            {/* Row A: Schedule (Client only) */}
+            {/* Row A: Deadline (Client only) */}
             {!isAdmin && (
               <div className="border border-slate-200 rounded-lg bg-white">
                 <button
@@ -2031,8 +2139,8 @@ export default function TaskQuickCreateDrawer({
                   }`}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold text-slate-900">Schedule</span>
-                    <InfoTooltip content="Set completion deadline and target time." />
+                    <span className="text-sm font-bold text-slate-900">Deadline</span>
+                    <InfoTooltip content="Set the due date and time for this task." />
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-500">
@@ -2073,7 +2181,7 @@ export default function TaskQuickCreateDrawer({
               </div>
             )}
 
-            {/* Row B: Repeat (Inline recurrence settings — Client only; hidden for Admin) */}
+            {/* Row B: Repeat task (Inline recurrence settings — Client only; hidden for Admin) */}
             {!isAdmin && (
             <div className="border border-slate-200 rounded-lg bg-white">
               <button
@@ -2084,8 +2192,8 @@ export default function TaskQuickCreateDrawer({
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-bold text-slate-900">Repeat</span>
-                  <InfoTooltip content="Automated cadence for recurring task dispatch." />
+                  <span className="text-sm font-bold text-slate-900">Repeat task</span>
+                  <InfoTooltip content="Automatically creates this task again on a schedule you choose." />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-medium text-slate-500">
@@ -2104,8 +2212,8 @@ export default function TaskQuickCreateDrawer({
                   {/* Enable Repeat Toggle */}
                   <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
                     <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
-                      <span>Enable recurrence</span>
-                      <InfoTooltip content="Auto-create new instances on schedule." />
+                      <span>Repeat this task</span>
+                      <InfoTooltip content="Create new tasks automatically on this schedule." />
                     </label>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
@@ -2316,12 +2424,12 @@ export default function TaskQuickCreateDrawer({
                   Task Studio
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                  {studioItems.length} {studioItems.length === 1 ? "deliverable" : "deliverables"}
+                  {studioItems.length} {studioItems.length === 1 ? "checklist item" : "checklist items"}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 {studioTab === "builder"
-                  ? "Build and arrange sequential deliverables for your assignees."
+                  ? "Build and arrange sequential checklist items for your assignees."
                   : "Live preview of how assignees will interact with this task."}
               </p>
             </div>
@@ -2362,29 +2470,170 @@ export default function TaskQuickCreateDrawer({
           {/* ── SUB-VIEW A: BUILDER ── */}
           {studioTab === "builder" && (
             <div className="space-y-3">
-              {studioItems.map((item, index) => (
-                <StudioItemCard
-                  key={item.id}
-                  item={item}
-                  index={index}
-                  totalItems={studioItems.length}
-                  onUpdate={handleUpdateStudioItem}
-                  onMove={handleMoveStudioItem}
-                  onDelete={handleDeleteStudioItem}
-                  onFileUpload={handleItemFileUpload}
-                />
-              ))}
+              {/* General Task Resources / File Attachments */}
+              <div className="border border-slate-200 rounded-xl bg-white p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Paperclip className="w-4 h-4 text-slate-500" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 block">
+                        Resources &amp; Files
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        Attach files or reference documents directly to this task.
+                      </span>
+                    </div>
+                  </div>
+                  <input
+                    ref={taskAttachmentInputRef}
+                    type="file"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || []);
+                      if (files.length === 0) return;
+                      files.forEach((f, idx) => {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const dataUrl =
+                            typeof reader.result === "string"
+                              ? reader.result
+                              : URL.createObjectURL(f);
+                          setTaskAttachments((prev) => [
+                            ...prev,
+                            {
+                              id: `tatt-${Date.now()}-${idx}`,
+                              name: f.name,
+                              size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+                              url: dataUrl,
+                              type: f.type || "application/octet-stream",
+                              uploadedAt: new Date().toISOString(),
+                            },
+                          ]);
+                        };
+                        reader.readAsDataURL(f);
+                      });
+                      e.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => taskAttachmentInputRef.current?.click()}
+                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
+                    <span>Attach file</span>
+                  </button>
+                </div>
 
-              {/* Bottom Actions: Add Deliverable at bottom right, styled like Add Section */}
+                {taskAttachments.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {taskAttachments.map((att) => (
+                      <span
+                        key={att.id}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                        <span className="truncate max-w-[220px]">{att.name}</span>
+                        <span className="text-[10px] text-slate-400">{att.size}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
+                          }
+                          className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                          title="Remove resource"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {studioChecklists.map((chk) => {
+                const chkItems = studioItems.filter(
+                  (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
+                );
+                return (
+                  <div
+                    key={chk.id}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
+                        <input
+                          type="text"
+                          value={chk.title}
+                          onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
+                          placeholder="Checklist title..."
+                          className="flex-1 min-w-0 text-xs sm:text-sm font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        />
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
+                          {chkItems.length} {chkItems.length === 1 ? "item" : "items"}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteChecklist(chk.id)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
+                        title="Delete checklist"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {chkItems.length === 0 ? (
+                      <div className="text-center py-4 text-xs text-slate-400 bg-white/70 rounded-xl border border-dashed border-slate-200">
+                        No items in this checklist yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {chkItems.map((item, localIdx) => {
+                          const globalIdx = studioItems.findIndex((si) => si.id === item.id);
+                          return (
+                            <StudioItemCard
+                              key={item.id}
+                              item={item}
+                              index={localIdx}
+                              totalItems={chkItems.length}
+                              onUpdate={handleUpdateStudioItem}
+                              onMove={(_, dir) => handleMoveStudioItem(globalIdx, dir)}
+                              onDelete={handleDeleteStudioItem}
+                              onFileUpload={handleItemFileUpload}
+                            />
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleAddStudioItem(chk.id)}
+                        className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Item</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Bottom Actions: Add Checklist */}
               <div className="flex justify-end pt-2 pb-1">
                 <button
                   type="button"
-                  onClick={handleAddStudioItem}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                  onClick={handleAddChecklist}
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Deliverable</span>
+                  <Plus className="w-4 h-4 text-[#1456f0]" />
+                  <span>Add Checklist</span>
                 </button>
               </div>
             </div>
@@ -2542,7 +2791,7 @@ export default function TaskQuickCreateDrawer({
                     className="text-xs font-bold uppercase tracking-wider text-slate-500"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    Deliverables ({studioItems.length})
+                    Checklists ({studioItems.length})
                   </span>
                   <span className="text-[11px] text-slate-400">
                     Click &ldquo;Mark as done&rdquo; below to test completion
@@ -2551,10 +2800,33 @@ export default function TaskQuickCreateDrawer({
 
                 {studioItems.length === 0 ? (
                   <div className="bg-white rounded-2xl border border-slate-200/90 p-8 text-center text-slate-500 text-xs">
-                    No deliverables added yet. Switch to the Builder tab to add items.
+                    No checklists added yet. Switch to the Builder tab to add items.
                   </div>
                 ) : (
-                  studioItems.map((item, idx) => {
+                  studioChecklists
+                    .map((chk) => ({
+                      ...chk,
+                      chkItems: studioItems.filter(
+                        (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
+                      ),
+                    }))
+                    .filter((g) => g.chkItems.length > 0)
+                    .map((group) => (
+                      <div
+                        key={group.id}
+                        className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 space-y-3"
+                      >
+                        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                          <div className="flex items-center gap-2">
+                            <ListTodo className="w-4 h-4 text-[#1456f0]" />
+                            <span className="text-xs font-bold text-slate-900">{group.title}</span>
+                          </div>
+                          <span className="text-[11px] font-medium text-slate-500">
+                            {group.chkItems.filter((it) => Boolean(previewDoneItems[it.id])).length}/{group.chkItems.length} done
+                          </span>
+                        </div>
+                        <div className="space-y-2.5">
+                          {group.chkItems.map((item, idx) => {
                     const isDone = Boolean(previewDoneItems[item.id]);
 
                     return (
@@ -2708,7 +2980,10 @@ export default function TaskQuickCreateDrawer({
                         )}
                       </div>
                     );
-                  })
+                  })}
+                        </div>
+                      </div>
+                    ))
                 )}
               </div>
             </div>

@@ -3,7 +3,6 @@ import { Bell } from "lucide-react";
 import { useNotifications, OPEN_NOTIFICATIONS_DRAWER_EVENT } from "../../../lib/notificationsStore";
 import { Tooltip } from "../ui/Tooltip";
 import NotificationDrawer from "./NotificationDrawer";
-import NotificationPopup from "./NotificationPopup";
 
 export default function TopBarNotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,9 +42,6 @@ export default function TopBarNotificationBell() {
         onClose={() => setIsOpen(false)}
         anchorRef={buttonRef}
       />
-
-      {/* Global 60-second slim rectangle popup */}
-      <NotificationPopup />
     </div>
   );
 }

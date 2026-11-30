@@ -38,6 +38,8 @@ export interface TaskStudioItem {
   id: string;
   title: string;
   description?: string;
+  checklistId?: string;
+  checklistTitle?: string;
   resource?: TaskStudioItemResource;
   isImportant: boolean;
   order: number;

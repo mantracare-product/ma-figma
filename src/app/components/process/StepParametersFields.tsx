@@ -3402,7 +3402,7 @@ export default function StepParametersFields({
                   {/* 4. Workflow Pipeline (from Task Workflows / DEFAULT_TASK_PROCESSES) */}
                   <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-1.5">
                     <label className="block text-[13px] font-medium text-slate-700">
-                      Workflow pipeline <span className="text-red-500">*</span>
+                      Stages <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={selectedWorkflowId}

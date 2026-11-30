@@ -16,6 +16,7 @@ import { TaskEntity } from "../../types/task";
 import { useProcessStore, DEFAULT_ENTITY_PROCESSES, DEFAULT_TASK_PROCESSES } from "../../lib/useProcessStore";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
 import TaskQuickCreateDrawer from "../components/tasks/TaskQuickCreateDrawer";
+import TaskQuickCreateModal, { QuickTaskDraft } from "../components/tasks/TaskQuickCreateModal";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
 
@@ -154,6 +155,8 @@ export default function Tasks() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showQuickCreate, setShowQuickCreate] = useState(false);
+  const [showQuickCreateModal, setShowQuickCreateModal] = useState(false);
+  const [quickDraftForDrawer, setQuickDraftForDrawer] = useState<QuickTaskDraft | null>(null);
   const [taskToEdit, setTaskToEdit] = useState<TaskEntity | null>(null);
 
   // Check if ?editTaskId= is in the search params
@@ -192,6 +195,7 @@ export default function Tasks() {
   const handleCloseDrawer = () => {
     setShowQuickCreate(false);
     setTaskToEdit(null);
+    setQuickDraftForDrawer(null);
     if (searchParams.get("editTaskId")) {
       navigate(isAdmin ? "/admin/tasks" : "/tasks", { replace: true });
     }
@@ -791,7 +795,10 @@ export default function Tasks() {
               : {
                   label: "New Task",
                   icon: <Plus className="w-4 h-4" />,
-                  onClick: () => setShowQuickCreate(true),
+                  onClick: () => {
+                    setQuickDraftForDrawer(null);
+                    setShowQuickCreateModal(true);
+                  },
                 }
           }
           afterPrimaryAction={
@@ -816,6 +823,23 @@ export default function Tasks() {
         />
       </div>
 
+      {/* ── Quick Create Task Popup ── */}
+      <TaskQuickCreateModal
+        isOpen={showQuickCreateModal}
+        onClose={() => setShowQuickCreateModal(false)}
+        onCreateTask={createTask}
+        onOpenDetailedForm={(draft) => {
+          setShowQuickCreateModal(false);
+          setTaskToEdit(null);
+          setQuickDraftForDrawer(draft);
+          setShowQuickCreate(true);
+        }}
+        defaultWorkflowId={activeTaskWorkflow?.id}
+        defaultWorkflowName={activeTaskWorkflow?.name}
+        taskStages={taskStages}
+        isAdmin={isAdmin}
+      />
+
       {/* ── Drawers ── */}
       <TaskQuickCreateDrawer
         isOpen={showQuickCreate}
@@ -824,6 +848,7 @@ export default function Tasks() {
         onCreateMultipleTasks={createMultipleTasks}
         onUpdateTask={updateTask}
         taskToEdit={taskToEdit}
+        initialDraft={quickDraftForDrawer}
         isAdmin={isAdmin}
         taskStages={taskStages}
         defaultWorkflowName={activeTaskWorkflow.name}
