@@ -10,6 +10,7 @@ export interface TeamMember {
   departments?: string[];
   assignedDepartments?: Array<{ department: string; role: string }>;
   status?: boolean;
+  invitationStatus?: "pending" | "accepted";
   organizationId?: string;
   canBookAppointments?: boolean; // Controls whether this user appears in Appointments
   calendarConnected?: boolean;

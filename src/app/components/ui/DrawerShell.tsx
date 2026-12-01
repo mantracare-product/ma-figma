@@ -143,27 +143,38 @@ export default function DrawerShell({
 
       {/* Drawer Panel */}
       <div
-        className={`relative w-full ${width} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-gray-200`}
+        className={`relative w-full ${width} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
+        {/* Floating Outside-Left Close Button */}
+        <button
+          type="button"
+          onClick={handleAttemptClose}
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          title="Close (Esc)"
+          aria-label="Close drawer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {/* Pearl-White Drawer Header */}
+        <div className={`flex items-center justify-between px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
-              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold flex-shrink-0">
                 {icon}
               </div>
             )}
             <div className="min-w-0">
               <h2
-                className="text-base font-bold text-gray-900 truncate"
+                className="text-base font-bold text-slate-900 truncate"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 {title}
               </h2>
               {subtitle && (
                 <p
-                  className="text-xs text-gray-500 truncate mt-0.5"
+                  className="text-xs text-slate-400 truncate mt-0.5"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {subtitle}
@@ -172,21 +183,14 @@ export default function DrawerShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {headerRight}
-            <button
-              type="button"
-              onClick={handleAttemptClose}
-              className="w-8 h-8 rounded-lg hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          {headerRight && (
+            <div className="flex items-center gap-2">{headerRight}</div>
+          )}
         </div>
 
         {/* Optional Tabs Bar */}
         {tabs && (
-          <div className="flex-shrink-0 bg-white border-b border-gray-200 px-6 py-2.5">
+          <div className="flex-shrink-0 bg-[#FCFCFD] border-b border-slate-100 px-6 pt-1 pb-2.5">
             {tabs}
           </div>
         )}

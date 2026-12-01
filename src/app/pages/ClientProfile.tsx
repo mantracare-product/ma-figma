@@ -2541,98 +2541,71 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       />
 
       {/* Drawer panel */}
-      <div className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-[#F8FAFC] z-50 shadow-2xl flex flex-col overflow-hidden">
-        {/* Hero: client identity */}
-        <div className="p-6 border-b border-border flex-shrink-0 bg-white">
-          <div className="flex items-start gap-4">
+      <div className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-[#F8FAFC] z-50 shadow-2xl flex flex-col overflow-visible border-l border-slate-200/80">
+        {/* Floating Outside-Left Action Rail */}
+        <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={handleClose}
+            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            title="Close (Esc)"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          {isNewClient ? (
+            <button
+              type="button"
+              onClick={handleSaveNewClient}
+              className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              title="Save Contact"
+              aria-label="Save Contact"
+            >
+              <Check className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                const origin = typeof window !== "undefined" ? window.location.origin : "";
+                const portalUrl = `${origin}/patient/login?clientId=${encodeURIComponent(client.id)}`;
+                window.open(portalUrl, "_blank");
+                toast.success(`Opening patient portal login for ${client.name}...`);
+              }}
+              className="w-10 h-10 rounded-l-full bg-white hover:bg-slate-50 text-[#1456f0] border border-r-0 border-slate-200 shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              title="Send Patient Portal Invite"
+              aria-label="Send Patient Portal Invite"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Pearl-White Header: client identity */}
+        <div className="px-7 pt-5 pb-3 flex-shrink-0 bg-[#FCFCFD]">
+          <div className="flex items-center gap-4">
             <div
-              className="w-16 h-16 bg-gradient-to-br from-primary to-primary-hover text-primary-foreground rounded-full flex items-center justify-center text-xl font-bold flex-shrink-0 shadow-lg"
+              className="w-12 h-12 bg-gradient-to-br from-[#1456f0] to-[#0f44c4] text-white rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 shadow-sm"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {client.name.split(" ").map((n) => n[0]).join("").toUpperCase()}
             </div>
-            <div className="flex-1">
-              <h2 className="text-xl font-bold mb-1" style={{ color: "#1F2937", fontFamily: "DM Sans, sans-serif" }}>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {isNewClient ? (clientName || "Add New Contact") : client.name}
               </h2>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className="inline-block px-2.5 py-1 text-[11px] font-bold"
-                  style={{
-                    fontFamily: "Outfit, sans-serif",
-                    backgroundColor:
-                      isNewClient ? "#EFF6FF" : client.status === "Active" ? "#DCFCE7" : client.status === "Pending" ? "#FEF3C7" : "#F3F4F6",
-                    color:
-                      isNewClient ? "#2563EB" : client.status === "Active" ? "#10B981" : client.status === "Pending" ? "#F59E0B" : "#6B7280",
-                    borderRadius: "6px",
-                  }}
-                >
-                  {isNewClient ? "New Contact" : client.status}
-                </span>
-
-                <span
-                  className="inline-flex items-center px-2.5 py-1 text-[11px] font-bold rounded-md border"
-                  style={{
-                    fontFamily: "Outfit, sans-serif",
-                    backgroundColor:
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#FAF5FF" :
-                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#EFF6FF" :
-                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FFFBEB" : "#ECFDF5",
-                    color:
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#7E22CE" :
-                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#1D4ED8" :
-                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#B45309" : "#047857",
-                    borderColor:
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#E9D5FF" :
-                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#BFDBFE" :
-                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FDE68A" : "#A7F3D0",
-                  }}
-                >
-                  Category: {clientContactType || (client as any)?.contact_type || (client as any)?.contactType || "Lead"}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {isNewClient && (
-                <button
-                  type="button"
-                  onClick={handleSaveNewClient}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
-                  style={{ fontFamily: "DM Sans, sans-serif" }}
-                >
-                  <Check className="w-4 h-4" />
-                  Save Contact
-                </button>
-              )}
-              {!isNewClient && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const origin = typeof window !== "undefined" ? window.location.origin : "";
-                    const portalUrl = `${origin}/patient/login?clientId=${encodeURIComponent(client.id)}`;
-                    window.open(portalUrl, "_blank");
-                    toast.success(`Opening patient portal login for ${client.name}...`);
-                  }}
-                  className="px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-xs rounded-xl transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Send className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Send Invite</span>
-                </button>
-              )}
-              <button
-                onClick={handleClose}
-                className="hover:bg-gray-100 p-1.5 rounded-lg transition-colors flex-shrink-0 cursor-pointer"
-              >
-                <X className="w-5 h-5" style={{ color: "#6B7280" }} />
-              </button>
+              <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                {isNewClient
+                  ? "New Contact"
+                  : [client.email, client.phone].filter(Boolean).join(" · ") || client.status}
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="border-b border-border overflow-x-auto flex-shrink-0 bg-white">
-          <div className="flex">
+        {/* Clean SaaS Tab Navigation */}
+        <div className="border-b border-slate-100 overflow-x-auto flex-shrink-0 bg-[#FCFCFD] px-7">
+          <div className="flex items-center gap-7">
             {(
               [
                 { id: "overview" as const, label: "Overview" },
@@ -2644,22 +2617,26 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 { id: "documents" as const, label: "Documents" },
                 { id: "products" as const, label: "Product/Services" },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveProfileTab(tab.id)}
-                className={`px-6 py-3 font-medium text-sm whitespace-nowrap transition-all cursor-pointer ${activeProfileTab === tab.id
-                  ? "border-b-2 border-[#1F2937] text-[#1F2937] font-semibold"
-                  : "hover:text-foreground text-slate-500"
+            ).map((tab) => {
+              const isSelected = activeProfileTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveProfileTab(tab.id)}
+                  className={`py-3 text-[13px] whitespace-nowrap transition-colors relative cursor-pointer ${
+                    isSelected
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
                   }`}
-                style={{
-                  fontFamily: "Outfit, sans-serif",
-                  color: activeProfileTab === tab.id ? "#1F2937" : "#6B7280",
-                }}
-              >
-                {tab.label}
-              </button>
-            ))}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {tab.label}
+                  {isSelected && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 

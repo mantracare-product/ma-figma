@@ -725,11 +725,10 @@ export function TeamMemberDrawer({
         isOpen={isOpen}
         onClose={onClose}
         maxWidth="max-w-[1020px] w-full"
-        headerClassName="px-6 py-2"
         zIndex={zIndex}
         title={
           <div className="w-full">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <div className="relative group cursor-pointer">
                 <input
                   ref={profilePictureInputRef}
@@ -751,7 +750,7 @@ export function TeamMemberDrawer({
                 />
                 <div
                   onClick={() => profilePictureInputRef.current?.click()}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center relative overflow-hidden transition-all group-hover:opacity-90 cursor-pointer shadow-sm"
+                  className="w-11 h-11 rounded-full flex items-center justify-center relative overflow-hidden transition-all group-hover:opacity-90 cursor-pointer shadow-sm"
                   style={{ backgroundColor: "#1F2937" }}
                 >
                   {profilePicture ? (
@@ -770,70 +769,91 @@ export function TeamMemberDrawer({
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-bold text-[#020817] leading-tight truncate">{member?.name}</h3>
-                <p className="text-xs text-[#6B7280] leading-tight truncate mt-0.5">{member?.email}</p>
+                <h3 className="text-[17px] font-bold text-slate-900 leading-snug truncate">{member?.name}</h3>
+                <p className="text-xs text-slate-400 leading-tight truncate mt-0.5">{member?.email}</p>
               </div>
             </div>
           </div>
+        }
+        tabs={
+          member ? (
+            <div className="overflow-x-auto scrollbar-none flex items-center">
+              <div className="flex items-center gap-7 whitespace-nowrap min-w-max">
+                <button
+                  onClick={() => setActiveTab("personal-info")}
+                  className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "personal-info"
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Personal Info
+                  {activeTab === "personal-info" && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab("calendar")}
+                  className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "calendar"
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Calendar
+                  {activeTab === "calendar" && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                  )}
+                </button>
+                {isBookable && (
+                  <button
+                    onClick={() => setActiveTab("availability")}
+                    className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "availability" || activeTab === "days-off"
+                        ? "text-[#1456f0] font-semibold"
+                        : "text-slate-400 hover:text-slate-700 font-medium"
+                      }`}
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Availability &amp; Days Off
+                    {(activeTab === "availability" || activeTab === "days-off") && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    )}
+                  </button>
+                )}
+                <button
+                  onClick={() => setActiveTab("services")}
+                  className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "services"
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Services
+                  {activeTab === "services" && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab("security")}
+                  className={`py-3 text-[13px] relative transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "security"
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Security
+                  {activeTab === "security" && (
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                  )}
+                </button>
+              </div>
+            </div>
+          ) : undefined
         }
       >
         {member && (
           <div className="relative">
             <div className="space-y-6 pb-20">
-              {/* Tabs */}
-              <div className="border-b border-gray-200 relative">
-                <div className="overflow-x-auto scrollbar-none flex items-center relative py-0.5">
-                  <div className="flex items-center gap-1 whitespace-nowrap min-w-max">
-                    <button
-                      onClick={() => setActiveTab("personal-info")}
-                      className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "personal-info"
-                          ? "border-[#1F2937] text-[#1F2937] font-semibold"
-                          : "border-transparent text-gray-600 hover:text-gray-900"
-                        }`}
-                    >
-                      Personal Info
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("calendar")}
-                      className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "calendar"
-                          ? "border-[#1F2937] text-[#1F2937] font-semibold"
-                          : "border-transparent text-gray-600 hover:text-gray-900"
-                        }`}
-                    >
-                      Calendar
-                    </button>
-                    {isBookable && (
-                      <button
-                        onClick={() => setActiveTab("availability")}
-                        className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "availability" || activeTab === "days-off"
-                            ? "border-[#1F2937] text-[#1F2937] font-semibold"
-                            : "border-transparent text-gray-600 hover:text-gray-900"
-                          }`}
-                      >
-                        Availability & Days Off
-                      </button>
-                    )}
-                    <button
-                      onClick={() => setActiveTab("services")}
-                      className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "services"
-                          ? "border-[#1F2937] text-[#1F2937] font-semibold"
-                          : "border-transparent text-gray-600 hover:text-gray-900"
-                        }`}
-                    >
-                      Services
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("security")}
-                      className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${activeTab === "security"
-                          ? "border-[#1F2937] text-[#1F2937] font-semibold"
-                          : "border-transparent text-gray-600 hover:text-gray-900"
-                        }`}
-                    >
-                      Security
-                    </button>
-                  </div>
-                </div>
-              </div>
 
               {/* Two-Column Layout (Left Column Fixed across ALL Tabs) */}
               <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">

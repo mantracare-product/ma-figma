@@ -2530,26 +2530,28 @@ export function AdminFieldDrawer({
     <div className="fixed inset-0 flex" style={{ pointerEvents: "none", zIndex }}>
       <style>{`@keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
       <div className="flex-1 bg-black/40 backdrop-blur-[1px]" style={{ pointerEvents: "auto" }} onClick={onClose} />
-      <div className="flex flex-col bg-white relative overflow-hidden" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
+      <div className="flex flex-col bg-white relative overflow-visible border-l border-slate-200/80" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
+        {/* Floating Outside-Left Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          title="Close (Esc)"
+          aria-label="Close"
+        >
+          <X className="w-4 h-4" />
+        </button>
 
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-white">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-bold text-[#111827]">
+        {/* Pearl-White Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-[#FCFCFD]">
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-bold text-slate-900 truncate">
               {isReadOnly ? "System Field" : isEdit ? "Edit Field" : "New Field"}
             </h2>
             {isReadOnly && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-700">
-                <Lock className="w-2.5 h-2.5" />System · Non-deletable
-              </span>
-            )}
-            {!isReadOnly && isEdit && (
-              <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-700">Custom</span>
+              <p className="text-xs text-slate-400 mt-0.5">System · Non-deletable</p>
             )}
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors cursor-pointer text-slate-400 hover:text-slate-700" aria-label="Close">
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
         {/* Scribe seed warning */}

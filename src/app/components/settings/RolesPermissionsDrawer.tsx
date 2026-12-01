@@ -16,6 +16,7 @@ import { X, ChevronDown, ArrowRight, ArrowLeft, ShieldAlert } from "lucide-react
 import { toast } from "sonner";
 import { getStoredProcesses, Process } from "../../../lib/useProcessStore";
 import { getContactCategories } from "../../../lib/contactCategoriesStore";
+import { getStoredDocumentTemplates, TemplateEntity } from "../../../lib/documentTemplatesStore";
 import { CHANNEL_LABELS } from "../../../constants/channels";
 import type {
   ActionScope,
@@ -50,6 +51,7 @@ export const ROLE_PERMISSION_MODULES: RoleModuleItem[] = [
   { id: "chats", label: "Chats" },
   { id: "clients", label: "Clients" },
   { id: "dashboard", label: "Dashboard" },
+  { id: "documents", label: "Documents" },
   { id: "documentTemplates", label: "Document Templates" },
   { id: "integrations", label: "Integrations" },
   { id: "knowledgeBase", label: "Knowledge Base" },
@@ -340,6 +342,30 @@ export function getModuleWorkflows(moduleId: string, allProcesses: Process[]): W
       name: label,
       isCategory: true,
     }));
+  }
+
+  if (moduleId === "documents") {
+    const allTemplates = getStoredDocumentTemplates();
+    const entities: { key: TemplateEntity; label: string }[] = [
+      { key: "client", label: "Client" },
+      { key: "process", label: "Process" },
+      { key: "appointment", label: "Appointment" },
+      { key: "invoice", label: "Invoice" },
+    ];
+    return entities.map((ent) => {
+      const matching = allTemplates.filter((t) => {
+        const list = t.entities && t.entities.length > 0 ? t.entities : (["client"] as TemplateEntity[]);
+        return list.includes(ent.key);
+      });
+      return {
+        id: `doc-entity-${ent.key}`,
+        name: ent.label,
+        stages: matching.map((t) => ({
+          id: `doc-tpl-${ent.key}::${t.id}`,
+          name: t.name,
+        })),
+      };
+    });
   }
 
   return [];
@@ -1277,24 +1303,27 @@ export function RolesPermissionsDrawer({
 
       {/* Drawer Panel: Width 50% of the screen */}
       <div
-        className="relative w-full sm:w-[50vw] max-w-[50vw] bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-gray-200"
+        className="relative w-full sm:w-[50vw] max-w-[50vw] bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
-        {/* Drawer Header (Preserved) */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0 bg-white">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-bold text-gray-900 tracking-tight">
+        {/* Floating Outside-Left Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          title="Close (Esc)"
+          aria-label="Close"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {/* Pearl-White Drawer Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-[#FCFCFD]">
+          <div className="flex items-center gap-3 min-w-0">
+            <h2 className="text-[17px] font-bold text-slate-900 tracking-tight truncate">
               {editingRole ? "Edit Permission" : "Create Permission"}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center transition-colors shadow-2xs cursor-pointer"
-            title="Close"
-          >
-            <X className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
         </div>
 
         {/* Drawer Body */}
@@ -1346,46 +1375,34 @@ export function RolesPermissionsDrawer({
           </div>
 
           {/* TWO STEPS: Navigation Tabs */}
-          <div className="flex items-center gap-1 border-b border-gray-200 pt-1">
+          <div className="flex items-center gap-7 border-b border-slate-100 pt-1">
             <button
               type="button"
               onClick={() => setActiveStep("module")}
-              className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer flex items-center gap-2 ${
                 activeStep === "module"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
+                  ? "text-[#1456f0] font-semibold"
+                  : "text-slate-400 hover:text-slate-700 font-medium"
               }`}
             >
-              <span
-                className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                  activeStep === "module"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-200 text-slate-600"
-                }`}
-              >
-                1
-              </span>
-              Module access
+              <span>Module access</span>
+              {activeStep === "module" && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              )}
             </button>
             <button
               type="button"
               onClick={() => setActiveStep("field")}
-              className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-2 ${
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer flex items-center gap-2 ${
                 activeStep === "field"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
+                  ? "text-[#1456f0] font-semibold"
+                  : "text-slate-400 hover:text-slate-700 font-medium"
               }`}
             >
-              <span
-                className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center ${
-                  activeStep === "field"
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-200 text-slate-600"
-                }`}
-              >
-                2
-              </span>
-              Field access
+              <span>Field access</span>
+              {activeStep === "field" && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              )}
             </button>
           </div>
 
@@ -1432,11 +1449,15 @@ export function RolesPermissionsDrawer({
                                           ? "Collapse categories"
                                           : mod.id === "chats"
                                           ? "Collapse channels"
+                                          : mod.id === "documents"
+                                          ? "Collapse entities"
                                           : "Collapse pipelines"
                                         : mod.id === "contacts"
                                         ? "Expand categories"
                                         : mod.id === "chats"
                                         ? "Expand channels"
+                                        : mod.id === "documents"
+                                        ? "Expand entities"
                                         : "Expand pipelines"
                                     }
                                   >
@@ -1457,6 +1478,8 @@ export function RolesPermissionsDrawer({
                                       ? "categories"
                                       : mod.id === "chats"
                                       ? "channels"
+                                      : mod.id === "documents"
+                                      ? "entities"
                                       : pipelines.length === 1
                                       ? "pipeline"
                                       : "pipelines"}

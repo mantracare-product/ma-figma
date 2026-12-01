@@ -536,115 +536,112 @@ export default function IntegrationConfigDrawer({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-slate-200 animate-in slide-in-from-right duration-250 ease-out">
-        {/* ── TOP HEADER ── */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
-          <div className="flex items-center gap-3">
+      <div className="relative w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
+        {/* Floating Outside-Left Action Rail */}
+        <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            title="Close (Esc)"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          {integration.docsUrl && (
+            <a
+              href={integration.docsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="w-10 h-10 rounded-l-full bg-white hover:bg-slate-50 text-slate-600 border border-r-0 border-slate-200 shadow-md flex items-center justify-center transition-colors"
+              title="Open Documentation"
+              aria-label="Open Documentation"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          )}
+        </div>
+
+        {/* ── PEARL-WHITE TOP HEADER ── */}
+        <div className="px-7 pt-5 pb-3 flex items-center justify-between shrink-0 bg-[#FCFCFD]">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-white text-sm shrink-0"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0"
               style={{ backgroundColor: integration.brandColor || "#0F172A" }}
             >
               {integration.name.charAt(0)}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-slate-900">{integration.name}</h2>
-                {config.connected ? (
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    Connected
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
-                    Not connected
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{integration.description}</p>
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">{integration.name}</h2>
+              <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{integration.description}</p>
             </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {integration.docsUrl && (
-              <a
-                href={integration.docsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs text-slate-500 hover:text-slate-900 font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-              >
-                <span>Docs</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
-        {/* ── TAB NAVIGATION ── */}
-        <div className="px-6 border-b border-slate-200 flex items-center gap-6 shrink-0 bg-white">
+        {/* ── CLEAN SAAS TAB NAVIGATION ── */}
+        <div className="px-7 border-b border-slate-100 flex items-center gap-7 shrink-0 bg-[#FCFCFD]">
           <button
             type="button"
             onClick={() => setActiveTab("connection")}
-            className={`py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "connection"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "text-[#1456f0] font-semibold"
+                : "text-slate-400 hover:text-slate-700 font-medium"
             }`}
+            style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <span>Connection</span>
-            {config.connected && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+            Connection
+            {activeTab === "connection" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("configs")}
-            className={`py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "configs"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "text-[#1456f0] font-semibold"
+                : "text-slate-400 hover:text-slate-700 font-medium"
             }`}
+            style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Sync Settings</span>
-            <span className="text-[11px] font-mono text-slate-500">
-              {enabledCount}/{totalCapabilities}
-            </span>
+            Sync Settings ({enabledCount}/{totalCapabilities})
+            {activeTab === "configs" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("mapping")}
-            className={`py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "mapping"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "text-[#1456f0] font-semibold"
+                : "text-slate-400 hover:text-slate-700 font-medium"
             }`}
+            style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Field Mapping</span>
-            <span className="text-[11px] font-mono text-slate-500">
-              {Object.keys(currentMappings).length}
-            </span>
+            Field Mapping ({Object.keys(currentMappings).length})
+            {activeTab === "mapping" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("logs")}
-            className={`py-3 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
+            className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "logs"
-                ? "border-slate-900 text-slate-900"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "text-[#1456f0] font-semibold"
+                : "text-slate-400 hover:text-slate-700 font-medium"
             }`}
+            style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Activity className="w-3.5 h-3.5" />
-            <span>Logs</span>
-            <span className="text-[11px] font-mono text-slate-500">{logs.length}</span>
+            Logs ({logs.length})
+            {activeTab === "logs" && (
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+            )}
           </button>
         </div>
 

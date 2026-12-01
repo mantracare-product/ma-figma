@@ -830,13 +830,35 @@ export default function OrganizationDetailDrawer({
 
       {/* Slide-out Drawer */}
       <div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-[#fafafa] shadow-2xl flex flex-col border-l border-gray-200 animate-in slide-in-from-right duration-300"
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-[#fafafa] shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
-        {/* Drawer Header */}
-        <div className="bg-white px-6 py-4 border-b border-gray-200 flex items-center justify-between shrink-0 shadow-2xs">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative group w-11 h-11 rounded-xl bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 overflow-hidden border border-slate-200">
+        {/* Floating Outside-Left Action Rail */}
+        <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            title="Close (Esc)"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            title="Save Changes"
+            aria-label="Save Changes"
+          >
+            <Save className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Pearl-White Drawer Header */}
+        <div className="bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative group w-11 h-11 rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 overflow-hidden border border-slate-200">
               {formData.logo ? (
                 <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
               ) : formData.flag ? (
@@ -846,89 +868,38 @@ export default function OrganizationDetailDrawer({
               )}
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#111827] truncate leading-tight">
-                  {formData.name}
-                </h2>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                    formData.status === "Active"
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                      : "bg-gray-100 text-gray-500 border border-gray-200"
-                  }`}
-                >
-                  {formData.status}
-                </span>
-              </div>
-              <p className="text-xs text-gray-500 truncate mt-0.5">
-                {formData.email} · {formData.industry || formData.industryCategory || "Healthcare"}
+              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">
+                {formData.name}
+              </h2>
+              <p className="text-xs text-slate-400 truncate mt-0.5">
+                {[formData.email, formData.industry || formData.industryCategory || "Healthcare"].filter(Boolean).join(" · ")}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onClose}
-              className="text-xs text-gray-600 hover:text-gray-900 cursor-pointer"
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleSave}
-              className="bg-[#111827] hover:bg-[#1f2937] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              Save Changes
-            </Button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors ml-1 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="bg-white px-6 border-b border-gray-200 flex items-center gap-6 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("general")}
-            className={`py-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === "general"
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
-            }`}
-          >
-            General
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("availability")}
-            className={`py-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === "availability"
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
-            }`}
-          >
-            Availability
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("security")}
-            className={`py-3 text-xs font-bold border-b-2 transition-all cursor-pointer ${
-              activeTab === "security"
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-gray-500 hover:text-gray-800"
-            }`}
-          >
-            Security
-          </button>
+        {/* Clean SaaS Tab Switcher */}
+        <div className="bg-[#FCFCFD] px-7 border-b border-slate-100 flex items-center gap-7 shrink-0">
+          {(["general", "availability", "security"] as const).map((tab) => {
+            const isSelected = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`py-3 text-[13px] relative transition-colors cursor-pointer capitalize ${
+                  isSelected
+                    ? "text-[#1456f0] font-semibold"
+                    : "text-slate-400 hover:text-slate-700 font-medium"
+                }`}
+              >
+                {tab}
+                {isSelected && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Drawer Body (Scrollable Sections) */}

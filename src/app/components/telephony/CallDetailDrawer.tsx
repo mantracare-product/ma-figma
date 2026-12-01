@@ -626,64 +626,67 @@ export default function CallDetailDrawer({
       isOpen={isOpen}
       onClose={handleClose}
       maxWidth="sm:max-w-4xl lg:max-w-5xl"
+      bodyClassName="p-0 bg-[#F8FAFC]"
       title={
-        <div>
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-bold text-foreground" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-              Conversation Details
-            </h2>
-            {selectedCall && (
-              <span className="px-2.5 py-0.5 bg-blue-50 text-blue-700 border border-blue-200/60 rounded-full text-xs font-mono font-medium">
-                #{selectedCall.id}
-              </span>
-            )}
-          </div>
-          {selectedCall && (
-            <div className="flex items-center gap-3 mt-3">
-              <div className="w-10 h-10 rounded-full bg-[#1A73E8] text-white flex items-center justify-center font-bold text-base shadow-xs flex-shrink-0">
+        <div className="flex items-center gap-3.5">
+          {selectedCall ? (
+            <>
+              <div className="w-10 h-10 rounded-full bg-[#1456f0] text-white flex items-center justify-center font-bold text-sm shadow-xs flex-shrink-0">
                 {selectedCall.client ? selectedCall.client.charAt(0).toUpperCase() : "F"}
               </div>
-              <div>
-                <p className="font-semibold text-sm text-slate-900 lowercase leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                  {selectedCall.client}
-                </p>
-                <p className="text-xs text-slate-500 font-mono mt-0.5">
-                  {clientPhone}
+              <div className="min-w-0">
+                <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                  {selectedCall.client || "Conversation Details"}
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  {[clientPhone, `#${selectedCall.id}`].filter(Boolean).join(" · ")}
                 </p>
               </div>
-            </div>
+            </>
+          ) : (
+            <h2 className="text-[17px] font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+              Conversation Details
+            </h2>
           )}
         </div>
       }
-    >
-      {selectedCall ? (
-        <div className="flex flex-col h-full bg-[#F8FAFC]">
-          {/* Sticky Tab Bar */}
-          <div className="bg-white border-b border-gray-200 px-6 flex items-center gap-6 flex-shrink-0">
+      tabs={
+        selectedCall ? (
+          <div className="flex items-center gap-7">
             <button
               onClick={() => setActiveDrawerTab("overview")}
-              className={`py-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
                 activeDrawerTab === "overview"
-                  ? "border-[#1A73E8] text-[#1A73E8]"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "text-[#1456f0] font-semibold"
+                  : "text-slate-400 hover:text-slate-700 font-medium"
               }`}
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
               Overview
+              {activeDrawerTab === "overview" && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              )}
             </button>
             <button
               onClick={() => setActiveDrawerTab("retry-history")}
-              className={`py-3 text-sm font-semibold border-b-2 transition-all cursor-pointer ${
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
                 activeDrawerTab === "retry-history"
-                  ? "border-[#1A73E8] text-[#1A73E8]"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "text-[#1456f0] font-semibold"
+                  : "text-slate-400 hover:text-slate-700 font-medium"
               }`}
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
               Retry History
+              {activeDrawerTab === "retry-history" && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              )}
             </button>
           </div>
-
+        ) : undefined
+      }
+    >
+      {selectedCall ? (
+        <div className="flex flex-col h-full bg-[#F8FAFC]">
           {/* Tab Content - Scrollable */}
           <div className="flex-1 overflow-y-auto">
             {activeDrawerTab === "overview" && (

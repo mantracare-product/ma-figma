@@ -386,23 +386,30 @@ export default function TranscriptDetailDrawer({
 
       {/* Slide-over Drawer Panel */}
       <div
-        className="relative w-full max-w-3xl sm:max-w-4xl lg:max-w-5xl bg-[#f8fafc] h-full shadow-2xl border-l border-border flex flex-col z-10 overflow-hidden animate-in slide-in-from-right duration-300"
+        className="relative w-full max-w-3xl sm:max-w-4xl lg:max-w-5xl bg-[#f8fafc] h-full shadow-2xl border-l border-slate-200/80 flex flex-col z-10 overflow-visible animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-white flex-shrink-0">
-          <h2
-            className="text-xl font-bold text-foreground"
-            style={{ fontFamily: "DM Sans, sans-serif" }}
-          >
-            Conversation with {resolvedClientName}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        {/* Floating Outside-Left Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          title="Close (Esc)"
+          aria-label="Close drawer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {/* Pearl-White Drawer Header */}
+        <div className="flex items-center justify-between px-7 py-4 border-b border-slate-100 bg-[#FCFCFD] flex-shrink-0">
+          <div className="min-w-0">
+            <h2
+              className="text-[17px] font-bold text-slate-900 truncate"
+              style={{ fontFamily: "DM Sans, sans-serif" }}
+            >
+              Conversation with {resolvedClientName}
+            </h2>
+          </div>
         </div>
 
         {/* Drawer Body */}

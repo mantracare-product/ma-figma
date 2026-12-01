@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router";
 import { InfoTooltip } from "../help/InfoTooltip";
 import { HowItWorksButton } from "../help/HowItWorksModal";
+import TopBarGlobalSearch from "./TopBarGlobalSearch";
 
 export const OPEN_HOW_IT_WORKS_EVENT = "open-how-it-works";
 
@@ -75,8 +76,9 @@ export default function PageHeader({
         )}
       </div>
 
-      {/* Page Actions & How It Works Button */}
+      {/* Global Search, Page Actions & How It Works Button */}
       <div className="flex items-center gap-3 shrink-0">
+        <TopBarGlobalSearch />
         {actions}
         {children}
         {showDefaultHowItWorks && (

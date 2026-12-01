@@ -11,11 +11,13 @@ interface CustomDrawerProps {
   isOpen?: boolean;
   onClose?: () => void;
   title?: React.ReactNode;
+  tabs?: React.ReactNode;
   footer?: React.ReactNode;
   children?: React.ReactNode;
   maxWidth?: string;
   zIndex?: number; // add this
   headerClassName?: string;
+  bodyClassName?: string;
 }
 
 type DrawerProps = CustomDrawerProps & React.ComponentProps<typeof DrawerPrimitive.Root>;
@@ -24,20 +26,24 @@ function CustomSideDrawer({
   isOpen,
   onClose,
   title,
+  tabs,
   footer,
   children,
   maxWidth = "sm:max-w-xl",
   zIndex = 9999, // add this
   headerClassName,
+  bodyClassName,
 }: {
   isOpen: boolean;
   onClose: () => void;
   title?: React.ReactNode;
+  tabs?: React.ReactNode;
   footer?: React.ReactNode;
   children?: React.ReactNode;
   maxWidth?: string;
   zIndex?: number; // add this
   headerClassName?: string;
+  bodyClassName?: string;
 }) {
   const [shouldRender, setShouldRender] = React.useState(isOpen);
   const [animate, setAnimate] = React.useState(false);
@@ -101,31 +107,49 @@ function CustomSideDrawer({
 
       {/* Side Panel Drawer */}
       <div
-        className={`relative w-full ${maxWidth} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-gray-100 ${
+        className={`relative w-full ${maxWidth} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible ${
           animate ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        {/* Header */}
-        <div className={cn("flex items-center justify-between p-6 border-b border-gray-100 flex-shrink-0", headerClassName)}>
+        {/* Floating Outside-Left Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          title="Close (Esc)"
+          aria-label="Close drawer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        {/* Pearl-White Header */}
+        <div
+          className={cn(
+            "flex items-center justify-between px-6 bg-[#FCFCFD] flex-shrink-0",
+            tabs ? "pt-5 pb-3" : "py-4 border-b border-slate-100",
+            headerClassName
+          )}
+        >
           <div className="flex-1 min-w-0">
             {typeof title === "string" ? (
-              <h2 className="text-xl font-bold text-gray-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h2 className="text-[17px] font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {title}
               </h2>
             ) : (
               title
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center transition-colors ml-4 flex-shrink-0 shadow-xs"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </div>
 
+        {/* Optional Seamless Tabs Bar */}
+        {tabs && (
+          <div className="flex-shrink-0 bg-[#FCFCFD] border-b border-slate-100 px-6">
+            {tabs}
+          </div>
+        )}
+
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6 min-h-0 bg-white">
+        <div className={cn("flex-1 overflow-y-auto p-6 min-h-0 bg-white", bodyClassName)}>
           {children}
         </div>
 
@@ -145,11 +169,13 @@ function Drawer({
   isOpen,
   onClose,
   title,
+  tabs,
   footer,
   children,
   maxWidth,
   zIndex, // add this
   headerClassName,
+  bodyClassName,
   ...props
 }: DrawerProps) {
   if (isOpen !== undefined) {
@@ -158,10 +184,12 @@ function Drawer({
         isOpen={isOpen}
         onClose={onClose || (() => {})}
         title={title}
+        tabs={tabs}
         footer={footer}
         maxWidth={maxWidth}
         zIndex={zIndex} // add this
         headerClassName={headerClassName}
+        bodyClassName={bodyClassName}
       >
         {children}
       </CustomSideDrawer>

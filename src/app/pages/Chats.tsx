@@ -843,6 +843,14 @@ export default function Chats() {
       if (subModeParam === "agent" || tabParam === "agent") {
         setEmailSubMode("agent");
       }
+    } else if (
+      channelParam === "whatsapp" ||
+      channelParam === "sms" ||
+      channelParam === "website" ||
+      channelParam === "team" ||
+      channelParam === "all"
+    ) {
+      setChannelFilter(channelParam);
     }
 
     if (tabParam === "templates") {

@@ -1069,16 +1069,27 @@ export default function ProcessDetailDrawer({
         }}
       >
         <div
-          className="flex flex-col bg-[#F8FAFC] text-slate-800 shadow-2xl h-screen transition-all duration-300 relative"
+          className="flex flex-col bg-[#F8FAFC] text-slate-800 shadow-2xl h-screen transition-all duration-300 relative border-l border-slate-200/80"
           style={{
             width: "68vw",
             minWidth: "780px",
             maxWidth: "1150px",
             animation: "drawerSlideIn 280ms cubic-bezier(0.16, 1, 0.3, 1)",
-            overflow: "hidden",
+            overflow: "visible",
             pointerEvents: "auto",
           }}
         >
+          {/* Floating Outside-Left Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+            title="Close (Esc)"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
           <style>{`
             @keyframes drawerSlideIn {
               from { transform: translateX(100%); }
@@ -1099,36 +1110,23 @@ export default function ProcessDetailDrawer({
             }
           `}</style>
 
-          {/* Top Header */}
-          <div className="flex-shrink-0 bg-white px-7 py-3.5 border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-3 min-w-0">
+          {/* Pearl-White Top Header */}
+          <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+            <div className="min-w-0">
               <h1
-                className="text-base font-bold text-slate-900 tracking-tight truncate"
+                className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {isAdminPreview ? "Process Template Preview" : ((log as any).title || (log as any).dealName || `${clientName}_${log.process || "Process"}` || clientName)}
               </h1>
-              <span
-                className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 shrink-0"
-                style={{ fontFamily: "JetBrains Mono, monospace" }}
-              >
-                #{(log.id || clientId || "PROC-1").replace(/^#/, "")}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                title="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                {isAdminPreview ? "Template Preview" : [log.process, `#${(log.id || clientId || "PROC-1").replace(/^#/, "")}`].filter(Boolean).join(" · ")}
+              </p>
             </div>
           </div>
 
           {/* 3. Stage Pipeline - Chevron Stage Ribbon (identical to Process Tab) */}
-          <div className="flex-shrink-0 px-7 py-2.5 bg-white border-b border-slate-200">
+          <div className="flex-shrink-0 px-7 py-2 bg-[#FCFCFD]">
             <ChevronStageRibbon
               stages={drawerStages}
               activeStageId={currentStageObj?.id}
@@ -1143,38 +1141,34 @@ export default function ProcessDetailDrawer({
             />
           </div>
 
-          {/* 4. Tabs Bar (Overview, History, Documents) */}
-          <div className="flex-shrink-0 bg-white px-7 flex border-b border-slate-200 gap-8">
+          {/* 4. Clean SaaS Tabs Bar (Overview, History, Documents) */}
+          <div className="flex-shrink-0 bg-[#FCFCFD] px-7 flex border-b border-slate-100 gap-7">
             {(["general", "history", "documents"] as const).map((tab) => {
               const isSelected = activeTab === tab;
               return (
                 <button
                   key={tab}
                   onClick={() => onTabChange(tab as any)}
-                  className={`py-3 text-xs font-semibold transition-all flex items-center gap-2 relative cursor-pointer ${
-                    isSelected ? "text-blue-600" : "text-slate-500 hover:text-slate-800"
+                  className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
+                    isSelected
+                      ? "text-[#1456f0] font-semibold"
+                      : "text-slate-400 hover:text-slate-700 font-medium"
                   }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  {tab === "general" && <FileText className="w-3.5 h-3.5" />}
-                  {tab === "history" && <Clock className="w-3.5 h-3.5" />}
-                  {tab === "documents" && <FileCheck className="w-3.5 h-3.5" />}
+                  {tab === "general"
+                    ? "Overview"
+                    : tab === "history"
+                    ? "History"
+                    : "Documents"}
 
-                  <span>
-                    {tab === "general"
-                      ? "Overview"
-                      : tab === "history"
-                      ? "History"
-                      : "Documents"}
-                  </span>
-
-                  {tab === "documents" && (
+                  {tab === "documents" && docCount > 0 && (
                     <span
-                      className={`px-1.5 py-0.2 text-[10px] font-bold rounded-full ${
-                        isSelected ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"
+                      className={`text-[11px] font-semibold ${
+                        isSelected ? "text-[#1456f0]" : "text-slate-400"
                       }`}
                     >
-                      {docCount}
+                      ({docCount})
                     </span>
                   )}
 

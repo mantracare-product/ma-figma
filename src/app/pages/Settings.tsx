@@ -163,6 +163,7 @@ import VerifyNumberModal from "../components/settings/VerifyNumberModal";
 import { SettingsMemberProfileDrawer } from "../components/settings/SettingsMemberProfileDrawer";
 import { RolesPermissionsDrawer, DEFAULT_ROLES } from "../components/settings/RolesPermissionsDrawer";
 import { DepartmentDrawer } from "../components/settings/DepartmentDrawer";
+import TeamOrgChartDrawer from "../components/settings/TeamOrgChartDrawer";
 import { getStoredDepartments, saveStoredDepartments } from "../../lib/departmentStore";
 import type { Department } from "../../types/permissions";
 import OrganizationDetailDrawer, { OrganizationDetail } from "../components/settings/OrganizationDetailDrawer";
@@ -1418,6 +1419,7 @@ export default function Settings() {
   const [editingClientRole, setEditingClientRole] = useState<Role | null>(null);
   const [departments, setDepartments] = useState<Department[]>(() => getStoredDepartments());
   const [isDepartmentDrawerOpen, setIsDepartmentDrawerOpen] = useState(false);
+  const [showTeamOrgChartDrawer, setShowTeamOrgChartDrawer] = useState(false);
   const [editingDepartment, setEditingDepartment] = useState<Department | null>(null);
   const [preselectedDepartment, setPreselectedDepartment] = useState<string>("");
 
@@ -4998,6 +5000,73 @@ export default function Settings() {
                         setShowAddUserModal(true);
                       }
                     },
+                  }}
+                  afterPrimaryAction={
+                    <button
+                      type="button"
+                      onClick={() => setShowTeamOrgChartDrawer(true)}
+                      className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1456f0] border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
+                      title="Organization & Team Flowchart"
+                      aria-label="Organization & Team Flowchart"
+                    >
+                      <SettingsIcon className="w-4 h-4" />
+                    </button>
+                  }
+                />
+
+                <TeamOrgChartDrawer
+                  isOpen={showTeamOrgChartDrawer}
+                  onClose={() => setShowTeamOrgChartDrawer(false)}
+                  organizationName={activeOrganization?.name || "Organization"}
+                  organizationSubtitle={activeOrganization?.industry || activeOrganization?.industryCategory}
+                  departments={departments.map((d) => ({
+                    id: d.id,
+                    name: d.name,
+                    description: d.description,
+                  }))}
+                  users={allUsers.map((u: any) => ({
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    role: u.role,
+                    permissionName: u.roleName || u.role || "Standard",
+                    status: u.status,
+                    invitationStatus: u.invitationStatus,
+                    departments: getUserDepartments(u),
+                  }))}
+                  onAddUser={(departmentName) => {
+                    setPreselectedDepartment(departmentName || "");
+                    setShowAddUserModal(true);
+                  }}
+                  onUserClick={(clickedUser) => {
+                    const matched = allUsers.find(
+                      (u: any) =>
+                        String(u.id) === String(clickedUser.id) ||
+                        (clickedUser.email && u.email === clickedUser.email)
+                    );
+                    if (matched) {
+                      setSelectedTeamMember(matched);
+                      setIsTeamDrawerOpen(true);
+                    }
+                  }}
+                  onToggleUserDepartment={(userId, departmentName, assigned) => {
+                    setAllUsers((prev) =>
+                      prev.map((u: any) => {
+                        if (String(u.id) !== String(userId)) return u;
+                        const current = getUserDepartments(u);
+                        const nextDepts = assigned
+                          ? Array.from(new Set([...current, departmentName]))
+                          : current.filter(
+                              (d) => d.trim().toLowerCase() !== departmentName.trim().toLowerCase()
+                            );
+                        return {
+                          ...u,
+                          departments: nextDepts,
+                          assignedDepartments: nextDepts,
+                          department: nextDepts[0] || "",
+                        };
+                      })
+                    );
                   }}
                 />
 
@@ -12722,6 +12791,7 @@ export default function Settings() {
         <SettingsMemberProfileDrawer
           isOpen={isTeamDrawerOpen}
           onClose={handleCloseTeamDrawer}
+          zIndex={10100}
           member={selectedTeamMember ? {
             id: (selectedTeamMember as any).id,
             name: (selectedTeamMember as any).name || "",
@@ -13086,6 +13156,7 @@ export default function Settings() {
             setPreselectedDepartment("");
           }}
           initialDepartment={preselectedDepartment}
+          zIndex={10100}
           onSuccess={(newMember) => {
             setAllUsers((prev) => {
               return cleanLegacyMembers([...prev, newMember as any]) as any;
