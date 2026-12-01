@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -7,7 +7,7 @@ import {
   Play, ChevronDown, Download, ArrowLeft, Check, Globe, FileSpreadsheet, FileImage, UploadCloud, CheckCircle2, XCircle, Trash2, Eye, CheckCircle,
   Briefcase, ToggleLeft, ToggleRight, DollarSign, User, Wallet, CreditCard, AlertTriangle, Pencil, LayoutGrid, List, Workflow, Layers, Mic,
   GripVertical, MoreVertical, Settings as SettingsIcon, Share2, Send, Stethoscope, Video,
-  Tag, ShieldCheck, UserPlus, Info, UserX, PanelRightClose, PanelRightOpen,
+  Tag, ShieldCheck, UserPlus, Info, UserX, PanelRightClose, PanelRightOpen, Lock, Upload,
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Tooltip } from "../components/ui/Tooltip";
@@ -38,6 +38,7 @@ import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib
 import RequiredFieldsModal from "../components/deals/RequiredFieldsModal";
 import CallDetailDrawer from "../components/telephony/CallDetailDrawer";
 import ActivityTab from "../components/activity/ActivityTab";
+import ActivitySidebarShell from "../components/activity/ActivitySidebarShell";
 import ProcessDetailDrawer, { ProcessDetailHistoryFilterState } from "../components/deals/ProcessDetailDrawer";
 import ScheduleAppointmentDrawer, { BookingFormValues } from "../components/appointments/ScheduleAppointmentDrawer";
 import JoinTeleconsultModal from "../components/appointments/JoinTeleconsultModal";
@@ -405,10 +406,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const initialTarget = isNewClient
     ? null
     : (clients.find((c) => {
-        const cleanId = String(id || "").trim().toLowerCase().replace(/^#/, "");
-        const cId = String(c.id || "").trim().toLowerCase().replace(/^#/, "");
-        return cId === cleanId;
-      }) ??
+      const cleanId = String(id || "").trim().toLowerCase().replace(/^#/, "");
+      const cId = String(c.id || "").trim().toLowerCase().replace(/^#/, "");
+      return cId === cleanId;
+    }) ??
       getStoredClients().find((c) => {
         const cleanId = String(id || "").trim().toLowerCase().replace(/^#/, "");
         const cId = String(c.id || "").trim().toLowerCase().replace(/^#/, "");
@@ -467,7 +468,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         const parsed = JSON.parse(globalSaved);
         if (Array.isArray(parsed) && parsed.length > 0) fallbackSections = parsed;
       }
-    } catch {}
+    } catch { }
 
     const baseSections: OverviewSection[] =
       existingSections && existingSections.length > 0
@@ -674,7 +675,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       try {
         const globalSaved = localStorage.getItem("ma_client_overview_sections");
         if (globalSaved) savedSections = JSON.parse(globalSaved);
-      } catch {}
+      } catch { }
     }
     return computeMergedClientSections(
       savedSections,
@@ -721,7 +722,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         try {
           const globalSaved = localStorage.getItem("ma_client_overview_sections");
           if (globalSaved) savedSections = JSON.parse(globalSaved);
-        } catch {}
+        } catch { }
       }
       const merged = computeMergedClientSections(
         savedSections,
@@ -870,7 +871,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
     try {
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
-    } catch {}
+    } catch { }
   };
 
   const handleFillFromScribe = (scribeData: {
@@ -907,7 +908,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     setClientSections(newSections);
     try {
       localStorage.setItem("ma_client_overview_sections", JSON.stringify(newSections));
-    } catch {}
+    } catch { }
     if (client) {
       const allAssignedKeys = newSections.flatMap((s) => s.fieldKeys);
       setClients((prev) => {
@@ -921,13 +922,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         });
         try {
           sessionStorage.setItem("clients", JSON.stringify(updated));
-        } catch {}
+        } catch { }
         return updated;
       });
       try {
         window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT));
         window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
-      } catch {}
+      } catch { }
     }
   };
 
@@ -954,7 +955,25 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
   // All state variables verbatim from Clients.tsx drawer
   const [activeProfileTab, setActiveProfileTab] = useState<"overview" | "processes" | "activity" | "forms" | "appointments" | "session-notes" | "invoices" | "documents" | "products">("overview");
-  const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
+  const getInitialActivityCollapseCfg = () => {
+    try {
+      const raw = localStorage.getItem("ma_activity_collapsible_config");
+      if (raw) return JSON.parse(raw) as { locked?: boolean; defaultCollapsed?: boolean };
+    } catch { }
+    return { locked: false, defaultCollapsed: false };
+  };
+  const [isActivityCollapseLocked, setIsActivityCollapseLocked] = useState<boolean>(
+    () => Boolean(getInitialActivityCollapseCfg().locked)
+  );
+  const [defaultActivityCollapsed, setDefaultActivityCollapsed] = useState<boolean>(
+    () => Boolean(getInitialActivityCollapseCfg().defaultCollapsed)
+  );
+  const [isActivityCollapsed, setIsActivityCollapsed] = useState<boolean>(
+    () => Boolean(getInitialActivityCollapseCfg().defaultCollapsed)
+  );
+  const [showActivityConfigModal, setShowActivityConfigModal] = useState(false);
+  const [draftLockCollapse, setDraftLockCollapse] = useState(false);
+  const [draftDefaultCollapsed, setDraftDefaultCollapsed] = useState(false);
 
   // Assign Process Multi-select & Stage state
   const [isAssignProcessOpen, setIsAssignProcessOpen] = useState(false);
@@ -1042,7 +1061,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
     try {
       localStorage.setItem("ma_client_overview_sections", JSON.stringify(clientSections));
-    } catch {}
+    } catch { }
 
     const updated = [createdClient, ...clients];
     setClients(updated);
@@ -1050,7 +1069,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     try {
       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT));
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
-    } catch {}
+    } catch { }
     toast.success("Client created successfully!");
     handleClose();
   };
@@ -1146,7 +1165,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: clientIdStr }));
       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT, { detail: nextClients }));
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
-    } catch {}
+    } catch { }
 
     setProcessLogsVersion((v) => v + 1);
     setIsAssignProcessOpen(false);
@@ -1234,7 +1253,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const [appointmentSearchQuery, setAppointmentSearchQuery] = useState("");
   const [appointmentStatusFilter, setAppointmentStatusFilter] = useState<string>("all");
   const [appointmentRefreshKey, setAppointmentRefreshKey] = useState(0);
-    const [automationVersion, setAutomationVersion] = useState(0);
+  const [automationVersion, setAutomationVersion] = useState(0);
   const availableProcesses = useMemo(() => {
     return getAvailableProcessesList();
   }, [automationVersion]);
@@ -1258,7 +1277,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       } else {
         appointmentService.updateAppointment(apptId, { status: newStatus as any });
       }
-    } catch {}
+    } catch { }
     setAppointmentRefreshKey((k) => k + 1);
     toast.success(`Appointment marked as ${newStatus}`);
   };
@@ -1458,7 +1477,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: cid }));
       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT, { detail: nextClients }));
       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
-    } catch {}
+    } catch { }
 
     setProcessLogsVersion((v) => v + 1);
     toast.success(`Stage updated to ${stageName}`);
@@ -1488,12 +1507,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     const updated = all.map((a: any) =>
       String(a.id) === String(apt.id)
         ? {
-            ...a,
-            currentStageId: stage.id,
-            stageId: stage.id,
-            statusLabel: stage.name,
-            status: stage.systemCategory === "completed" || stage.name.toLowerCase().includes("completed") ? "completed" : a.status
-          }
+          ...a,
+          currentStageId: stage.id,
+          stageId: stage.id,
+          statusLabel: stage.name,
+          status: stage.systemCategory === "completed" || stage.name.toLowerCase().includes("completed") ? "completed" : a.status
+        }
         : a
     );
     sessionStorage.setItem("appointments_v1", JSON.stringify(updated));
@@ -1585,7 +1604,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     const allLogs = getStoredCallLogs();
     const matchingLog = allLogs.find(
       (l) => (l.clientId === client.id || (l.client && l.client.toLowerCase() === client.name.toLowerCase())) &&
-             (l.process.toLowerCase() === proc.name.toLowerCase())
+        (l.process.toLowerCase() === proc.name.toLowerCase())
     );
     const procFieldValues: Record<string, any> = {
       ...(matchingLog || {}),
@@ -1775,13 +1794,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         bc = new BroadcastChannel("mantra_activity_channel");
         bc.onmessage = bump;
       }
-    } catch {}
+    } catch { }
     return () => {
       window.removeEventListener(ACTIVITY_ENGINE_EVENT, bump);
       window.removeEventListener("storage", bump);
       try {
         bc?.close();
-      } catch {}
+      } catch { }
     };
   }, []);
 
@@ -2030,6 +2049,221 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     return drawerClientProcesses.find((p) => p.id === activeProcessTabDrawer);
   }, [drawerClientProcesses, activeProcessTabDrawer]);
 
+  const activityCsvInputRef = useRef<HTMLInputElement>(null);
+  const [showActivityImportModal, setShowActivityImportModal] = useState(false);
+
+  const sampleActivityCsvRows: Array<{
+    timestamp: string;
+    type: string;
+    title: string;
+    details: string;
+    process: string;
+    status: string;
+    createdBy: string;
+  }> = [
+    { timestamp: "2026-12-01T09:00:00.000Z", type: "call", title: "Follow-up Consultation Call", details: "Discussed pre-op checklist and answered questions (4m 12s)", process: "Patient Intake", status: "completed", createdBy: "user" },
+    { timestamp: "2026-12-01T09:15:00.000Z", type: "whatsapp", title: "WhatsApp Reminder Sent", details: "Hi! Confirming your appointment for tomorrow at 10:00 AM.", process: "Patient Intake", status: "delivered", createdBy: "user" },
+    { timestamp: "2026-12-01T09:30:00.000Z", type: "sms", title: "SMS Confirmation", details: "Your lab report is ready for pickup at Reception.", process: "Patient Intake", status: "delivered", createdBy: "system" },
+    { timestamp: "2026-12-01T09:45:00.000Z", type: "email", title: "Welcome & Intake Packet", details: "Sent pre-visit instructions and consent forms via email.", process: "Patient Intake", status: "opened", createdBy: "user" },
+    { timestamp: "2026-12-01T10:00:00.000Z", type: "appointment_booked", title: "Initial Evaluation Booked", details: "Main Clinic · Room 3 · 10:00 AM", process: "Patient Intake", status: "confirmed", createdBy: "user" },
+    { timestamp: "2026-12-01T10:15:00.000Z", type: "appointment_rescheduled", title: "Follow-up Rescheduled", details: "Moved to Dec 5 at 2:30 PM per patient request", process: "Patient Intake", status: "rescheduled", createdBy: "user" },
+    { timestamp: "2026-12-01T10:30:00.000Z", type: "appointment_completed", title: "Vision Screening Completed", details: "Completed comprehensive eye exam with Dr. Sharma", process: "Patient Intake", status: "completed", createdBy: "user" },
+    { timestamp: "2026-12-01T10:45:00.000Z", type: "appointment_cancelled", title: "Evening Slot Cancelled", details: "Patient cancelled due to travel conflict", process: "Patient Intake", status: "cancelled", createdBy: "user" },
+    { timestamp: "2026-12-01T11:00:00.000Z", type: "form_submitted", title: "Medical History Intake Form", details: "Allergy & medication sections completed", process: "Patient Intake", status: "completed", createdBy: "system" },
+    { timestamp: "2026-12-01T11:15:00.000Z", type: "stage_update", title: "Stage Moved: Screening → Consultation", details: "Advanced after intake form verification", process: "Patient Intake", status: "completed", createdBy: "user" },
+    { timestamp: "2026-12-01T11:30:00.000Z", type: "field_update", title: "Updated Insurance Provider", details: "Changed from Self-Pay to BlueCross PPO", process: "Patient Intake", status: "completed", createdBy: "user" },
+    { timestamp: "2026-12-01T11:45:00.000Z", type: "note", title: "Internal Care Note", details: "Patient prefers morning appointments and SMS updates.", process: "Patient Intake", status: "completed", createdBy: "user" },
+    { timestamp: "2026-12-01T12:00:00.000Z", type: "reminder", title: "Verify Insurance Pre-Auth", details: "Check pre-authorization approval before surgery date", process: "Patient Intake", status: "pending", createdBy: "user" },
+    { timestamp: "2026-12-01T12:15:00.000Z", type: "scribe", title: "AI Scribe Consultation Note", details: "Chief Complaint: Blurred distance vision · Plan: Refraction test", process: "Patient Intake", status: "completed", createdBy: "ai" },
+    { timestamp: "2026-12-01T12:30:00.000Z", type: "process_entry", title: "Entered Process: Patient Intake", details: "Added via front-desk registration", process: "Patient Intake", status: "completed", createdBy: "system" },
+    { timestamp: "2026-12-01T12:45:00.000Z", type: "process_completed", title: "Process Completed", details: "All required stages and forms finalized", process: "Patient Intake", status: "completed", createdBy: "system" },
+    { timestamp: "2026-12-01T13:00:00.000Z", type: "webhook_trigger", title: "EHR Sync Webhook Triggered", details: "Synced patient demographics to external EHR", process: "Patient Intake", status: "completed", createdBy: "system" },
+    { timestamp: "2026-12-01T13:15:00.000Z", type: "website_message", title: "Website Chat Inquiry", details: "Asked about weekend clinic hours and parking", process: "Patient Intake", status: "completed", createdBy: "system" },
+  ];
+
+  const handleDownloadSampleActivityCsv = () => {
+    const escapeCsv = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const headers = ["Timestamp", "Type", "Title", "Details", "Process", "Status", "Created By"];
+    const lines = [
+      headers.join(","),
+      ...sampleActivityCsvRows.map((r) =>
+        [r.timestamp, r.type, r.title, r.details, r.process, r.status, r.createdBy].map(escapeCsv).join(",")
+      ),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "activity-logs-sample.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("Downloaded sample CSV with all activity log types");
+  };
+
+  const handleExportActivityCsv = () => {
+    const rows = filteredDrawerActivities || [];
+    if (rows.length === 0) {
+      toast.info("No activity logs to export");
+      return;
+    }
+    const escapeCsv = (val: unknown) => {
+      const str = String(val ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+    const headers = ["Timestamp", "Type", "Title", "Details", "Process", "Status", "Created By"];
+    const lines = [
+      headers.join(","),
+      ...rows.map((r: any) =>
+        [
+          r.timestamp || r.date || "",
+          r.type || "",
+          r.details?.primary || r.title || r.reminderNote || "",
+          r.details?.secondary || r.description || "",
+          r.processName || "",
+          r.status || "",
+          r.createdByName || r.createdBy || "",
+        ]
+          .map(escapeCsv)
+          .join(",")
+      ),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${(client?.name || "contact").toLowerCase().replace(/\s+/g, "-")}-activity-logs.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${rows.length} activity log${rows.length === 1 ? "" : "s"}`);
+  };
+
+  const importActivityCsvFile = (file: File) => {
+    if (!file || !client) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === "string" ? reader.result : "";
+      const parseCsvLine = (line: string): string[] => {
+        const out: string[] = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out.map((s) => s.trim());
+      };
+
+      const rawLines = text
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (rawLines.length === 0) {
+        toast.error("CSV file is empty");
+        return;
+      }
+
+      const firstCols = parseCsvLine(rawLines[0]).map((c) => c.toLowerCase());
+      const hasHeader =
+        firstCols.includes("type") ||
+        firstCols.includes("title") ||
+        firstCols.includes("timestamp") ||
+        firstCols.includes("details");
+      const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
+
+      let importedCount = 0;
+      dataLines.forEach((line) => {
+        const cols = parseCsvLine(line);
+        if (cols.every((c) => !c)) return;
+        const idx = (name: string, fallback: number) => {
+          if (!hasHeader) return fallback;
+          const found = firstCols.indexOf(name);
+          return found >= 0 ? found : fallback;
+        };
+        const timestamp = cols[idx("timestamp", 0)] || new Date().toISOString();
+        const type = cols[idx("type", 1)] || "note";
+        const primary = cols[idx("title", 2)] || cols[idx("details", 3)] || "Imported activity";
+        const secondary = cols[idx("details", 3)] || "";
+        const processName = cols[idx("process", 4)] || selectedDrawerProcess?.name || undefined;
+        const status = cols[idx("status", 5)] || "completed";
+        const rawCreatedBy = (cols[idx("created by", 6)] || "user").toLowerCase();
+        const createdBy: "user" | "system" | "ai" =
+          rawCreatedBy === "system" || rawCreatedBy === "ai" ? rawCreatedBy : "user";
+
+        const dateOnly = timestamp.slice(0, 10);
+        const typeExtras: Record<string, any> =
+          type === "note"
+            ? { noteText: secondary || primary }
+            : type === "reminder"
+              ? { reminderNote: primary, reminderDate: dateOnly, assignedMembers: [] }
+              : type === "whatsapp" || type === "sms"
+                ? { direction: "sent", messageText: secondary || primary, phoneNumber: client.phone || "" }
+                : type === "email"
+                  ? { direction: "sent", subject: primary, bodyPreview: secondary, toOrFrom: client.email || "" }
+                  : type.startsWith("appointment_")
+                    ? { appointmentTitle: primary, date: dateOnly, time: "10:00 AM", notes: secondary }
+                    : type === "form_submitted"
+                      ? { formName: primary, fieldsSummary: secondary ? [{ label: "Summary", value: secondary }] : [] }
+                      : type === "stage_update" || type === "stage_change"
+                        ? { fromStage: "Previous", toStage: primary }
+                        : type === "field_update"
+                          ? { fieldLabel: primary, newValue: secondary || "Updated" }
+                          : type === "call" || type === "inbound_call" || type === "outbound_call" || type === "failed_call"
+                            ? { callId: `csv-call-${Date.now()}-${importedCount}`, direction: type === "inbound_call" ? "inbound" : "outbound", outcomeSummary: secondary || primary }
+                            : type === "scribe"
+                              ? { scribeSessionId: `csv-scribe-${Date.now()}-${importedCount}`, chiefComplaint: primary, transcriptPreview: secondary }
+                              : {};
+
+        appendActivity({
+          type: type as any,
+          clientId: client.id,
+          clientName: client.name,
+          processId: activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined,
+          processName,
+          status,
+          timestamp,
+          createdBy,
+          details: {
+            primary,
+            ...(secondary ? { secondary } : {}),
+          },
+          ...typeExtras,
+        });
+        importedCount++;
+      });
+
+      if (importedCount > 0) {
+        setShowActivityImportModal(false);
+        toast.success(`Imported ${importedCount} activity log${importedCount === 1 ? "" : "s"}`);
+      } else {
+        toast.error("No valid activity rows found in CSV");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleImportActivityCsv = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) importActivityCsvFile(file);
+    e.target.value = "";
+  };
+
   const filteredDrawerActivities = useMemo(() => {
     if (activeProcessTabDrawer === "all") return drawerActivityItems;
     return drawerActivityItems.filter(
@@ -2124,13 +2358,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       header: "Status",
       render: (row) => (
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold w-fit ${
-            row.status === "completed"
-              ? "bg-green-100 text-green-700"
-              : row.status === "pending"
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold w-fit ${row.status === "completed"
+            ? "bg-green-100 text-green-700"
+            : row.status === "pending"
               ? "bg-amber-100 text-amber-700"
               : "bg-red-100 text-red-700"
-          }`}
+            }`}
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
@@ -2343,16 +2576,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     fontFamily: "Outfit, sans-serif",
                     backgroundColor:
                       (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#FAF5FF" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#EFF6FF" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FFFBEB" : "#ECFDF5",
+                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#EFF6FF" :
+                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FFFBEB" : "#ECFDF5",
                     color:
                       (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#7E22CE" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#1D4ED8" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#B45309" : "#047857",
+                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#1D4ED8" :
+                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#B45309" : "#047857",
                     borderColor:
                       (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Lead" ? "#E9D5FF" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#BFDBFE" :
-                      (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FDE68A" : "#A7F3D0",
+                        (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Supplier" ? "#BFDBFE" :
+                          (clientContactType || (client as any)?.contact_type || (client as any)?.contactType) === "Vendor" ? "#FDE68A" : "#A7F3D0",
                   }}
                 >
                   Category: {clientContactType || (client as any)?.contact_type || (client as any)?.contactType || "Lead"}
@@ -2465,7 +2698,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       window.dispatchEvent(new CustomEvent(CLIENTS_STORE_EVENT, { detail: nextClients }));
                       window.dispatchEvent(new CustomEvent("ma_record_data_changed"));
                       window.dispatchEvent(new CustomEvent("patient_portal_client_changed", { detail: clientIdStr }));
-                    } catch {}
+                    } catch { }
                   }}
                   availableProcesses={availableProcesses}
                   customFieldsModule="client"
@@ -2474,89 +2707,58 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               </motion.div>
 
               {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
-              <AnimatePresence mode="wait" initial={false}>
-                {isActivityCollapsed ? (
-                  <motion.div
-                    key="collapsed-client-handle"
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 10 }}
-                    transition={{ duration: 0.2 }}
-                    className="shrink-0 sticky top-6 z-20"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setIsActivityCollapsed(false)}
-                      className="w-6 h-8 bg-white border border-slate-200 border-r-0 hover:border-blue-400 text-slate-500 hover:text-blue-600 rounded-l-md shadow-xs flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50"
-                      title="Expand Activity"
-                      aria-label="Expand Activity"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="client-activity-sidebar"
-                    initial={{ width: 0, opacity: 0, x: 20 }}
-                    animate={{ width: "58%", opacity: 1, x: 0 }}
-                    exit={{ width: 0, opacity: 0, x: 20 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="w-full lg:w-[58%] overflow-visible shrink-0 relative"
-                  >
-                    {/* Small button ON the left vertical border of the activity section */}
-                    <button
-                      type="button"
-                      onClick={() => setIsActivityCollapsed(true)}
-                      className="absolute -left-3.5 top-6 z-30 w-7 h-7 bg-white border border-slate-200 hover:border-blue-400 text-slate-500 hover:text-blue-600 rounded-full shadow-md flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50 hover:scale-105 active:scale-95"
-                      title="Collapse Activity"
-                      aria-label="Collapse Activity"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-
-                    <div className="w-full overflow-hidden rounded-xl">
-                      <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-                        <ActivityTab
-                          activity={filteredDrawerActivities as any}
-                          processTabs={[
-                            { id: "all", name: "All" },
-                            ...drawerClientProcesses.map((p) => ({ id: p.id, name: p.name })),
-                          ]}
-                          activeProcessTab={activeProcessTabDrawer}
-                          onProcessTabChange={(tabId) => {
-                            setActiveProcessTabDrawer(tabId);
-                            setShowCallDetailsFromProfile(false);
-                          }}
-                          onOpenCallDetail={(callId) => {
-                            setSelectedCallId(callId);
-                            setShowCallDetailsFromProfile(true);
-                          }}
-                          clientId={client?.id ? String(client.id) : "CL-001"}
-                          clientName={client.name}
-                          clientEmail={client.email}
-                          clientPhone={client.phone}
-                          processId={activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined}
-                          processName={activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined}
-                          onFillWithAi={handleFillFromScribe}
-                          emptyMessage="No activity for this client yet"
-                          onOpenScheduleAppointment={() => {
-                            setActivityBookingValues((prev) => ({
-                              ...prev,
-                              client: {
-                                id: 0,
-                                name: client.name,
-                                email: client.email,
-                                phone: client.phone,
-                              },
-                            }));
-                            setShowScheduleApptFromActivity(true);
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <ActivitySidebarShell
+                isCollapsed={isActivityCollapsed}
+                onCollapsedChange={setIsActivityCollapsed}
+                activities={filteredDrawerActivities as any[]}
+                clientId={client?.id ? String(client.id) : "CL-001"}
+                clientName={client.name}
+                clientEmail={client.email}
+                clientPhone={client.phone}
+                processId={activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined}
+                processName={selectedDrawerProcess?.name}
+                exportFilenamePrefix={client.name}
+                motionKeyPrefix="client"
+              >
+                <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                  <ActivityTab
+                    activity={filteredDrawerActivities as any}
+                    processTabs={[
+                      { id: "all", name: "All" },
+                      ...drawerClientProcesses.map((p) => ({ id: p.id, name: p.name })),
+                    ]}
+                    activeProcessTab={activeProcessTabDrawer}
+                    onProcessTabChange={(tabId) => {
+                      setActiveProcessTabDrawer(tabId);
+                      setShowCallDetailsFromProfile(false);
+                    }}
+                    onOpenCallDetail={(callId) => {
+                      setSelectedCallId(callId);
+                      setShowCallDetailsFromProfile(true);
+                    }}
+                    clientId={client?.id ? String(client.id) : "CL-001"}
+                    clientName={client.name}
+                    clientEmail={client.email}
+                    clientPhone={client.phone}
+                    processId={activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined}
+                    processName={activeProcessTabDrawer !== "all" ? activeProcessTabDrawer : undefined}
+                    onFillWithAi={handleFillFromScribe}
+                    emptyMessage="No activity for this client yet"
+                    onOpenScheduleAppointment={() => {
+                      setActivityBookingValues((prev) => ({
+                        ...prev,
+                        client: {
+                          id: 0,
+                          name: client.name,
+                          email: client.email,
+                          phone: client.phone,
+                        },
+                      }));
+                      setShowScheduleApptFromActivity(true);
+                    }}
+                  />
+                </div>
+              </ActivitySidebarShell>
             </div>
           )}
 
@@ -2635,8 +2837,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 const matchingLogs =
                   selectedDealProcessFilter && selectedDealProcessFilter !== "All Processes"
                     ? allClientLogs.filter(
-                        (l) => l.process && l.process.trim().toLowerCase() === selectedDealProcessFilter.trim().toLowerCase()
-                      )
+                      (l) => l.process && l.process.trim().toLowerCase() === selectedDealProcessFilter.trim().toLowerCase()
+                    )
                     : allClientLogs;
 
                 const effectiveLogs = matchingLogs.length > 0 ? matchingLogs : allClientLogs;
@@ -2799,11 +3001,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                         setSelectedDealProcessFilter("All Processes");
                                         setShowDealProcessesDropdown(false);
                                       }}
-                                      className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                                        selectedDealProcessFilter === "All Processes"
-                                          ? "bg-primary/10 text-primary font-semibold"
-                                          : "text-gray-700 hover:bg-muted"
-                                      }`}
+                                      className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedDealProcessFilter === "All Processes"
+                                        ? "bg-primary/10 text-primary font-semibold"
+                                        : "text-gray-700 hover:bg-muted"
+                                        }`}
                                       style={{ fontFamily: "Outfit, sans-serif" }}
                                     >
                                       <div className="flex items-center gap-2">
@@ -2827,11 +3028,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                             setSelectedDealProcessFilter(process);
                                             setShowDealProcessesDropdown(false);
                                           }}
-                                          className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                                            selectedDealProcessFilter === process
-                                              ? "bg-primary/10 text-primary font-semibold"
-                                              : "text-gray-700 hover:bg-muted"
-                                          }`}
+                                          className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedDealProcessFilter === process
+                                            ? "bg-primary/10 text-primary font-semibold"
+                                            : "text-gray-700 hover:bg-muted"
+                                            }`}
                                           style={{ fontFamily: "Outfit, sans-serif" }}
                                         >
                                           <div className="flex items-center gap-1.5 truncate">
@@ -2980,7 +3180,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             </div>
           )}
 
-{/* ── Forms Tab ── */}
+          {/* ── Forms Tab ── */}
           {activeProfileTab === "forms" && (
             <div className="space-y-4">
               <PageTopBar
@@ -3180,7 +3380,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 if (!isNaN(d.getTime())) {
                   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
                 }
-              } catch {}
+              } catch { }
               return dateStr;
             };
 
@@ -3265,11 +3465,11 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   const stageKey = (apt.currentStageId || apt.stageId || "").trim();
                   const matchedStage = stageKey
                     ? stages.find(
-                        (s) =>
-                          s.id.toLowerCase() === stageKey.toLowerCase() ||
-                          s.name.toLowerCase() === stageKey.toLowerCase() ||
-                          (apt.statusLabel && s.name.toLowerCase() === apt.statusLabel.toLowerCase())
-                      )
+                      (s) =>
+                        s.id.toLowerCase() === stageKey.toLowerCase() ||
+                        s.name.toLowerCase() === stageKey.toLowerCase() ||
+                        (apt.statusLabel && s.name.toLowerCase() === apt.statusLabel.toLowerCase())
+                    )
                     : (stages.find((s) => apt.statusLabel && s.name.toLowerCase() === apt.statusLabel.toLowerCase()) || stages[0]);
                   const activeIdx = matchedStage ? stages.findIndex((s) => s.id === matchedStage.id) : 0;
 
@@ -3402,11 +3602,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                     setSelectedApptProcessFilter(proc.id);
                                     setShowApptProcessesDropdown(false);
                                   }}
-                                  className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                                    selectedApptProcessFilter === proc.id
-                                      ? "bg-blue-50/80 text-blue-600 font-semibold"
-                                      : "text-gray-700 hover:bg-gray-50"
-                                  }`}
+                                  className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedApptProcessFilter === proc.id
+                                    ? "bg-blue-50/80 text-blue-600 font-semibold"
+                                    : "text-gray-700 hover:bg-gray-50"
+                                    }`}
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <span className="truncate">{proc.name}</span>
@@ -3559,7 +3758,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             );
           })()}
 
-{/* ── Invoices Tab ── */}
+          {/* ── Invoices Tab ── */}
           {activeProfileTab === "invoices" && (() => {
             const allClientInvoices = getInvoicesByClient(client.id);
 
@@ -3848,7 +4047,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             );
           })()}
 
-{/* ── Documents Tab ── */}
+          {/* ── Documents Tab ── */}
           {activeProfileTab === "documents" && (
             <DocumentsTab client={client} entityType="client" />
           )}
@@ -4266,9 +4465,11 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Assigned Employees</label>
                       {newProductForm.assignedEmployeeIds.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mb-2">
-                          {newProductForm.assignedEmployeeIds.map((eid) => { const emp = SVC_EMPLOYEES.find((e) => e.id === eid); if (!emp) return null; return (
-                            <span key={eid} onClick={() => toggleEmpProduct(eid)} title="Click to remove" className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-white cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: "#1F2937", fontFamily: "Outfit, sans-serif" }}>{emp.initials} <span className="opacity-70">x</span></span>
-                          ); })}
+                          {newProductForm.assignedEmployeeIds.map((eid) => {
+                            const emp = SVC_EMPLOYEES.find((e) => e.id === eid); if (!emp) return null; return (
+                              <span key={eid} onClick={() => toggleEmpProduct(eid)} title="Click to remove" className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-white cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: "#1F2937", fontFamily: "Outfit, sans-serif" }}>{emp.initials} <span className="opacity-70">x</span></span>
+                            );
+                          })}
                         </div>
                       )}
                       <div className="relative">
@@ -4353,9 +4554,9 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               customFields={[]}
               visibleCustomFieldKeys={[]}
               customFieldValues={{}}
-              onCustomFieldChange={() => {}}
-              onOpenSelectFields={() => {}}
-              onOpenCreateField={() => {}}
+              onCustomFieldChange={() => { }}
+              onOpenSelectFields={() => { }}
+              onOpenCreateField={() => { }}
             />
           )}
 
@@ -4439,7 +4640,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             }}
             showResponsibleDropdown={showResponsibleDropdown}
             onToggleResponsibleDropdown={setShowResponsibleDropdown}
-            onOpenTeamMember={() => {}}
+            onOpenTeamMember={() => { }}
             isTeamMemberDrawerOpen={false}
             fieldManagerOpen={processFieldManagerOpen}
             fieldManagerMode={processFieldManagerMode}
@@ -4486,7 +4687,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             onClose={() => setJoinPopupAppt(null)}
             onConfirmJoin={(_apt, withAiScribe) => {
               if (withAiScribe) {
-                setScribeInitialStep(1);
+                setScribeInitialStep("record");
                 setShowScribeModal(true);
               }
             }}
@@ -4619,6 +4820,165 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     )}
                   </div>
                 ))}
+              </div>
+            </Modal>
+          )}
+
+          {/* Configure Activity Collapsible View Modal */}
+          {showActivityConfigModal && (
+            <Modal
+              isOpen={true}
+              onClose={() => setShowActivityConfigModal(false)}
+              title="Configure Collapsible View"
+              maxWidth="md"
+              footer={
+                <div className="flex items-center justify-end gap-2 w-full">
+                  <button
+                    type="button"
+                    onClick={() => setShowActivityConfigModal(false)}
+                    className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsActivityCollapseLocked(draftLockCollapse);
+                      setDefaultActivityCollapsed(draftDefaultCollapsed);
+                      if (draftDefaultCollapsed) {
+                        setIsActivityCollapsed(true);
+                      }
+                      try {
+                        localStorage.setItem(
+                          "ma_activity_collapsible_config",
+                          JSON.stringify({
+                            locked: draftLockCollapse,
+                            defaultCollapsed: draftDefaultCollapsed,
+                          })
+                        );
+                      } catch { }
+                      setShowActivityConfigModal(false);
+                      toast.success("Collapsible view settings saved");
+                    }}
+                    className="px-4 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+                  >
+                    Save Settings
+                  </button>
+                </div>
+              }
+            >
+              <div className="space-y-3">
+                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+                  <div>
+                    <span className="block text-xs sm:text-sm font-bold text-slate-900">
+                      Lock collapsible view
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5">
+                      Prevent expanding or collapsing the activity panel
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={draftLockCollapse}
+                    onChange={(e) => setDraftLockCollapse(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#1456f0] focus:ring-[#1456f0] cursor-pointer"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+                  <div>
+                    <span className="block text-xs sm:text-sm font-bold text-slate-900">
+                      Set as default collapsed
+                    </span>
+                    <span className="block text-xs text-slate-500 mt-0.5">
+                      Always start with the activity panel collapsed when opening a contact
+                    </span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={draftDefaultCollapsed}
+                    onChange={(e) => setDraftDefaultCollapsed(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-300 text-[#1456f0] focus:ring-[#1456f0] cursor-pointer"
+                  />
+                </label>
+              </div>
+            </Modal>
+          )}
+
+          <input
+            ref={activityCsvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            onChange={handleImportActivityCsv}
+          />
+
+          {/* Import Activity Logs (CSV) Modal */}
+          {showActivityImportModal && (
+            <Modal
+              isOpen={true}
+              onClose={() => setShowActivityImportModal(false)}
+              title="Import Activity Logs"
+              maxWidth="lg"
+            >
+              <div className="space-y-5">
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Upload a CSV file to import activity logs. Make sure your file follows the correct format.
+                </p>
+
+                <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">Need a template?</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Download our sample CSV file (all {sampleActivityCsvRows.length} activity log types)
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadSampleActivityCsv}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer transition-colors shrink-0"
+                  >
+                    <Download className="w-3.5 h-3.5 text-slate-600" />
+                    Template
+                  </button>
+                </div>
+
+                <div className="space-y-2.5">
+                  <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase">
+                    UPLOAD CSV FILE
+                  </label>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => activityCsvInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        activityCsvInputRef.current?.click();
+                      }
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const file = e.dataTransfer.files?.[0];
+                      if (file) importActivityCsvFile(file);
+                    }}
+                    className="border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-2xl px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
+                      <Upload className="w-4 h-4" />
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600">
+                      <span className="font-semibold text-[#1456f0]">Click to upload</span>{" "}
+                      or drag and drop
+                    </p>
+                    <p className="text-xs text-slate-400 mt-1">CSV files only</p>
+                  </div>
+                </div>
               </div>
             </Modal>
           )}

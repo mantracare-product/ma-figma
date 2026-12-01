@@ -45,6 +45,7 @@ import { useInvoices } from "../../context/InvoiceContext";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
+import ActivitySidebarShell from "../activity/ActivitySidebarShell";
 import DocumentsTab from "../profile/DocumentsTab";
 import RecordPaymentModal from "./RecordPaymentModal";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
@@ -931,66 +932,36 @@ export default function InvoiceDetailDrawer({
                 </motion.div>
 
                 {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
-                <AnimatePresence mode="wait" initial={false}>
-                  {isActivityCollapsed ? (
-                    <motion.div
-                      key="collapsed-invoice-handle"
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 10 }}
-                      transition={{ duration: 0.2 }}
-                      className="shrink-0 sticky top-6 z-20"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setIsActivityCollapsed(false)}
-                        className="w-6 h-8 bg-white border border-slate-200 border-r-0 hover:border-blue-400 text-slate-500 hover:text-blue-600 rounded-l-md shadow-xs flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50"
-                        title="Expand Activity"
-                        aria-label="Expand Activity"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="invoice-activity-sidebar"
-                      initial={{ width: 0, opacity: 0, x: 20 }}
-                      animate={{ width: "58%", opacity: 1, x: 0 }}
-                      exit={{ width: 0, opacity: 0, x: 20 }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-full lg:w-[58%] overflow-visible shrink-0 relative"
-                    >
-                      {/* Small button ON the left vertical border of the activity section */}
-                      <button
-                        type="button"
-                        onClick={() => setIsActivityCollapsed(true)}
-                        className="absolute -left-3.5 top-6 z-30 w-7 h-7 bg-white border border-slate-200 hover:border-blue-400 text-slate-500 hover:text-blue-600 rounded-full shadow-md flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50 hover:scale-105 active:scale-95"
-                        title="Collapse Activity"
-                        aria-label="Collapse Activity"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-
-                      <div className="w-full overflow-hidden rounded-xl">
-                        <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-                          <ActivityTab
-                            activity={activities}
-                            clientId={effectiveClientId}
-                            clientName={liveInvoice.clientName}
-                            clientEmail={liveInvoice.clientEmail}
-                            clientPhone={liveInvoice.clientPhone}
-                            invoiceId={liveInvoice.id}
-                            processId={liveInvoice.processId}
-                            processName="Billing & Invoicing"
-                            onFillWithAi={handleFillFromScribe}
-                            onCloseParentDrawer={onClose}
-                            emptyMessage="No activity logs yet for this invoice"
-                          />
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <ActivitySidebarShell
+                  isCollapsed={isActivityCollapsed}
+                  onCollapsedChange={setIsActivityCollapsed}
+                  activities={activities}
+                  clientId={effectiveClientId}
+                  clientName={liveInvoice.clientName}
+                  clientEmail={liveInvoice.clientEmail}
+                  clientPhone={liveInvoice.clientPhone}
+                  invoiceId={liveInvoice.id}
+                  processId={liveInvoice.processId}
+                  processName="Billing & Invoicing"
+                  exportFilenamePrefix={liveInvoice.clientName || "invoice"}
+                  motionKeyPrefix="invoice"
+                >
+                  <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                    <ActivityTab
+                      activity={activities}
+                      clientId={effectiveClientId}
+                      clientName={liveInvoice.clientName}
+                      clientEmail={liveInvoice.clientEmail}
+                      clientPhone={liveInvoice.clientPhone}
+                      invoiceId={liveInvoice.id}
+                      processId={liveInvoice.processId}
+                      processName="Billing & Invoicing"
+                      onFillWithAi={handleFillFromScribe}
+                      onCloseParentDrawer={onClose}
+                      emptyMessage="No activity logs yet for this invoice"
+                    />
+                  </div>
+                </ActivitySidebarShell>
               </div>
             </div>
           )}

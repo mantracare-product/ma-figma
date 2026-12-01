@@ -24,6 +24,11 @@ import {
   TaskResponsiblePerson,
   TaskStudioItem,
 } from "../../../types/task";
+import {
+  TaskAssigneePicker,
+  AssigneePickerMode,
+  getMembersForDepartment,
+} from "./TaskAssigneePicker";
 
 export interface QuickTaskDraft {
   title: string;
@@ -95,6 +100,8 @@ export default function TaskQuickCreateModal({
   const [description, setDescription] = useState("");
   const [isImportant, setIsImportant] = useState(false);
   const [assigneeType, setAssigneeType] = useState<"team" | "contact">("team");
+  const [assigneeMode, setAssigneeMode] = useState<AssigneePickerMode>("user");
+  const [selectedDepartment, setSelectedDepartment] = useState("");
   const [assigneeMemberId, setAssigneeMemberId] = useState("");
   const [assigneeContactId, setAssigneeContactId] = useState("");
   const [assigneeSearch, setAssigneeSearch] = useState("");
@@ -130,6 +137,8 @@ export default function TaskQuickCreateModal({
         return !emailMatch && !nameMatch && !m.name.toLowerCase().includes("alistair");
       }) || teamMembers[1] || teamMembers[0];
     setAssigneeType("team");
+    setAssigneeMode("user");
+    setSelectedDepartment("");
     setAssigneeMemberId(defaultMember ? String(defaultMember.id) : "");
     setAssigneeContactId(initialClients[0]?.id || "");
     setAssigneeSearch("");
@@ -161,9 +170,16 @@ export default function TaskQuickCreateModal({
 
   const selectedMember = teamMembers.find((m) => String(m.id) === String(assigneeMemberId));
   const selectedContact = initialClients.find((c) => c.id === assigneeContactId);
+  const departmentMembers = selectedDepartment
+    ? getMembersForDepartment(teamMembers, selectedDepartment)
+    : [];
   const selectedAssigneeName =
-    assigneeType === "contact"
+    assigneeMode === "contact"
       ? selectedContact?.name || "Select contact"
+      : assigneeMode === "department"
+      ? selectedDepartment
+        ? `${selectedDepartment} (${departmentMembers.length})`
+        : "Select department"
       : selectedMember?.name || "Select assignee";
   const selectedProject =
     taskProcesses.find((p) => p.id === workflowId) || taskProcesses[0];
@@ -274,7 +290,7 @@ export default function TaskQuickCreateModal({
       }))
     ).map((item, idx) => ({ ...item, order: idx }));
 
-    const newTaskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt"> = {
+    const baseTaskFields = {
       title: title.trim(),
       description: description.trim(),
       creator: {
@@ -282,12 +298,67 @@ export default function TaskQuickCreateModal({
         name: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
         role: user?.role || (isAdmin ? "SuperAdmin" : "Physician"),
       },
-      status: "pending",
+      status: "pending" as const,
       stageName: firstStage?.name || "Task Created",
       stageId: firstStage?.id || "stage-1",
       workflowId: selectedProject?.id || defaultWorkflowId || "task-proc-1",
       workflowName: selectedProject?.name || defaultWorkflowName || "General Tasks",
       isImportant,
+      studioItems,
+      deadline: deadlineDate ? formatDeadlineDisplay(deadlineDate, deadlineTime) : undefined,
+      deadlineDate: deadlineDate || undefined,
+      deadlineTime: deadlineTime || undefined,
+      checklists: checklists
+        .filter((chk) => chk.items.length > 0)
+        .map((chk) => ({
+          id: chk.id,
+          title: chk.title.trim() || "Checklist",
+          items: chk.items.map((c) => ({
+            id: c.id,
+            text: c.text,
+            isCompleted: false,
+            isImportant: false,
+          })),
+        })),
+      observers: [],
+      subtasks: [],
+      attachments,
+    };
+
+    if (assigneeMode === "department") {
+      if (!selectedDepartment || departmentMembers.length === 0) {
+        toast.error("Please select a department with active team members");
+        return;
+      }
+      departmentMembers.forEach((member) => {
+        onCreateTask({
+          ...baseTaskFields,
+          scopeLevel: isAdmin ? "admin" : "client",
+          assignee: {
+            scopeLevel: "org",
+            userId: String(member.id),
+            assigneeName: member.name,
+          },
+          responsiblePeople: [
+            {
+              id: String(member.id),
+              name: member.name,
+              role: member.role || member.department || "Team Member",
+              type: "member",
+            },
+          ],
+          responsibleType: isAdmin ? "org_role" : "team",
+        });
+      });
+      toast.success(
+        `Created ${departmentMembers.length} task${departmentMembers.length === 1 ? "" : "s"} for ${selectedDepartment}`
+      );
+      onClose();
+      return;
+    }
+
+    const newTaskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt"> = {
+      ...baseTaskFields,
       scopeLevel: isAdmin ? "admin" : assigneeType === "contact" ? "portal" : "client",
       assignee:
         assigneeType === "contact"
@@ -308,25 +379,6 @@ export default function TaskQuickCreateModal({
           : undefined,
       responsiblePeople,
       responsibleType: isAdmin ? "org_role" : assigneeType,
-      studioItems,
-      deadline: deadlineDate ? formatDeadlineDisplay(deadlineDate, deadlineTime) : undefined,
-      deadlineDate: deadlineDate || undefined,
-      deadlineTime: deadlineTime || undefined,
-      checklists: checklists
-        .filter((chk) => chk.items.length > 0)
-        .map((chk) => ({
-          id: chk.id,
-          title: chk.title.trim() || "Checklist",
-          items: chk.items.map((c) => ({
-            id: c.id,
-            text: c.text,
-            isCompleted: false,
-            isImportant: false,
-          })),
-        })),
-      observers: [],
-      subtasks: [],
-      attachments,
     };
 
     onCreateTask(newTaskData);
@@ -442,124 +494,40 @@ export default function TaskQuickCreateModal({
             </button>
 
             {showAssigneeMenu && (
-              <div className="absolute left-28 top-full mt-1.5 w-72 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-30 space-y-2">
-                {/* Team Member / Contact Toggle */}
-                <div className="grid grid-cols-2 p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssigneeType("team");
-                      setAssigneeSearch("");
-                    }}
-                    className={`py-1.5 rounded-md transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      assigneeType === "team"
-                        ? "bg-white text-slate-900 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Team Member</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAssigneeType("contact");
-                      setAssigneeSearch("");
-                    }}
-                    className={`py-1.5 rounded-md transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                      assigneeType === "contact"
-                        ? "bg-white text-slate-900 shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span>Contact</span>
-                  </button>
-                </div>
-
-                {/* Search */}
-                <div className="flex items-center gap-1.5 px-2.5 h-8 rounded-lg border border-slate-200 bg-slate-50/60">
-                  <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <input
-                    type="text"
-                    value={assigneeSearch}
-                    onChange={(e) => setAssigneeSearch(e.target.value)}
-                    placeholder={
-                      assigneeType === "contact"
-                        ? "Search contacts..."
-                        : "Search team members..."
-                    }
-                    className="w-full text-xs bg-transparent border-0 outline-none text-slate-800 placeholder:text-slate-400"
-                  />
-                </div>
-
-                {/* Options List */}
-                <div className="max-h-48 overflow-y-auto space-y-0.5">
-                  {assigneeType === "team" ? (
-                    filteredMembers.length === 0 ? (
-                      <div className="px-2.5 py-2 text-xs text-slate-400 text-center">
-                        No matching team members
-                      </div>
-                    ) : (
-                      filteredMembers.map((m) => {
-                        const active = String(m.id) === String(assigneeMemberId);
-                        return (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() => {
-                              setAssigneeType("team");
-                              setAssigneeMemberId(String(m.id));
-                              setShowAssigneeMenu(false);
-                            }}
-                            className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
-                              active
-                                ? "bg-blue-50 text-[#1456f0] font-semibold"
-                                : "text-slate-700 hover:bg-slate-50"
-                            }`}
-                          >
-                            <span className="truncate">{m.name}</span>
-                            {active && <Check className="w-3.5 h-3.5 shrink-0" />}
-                          </button>
-                        );
-                      })
-                    )
-                  ) : filteredContacts.length === 0 ? (
-                    <div className="px-2.5 py-2 text-xs text-slate-400 text-center">
-                      No matching contacts
-                    </div>
-                  ) : (
-                    filteredContacts.map((c) => {
-                      const active = c.id === assigneeContactId;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setAssigneeType("contact");
-                            setAssigneeContactId(c.id);
-                            setShowAssigneeMenu(false);
-                          }}
-                          className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
-                            active
-                              ? "bg-blue-50 text-[#1456f0] font-semibold"
-                              : "text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate">{c.name}</span>
-                            {c.contactType && (
-                              <span className="block text-[10px] text-slate-400 font-normal">
-                                {c.contactType}
-                              </span>
-                            )}
-                          </span>
-                          {active && <Check className="w-3.5 h-3.5 shrink-0" />}
-                        </button>
-                      );
-                    })
-                  )}
-                </div>
+              <div className="absolute left-28 top-full mt-1.5 z-30">
+                <TaskAssigneePicker
+                  mode={assigneeMode}
+                  onModeChange={(nextMode) => {
+                    setAssigneeMode(nextMode);
+                    setAssigneeType(nextMode === "contact" ? "contact" : "team");
+                  }}
+                  teamMembers={teamMembers}
+                  selectedMemberIds={assigneeMemberId ? [assigneeMemberId] : []}
+                  onToggleMember={(m) => {
+                    setAssigneeMode("user");
+                    setAssigneeType("team");
+                    setSelectedDepartment("");
+                    setAssigneeMemberId(String(m.id));
+                    setShowAssigneeMenu(false);
+                  }}
+                  selectedDepartment={selectedDepartment}
+                  onSelectDepartment={(dept) => {
+                    setAssigneeMode("department");
+                    setAssigneeType("team");
+                    setSelectedDepartment(dept);
+                    setShowAssigneeMenu(false);
+                  }}
+                  allowContact
+                  contacts={initialClients}
+                  selectedContactId={assigneeContactId}
+                  onSelectContact={(c) => {
+                    setAssigneeMode("contact");
+                    setAssigneeType("contact");
+                    setSelectedDepartment("");
+                    setAssigneeContactId(c.id);
+                    setShowAssigneeMenu(false);
+                  }}
+                />
               </div>
             )}
           </div>

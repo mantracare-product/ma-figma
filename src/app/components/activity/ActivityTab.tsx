@@ -24,6 +24,8 @@ import {
 } from "../../../lib/activityEngine";
 import { useAuth } from "../../context/AuthContext";
 import { useTeamMembers } from "../../../lib/teamStore";
+import { useTasks } from "../../../lib/tasksStore";
+import { TaskAssigneePicker, AssigneePickerMode } from "../tasks/TaskAssigneePicker";
 import {
   createReminderActivity,
   toggleReminderDone,
@@ -169,26 +171,26 @@ const HEADING_BY_TYPE: Record<string, string> = {
 // ─── Status pill ──────────────────────────────────────────────────────────────
 
 const STATUS_PILL: Record<string, { bg: string; color: string; label: string }> = {
-  completed:  { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
-  Completed:  { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
-  done:       { bg: "#DCFCE7", color: "#16A34A", label: "Done" },
-  success:    { bg: "#DCFCE7", color: "#16A34A", label: "Success" },
-  confirmed:  { bg: "#DCFCE7", color: "#16A34A", label: "Confirmed" },
-  read:       { bg: "#DCFCE7", color: "#16A34A", label: "Read" },
-  opened:     { bg: "#DCFCE7", color: "#16A34A", label: "Opened" },
-  delivered:  { bg: "#DBF8FF", color: "#0891B2", label: "Delivered" },
-  scheduled:  { bg: "#DBEAFE", color: "#2563EB", label: "Scheduled" },
-  pending:    { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
-  Pending:    { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
-  overdue:    { bg: "#FEE2E2", color: "#DC2626", label: "Overdue" },
-  partial:    { bg: "#FEF3C7", color: "#D97706", label: "Partial" },
-  no_answer:  { bg: "#FEF3C7", color: "#D97706", label: "No Answer" },
-  voicemail:  { bg: "#FEF3C7", color: "#D97706", label: "Voicemail" },
-  failed:     { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
-  Failed:     { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
-  bounced:    { bg: "#FEE2E2", color: "#DC2626", label: "Bounced" },
-  cancelled:  { bg: "#F1F5F9", color: "#64748B", label: "Cancelled" },
-  no_show:    { bg: "#FFF7ED", color: "#C2410C", label: "No Show" },
+  completed: { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
+  Completed: { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
+  done: { bg: "#DCFCE7", color: "#16A34A", label: "Done" },
+  success: { bg: "#DCFCE7", color: "#16A34A", label: "Success" },
+  confirmed: { bg: "#DCFCE7", color: "#16A34A", label: "Confirmed" },
+  read: { bg: "#DCFCE7", color: "#16A34A", label: "Read" },
+  opened: { bg: "#DCFCE7", color: "#16A34A", label: "Opened" },
+  delivered: { bg: "#DBF8FF", color: "#0891B2", label: "Delivered" },
+  scheduled: { bg: "#DBEAFE", color: "#2563EB", label: "Scheduled" },
+  pending: { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
+  Pending: { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
+  overdue: { bg: "#FEE2E2", color: "#DC2626", label: "Overdue" },
+  partial: { bg: "#FEF3C7", color: "#D97706", label: "Partial" },
+  no_answer: { bg: "#FEF3C7", color: "#D97706", label: "No Answer" },
+  voicemail: { bg: "#FEF3C7", color: "#D97706", label: "Voicemail" },
+  failed: { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
+  Failed: { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
+  bounced: { bg: "#FEE2E2", color: "#DC2626", label: "Bounced" },
+  cancelled: { bg: "#F1F5F9", color: "#64748B", label: "Cancelled" },
+  no_show: { bg: "#FFF7ED", color: "#C2410C", label: "No Show" },
 };
 
 function StatusPill({ status }: { status?: string }) {
@@ -215,32 +217,32 @@ function ActivityIcon({ type, direction, status }: { type: string; direction?: s
   if (type === "failed_call" || status === "failed" || status === "Failed")
     return <PhoneOff className={cls} />;
   switch (type) {
-    case "process_entry":     return <LogIn className={cls} />;
+    case "process_entry": return <LogIn className={cls} />;
     case "stage_update":
-    case "stage_change":      return <ArrowRightCircle className={cls} />;
+    case "stage_change": return <ArrowRightCircle className={cls} />;
     case "process_completed": return <CheckCircle2 className={cls} />;
-    case "call":              return <Phone className={cls} />;
-    case "whatsapp":          return <MessageCircle className={cls} />;
-    case "sms":               return <MessageSquare className={cls} />;
-    case "email":             return <Mail className={cls} />;
-    case "webhook_trigger":   return <Zap className={cls} />;
+    case "call": return <Phone className={cls} />;
+    case "whatsapp": return <MessageCircle className={cls} />;
+    case "sms": return <MessageSquare className={cls} />;
+    case "email": return <Mail className={cls} />;
+    case "webhook_trigger": return <Zap className={cls} />;
     case "appointment_booked":
     case "appointment_rescheduled":
     case "appointment_completed":
     case "appointment_cancelled":
       return <Calendar className={cls} />;
-    case "invoice_created":   return <Receipt className={cls} />;
-    case "document_generated":return <FileCheck className={cls} />;
-    case "payment_recorded":  return <CreditCard className={cls} />;
-    case "field_update":      return <Pencil className={cls} />;
-    case "form_submitted":    return <FileText className={cls} />;
-    case "note":              return <FileText className={cls} />;
-    case "session_note":      return <FileText className={cls} />;
-    case "reminder":          return <BellRing className={cls} />;
-    case "scribe":            return <Mic className={cls} />;
+    case "invoice_created": return <Receipt className={cls} />;
+    case "document_generated": return <FileCheck className={cls} />;
+    case "payment_recorded": return <CreditCard className={cls} />;
+    case "field_update": return <Pencil className={cls} />;
+    case "form_submitted": return <FileText className={cls} />;
+    case "note": return <FileText className={cls} />;
+    case "session_note": return <FileText className={cls} />;
+    case "reminder": return <BellRing className={cls} />;
+    case "scribe": return <Mic className={cls} />;
     case "website_message":
-    case "website":           return <Globe className={cls} />;
-    default:                  return <Pencil className={cls} />;
+    case "website": return <Globe className={cls} />;
+    default: return <Pencil className={cls} />;
   }
 }
 
@@ -554,15 +556,14 @@ function AppointmentBlock({ entry }: { entry: ActivityLogEntry }) {
       )}
       {status && (
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
-            status === "completed"
-              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-              : status === "cancelled"
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${status === "completed"
+            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : status === "cancelled"
               ? "bg-rose-50 text-rose-700 border border-rose-200"
               : status === "rescheduled"
-              ? "bg-amber-50 text-amber-700 border border-amber-200"
-              : "bg-blue-50 text-blue-700 border border-blue-200"
-          }`}
+                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                : "bg-blue-50 text-blue-700 border border-blue-200"
+            }`}
         >
           {status}
         </span>
@@ -686,8 +687,8 @@ function ScribeBlock({
   const duration = entry.durationSeconds
     ? formatDuration(entry.durationSeconds)
     : session?.durationSeconds
-    ? formatDuration(session.durationSeconds)
-    : "";
+      ? formatDuration(session.durationSeconds)
+      : "";
 
   const isAlreadyFilled = entry.filledWithAi === true || session?.filledWithAi === true || isFilled;
 
@@ -759,6 +760,7 @@ function ReminderBlock({
 }) {
   const { user } = useAuth();
   const { teamMembers } = useTeamMembers();
+  const { createTask } = useTasks();
   const [commentText, setCommentText] = useState("");
   const [commentMentions, setCommentMentions] = useState<ReminderAssignee[]>([]);
 
@@ -795,9 +797,8 @@ function ReminderBlock({
     <div className="mt-1 space-y-2.5">
       {/* Note body with blue @mentions */}
       <p
-        className={`text-xs leading-relaxed whitespace-pre-wrap ${
-          isDone ? "text-gray-500 line-through" : "text-gray-800 font-medium"
-        }`}
+        className={`text-xs leading-relaxed whitespace-pre-wrap ${isDone ? "text-gray-500 line-through" : "text-gray-800 font-medium"
+          }`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {renderTextWithMentions(noteText, assignees, teamMembers)}
@@ -1268,8 +1269,8 @@ function ActivityCard({
                       entry.status === "completed" || entry.status === "Completed"
                         ? "done"
                         : isReminderOverdue(entry.reminderDate, entry.reminderTime, entry.status)
-                        ? "overdue"
-                        : "pending"
+                          ? "overdue"
+                          : "pending"
                     }
                   />
                   {entry.reminderDate && (
@@ -1565,6 +1566,7 @@ export default function ActivityTab({
   const navigate = useNavigate();
   const { user } = useAuth();
   const { teamMembers } = useTeamMembers();
+  const { createTask } = useTasks();
   const { findOrCreateConversationForClient, sendMessage, sendTemplate } = useConversations();
 
   const normalizedClientId = clientId ? String(clientId) : "";
@@ -1598,6 +1600,8 @@ export default function ActivityTab({
   const [reminderDate, setReminderDate] = useState<string>(() => getTodayDateStr());
   const [reminderTime, setReminderTime] = useState<string>(() => getDefaultTimeStr());
   const [reminderAssignees, setReminderAssignees] = useState<ReminderAssignee[]>([]);
+  const [assigneePickerMode, setAssigneePickerMode] = useState<AssigneePickerMode>("user");
+  const [selectedActivityDept, setSelectedActivityDept] = useState("");
   const [showMemberDropdown, setShowMemberDropdown] = useState(false);
   const memberDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -2091,9 +2095,8 @@ export default function ActivityTab({
             ref={actionTabsScrollRef}
             onScroll={updateActionTabsScroll}
             onWheel={handleActionTabsWheel}
-            className={`flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 w-full ${
-              canScrollLeft ? "pl-6" : ""
-            } ${canScrollRight ? "pr-6" : ""}`}
+            className={`flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 w-full ${canScrollLeft ? "pl-6" : ""
+              } ${canScrollRight ? "pr-6" : ""}`}
           >
             {ACTION_TABS.map((tab) => {
               const isActive = activeActionTab === tab.id;
@@ -2113,9 +2116,8 @@ export default function ActivityTab({
                     setForcedPanel(null);
                     setActiveActionTab(tab.id);
                   }}
-                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-                    isActive ? "bg-[#1F2937] text-white shadow-sm font-semibold" : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
-                  }`}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${isActive ? "bg-[#1F2937] text-white shadow-sm font-semibold" : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                    }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {tab.label}
@@ -2160,67 +2162,55 @@ export default function ActivityTab({
                   {reminderAssignees.length === 0
                     ? "Select team member"
                     : reminderAssignees.length === 1
-                    ? reminderAssignees[0].name
-                    : `${reminderAssignees[0].name} +${reminderAssignees.length - 1}`}
+                      ? reminderAssignees[0].name
+                      : `${reminderAssignees[0].name} +${reminderAssignees.length - 1}`}
                 </span>
                 <ChevronDown className="w-3 h-3 text-gray-400" />
               </button>
 
               {showMemberDropdown && (
-                <div
-                  className="absolute right-0 top-full mt-1.5 w-64 bg-white rounded-xl border border-gray-200 shadow-xl py-1.5 z-[130]"
-                  style={{ boxShadow: "0 12px 30px rgba(15, 23, 42, 0.14)" }}
-                >
-                  <div className="px-3 py-1 border-b border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    Select Team Member
-                  </div>
-                  <div className="max-h-52 overflow-y-auto py-1">
-                    {teamMembers
-                      .filter((m) => m.status !== false)
-                      .map((member) => {
-                        const isSelected = reminderAssignees.some(
+                <div className="absolute right-0 top-full mt-1.5 z-[130]">
+                  <TaskAssigneePicker
+                    mode={assigneePickerMode}
+                    onModeChange={setAssigneePickerMode}
+                    teamMembers={teamMembers}
+                    selectedMemberIds={reminderAssignees.map((a) => String(a.id))}
+                    onToggleMember={(member) => {
+                      setSelectedActivityDept("");
+                      setReminderAssignees((prev) => {
+                        const isSelected = prev.some(
                           (a) =>
                             String(a.id) === String(member.id) ||
                             (a.name && a.name.toLowerCase() === member.name.toLowerCase())
                         );
-                        return (
-                          <button
-                            key={String(member.id)}
-                            type="button"
-                            onClick={() => {
-                              setReminderAssignees((prev) => {
-                                if (isSelected) {
-                                  return prev.filter((a) => String(a.id) !== String(member.id));
-                                }
-                                return [
-                                  ...prev,
-                                  {
-                                    id: String(member.id),
-                                    name: member.name,
-                                    email: member.email,
-                                    role: member.role,
-                                  },
-                                ];
-                              });
-                            }}
-                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs transition-colors cursor-pointer ${
-                              isSelected ? "bg-blue-50/80 text-blue-700" : "text-gray-700 hover:bg-gray-50"
-                            }`}
-                            style={{ fontFamily: "Outfit, sans-serif" }}
-                          >
-                            <div className="min-w-0">
-                              <p className="font-semibold truncate">{member.name}</p>
-                              {(member.role || member.department || member.email) && (
-                                <p className="text-[10px] text-gray-400 truncate">
-                                  {member.role || member.department || member.email}
-                                </p>
-                              )}
-                            </div>
-                            {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
-                          </button>
-                        );
-                      })}
-                  </div>
+                        if (isSelected) {
+                          return prev.filter((a) => String(a.id) !== String(member.id));
+                        }
+                        return [
+                          ...prev,
+                          {
+                            id: String(member.id),
+                            name: member.name,
+                            email: member.email,
+                            role: member.role,
+                          },
+                        ];
+                      });
+                    }}
+                    selectedDepartment={selectedActivityDept}
+                    onSelectDepartment={(deptName, membersInDept) => {
+                      setSelectedActivityDept(deptName);
+                      setReminderAssignees(
+                        membersInDept.map((m) => ({
+                          id: String(m.id),
+                          name: m.name,
+                          email: m.email,
+                          role: m.role,
+                        }))
+                      );
+                      setShowMemberDropdown(false);
+                    }}
+                  />
                 </div>
               )}
             </div>
@@ -2305,14 +2295,61 @@ export default function ActivityTab({
                   return;
                 }
                 setLiveActivity((prev) => [created as unknown as ActivityLogEntry, ...prev]);
+                if (selectedActivityDept && resolvedAssignees.length > 0) {
+                  resolvedAssignees.forEach((member) => {
+                    createTask({
+                      title: reminderNote.trim(),
+                      description: clientName ? `Activity for ${clientName}` : "",
+                      creator: {
+                        id: user?.email || user?.id || "member-1",
+                        name: user?.name || "Team Member",
+                        role: user?.role || "Staff",
+                      },
+                      status: "pending",
+                      stageName: "Task Created",
+                      stageId: "task-stg-created",
+                      workflowId: "process-task-default",
+                      workflowName: "Task Workflow",
+                      isImportant: false,
+                      scopeLevel: "client",
+                      assignee: {
+                        scopeLevel: "org",
+                        userId: String(member.id),
+                        assigneeName: member.name,
+                        clientId: normalizedClientId,
+                        clientName,
+                      },
+                      responsiblePeople: [
+                        {
+                          id: String(member.id),
+                          name: member.name,
+                          role: member.role || "Team Member",
+                          type: "member",
+                        },
+                      ],
+                      responsibleType: "team",
+                      studioItems: [],
+                      deadlineDate: reminderDate,
+                      deadlineTime: reminderTime || undefined,
+                      checklists: [],
+                      observers: [],
+                      subtasks: [],
+                      attachments: [],
+                    });
+                  });
+                }
                 const targetNames = (created.assignedMembers || []).map((m) => m.name).join(", ");
                 toast.success(
-                  targetNames
-                    ? `Activity scheduled for ${targetNames}`
-                    : "Activity added successfully"
+                  selectedActivityDept
+                    ? `Activity & ${resolvedAssignees.length} tasks created for ${selectedActivityDept}`
+                    : targetNames
+                      ? `Activity scheduled for ${targetNames}`
+                      : "Activity added successfully"
                 );
                 setReminderNote("");
                 setReminderAssignees([]);
+                setSelectedActivityDept("");
+                setAssigneePickerMode("user");
                 setShowMemberDropdown(false);
                 setReminderDate(getTodayDateStr());
                 setReminderTime(getDefaultTimeStr());
@@ -2903,9 +2940,9 @@ export default function ActivityTab({
         customFields={[]}
         visibleCustomFieldKeys={[]}
         customFieldValues={{}}
-        onCustomFieldChange={() => {}}
-        onOpenSelectFields={() => {}}
-        onOpenCreateField={() => {}}
+        onCustomFieldChange={() => { }}
+        onOpenSelectFields={() => { }}
+        onOpenCreateField={() => { }}
       />
 
       {/* ── Conversation Thread Drawer (WhatsApp & SMS) ── */}
@@ -2941,8 +2978,8 @@ export default function ActivityTab({
           appointmentId
             ? "appointment"
             : invoiceId
-            ? "invoice"
-            : "client"
+              ? "invoice"
+              : "client"
         }
         initialProcessId={processId || (activeProcessTab && activeProcessTab !== "all" ? activeProcessTab : undefined)}
         initialProcessName={processName}

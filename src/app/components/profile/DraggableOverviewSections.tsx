@@ -78,6 +78,7 @@ export interface OverviewSection {
   fieldWidths?: Record<string, "full" | "half">;
   requiredFieldKeys?: string[];
   gridColumns?: number;
+  showAsDropdown?: boolean;
   permissions?: SectionPermissions;
   processIds?: string[];
   scopingRules?: ScopingRule[];
@@ -749,6 +750,7 @@ export default function DraggableOverviewSections({
           gridColumns: (storedLayout?.gridColumns && typeof storedLayout.gridColumns === "number" && storedLayout.gridColumns > 0)
             ? storedLayout.gridColumns
             : (sec.gridColumns || 2),
+          showAsDropdown: storedLayout?.showAsDropdown ?? sec.showAsDropdown ?? false,
         };
       });
   }, [sections, matchingCustomSecIds, activeOrganization, SYSTEM_SEC_IDS, SYSTEM_FIELD_KEYS, activeProcessId, activeProcessName]);
@@ -784,6 +786,7 @@ export default function DraggableOverviewSections({
   const [dragOverField, setDragOverField] = useState<{ sectionId: string; index: number } | null>(null);
 
   // Customize layout modal state for a section
+  const [collapsedDropdownSections, setCollapsedDropdownSections] = useState<Record<string, boolean>>({});
   const [customizeSection, setCustomizeSection] = useState<OverviewSection | null>(null);
 
   // Editing section title state
@@ -943,6 +946,7 @@ export default function DraggableOverviewSections({
     });
     const targetSec = sections.find((s) => s.id === sectionId);
     const updatedKeys = (targetSec?.fieldKeys || []).filter((k) => k !== fieldKey);
+
     const updated = sections.map((sec) => {
       if (sec.id === sectionId) {
         return { ...sec, fieldKeys: updatedKeys };
@@ -1027,7 +1031,8 @@ export default function DraggableOverviewSections({
     newHiddenFieldKeys: string[],
     newFieldWidths: Record<string, "full" | "half">,
     newRequiredFieldKeys: string[],
-    newGridColumns: number = 2
+    newGridColumns: number = 2,
+    newShowAsDropdown: boolean = false
   ) => {
     try {
       localStorage.setItem(
@@ -1038,11 +1043,17 @@ export default function DraggableOverviewSections({
           fieldWidths: newFieldWidths,
           requiredFieldKeys: newRequiredFieldKeys,
           gridColumns: newGridColumns,
+          showAsDropdown: newShowAsDropdown,
         })
       );
     } catch (e) {
       console.error("Failed to save layout to localStorage", e);
     }
+
+    setCollapsedDropdownSections((prev) => ({
+      ...prev,
+      [sectionId]: false,
+    }));
 
     const updated = sections.map((sec) => {
       if (sec.id === sectionId) {
@@ -1053,6 +1064,7 @@ export default function DraggableOverviewSections({
           fieldWidths: newFieldWidths,
           requiredFieldKeys: newRequiredFieldKeys,
           gridColumns: newGridColumns,
+          showAsDropdown: newShowAsDropdown,
         };
       }
       return sec;
@@ -1066,6 +1078,11 @@ export default function DraggableOverviewSections({
     try {
       localStorage.removeItem(`overview_section_layout_${sectionId}`);
     } catch {}
+
+    setCollapsedDropdownSections((prev) => ({
+      ...prev,
+      [sectionId]: false,
+    }));
 
     const updated = sections.map((sec) => {
       if (sec.id === sectionId) {
@@ -1159,28 +1176,15 @@ export default function DraggableOverviewSections({
     return (
       <div
         key={`${sectionId}-${key}-${index}`}
-        draggable
-        onDragStart={(e) => handleFieldDragStart(e, sectionId, trueIndex)}
-        onDragOver={(e) => handleFieldDragOver(e, sectionId, trueIndex)}
-        onDrop={(e) => handleFieldDrop(e, sectionId, trueIndex)}
         style={columns === 2 && isFullWidthField && !isExplicitHalf ? { gridColumn: "1 / -1" } : undefined}
-        className={`group relative rounded-lg transition-all ${isThisFieldMenuOpen ? "relative z-40" : ""} ${isFieldDragged
-          ? "opacity-30 border-2 border-dashed border-blue-400"
-          : isFieldDragOver
-            ? "bg-blue-50/70 border border-blue-300 ring-2 ring-blue-400/20"
-            : isRequiredMissing
-              ? "bg-amber-50/40 border border-amber-300 shadow-2xs"
-              : "hover:bg-slate-50/70"
-          } p-2 ${fieldColSpan}`}
+        className={`group relative rounded-lg transition-all ${isThisFieldMenuOpen ? "relative z-40" : ""} ${
+          isRequiredMissing
+            ? "bg-amber-50/40 border border-amber-300 shadow-2xs"
+            : "hover:bg-slate-50/70"
+        } p-2 ${fieldColSpan}`}
       >
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
-            <span
-              className="cursor-grab active:cursor-grabbing text-slate-300 group-hover:text-slate-500 transition-colors p-0.5"
-              title="Drag to reorder field"
-            >
-              <GripVertical className="w-3 h-3" />
-            </span>
             <label className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
               <span>{label}</span>
               {regField?.formulaConfig?.mode === "formula" && (
@@ -2502,6 +2506,31 @@ export default function DraggableOverviewSections({
 
                 {/* Section Action Controls */}
                 <div className="flex items-center gap-1 shrink-0">
+                  {/* Section Collapse/Expand Toggle Button */}
+                  {(() => {
+                    const isSectionCollapsed =
+                      collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown);
+                    return (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCollapsedDropdownSections((prev) => ({
+                            ...prev,
+                            [section.id]: !isSectionCollapsed,
+                          }))
+                        }
+                        className="p-1 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                        title={isSectionCollapsed ? "Expand section" : "Collapse section"}
+                      >
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isSectionCollapsed ? "-rotate-90" : ""
+                          }`}
+                        />
+                      </button>
+                    );
+                  })()}
+
                   {/* Configure Gear Button */}
                   <button
                     type="button"
@@ -2526,8 +2555,8 @@ export default function DraggableOverviewSections({
                 </div>
               </div>
 
-              {/* Section Fields Area (Draggable & Droppable) */}
-              {(() => {
+              {/* Section Fields Area */}
+              {!(collapsedDropdownSections[section.id] ?? Boolean(section.showAsDropdown)) && (() => {
                 const sectionGridCols = section.gridColumns && section.gridColumns > 0 ? section.gridColumns : 2;
                 const isMultiCol = columns === 2;
                 const gridContainerClass = isMultiCol
@@ -2746,14 +2775,15 @@ export default function DraggableOverviewSections({
           section={customizeSection}
           allRegistryFields={allRegistryFields}
           onClose={() => setCustomizeSection(null)}
-          onSave={(newKeys, hiddenKeys, widths, reqKeys, gridCols) => {
+          onSave={(newKeys, hiddenKeys, widths, reqKeys, gridCols, showAsDropdown) => {
             handleSaveSectionLayout(
               customizeSection.id,
               newKeys,
               hiddenKeys,
               widths,
               reqKeys,
-              gridCols
+              gridCols,
+              showAsDropdown
             );
           }}
           onReset={() => {
@@ -2776,7 +2806,8 @@ interface CustomizeLayoutModalProps {
     hiddenFieldKeys: string[],
     fieldWidths: Record<string, "full" | "half">,
     requiredFieldKeys: string[],
-    gridColumns: number
+    gridColumns: number,
+    showAsDropdown: boolean
   ) => void;
   onReset: () => void;
 }
@@ -2794,6 +2825,7 @@ function CustomizeLayoutModal({
   const [fieldWidths, setFieldWidths] = useState<Record<string, "full" | "half">>(() => section.fieldWidths || {});
   const [requiredKeys, setRequiredKeys] = useState<string[]>(() => section.requiredFieldKeys || []);
   const [gridColumns, setGridColumns] = useState<number>(() => section.gridColumns || 2);
+  const [showAsDropdown, setShowAsDropdown] = useState<boolean>(() => Boolean(section.showAsDropdown));
 
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
@@ -2804,6 +2836,7 @@ function CustomizeLayoutModal({
     setFieldWidths(section.fieldWidths || {});
     setRequiredKeys(section.requiredFieldKeys || []);
     setGridColumns(section.gridColumns || 2);
+    setShowAsDropdown(Boolean(section.showAsDropdown));
   }, [section]);
 
   if (!isOpen) return null;
@@ -2933,6 +2966,24 @@ function CustomizeLayoutModal({
           </div>
         </div>
 
+        {/* Collapsed by default Toggle */}
+        <label className="px-5 py-3 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <span className="text-xs font-semibold text-slate-800 block">
+              Collapsed by default
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Start with this section closed when opening this view
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            checked={showAsDropdown}
+            onChange={(e) => setShowAsDropdown(e.target.checked)}
+            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+          />
+        </label>
+
         {/* Instruction text */}
         <div className="px-5 py-2.5 text-xs text-slate-500 leading-relaxed bg-slate-50/50 border-b border-slate-100">
           Drag items to reorder how fields appear for you.
@@ -3017,7 +3068,7 @@ function CustomizeLayoutModal({
             </button>
             <button
               type="button"
-              onClick={() => onSave(orderedKeys, hiddenKeys, fieldWidths, requiredKeys, gridColumns)}
+              onClick={() => onSave(orderedKeys, hiddenKeys, fieldWidths, requiredKeys, gridColumns, showAsDropdown)}
               className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm shadow-blue-500/20 transition-all cursor-pointer"
             >
               <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
