@@ -4,7 +4,7 @@ import {
   ChevronDown, Plus, Trash2, Info, Sliders, Star, Volume2, Play, ArrowRight,
   User, Users, Shield, Layers, PhoneForwarded, Phone, PhoneOff, Mail, MessageSquare, Paperclip, ExternalLink,
   ChevronRight, X, Copy, Pencil, Sparkles, Calendar, Workflow, Receipt, Briefcase, FileCheck, Check, GitBranch, Split, Clock, Link2, Zap, CornerDownRight,
-  Building2, ChevronUp, CheckSquare, Square, Hash, ArrowUpDown, Search, Upload, FileText, FileCode, Link as LinkIcon
+  Building2, ChevronUp, CheckSquare, Square, Hash, ArrowUpDown, Search, Upload, FileText, FileCode, Link as LinkIcon, ListTodo
 } from "lucide-react";
 import { toast } from "sonner";
 import type { ConditionCase, ConditionCaseRule } from "../../types/workflow";
@@ -418,6 +418,8 @@ export default function StepParametersFields({
     | "triggerConditionDynamic"
     | "assignProcessFieldToken"
     | "fieldUpdateValueToken"
+    | "appNotificationTitleToken"
+    | "appNotificationBodyToken"
     | "aiTriggerPromptToken"
     | "createTaskTitleToken"
     | "createTaskDescToken"
@@ -1016,6 +1018,18 @@ export default function StepParametersFields({
         const cur = params.taskDescription || "";
         onChange({ taskDescription: cur ? `${cur} ${token}` : token });
       }
+    } else if (fieldModalMode === "appNotificationTitleToken") {
+      if (selectedKeys.length > 0) {
+        const token = `{{${selectedKeys[0]}}}`;
+        const cur = params.appNotificationTitle || "";
+        onChange({ appNotificationTitle: cur ? `${cur} ${token}` : token });
+      }
+    } else if (fieldModalMode === "appNotificationBodyToken") {
+      if (selectedKeys.length > 0) {
+        const token = `{{${selectedKeys[0]}}}`;
+        const cur = params.appNotificationBody || "";
+        onChange({ appNotificationBody: cur ? `${cur} ${token}` : token });
+      }
     } else if (fieldModalMode === "assignProcessFieldToken" || fieldModalMode === "aiTriggerPromptToken") {
       if (targetProcessFieldKey && selectedKeys.length > 0) {
         const chosenKey = selectedKeys[0];
@@ -1146,11 +1160,20 @@ export default function StepParametersFields({
   const callActionVoiceResponse = params.callActionVoiceResponse ?? "";
 
   const whatsappConnectedAccount = params.whatsappConnectedAccount ?? "";
+  const whatsappSenderType = params.whatsappSenderType ?? "client";
+  const whatsappStaticPhone = params.whatsappStaticPhone ?? "";
   const whatsappTemplate = params.whatsappTemplate ?? "";
   const smsTemplate = params.smsTemplate ?? "";
   const smsConnectedAccount = params.smsConnectedAccount ?? "";
+  const smsSenderType = params.smsSenderType ?? "client";
+  const smsStaticPhone = params.smsStaticPhone ?? "";
   const emailConnectedAccount = params.emailConnectedAccount ?? "";
+  const emailSenderType = params.emailSenderType ?? "client";
+  const emailLiteralAddress = params.emailLiteralAddress ?? "";
   const emailTemplate = params.emailTemplate ?? "";
+  const appNotificationRecipient = params.appNotificationRecipient ?? "client";
+  const appNotificationTitle = params.appNotificationTitle ?? "";
+  const appNotificationBody = params.appNotificationBody ?? "";
 
   const crmName = params.crmName ?? "";
   const crmField = params.crmField ?? "";
@@ -3067,9 +3090,18 @@ export default function StepParametersFields({
                   ? teamMembers
                   : teamMembers.filter((m) => m.role === observerRoleFilter);
 
-              // Task Studio / Deliverables items
+              // Task Resources & Checklists
+              const taskAttachments: Array<{
+                id: string;
+                name: string;
+                size: string;
+                url: string;
+                type: string;
+              }> = Array.isArray(params.taskAttachments) ? params.taskAttachments : [];
+
               const studioItems: Array<{
                 id: string;
+                checklistId?: string;
                 title: string;
                 description?: string;
                 isImportant?: boolean;
@@ -3079,6 +3111,41 @@ export default function StepParametersFields({
                 resourceName?: string;
                 resourceSize?: string;
               }> = Array.isArray(params.studioItems) ? params.studioItems : [];
+
+              const studioChecklists: Array<{ id: string; title: string }> =
+                Array.isArray(params.studioChecklists) && params.studioChecklists.length > 0
+                  ? params.studioChecklists
+                  : studioItems.length > 0
+                  ? [{ id: "chk-default-1", title: "Checklist #1" }]
+                  : [];
+
+              const handleAddChecklist = () => {
+                const nextNum = studioChecklists.length + 1;
+                const newChkId = `chk-${Date.now()}-${nextNum}`;
+                onChange({
+                  studioChecklists: [
+                    ...studioChecklists,
+                    { id: newChkId, title: `Checklist #${nextNum}` },
+                  ],
+                });
+              };
+
+              const handleRenameChecklist = (chkId: string, newTitle: string) => {
+                onChange({
+                  studioChecklists: studioChecklists.map((c) =>
+                    c.id === chkId ? { ...c, title: newTitle } : c
+                  ),
+                });
+              };
+
+              const handleDeleteChecklist = (chkId: string) => {
+                onChange({
+                  studioChecklists: studioChecklists.filter((c) => c.id !== chkId),
+                  studioItems: studioItems.filter(
+                    (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") !== chkId
+                  ),
+                });
+              };
 
               const updateStudioItem = (idx: number, patch: Record<string, any>) => {
                 const next = studioItems.map((it, i) => (i === idx ? { ...it, ...patch } : it));
@@ -3113,14 +3180,22 @@ export default function StepParametersFields({
                 reader.readAsDataURL(file);
               };
 
-              const addStudioItem = () => {
+              const addStudioItem = (targetChecklistId?: string) => {
+                const resolvedChecklistId =
+                  targetChecklistId || studioChecklists[0]?.id || `chk-${Date.now()}-1`;
+                const nextChecklists =
+                  studioChecklists.length > 0
+                    ? studioChecklists
+                    : [{ id: resolvedChecklistId, title: "Checklist #1" }];
                 const nextNum = studioItems.length + 1;
                 onChange({
+                  studioChecklists: nextChecklists,
                   studioItems: [
                     ...studioItems,
                     {
-                      id: `task-deliv-${Date.now()}-${nextNum}`,
-                      title: `Task Deliverable ${nextNum}`,
+                      id: `task-chk-${Date.now()}-${nextNum}`,
+                      checklistId: resolvedChecklistId,
+                      title: `Checklist Item ${nextNum}`,
                       description: "",
                       isImportant: false,
                       resourceType: "none",
@@ -3655,45 +3730,178 @@ export default function StepParametersFields({
                     )}
                   </div>
 
-                  {/* 8. Task Studio / Deliverables */}
-                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-3">
-                    <div className="flex items-center justify-between">
+                  {/* 8. Task Resources & Multiple Checklists */}
+                  <div className="p-4 border border-slate-200 rounded-lg bg-white space-y-4">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-bold text-slate-900">
-                          Task studio deliverables
+                          Checklists &amp; Resources
                         </span>
-                        <InfoTooltip text="Checklist deliverables and resources included on the created task." />
+                        <InfoTooltip text="Attach files/resources and organize multiple checklists on the created task." />
                       </div>
                       <button
                         type="button"
-                        onClick={addStudioItem}
+                        onClick={handleAddChecklist}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-blue-200 bg-white hover:bg-blue-50 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer shrink-0 shadow-2xs transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Add deliverable</span>
+                        <span>Add Checklist</span>
                       </button>
                     </div>
 
-                    {studioItems.length === 0 ? (
-                      <p className="text-xs text-slate-400 py-1">
-                        No deliverables added yet. Click &ldquo;Add Deliverable&rdquo; to attach checklist steps.
-                      </p>
+                    {/* General Task Resources / File Attachments */}
+                    <div className="border border-slate-200 rounded-lg bg-slate-50/40 p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Paperclip className="w-4 h-4 text-slate-500 shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-slate-900 block">
+                              Resources &amp; Files
+                            </span>
+                            <span className="text-[11px] text-slate-500 block">
+                              Attach files or reference documents directly to this task.
+                            </span>
+                          </div>
+                        </div>
+                        <label className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0">
+                          <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
+                          <span>Attach file</span>
+                          <input
+                            type="file"
+                            multiple
+                            className="hidden"
+                            onChange={(e) => {
+                              const files = Array.from(e.target.files || []);
+                              if (files.length === 0) return;
+                              files.forEach((f, fIdx) => {
+                                const sizeStr =
+                                  f.size > 1024 * 1024
+                                    ? `${(f.size / (1024 * 1024)).toFixed(1)} MB`
+                                    : `${Math.max(1, Math.round(f.size / 1024))} KB`;
+                                const appendAtt = (url: string) => {
+                                  onChange({
+                                    taskAttachments: [
+                                      ...(Array.isArray(params.taskAttachments) ? params.taskAttachments : []),
+                                      {
+                                        id: `tatt-${Date.now()}-${fIdx}`,
+                                        name: f.name,
+                                        size: sizeStr,
+                                        url,
+                                        type: f.type || "application/octet-stream",
+                                      },
+                                    ],
+                                  });
+                                };
+                                if (f.size > 512 * 1024) {
+                                  appendAtt(URL.createObjectURL(f));
+                                } else {
+                                  const reader = new FileReader();
+                                  reader.onload = () => {
+                                    appendAtt(typeof reader.result === "string" ? reader.result : URL.createObjectURL(f));
+                                  };
+                                  reader.readAsDataURL(f);
+                                }
+                              });
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+
+                      {taskAttachments.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {taskAttachments.map((att) => (
+                            <span
+                              key={att.id}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-700"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                              <span className="truncate max-w-[200px]">{att.name}</span>
+                              <span className="text-[10px] text-slate-400">{att.size}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onChange({
+                                    taskAttachments: taskAttachments.filter((a) => a.id !== att.id),
+                                  })
+                                }
+                                className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
+                                title="Remove resource"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Multiple Checklists */}
+                    {studioChecklists.length === 0 ? (
+                      <div className="text-center py-4 text-xs text-slate-400 bg-slate-50/50 rounded-lg border border-dashed border-slate-200">
+                        No checklists added yet. Click &ldquo;+ Add Checklist&rdquo; to create checklists and attach item resources.
+                      </div>
                     ) : (
-                      <div className="space-y-2.5">
-                        {studioItems.map((item, idx) => (
+                      <div className="space-y-3">
+                        {studioChecklists.map((chk) => {
+                          const chkItemsWithIdx = studioItems
+                            .map((item, globalIdx) => ({ item, globalIdx }))
+                            .filter(
+                              ({ item }) =>
+                                (item.checklistId || studioChecklists[0]?.id || "chk-default-1") ===
+                                chk.id
+                            );
+
+                          return (
+                            <div
+                              key={chk.id}
+                              className="rounded-xl border border-slate-200 bg-slate-50/40 p-3 space-y-2.5"
+                            >
+                              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
+                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                  <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
+                                  <input
+                                    type="text"
+                                    value={chk.title}
+                                    onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
+                                    placeholder="Checklist title..."
+                                    className="flex-1 min-w-0 text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
+                                  />
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
+                                    {chkItemsWithIdx.length}{" "}
+                                    {chkItemsWithIdx.length === 1 ? "item" : "items"}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteChecklist(chk.id)}
+                                  className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
+                                  title="Delete checklist"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+
+                              {chkItemsWithIdx.length === 0 ? (
+                                <div className="text-center py-3 text-xs text-slate-400 bg-white/70 rounded-lg border border-dashed border-slate-200">
+                                  No items in this checklist yet.
+                                </div>
+                              ) : (
+                                <div className="space-y-2.5">
+                                  {chkItemsWithIdx.map(({ item, globalIdx: idx }, localIdx) => (
                           <div
                             key={item.id || idx}
-                            className="p-3 rounded-[8px] border border-slate-200 bg-slate-50/50 space-y-2"
+                            className="p-3 rounded-[8px] border border-slate-200 bg-white space-y-2"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="w-5 h-5 rounded bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-center shrink-0">
-                                {idx + 1}
+                              <span className="w-5 h-5 rounded bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 flex items-center justify-center shrink-0">
+                                {localIdx + 1}
                               </span>
                               <input
                                 type="text"
                                 value={item.title}
                                 onChange={(e) => updateStudioItem(idx, { title: e.target.value })}
-                                placeholder="Deliverable title..."
+                                placeholder="Checklist item title..."
                                 className="flex-1 h-8 px-2.5 text-xs font-medium bg-white border border-slate-200 rounded-[6px] text-slate-900 focus:outline-none focus:border-slate-400"
                               />
                               <button
@@ -3704,7 +3912,7 @@ export default function StepParametersFields({
                                     ? "bg-amber-50 border-amber-200 text-amber-500"
                                     : "bg-white border-slate-200 text-slate-300 hover:text-amber-500"
                                 }`}
-                                title="Mark deliverable as important"
+                                title="Mark checklist item as important"
                               >
                                 <Star className={`w-3.5 h-3.5 ${item.isImportant ? "fill-amber-500" : ""}`} />
                               </button>
@@ -3714,7 +3922,7 @@ export default function StepParametersFields({
                                 onClick={() => moveStudioItem(idx, "up")}
                                 className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 title="Move up"
-                                aria-label="Move deliverable up"
+                                aria-label="Move checklist item up"
                               >
                                 <ChevronUp className="w-3.5 h-3.5" />
                               </button>
@@ -3724,7 +3932,7 @@ export default function StepParametersFields({
                                 onClick={() => moveStudioItem(idx, "down")}
                                 className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                                 title="Move down"
-                                aria-label="Move deliverable down"
+                                aria-label="Move checklist item down"
                               >
                                 <ChevronDown className="w-3.5 h-3.5" />
                               </button>
@@ -3732,7 +3940,7 @@ export default function StepParametersFields({
                                 type="button"
                                 onClick={() => removeStudioItem(idx)}
                                 className="p-1 rounded-[6px] border border-slate-200 bg-white text-slate-400 hover:text-rose-600 cursor-pointer"
-                                title="Remove deliverable"
+                                title="Remove checklist item"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -3935,7 +4143,23 @@ export default function StepParametersFields({
                               </div>
                             )}
                           </div>
-                        ))}
+                                  ))}
+                                </div>
+                              )}
+
+                              <div className="flex justify-end pt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => addStudioItem(chk.id)}
+                                  className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>Add Item</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
@@ -4315,6 +4539,43 @@ export default function StepParametersFields({
                     </select>
                   </div>
 
+                  {/* Select Sender */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[13px] font-medium text-slate-700">
+                      Select Sender <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={whatsappSenderType}
+                      onChange={(e) =>
+                        onChange({
+                          whatsappSenderType: e.target.value,
+                          ...(e.target.value !== "static" ? { whatsappStaticPhone: "" } : {}),
+                        })
+                      }
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                    >
+                      <option value="client">Client</option>
+                      <option value="static">Static Phone Number</option>
+                    </select>
+                  </div>
+
+                  {whatsappSenderType === "static" && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[13px] font-medium text-slate-700">
+                        Phone Number <span className="text-red-500">*</span>
+                      </label>
+                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                        <input
+                          type="tel"
+                          value={whatsappStaticPhone}
+                          onChange={(e) => onChange({ whatsappStaticPhone: e.target.value })}
+                          placeholder="e.g. +1 (555) 123-4567"
+                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* WhatsApp Template */}
                   {whatsappTemplates.length === 0 ? (
                     <div className="space-y-1.5">
@@ -4393,6 +4654,43 @@ export default function StepParametersFields({
                     </select>
                   </div>
 
+                  {/* Select Sender */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[13px] font-medium text-slate-700">
+                      Select Sender <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={smsSenderType}
+                      onChange={(e) =>
+                        onChange({
+                          smsSenderType: e.target.value,
+                          ...(e.target.value !== "static" ? { smsStaticPhone: "" } : {}),
+                        })
+                      }
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                    >
+                      <option value="client">Client</option>
+                      <option value="static">Static Phone Number</option>
+                    </select>
+                  </div>
+
+                  {smsSenderType === "static" && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[13px] font-medium text-slate-700">
+                        Phone Number <span className="text-red-500">*</span>
+                      </label>
+                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                        <input
+                          type="tel"
+                          value={smsStaticPhone}
+                          onChange={(e) => onChange({ smsStaticPhone: e.target.value })}
+                          placeholder="e.g. +1 (555) 123-4567"
+                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* SMS Template Only */}
                   <div className="space-y-1.5">
                     <label className="block text-[13px] font-medium text-slate-700">
@@ -4457,6 +4755,43 @@ export default function StepParametersFields({
                     </select>
                   </div>
 
+                  {/* Select Sender */}
+                  <div className="space-y-1.5">
+                    <label className="block text-[13px] font-medium text-slate-700">
+                      Select Sender <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={emailSenderType}
+                      onChange={(e) =>
+                        onChange({
+                          emailSenderType: e.target.value,
+                          ...(e.target.value !== "literal" ? { emailLiteralAddress: "" } : {}),
+                        })
+                      }
+                      className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                    >
+                      <option value="client">Client Email</option>
+                      <option value="literal">Literal Email</option>
+                    </select>
+                  </div>
+
+                  {emailSenderType === "literal" && (
+                    <div className="space-y-1.5">
+                      <label className="block text-[13px] font-medium text-slate-700">
+                        Email Address <span className="text-red-500">*</span>
+                      </label>
+                      <div className="rounded-[8px] border border-slate-200 bg-white px-3 h-9 flex items-center focus-within:border-slate-400">
+                        <input
+                          type="email"
+                          value={emailLiteralAddress}
+                          onChange={(e) => onChange({ emailLiteralAddress: e.target.value })}
+                          placeholder="e.g. specialist@mantra.care"
+                          className="w-full text-[13px] bg-transparent text-slate-900 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   {/* Email Template */}
                   <div className="space-y-1.5">
                     <label className="block text-[13px] font-medium text-slate-700">
@@ -4509,6 +4844,74 @@ export default function StepParametersFields({
                 </div>
               );
             })()}
+
+            {(stepKey === "app_notification" || stepKey === "send-app-notification") && (
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-slate-700">
+                    Recipient <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={appNotificationRecipient}
+                    onChange={(e) => onChange({ appNotificationRecipient: e.target.value })}
+                    className="w-full h-9 px-3 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                  >
+                    <option value="client">Client (Companion App)</option>
+                    <option value="assigned_user">Assigned Team Member</option>
+                    <option value="care_team">All Care Team Members</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-slate-700">
+                    Notification Title <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={appNotificationTitle}
+                      onChange={(e) => onChange({ appNotificationTitle: e.target.value })}
+                      placeholder="e.g. Upcoming Appointment Reminder for {{client_name}}"
+                      className={`w-full h-9 pl-3 ${appNotificationTitle ? "pr-16" : "pr-9"} text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400`}
+                    />
+                    {renderInputTrailingIcons({
+                      onOpenPicker: () => {
+                        setFieldModalMode("appNotificationTitleToken");
+                        setIsFieldRegistryModalOpen(true);
+                      },
+                      hasValue: Boolean(appNotificationTitle),
+                      onClear: () => onChange({ appNotificationTitle: "" }),
+                      clearTitle: "Clear notification title",
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-slate-700">
+                    Notification Message <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <textarea
+                      rows={3}
+                      value={appNotificationBody}
+                      onChange={(e) => onChange({ appNotificationBody: e.target.value })}
+                      placeholder="e.g. Hi {{client_name}}, your session starts in 30 minutes."
+                      className={`w-full pl-3 ${appNotificationBody ? "pr-16" : "pr-9"} py-2.5 text-[13px] rounded-[8px] border border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-slate-400 resize-none`}
+                    />
+                    {renderInputTrailingIcons({
+                      onOpenPicker: () => {
+                        setFieldModalMode("appNotificationBodyToken");
+                        setIsFieldRegistryModalOpen(true);
+                      },
+                      hasValue: Boolean(appNotificationBody),
+                      onClear: () => onChange({ appNotificationBody: "" }),
+                      clearTitle: "Clear notification message",
+                      alignTop: true,
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {stepKey === "crmupdate" && (
               <div className="space-y-4">

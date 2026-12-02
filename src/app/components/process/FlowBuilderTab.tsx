@@ -5,7 +5,7 @@ import {
   Zap, Webhook, Search, ChevronDown, ChevronUp, ChevronRight, Plus, Trash2, X,
   ZoomIn, ZoomOut, Maximize2, Undo2, Redo2, CheckCircle2, AlertCircle,
   Code2, Activity, Layers, PhoneCall, Save, AlignCenter, Hand, Sparkles,
-  CreditCard, FileText, Receipt, ShieldCheck, Briefcase, Sliders, QrCode, Copy, CheckSquare,
+  CreditCard, FileText, Receipt, ShieldCheck, Briefcase, Sliders, QrCode, Copy, CheckSquare, Bell,
 } from "lucide-react";
 import { Button } from "../ui/Button";
 import VariableSelectorModal from "./VariableSelectorModal";
@@ -82,7 +82,7 @@ type NodeType =
   | "create-appointment" | "create-contact" | "create-process" | "duplicate-process" | "create-task"
   | "call-transfer" | "call-transfer-human" | "call-transfer-ai" | "call-hangup"
   | "fetch-availability" | "fetch-field-value"
-  | "send-email" | "send-sms" | "send-whatsapp"
+  | "send-email" | "send-sms" | "send-whatsapp" | "send-app-notification"
   | "assign-process" | "field-update" | "assign-responsible" | "move-stage" | "move-process" | "move-new-process" | "update-stage"
   | "book-appointment" | "reschedule-appointment" | "cancel-appointment"
   | "generate-invoice" | "generate-document" | "send-payment" | "send-invoice"
@@ -175,6 +175,7 @@ const NODE_TYPE_TO_STEP_KEY: Partial<Record<NodeType, string>> = {
   "send-email": "email",
   "send-sms": "sms",
   "send-whatsapp": "whatsapp",
+  "send-app-notification": "app_notification",
   "assign-process": "assign_process",
   "field-update": "fieldupdate",
   "assign-responsible": "assignhuman",
@@ -212,6 +213,7 @@ const NODE_TYPE_TO_ICON_KEY: Record<string, string> = {
   "send-email": "mail",
   "send-sms": "messagesquare",
   "send-whatsapp": "messagecircle",
+  "send-app-notification": "bell",
   "assign-process": "workflow",
   "field-update": "edit",
   "assign-responsible": "usercheck",
@@ -297,6 +299,7 @@ const NODE_CATEGORIES = [
       { type: "send-email" as NodeType, label: "Send Email", icon: <Mail className="w-4 h-4" />, desc: "Send an email" },
       { type: "send-sms" as NodeType, label: "Send SMS", icon: <MessageSquare className="w-4 h-4" />, desc: "Send an SMS notification" },
       { type: "send-whatsapp" as NodeType, label: "Send WhatsApp", icon: <MessageSquare className="w-4 h-4" />, desc: "Send a pre-configured WhatsApp message" },
+      { type: "send-app-notification" as NodeType, label: "Send App Notification", icon: <Bell className="w-4 h-4" />, desc: "Send an in-app push notification" },
     ],
   },
   {
@@ -459,6 +462,7 @@ const NODE_STYLE: Record<string, { bg: string; border: string; text: string; ico
   "send-email":          { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
   "send-sms":            { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
   "send-whatsapp":       { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
+  "send-app-notification": { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
   "field-update":        { bg: "bg-amber-50 dark:bg-amber-900/20",   border: "border-amber-400",  text: "text-amber-700 dark:text-amber-400" },
   "assign-responsible":  { bg: "bg-indigo-50 dark:bg-indigo-900/20", border: "border-indigo-400", text: "text-indigo-700 dark:text-indigo-400" },
   "move-stage":          { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
@@ -598,6 +602,7 @@ function getCrystalNodeTheme(type: string, triggerType?: string, stepKey?: strin
     "send-email":            { orb: "linear-gradient(135deg, #f472b6 0%, #db2777 100%)", badgeBg: "#fdf2f8", badgeText: "#be185d", dot: "#db2777" },
     "send-sms":              { orb: "linear-gradient(135deg, #4ade80 0%, #15803d 100%)", badgeBg: "#f0fdf4", badgeText: "#15803d", dot: "#16a34a" },
     "send-whatsapp":         { orb: "linear-gradient(135deg, #10b981 0%, #047857 100%)", badgeBg: "#ecfdf5", badgeText: "#047857", dot: "#059669" },
+    "send-app-notification": { orb: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)", badgeBg: "#eef2ff", badgeText: "#4338ca", dot: "#4f46e5" },
     "field-update":          { orb: "linear-gradient(135deg, #fbbf24 0%, #d97706 100%)", badgeBg: "#fffbeb", badgeText: "#b45309", dot: "#d97706" },
     "assign-responsible":    { orb: "linear-gradient(135deg, #fb7185 0%, #e11d48 100%)", badgeBg: "#fff1f2", badgeText: "#be123c", dot: "#e11d48" },
     webhook:                 { orb: "linear-gradient(135deg, #fb923c 0%, #ea580c 100%)", badgeBg: "#fff7ed", badgeText: "#c2410c", dot: "#ea580c" },
@@ -810,6 +815,11 @@ function getNodeSubtitle(
       ? `Template: ${node.config.whatsappTemplateName}`
       : node.config?.whatsappMessage || "Select WhatsApp template";
   }
+  if (node.type === "send-app-notification") {
+    return node.config?.appNotificationTitle
+      ? node.config.appNotificationTitle
+      : "Configure app notification";
+  }
   if (node.type === "call-transfer" || node.type === "call-transfer-human" || node.type === "call-transfer-ai") {
     return node.config?.callActionPhoneNumber ? `${node.config.callActionCountryCode || ""} ${node.config.callActionPhoneNumber}` : "Transfer active call";
   }
@@ -920,6 +930,8 @@ const STEP_KEY_TO_NODE_TYPE: Record<string, NodeType> = {
   whatsapp: "send-whatsapp",
   sms: "send-sms",
   email: "send-email",
+  app_notification: "send-app-notification",
+  "send-app-notification": "send-app-notification",
   "send-invoice": "send-invoice",
   generate_invoice: "generate-invoice",
   generate_document: "generate-document",
