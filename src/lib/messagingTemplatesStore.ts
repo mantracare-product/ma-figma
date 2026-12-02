@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import type { EmailTemplate } from "../app/components/chats/EmailTemplateDrawer";
 
 export interface SmsTemplate {
@@ -121,6 +122,35 @@ export function getStoredSmsTemplates(): SmsTemplate[] {
     }
   } catch {}
   return DEFAULT_SMS_TEMPLATES;
+}
+
+const SMS_TEMPLATES_EVENT = "mantra_sms_templates_updated";
+
+export function useSmsTemplates() {
+  const [templates, setTemplates] = useState<SmsTemplate[]>(() => getStoredSmsTemplates());
+
+  useEffect(() => {
+    const handleSync = () => setTemplates(getStoredSmsTemplates());
+    window.addEventListener(SMS_TEMPLATES_EVENT, handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener(SMS_TEMPLATES_EVENT, handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, []);
+
+  const updateTemplates = (updater: SmsTemplate[] | ((prev: SmsTemplate[]) => SmsTemplate[])) => {
+    setTemplates((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      try {
+        localStorage.setItem("smsTemplates", JSON.stringify(next));
+        window.dispatchEvent(new Event(SMS_TEMPLATES_EVENT));
+      } catch {}
+      return next;
+    });
+  };
+
+  return { templates, updateTemplates };
 }
 
 export function getStoredEmailTemplates(): EmailTemplate[] {

@@ -209,18 +209,23 @@ export default function EmailAgentRulesView({
     },
     {
       id: "handoffRule",
-      header: "HANDOFF RULE",
+      header: "HANDOFF CONDITIONS",
       align: "left",
       width: "160px",
-      render: (row) => (
-        row.handoffEnabled ? (
+      render: (row) => {
+        const count = Array.isArray(row.handoffConditions)
+          ? row.handoffConditions.length
+          : row.handoffReason || row.forwardTo
+          ? 1
+          : 0;
+        return row.handoffEnabled && count > 0 ? (
           <span className="text-xs font-medium text-slate-600 truncate max-w-[140px] block">
-            {row.forwardTo || "Escalate"}
+            {count} {count === 1 ? "condition" : "conditions"}
           </span>
         ) : (
           <span className="text-xs text-slate-400">—</span>
-        )
-      ),
+        );
+      },
     },
     {
       id: "status",

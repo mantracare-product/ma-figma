@@ -11,6 +11,7 @@
  */
 
 import { useState, useEffect } from "react";
+import type { HandoffCondition } from "./whatsappAgentStore";
 
 export interface EmailLabelFilterRules {
   from?: string;
@@ -55,6 +56,7 @@ export interface EmailLabel {
   crmQualificationPrompt?: string;
   // Handoff rules
   handoffEnabled?: boolean;
+  handoffConditions?: HandoffCondition[];
   forwardTo?: string;
   notifyTeam?: boolean;
   handoffReason?: string;

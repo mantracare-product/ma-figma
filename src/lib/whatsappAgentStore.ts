@@ -35,6 +35,8 @@ export interface HandoffAssignee {
   roleOrDept?: string;
 }
 
+export type HandoffDistributionRule = "round_robin" | "sequential";
+
 /**
  * Configuration for when and how an agent conversation escalates to human team members or departments.
  */
@@ -43,6 +45,7 @@ export interface HandoffCondition {
   title?: string;
   prompt: string;
   assigneeLevel?: "user" | "department"; // Level toggle: assign at user level or department level
+  distributionRule?: HandoffDistributionRule; // Routing strategy across selected assignees
   assigneeId: string | number; // Primary assignee (e.g. 1st in sequence) maintained for backward compatibility
   assigneeName?: string;
   assignees?: HandoffAssignee[]; // Ordered sequence of responsible users and/or departments

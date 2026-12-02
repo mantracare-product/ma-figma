@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import DrawerShell from "../ui/DrawerShell";
 import {
   Info,
@@ -12,7 +12,12 @@ import {
   DEFAULT_SIGNATURES,
   AVAILABLE_CONNECTED_ACCOUNTS,
 } from "../../../lib/emailAgentStore";
+import type { HandoffCondition } from "../../../lib/whatsappAgentStore";
 import { getStoredProcesses } from "../../../lib/useProcessStore";
+import { getStoredTeamMembers } from "../../../lib/teamStore";
+import { getStoredDepartments } from "../../../lib/departmentStore";
+import HandoffConditionsSection from "./HandoffConditionsSection";
+import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 
 export interface LabelRuleDrawerProps {
   isOpen: boolean;
@@ -97,11 +102,42 @@ export default function LabelRuleDrawer({
     return currentProcess ? currentProcess.stages : [];
   }, [currentProcess]);
 
+  const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
+  const departments = useMemo(() => getStoredDepartments(), [isOpen]);
+
   // Handoff rules state
   const [handoffEnabled, setHandoffEnabled] = useState(false);
-  const [forwardTo, setForwardTo] = useState("");
-  const [handoffReason, setHandoffReason] = useState("");
+  const [handoffConditionsOpen, setHandoffConditionsOpen] = useState(true);
+  const [handoffConditions, setHandoffConditions] = useState<HandoffCondition[]>([]);
+  const [handoffErrors, setHandoffErrors] = useState<Record<string, string>>({});
   const [notifyTeam, setNotifyTeam] = useState(true);
+  const [variableModalOpen, setVariableModalOpen] = useState(false);
+  const [activeVariableCondId, setActiveVariableCondId] = useState<string | null>(null);
+  const handoffMessageRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+
+  const buildDefaultHandoffCondition = (prompt = "", message = "Thanks {{contact_name}}, I'm connecting you with our team who will reply shortly."): HandoffCondition => {
+    const defaultMember = teamMembers[0];
+    return {
+      id: `email-cond-${Date.now()}`,
+      title: "Condition 1",
+      prompt,
+      assigneeLevel: "user",
+      distributionRule: "round_robin",
+      assigneeId: defaultMember?.id || 1,
+      assigneeName: defaultMember?.name || "Admin User",
+      assignees: defaultMember
+        ? [
+            {
+              id: defaultMember.id,
+              type: "user",
+              name: defaultMember.name,
+              roleOrDept: defaultMember.role || defaultMember.department || "Team Member",
+            },
+          ]
+        : [],
+      handoffMessage: message,
+    };
+  };
 
   // Dropdown accordions state (CallTriggerDrawer UI style)
   const [labelDropdownOpen, setLabelDropdownOpen] = useState(true);
@@ -151,8 +187,18 @@ export default function LabelRuleDrawer({
       setSelectedStageId(label.stageId || "none");
       setAutoMapStageByDescription(Boolean(label.autoMapStageByDescription));
       setHandoffEnabled(Boolean(label.handoffEnabled));
-      setForwardTo(label.forwardTo || "");
-      setHandoffReason(label.handoffReason || "");
+      if (Array.isArray(label.handoffConditions) && label.handoffConditions.length > 0) {
+        setHandoffConditions(label.handoffConditions);
+      } else {
+        setHandoffConditions([
+          buildDefaultHandoffCondition(
+            label.handoffReason || "",
+            "Thanks {{contact_name}}, I'm connecting you with our team who will reply shortly."
+          ),
+        ]);
+      }
+      setHandoffConditionsOpen(true);
+      setHandoffErrors({});
       setNotifyTeam(label.notifyTeam !== undefined ? label.notifyTeam : true);
     } else {
       setName("");
@@ -183,8 +229,9 @@ export default function LabelRuleDrawer({
       setSelectedStageId("none");
       setAutoMapStageByDescription(false);
       setHandoffEnabled(false);
-      setForwardTo("");
-      setHandoffReason("");
+      setHandoffConditions([buildDefaultHandoffCondition()]);
+      setHandoffConditionsOpen(true);
+      setHandoffErrors({});
       setNotifyTeam(true);
     }
   }, [label, isOpen, entityWorkflows]);
@@ -233,9 +280,28 @@ export default function LabelRuleDrawer({
       }
     }
 
-    if (handoffEnabled && (!forwardTo.trim() || !forwardTo.includes("@"))) {
-      toast.error("Please enter a valid forwarding email address for handoff");
-      return;
+    if (handoffEnabled) {
+      const nextHandoffErrors: Record<string, string> = {};
+      handoffConditions.forEach((c, idx) => {
+        if (!c.prompt.trim()) {
+          nextHandoffErrors[`handoff_prompt_${c.id}`] = `Condition ${idx + 1}: Prompt is required`;
+        }
+        const currentLevel = c.assigneeLevel || "user";
+        const selected = (c.assignees || []).filter((a) => a.type === currentLevel);
+        if (selected.length === 0) {
+          nextHandoffErrors[`handoff_assignee_${c.id}`] = `Condition ${idx + 1}: Assign at least one ${currentLevel}`;
+        }
+        if (!c.handoffMessage.trim()) {
+          nextHandoffErrors[`handoff_message_${c.id}`] = `Condition ${idx + 1}: Hand off message is required`;
+        }
+      });
+      if (Object.keys(nextHandoffErrors).length > 0) {
+        setHandoffErrors(nextHandoffErrors);
+        setHandoffDropdownOpen(true);
+        setHandoffConditionsOpen(true);
+        toast.error("Please complete all required handoff condition fields");
+        return;
+      }
     }
 
     const isProcessAssigned = autoCreateContact && (selectedProcessId !== "none" || autoAssignWorkflowByDescription);
@@ -276,8 +342,8 @@ export default function LabelRuleDrawer({
       stageName: isProcessAssigned && !autoAssignWorkflowByDescription && selectedStageId !== "none" ? availableStages.find((s) => s.id === selectedStageId)?.name : undefined,
       autoMapStageByDescription: isProcessAssigned ? autoMapStageByDescription : undefined,
       handoffEnabled,
-      forwardTo: forwardTo.trim() || undefined,
-      handoffReason: handoffReason.trim() || undefined,
+      handoffConditions: handoffEnabled ? handoffConditions : undefined,
+      handoffReason: handoffEnabled ? handoffConditions[0]?.prompt.trim() || undefined : undefined,
       notifyTeam,
     };
 
@@ -1054,72 +1120,73 @@ export default function LabelRuleDrawer({
 
           {handoffDropdownOpen && (
             <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-              {/* Enable Handoff toggle */}
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[13px] font-medium text-slate-700">
-                    Enable Handoff &amp; Forwarding
-                  </span>
-                  <Tooltip text="Forward incoming emails matching this label to a designated email address.">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
-                  </Tooltip>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                  <input
-                    type="checkbox"
-                    className="sr-only peer"
-                    checked={handoffEnabled}
-                    onChange={(e) => setHandoffEnabled(e.target.checked)}
-                  />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
-                </label>
-              </div>
-
-              {handoffEnabled && (
-                <>
-                  {/* Forward To Email */}
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="text-[13px] font-medium text-slate-700">
-                        Forward To Email Address
-                      </label>
-                      <Tooltip text="Designated email address to forward matching emails to.">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
-                      </Tooltip>
-                    </div>
-                    <input
-                      type="email"
-                      placeholder="e.g. specialist@mantra.care, triage@mantra.care"
-                      value={forwardTo}
-                      onChange={(e) => setForwardTo(e.target.value)}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                    />
-                  </div>
-
-                  {/* Handoff Reason */}
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="text-[13px] font-medium text-slate-700">
-                        Handoff Reason
-                      </label>
-                      <Tooltip text="Escalation note or handoff explanation attached to the forwarded email.">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
-                      </Tooltip>
-                    </div>
-                    <input
-                      type="text"
-                      placeholder="e.g. Urgent clinical question requiring specialist doctor review"
-                      value={handoffReason}
-                      onChange={(e) => setHandoffReason(e.target.value)}
-                      className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                    />
-                  </div>
-                </>
-              )}
+              <HandoffConditionsSection
+                handoffEnabled={handoffEnabled}
+                onToggleHandoffEnabled={(checked) => {
+                  setHandoffEnabled(checked);
+                  if (!checked) setHandoffErrors({});
+                }}
+                handoffConditions={handoffConditions}
+                onChangeConditions={setHandoffConditions}
+                handoffConditionsOpen={handoffConditionsOpen}
+                onToggleConditionsOpen={setHandoffConditionsOpen}
+                teamMembers={teamMembers}
+                departments={departments}
+                errors={handoffErrors}
+                onClearError={(key) => setHandoffErrors((prev) => ({ ...prev, [key]: "" }))}
+                onInsertVariable={(conditionId) => {
+                  setActiveVariableCondId(conditionId);
+                  setVariableModalOpen(true);
+                }}
+                registerMessageRef={(conditionId, el) => {
+                  handoffMessageRefs.current[conditionId] = el;
+                }}
+                toggleLabel="Hand off to a team member"
+                toggleTooltip="When enabled, conditions below determine when the email agent escalates and assigns the thread to a team member."
+                promptPlaceholder="e.g. Sender requests an urgent refund, escalates a complaint, or asks for a specialist"
+              />
             </div>
           )}
         </div>
       </form>
+
+      <DocumentSelectFieldsModal
+        isOpen={variableModalOpen}
+        onClose={() => {
+          setVariableModalOpen(false);
+          setActiveVariableCondId(null);
+        }}
+        onInsert={(token) => {
+          if (!activeVariableCondId) return;
+          const textarea = handoffMessageRefs.current[activeVariableCondId];
+          setHandoffConditions((prev) =>
+            prev.map((c) => {
+              if (c.id !== activeVariableCondId) return c;
+              if (!textarea) {
+                return {
+                  ...c,
+                  handoffMessage: c.handoffMessage ? `${c.handoffMessage} ${token}` : token,
+                };
+              }
+              const start = textarea.selectionStart ?? c.handoffMessage.length;
+              const end = textarea.selectionEnd ?? c.handoffMessage.length;
+              return {
+                ...c,
+                handoffMessage:
+                  c.handoffMessage.substring(0, start) + token + c.handoffMessage.substring(end),
+              };
+            })
+          );
+          setHandoffErrors((prev) => ({
+            ...prev,
+            [`handoff_message_${activeVariableCondId}`]: "",
+          }));
+          setVariableModalOpen(false);
+          setActiveVariableCondId(null);
+        }}
+        tokenFormat="double_curly"
+        zIndex={10050}
+      />
     </DrawerShell>
   );
 }

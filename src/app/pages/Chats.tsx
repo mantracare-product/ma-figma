@@ -91,6 +91,11 @@ import WebsiteChannelDrawer from "../components/chats/WebsiteChannelDrawer";
 import WebsiteAgentRulesView from "../components/chats/WebsiteAgentRulesView";
 import WebsiteAgentDrawer from "../components/chats/WebsiteAgentDrawer";
 import WebsiteTemplateDrawer from "../components/chats/WebsiteTemplateDrawer";
+import SmsAgentRulesView from "../components/chats/SmsAgentRulesView";
+import SmsAgentDrawer from "../components/chats/SmsAgentDrawer";
+import SmsTemplateDrawer from "../components/chats/SmsTemplateDrawer";
+import { useSmsAgentStore, SmsAgentRule } from "../../lib/smsAgentStore";
+import { useSmsTemplates, SmsTemplate } from "../../lib/messagingTemplatesStore";
 import { useWebsiteChannels, WebsiteChannel } from "../../lib/websiteWidgetStore";
 import { useWebsiteAgentStore, WebsiteAgentRule } from "../../lib/websiteAgentStore";
 import { useWebsiteTemplates, WebsiteTemplate } from "../../lib/websiteTemplateStore";
@@ -1050,6 +1055,42 @@ export default function Chats() {
     deleteRule: deleteWhatsAppRule,
   } = useWhatsappAgentStore();
   const [whatsappSubMode, setWhatsappSubMode] = useState<"inbox" | "agent" | "templates">("inbox");
+
+  // SMS Agent states
+  const {
+    rules: smsRules,
+    addRule: addSmsRule,
+    updateRule: updateSmsRule,
+    deleteRule: deleteSmsRule,
+  } = useSmsAgentStore();
+  const [smsSubMode, setSmsSubMode] = useState<"inbox" | "agent" | "templates">("inbox");
+  const [showSmsAgentDrawer, setShowSmsAgentDrawer] = useState(false);
+  const [selectedSmsRule, setSelectedSmsRule] = useState<SmsAgentRule | null>(null);
+  const [smsAgentFilter, setSmsAgentFilter] = useState<"all" | "active" | "template" | "new_message">("all");
+  const [smsAgentSearch, setSmsAgentSearch] = useState("");
+  const [showSmsAgentFilterDropdown, setShowSmsAgentFilterDropdown] = useState(false);
+  const smsAgentFilterDropdownRef = useRef<HTMLDivElement>(null);
+
+  const smsAgentCounts = useMemo(() => {
+    const all = smsRules.length;
+    const active = smsRules.filter((r) => r.enabled).length;
+    const template = smsRules.filter((r) => r.trigger_type === "template_reply").length;
+    const newMessage = smsRules.filter((r) => r.trigger_type === "new_message").length;
+    return { all, active, template, newMessage };
+  }, [smsRules]);
+
+  const smsAgentFilterLabel = useMemo(() => {
+    switch (smsAgentFilter) {
+      case "active":
+        return `Active (${smsAgentCounts.active})`;
+      case "template":
+        return `Template Replies (${smsAgentCounts.template})`;
+      case "new_message":
+        return `New Messages (${smsAgentCounts.newMessage})`;
+      default:
+        return `All Rules (${smsAgentCounts.all})`;
+    }
+  }, [smsAgentFilter, smsAgentCounts]);
   const [showWhatsAppAgentDrawer, setShowWhatsAppAgentDrawer] = useState(false);
   const [selectedWhatsAppRule, setSelectedWhatsAppRule] = useState<WhatsAppAgentRule | null>(null);
   const [whatsappAgentFilter, setWhatsappAgentFilter] = useState<"all" | "active" | "template" | "new_message">("all");
@@ -1411,6 +1452,15 @@ export default function Chats() {
       }
       return;
     }
+    if (channelFilter === "sms") {
+      setSmsSubMode(mode);
+      if (mode === "templates") {
+        setActiveTab("templates");
+      } else {
+        setActiveTab("chats");
+      }
+      return;
+    }
     if (mode === "inbox") {
       setActiveTab("chats");
     } else if (mode === "templates") {
@@ -1431,8 +1481,12 @@ export default function Chats() {
       if (activeTab === "templates") return "templates";
       return websiteSubMode;
     }
+    if (channelFilter === "sms") {
+      if (activeTab === "templates") return "templates";
+      return smsSubMode;
+    }
     return "inbox";
-  }, [channelFilter, activeTab, emailSubMode, whatsappSubMode, websiteSubMode]);
+  }, [channelFilter, activeTab, emailSubMode, whatsappSubMode, websiteSubMode, smsSubMode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -2058,6 +2112,118 @@ export default function Chats() {
         setWebsiteTemplates((prev) => prev.filter((t) => !selectedIds.has(t.id)));
         setSelectedWebsiteTemplateIds(new Set());
         toast.success(`Deleted ${selectedIds.size} template(s)`);
+      },
+    },
+  ];
+
+  // ── SMS Templates State & Table Config ──
+  const { templates: smsTemplates, updateTemplates: setSmsTemplates } = useSmsTemplates();
+  const [smsTemplateSearch, setSmsTemplateSearch] = useState("");
+  const [showSmsTemplateDrawer, setShowSmsTemplateDrawer] = useState(false);
+  const [editingSmsTemplate, setEditingSmsTemplate] = useState<SmsTemplate | null>(null);
+  const [selectedSmsTemplateIds, setSelectedSmsTemplateIds] = useState<Set<string>>(new Set());
+
+  const filteredSmsTemplates = useMemo(() => {
+    const q = smsTemplateSearch.toLowerCase().trim();
+    return smsTemplates.filter((t) => {
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        t.bodyText.toLowerCase().includes(q)
+      );
+    });
+  }, [smsTemplates, smsTemplateSearch]);
+
+  const handleSaveSmsTemplate = (saved: SmsTemplate) => {
+    setSmsTemplates((prev) => {
+      const exists = prev.some((t) => t.id === saved.id);
+      return exists ? prev.map((t) => (t.id === saved.id ? saved : t)) : [saved, ...prev];
+    });
+    setShowSmsTemplateDrawer(false);
+    setEditingSmsTemplate(null);
+  };
+
+  const handleDeleteSmsTemplate = (id: string) => {
+    setSmsTemplates((prev) => prev.filter((t) => t.id !== id));
+    toast.success("SMS template deleted");
+  };
+
+  const smsTemplateColumns: TableColumn<SmsTemplate>[] = [
+    {
+      id: "name",
+      header: "NAME",
+      align: "left",
+      render: (tpl) => (
+        <button
+          type="button"
+          onClick={() => {
+            setEditingSmsTemplate(tpl);
+            setShowSmsTemplateDrawer(true);
+          }}
+          className="text-sm font-bold text-gray-900 hover:text-[#10B981] transition-colors text-left cursor-pointer"
+          style={{ fontFamily: "DM Sans, sans-serif" }}
+        >
+          {tpl.name}
+        </button>
+      ),
+    },
+    {
+      id: "category",
+      header: "CATEGORY",
+      align: "left",
+      width: "160px",
+      render: (tpl) => (
+        <span className="text-xs font-medium text-slate-600">{tpl.category}</span>
+      ),
+    },
+    {
+      id: "bodyText",
+      header: "MESSAGE PREVIEW",
+      align: "left",
+      render: (tpl) => (
+        <span className="text-xs text-slate-600 line-clamp-1 max-w-md" title={tpl.bodyText}>
+          {tpl.bodyText}
+        </span>
+      ),
+    },
+    {
+      id: "length",
+      header: "LENGTH",
+      align: "center",
+      width: "110px",
+      render: (tpl) => (
+        <span className="text-xs text-slate-500">{tpl.bodyText.length} chars</span>
+      ),
+    },
+  ];
+
+  const smsTemplateRowActions: TableRowAction<SmsTemplate>[] = [
+    {
+      label: "Edit",
+      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      onClick: (tpl) => {
+        setEditingSmsTemplate(tpl);
+        setShowSmsTemplateDrawer(true);
+      },
+    },
+    {
+      label: "Delete",
+      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      isDanger: true,
+      onClick: (tpl) => handleDeleteSmsTemplate(tpl.id),
+    },
+  ];
+
+  const smsTemplateBulkActions: TableBulkAction[] = [
+    {
+      label: "Delete Selected",
+      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      isDanger: true,
+      onClick: (selectedIds) => {
+        setSmsTemplates((prev) => prev.filter((t) => !selectedIds.has(t.id)));
+        setSelectedSmsTemplateIds(new Set());
+        toast.success(`Deleted ${selectedIds.size} SMS template(s)`);
       },
     },
   ];
@@ -2831,6 +2997,138 @@ export default function Chats() {
                 </>
               )}
 
+              {/* Sub-modes: Inbox | Agent | Templates for SMS */}
+              {channelFilter === "sms" && (
+                <>
+                  <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("inbox")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "inbox"
+                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
+                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Inbox</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("agent")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "agent"
+                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
+                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Agent</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSubModeChange("templates")}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
+                        subMode === "templates"
+                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
+                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <span>Templates</span>
+                    </button>
+                  </div>
+
+                  {subMode === "agent" && (
+                    <div className="relative shrink-0" ref={smsAgentFilterDropdownRef}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSmsAgentFilterDropdown((prev) => !prev);
+                          setShowWhatsAppAgentFilterDropdown(false);
+                          setShowAgentFilterDropdown(false);
+                          setShowNumberFilterDropdown(false);
+                          setShowEmailFolderDropdown(false);
+                          setShowViewFilterDropdown(false);
+                          setShowChannelDropdown(false);
+                        }}
+                        className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                        title="Filter SMS Rules"
+                      >
+                        <Filter className="w-3.5 h-3.5 text-slate-400" />
+                        <span>{smsAgentFilterLabel}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                            showSmsAgentFilterDropdown ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+
+                      {showSmsAgentFilterDropdown && (
+                        <div
+                          className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSmsAgentFilter("all");
+                              setShowSmsAgentFilterDropdown(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                              smsAgentFilter === "all" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                            }`}
+                          >
+                            <span>All Rules</span>
+                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.all})</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSmsAgentFilter("active");
+                              setShowSmsAgentFilterDropdown(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                              smsAgentFilter === "active" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                            }`}
+                          >
+                            <span>Active</span>
+                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.active})</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSmsAgentFilter("template");
+                              setShowSmsAgentFilterDropdown(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                              smsAgentFilter === "template" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                            }`}
+                          >
+                            <span>Template Replies</span>
+                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.template})</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSmsAgentFilter("new_message");
+                              setShowSmsAgentFilterDropdown(false);
+                            }}
+                            className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                              smsAgentFilter === "new_message" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                            }`}
+                          >
+                            <span>New Messages</span>
+                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.newMessage})</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+
               {/* Phone Number Selector: For WhatsApp and SMS */}
               {subMode === "inbox" && (channelFilter === "whatsapp" || channelFilter === "sms") && (
                 <div className="relative shrink-0" ref={numberDropdownRef}>
@@ -3383,6 +3681,10 @@ export default function Chats() {
               ? websiteAgentSearch
               : channelFilter === "website" && subMode === "templates"
               ? websiteTemplateSearch
+              : channelFilter === "sms" && subMode === "agent"
+              ? smsAgentSearch
+              : channelFilter === "sms" && subMode === "templates"
+              ? smsTemplateSearch
               : subMode === "templates"
               ? templateSearch
               : chatSearch
@@ -3402,6 +3704,10 @@ export default function Chats() {
               ? setWebsiteAgentSearch
               : channelFilter === "website" && subMode === "templates"
               ? setWebsiteTemplateSearch
+              : channelFilter === "sms" && subMode === "agent"
+              ? setSmsAgentSearch
+              : channelFilter === "sms" && subMode === "templates"
+              ? setSmsTemplateSearch
               : subMode === "templates"
               ? setTemplateSearch
               : setChatSearch
@@ -3421,6 +3727,10 @@ export default function Chats() {
               ? "Search website agent rules, channels, prompts..."
               : channelFilter === "website" && subMode === "templates"
               ? "Search website templates (name, shortcut, message)..."
+              : channelFilter === "sms" && subMode === "agent"
+              ? "Search SMS agent rules, templates, prompts..."
+              : channelFilter === "sms" && subMode === "templates"
+              ? "Search SMS templates (name, category, message)..."
               : subMode === "templates"
               ? "Search templates..."
               : channelFilter === "website"
@@ -3485,6 +3795,15 @@ export default function Chats() {
                     setShowWebsiteTemplateDrawer(true);
                   },
                 }
+              : channelFilter === "sms" && subMode === "templates"
+              ? {
+                  label: "New Template",
+                  icon: <Plus className="w-4 h-4" />,
+                  onClick: () => {
+                    setEditingSmsTemplate(null);
+                    setShowSmsTemplateDrawer(true);
+                  },
+                }
               : subMode === "templates"
               ? {
                   label: "New Template",
@@ -3509,6 +3828,15 @@ export default function Chats() {
                   onClick: () => {
                     setSelectedWebsiteRule(null);
                     setShowWebsiteAgentDrawer(true);
+                  },
+                }
+              : channelFilter === "sms" && subMode === "agent"
+              ? {
+                  label: "New Rule",
+                  icon: <Plus className="w-4 h-4" />,
+                  onClick: () => {
+                    setSelectedSmsRule(null);
+                    setShowSmsAgentDrawer(true);
                   },
                 }
               : undefined
@@ -3672,6 +4000,15 @@ export default function Chats() {
               onEditRule={(rule) => {
                 setSelectedWebsiteRule(rule);
                 setShowWebsiteAgentDrawer(true);
+              }}
+            />
+          ) : chatAudience === "contact" && channelFilter === "sms" && subMode === "agent" ? (
+            <SmsAgentRulesView
+              searchQuery={smsAgentSearch}
+              filterType={smsAgentFilter}
+              onEditRule={(rule) => {
+                setSelectedSmsRule(rule);
+                setShowSmsAgentDrawer(true);
               }}
             />
           ) : (
@@ -3854,6 +4191,24 @@ export default function Chats() {
               }}
               defaultRowsPerPage={20}
               emptyMessage="No website chat templates yet. Click '+ New Template' to create quick replies for website visitors."
+            />
+          ) : channelFilter === "sms" ? (
+            <TableComponent<SmsTemplate>
+              className="rounded-2xl border-gray-200/90 shadow-xs"
+              data={filteredSmsTemplates}
+              columns={smsTemplateColumns}
+              getRowId={(tpl) => tpl.id}
+              rowActions={smsTemplateRowActions}
+              enableSelection={true}
+              selectedIds={selectedSmsTemplateIds}
+              onSelectionChange={(ids) => setSelectedSmsTemplateIds(new Set(Array.from(ids) as string[]))}
+              bulkActions={smsTemplateBulkActions}
+              onRowClick={(tpl) => {
+                setEditingSmsTemplate(tpl);
+                setShowSmsTemplateDrawer(true);
+              }}
+              defaultRowsPerPage={20}
+              emptyMessage="No SMS templates yet. Click '+ New Template' to create reusable SMS templates."
             />
           ) : (
           <>
@@ -4465,6 +4820,23 @@ export default function Chats() {
         }}
       />
 
+      <SmsAgentDrawer
+        isOpen={showSmsAgentDrawer}
+        onClose={() => {
+          setShowSmsAgentDrawer(false);
+          setSelectedSmsRule(null);
+        }}
+        rule={selectedSmsRule}
+        onSave={(saved) => {
+          const exists = smsRules.some((r) => r.id === saved.id);
+          if (exists) updateSmsRule(saved);
+          else addSmsRule(saved);
+        }}
+        onDelete={(ruleId) => {
+          deleteSmsRule(ruleId);
+        }}
+      />
+
       {/* ── Slim Side Drawer: Companion Care Bot Settings ── */}
       <DrawerShell
         isOpen={showCompanionSettingsDrawer}
@@ -4698,6 +5070,16 @@ export default function Chats() {
         channels={websiteChannels}
         activeChannelId={activeWebsiteChannelId}
         onSave={handleSaveWebsiteTemplate}
+      />
+
+      <SmsTemplateDrawer
+        isOpen={showSmsTemplateDrawer}
+        onClose={() => {
+          setShowSmsTemplateDrawer(false);
+          setEditingSmsTemplate(null);
+        }}
+        template={editingSmsTemplate}
+        onSave={handleSaveSmsTemplate}
       />
 
       <EmailBlacklistDrawer

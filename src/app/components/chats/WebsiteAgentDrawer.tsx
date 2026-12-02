@@ -41,6 +41,7 @@ import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { getStoredDepartments } from "../../../lib/departmentStore";
 import { getContactCategories } from "../../../lib/contactCategoriesStore";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
+import HandoffConditionsSection from "./HandoffConditionsSection";
 
 export interface WebsiteAgentDrawerProps {
   isOpen: boolean;
@@ -1042,231 +1043,47 @@ export default function WebsiteAgentDrawer({
 
           {openSection === 4 && (
             <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center text-[13px] font-medium text-slate-700 cursor-pointer">
-                  <span>Hand off to a team member</span>
-                  <InfoTip text="Escalate the live website conversation when a condition matches." />
-                </label>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={handoffEnabled}
-                    onChange={(e) => setHandoffEnabled(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-
-              {handoffEnabled && (
-                <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50/40">
-                  <div className="flex items-center justify-between p-3 bg-slate-50/90 border-b border-slate-200">
-                    <button
-                      type="button"
-                      onClick={() => setHandoffConditionsOpen((v) => !v)}
-                      className="flex items-center gap-2 text-xs font-bold text-slate-800 hover:text-blue-600 cursor-pointer"
-                    >
-                      <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${handoffConditionsOpen ? "rotate-180" : ""}`} />
-                      <span>Handoff Conditions ({handoffConditions.length})</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const defaultMember = channelTeamMembers[0];
-                        setHandoffConditions((prev) => [
-                          ...prev,
-                          {
-                            id: `web-cond-${Date.now()}`,
-                            title: `Condition ${prev.length + 1}`,
-                            prompt: "",
-                            assigneeLevel: "user",
-                            assigneeId: defaultMember?.id || "",
-                            assigneeName: defaultMember?.name,
-                            assignees: defaultMember
-                              ? [
-                                  {
-                                    id: defaultMember.id,
-                                    type: "user",
-                                    name: defaultMember.name,
-                                    roleOrDept: defaultMember.role || defaultMember.department || "Team Member",
-                                  },
-                                ]
-                              : [],
-                            handoffMessage: "Thanks {{contact_name}}, I'm connecting you with our team who will reply shortly.",
-                          },
-                        ]);
-                        setHandoffConditionsOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 hover:bg-blue-50 bg-white border border-blue-200 rounded-md cursor-pointer shadow-2xs"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add condition</span>
-                    </button>
-                  </div>
-
-                  {handoffConditionsOpen && (
-                    <div className="p-3 space-y-3 bg-white">
-                      {handoffConditions.map((cond, index) => {
-                        const currentLevel = cond.assigneeLevel || "user";
-                        const selectedAssignees = (cond.assignees || []).filter(
-                          (a) => a.type === currentLevel
-                        );
-                        return (
-                          <div key={cond.id} className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/30 space-y-3">
-                            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                              <span className="text-xs font-bold text-slate-800">Condition {index + 1}</span>
-                              {handoffConditions.length > 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setHandoffConditions((prev) => prev.filter((c) => c.id !== cond.id))
-                                  }
-                                  className="text-slate-400 hover:text-rose-600 p-1 rounded cursor-pointer"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </div>
-
-                            <div>
-                              <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
-                                <span>Hand off when</span>
-                                <span className="text-red-500 ml-0.5">*</span>
-                              </label>
-                              <textarea
-                                rows={2}
-                                value={cond.prompt}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setHandoffConditions((prev) =>
-                                    prev.map((c) => (c.id === cond.id ? { ...c, prompt: val } : c))
-                                  );
-                                }}
-                                placeholder="e.g. Visitor asks to speak with billing or clinical staff"
-                                className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white resize-none"
-                              />
-                              {errors[`handoff_prompt_${cond.id}`] && (
-                                <p className="text-xs text-red-500 mt-1">{errors[`handoff_prompt_${cond.id}`]}</p>
-                              )}
-                            </div>
-
-                            <div>
-                              <div className="flex items-center justify-between mb-1.5">
-                                <label className="flex items-center text-[13px] font-medium text-slate-700">
-                                  <span>Assign responsible</span>
-                                  <span className="text-red-500 ml-0.5">*</span>
-                                </label>
-                                <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSetAssigneeLevel(cond.id, "user")}
-                                    className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer flex items-center gap-1 ${
-                                      currentLevel === "user" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-600"
-                                    }`}
-                                  >
-                                    <User className="w-3 h-3" />
-                                    <span>User level</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSetAssigneeLevel(cond.id, "department")}
-                                    className={`px-2.5 py-1 text-xs font-semibold rounded-md cursor-pointer flex items-center gap-1 ${
-                                      currentLevel === "department" ? "bg-white text-purple-700 shadow-2xs" : "text-slate-600"
-                                    }`}
-                                  >
-                                    <Building2 className="w-3 h-3" />
-                                    <span>Department level</span>
-                                  </button>
-                                </div>
-                              </div>
-
-                              <button
-                                ref={(el) => {
-                                  assigneeButtonRefs.current[cond.id] = el;
-                                }}
-                                type="button"
-                                onClick={() => toggleAssigneeDropdown(cond.id)}
-                                className="w-full min-h-[42px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-left flex items-center justify-between bg-white cursor-pointer"
-                              >
-                                <div className="flex items-center gap-1.5 flex-wrap flex-1 mr-2">
-                                  {selectedAssignees.length === 0 ? (
-                                    <span className="text-slate-400">
-                                      {currentLevel === "user" ? "Select team members..." : "Select departments..."}
-                                    </span>
-                                  ) : (
-                                    selectedAssignees.map((assignee) => (
-                                      <span
-                                        key={`${assignee.type}-${assignee.id}`}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border bg-blue-50 text-blue-700 border-blue-200"
-                                      >
-                                        <span>{assignee.name}</span>
-                                        <span
-                                          role="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleToggleAssigneeItem(cond.id, assignee);
-                                          }}
-                                          className="cursor-pointer"
-                                        >
-                                          <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-                                        </span>
-                                      </span>
-                                    ))
-                                  )}
-                                </div>
-                                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
-                              </button>
-                              {errors[`handoff_assignee_${cond.id}`] && (
-                                <p className="text-xs text-red-500 mt-1">{errors[`handoff_assignee_${cond.id}`]}</p>
-                              )}
-                            </div>
-
-                            <div>
-                              <div className="flex items-center justify-between mb-1.5">
-                                <label className="flex items-center text-[13px] font-medium text-slate-700">
-                                  <span>Hand off message</span>
-                                  <span className="text-red-500 ml-0.5">*</span>
-                                </label>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveVariableTarget({
-                                      type: "handoffCondition",
-                                      conditionId: cond.id,
-                                    });
-                                    setVariableModalOpen(true);
-                                  }}
-                                  className="h-7 px-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
-                                >
-                                  <Sparkles className="w-3 h-3 text-blue-600" />
-                                  <span>Insert variable</span>
-                                </button>
-                              </div>
-                              <textarea
-                                ref={(el) => {
-                                  handoffMessageRefs.current[cond.id] = el;
-                                }}
-                                rows={2}
-                                value={cond.handoffMessage}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setHandoffConditions((prev) =>
-                                    prev.map((c) => (c.id === cond.id ? { ...c, handoffMessage: val } : c))
-                                  );
-                                }}
-                                className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white resize-none"
-                              />
-                              {errors[`handoff_message_${cond.id}`] && (
-                                <p className="text-xs text-red-500 mt-1">{errors[`handoff_message_${cond.id}`]}</p>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
+              <HandoffConditionsSection
+                handoffEnabled={handoffEnabled}
+                onToggleHandoffEnabled={(checked) => {
+                  setHandoffEnabled(checked);
+                  if (!checked) {
+                    setErrors((prev) => {
+                      const cleaned = { ...prev };
+                      Object.keys(cleaned).forEach((k) => {
+                        if (k.startsWith("handoff_")) delete cleaned[k];
+                      });
+                      return cleaned;
+                    });
+                  }
+                }}
+                handoffConditions={handoffConditions}
+                onChangeConditions={setHandoffConditions}
+                handoffConditionsOpen={handoffConditionsOpen}
+                onToggleConditionsOpen={setHandoffConditionsOpen}
+                teamMembers={channelTeamMembers}
+                departments={departments}
+                errors={errors}
+                onClearError={(key) => setErrors((prev) => ({ ...prev, [key]: "" }))}
+                onInsertVariable={(conditionId) => {
+                  setActiveVariableTarget({
+                    type: "handoffCondition",
+                    conditionId,
+                  });
+                  setVariableModalOpen(true);
+                }}
+                registerMessageRef={(conditionId, el) => {
+                  handoffMessageRefs.current[conditionId] = el;
+                }}
+                toggleLabel="Hand off to a team member"
+                toggleTooltip="Escalate the live website conversation when a condition matches."
+                promptPlaceholder="e.g. Visitor asks to speak with billing or clinical staff"
+                emptyUsersText={
+                  channelTeamMembers.length === 0
+                    ? "No team members added to this Website channel yet. Add members in Channel settings first."
+                    : "No matching results found."
+                }
+              />
             </div>
           )}
         </div>
@@ -1405,102 +1222,6 @@ export default function WebsiteAgentDrawer({
           )}
         </div>
       </div>
-
-      {/* Multi-Select Assignee Portal */}
-      {openAssigneeDropdownId && assigneeDropdownPos && createPortal(
-        (() => {
-          const activeCond = handoffConditions.find((c) => c.id === openAssigneeDropdownId);
-          if (!activeCond) return null;
-          const currentLevel = activeCond.assigneeLevel || "user";
-          const selectedAssignees = (activeCond.assignees || []).filter(
-            (a) => a.type === currentLevel
-          );
-          const candidates = currentLevel === "user" ? channelTeamMembers : departments;
-          const filteredCandidates = candidates.filter((item) => {
-            const q = assigneeSearchQuery.trim().toLowerCase();
-            if (!q) return true;
-            return item.name.toLowerCase().includes(q);
-          });
-
-          return (
-            <>
-              <div
-                className="fixed inset-0 cursor-default"
-                style={{ zIndex: 9998 }}
-                onClick={() => setOpenAssigneeDropdownId(null)}
-              />
-              <div
-                className="fixed bg-white border border-slate-200 rounded-lg shadow-2xl overflow-hidden flex flex-col"
-                style={{
-                  top: assigneeDropdownPos.top,
-                  left: assigneeDropdownPos.left,
-                  width: assigneeDropdownPos.width,
-                  maxHeight: assigneeDropdownPos.maxHeight || 300,
-                  zIndex: 9999,
-                  fontFamily: "Outfit, sans-serif",
-                }}
-              >
-                <div className="p-2 border-b border-slate-100 flex items-center gap-2 bg-slate-50/70">
-                  <Search className="w-3.5 h-3.5 text-slate-400" />
-                  <input
-                    type="text"
-                    value={assigneeSearchQuery}
-                    onChange={(e) => setAssigneeSearchQuery(e.target.value)}
-                    placeholder={currentLevel === "user" ? "Search channel team members..." : "Search departments..."}
-                    className="w-full text-xs bg-transparent border-none outline-none"
-                    autoFocus
-                  />
-                </div>
-                <div className="overflow-y-auto p-1 divide-y divide-slate-50 flex-1">
-                  {filteredCandidates.length === 0 ? (
-                    <div className="px-3 py-3 text-xs text-slate-500 text-center">
-                      {currentLevel === "user" && channelTeamMembers.length === 0
-                        ? "No team members added to this Website channel yet. Add members in Channel settings first."
-                        : "No matching results found."}
-                    </div>
-                  ) : (
-                    filteredCandidates.map((item) => {
-                    const isSelected = selectedAssignees.some(
-                      (a) => String(a.id) === String(item.id) && a.type === currentLevel
-                    );
-                    return (
-                      <button
-                        key={`${currentLevel}-${item.id}`}
-                        type="button"
-                        onClick={() =>
-                          handleToggleAssigneeItem(activeCond.id, {
-                            id: item.id,
-                            type: currentLevel,
-                            name: item.name,
-                            roleOrDept:
-                              currentLevel === "user"
-                                ? (item as any).role || "Team Member"
-                                : "Department",
-                          })
-                        }
-                        className={`w-full px-2.5 py-2 text-left text-xs flex items-center gap-2 rounded hover:bg-slate-50 cursor-pointer ${
-                          isSelected ? "bg-blue-50/40 text-blue-900 font-medium" : "text-slate-700"
-                        }`}
-                      >
-                        <div
-                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                            isSelected ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
-                          }`}
-                        >
-                          {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                        </div>
-                        <span className="truncate">{item.name}</span>
-                      </button>
-                    );
-                  })
-                  )}
-                </div>
-              </div>
-            </>
-          );
-        })(),
-        document.body
-      )}
 
       <DocumentSelectFieldsModal
         isOpen={variableModalOpen}
