@@ -1096,10 +1096,12 @@ export default function WebsiteChannelDrawer({
                     <div className="space-y-2">
                       {agentQueue.map((memberId) => {
                         const member = orgTeamMembers.find((m) => String(m.id) === memberId);
-                        const memberName = member?.name || customProfiles[memberId]?.name || `Team Member #${memberId}`;
+                        const realName = member?.name || `Team Member #${memberId}`;
+                        const displayAlias = customProfiles[memberId]?.name ?? "";
+                        const effectiveName = displayAlias.trim() || realName;
                         const memberSub = member?.role || member?.email || "Team Member";
                         const avatarUrl = customProfiles[memberId]?.image;
-                        const initials = memberName
+                        const initials = effectiveName
                           .split(/\s+/)
                           .map((p) => p[0])
                           .join("")
@@ -1109,73 +1111,103 @@ export default function WebsiteChannelDrawer({
                         return (
                           <div
                             key={memberId}
-                            className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 bg-white"
+                            className="p-3 rounded-xl border border-slate-200 bg-white space-y-2.5"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div
-                                className="w-9 h-9 rounded-full border border-slate-200 overflow-hidden flex items-center justify-center text-xs font-bold text-white shrink-0"
-                                style={{ backgroundColor: avatarUrl ? "#ffffff" : themeColor }}
-                              >
-                                {avatarUrl ? (
-                                  <img
-                                    src={avatarUrl}
-                                    alt={memberName}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <span>{initials}</span>
-                                )}
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div
+                                  className="w-9 h-9 rounded-full border border-slate-200 overflow-hidden flex items-center justify-center text-xs font-bold text-white shrink-0"
+                                  style={{ backgroundColor: avatarUrl ? "#ffffff" : themeColor }}
+                                >
+                                  {avatarUrl ? (
+                                    <img
+                                      src={avatarUrl}
+                                      alt={effectiveName}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <span>{initials}</span>
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-slate-900 truncate">
+                                    {effectiveName}
+                                    {displayAlias.trim() && displayAlias.trim() !== realName && (
+                                      <span className="ml-1.5 text-[10px] font-normal text-slate-400">
+                                        ({realName})
+                                      </span>
+                                    )}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500 truncate">{memberSub}</p>
+                                </div>
                               </div>
-                              <div className="min-w-0">
-                                <p className="text-xs font-semibold text-slate-900 truncate">
-                                  {memberName}
-                                </p>
-                                <p className="text-[11px] text-slate-500 truncate">{memberSub}</p>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <label className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors">
+                                  <Upload className="w-3 h-3 text-slate-500" />
+                                  <span>{avatarUrl ? "Change" : "Upload"}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      if (f) handleTeamMemberAvatarUpload(memberId, f);
+                                      e.target.value = "";
+                                    }}
+                                  />
+                                </label>
+                                {avatarUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCustomProfiles((prev) => {
+                                        const next = { ...prev };
+                                        if (next[memberId]) {
+                                          const { image: _removed, ...rest } = next[memberId];
+                                          next[memberId] = rest;
+                                        }
+                                        return next;
+                                      })
+                                    }
+                                    className="px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-red-600 cursor-pointer"
+                                    title="Remove custom photo"
+                                  >
+                                    Clear
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleTeamMember(memberId)}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                  title="Remove team member"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <label className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors">
-                                <Upload className="w-3 h-3 text-slate-500" />
-                                <span>{avatarUrl ? "Change" : "Upload"}</span>
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={(e) => {
-                                    const f = e.target.files?.[0];
-                                    if (f) handleTeamMemberAvatarUpload(memberId, f);
-                                    e.target.value = "";
-                                  }}
-                                />
-                              </label>
-                              {avatarUrl && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCustomProfiles((prev) => {
-                                      const next = { ...prev };
-                                      if (next[memberId]) {
-                                        const { image: _removed, ...rest } = next[memberId];
-                                        next[memberId] = rest;
-                                      }
-                                      return next;
-                                    })
-                                  }
-                                  className="px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-red-600 cursor-pointer"
-                                  title="Remove custom photo"
-                                >
-                                  Clear
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleToggleTeamMember(memberId)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                title="Remove team member"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
+                            {/* Public Display Name / Alias (hides real name in widget) */}
+                            <div className="flex items-center gap-2 pt-0.5">
+                              <span className="text-[11px] font-medium text-slate-500 shrink-0">
+                                Display name:
+                              </span>
+                              <input
+                                type="text"
+                                value={displayAlias}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setCustomProfiles((prev) => ({
+                                    ...prev,
+                                    [memberId]: {
+                                      ...prev[memberId],
+                                      name: val,
+                                    },
+                                  }));
+                                }}
+                                placeholder={`Public alias (default: ${realName})`}
+                                className="flex-1 h-7 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 transition-colors"
+                              />
                             </div>
                           </div>
                         );
@@ -1453,40 +1485,48 @@ export default function WebsiteChannelDrawer({
                 {/* Expanded Widget Card */}
                 {previewExpanded && (
                   <div
-                    className={`relative z-10 w-[290px] max-h-[420px] flex flex-col rounded-2xl border shadow-xl overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150 ${
+                    className={`relative z-10 w-[308px] max-h-[440px] flex flex-col rounded-[22px] border shadow-[0_24px_54px_-12px_rgba(15,23,42,0.22)] ring-1 ring-black/5 overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150 ${
                       themeMode === "dark"
-                        ? "bg-slate-900 border-slate-700 text-white"
-                        : "bg-white border-slate-200 text-slate-900"
+                        ? "bg-slate-900 border-slate-700/80 text-white"
+                        : "bg-white border-slate-200/80 text-slate-900"
                     }`}
                   >
-                    {/* Header */}
+                    {/* Premium Gradient Header */}
                     <div
-                      className="px-3.5 py-3 flex items-center justify-between text-white shrink-0"
-                      style={{ backgroundColor: themeColor }}
+                      className="relative px-4 py-3.5 flex items-center justify-between text-white shrink-0 overflow-hidden"
+                      style={{
+                        background: `linear-gradient(135deg, ${themeColor} 0%, ${themeColor}e6 65%, ${themeColor}cc 100%)`,
+                      }}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-white/20 overflow-hidden flex items-center justify-center shrink-0 border border-white/25 font-bold text-xs">
+                      <div
+                        className="absolute -right-8 -top-8 w-28 h-28 rounded-full pointer-events-none opacity-20"
+                        style={{ background: "radial-gradient(circle, #ffffff 0%, transparent 70%)" }}
+                      />
+                      <div className="relative flex items-center gap-2.5 min-w-0">
+                        <div className="relative w-9 h-9 rounded-full bg-white/20 backdrop-blur-xs overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-white/30 shadow-xs font-bold text-xs">
                           {botAvatar ? (
                             <img src={botAvatar} alt={name || "Chatbot"} className="w-full h-full object-cover" />
                           ) : (
                             <span>{botInitials}</span>
                           )}
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold truncate">
+                          <div className="text-[13px] font-bold tracking-tight truncate">
                             {name.trim() || "Website Chat"}
                           </div>
-                          <div className="text-[10px] text-white/85 truncate">
-                            {headline.trim() || "Online · Ready to help"}
+                          <div className="flex items-center gap-1.5 text-[10px] text-white/90 truncate">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0" />
+                            <span className="truncate">{headline.trim() || "Online · Typically replies in minutes"}</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="relative flex items-center gap-1.5 shrink-0">
                         {showOnlineMembers && agentQueue.length > 0 && (
                           <div className="flex -space-x-1.5">
                             {agentQueue.slice(0, 3).map((memberId) => {
                               const m = orgTeamMembers.find((tm) => String(tm.id) === memberId);
-                              const mName = m?.name || customProfiles[memberId]?.name || "Team";
+                              const mName = customProfiles[memberId]?.name?.trim() || m?.name || "Team";
                               const mAvatar = customProfiles[memberId]?.image;
                               const mInitials = mName
                                 .split(/\s+/)
@@ -1498,7 +1538,7 @@ export default function WebsiteChannelDrawer({
                                 <span
                                   key={memberId}
                                   title={mName}
-                                  className="w-5 h-5 rounded-full border border-white/70 bg-white/20 overflow-hidden flex items-center justify-center text-[8px] font-bold text-white"
+                                  className="w-5.5 h-5.5 rounded-full ring-2 ring-white/80 bg-white/20 backdrop-blur-xs overflow-hidden flex items-center justify-center text-[8px] font-bold text-white shadow-2xs"
                                 >
                                   {mAvatar ? (
                                     <img
@@ -1517,7 +1557,7 @@ export default function WebsiteChannelDrawer({
                         <button
                           type="button"
                           onClick={() => setPreviewExpanded(false)}
-                          className="p-1 rounded-lg hover:bg-white/15 text-white/80 hover:text-white cursor-pointer"
+                          className="w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer"
                           title="Minimize preview"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1526,14 +1566,22 @@ export default function WebsiteChannelDrawer({
                     </div>
 
                     {/* Scrollable Body */}
-                    <div className="flex-1 min-h-0 overflow-y-auto scrollbar-thin-clean p-3 space-y-2.5">
+                    <div
+                      className={`flex-1 min-h-0 overflow-y-auto scrollbar-thin-clean p-3.5 space-y-3 ${
+                        themeMode === "dark"
+                          ? "bg-slate-900"
+                          : "bg-gradient-to-b from-slate-50/70 via-white to-white"
+                      }`}
+                    >
                       {showOnlineMembers && (() => {
                         const previewMembers =
                           agentQueue.length > 0
                             ? agentQueue.slice(0, 4).map((memberId) => {
                                 const m = orgTeamMembers.find((tm) => String(tm.id) === memberId);
                                 const fullName =
-                                  m?.name || customProfiles[memberId]?.name || `Member #${memberId}`;
+                                  customProfiles[memberId]?.name?.trim() ||
+                                  m?.name ||
+                                  `Member #${memberId}`;
                                 return {
                                   id: memberId,
                                   firstName: fullName.split(/\s+/)[0] || fullName,
@@ -1543,10 +1591,11 @@ export default function WebsiteChannelDrawer({
                               })
                             : orgTeamMembers.slice(0, 3).map((m) => {
                                 const memberId = String(m.id);
+                                const fullName = customProfiles[memberId]?.name?.trim() || m.name;
                                 return {
                                   id: memberId,
-                                  firstName: m.name.split(/\s+/)[0] || m.name,
-                                  fullName: m.name,
+                                  firstName: fullName.split(/\s+/)[0] || fullName,
+                                  fullName,
                                   avatar: customProfiles[memberId]?.image,
                                 };
                               });
@@ -1555,26 +1604,19 @@ export default function WebsiteChannelDrawer({
 
                         return (
                           <div
-                            className={`rounded-xl border px-3 py-3 text-center space-y-2.5 ${
+                            className={`rounded-2xl px-3.5 py-3 text-center space-y-2.5 ${
                               themeMode === "dark"
-                                ? "bg-slate-800/60 border-slate-700"
-                                : "bg-slate-50/80 border-slate-200/80"
+                                ? "bg-slate-800/50"
+                                : "bg-slate-50/70"
                             }`}
                           >
-                            <div>
+                            <div className="flex flex-col items-center">
                               <div
-                                className={`text-xs font-semibold ${
-                                  themeMode === "dark" ? "text-slate-100" : "text-slate-700"
+                                className={`text-[11px] font-medium ${
+                                  themeMode === "dark" ? "text-slate-300" : "text-slate-600"
                                 }`}
                               >
-                                We are online
-                              </div>
-                              <div
-                                className={`text-[10px] ${
-                                  themeMode === "dark" ? "text-slate-400" : "text-slate-500"
-                                }`}
-                              >
-                                and ready to help!
+                                Our team is ready to help
                               </div>
                             </div>
 
@@ -1589,11 +1631,11 @@ export default function WebsiteChannelDrawer({
                                 return (
                                   <div
                                     key={pm.id}
-                                    className="flex flex-col items-center gap-1 min-w-[44px]"
+                                    className="flex flex-col items-center gap-1 min-w-[46px]"
                                   >
                                     <div className="relative">
                                       <div
-                                        className="w-10 h-10 rounded-full border-2 border-white shadow-xs overflow-hidden flex items-center justify-center text-[11px] font-bold text-white"
+                                        className="w-10 h-10 rounded-full ring-2 ring-white shadow-sm overflow-hidden flex items-center justify-center text-[11px] font-bold text-white"
                                         style={{
                                           backgroundColor: pm.avatar ? "#ffffff" : themeColor,
                                         }}
@@ -1611,11 +1653,12 @@ export default function WebsiteChannelDrawer({
                                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                                     </div>
                                     <span
-                                      className={`text-[10px] font-medium truncate max-w-[54px] ${
+                                      title={pm.fullName}
+                                      className={`text-[10px] font-semibold truncate max-w-[64px] ${
                                         themeMode === "dark" ? "text-slate-200" : "text-slate-700"
                                       }`}
                                     >
-                                      {pm.firstName}
+                                      {customProfiles[pm.id]?.name?.trim() ? pm.fullName : pm.firstName}
                                     </span>
                                   </div>
                                 );
@@ -1625,9 +1668,10 @@ export default function WebsiteChannelDrawer({
                         );
                       })()}
 
-                      <div className="flex items-start gap-2">
+                      {/* Bot Welcome Bubble */}
+                      <div className="flex items-end gap-2">
                         <div
-                          className="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-[10px] shrink-0 mt-0.5"
+                          className="w-6 h-6 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-[10px] shrink-0 shadow-2xs"
                           style={{ backgroundColor: botAvatar ? "#ffffff" : themeColor }}
                         >
                           {botAvatar ? (
@@ -1636,21 +1680,23 @@ export default function WebsiteChannelDrawer({
                             <span>{botInitials}</span>
                           )}
                         </div>
-                        <div
-                          className={`px-3 py-2 rounded-2xl rounded-tl-xs text-[11px] leading-relaxed max-w-[85%] ${
-                            themeMode === "dark"
-                              ? "bg-slate-800 text-slate-100"
-                              : "bg-slate-100 text-slate-700"
-                          }`}
-                        >
-                          {welcomeMessage || "Hello! How can we help you today?"}
+                        <div className="space-y-0.5 max-w-[82%]">
+                          <div
+                            className={`px-3 py-2 rounded-2xl rounded-bl-sm text-[11px] leading-relaxed shadow-2xs border ${
+                              themeMode === "dark"
+                                ? "bg-slate-800 border-slate-700/80 text-slate-100"
+                                : "bg-white border-slate-200/80 text-slate-700"
+                            }`}
+                          >
+                            {welcomeMessage || "Hello! How can we help you today?"}
+                          </div>
                         </div>
                       </div>
 
                       {enablePreChatForm && preChatTiming === "after_first_message" && (
                         <div className="flex justify-end">
                           <div
-                            className="px-2.5 py-1.5 rounded-2xl rounded-br-xs text-[10px] text-white max-w-[80%]"
+                            className="px-3 py-2 rounded-2xl rounded-br-sm text-[10.5px] text-white max-w-[80%] shadow-xs"
                             style={{ backgroundColor: themeColor }}
                           >
                             Hi, I&apos;d like to ask about an appointment.
@@ -1660,16 +1706,16 @@ export default function WebsiteChannelDrawer({
 
                       {enablePreChatForm && (
                         <div
-                          className={`p-2.5 rounded-xl border space-y-1.5 ${
+                          className={`p-3 rounded-2xl border space-y-2 shadow-2xs ${
                             themeMode === "dark"
-                              ? "bg-slate-800/70 border-slate-700"
-                              : "bg-slate-50/80 border-slate-200/80"
+                              ? "bg-slate-800/70 border-slate-700/80"
+                              : "bg-white border-slate-200/80"
                           }`}
                         >
                           {preChatTiming === "after_first_message" && (
                             <div
-                              className={`text-[9px] font-medium ${
-                                themeMode === "dark" ? "text-slate-400" : "text-slate-500"
+                              className={`text-[9px] font-semibold uppercase tracking-wider ${
+                                themeMode === "dark" ? "text-slate-400" : "text-slate-400"
                               }`}
                             >
                               Shown after visitor&apos;s first message
@@ -1681,10 +1727,10 @@ export default function WebsiteChannelDrawer({
                               value={previewVisitorName}
                               onChange={(e) => setPreviewVisitorName(e.target.value)}
                               placeholder="Full Name *"
-                              className={`w-full h-7 px-2.5 rounded-lg border text-[10px] outline-none ${
+                              className={`w-full h-7.5 px-2.5 rounded-lg border text-[10.5px] outline-none transition-colors ${
                                 themeMode === "dark"
-                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400"
-                                  : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-400"
+                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-slate-500"
+                                  : "bg-slate-50/70 border-slate-200 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-slate-400"
                               }`}
                             />
                           )}
@@ -1694,10 +1740,10 @@ export default function WebsiteChannelDrawer({
                               value={previewVisitorEmail}
                               onChange={(e) => setPreviewVisitorEmail(e.target.value)}
                               placeholder="Email Address"
-                              className={`w-full h-7 px-2.5 rounded-lg border text-[10px] outline-none ${
+                              className={`w-full h-7.5 px-2.5 rounded-lg border text-[10.5px] outline-none transition-colors ${
                                 themeMode === "dark"
-                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400"
-                                  : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-400"
+                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-slate-500"
+                                  : "bg-slate-50/70 border-slate-200 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-slate-400"
                               }`}
                             />
                           )}
@@ -1707,19 +1753,19 @@ export default function WebsiteChannelDrawer({
                               value={previewVisitorPhone}
                               onChange={(e) => setPreviewVisitorPhone(e.target.value)}
                               placeholder="Phone Number"
-                              className={`w-full h-7 px-2.5 rounded-lg border text-[10px] outline-none ${
+                              className={`w-full h-7.5 px-2.5 rounded-lg border text-[10.5px] outline-none transition-colors ${
                                 themeMode === "dark"
-                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400"
-                                  : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-400"
+                                  ? "bg-slate-900 border-slate-700 text-slate-100 placeholder:text-slate-400 focus:border-slate-500"
+                                  : "bg-slate-50/70 border-slate-200 text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-slate-400"
                               }`}
                             />
                           )}
                           {formFields.requirement && (
                             <div
-                              className={`h-7 px-2.5 rounded-lg border text-[10px] flex items-center justify-between ${
+                              className={`h-7.5 px-2.5 rounded-lg border text-[10.5px] flex items-center justify-between ${
                                 themeMode === "dark"
                                   ? "bg-slate-900 border-slate-700 text-slate-400"
-                                  : "bg-white border-slate-200 text-slate-400"
+                                  : "bg-slate-50/70 border-slate-200 text-slate-500"
                               }`}
                             >
                               <span>Book an Appointment</span>
@@ -1730,37 +1776,43 @@ export default function WebsiteChannelDrawer({
                       )}
                     </div>
 
-                    {/* Pinned Composer Footer */}
+                    {/* Pinned Premium Composer Footer */}
                     <div
-                      className={`shrink-0 px-3 pt-2 pb-2.5 border-t space-y-1.5 ${
+                      className={`shrink-0 px-3 pt-2.5 pb-2.5 border-t space-y-1.5 ${
                         themeMode === "dark"
                           ? "bg-slate-900 border-slate-800"
                           : "bg-white border-slate-100"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <div
+                        className={`flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-full border transition-colors ${
+                          themeMode === "dark"
+                            ? "bg-slate-800 border-slate-700 focus-within:border-slate-500"
+                            : "bg-slate-50/90 border-slate-200/90 focus-within:bg-white focus-within:border-slate-300"
+                        }`}
+                      >
                         <input
                           type="text"
                           value={previewMessageInput}
                           onChange={(e) => setPreviewMessageInput(e.target.value)}
-                          placeholder="Type a message..."
-                          className={`flex-1 h-8 px-2.5 rounded-xl border text-[11px] outline-none ${
+                          placeholder="Write a message..."
+                          className={`flex-1 h-7 text-[11px] bg-transparent outline-none ${
                             themeMode === "dark"
-                              ? "bg-slate-800 border-slate-700 text-slate-100 placeholder:text-slate-400"
-                              : "bg-white border-slate-200 text-slate-800 placeholder:text-slate-400"
+                              ? "text-slate-100 placeholder:text-slate-400"
+                              : "text-slate-800 placeholder:text-slate-400"
                           }`}
                         />
                         <div
-                          className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0"
+                          className="w-7 h-7 rounded-full flex items-center justify-center text-white shrink-0 shadow-xs"
                           style={{ backgroundColor: themeColor }}
                         >
-                          <Send className="w-3.5 h-3.5" />
+                          <Send className="w-3 h-3" />
                         </div>
                       </div>
 
                       {!removeSignature && (
-                        <div className="text-center text-[9px] text-slate-400">
-                          Powered by MantraAssist
+                        <div className="text-center text-[9px] font-medium text-slate-400 tracking-wide">
+                          Powered by <span className="text-slate-500 font-semibold">MantraAssist</span>
                         </div>
                       )}
                     </div>
