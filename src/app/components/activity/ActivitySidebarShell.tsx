@@ -1,15 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
   Lock,
   Settings as SettingsIcon,
-  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
-import { appendActivity, getActivity } from "../../../lib/activityEngine";
 import { Modal } from "../ui/Modal";
 
 const ACTIVITY_COLLAPSIBLE_CONFIG_KEY = "ma_activity_collapsible_config";
@@ -32,62 +29,9 @@ export interface ActivitySidebarShellProps {
   children: React.ReactNode;
 }
 
-const SAMPLE_ACTIVITY_CSV_ROWS: Array<{
-  activity: string;
-  dueDate: string;
-  dueTime: string;
-  status: "pending" | "completed";
-  assignedMembers: string;
-  process: string;
-  createdBy: string;
-  timestamp: string;
-}> = [
-  {
-    activity: "Call patient to confirm pre-op fasting instructions",
-    dueDate: "2026-12-03",
-    dueTime: "10:00",
-    status: "pending",
-    assignedMembers: "Akshita Sharma",
-    process: "Patient Intake",
-    createdBy: "Admin User",
-    timestamp: "2026-12-01T09:00:00.000Z",
-  },
-  {
-    activity: "Verify insurance pre-authorization approval before surgery",
-    dueDate: "2026-12-04",
-    dueTime: "14:30",
-    status: "pending",
-    assignedMembers: "Alice; Charu Arora",
-    process: "Insurance and Claims",
-    createdBy: "Admin User",
-    timestamp: "2026-12-01T10:15:00.000Z",
-  },
-  {
-    activity: "Send post-visit care summary and prescription copy",
-    dueDate: "2026-12-01",
-    dueTime: "16:00",
-    status: "completed",
-    assignedMembers: "Akshita Sharma",
-    process: "Patient Intake",
-    createdBy: "Admin User",
-    timestamp: "2026-12-01T11:30:00.000Z",
-  },
-];
-
 export default function ActivitySidebarShell({
   isCollapsed,
   onCollapsedChange,
-  activities,
-  clientId,
-  clientName,
-  clientEmail,
-  clientPhone,
-  processId,
-  processName,
-  appointmentId,
-  claimId,
-  invoiceId,
-  exportFilenamePrefix,
   motionKeyPrefix = "activity",
   children,
 }: ActivitySidebarShellProps) {
@@ -108,8 +52,6 @@ export default function ActivitySidebarShell({
   const [showActivityConfigModal, setShowActivityConfigModal] = useState(false);
   const [draftLockCollapse, setDraftLockCollapse] = useState(isActivityCollapseLocked);
   const [draftDefaultCollapsed, setDraftDefaultCollapsed] = useState(defaultActivityCollapsed);
-  const [showActivityImportModal, setShowActivityImportModal] = useState(false);
-  const activityCsvInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (defaultActivityCollapsed && !isCollapsed) {
@@ -118,227 +60,6 @@ export default function ActivitySidebarShell({
     // Only apply default collapsed on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleDownloadSampleActivityCsv = () => {
-    const escapeCsv = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-    const headers = [
-      "Activity",
-      "Due Date",
-      "Due Time",
-      "Status",
-      "Assigned Members",
-      "Process",
-      "Created By",
-      "Timestamp",
-    ];
-    const lines = [
-      headers.join(","),
-      ...SAMPLE_ACTIVITY_CSV_ROWS.map((r) =>
-        [
-          r.activity,
-          r.dueDate,
-          r.dueTime,
-          r.status,
-          r.assignedMembers,
-          r.process,
-          r.createdBy,
-          r.timestamp,
-        ]
-          .map(escapeCsv)
-          .join(",")
-      ),
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "activity-cards-sample.csv";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast.success("Downloaded sample Activity cards CSV");
-  };
-
-  const handleExportActivityCsv = () => {
-    const engineRows = clientId ? getActivity(String(clientId), processId) : [];
-    const mergedMap = new Map<string, any>();
-    [...(activities || []), ...engineRows].forEach((r: any, idx: number) => {
-      const key = r?.id ? String(r.id) : `row-${idx}`;
-      if (!mergedMap.has(key)) mergedMap.set(key, r);
-    });
-    const rows = Array.from(mergedMap.values()).filter((r: any) => r?.type === "reminder");
-    if (rows.length === 0) {
-      toast.info("No Activity cards to export");
-      return;
-    }
-    const escapeCsv = (val: unknown) => `"${String(val ?? "").replace(/"/g, '""')}"`;
-    const headers = [
-      "Activity",
-      "Due Date",
-      "Due Time",
-      "Status",
-      "Assigned Members",
-      "Process",
-      "Created By",
-      "Timestamp",
-    ];
-    const lines = [
-      headers.join(","),
-      ...rows.map((r: any) =>
-        [
-          r.reminderNote || r.details?.primary || r.title || "",
-          r.reminderDate || "",
-          r.reminderTime || "",
-          r.status || "pending",
-          Array.isArray(r.assignedMembers)
-            ? r.assignedMembers.map((m: any) => m?.name).filter(Boolean).join("; ")
-            : "",
-          r.processName || "",
-          r.createdByName || r.createdBy || "user",
-          r.timestamp || r.date || "",
-        ]
-          .map(escapeCsv)
-          .join(",")
-      ),
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    const prefix = (exportFilenamePrefix || clientName || "contact").toLowerCase().replace(/\s+/g, "-");
-    link.download = `${prefix}-activity-cards.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast.success(`Exported ${rows.length} Activity card${rows.length === 1 ? "" : "s"}`);
-  };
-
-  const importActivityCsvFile = (file: File) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = typeof reader.result === "string" ? reader.result : "";
-      const parseCsvLine = (line: string): string[] => {
-        const out: string[] = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (ch === "," && !inQuotes) {
-            out.push(cur);
-            cur = "";
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur);
-        return out.map((s) => s.trim());
-      };
-
-      const rawLines = text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (rawLines.length === 0) {
-        toast.error("CSV file is empty");
-        return;
-      }
-
-      const firstCols = parseCsvLine(rawLines[0]).map((c) => c.toLowerCase());
-      const hasHeader =
-        firstCols.includes("activity") ||
-        firstCols.includes("due date") ||
-        firstCols.includes("status") ||
-        firstCols.includes("assigned members");
-      const dataLines = hasHeader ? rawLines.slice(1) : rawLines;
-
-      let importedCount = 0;
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const maxExistingTime = (activities || []).reduce((max, item: any) => {
-        const t = new Date(item?.timestamp || item?.date || "").getTime();
-        return !isNaN(t) && t > max ? t : max;
-      }, Date.now());
-      const importBaseTime = Math.max(Date.now(), maxExistingTime + 60_000);
-
-      dataLines.forEach((line, rowIdx) => {
-        const cols = parseCsvLine(line);
-        if (cols.every((c) => !c)) return;
-        const col = (name: string, fallbackIdx: number) => {
-          if (!hasHeader) return cols[fallbackIdx] || "";
-          const found = firstCols.indexOf(name);
-          return found >= 0 ? cols[found] || "" : "";
-        };
-        const reminderNote = col("activity", 0) || col("title", 0) || "Imported activity";
-        const reminderDate = col("due date", 1) || todayStr;
-        const reminderTime = col("due time", 2) || undefined;
-        const rawStatus = (col("status", 3) || "pending").toLowerCase();
-        const status: "pending" | "completed" = rawStatus === "completed" ? "completed" : "pending";
-        const rawMembers = col("assigned members", 4);
-        const assignedMembers = rawMembers
-          .split(/[;,]/)
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map((name, mIdx) => ({
-            id: `csv-member-${Date.now()}-${rowIdx}-${mIdx}`,
-            name,
-          }));
-        const rowProcessName = col("process", 5) || processName || undefined;
-        const createdByName = col("created by", 6) || "Admin User";
-        const rawTimestamp = col("timestamp", 7);
-        const parsedRawTime = rawTimestamp ? new Date(rawTimestamp).getTime() : NaN;
-        const timestamp =
-          !isNaN(parsedRawTime) && parsedRawTime >= importBaseTime
-            ? new Date(parsedRawTime).toISOString()
-            : new Date(importBaseTime + (dataLines.length - rowIdx) * 1000).toISOString();
-
-        appendActivity({
-          type: "reminder",
-          clientId,
-          clientName,
-          processId,
-          processName: rowProcessName,
-          appointmentId,
-          claimId,
-          invoiceId,
-          status,
-          timestamp,
-          createdBy: "user",
-          createdByName,
-          reminderNote,
-          reminderDate,
-          ...(reminderTime ? { reminderTime } : {}),
-          assignedMembers,
-          details: {
-            primary: reminderNote,
-          },
-        });
-        importedCount++;
-      });
-
-      if (importedCount > 0) {
-        setShowActivityImportModal(false);
-        toast.success(`Imported ${importedCount} Activity card${importedCount === 1 ? "" : "s"}`);
-      } else {
-        toast.error("No valid Activity card rows found in CSV");
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleImportActivityCsv = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) importActivityCsvFile(file);
-    e.target.value = "";
-  };
 
   return (
     <>
@@ -385,24 +106,6 @@ export default function ActivitySidebarShell({
             >
               <SettingsIcon className="w-3 h-3" />
             </button>
-            <button
-              type="button"
-              onClick={() => setShowActivityImportModal(true)}
-              className="w-6 h-7 bg-white border border-slate-200 border-r-0 hover:border-blue-400 text-slate-400 hover:text-blue-600 rounded-l-md shadow-xs flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50"
-              title="Import Activity Logs (CSV)"
-              aria-label="Import Activity Logs (CSV)"
-            >
-              <Upload className="w-3 h-3" />
-            </button>
-            <button
-              type="button"
-              onClick={handleExportActivityCsv}
-              className="w-6 h-7 bg-white border border-slate-200 border-r-0 hover:border-blue-400 text-slate-400 hover:text-blue-600 rounded-l-md shadow-xs flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50"
-              title="Export Activity Logs (CSV)"
-              aria-label="Export Activity Logs (CSV)"
-            >
-              <Download className="w-3 h-3" />
-            </button>
           </motion.div>
         ) : (
           <motion.div
@@ -448,38 +151,12 @@ export default function ActivitySidebarShell({
               >
                 <SettingsIcon className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setShowActivityImportModal(true)}
-                className="w-7 h-7 bg-white border border-slate-200 hover:border-blue-400 text-slate-400 hover:text-blue-600 rounded-full shadow-md flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50 hover:scale-105 active:scale-95"
-                title="Import Activity Logs (CSV)"
-                aria-label="Import Activity Logs (CSV)"
-              >
-                <Upload className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={handleExportActivityCsv}
-                className="w-7 h-7 bg-white border border-slate-200 hover:border-blue-400 text-slate-400 hover:text-blue-600 rounded-full shadow-md flex items-center justify-center transition-all cursor-pointer hover:bg-slate-50 hover:scale-105 active:scale-95"
-                title="Export Activity Logs (CSV)"
-                aria-label="Export Activity Logs (CSV)"
-              >
-                <Download className="w-3.5 h-3.5" />
-              </button>
             </div>
 
             <div className="w-full overflow-hidden rounded-xl">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      <input
-        ref={activityCsvInputRef}
-        type="file"
-        accept=".csv,text/csv"
-        className="hidden"
-        onChange={handleImportActivityCsv}
-      />
 
       {/* Configure Activity Collapsible View Modal */}
       {showActivityConfigModal && (
@@ -558,76 +235,6 @@ export default function ActivitySidebarShell({
                 className="w-4 h-4 rounded border-slate-300 text-[#1456f0] focus:ring-[#1456f0] cursor-pointer"
               />
             </label>
-          </div>
-        </Modal>
-      )}
-
-      {/* Import Activity Cards (CSV) Modal */}
-      {showActivityImportModal && (
-        <Modal
-          isOpen={true}
-          onClose={() => setShowActivityImportModal(false)}
-          title="Import Activity Cards"
-          maxWidth="lg"
-        >
-          <div className="space-y-5">
-            <p className="text-xs sm:text-sm text-slate-600">
-              Upload a CSV file to import Activity cards. Make sure your file follows the correct format.
-            </p>
-
-            <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold text-slate-900">Need a template?</p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Download our sample CSV file for Activity cards
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleDownloadSampleActivityCsv}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer transition-colors shrink-0"
-              >
-                <Download className="w-3.5 h-3.5 text-slate-600" />
-                Template
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase">
-                UPLOAD CSV FILE
-              </label>
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => activityCsvInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    activityCsvInputRef.current?.click();
-                  }
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  const file = e.dataTransfer.files?.[0];
-                  if (file) importActivityCsvFile(file);
-                }}
-                className="border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-2xl px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
-              >
-                <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
-                  <Upload className="w-4 h-4" />
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  <span className="font-semibold text-[#1456f0]">Click to upload</span>{" "}
-                  or drag and drop
-                </p>
-                <p className="text-xs text-slate-400 mt-1">CSV files only</p>
-              </div>
-            </div>
           </div>
         </Modal>
       )}
