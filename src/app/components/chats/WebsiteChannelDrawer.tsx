@@ -9,6 +9,12 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import DrawerShell from "../ui/DrawerShell";
+import portraitAvatar1 from "../../../imports/Professional South Asian Corporate Portrait.png";
+import portraitAvatar2 from "../../../imports/Warm Professional Corporate Headshot.png";
+
+const DEFAULT_WIDGET_AVATARS = [portraitAvatar1, portraitAvatar2] as const;
+const getDefaultWidgetAvatar = (index: number) =>
+  DEFAULT_WIDGET_AVATARS[index % DEFAULT_WIDGET_AVATARS.length];
 import {
   Activity,
   Bot,
@@ -1045,13 +1051,6 @@ export default function WebsiteChannelDrawer({
                           orgTeamMembers.map((member) => {
                             const memberId = String(member.id);
                             const isSelected = agentQueue.includes(memberId);
-                            const memberAvatar = customProfiles[memberId]?.image;
-                            const initials = member.name
-                              .split(/\s+/)
-                              .map((p) => p[0])
-                              .join("")
-                              .slice(0, 2)
-                              .toUpperCase();
 
                             return (
                               <button
@@ -1064,23 +1063,10 @@ export default function WebsiteChannelDrawer({
                                     : "text-slate-700 hover:bg-slate-50"
                                 }`}
                               >
-                                <span className="flex items-center gap-2.5 min-w-0">
-                                  <span className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-[10px] font-bold text-slate-700 shrink-0">
-                                    {memberAvatar ? (
-                                      <img
-                                        src={memberAvatar}
-                                        alt={member.name}
-                                        className="w-full h-full object-cover"
-                                      />
-                                    ) : (
-                                      initials
-                                    )}
-                                  </span>
-                                  <span className="min-w-0">
-                                    <span className="block truncate">{member.name}</span>
-                                    <span className="block text-[10px] text-slate-400 truncate font-normal">
-                                      {member.role || member.email}
-                                    </span>
+                                <span className="min-w-0">
+                                  <span className="block truncate">{member.name}</span>
+                                  <span className="block text-[10px] text-slate-400 truncate font-normal">
+                                    {member.role || member.email}
                                   </span>
                                 </span>
                                 {isSelected && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
@@ -1094,13 +1080,18 @@ export default function WebsiteChannelDrawer({
 
                   {agentQueue.length > 0 && (
                     <div className="space-y-2">
-                      {agentQueue.map((memberId) => {
+                      {agentQueue.map((memberId, mIdx) => {
                         const member = orgTeamMembers.find((m) => String(m.id) === memberId);
                         const realName = member?.name || `Team Member #${memberId}`;
                         const displayAlias = customProfiles[memberId]?.name ?? "";
                         const effectiveName = displayAlias.trim() || realName;
                         const memberSub = member?.role || member?.email || "Team Member";
-                        const avatarUrl = customProfiles[memberId]?.image;
+                        const defaultAvatar = getDefaultWidgetAvatar(mIdx);
+                        const avatarUrl = customProfiles[memberId]?.image || defaultAvatar;
+                        const isCustomUploaded =
+                          Boolean(customProfiles[memberId]?.image) &&
+                          customProfiles[memberId]?.image !== portraitAvatar1 &&
+                          customProfiles[memberId]?.image !== portraitAvatar2;
                         const initials = effectiveName
                           .split(/\s+/)
                           .map((p) => p[0])
@@ -1143,9 +1134,41 @@ export default function WebsiteChannelDrawer({
                               </div>
 
                               <div className="flex items-center gap-1.5 shrink-0">
+                                {/* Default Preset Avatars */}
+                                {DEFAULT_WIDGET_AVATARS.map((presetUrl, presetIdx) => {
+                                  const isActive = avatarUrl === presetUrl;
+                                  return (
+                                    <button
+                                      key={presetIdx}
+                                      type="button"
+                                      onClick={() =>
+                                        setCustomProfiles((prev) => ({
+                                          ...prev,
+                                          [memberId]: {
+                                            ...prev[memberId],
+                                            image: presetUrl,
+                                          },
+                                        }))
+                                      }
+                                      className={`w-7 h-7 rounded-full overflow-hidden border transition-all cursor-pointer shrink-0 ${
+                                        isActive
+                                          ? "border-[#1456f0] ring-2 ring-[#1456f0]/25"
+                                          : "border-slate-200 opacity-75 hover:opacity-100"
+                                      }`}
+                                      title={`Use default avatar ${presetIdx + 1}`}
+                                    >
+                                      <img
+                                        src={presetUrl}
+                                        alt={`Default avatar ${presetIdx + 1}`}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </button>
+                                  );
+                                })}
+
                                 <label className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer transition-colors">
                                   <Upload className="w-3 h-3 text-slate-500" />
-                                  <span>{avatarUrl ? "Change" : "Upload"}</span>
+                                  <span>{isCustomUploaded ? "Change" : "Upload"}</span>
                                   <input
                                     type="file"
                                     accept="image/*"
@@ -1157,7 +1180,7 @@ export default function WebsiteChannelDrawer({
                                     }}
                                   />
                                 </label>
-                                {avatarUrl && (
+                                {isCustomUploaded && (
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1171,9 +1194,9 @@ export default function WebsiteChannelDrawer({
                                       })
                                     }
                                     className="px-2 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-red-600 cursor-pointer"
-                                    title="Remove custom photo"
+                                    title="Reset to default avatar"
                                   >
-                                    Clear
+                                    Reset
                                   </button>
                                 )}
                                 <button
@@ -1524,10 +1547,10 @@ export default function WebsiteChannelDrawer({
                       <div className="relative flex items-center gap-1.5 shrink-0">
                         {showOnlineMembers && agentQueue.length > 0 && (
                           <div className="flex -space-x-1.5">
-                            {agentQueue.slice(0, 3).map((memberId) => {
+                            {agentQueue.slice(0, 3).map((memberId, mIdx) => {
                               const m = orgTeamMembers.find((tm) => String(tm.id) === memberId);
                               const mName = customProfiles[memberId]?.name?.trim() || m?.name || "Team";
-                              const mAvatar = customProfiles[memberId]?.image;
+                              const mAvatar = customProfiles[memberId]?.image || getDefaultWidgetAvatar(mIdx);
                               const mInitials = mName
                                 .split(/\s+/)
                                 .map((p) => p[0])
@@ -1573,32 +1596,20 @@ export default function WebsiteChannelDrawer({
                           : "bg-gradient-to-b from-slate-50/70 via-white to-white"
                       }`}
                     >
-                      {showOnlineMembers && (() => {
-                        const previewMembers =
-                          agentQueue.length > 0
-                            ? agentQueue.slice(0, 4).map((memberId) => {
-                                const m = orgTeamMembers.find((tm) => String(tm.id) === memberId);
-                                const fullName =
-                                  customProfiles[memberId]?.name?.trim() ||
-                                  m?.name ||
-                                  `Member #${memberId}`;
-                                return {
-                                  id: memberId,
-                                  firstName: fullName.split(/\s+/)[0] || fullName,
-                                  fullName,
-                                  avatar: customProfiles[memberId]?.image,
-                                };
-                              })
-                            : orgTeamMembers.slice(0, 3).map((m) => {
-                                const memberId = String(m.id);
-                                const fullName = customProfiles[memberId]?.name?.trim() || m.name;
-                                return {
-                                  id: memberId,
-                                  firstName: fullName.split(/\s+/)[0] || fullName,
-                                  fullName,
-                                  avatar: customProfiles[memberId]?.image,
-                                };
-                              });
+                      {showOnlineMembers && agentQueue.length > 0 && (() => {
+                        const previewMembers = agentQueue.slice(0, 4).map((memberId, mIdx) => {
+                          const m = orgTeamMembers.find((tm) => String(tm.id) === memberId);
+                          const fullName =
+                            customProfiles[memberId]?.name?.trim() ||
+                            m?.name ||
+                            `Member #${memberId}`;
+                          return {
+                            id: memberId,
+                            firstName: fullName.split(/\s+/)[0] || fullName,
+                            fullName,
+                            avatar: customProfiles[memberId]?.image || getDefaultWidgetAvatar(mIdx),
+                          };
+                        });
 
                         if (previewMembers.length === 0) return null;
 
