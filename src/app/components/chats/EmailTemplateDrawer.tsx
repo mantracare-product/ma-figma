@@ -53,11 +53,17 @@ const MERGE_VARIABLES = [
   { token: "{{portal_url}}", label: "Portal Link", sample: "https://portal.mantra.care/login" },
 ];
 
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
+
 interface EmailTemplateDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   template?: EmailTemplate | null;
   onSave: (template: EmailTemplate) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 export default function EmailTemplateDrawer({
@@ -65,6 +71,9 @@ export default function EmailTemplateDrawer({
   onClose,
   template,
   onSave,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: EmailTemplateDrawerProps) {
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
@@ -695,6 +704,13 @@ export default function EmailTemplateDrawer({
               <span>Variables are automatically substituted with client and session metadata upon sending.</span>
             </div>
           </div>
+        )}
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
         )}
       </div>
 

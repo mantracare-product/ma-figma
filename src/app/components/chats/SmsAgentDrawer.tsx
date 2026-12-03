@@ -11,6 +11,8 @@ import { getStoredProcesses } from "../../../lib/useProcessStore";
 import { getContactCategories } from "../../../lib/contactCategoriesStore";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 import HandoffConditionsSection from "./HandoffConditionsSection";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 export interface SmsAgentDrawerProps {
   isOpen: boolean;
@@ -18,6 +20,9 @@ export interface SmsAgentDrawerProps {
   rule: SmsAgentRule | null;
   onSave: (rule: SmsAgentRule) => void;
   onDelete?: (ruleId: string) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 export default function SmsAgentDrawer({
@@ -26,6 +31,9 @@ export default function SmsAgentDrawer({
   rule,
   onSave,
   onDelete,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: SmsAgentDrawerProps) {
   const smsTemplates = useMemo(() => getStoredSmsTemplates(), [isOpen]);
   const teamMembers = useMemo(() => getStoredTeamMembers(), [isOpen]);
@@ -649,6 +657,8 @@ export default function SmsAgentDrawer({
                 }}
                 toggleLabel="Hand off to a team member"
                 toggleTooltip="Escalate the SMS conversation when a condition matches."
+                isAdminMode={isAdminMode}
+                scopingRules={scopingRules}
               />
             </div>
           )}
@@ -751,6 +761,13 @@ export default function SmsAgentDrawer({
             </div>
           )}
         </div>
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
+        )}
       </div>
 
       <DocumentSelectFieldsModal

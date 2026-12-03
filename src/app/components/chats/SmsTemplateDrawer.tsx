@@ -4,12 +4,17 @@ import { Sparkles, MessageSquare } from "lucide-react";
 import { SmsTemplate } from "../../../lib/messagingTemplatesStore";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 import { toast } from "sonner";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 interface SmsTemplateDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   template: SmsTemplate | null;
   onSave: (tpl: SmsTemplate) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 const CATEGORIES = [
@@ -26,6 +31,9 @@ export default function SmsTemplateDrawer({
   onClose,
   template,
   onSave,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: SmsTemplateDrawerProps) {
   const [name, setName] = useState("");
   const [category, setCategory] = useState("Utility");
@@ -170,6 +178,13 @@ export default function SmsTemplateDrawer({
             </span>
           </div>
         </div>
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
+        )}
       </form>
 
       <DocumentSelectFieldsModal

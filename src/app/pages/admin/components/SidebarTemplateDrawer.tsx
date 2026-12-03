@@ -50,6 +50,7 @@ import {
   saveSidebarTemplate,
   SIDEBAR_TEMPLATES_EVENT,
 } from "../../../../lib/sidebarTemplateStore";
+import { useContactCategories } from "../../../../lib/contactCategoriesStore";
 import { AdminControlAccordion } from "./AdminControlAccordion";
 import { ScopingRule, getStoredProcesses, Process } from "../../../../lib/useProcessStore";
 import { getSidebarIcon } from "../../../components/layout/ConfigureMenuModal";
@@ -354,11 +355,35 @@ export default function SidebarTemplateDrawer({
     return { pathMap, workflowMap };
   }, [sections]);
 
+  const contactCategories = useContactCategories();
+
+  const allWorkspacePages = useMemo(() => {
+    const contactCategoryPages = contactCategories.map((cat) => ({
+      label: `Contact > ${cat}`,
+      path: `/clients?category=${encodeURIComponent(cat)}`,
+      iconName: "Users",
+      group: "Contacts",
+    }));
+    const tabPages = [
+      { label: "Chats > Website", path: "/chats?channel=website", iconName: "MessageCircle", group: "Chats" },
+      { label: "Chats > WhatsApp", path: "/chats?channel=whatsapp", iconName: "MessageCircle", group: "Chats" },
+      { label: "Chats > SMS", path: "/chats?channel=sms", iconName: "MessageCircle", group: "Chats" },
+      { label: "Chats > Email", path: "/chats?channel=email", iconName: "MessageCircle", group: "Chats" },
+      { label: "Chats > Companion", path: "/chats?channel=companion", iconName: "MessageCircle", group: "Chats" },
+      { label: "Appointments > Calendar", path: "/appointments?tab=calendar", iconName: "Calendar", group: "Scheduling" },
+      { label: "Appointments > List", path: "/appointments?tab=list", iconName: "Calendar", group: "Scheduling" },
+      { label: "Appointments > Availability", path: "/appointments?tab=availability", iconName: "Calendar", group: "Scheduling" },
+      { label: "Tasks > My Tasks", path: "/tasks?tab=my-tasks", iconName: "CheckSquare", group: "General" },
+      { label: "Tasks > Tasks by Me", path: "/tasks?tab=tasks-by-me", iconName: "CheckSquare", group: "General" },
+    ];
+    return [...STANDARD_WORKSPACE_PAGES, ...contactCategoryPages, ...tabPages];
+  }, [contactCategories]);
+
   const { availablePages, alreadyAddedPages } = useMemo(() => {
     const avail: typeof STANDARD_WORKSPACE_PAGES = [];
     const added: Array<{ page: (typeof STANDARD_WORKSPACE_PAGES)[0]; sectionTitle: string }> = [];
 
-    STANDARD_WORKSPACE_PAGES.forEach((page) => {
+    allWorkspacePages.forEach((page) => {
       const norm = page.path.trim().toLowerCase();
       const secTitle = existingItemsInfo.pathMap.get(norm);
       if (secTitle) {
@@ -369,7 +394,7 @@ export default function SidebarTemplateDrawer({
     });
 
     return { availablePages: avail, alreadyAddedPages: added };
-  }, [existingItemsInfo]);
+  }, [existingItemsInfo, allWorkspacePages]);
 
   // Edit Item Modal State
   const [editingItem, setEditingItem] = useState<{
@@ -621,7 +646,7 @@ export default function SidebarTemplateDrawer({
     setIsCustomPathSelected(false);
 
     // Auto select first available page if any
-    const firstAvail = STANDARD_WORKSPACE_PAGES.find(
+    const firstAvail = allWorkspacePages.find(
       (p) => !existingItemsInfo.pathMap.has(p.path.toLowerCase())
     );
     if (firstAvail) {
@@ -654,7 +679,7 @@ export default function SidebarTemplateDrawer({
 
   const handleSelectPathOption = (path: string) => {
     setCustomItemPath(path);
-    const page = STANDARD_WORKSPACE_PAGES.find((p) => p.path === path);
+    const page = allWorkspacePages.find((p) => p.path === path);
     if (page) {
       setCustomItemLabel(page.label);
       setCustomItemIcon(page.iconName);

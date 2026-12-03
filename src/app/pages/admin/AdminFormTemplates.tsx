@@ -629,65 +629,47 @@ export default function AdminFormTemplates() {
           }
         />
 
-        {/* ── Sub-tab Switcher: Forms vs Form Flows vs Note Templates ── */}
-        <div className="flex items-center gap-2 border-b border-border pb-3 flex-wrap">
-          <button
-            type="button"
-            onClick={() => {
-              setSubTab("forms");
-              setActiveFlow(null);
-            }}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-              subTab === "forms"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-            }`}
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            Forms ({forms.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSubTab("flows");
-            }}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-              subTab === "flows"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-            }`}
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            <GitMerge className="w-3.5 h-3.5" />
-            <span>Form Flows ({flows.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSubTab("note-templates");
-              setActiveFlow(null);
-            }}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
-              subTab === "note-templates"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-            }`}
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Note Templates ({noteTemplates.length})</span>
-          </button>
-        </div>
-
         {/* ── FORMS TAB ── */}
         {subTab === "forms" && (
           <div className="space-y-4">
-            {/* Reordered Toolbar: Search first, then compact filters, then New Form on the far right */}
+            {/* Reordered Toolbar: Sub-tabs + Search + Compact filters + New Form */}
             <div className="bg-white p-2.5 px-3.5 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
-              {/* Left: Search (max-w ~360px) + 12px gap + Compact Filters (8px gap) */}
-              <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap lg:flex-nowrap">
+              {/* Left: Sub-tab switcher + Search + Compact Filters */}
+              <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
+                <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubTab("forms");
+                      setActiveFlow(null);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer"
+                  >
+                    Forms ({forms.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSubTab("flows")}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                  >
+                    <GitMerge className="w-3 h-3" />
+                    <span>Form Flows ({flows.length})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubTab("note-templates");
+                      setActiveFlow(null);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                  >
+                    <FileText className="w-3 h-3" />
+                    <span>Notes ({noteTemplates.length})</span>
+                  </button>
+                </div>
+
                 {/* Search Input */}
-                <div className="relative flex-1 max-w-[360px] min-w-[200px]">
+                <div className="relative flex-1 max-w-[300px] min-w-[180px]">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
                   <input
                     type="text"
@@ -1116,8 +1098,39 @@ export default function AdminFormTemplates() {
               <div className="space-y-4">
                 {/* Flows Toolbar */}
                 <div className="bg-white p-2.5 px-3.5 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
-                  <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap lg:flex-nowrap">
-                    <div className="relative flex-1 max-w-[360px] min-w-[200px]">
+                  <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
+                    <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubTab("forms");
+                          setActiveFlow(null);
+                        }}
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer"
+                      >
+                        Forms ({forms.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSubTab("flows")}
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer flex items-center gap-1"
+                      >
+                        <GitMerge className="w-3 h-3" />
+                        <span>Form Flows ({flows.length})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubTab("note-templates");
+                          setActiveFlow(null);
+                        }}
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                      >
+                        <FileText className="w-3 h-3" />
+                        <span>Notes ({noteTemplates.length})</span>
+                      </button>
+                    </div>
+                    <div className="relative flex-1 max-w-[300px] min-w-[180px]">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
                       <input
                         type="text"
@@ -1314,15 +1327,48 @@ export default function AdminFormTemplates() {
           return (
             <div className="space-y-4">
               <div className="bg-white p-3 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
-                <div className="relative flex-1 max-w-[360px] min-w-[200px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="Search clinical note templates..."
-                    value={noteSearch}
-                    onChange={(e) => setNoteSearch(e.target.value)}
-                    className="w-full h-9 pl-9 pr-8 bg-[#F8FAFC] hover:bg-white focus:bg-white border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
-                  />
+                <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
+                  <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubTab("forms");
+                        setActiveFlow(null);
+                      }}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer"
+                    >
+                      Forms ({forms.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSubTab("flows")}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                    >
+                      <GitMerge className="w-3 h-3" />
+                      <span>Form Flows ({flows.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubTab("note-templates");
+                        setActiveFlow(null);
+                      }}
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer flex items-center gap-1"
+                    >
+                      <FileText className="w-3 h-3" />
+                      <span>Notes ({noteTemplates.length})</span>
+                    </button>
+                  </div>
+                  <div className="relative flex-1 max-w-[300px] min-w-[180px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Search clinical note templates..."
+                      value={noteSearch}
+                      onChange={(e) => setNoteSearch(e.target.value)}
+                      className="w-full h-9 pl-9 pr-8 bg-[#F8FAFC] hover:bg-white focus:bg-white border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
+                    />
+                  </div>
                 </div>
 
                 <Button

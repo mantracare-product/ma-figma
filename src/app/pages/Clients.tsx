@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { useNavigate, useLocation, Outlet } from "react-router";
+import { useNavigate, useLocation, useSearchParams, Outlet } from "react-router";
 import { Search, Filter, Plus, Upload, Download, MoreVertical, Eye, Phone, Trash2, Settings as SettingsIcon, FileText, Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Mail, MapPin, Clock, MessageSquare, Edit, PhoneOutgoing, PhoneIncoming, PhoneOff, Settings, User, CalendarClock, ArrowRight, List, Play, ChevronDown, ChevronUp, GripVertical, X, Building, Briefcase, Users, GitBranch, Globe, Copy, Shield, Info, AlertCircle, AlertTriangle, CheckCircle2, RefreshCw, FileSpreadsheet, Webhook, Send, UserCheck, Truck, Building2, ShieldCheck } from "lucide-react";
 import { useDrag, useDrop } from "react-dnd";
 import { Button } from "../components/ui/Button";
@@ -133,9 +133,21 @@ export default function Clients() {
   const [modalProcess, setModalProcess] = useState("");
   const [modalStage, setModalStage] = useState("");
 
+  const [searchParams] = useSearchParams();
+  const pinnedCategory = (searchParams.get("category") || "").trim();
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategoryMode, setActiveCategoryMode] = useState<string>("lead");
+  const [activeCategoryMode, setActiveCategoryMode] = useState<string>(() =>
+    pinnedCategory ? pinnedCategory.toLowerCase() : "lead"
+  );
   const contactCategories = useContactCategories();
+
+  useEffect(() => {
+    if (pinnedCategory) {
+      setActiveCategoryMode(pinnedCategory.toLowerCase());
+      setCurrentPage(1);
+    }
+  }, [pinnedCategory]);
   const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
 
@@ -1527,7 +1539,11 @@ export default function Clients() {
       <div className="min-h-screen bg-[#fafafa]">
         <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
           <PageHeader
-            title="Contacts"
+            title={
+              pinnedCategory
+                ? categoryOptions.find((c) => c.id === activeCategoryMode)?.label || pinnedCategory
+                : "Contacts"
+            }
             subtitle="Manage your contact directory, leads, suppliers, vendors, and interactions with precision"
             badge={
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
@@ -1542,6 +1558,7 @@ export default function Clients() {
           <PageTopBar
             isBottomPanelAttached={showFilterPanel}
             leftElement={
+              pinnedCategory ? undefined : (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -1592,6 +1609,7 @@ export default function Clients() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              )
             }
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}

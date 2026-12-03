@@ -1583,7 +1583,7 @@ export default function ActivityTab({
     }
   }, [normalizedClientId, clientId]);
 
-  const [activeActionTab, setActiveActionTab] = useState<string>("comment");
+  const [activeActionTab, setActiveActionTab] = useState<string>("reminder");
   const [actionText, setActionText] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
 
@@ -2043,8 +2043,8 @@ export default function ActivityTab({
   };
 
   const ACTION_TABS = [
-    { id: "comment", label: "Comment" },
     { id: "reminder", label: "Activity" },
+    { id: "comment", label: "Comment" },
     { id: "whatsapp", label: "WhatsApp" },
     { id: "call", label: "Call" },
     { id: "sms", label: "SMS" },
@@ -2060,20 +2060,6 @@ export default function ActivityTab({
     <div>
       {/* Top Filter Bar */}
       <div className="flex items-center justify-start gap-2 mb-4 pb-3 border-b border-gray-100">
-        {processTabs && processTabs.length > 0 && onProcessTabChange && (
-          <select
-            value={activeProcessTab || "all"}
-            onChange={(e) => onProcessTabChange(e.target.value)}
-            className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-gray-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer text-gray-700 transition-all"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            {processTabs.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name === "All" || p.name === "all" ? "All Processes" : p.name}
-              </option>
-            ))}
-          </select>
-        )}
         <div
           className="relative flex-1 min-w-0 flex items-center group"
           onMouseMove={handleActionTabsMouseMove}

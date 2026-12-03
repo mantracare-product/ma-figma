@@ -11,12 +11,18 @@ import {
   Search,
   Check,
   Info,
+  Shield,
 } from "lucide-react";
 import type {
   HandoffCondition,
   HandoffAssignee,
   HandoffDistributionRule,
 } from "../../../lib/whatsappAgentStore";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
+import {
+  getStoredAdminRoleTemplates,
+  doesRoleMatchScopingRules,
+} from "../../pages/admin/AdminRolesPermissions";
 
 export interface HandoffTeamMemberOption {
   id: string | number;
@@ -51,6 +57,8 @@ interface HandoffConditionsSectionProps {
   toggleLabel?: string;
   toggleTooltip?: string;
   emptyUsersText?: string;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
 }
 
 function SectionInfoTip({ text }: { text: string }) {
@@ -83,6 +91,8 @@ export default function HandoffConditionsSection({
   toggleLabel = "Hand off to team",
   toggleTooltip = "Pause AI automation and transfer the conversation to a human team member.",
   emptyUsersText = "No team members found.",
+  isAdminMode = false,
+  scopingRules,
 }: HandoffConditionsSectionProps) {
   const [openAssigneeDropdownId, setOpenAssigneeDropdownId] = useState<string | null>(null);
   const [assigneeDropdownPos, setAssigneeDropdownPos] = useState<{
@@ -94,7 +104,20 @@ export default function HandoffConditionsSection({
   const [assigneeSearchQuery, setAssigneeSearchQuery] = useState("");
   const assigneeButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const handleSetAssigneeLevel = (condId: string, level: "user" | "department") => {
+  const matchingAdminRoles = React.useMemo(() => {
+    if (!isAdminMode) return [];
+    return getStoredAdminRoleTemplates()
+      .filter((r) => doesRoleMatchScopingRules(r, scopingRules))
+      .map((r) => ({
+        id: r.id,
+        name: r.roleName,
+        description: r.description,
+        category: r.category,
+        industry: r.industry,
+      }));
+  }, [isAdminMode, scopingRules]);
+
+  const handleSetAssigneeLevel = (condId: string, level: "user" | "department" | "role") => {
     onChangeConditions((prev) =>
       prev.map((c) => {
         if (c.id !== condId) return c;
@@ -120,6 +143,16 @@ export default function HandoffConditionsSection({
                 type: "department",
                 name: departments[0].name,
                 roleOrDept: "Department",
+              },
+            ];
+          } else if (level === "role" && matchingAdminRoles[0]) {
+            nextAssignees = [
+              ...currentAssignees,
+              {
+                id: matchingAdminRoles[0].id,
+                type: "role",
+                name: matchingAdminRoles[0].name,
+                roleOrDept: "Role / Permission",
               },
             ];
           }
@@ -358,6 +391,20 @@ export default function HandoffConditionsSection({
                               <Building2 className="w-3 h-3" />
                               <span>Department level</span>
                             </button>
+                            {isAdminMode && (
+                              <button
+                                type="button"
+                                onClick={() => handleSetAssigneeLevel(cond.id, "role")}
+                                className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                                  currentLevel === "role"
+                                    ? "bg-white text-emerald-700 shadow-2xs"
+                                    : "text-slate-600 hover:text-slate-900"
+                                }`}
+                              >
+                                <Shield className="w-3 h-3" />
+                                <span>Role / Permission</span>
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -378,13 +425,17 @@ export default function HandoffConditionsSection({
                               <div className="flex items-center gap-2 text-slate-400">
                                 {currentLevel === "user" ? (
                                   <User className="w-4 h-4 text-slate-400 shrink-0" />
+                                ) : currentLevel === "role" ? (
+                                  <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
                                 ) : (
                                   <Building2 className="w-4 h-4 text-purple-400 shrink-0" />
                                 )}
                                 <span className="text-sm">
                                   {currentLevel === "user"
                                     ? "Select team members..."
-                                    : "Select departments..."}
+                                    : currentLevel === "role"
+                                      ? "Select scoped roles / permissions..."
+                                      : "Select departments..."}
                                 </span>
                               </div>
                             ) : (
@@ -394,11 +445,15 @@ export default function HandoffConditionsSection({
                                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                                     assignee.type === "department"
                                       ? "bg-purple-50 text-purple-700 border-purple-200"
-                                      : "bg-blue-50 text-blue-700 border-blue-200"
+                                      : assignee.type === "role"
+                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        : "bg-blue-50 text-blue-700 border-blue-200"
                                   }`}
                                 >
                                   {assignee.type === "department" ? (
                                     <Building2 className="w-3 h-3 text-purple-600 shrink-0" />
+                                  ) : assignee.type === "role" ? (
+                                    <Shield className="w-3 h-3 text-emerald-600 shrink-0" />
                                   ) : (
                                     <User className="w-3 h-3 text-blue-600 shrink-0" />
                                   )}
@@ -518,7 +573,12 @@ export default function HandoffConditionsSection({
             const selectedAssignees = (activeCond.assignees || []).filter(
               (a) => a.type === currentLevel
             );
-            const candidates = currentLevel === "user" ? teamMembers : departments;
+            const candidates =
+              currentLevel === "user"
+                ? teamMembers
+                : currentLevel === "role"
+                  ? matchingAdminRoles
+                  : departments;
             const filteredCandidates = candidates.filter((item) => {
               const q = assigneeSearchQuery.trim().toLowerCase();
               if (!q) return true;
@@ -554,7 +614,11 @@ export default function HandoffConditionsSection({
                       value={assigneeSearchQuery}
                       onChange={(e) => setAssigneeSearchQuery(e.target.value)}
                       placeholder={
-                        currentLevel === "user" ? "Search team members..." : "Search departments..."
+                        currentLevel === "user"
+                          ? "Search team members..."
+                          : currentLevel === "role"
+                            ? "Search scoped roles..."
+                            : "Search departments..."
                       }
                       className="w-full text-xs bg-transparent border-none outline-none text-slate-800 placeholder:text-slate-400"
                       autoFocus
@@ -573,7 +637,11 @@ export default function HandoffConditionsSection({
                   <div className="overflow-y-auto p-1 divide-y divide-slate-50 flex-1">
                     {filteredCandidates.length === 0 ? (
                       <div className="p-3 text-center text-xs text-slate-400">
-                        {currentLevel === "user" ? emptyUsersText : "No departments found."}
+                        {currentLevel === "user"
+                          ? emptyUsersText
+                          : currentLevel === "role"
+                            ? "No admin roles match the current scope rules."
+                            : "No departments found."}
                       </div>
                     ) : (
                       filteredCandidates.map((item) => {
@@ -593,7 +661,9 @@ export default function HandoffConditionsSection({
                                 roleOrDept:
                                   currentLevel === "user"
                                     ? (item as any).role || (item as any).department || "Team Member"
-                                    : "Department",
+                                    : currentLevel === "role"
+                                      ? "Role / Permission"
+                                      : "Department",
                               })
                             }
                             className={`w-full px-2.5 py-2 text-left text-xs flex items-center justify-between rounded hover:bg-slate-50 transition-colors cursor-pointer ${

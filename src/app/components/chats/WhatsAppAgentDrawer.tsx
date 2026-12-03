@@ -81,6 +81,8 @@ import { getContactCategories } from "../../../lib/contactCategoriesStore";
 import { getStoredWhatsAppNumbers } from "../../../lib/useWhatsAppNumbers";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 import HandoffConditionsSection from "./HandoffConditionsSection";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 export interface WhatsAppAgentDrawerProps {
   isOpen: boolean;
@@ -88,6 +90,9 @@ export interface WhatsAppAgentDrawerProps {
   rule: WhatsAppAgentRule | null;
   onSave: (rule: WhatsAppAgentRule) => void;
   onDelete?: (ruleId: string) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 /**
@@ -121,6 +126,9 @@ export default function WhatsAppAgentDrawer({
   rule,
   onSave,
   onDelete,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: WhatsAppAgentDrawerProps) {
   const isEditing = Boolean(rule);
   const { rules } = useWhatsappAgentStore();
@@ -1711,6 +1719,8 @@ export default function WhatsAppAgentDrawer({
                 }}
                 toggleLabel="Hand off to a team member"
                 toggleTooltip="When enabled, conditions below determine when the agent stops replying and assigns the conversation to a team member."
+                isAdminMode={isAdminMode}
+                scopingRules={scopingRules}
               />
             </div>
           )}
@@ -1936,6 +1946,13 @@ export default function WhatsAppAgentDrawer({
             </div>
           )}
         </div>
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
+        )}
       </div>
 
       {/* Searchable Multi-Select Assignee Dropdown Popover Portaled to Body */}

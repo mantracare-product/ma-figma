@@ -219,6 +219,49 @@ function createInitialMatrix(preset: "full" | "standard" | "viewOnly"): Record<s
   return matrix;
 }
 
+export function getStoredAdminRoleTemplates(): RoleItem[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {}
+  return INITIAL_ROLES_DATA;
+}
+
+export function doesRoleMatchScopingRules(
+  role: RoleItem,
+  agentRules?: ScopingRule[]
+): boolean {
+  if (!agentRules || agentRules.length === 0) return true;
+  const roleRules = role.scopingRules || [];
+  if (roleRules.length === 0) return true;
+
+  return roleRules.some((rRule) =>
+    agentRules.some((aRule) => {
+      if (
+        rRule.industryCategory &&
+        aRule.industryCategory &&
+        rRule.industryCategory !== aRule.industryCategory
+      ) {
+        return false;
+      }
+      const rInds = rRule.industries || [];
+      const aInds = aRule.industries || [];
+      if (rInds.length > 0 && aInds.length > 0 && !rInds.some((i) => aInds.includes(i))) {
+        return false;
+      }
+      const rLocs = rRule.locations || [];
+      const aLocs = aRule.locations || [];
+      if (rLocs.length > 0 && aLocs.length > 0 && !rLocs.some((l) => aLocs.includes(l))) {
+        return false;
+      }
+      return true;
+    })
+  );
+}
+
 const INITIAL_ROLES_DATA: RoleItem[] = [
   {
     id: "role-1",

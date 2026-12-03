@@ -30,7 +30,7 @@ export type ResolutionCriteriaType =
  */
 export interface HandoffAssignee {
   id: string | number;
-  type: "user" | "department";
+  type: "user" | "department" | "role";
   name: string;
   roleOrDept?: string;
 }
@@ -44,7 +44,7 @@ export interface HandoffCondition {
   id: string;
   title?: string;
   prompt: string;
-  assigneeLevel?: "user" | "department"; // Level toggle: assign at user level or department level
+  assigneeLevel?: "user" | "department" | "role"; // Level toggle: assign at user, department, or admin role/permission level
   distributionRule?: HandoffDistributionRule; // Routing strategy across selected assignees
   assigneeId: string | number; // Primary assignee (e.g. 1st in sequence) maintained for backward compatibility
   assigneeName?: string;

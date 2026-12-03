@@ -18,12 +18,17 @@ import {
   DEFAULT_EMAIL_AGENT_CONFIG,
 } from "../../../lib/emailAgentStore";
 import AddForwardingRuleModal from "./AddForwardingRuleModal";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 export interface EmailAgentDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenCampaignTemplates?: () => void;
   onOpenWebmailCompose?: () => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 export default function EmailAgentDrawer({
@@ -31,6 +36,9 @@ export default function EmailAgentDrawer({
   onClose,
   onOpenCampaignTemplates,
   onOpenWebmailCompose,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: EmailAgentDrawerProps) {
   const { config, updateConfig } = useEmailAgentStore();
 
@@ -986,6 +994,13 @@ export default function EmailAgentDrawer({
             </div>
           )}
         </div>
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
+        )}
       </div>
 
       {/* Modal: Add Forwarding Rule */}

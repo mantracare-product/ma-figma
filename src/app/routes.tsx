@@ -69,6 +69,7 @@ const AdminProcessTemplates = withLazy(() => import("./pages/admin/AdminProcessT
 const AvatarReceptionView = withLazy(() => import("../reception/avatar/AvatarReceptionView"), "AvatarReceptionView");
 const AdminAutomations = withLazy(() => import("./pages/admin/AdminAutomations"));
 const AdminDocumentTemplates = withLazy(() => import("./pages/admin/AdminDocumentTemplates"));
+const AdminChatAgents = withLazy(() => import("./pages/admin/AdminChatAgents"));
 const AdminFormTemplates = withLazy(() => import("./pages/admin/AdminFormTemplates"));
 const PatientPortalLayout = withLazy(() => import("./pages/patient/PatientPortalLayout"));
 const PatientStatusScreen = withLazy(() => import("./pages/patient/PatientStatusScreen"));
@@ -296,6 +297,8 @@ export const router = createBrowserRouter([
           { path: "voice-config", Component: AdminAIVoicesModels },
           { path: "document-templates", Component: AdminDocumentTemplates },
           { path: "document-template", Component: AdminDocumentTemplates },
+          { path: "chat-agents", Component: AdminChatAgents },
+          { path: "chat-agent", Component: AdminChatAgents },
           { path: "users", Component: AdminUserManagement },
           { path: "settings/users", Component: AdminUserManagement },
           { path: "organizations", Component: Organizations },

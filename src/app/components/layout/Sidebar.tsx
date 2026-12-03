@@ -60,6 +60,7 @@ import { useOrganization } from "../../context/OrganizationContext";
 import { useSidebar } from "../../context/SidebarContext";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
+import AddToSidebarModal from "./AddToSidebarModal";
 import { toast } from "sonner";
 import { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
 
@@ -402,9 +403,11 @@ export default function Sidebar() {
     renameItem,
     reorderSections,
     deleteSection,
+    addToSidebar,
   } = useSidebarMenu();
 
   const [isAddingSection, setIsAddingSection] = useState(false);
+  const [showAddToSidebarModal, setShowAddToSidebarModal] = useState(false);
   const [newSectionTitle, setNewSectionTitle] = useState("");
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const [editingSectionTitle, setEditingSectionTitle] = useState("");
@@ -590,14 +593,31 @@ export default function Sidebar() {
         currentParams.get("workflow") ||
         currentParams.get("workflowId") ||
         currentParams.get("workflowName");
-      if (doesProcOrWfMatch(itemProc, currentProc)) {
+      if (itemProc && doesProcOrWfMatch(itemProc, currentProc)) {
         return true;
+      }
+
+      // Check category / tab / channel query params (e.g. /clients?category=Lead, /chats?channel=website)
+      const itemCategory = itemParams.get("category");
+      const currentCategory = currentParams.get("category");
+      if (itemCategory) {
+        return Boolean(currentCategory && itemCategory.toLowerCase() === currentCategory.toLowerCase());
+      }
+      const itemChannel = itemParams.get("channel");
+      const currentChannel = currentParams.get("channel");
+      if (itemChannel) {
+        return Boolean(currentChannel && itemChannel.toLowerCase() === currentChannel.toLowerCase());
+      }
+      const itemTab = itemParams.get("tab");
+      const currentTab = currentParams.get("tab");
+      if (itemTab) {
+        return Boolean(currentTab && itemTab.toLowerCase() === currentTab.toLowerCase());
       }
       return false;
     }
 
-    // If itemPath has NO query params (e.g. generic /deals, /appointments, /claims, /tasks):
-    // If the current URL HAS a specific process/workflow query param, check if any other item specifically matches that query.
+    // If itemPath has NO query params (e.g. generic /clients, /deals, /appointments, /claims, /tasks):
+    // If the current URL HAS a specific process/workflow/category/tab/channel query param, check if any other item specifically matches that query.
     // If another item matches, this generic item should NOT be highlighted!
     const curParams = new URLSearchParams(currentSearch);
     const hasCurProcessParam = Boolean(
@@ -608,6 +628,27 @@ export default function Sidebar() {
       curParams.get("workflowId") ||
       curParams.get("workflowName")
     );
+    const curCategoryParam = curParams.get("category");
+    const curChannelParam = curParams.get("channel");
+    const curTabParam = curParams.get("tab");
+
+    if (curCategoryParam || curChannelParam || curTabParam) {
+      const hasSpecificParamMatch = sections.some((sec) =>
+        sec.items.some((it) => {
+          if (!it.path || !it.path.includes("?")) return false;
+          const [b, q] = it.path.split("?");
+          if (b !== currentPath) return false;
+          const itP = new URLSearchParams(q);
+          if (curCategoryParam && itP.get("category")?.toLowerCase() === curCategoryParam.toLowerCase()) return true;
+          if (curChannelParam && itP.get("channel")?.toLowerCase() === curChannelParam.toLowerCase()) return true;
+          if (curTabParam && itP.get("tab")?.toLowerCase() === curTabParam.toLowerCase()) return true;
+          return false;
+        })
+      );
+      if (hasSpecificParamMatch) {
+        return false;
+      }
+    }
 
     if (
       hasCurProcessParam &&
@@ -827,14 +868,24 @@ export default function Sidebar() {
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setIsAddingSection(true)}
-                className="w-full py-1.5 px-2.5 border border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50/40 rounded-xl text-xs font-semibold text-gray-600 hover:text-blue-600 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Section</span>
-              </button>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setIsAddingSection(true)}
+                  className="py-1.5 px-2 border border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50/40 rounded-xl text-[11px] font-semibold text-gray-600 hover:text-blue-600 transition-all flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Section</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowAddToSidebarModal(true)}
+                  className="py-1.5 px-2 border border-dashed border-blue-300 bg-blue-50/30 hover:border-blue-500 hover:bg-blue-50 rounded-xl text-[11px] font-semibold text-[#1456f0] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Item</span>
+                </button>
+              </div>
             )}
 
             {config.sections.map((section, secIdx) => {
@@ -1375,6 +1426,16 @@ export default function Sidebar() {
           </div>
         )}
       </div>
+
+      <AddToSidebarModal
+        isOpen={showAddToSidebarModal}
+        onClose={() => setShowAddToSidebarModal(false)}
+        sections={config.sections}
+        onAdd={(sectionId, item) => {
+          addToSidebar(sectionId, item);
+          toast.success(`Added "${item.label}" to sidebar`);
+        }}
+      />
     </aside>
   );
 }

@@ -56,8 +56,12 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Phone,
+  PhoneIncoming,
+  PhoneOutgoing,
   Mail,
   Globe,
+  Megaphone,
+  Stethoscope,
   Clock,
   MapPin,
   CreditCard,
@@ -1290,7 +1294,7 @@ export default function Settings() {
     try {
       const stored = getStoredTeamMembers();
       if (stored && stored.length > 0) return cleanLegacyMembers(stored) as any;
-    } catch {}
+    } catch { }
     return cleanLegacyMembers(INITIAL_TEAM_MEMBERS) as any;
   });
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -1352,7 +1356,7 @@ export default function Settings() {
           });
         }
       }
-    } catch {}
+    } catch { }
 
     const orgLocs =
       activeOrganization?.locations && activeOrganization.locations.length > 0
@@ -1838,6 +1842,8 @@ export default function Settings() {
     { id: 3, number: "+44 20 7123 4567", country: "United Kingdom", provider: "VAPI", status: "inactive" },
   ]);
   const [showBuyNumberModal, setShowBuyNumberModal] = useState(false);
+  const [numbersDirectionTab, setNumbersDirectionTab] = useState<"outbound" | "inbound">("outbound");
+  const [numbersSearchQuery, setNumbersSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [showBusinessProfileModal, setShowBusinessProfileModal] = useState(false);
   const [selectedBusinessProfile, setSelectedBusinessProfile] = useState<CountryRouting | null>(null);
@@ -4055,7 +4061,7 @@ export default function Settings() {
             `mantra_user_loc_active_map_${newUser.id}_${activeOrganization.id}`,
             JSON.stringify(activeMap)
           );
-        } catch {}
+        } catch { }
       }
 
       // Sync assigned services back to products & services catalogue
@@ -4072,7 +4078,7 @@ export default function Settings() {
               }
             }
           });
-        } catch {}
+        } catch { }
       }
 
       setAllUsers([...allUsers, newUser]);
@@ -4180,538 +4186,349 @@ export default function Settings() {
     }
   };
 
-  const renderPhoneNumbersSection = () => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold" style={TEXT_STYLES.heading}>Phone Numbers</h2>
-          <p className="text-sm mt-1" style={TEXT_STYLES.subtext}>Manage country routing and phone numbers</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={resetNumbersColumnOrder}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer"
-            title="Reset column order to default"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            Reset columns
-          </button>
-          <Button variant="primary" onClick={() => setShowBuyNumberModal(true)}>
-            <Plus className="w-4 h-4" />
-            Add Number
-          </Button>
-        </div>
-      </div>
+  const renderPhoneNumbersSection = () => {
+    const directionFiltered = countryRoutings.filter((r) => {
+      const dir = (r.inboundOutbound || "Both").toLowerCase();
+      const matchesDirection =
+        numbersDirectionTab === "outbound"
+          ? dir === "outbound" || dir === "both"
+          : dir === "inbound" || dir === "both";
+      const q = numbersSearchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        r.phoneNumber.toLowerCase().includes(q) ||
+        r.country.toLowerCase().includes(q) ||
+        r.countriesServed.some((c) => c.toLowerCase().includes(q)) ||
+        r.processes.some((p) => p.toLowerCase().includes(q));
+      return matchesDirection && matchesQuery;
+    });
 
-      {/* Horizontally Scrollable Table with Arrow Buttons */}
-      <div className="relative">
-        {/* Scroll Right Button - Semicircle (2 rows height, centered) */}
-        {showNumbersScrollIndicator && (
-          <button
-            className="absolute right-0 flex items-center justify-center z-10 transition-all cursor-pointer"
-            style={{
-              top: '50%',
-              transform: 'translateY(-50%)',
-              height: '112px',
-              width: '40px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              borderTopLeftRadius: '9999px',
-              borderBottomLeftRadius: '9999px',
-              borderTopRightRadius: '0',
-              borderBottomRightRadius: '0',
-              opacity: 1
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
-              e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)';
-              const icon = e.currentTarget.querySelector('svg');
-              if (icon) {
-                (icon as SVGElement).style.transform = 'scale(1.1)';
-              }
-              handleNumbersScrollRightMouseEnter();
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
-              e.currentTarget.style.boxShadow = '';
-              const icon = e.currentTarget.querySelector('svg');
-              if (icon) {
-                (icon as SVGElement).style.transform = 'scale(1)';
-              }
-              handleNumbersScrollMouseLeave();
-            }}
-          >
-            <ChevronRight className="w-5 h-5 transition-transform" style={{ color: '#1e293b', opacity: 1 }} />
-          </button>
-        )}
-
-        {/* Scroll Left Button - Semicircle (2 rows height, centered) */}
-        {showNumbersScrollLeftIndicator && (
-          <button
-            className="absolute left-0 flex items-center justify-center z-10 transition-all cursor-pointer"
-            style={{
-              top: '50%',
-              transform: 'translateY(-50%)',
-              height: '112px',
-              width: '40px',
-              backgroundColor: 'rgba(255, 255, 255, 0.5)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              borderTopLeftRadius: '0',
-              borderBottomLeftRadius: '0',
-              borderTopRightRadius: '9999px',
-              borderBottomRightRadius: '9999px',
-              opacity: 1
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
-              e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)';
-              const icon = e.currentTarget.querySelector('svg');
-              if (icon) {
-                (icon as SVGElement).style.transform = 'scale(1.1)';
-              }
-              handleNumbersScrollLeftMouseEnter();
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
-              e.currentTarget.style.boxShadow = '';
-              const icon = e.currentTarget.querySelector('svg');
-              if (icon) {
-                (icon as SVGElement).style.transform = 'scale(1)';
-              }
-              handleNumbersScrollMouseLeave();
-            }}
-          >
-            <ChevronLeft className="w-5 h-5 transition-transform" style={{ color: '#1e293b', opacity: 1 }} />
-          </button>
-        )}
-
-        <div
-          ref={numbersTableRef}
-          className="bg-white rounded-xl border border-border scrollbar-hide"
-          style={{
-            overflowX: "auto",
-            overflowY: "visible",
-            scrollBehavior: "smooth"
-          }}
-          onScroll={(e) => {
-            const { scrollWidth, clientWidth, scrollLeft } = e.currentTarget;
-            const canScrollRight = scrollLeft < (scrollWidth - clientWidth - 10);
-            const canScrollLeft = scrollLeft > 10;
-            setShowNumbersScrollIndicator(canScrollRight);
-            setShowNumbersScrollLeftIndicator(canScrollLeft);
-          }}
-        >
-          <div style={{ minWidth: "1320px" }}>
-            <table className="w-full">
-              <thead className="bg-muted/30 border-b border-border">
-                <tr>
-                  <th style={{ width: "50px" }} className="text-left px-3 py-2.5 text-xs font-medium text-muted-foreground whitespace-nowrap">
-                    <SettingsIcon className="w-4 h-4 text-muted-foreground" />
-                  </th>
-                  {numbersColumnOrder.map((columnKey, index) => (
-                    <DraggableNumbersColumnHeader
-                      key={columnKey}
-                      columnKey={columnKey}
-                      index={index}
-                      label={numbersColumnConfig[columnKey].label}
-                      width={numbersColumnConfig[columnKey].width}
-                      moveColumn={moveNumbersColumn}
-                    />
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {countryRoutings.map((routing) => {
-                  const isEditing = editingRowId === routing.id;
-                  const displayData = isEditing ? editingRowData! : routing;
-
-                  const renderCell = (columnKey: string) => {
-                    switch (columnKey) {
-                      case 'phoneNumber':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs font-medium whitespace-nowrap">
-                            <span className={isEditing ? "text-muted-foreground" : ""}>
-                              {routing.phoneNumber}
-                            </span>
-                          </td>
-                        );
-
-                      case 'country':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                            {routing.country}
-                          </td>
-                        );
-
-                      case 'priority':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                            {isEditing ? (
-                              <div className="flex items-center gap-1">
-                                <button
-                                  onClick={() =>
-                                    setEditingRowData({
-                                      ...editingRowData!,
-                                      priority: Math.max(0, editingRowData!.priority - 1),
-                                    })
-                                  }
-                                  className="p-0.5 hover:bg-muted rounded transition-colors"
-                                  title="Decrease priority"
-                                >
-                                  <Minus className="w-3 h-3" />
-                                </button>
-                                <input
-                                  type="number"
-                                  value={displayData.priority}
-                                  onChange={(e) =>
-                                    setEditingRowData({
-                                      ...editingRowData!,
-                                      priority: Math.max(0, parseInt(e.target.value) || 0),
-                                    })
-                                  }
-                                  className="w-16 px-2 py-1 text-xs text-center border border-input rounded bg-input-background"
-                                  min="0"
-                                />
-                                <button
-                                  onClick={() =>
-                                    setEditingRowData({
-                                      ...editingRowData!,
-                                      priority: editingRowData!.priority + 1,
-                                    })
-                                  }
-                                  className="p-0.5 hover:bg-muted rounded transition-colors"
-                                  title="Increase priority"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                </button>
-                              </div>
-                            ) : (
-                              routing.priority
-                            )}
-                          </td>
-                        );
-
-                      case 'countriesServed':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs text-muted-foreground">
-                            {isEditing ? (
-                              <div className="relative">
-                                <button
-                                  type="button"
-                                  onClick={() => setShowEditCountriesDropdown(!showEditCountriesDropdown)}
-                                  className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
-                                >
-                                  <span className="truncate">
-                                    {displayData.countriesServed.length > 0
-                                      ? displayData.countriesServed.join(', ')
-                                      : "Select countries"}
-                                  </span>
-                                  <ChevronDown className="w-3 h-3 flex-shrink-0" />
-                                </button>
-                                {showEditCountriesDropdown && (
-                                  <>
-                                    <div
-                                      className="fixed inset-0 z-10"
-                                      onClick={() => setShowEditCountriesDropdown(false)}
-                                    />
-                                    <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
-                                      {allCountriesList.map((country) => (
-                                        <label
-                                          key={country}
-                                          className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
-                                        >
-                                          <input
-                                            type="checkbox"
-                                            checked={displayData.countriesServed.includes(country)}
-                                            onChange={(e) => {
-                                              let newCountries;
-                                              if (country === "All") {
-                                                newCountries = e.target.checked ? ["All"] : [];
-                                              } else {
-                                                newCountries = e.target.checked
-                                                  ? [...displayData.countriesServed.filter(c => c !== "All"), country]
-                                                  : displayData.countriesServed.filter((c) => c !== country);
-                                              }
-                                              setEditingRowData({
-                                                ...editingRowData!,
-                                                countriesServed: newCountries,
-                                              });
-                                            }}
-                                            className="w-3.5 h-3.5"
-                                          />
-                                          <span>{country}</span>
-                                        </label>
-                                      ))}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="truncate">{routing.countriesServed.join(', ')}</span>
-                            )}
-                          </td>
-                        );
-
-                      case 'process':
-                        return (
-                          <td key={columnKey} className="px-3 py-3">
-                            {isEditing ? (
-                              <div className="relative">
-                                <button
-                                  type="button"
-                                  onClick={() => setShowEditProcessDropdown(!showEditProcessDropdown)}
-                                  className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
-                                >
-                                  <span className="truncate">
-                                    {displayData.processes.length > 0
-                                      ? `${displayData.processes.length} selected`
-                                      : "Select processes"}
-                                  </span>
-                                  <ChevronDown className="w-3 h-3 flex-shrink-0" />
-                                </button>
-                                {showEditProcessDropdown && (
-                                  <>
-                                    <div
-                                      className="fixed inset-0 z-10"
-                                      onClick={() => setShowEditProcessDropdown(false)}
-                                    />
-                                    <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
-                                      {availableProcesses.map((process) => (
-                                        <label
-                                          key={process.id}
-                                          className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
-                                        >
-                                          <input
-                                            type="checkbox"
-                                            checked={displayData.processes.includes(process.label)}
-                                            onChange={(e) => {
-                                              const newProcesses = e.target.checked
-                                                ? [...displayData.processes, process.label]
-                                                : displayData.processes.filter((p) => p !== process.label);
-                                              setEditingRowData({
-                                                ...editingRowData!,
-                                                processes: newProcesses,
-                                              });
-                                            }}
-                                            className="w-3.5 h-3.5"
-                                          />
-                                          <span>{process.label}</span>
-                                        </label>
-                                      ))}
-                                    </div>
-                                  </>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="flex flex-wrap gap-1">
-                                {routing.processes.length > 0 ? (
-                                  routing.processes.map((process) => (
-                                    <span
-                                      key={process}
-                                      className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary whitespace-nowrap"
-                                    >
-                                      {process}
-                                    </span>
-                                  ))
-                                ) : (
-                                  <span className="text-[10px] text-muted-foreground">No processes</span>
-                                )}
-                              </div>
-                            )}
-                          </td>
-                        );
-
-                      case 'provider':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                            {routing.provider}
-                          </td>
-                        );
-
-                      case 'inboundOutbound':
-                        return (
-                          <td key={columnKey} className="px-3 py-3 text-xs text-muted-foreground whitespace-nowrap">
-                            {isEditing ? (
-                              <select
-                                value={displayData.inboundOutbound}
-                                onChange={(e) =>
-                                  setEditingRowData({
-                                    ...editingRowData!,
-                                    inboundOutbound: e.target.value as "Inbound" | "Outbound" | "Both",
-                                  })
-                                }
-                                className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background"
-                              >
-                                <option value="Inbound">Inbound</option>
-                                <option value="Outbound">Outbound</option>
-                                <option value="Both">Both</option>
-                              </select>
-                            ) : (
-                              routing.inboundOutbound
-                            )}
-                          </td>
-                        );
-
-                      case 'status':
-                        return (
-                          <td key={columnKey} className="px-3 py-3">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                className="sr-only peer"
-                                checked={displayData.status}
-                                onChange={() => {
-                                  if (isEditing) {
-                                    setEditingRowData({ ...editingRowData!, status: !editingRowData!.status });
-                                  } else {
-                                    setCountryRoutings((prev) =>
-                                      prev.map((r) => (r.id === routing.id ? { ...r, status: !r.status } : r))
-                                    );
-                                  }
-                                }}
-                              />
-                              <div className="w-9 h-5 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-switch-background after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-                            </label>
-                          </td>
-                        );
-
-                      case 'verified':
-                        return (
-                          <td key={columnKey} className="px-3 py-3">
-                            {routing.country === "United States" ? (
-                              <div className="flex items-center justify-start">
-                                <div
-                                  className="inline-flex items-center justify-center"
-                                  style={{
-                                    backgroundColor: "#22C55E",
-                                    color: "#FFFFFF",
-                                    width: "24px",
-                                    height: "24px",
-                                    borderRadius: "50%",
-                                  }}
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                </div>
-                              </div>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
-                          </td>
-                        );
-
-                      default:
-                        return null;
+    const baseColumns: TableColumn<CountryRouting>[] = [
+      {
+        id: "phoneNumber",
+        header: "Phone Number",
+        minWidth: "170px",
+        render: (routing) => (
+          <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
+            {routing.phoneNumber}
+          </span>
+        ),
+      },
+      {
+        id: "country",
+        header: "Country",
+        minWidth: "130px",
+        render: (routing) => (
+          <span className="text-xs text-slate-600 whitespace-nowrap">{routing.country}</span>
+        ),
+      },
+      ...(numbersDirectionTab === "outbound"
+        ? [
+          {
+            id: "priority",
+            header: "Priority",
+            minWidth: "110px",
+            render: (routing: CountryRouting) => {
+              const isEditing = editingRowId === routing.id;
+              const displayData = isEditing && editingRowData ? editingRowData : routing;
+              return isEditing ? (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingRowData({
+                        ...editingRowData!,
+                        priority: Math.max(0, editingRowData!.priority - 1),
+                      })
                     }
-                  };
+                    className="p-0.5 hover:bg-muted rounded transition-colors cursor-pointer"
+                    title="Decrease priority"
+                  >
+                    <Minus className="w-3 h-3" />
+                  </button>
+                  <input
+                    type="number"
+                    value={displayData.priority}
+                    onChange={(e) =>
+                      setEditingRowData({
+                        ...editingRowData!,
+                        priority: Math.max(0, parseInt(e.target.value) || 0),
+                      })
+                    }
+                    className="w-14 px-2 py-1 text-xs text-center border border-input rounded bg-input-background"
+                    min="0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingRowData({
+                        ...editingRowData!,
+                        priority: editingRowData!.priority + 1,
+                      })
+                    }
+                    className="p-0.5 hover:bg-muted rounded transition-colors cursor-pointer"
+                    title="Increase priority"
+                  >
+                    <Plus className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700">
+                  {routing.priority}
+                </span>
+              );
+            },
+          } as TableColumn<CountryRouting>,
+        ]
+        : []),
+      {
+        id: "countriesServed",
+        header: "Targeted Countries",
+        minWidth: "200px",
+        render: (routing) => {
+          const isEditing = editingRowId === routing.id;
+          const displayData = isEditing && editingRowData ? editingRowData : routing;
+          return isEditing ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowEditCountriesDropdown(!showEditCountriesDropdown)}
+                className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
+              >
+                <span className="truncate">
+                  {displayData.countriesServed.length > 0
+                    ? displayData.countriesServed.join(", ")
+                    : "Select countries"}
+                </span>
+                <ChevronDown className="w-3 h-3 flex-shrink-0" />
+              </button>
+              {showEditCountriesDropdown && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowEditCountriesDropdown(false)}
+                  />
+                  <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
+                    {allCountriesList.map((country) => (
+                      <label
+                        key={country}
+                        className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={displayData.countriesServed.includes(country)}
+                          onChange={(e) => {
+                            let newCountries;
+                            if (country === "All") {
+                              newCountries = e.target.checked ? ["All"] : [];
+                            } else {
+                              newCountries = e.target.checked
+                                ? [...displayData.countriesServed.filter((c) => c !== "All"), country]
+                                : displayData.countriesServed.filter((c) => c !== country);
+                            }
+                            setEditingRowData({
+                              ...editingRowData!,
+                              countriesServed: newCountries,
+                            });
+                          }}
+                          className="w-3.5 h-3.5"
+                        />
+                        <span>{country}</span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {routing.countriesServed.map((c) => (
+                <span
+                  key={c}
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700"
+                >
+                  {c}
+                </span>
+              ))}
+            </div>
+          );
+        },
+      },
+      {
+        id: "processes",
+        header: "Processes",
+        minWidth: "240px",
+        render: (routing) => {
+          const isEditing = editingRowId === routing.id;
+          const displayData = isEditing && editingRowData ? editingRowData : routing;
+          return isEditing ? (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowEditProcessDropdown(!showEditProcessDropdown)}
+                className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
+              >
+                <span className="truncate">
+                  {displayData.processes.length > 0
+                    ? `${displayData.processes.length} selected`
+                    : "Select processes"}
+                </span>
+                <ChevronDown className="w-3 h-3 flex-shrink-0" />
+              </button>
+              {showEditProcessDropdown && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowEditProcessDropdown(false)}
+                  />
+                  <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
+                    {availableProcesses.map((process) => (
+                      <label
+                        key={process.id}
+                        className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={displayData.processes.includes(process.label)}
+                          onChange={(e) => {
+                            const newProcesses = e.target.checked
+                              ? [...displayData.processes, process.label]
+                              : displayData.processes.filter((p) => p !== process.label);
+                            setEditingRowData({
+                              ...editingRowData!,
+                              processes: newProcesses,
+                            });
+                          }}
+                          className="w-3.5 h-3.5"
+                        />
+                        <span>{process.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {routing.processes.length > 0 ? (
+                routing.processes.map((process) => (
+                  <span
+                    key={process}
+                    className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary/10 text-primary whitespace-nowrap"
+                  >
+                    {process}
+                  </span>
+                ))
+              ) : (
+                <span className="text-[11px] text-muted-foreground">No processes</span>
+              )}
+            </div>
+          );
+        },
+      },
+    ];
 
-                  return (
-                    <tr key={routing.id} className="border-b border-border hover:bg-muted/10 transition-colors">
-                      {/* 3-Dot Menu */}
-                      <td className="px-3 py-3">
-                        <div className="relative">
-                          <button
-                            onClick={() => setOpenActionsMenuId(openActionsMenuId === routing.id ? null : routing.id)}
-                            className="p-1 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded transition-all"
-                            title="Actions"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </button>
-                          {openActionsMenuId === routing.id && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-10"
-                                onClick={() => setOpenActionsMenuId(null)}
-                              />
-                              <div className="absolute left-0 top-full mt-1 w-40 bg-white border border-border rounded-lg shadow-lg z-20 py-1">
-                                {routing.country === "United States" ? (
-                                  <button
-                                    onClick={() => {
-                                      setSelectedVerifyNumber(routing);
-                                      setShowVerifyNumberModal(true);
-                                      setOpenActionsMenuId(null);
-                                    }}
-                                    className="w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors flex items-center gap-2"
-                                  >
-                                    <ShieldCheck className="w-3.5 h-3.5" />
-                                    Verify
-                                  </button>
-                                ) : (
-                                  <Tooltip text="Verification only available for US numbers">
-                                    <button
-                                      disabled
-                                      className="w-full text-left px-3 py-2 text-xs flex items-center gap-2 opacity-50 cursor-not-allowed"
-                                    >
-                                      <ShieldCheck className="w-3.5 h-3.5" />
-                                      Verify
-                                    </button>
-                                  </Tooltip>
-                                )}
-                                <button
-                                  onClick={() => {
-                                    setEditingRowId(routing.id);
-                                    setEditingRowData({ ...routing });
-                                    setShowEditProcessDropdown(false);
-                                    setOpenActionsMenuId(null);
-                                  }}
-                                  className="w-full text-left px-3 py-2 text-xs hover:bg-muted/50 transition-colors flex items-center gap-2"
-                                >
-                                  <Edit className="w-3.5 h-3.5" />
-                                  Edit
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    handleDeleteRouting(routing.id);
-                                    setOpenActionsMenuId(null);
-                                  }}
-                                  className="w-full text-left px-3 py-2 text-xs hover:bg-destructive/10 text-destructive transition-colors flex items-center gap-2"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  Delete
-                                </button>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </td>
+    const getRowActions = (routing: CountryRouting): TableRowAction<CountryRouting>[] => {
+      if (editingRowId === routing.id) {
+        return [
+          {
+            label: "Save Changes",
+            icon: <Check className="w-3.5 h-3.5 text-emerald-600" />,
+            onClick: () => handleSaveEditedRow(),
+          },
+          {
+            label: "Cancel",
+            icon: <X className="w-3.5 h-3.5" />,
+            onClick: () => handleCancelEdit(),
+          },
+        ];
+      }
+      return [
+        {
+          label: "Verify",
+          icon: <ShieldCheck className="w-3.5 h-3.5" />,
+          disabled: routing.country !== "United States",
+          onClick: (row) => {
+            setSelectedVerifyNumber(row);
+            setShowVerifyNumberModal(true);
+          },
+        },
+        {
+          label: "Edit",
+          icon: <Edit className="w-3.5 h-3.5" />,
+          onClick: (row) => {
+            setEditingRowId(row.id);
+            setEditingRowData({ ...row });
+            setShowEditProcessDropdown(false);
+          },
+        },
+        {
+          label: "Delete",
+          icon: <Trash2 className="w-3.5 h-3.5" />,
+          isDanger: true,
+          onClick: (row) => handleDeleteRouting(row.id),
+        },
+      ];
+    };
 
-                      {/* Dynamic Columns based on numbersColumnOrder */}
-                      {numbersColumnOrder.map((columnKey) => renderCell(columnKey))}
+    return (
+      <div className="space-y-4">
+        {/* Outbound / Inbound Segmented Tabs + Search via PageTopBar */}
+        <PageTopBar
+          leftElement={
+            <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-100 w-fit">
+              <button
+                type="button"
+                onClick={() => {
+                  setNumbersDirectionTab("outbound");
+                  setEditingRowId(null);
+                }}
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  numbersDirectionTab === "outbound"
+                    ? "bg-[#1456f0] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <PhoneOutgoing className="w-3.5 h-3.5" />
+                Outbound
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setNumbersDirectionTab("inbound");
+                  setEditingRowId(null);
+                }}
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  numbersDirectionTab === "inbound"
+                    ? "bg-[#1456f0] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <PhoneIncoming className="w-3.5 h-3.5" />
+                Inbound
+              </button>
+            </div>
+          }
+          searchQuery={numbersSearchQuery}
+          onSearchChange={setNumbersSearchQuery}
+          searchPlaceholder="Search numbers..."
+        />
 
-                      {/* Save/Cancel buttons for edit mode */}
-                      {isEditing && (
-                        <td className="px-3 py-3">
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={handleSaveEditedRow}
-                              className="p-1.5 text-white bg-primary hover:bg-primary/90 rounded-lg transition-all"
-                              title="Save changes"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={handleCancelEdit}
-                              className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all"
-                              title="Cancel"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <TableComponent<CountryRouting>
+          key={`numbers-table-${numbersDirectionTab}`}
+          data={directionFiltered}
+          columns={baseColumns}
+          getRowId={(r) => r.id}
+          rowActions={getRowActions}
+          enableSelection={false}
+          enableColumnCustomization={true}
+          pagination={true}
+          defaultRowsPerPage={20}
+          emptyMessage={`No ${numbersDirectionTab} phone numbers found.`}
+        />
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="min-h-screen bg-[#fafafa]">
@@ -4917,1054 +4734,1048 @@ export default function Settings() {
           </div>
         )}
 
-            {/* Users / Team Tab (Matching Image 3 & 4) */}
-            {activeTab === "users" && (
-              <div className="space-y-4">
-                {/* Team Toolbar using standard PageTopBar */}
-                <PageTopBar
-                  modes={[
-                    { id: "departments", label: "Departments", badge: departments.length },
-                    { id: "roles", label: "Permissions", badge: roles.length },
-                    { id: "users", label: "Users", badge: allUsers.length },
-                  ]}
-                  activeMode={teamSubTab}
-                  onModeChange={(m) => setTeamSubTab(m as any)}
-                  searchQuery={teamSearchQuery}
-                  onSearchChange={setTeamSearchQuery}
-                  searchPlaceholder={
-                    teamSubTab === "departments"
-                      ? "Search departments..."
-                      : teamSubTab === "roles"
-                      ? "Search permissions..."
-                      : "Search users..."
+        {/* Users / Team Tab (Matching Image 3 & 4) */}
+        {activeTab === "users" && (
+          <div className="space-y-4">
+            {/* Team Toolbar using standard PageTopBar */}
+            <PageTopBar
+              modes={[
+                { id: "departments", label: "Departments", badge: departments.length },
+                { id: "roles", label: "Permissions", badge: roles.length },
+                { id: "users", label: "Users", badge: allUsers.length },
+              ]}
+              activeMode={teamSubTab}
+              onModeChange={(m) => setTeamSubTab(m as any)}
+              searchQuery={teamSearchQuery}
+              onSearchChange={setTeamSearchQuery}
+              searchPlaceholder={
+                teamSubTab === "departments"
+                  ? "Search departments..."
+                  : teamSubTab === "roles"
+                    ? "Search permissions..."
+                    : "Search users..."
+              }
+              filterPresets={[
+                {
+                  id: "all",
+                  label: "All Team Members",
+                  count: allUsers.length,
+                  isActive: !teamSearchQuery && (teamRoleFilter === "All" || teamRoleFilter === "all"),
+                  onClick: () => {
+                    setTeamSearchQuery("");
+                    setTeamRoleFilter("All");
+                  },
+                },
+                {
+                  id: "assigned",
+                  label: "With Department",
+                  count: allUsers.filter((u: any) => getUserDepartments(u).length > 0).length,
+                  isActive: false,
+                  onClick: () => {
+                    setTeamSearchQuery("");
+                  },
+                },
+              ]}
+              filterFields={[
+                {
+                  id: "name",
+                  label: "Name / Email",
+                  type: "text",
+                  placeholder: "Filter by name or email...",
+                  value: teamSearchQuery,
+                  onChange: (val) => setTeamSearchQuery(val || ""),
+                },
+                {
+                  id: "department",
+                  label: "Department",
+                  type: "select",
+                  value: teamRoleFilter || "all",
+                  onChange: (val) => setTeamRoleFilter(val === "all" ? "All" : val || "All"),
+                  options: [
+                    { label: "All Departments", value: "all" },
+                    ...departments.map((d) => ({ label: d.name, value: d.name })),
+                  ],
+                },
+              ]}
+              primaryAction={{
+                label:
+                  teamSubTab === "departments"
+                    ? "Create Department"
+                    : teamSubTab === "roles"
+                      ? "Create Permission"
+                      : "Add User",
+                icon: <Plus className="w-3.5 h-3.5" />,
+                onClick: () => {
+                  if (teamSubTab === "departments") {
+                    setEditingDepartment(null);
+                    setIsDepartmentDrawerOpen(true);
+                  } else if (teamSubTab === "roles") {
+                    setEditingClientRole(null);
+                    setPreselectedDepartment("");
+                    setShowRolesDrawer(true);
+                  } else {
+                    setShowAddUserModal(true);
                   }
-                  filterPresets={[
-                    {
-                      id: "all",
-                      label: "All Team Members",
-                      count: allUsers.length,
-                      isActive: !teamSearchQuery && (teamRoleFilter === "All" || teamRoleFilter === "all"),
-                      onClick: () => {
-                        setTeamSearchQuery("");
-                        setTeamRoleFilter("All");
-                      },
-                    },
-                    {
-                      id: "assigned",
-                      label: "With Department",
-                      count: allUsers.filter((u: any) => getUserDepartments(u).length > 0).length,
-                      isActive: false,
-                      onClick: () => {
-                        setTeamSearchQuery("");
-                      },
-                    },
-                  ]}
-                  filterFields={[
-                    {
-                      id: "name",
-                      label: "Name / Email",
-                      type: "text",
-                      placeholder: "Filter by name or email...",
-                      value: teamSearchQuery,
-                      onChange: (val) => setTeamSearchQuery(val || ""),
-                    },
-                    {
-                      id: "department",
-                      label: "Department",
-                      type: "select",
-                      value: teamRoleFilter || "all",
-                      onChange: (val) => setTeamRoleFilter(val === "all" ? "All" : val || "All"),
-                      options: [
-                        { label: "All Departments", value: "all" },
-                        ...departments.map((d) => ({ label: d.name, value: d.name })),
-                      ],
-                    },
-                  ]}
-                  primaryAction={{
-                    label:
-                      teamSubTab === "departments"
-                        ? "Create Department"
-                        : teamSubTab === "roles"
-                        ? "Create Permission"
-                        : "Add User",
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: () => {
-                      if (teamSubTab === "departments") {
-                        setEditingDepartment(null);
-                        setIsDepartmentDrawerOpen(true);
-                      } else if (teamSubTab === "roles") {
-                        setEditingClientRole(null);
-                        setPreselectedDepartment("");
-                        setShowRolesDrawer(true);
-                      } else {
-                        setShowAddUserModal(true);
-                      }
-                    },
-                  }}
-                  afterPrimaryAction={
+                },
+              }}
+              afterPrimaryAction={
+                <button
+                  type="button"
+                  onClick={() => setShowTeamOrgChartDrawer(true)}
+                  className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1456f0] border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
+                  title="Organization & Team Flowchart"
+                  aria-label="Organization & Team Flowchart"
+                >
+                  <SettingsIcon className="w-4 h-4" />
+                </button>
+              }
+            />
+
+            <TeamOrgChartDrawer
+              isOpen={showTeamOrgChartDrawer}
+              onClose={() => setShowTeamOrgChartDrawer(false)}
+              organizationName={activeOrganization?.name || "Organization"}
+              organizationSubtitle={activeOrganization?.industry || activeOrganization?.industryCategory}
+              departments={departments.map((d) => ({
+                id: d.id,
+                name: d.name,
+                description: d.description,
+              }))}
+              users={allUsers.map((u: any) => ({
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                role: u.role,
+                permissionName: u.roleName || u.role || "Standard",
+                status: u.status,
+                invitationStatus: u.invitationStatus,
+                departments: getUserDepartments(u),
+              }))}
+              onAddUser={(departmentName) => {
+                setPreselectedDepartment(departmentName || "");
+                setShowAddUserModal(true);
+              }}
+              onUserClick={(clickedUser) => {
+                const matched = allUsers.find(
+                  (u: any) =>
+                    String(u.id) === String(clickedUser.id) ||
+                    (clickedUser.email && u.email === clickedUser.email)
+                );
+                if (matched) {
+                  setSelectedTeamMember(matched);
+                  setIsTeamDrawerOpen(true);
+                }
+              }}
+              onToggleUserDepartment={(userId, departmentName, assigned) => {
+                setAllUsers((prev) =>
+                  prev.map((u: any) => {
+                    if (String(u.id) !== String(userId)) return u;
+                    const current = getUserDepartments(u);
+                    const nextDepts = assigned
+                      ? Array.from(new Set([...current, departmentName]))
+                      : current.filter(
+                        (d) => d.trim().toLowerCase() !== departmentName.trim().toLowerCase()
+                      );
+                    return {
+                      ...u,
+                      departments: nextDepts,
+                      assignedDepartments: nextDepts,
+                      department: nextDepts[0] || "",
+                    };
+                  })
+                );
+              }}
+            />
+
+            {/* VIEW 1: DEPARTMENTS TABLE */}
+            {teamSubTab === "departments" && (() => {
+              const filteredDepartments = departments.filter(
+                (d) =>
+                  !teamSearchQuery.trim() ||
+                  d.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
+                  (d.description && d.description.toLowerCase().includes(teamSearchQuery.toLowerCase()))
+              );
+
+              const deptColumns: TableColumn<Department>[] = [
+                {
+                  key: "name",
+                  header: "DEPARTMENT NAME",
+                  align: "left",
+                  render: (dept) => (
                     <button
                       type="button"
-                      onClick={() => setShowTeamOrgChartDrawer(true)}
-                      className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-600 hover:text-[#1456f0] border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0"
-                      title="Organization & Team Flowchart"
-                      aria-label="Organization & Team Flowchart"
+                      onClick={() => {
+                        setEditingDepartment(dept);
+                        setIsDepartmentDrawerOpen(true);
+                      }}
+                      className="text-xs font-semibold text-slate-900 hover:text-blue-600 hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      <SettingsIcon className="w-4 h-4" />
+                      {dept.name}
                     </button>
-                  }
-                />
-
-                <TeamOrgChartDrawer
-                  isOpen={showTeamOrgChartDrawer}
-                  onClose={() => setShowTeamOrgChartDrawer(false)}
-                  organizationName={activeOrganization?.name || "Organization"}
-                  organizationSubtitle={activeOrganization?.industry || activeOrganization?.industryCategory}
-                  departments={departments.map((d) => ({
-                    id: d.id,
-                    name: d.name,
-                    description: d.description,
-                  }))}
-                  users={allUsers.map((u: any) => ({
-                    id: u.id,
-                    name: u.name,
-                    email: u.email,
-                    role: u.role,
-                    permissionName: u.roleName || u.role || "Standard",
-                    status: u.status,
-                    invitationStatus: u.invitationStatus,
-                    departments: getUserDepartments(u),
-                  }))}
-                  onAddUser={(departmentName) => {
-                    setPreselectedDepartment(departmentName || "");
-                    setShowAddUserModal(true);
-                  }}
-                  onUserClick={(clickedUser) => {
-                    const matched = allUsers.find(
-                      (u: any) =>
-                        String(u.id) === String(clickedUser.id) ||
-                        (clickedUser.email && u.email === clickedUser.email)
-                    );
-                    if (matched) {
-                      setSelectedTeamMember(matched);
-                      setIsTeamDrawerOpen(true);
+                  ),
+                },
+                {
+                  key: "description",
+                  header: "DESCRIPTION",
+                  align: "left",
+                  render: (dept) => (
+                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {dept.description || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "users",
+                  header: "ASSIGNED USERS",
+                  align: "left",
+                  render: (dept) => {
+                    const deptUsers = allUsers.filter((u) => {
+                      const userDepts = getUserDepartments(u);
+                      return userDepts.some((d) => d.toLowerCase() === dept.name.toLowerCase());
+                    });
+                    if (deptUsers.length === 0) {
+                      return (
+                        <span className="text-xs text-slate-400 italic">No users assigned</span>
+                      );
                     }
-                  }}
-                  onToggleUserDepartment={(userId, departmentName, assigned) => {
-                    setAllUsers((prev) =>
-                      prev.map((u: any) => {
-                        if (String(u.id) !== String(userId)) return u;
-                        const current = getUserDepartments(u);
-                        const nextDepts = assigned
-                          ? Array.from(new Set([...current, departmentName]))
-                          : current.filter(
-                              (d) => d.trim().toLowerCase() !== departmentName.trim().toLowerCase()
-                            );
-                        return {
-                          ...u,
-                          departments: nextDepts,
-                          assignedDepartments: nextDepts,
-                          department: nextDepts[0] || "",
-                        };
-                      })
-                    );
-                  }}
-                />
-
-                {/* VIEW 1: DEPARTMENTS TABLE */}
-                {teamSubTab === "departments" && (() => {
-                  const filteredDepartments = departments.filter(
-                    (d) =>
-                      !teamSearchQuery.trim() ||
-                      d.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
-                      (d.description && d.description.toLowerCase().includes(teamSearchQuery.toLowerCase()))
-                  );
-
-                  const deptColumns: TableColumn<Department>[] = [
-                    {
-                      key: "name",
-                      header: "DEPARTMENT NAME",
-                      align: "left",
-                      render: (dept) => (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingDepartment(dept);
-                            setIsDepartmentDrawerOpen(true);
-                          }}
-                          className="text-xs font-semibold text-slate-900 hover:text-blue-600 hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        >
-                          {dept.name}
-                        </button>
-                      ),
-                    },
-                    {
-                      key: "description",
-                      header: "DESCRIPTION",
-                      align: "left",
-                      render: (dept) => (
-                        <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          {dept.description || "—"}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "users",
-                      header: "ASSIGNED USERS",
-                      align: "left",
-                      render: (dept) => {
-                        const deptUsers = allUsers.filter((u) => {
-                          const userDepts = getUserDepartments(u);
-                          return userDepts.some((d) => d.toLowerCase() === dept.name.toLowerCase());
-                        });
-                        if (deptUsers.length === 0) {
-                          return (
-                            <span className="text-xs text-slate-400 italic">No users assigned</span>
-                          );
-                        }
-                        return (
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {deptUsers.slice(0, 4).map((u) => (
-                              <span
-                                key={u.id}
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
-                              >
-                                <User className="w-3 h-3 text-blue-500" />
-                                <span>{u.name}</span>
-                              </span>
-                            ))}
-                            {deptUsers.length > 4 && (
-                              <span className="text-[11px] font-bold text-slate-500">
-                                +{deptUsers.length - 4} more
-                              </span>
-                            )}
-                          </div>
-                        );
-                      },
-                    },
-                  ];
-
-                  const deptRowActions: TableRowAction<Department>[] = [
-                    {
-                      label: "Assign Users",
-                      onClick: (dept) => {
-                        setEditingDepartment(dept);
-                        setIsDepartmentDrawerOpen(true);
-                      },
-                    },
-                    {
-                      label: "Edit Department",
-                      onClick: (dept) => {
-                        setEditingDepartment(dept);
-                        setIsDepartmentDrawerOpen(true);
-                      },
-                    },
-                    {
-                      label: "Delete Department",
-                      isDanger: true,
-                      onClick: (dept) => {
-                        const updated = departments.filter((d) => d.id !== dept.id);
-                        setDepartments(updated);
-                        saveStoredDepartments(updated);
-                        toast.success(`Department "${dept.name}" removed.`);
-                      },
-                    },
-                  ];
-
-                  return (
-                    <TableComponent
-                      columns={deptColumns}
-                      data={filteredDepartments}
-                      getRowId={(d) => d.id}
-                      rowActions={deptRowActions}
-                      emptyMessage="No departments found. Click 'Create Department' to add one."
-                    />
-                  );
-                })()}
-
-                {/* VIEW 2: PERMISSIONS TABLE */}
-                {teamSubTab === "roles" && (() => {
-                  const filteredRoles = roles.filter(
-                    (r) =>
-                      !teamSearchQuery.trim() ||
-                      r.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
-                      (r.description && r.description.toLowerCase().includes(teamSearchQuery.toLowerCase()))
-                  );
-
-                  const roleColumns: TableColumn<Role>[] = [
-                    {
-                      key: "name",
-                      header: "PERMISSION NAME",
-                      align: "left",
-                      render: (r) => (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingClientRole(r);
-                            setShowRolesDrawer(true);
-                          }}
-                          className="text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 flex items-center gap-1.5"
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        >
-                          {r.name}
-                        </button>
-                      ),
-                    },
-                    {
-                      key: "roleType",
-                      header: "ACCESS TYPE",
-                      align: "left",
-                      render: (r) => {
-                        const isObserver = (r as any).roleType === "observer";
-                        return (
+                    return (
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {deptUsers.slice(0, 4).map((u) => (
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                              isObserver
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            }`}
+                            key={u.id}
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
                           >
-                            {isObserver ? "Observer (View & Monitor)" : "Responsible (Full Access)"}
+                            <User className="w-3 h-3 text-blue-500" />
+                            <span>{u.name}</span>
                           </span>
-                        );
-                      },
-                    },
-                    {
-                      key: "description",
-                      header: "DESCRIPTION",
-                      align: "left",
-                      render: (r) => (
-                        <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          {r.description || "Custom permissions"}
-                        </span>
-                      ),
-                    },
-                  ];
+                        ))}
+                        {deptUsers.length > 4 && (
+                          <span className="text-[11px] font-bold text-slate-500">
+                            +{deptUsers.length - 4} more
+                          </span>
+                        )}
+                      </div>
+                    );
+                  },
+                },
+              ];
 
-                  const roleRowActions: TableRowAction<Role>[] = [
-                    {
-                      label: "Edit Permission",
-                      onClick: (r) => {
+              const deptRowActions: TableRowAction<Department>[] = [
+                {
+                  label: "Assign Users",
+                  onClick: (dept) => {
+                    setEditingDepartment(dept);
+                    setIsDepartmentDrawerOpen(true);
+                  },
+                },
+                {
+                  label: "Edit Department",
+                  onClick: (dept) => {
+                    setEditingDepartment(dept);
+                    setIsDepartmentDrawerOpen(true);
+                  },
+                },
+                {
+                  label: "Delete Department",
+                  isDanger: true,
+                  onClick: (dept) => {
+                    const updated = departments.filter((d) => d.id !== dept.id);
+                    setDepartments(updated);
+                    saveStoredDepartments(updated);
+                    toast.success(`Department "${dept.name}" removed.`);
+                  },
+                },
+              ];
+
+              return (
+                <TableComponent
+                  columns={deptColumns}
+                  data={filteredDepartments}
+                  getRowId={(d) => d.id}
+                  rowActions={deptRowActions}
+                  emptyMessage="No departments found. Click 'Create Department' to add one."
+                />
+              );
+            })()}
+
+            {/* VIEW 2: PERMISSIONS TABLE */}
+            {teamSubTab === "roles" && (() => {
+              const filteredRoles = roles.filter(
+                (r) =>
+                  !teamSearchQuery.trim() ||
+                  r.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
+                  (r.description && r.description.toLowerCase().includes(teamSearchQuery.toLowerCase()))
+              );
+
+              const roleColumns: TableColumn<Role>[] = [
+                {
+                  key: "name",
+                  header: "PERMISSION NAME",
+                  align: "left",
+                  render: (r) => (
+                    <button
+                      type="button"
+                      onClick={() => {
                         setEditingClientRole(r);
                         setShowRolesDrawer(true);
-                      },
-                    },
-                    {
-                      label: "Delete Permission",
-                      isDanger: true,
-                      hidden: (r) => Boolean(r.isDefault) || (r.name || "").toLowerCase() === "admin",
-                      onClick: (r) => {
-                        const updated = roles.filter((role) => role.id !== r.id);
-                        handleSaveRoles(updated);
-                        toast.success(`Permission "${r.name}" deleted.`);
-                      },
-                    },
-                  ];
+                      }}
+                      className="text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 flex items-center gap-1.5"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {r.name}
+                    </button>
+                  ),
+                },
+                {
+                  key: "roleType",
+                  header: "ACCESS TYPE",
+                  align: "left",
+                  render: (r) => {
+                    const isObserver = (r as any).roleType === "observer";
+                    return (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${isObserver
+                            ? "bg-amber-50 text-amber-700 border border-amber-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          }`}
+                      >
+                        {isObserver ? "Observer (View & Monitor)" : "Responsible (Full Access)"}
+                      </span>
+                    );
+                  },
+                },
+                {
+                  key: "description",
+                  header: "DESCRIPTION",
+                  align: "left",
+                  render: (r) => (
+                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {r.description || "Custom permissions"}
+                    </span>
+                  ),
+                },
+              ];
 
-                  return (
-                    <TableComponent
-                      columns={roleColumns}
-                      data={filteredRoles}
-                      getRowId={(r) => r.id}
-                      rowActions={roleRowActions}
-                      emptyMessage="No permissions found matching your search."
-                    />
-                  );
-                })()}
+              const roleRowActions: TableRowAction<Role>[] = [
+                {
+                  label: "Edit Permission",
+                  onClick: (r) => {
+                    setEditingClientRole(r);
+                    setShowRolesDrawer(true);
+                  },
+                },
+                {
+                  label: "Delete Permission",
+                  isDanger: true,
+                  hidden: (r) => Boolean(r.isDefault) || (r.name || "").toLowerCase() === "admin",
+                  onClick: (r) => {
+                    const updated = roles.filter((role) => role.id !== r.id);
+                    handleSaveRoles(updated);
+                    toast.success(`Permission "${r.name}" deleted.`);
+                  },
+                },
+              ];
 
-                {/* VIEW 3: USERS TABLE (Dynamic synced with team store) */}
-                {teamSubTab === "users" && (() => {
-                  const dedupedUsers = cleanLegacyMembers(allUsers);
-                  const filteredUsers = dedupedUsers.filter((u) => {
-                    const matchSearch =
-                      teamSearchQuery === "" ||
-                      u.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
-                      u.email.toLowerCase().includes(teamSearchQuery.toLowerCase());
-                    const uDepts = getUserDepartments(u);
-                    const matchDept =
-                      teamRoleFilter === "All" ||
-                      teamRoleFilter === "all" ||
-                      uDepts.some((d) => d.toLowerCase().includes(teamRoleFilter.toLowerCase()));
-                    return matchSearch && matchDept;
-                  });
+              return (
+                <TableComponent
+                  columns={roleColumns}
+                  data={filteredRoles}
+                  getRowId={(r) => r.id}
+                  rowActions={roleRowActions}
+                  emptyMessage="No permissions found matching your search."
+                />
+              );
+            })()}
 
-                  const userColumns: TableColumn<User>[] = [
-                    {
-                      key: "name",
-                      header: "NAME",
-                      align: "left",
-                      render: (u) => (
+            {/* VIEW 3: USERS TABLE (Dynamic synced with team store) */}
+            {teamSubTab === "users" && (() => {
+              const dedupedUsers = cleanLegacyMembers(allUsers);
+              const filteredUsers = dedupedUsers.filter((u) => {
+                const matchSearch =
+                  teamSearchQuery === "" ||
+                  u.name.toLowerCase().includes(teamSearchQuery.toLowerCase()) ||
+                  u.email.toLowerCase().includes(teamSearchQuery.toLowerCase());
+                const uDepts = getUserDepartments(u);
+                const matchDept =
+                  teamRoleFilter === "All" ||
+                  teamRoleFilter === "all" ||
+                  uDepts.some((d) => d.toLowerCase().includes(teamRoleFilter.toLowerCase()));
+                return matchSearch && matchDept;
+              });
+
+              const userColumns: TableColumn<User>[] = [
+                {
+                  key: "name",
+                  header: "NAME",
+                  align: "left",
+                  render: (u) => (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedTeamMember(u);
+                        setIsTeamDrawerOpen(true);
+                      }}
+                      className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {u.name}
+                    </button>
+                  ),
+                },
+                {
+                  key: "department",
+                  header: "DEPARTMENTS",
+                  align: "left",
+                  render: (u) => {
+                    const userDepts = getUserDepartments(u);
+                    if (userDepts.length === 0) {
+                      return <span className="text-xs text-slate-400 italic">Unassigned</span>;
+                    }
+                    return (
+                      <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
+                        {userDepts.slice(0, 3).map((deptName) => (
+                          <span
+                            key={deptName}
+                            className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-2xs"
+                          >
+                            <span>{deptName}</span>
+                          </span>
+                        ))}
+                        {userDepts.length > 3 && (
+                          <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                            +{userDepts.length - 3} more
+                          </span>
+                        )}
+                      </div>
+                    );
+                  },
+                },
+                {
+                  key: "email",
+                  header: "EMAIL",
+                  align: "left",
+                  render: (u) => (
+                    <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {u.email}
+                    </span>
+                  ),
+                },
+                {
+                  key: "createdAt",
+                  header: "CREATED AT",
+                  align: "center",
+                  render: (u) => (
+                    <span className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {(u as any).createdAt || "Oct 1, 2026"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "status",
+                  header: "STATUS",
+                  align: "center",
+                  render: (u) => (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      {u.status === false ? "Inactive" : "Active"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "credits",
+                  header: "CREDITS",
+                  align: "center",
+                  render: (u) => (
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-amber-500">🔑</span> {(u as any).credits || "0 / 0"}
+                    </span>
+                  ),
+                },
+                {
+                  key: "usageBalance",
+                  header: "USAGE BALANCE",
+                  align: "center",
+                  render: (u) => (
+                    <div className="flex items-center gap-2 max-w-[120px] mx-auto">
+                      <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 rounded-full"
+                          style={{ width: `${(u as any).usagePercent || 0}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] text-slate-400 font-medium">
+                        {(u as any).usagePercent || 0}%
+                      </span>
+                    </div>
+                  ),
+                },
+              ];
+
+              const userRowActions: TableRowAction<User>[] = [
+                {
+                  label: "Copy Invitation Link",
+                  onClick: (u) => {
+                    const link = `${window.location.origin}/chats?memberId=${u.id}&invite=1`;
+                    try {
+                      navigator.clipboard.writeText(link);
+                      toast.success(`Invitation link for "${u.name}" copied to clipboard!`, {
+                        description: link,
+                      });
+                    } catch {
+                      toast.success(`Invitation link: ${link}`);
+                    }
+                  },
+                },
+                {
+                  label: "Edit",
+                  onClick: (u) => {
+                    setSelectedTeamMember(u);
+                    setIsTeamDrawerOpen(true);
+                  },
+                },
+                {
+                  label: "Make Administrator",
+                  hidden: (u) => (u.role || "").toUpperCase() === "ADMIN",
+                  onClick: (u) => {
+                    setAllUsers((prev) =>
+                      prev.map((item) => (item.id === u.id ? { ...item, role: "Admin" } : item))
+                    );
+                    toast.success(`${u.name} is now an Administrator`);
+                  },
+                },
+                {
+                  label: "Remove Administrator",
+                  hidden: (u) => (u.role || "").toUpperCase() !== "ADMIN",
+                  onClick: (u) => {
+                    setAllUsers((prev) =>
+                      prev.map((item) => (item.id === u.id ? { ...item, role: "Member" } : item))
+                    );
+                    toast.success(`${u.name} is now a Member`);
+                  },
+                },
+                {
+                  label: "Remove",
+                  isDanger: true,
+                  onClick: (u) => {
+                    handleDeleteUser(u);
+                  },
+                },
+              ];
+
+              return (
+                <TableComponent
+                  columns={userColumns}
+                  data={filteredUsers as any}
+                  getRowId={(u) => String(u.id)}
+                  enableSelection={true}
+                  selectedIds={selectedTeamRows}
+                  onSelectionChange={setSelectedTeamRows}
+                  rowActions={userRowActions}
+                  emptyMessage="No users found matching your filters."
+                />
+              );
+            })()}
+          </div>
+        )}
+
+        {/* Unified Billing & Subscription Page */}
+        {(activeTab === "billing" || ["overview", "plans", "payments", "payment", "credit-usage", "transactions"].includes(activeTab)) && (
+          <div className="space-y-6">
+            {/* Billing Top Sub-Tabs Navigation */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <h2
+                  className="text-2xl font-bold text-slate-900"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && "Plan Overview & Payment"}
+                  {billingSubTab === "plans" && "Plans & Subscriptions"}
+                  {billingSubTab === "credit-usage" && "Credit Usage"}
+                </h2>
+                <p
+                  className="text-xs sm:text-sm text-slate-500 mt-0.5"
+                  style={{ fontFamily: "DM Sans, sans-serif" }}
+                >
+                  {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && (
+                    <>
+                      Manage included quotas, seats, payment methods, and billing details for{" "}
+                      <strong className="text-slate-800">{activeOrganization?.name || "Demo Mantra Care"}</strong>.
+                    </>
+                  )}
+                  {billingSubTab === "plans" && "Configure your organization plans, seats, and flexible add-ons."}
+                  {billingSubTab === "credit-usage" && "Track real-time feature credit consumption, deduction history, and active unit rates."}
+                </p>
+              </div>
+
+              <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-auto shrink-0 flex-wrap gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBillingSubTab("overview");
+                    navigate("/settings/billing/overview");
+                  }}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
+                      ? "bg-[#181e25] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBillingSubTab("plans");
+                    navigate("/settings/billing/plans");
+                  }}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "plans"
+                      ? "bg-[#181e25] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Plans
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBillingSubTab("credit-usage");
+                    navigate("/settings/billing/credit-usage");
+                  }}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "credit-usage"
+                      ? "bg-[#181e25] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Credit Usage
+                </button>
+              </div>
+            </div>
+
+            {/* Sub-tab 0: Merged Overview & Payments */}
+            {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && (
+              <div className="space-y-8">
+                <WorkspaceBillingOverviewTab
+                  subscription={activeOrganization?.id ? getWorkspaceSubscription(activeOrganization.id) : null}
+                  onNavigateToPlans={() => {
+                    setBillingSubTab("plans");
+                    navigate("/settings/billing/plans");
+                  }}
+                  onNavigateToCredits={() => {
+                    setBillingSubTab("credit-usage");
+                    navigate("/settings/billing/credit-usage");
+                  }}
+                  hideHeader={true}
+                />
+
+                {/* Merged Payment Methods & Billing Address Section */}
+                <div className="space-y-6 pt-4">
+                  {/* Card 1: Payment Methods */}
+                  <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
+                    <div className="mb-5">
+                      <h3
+                        className="text-base sm:text-lg font-bold text-slate-900"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        Payment Methods
+                      </h3>
+                    </div>
+
+                    {savedPaymentMethods.length === 0 ? (
+                      <div className="py-8 text-center space-y-3 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                        <CreditCard className="w-8 h-8 text-slate-400 mx-auto" />
+                        <p className="text-xs text-slate-500 font-medium">No payment methods added yet.</p>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddPaymentModal(true)}
+                          className="px-4 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors shadow-xs"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          Add Payment Method
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {savedPaymentMethods.map((pm) => (
+                          <div
+                            key={pm.id}
+                            className="border border-slate-200/90 rounded-xl p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition-colors"
+                          >
+                            <div className="flex items-center gap-3.5">
+                              <div
+                                className={`w-11 h-7 rounded flex items-center justify-center text-white text-[10px] font-black shadow-xs shrink-0 tracking-wider italic ${pm.provider.toLowerCase() === "mastercard"
+                                    ? "bg-[#EB001B]"
+                                    : pm.provider.toLowerCase() === "amex"
+                                      ? "bg-[#006FCF]"
+                                      : pm.provider.toLowerCase() === "discover"
+                                        ? "bg-[#FF6000]"
+                                        : "bg-[#1A1F71]"
+                                  }`}
+                              >
+                                {pm.provider.toLowerCase() === "mastercard"
+                                  ? "MC"
+                                  : pm.provider.toLowerCase() === "amex"
+                                    ? "AMEX"
+                                    : pm.provider.toLowerCase() === "discover"
+                                      ? "DISC"
+                                      : "VISA"}
+                              </div>
+                              <div>
+                                <p className="text-sm font-semibold text-slate-900">
+                                  {pm.provider} ending in {pm.last4}
+                                </p>
+                                <p className="text-xs text-slate-500 mt-0.5">Expires {pm.expiryDate}</p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                              {pm.isDefault ? (
+                                <span className="px-2.5 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-md">
+                                  Default
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSavedPaymentMethods((prev) =>
+                                      prev.map((p) => ({ ...p, isDefault: p.id === pm.id }))
+                                    );
+                                    toast.success("Set as default payment method");
+                                  }}
+                                  className="text-xs font-medium text-[#1E293B] hover:underline cursor-pointer transition-colors"
+                                >
+                                  Make Default
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSavedPaymentMethods((prev) => prev.filter((p) => p.id !== pm.id));
+                                  toast.success("Payment method removed");
+                                }}
+                                className="text-xs font-medium text-red-500 hover:text-red-700 cursor-pointer transition-colors"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+
+                        {/* Add Payment Method Button Below Attached Payment Methods (Right Corner) */}
+                        <div className="flex justify-end pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setShowAddPaymentModal(true)}
+                            className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
+                            style={{ fontFamily: "Outfit, sans-serif" }}
+                          >
+                            <Plus className="w-4 h-4" />
+                            Add Payment Method
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Card 2: Billing Address (Max 2 rows) */}
+                  <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
+                    <div className="flex items-center justify-between mb-5">
+                      <h3
+                        className="text-base sm:text-lg font-bold text-slate-900"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        Billing Address
+                      </h3>
+
+                      {!isEditingBillingAddress ? (
                         <button
                           type="button"
                           onClick={() => {
-                            setSelectedTeamMember(u);
-                            setIsTeamDrawerOpen(true);
+                            setEditBillingAddress(billingAddress);
+                            setIsEditingBillingAddress(true);
                           }}
-                          className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer bg-transparent border-none p-0 text-left"
+                          className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
-                          {u.name}
+                          <Edit className="w-3.5 h-3.5" />
+                          Edit
                         </button>
-                      ),
-                    },
-                    {
-                      key: "department",
-                      header: "DEPARTMENTS",
-                      align: "left",
-                      render: (u) => {
-                        const userDepts = getUserDepartments(u);
-                        if (userDepts.length === 0) {
-                          return <span className="text-xs text-slate-400 italic">Unassigned</span>;
-                        }
-                        return (
-                          <div className="flex items-center gap-1.5 flex-wrap max-w-xs">
-                            {userDepts.slice(0, 3).map((deptName) => (
-                              <span
-                                key={deptName}
-                                className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 shadow-2xs"
-                              >
-                                <span>{deptName}</span>
-                              </span>
-                            ))}
-                            {userDepts.length > 3 && (
-                              <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
-                                +{userDepts.length - 3} more
-                              </span>
-                            )}
-                          </div>
-                        );
-                      },
-                    },
-                    {
-                      key: "email",
-                      header: "EMAIL",
-                      align: "left",
-                      render: (u) => (
-                        <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          {u.email}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "createdAt",
-                      header: "CREATED AT",
-                      align: "center",
-                      render: (u) => (
-                        <span className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          {(u as any).createdAt || "Oct 1, 2026"}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "status",
-                      header: "STATUS",
-                      align: "center",
-                      render: (u) => (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          {u.status === false ? "Inactive" : "Active"}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "credits",
-                      header: "CREDITS",
-                      align: "center",
-                      render: (u) => (
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          <span className="text-amber-500">🔑</span> {(u as any).credits || "0 / 0"}
-                        </span>
-                      ),
-                    },
-                    {
-                      key: "usageBalance",
-                      header: "USAGE BALANCE",
-                      align: "center",
-                      render: (u) => (
-                        <div className="flex items-center gap-2 max-w-[120px] mx-auto">
-                          <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-emerald-500 rounded-full"
-                              style={{ width: `${(u as any).usagePercent || 0}%` }}
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setBillingAddress(editBillingAddress);
+                              setIsEditingBillingAddress(false);
+                              toast.success("Billing address updated successfully");
+                            }}
+                            className="px-3 py-1 bg-[#1E293B] text-white rounded-lg text-xs font-bold hover:bg-slate-900 cursor-pointer transition-colors"
+                            style={{ fontFamily: "Outfit, sans-serif" }}
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditBillingAddress(billingAddress);
+                              setIsEditingBillingAddress(false);
+                            }}
+                            className="px-3 py-1 border border-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer transition-colors"
+                            style={{ fontFamily: "Outfit, sans-serif" }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {!isEditingBillingAddress ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Street Address</p>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">City</p>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">State / Province</p>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Postal Code</p>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Country</p>
+                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country}</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
+                            <Input
+                              value={editBillingAddress.street}
+                              onChange={(e) => setEditBillingAddress({ ...editBillingAddress, street: e.target.value })}
+                              placeholder="123 Healthcare Ave, Suite 100"
                             />
                           </div>
-                          <span className="text-[11px] text-slate-400 font-medium">
-                            {(u as any).usagePercent || 0}%
-                          </span>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
+                            <Input
+                              value={editBillingAddress.city}
+                              onChange={(e) => setEditBillingAddress({ ...editBillingAddress, city: e.target.value })}
+                              placeholder="San Francisco"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province</label>
+                            <Input
+                              value={editBillingAddress.state}
+                              onChange={(e) => setEditBillingAddress({ ...editBillingAddress, state: e.target.value })}
+                              placeholder="CA"
+                            />
+                          </div>
                         </div>
-                      ),
-                    },
-                  ];
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Postal Code</label>
+                            <Input
+                              value={editBillingAddress.postalCode}
+                              onChange={(e) => setEditBillingAddress({ ...editBillingAddress, postalCode: e.target.value })}
+                              placeholder="94102"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
+                            <Select
+                              value={editBillingAddress.country}
+                              onValueChange={(value) => setEditBillingAddress({ ...editBillingAddress, country: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {COUNTRIES.map((country) => (
+                                  <SelectItem key={country} value={country}>
+                                    {country}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
-                  const userRowActions: TableRowAction<User>[] = [
-                    {
-                      label: "Copy Invitation Link",
-                      onClick: (u) => {
-                        const link = `${window.location.origin}/chats?memberId=${u.id}&invite=1`;
-                        try {
-                          navigator.clipboard.writeText(link);
-                          toast.success(`Invitation link for "${u.name}" copied to clipboard!`, {
-                            description: link,
-                          });
-                        } catch {
-                          toast.success(`Invitation link: ${link}`);
-                        }
+                  {/* Transaction History Table */}
+                  <h3 className="text-lg font-bold text-slate-900 pt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    Transaction History
+                  </h3>
+                  {(() => {
+                    const txData = [
+                      {
+                        id: "tx-1",
+                        transactionId: "TXN-849201",
+                        date: "May 1, 2026",
+                        category: "Plan",
+                        description: "Starter Health (Monthly)",
+                        amount: "$49",
+                        status: "Paid",
+                        invoiceId: "INV-2026-004",
                       },
-                    },
-                    {
-                      label: "Edit",
-                      onClick: (u) => {
-                        setSelectedTeamMember(u);
-                        setIsTeamDrawerOpen(true);
+                      {
+                        id: "tx-2",
+                        transactionId: "TXN-849182",
+                        date: "Apr 18, 2026",
+                        category: "Credit Packs",
+                        description: "10,000 Voice & Chat Credits Top-Up",
+                        amount: "$20",
+                        status: "Paid",
+                        invoiceId: "INV-2026-003",
                       },
-                    },
-                    {
-                      label: "Make Administrator",
-                      hidden: (u) => (u.role || "").toUpperCase() === "ADMIN",
-                      onClick: (u) => {
-                        setAllUsers((prev) =>
-                          prev.map((item) => (item.id === u.id ? { ...item, role: "Admin" } : item))
-                        );
-                        toast.success(`${u.name} is now an Administrator`);
+                      {
+                        id: "tx-3",
+                        transactionId: "TXN-849150",
+                        date: "Apr 5, 2026",
+                        category: "Team Member Packs",
+                        description: "+5 Team Member Seats (Monthly)",
+                        amount: "$40",
+                        status: "Paid",
+                        invoiceId: "INV-2026-002",
                       },
-                    },
-                    {
-                      label: "Remove Administrator",
-                      hidden: (u) => (u.role || "").toUpperCase() !== "ADMIN",
-                      onClick: (u) => {
-                        setAllUsers((prev) =>
-                          prev.map((item) => (item.id === u.id ? { ...item, role: "Member" } : item))
-                        );
-                        toast.success(`${u.name} is now a Member`);
+                      {
+                        id: "tx-4",
+                        transactionId: "TXN-849100",
+                        date: "Apr 1, 2026",
+                        category: "Plan",
+                        description: "Starter Health (Monthly)",
+                        amount: "$49",
+                        status: "Paid",
+                        invoiceId: "INV-2026-001",
                       },
-                    },
-                    {
-                      label: "Remove",
-                      isDanger: true,
-                      onClick: (u) => {
-                        handleDeleteUser(u);
-                      },
-                    },
-                  ];
+                    ];
 
-                  return (
-                    <TableComponent
-                      columns={userColumns}
-                      data={filteredUsers as any}
-                      getRowId={(u) => String(u.id)}
-                      enableSelection={true}
-                      selectedIds={selectedTeamRows}
-                      onSelectionChange={setSelectedTeamRows}
-                      rowActions={userRowActions}
-                      emptyMessage="No users found matching your filters."
-                    />
-                  );
-                })()}
+                    const txColumns: TableColumn<typeof txData[0]>[] = [
+                      {
+                        key: "transactionId",
+                        header: "Transaction ID",
+                        align: "left",
+                        width: "15%",
+                        minWidth: "125px",
+                        render: (tx) => (
+                          <span className="text-xs font-mono font-medium text-slate-700">{tx.transactionId}</span>
+                        ),
+                      },
+                      {
+                        key: "date",
+                        header: "Date",
+                        align: "left",
+                        width: "13%",
+                        minWidth: "105px",
+                        render: (tx) => <span className="text-xs text-slate-700">{tx.date}</span>,
+                      },
+                      {
+                        key: "category",
+                        header: "Category",
+                        align: "left",
+                        width: "16%",
+                        minWidth: "135px",
+                        render: (tx) => (
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tx.category === "Plan"
+                                ? "bg-blue-50 text-blue-700 border-blue-200/60"
+                                : tx.category === "Credit Packs"
+                                  ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                                  : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                              }`}
+                          >
+                            {tx.category}
+                          </span>
+                        ),
+                      },
+                      {
+                        key: "description",
+                        header: "Description",
+                        align: "left",
+                        width: "24%",
+                        minWidth: "190px",
+                        render: (tx) => <span className="text-xs font-semibold text-slate-900">{tx.description}</span>,
+                      },
+                      {
+                        key: "amount",
+                        header: "Amount",
+                        align: "right",
+                        width: "10%",
+                        minWidth: "80px",
+                        render: (tx) => <span className="text-xs font-extrabold text-slate-900 font-mono">{tx.amount}</span>,
+                      },
+                      {
+                        key: "status",
+                        header: "Status",
+                        align: "center",
+                        width: "10%",
+                        minWidth: "85px",
+                        render: (tx) => (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            {tx.status}
+                          </span>
+                        ),
+                      },
+                      {
+                        key: "invoice",
+                        header: "Invoice ID",
+                        align: "left",
+                        width: "12%",
+                        minWidth: "115px",
+                        render: (tx) => (
+                          <span className="text-xs font-mono font-medium text-slate-700">{tx.invoiceId}</span>
+                        ),
+                      },
+                    ];
+
+                    const txRowActions: TableRowAction<typeof txData[0]>[] = [
+                      {
+                        label: "Download Invoice",
+                        icon: <Download className="w-3.5 h-3.5 text-slate-500" />,
+                        onClick: (tx) => {
+                          toast.success(`Downloading invoice ${tx.invoiceId}...`);
+                        },
+                      },
+                    ];
+
+                    return (
+                      <TableComponent
+                        columns={txColumns}
+                        data={txData}
+                        getRowId={(tx) => tx.id}
+                        actionIcon="menu"
+                        rowActions={txRowActions}
+                        enableSelection={false}
+                        enableColumnCustomization={true}
+                      />
+                    );
+                  })()}
+                </div>
               </div>
             )}
 
-            {/* Unified Billing & Subscription Page */}
-            {(activeTab === "billing" || ["overview", "plans", "payments", "payment", "credit-usage", "transactions"].includes(activeTab)) && (
-              <div className="space-y-6">
-                {/* Billing Top Sub-Tabs Navigation */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
-                  <div>
-                    <h2
-                      className="text-2xl font-bold text-slate-900"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && "Plan Overview & Payment"}
-                      {billingSubTab === "plans" && "Plans & Subscriptions"}
-                      {billingSubTab === "credit-usage" && "Credit Usage"}
-                    </h2>
-                    <p
-                      className="text-xs sm:text-sm text-slate-500 mt-0.5"
-                      style={{ fontFamily: "DM Sans, sans-serif" }}
-                    >
-                      {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && (
-                        <>
-                          Manage included quotas, seats, payment methods, and billing details for{" "}
-                          <strong className="text-slate-800">{activeOrganization?.name || "Demo Mantra Care"}</strong>.
-                        </>
-                      )}
-                      {billingSubTab === "plans" && "Configure your organization plans, seats, and flexible add-ons."}
-                      {billingSubTab === "credit-usage" && "Track real-time feature credit consumption, deduction history, and active unit rates."}
-                    </p>
-                  </div>
+            {/* Sub-tab 1: Plans */}
+            {billingSubTab === "plans" && (
+              <WorkspaceBillingPlansTab hideHeader={true} />
+            )}
 
-                  <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-auto shrink-0 flex-wrap gap-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBillingSubTab("overview");
-                        navigate("/settings/billing/overview");
-                      }}
-                      className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
-                          ? "bg-[#181e25] text-white shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      Overview
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBillingSubTab("plans");
-                        navigate("/settings/billing/plans");
-                      }}
-                      className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        billingSubTab === "plans"
-                          ? "bg-[#181e25] text-white shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      Plans
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBillingSubTab("credit-usage");
-                        navigate("/settings/billing/credit-usage");
-                      }}
-                      className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        billingSubTab === "credit-usage"
-                          ? "bg-[#181e25] text-white shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      Credit Usage
-                    </button>
-                  </div>
-                </div>
-
-                {/* Sub-tab 0: Merged Overview & Payments */}
-                {(billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions") && (
-                  <div className="space-y-8">
-                    <WorkspaceBillingOverviewTab
-                      subscription={activeOrganization?.id ? getWorkspaceSubscription(activeOrganization.id) : null}
-                      onNavigateToPlans={() => {
-                        setBillingSubTab("plans");
-                        navigate("/settings/billing/plans");
-                      }}
-                      onNavigateToCredits={() => {
-                        setBillingSubTab("credit-usage");
-                        navigate("/settings/billing/credit-usage");
-                      }}
-                      hideHeader={true}
-                    />
-
-                    {/* Merged Payment Methods & Billing Address Section */}
-                    <div className="space-y-6 pt-4">
-                      {/* Card 1: Payment Methods */}
-                      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
-                        <div className="mb-5">
-                          <h3
-                            className="text-base sm:text-lg font-bold text-slate-900"
-                            style={{ fontFamily: "Outfit, sans-serif" }}
-                          >
-                            Payment Methods
-                          </h3>
-                        </div>
-
-                        {savedPaymentMethods.length === 0 ? (
-                          <div className="py-8 text-center space-y-3 border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                            <CreditCard className="w-8 h-8 text-slate-400 mx-auto" />
-                            <p className="text-xs text-slate-500 font-medium">No payment methods added yet.</p>
-                            <button
-                              type="button"
-                              onClick={() => setShowAddPaymentModal(true)}
-                              className="px-4 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors shadow-xs"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              Add Payment Method
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {savedPaymentMethods.map((pm) => (
-                              <div
-                                key={pm.id}
-                                className="border border-slate-200/90 rounded-xl p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-slate-300 transition-colors"
-                              >
-                                <div className="flex items-center gap-3.5">
-                                  <div
-                                    className={`w-11 h-7 rounded flex items-center justify-center text-white text-[10px] font-black shadow-xs shrink-0 tracking-wider italic ${
-                                      pm.provider.toLowerCase() === "mastercard"
-                                        ? "bg-[#EB001B]"
-                                        : pm.provider.toLowerCase() === "amex"
-                                        ? "bg-[#006FCF]"
-                                        : pm.provider.toLowerCase() === "discover"
-                                        ? "bg-[#FF6000]"
-                                        : "bg-[#1A1F71]"
-                                    }`}
-                                  >
-                                    {pm.provider.toLowerCase() === "mastercard"
-                                      ? "MC"
-                                      : pm.provider.toLowerCase() === "amex"
-                                      ? "AMEX"
-                                      : pm.provider.toLowerCase() === "discover"
-                                      ? "DISC"
-                                      : "VISA"}
-                                  </div>
-                                  <div>
-                                    <p className="text-sm font-semibold text-slate-900">
-                                      {pm.provider} ending in {pm.last4}
-                                    </p>
-                                    <p className="text-xs text-slate-500 mt-0.5">Expires {pm.expiryDate}</p>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                                  {pm.isDefault ? (
-                                    <span className="px-2.5 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-md">
-                                      Default
-                                    </span>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setSavedPaymentMethods((prev) =>
-                                          prev.map((p) => ({ ...p, isDefault: p.id === pm.id }))
-                                        );
-                                        toast.success("Set as default payment method");
-                                      }}
-                                      className="text-xs font-medium text-[#1E293B] hover:underline cursor-pointer transition-colors"
-                                    >
-                                      Make Default
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSavedPaymentMethods((prev) => prev.filter((p) => p.id !== pm.id));
-                                      toast.success("Payment method removed");
-                                    }}
-                                    className="text-xs font-medium text-red-500 hover:text-red-700 cursor-pointer transition-colors"
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
-                              </div>
-                            ))}
-
-                            {/* Add Payment Method Button Below Attached Payment Methods (Right Corner) */}
-                            <div className="flex justify-end pt-2">
-                              <button
-                                type="button"
-                                onClick={() => setShowAddPaymentModal(true)}
-                                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
-                                style={{ fontFamily: "Outfit, sans-serif" }}
-                              >
-                                <Plus className="w-4 h-4" />
-                                Add Payment Method
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Card 2: Billing Address (Max 2 rows) */}
-                      <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6">
-                        <div className="flex items-center justify-between mb-5">
-                          <h3
-                            className="text-base sm:text-lg font-bold text-slate-900"
-                            style={{ fontFamily: "Outfit, sans-serif" }}
-                          >
-                            Billing Address
-                          </h3>
-
-                          {!isEditingBillingAddress ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditBillingAddress(billingAddress);
-                                setIsEditingBillingAddress(true);
-                              }}
-                              className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#1E293B] hover:text-slate-900 cursor-pointer transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                              Edit
-                            </button>
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setBillingAddress(editBillingAddress);
-                                  setIsEditingBillingAddress(false);
-                                  toast.success("Billing address updated successfully");
-                                }}
-                                className="px-3 py-1 bg-[#1E293B] text-white rounded-lg text-xs font-bold hover:bg-slate-900 cursor-pointer transition-colors"
-                                style={{ fontFamily: "Outfit, sans-serif" }}
-                              >
-                                Save
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditBillingAddress(billingAddress);
-                                  setIsEditingBillingAddress(false);
-                                }}
-                                className="px-3 py-1 border border-slate-200 text-slate-700 rounded-lg text-xs font-bold hover:bg-slate-50 cursor-pointer transition-colors"
-                                style={{ fontFamily: "Outfit, sans-serif" }}
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          )}
-                        </div>
-
-                        {!isEditingBillingAddress ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
-                            <div>
-                              <p className="text-xs font-medium text-slate-500">Street Address</p>
-                              <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-slate-500">City</p>
-                              <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-slate-500">State / Province</p>
-                              <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-slate-500">Postal Code</p>
-                              <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode}</p>
-                            </div>
-                            <div>
-                              <p className="text-xs font-medium text-slate-500">Country</p>
-                              <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country}</p>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-4 pt-1">
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Street Address</label>
-                                <Input
-                                  value={editBillingAddress.street}
-                                  onChange={(e) => setEditBillingAddress({ ...editBillingAddress, street: e.target.value })}
-                                  placeholder="123 Healthcare Ave, Suite 100"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">City</label>
-                                <Input
-                                  value={editBillingAddress.city}
-                                  onChange={(e) => setEditBillingAddress({ ...editBillingAddress, city: e.target.value })}
-                                  placeholder="San Francisco"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province</label>
-                                <Input
-                                  value={editBillingAddress.state}
-                                  onChange={(e) => setEditBillingAddress({ ...editBillingAddress, state: e.target.value })}
-                                  placeholder="CA"
-                                />
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Postal Code</label>
-                                <Input
-                                  value={editBillingAddress.postalCode}
-                                  onChange={(e) => setEditBillingAddress({ ...editBillingAddress, postalCode: e.target.value })}
-                                  placeholder="94102"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
-                                <Select
-                                  value={editBillingAddress.country}
-                                  onValueChange={(value) => setEditBillingAddress({ ...editBillingAddress, country: value })}
-                                >
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {COUNTRIES.map((country) => (
-                                      <SelectItem key={country} value={country}>
-                                        {country}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Transaction History Table */}
-                      <h3 className="text-lg font-bold text-slate-900 pt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        Transaction History
-                      </h3>
-                      {(() => {
-                        const txData = [
-                          {
-                            id: "tx-1",
-                            transactionId: "TXN-849201",
-                            date: "May 1, 2026",
-                            category: "Plan",
-                            description: "Starter Health (Monthly)",
-                            amount: "$49",
-                            status: "Paid",
-                            invoiceId: "INV-2026-004",
-                          },
-                          {
-                            id: "tx-2",
-                            transactionId: "TXN-849182",
-                            date: "Apr 18, 2026",
-                            category: "Credit Packs",
-                            description: "10,000 Voice & Chat Credits Top-Up",
-                            amount: "$20",
-                            status: "Paid",
-                            invoiceId: "INV-2026-003",
-                          },
-                          {
-                            id: "tx-3",
-                            transactionId: "TXN-849150",
-                            date: "Apr 5, 2026",
-                            category: "Team Member Packs",
-                            description: "+5 Team Member Seats (Monthly)",
-                            amount: "$40",
-                            status: "Paid",
-                            invoiceId: "INV-2026-002",
-                          },
-                          {
-                            id: "tx-4",
-                            transactionId: "TXN-849100",
-                            date: "Apr 1, 2026",
-                            category: "Plan",
-                            description: "Starter Health (Monthly)",
-                            amount: "$49",
-                            status: "Paid",
-                            invoiceId: "INV-2026-001",
-                          },
-                        ];
-
-                        const txColumns: TableColumn<typeof txData[0]>[] = [
-                          {
-                            key: "transactionId",
-                            header: "Transaction ID",
-                            align: "left",
-                            width: "15%",
-                            minWidth: "125px",
-                            render: (tx) => (
-                              <span className="text-xs font-mono font-medium text-slate-700">{tx.transactionId}</span>
-                            ),
-                          },
-                          {
-                            key: "date",
-                            header: "Date",
-                            align: "left",
-                            width: "13%",
-                            minWidth: "105px",
-                            render: (tx) => <span className="text-xs text-slate-700">{tx.date}</span>,
-                          },
-                          {
-                            key: "category",
-                            header: "Category",
-                            align: "left",
-                            width: "16%",
-                            minWidth: "135px",
-                            render: (tx) => (
-                              <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
-                                  tx.category === "Plan"
-                                    ? "bg-blue-50 text-blue-700 border-blue-200/60"
-                                    : tx.category === "Credit Packs"
-                                    ? "bg-purple-50 text-purple-700 border-purple-200/60"
-                                    : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-                                }`}
-                              >
-                                {tx.category}
-                              </span>
-                            ),
-                          },
-                          {
-                            key: "description",
-                            header: "Description",
-                            align: "left",
-                            width: "24%",
-                            minWidth: "190px",
-                            render: (tx) => <span className="text-xs font-semibold text-slate-900">{tx.description}</span>,
-                          },
-                          {
-                            key: "amount",
-                            header: "Amount",
-                            align: "right",
-                            width: "10%",
-                            minWidth: "80px",
-                            render: (tx) => <span className="text-xs font-extrabold text-slate-900 font-mono">{tx.amount}</span>,
-                          },
-                          {
-                            key: "status",
-                            header: "Status",
-                            align: "center",
-                            width: "10%",
-                            minWidth: "85px",
-                            render: (tx) => (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                                {tx.status}
-                              </span>
-                            ),
-                          },
-                          {
-                            key: "invoice",
-                            header: "Invoice ID",
-                            align: "left",
-                            width: "12%",
-                            minWidth: "115px",
-                            render: (tx) => (
-                              <span className="text-xs font-mono font-medium text-slate-700">{tx.invoiceId}</span>
-                            ),
-                          },
-                        ];
-
-                        const txRowActions: TableRowAction<typeof txData[0]>[] = [
-                          {
-                            label: "Download Invoice",
-                            icon: <Download className="w-3.5 h-3.5 text-slate-500" />,
-                            onClick: (tx) => {
-                              toast.success(`Downloading invoice ${tx.invoiceId}...`);
-                            },
-                          },
-                        ];
-
-                        return (
-                          <TableComponent
-                            columns={txColumns}
-                            data={txData}
-                            getRowId={(tx) => tx.id}
-                            actionIcon="menu"
-                            rowActions={txRowActions}
-                            enableSelection={false}
-                            enableColumnCustomization={true}
-                          />
-                        );
-                      })()}
-                    </div>
-                  </div>
-                )}
-
-                {/* Sub-tab 1: Plans */}
-                {billingSubTab === "plans" && (
-                  <WorkspaceBillingPlansTab hideHeader={true} />
-                )}
-
-                {/* Sub-tab 2: Credit Usage */}
-                {billingSubTab === "credit-usage" && (
-                  <WorkspaceBillingCreditUsageTab hideHeader={true} />
-                )}
+            {/* Sub-tab 2: Credit Usage */}
+            {billingSubTab === "credit-usage" && (
+              <WorkspaceBillingCreditUsageTab hideHeader={true} />
+            )}
             {false && (
               <div className="space-y-0">
                 {/* Page Header */}
@@ -6951,1014 +6762,974 @@ export default function Settings() {
         )}
 
 
-            {/* AI Voices / Models Tab */}
-            {activeTab === "voice-config" && (
-              <div className="space-y-6">
-                {/* Unified Top Bar with clean Model / Voice mode tabs, search, and contextual filters */}
-                <PageTopBar
-                  searchQuery={voiceSearchQuery}
-                  onSearchChange={setVoiceSearchQuery}
-                  searchPlaceholder={
-                    voiceConfigSubTab === "models"
-                      ? "Search models..."
-                      : "Search voices..."
-                  }
-                  modes={[
-                    {
-                      id: "models",
-                      label: "Models",
-                    },
-                    {
-                      id: "voices",
-                      label: "Voices",
-                    },
-                  ]}
-                  activeMode={voiceConfigSubTab}
-                  onModeChange={(mode) => setVoiceConfigSubTab(mode as "models" | "voices")}
-                  secondaryActions={
-                    <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                      {voiceConfigSubTab === "voices" ? (
-                        <>
-                          {/* Gender Filter */}
-                          <div className="relative">
-                            <select
-                              value={voiceFilters.gender}
-                              onChange={(e) => setVoiceFilters((prev) => ({ ...prev, gender: e.target.value }))}
-                              className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <option value="All Genders">Gender: All</option>
-                              <option value="Female">Female</option>
-                              <option value="Male">Male</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-
-                          {/* Accent Filter */}
-                          <div className="relative">
-                            <select
-                              value={voiceFilters.country}
-                              onChange={(e) => setVoiceFilters((prev) => ({ ...prev, country: e.target.value }))}
-                              className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <option value="All Accents">Accent: All</option>
-                              <option value="American">American</option>
-                              <option value="British">British</option>
-                              <option value="Australian">Australian</option>
-                              <option value="Canadian">Canadian</option>
-                              <option value="Irish">Irish</option>
-                              <option value="European">European</option>
-                              <option value="Latin American">Latin American</option>
-                              <option value="Indian">Indian</option>
-                              <option value="East Asian">East Asian</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-
-                          {/* Language Filter */}
-                          <div className="relative">
-                            <select
-                              value={voiceFilters.language}
-                              onChange={(e) => setVoiceFilters((prev) => ({ ...prev, language: e.target.value }))}
-                              className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <option value="All Languages">Language: All</option>
-                              <option value="English">English</option>
-                              <option value="Spanish">Spanish</option>
-                              <option value="French">French</option>
-                              <option value="German">German</option>
-                              <option value="Japanese">Japanese</option>
-                              <option value="Hindi">Hindi</option>
-                              <option value="Portuguese">Portuguese</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          {/* Model Provider Filter */}
-                          <div className="relative">
-                            <select
-                              value={modelProviderFilter}
-                              onChange={(e) => setModelProviderFilter(e.target.value)}
-                              className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <option value="All Providers">Provider: All</option>
-                              <option value="Google">Google</option>
-                              <option value="OpenAI">OpenAI</option>
-                              <option value="Anthropic">Anthropic</option>
-                              <option value="DeepSeek">DeepSeek</option>
-                              <option value="Meta">Meta</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-
-                          {/* Model Status Filter */}
-                          <div className="relative">
-                            <select
-                              value={modelStatusFilter}
-                              onChange={(e) => setModelStatusFilter(e.target.value)}
-                              className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
-                              style={{ fontFamily: "Outfit, sans-serif" }}
-                            >
-                              <option value="All Status">Status: All</option>
-                              <option value="Active">Active</option>
-                              <option value="Inactive">Inactive</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          </div>
-                        </>
-                      )}
-
-                      {/* Reset Filters button if any filter is active */}
-                      {((voiceConfigSubTab === "voices" && (voiceFilters.gender !== "All Genders" || (voiceFilters.country !== "All Accents" && voiceFilters.country !== "All Countries") || voiceFilters.language !== "All Languages" || voiceSearchQuery)) ||
-                        (voiceConfigSubTab === "models" && (modelProviderFilter !== "All Providers" || modelStatusFilter !== "All Status" || voiceSearchQuery))) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVoiceSearchQuery("");
-                            setModelProviderFilter("All Providers");
-                            setModelStatusFilter("All Status");
-                            setVoiceFilters({ language: "All Languages", tone: "All Tones", gender: "All Genders", age: "All Ages", country: "All Accents" });
-                          }}
-                          className="h-[36px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0 shadow-2xs"
-                          title="Reset all filters"
+        {/* AI Voices / Models Tab */}
+        {activeTab === "voice-config" && (
+          <div className="space-y-6">
+            {/* Unified Top Bar with clean Model / Voice mode tabs, search, and contextual filters */}
+            <PageTopBar
+              searchQuery={voiceSearchQuery}
+              onSearchChange={setVoiceSearchQuery}
+              searchPlaceholder={
+                voiceConfigSubTab === "models"
+                  ? "Search models..."
+                  : "Search voices..."
+              }
+              modes={[
+                {
+                  id: "models",
+                  label: "Models",
+                },
+                {
+                  id: "voices",
+                  label: "Voices",
+                },
+              ]}
+              activeMode={voiceConfigSubTab}
+              onModeChange={(mode) => setVoiceConfigSubTab(mode as "models" | "voices")}
+              secondaryActions={
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                  {voiceConfigSubTab === "voices" ? (
+                    <>
+                      {/* Gender Filter */}
+                      <div className="relative">
+                        <select
+                          value={voiceFilters.gender}
+                          onChange={(e) => setVoiceFilters((prev) => ({ ...prev, gender: e.target.value }))}
+                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
-                          <RotateCcw className="w-3 h-3" />
-                          <span>Reset</span>
-                        </button>
-                      )}
-                    </div>
-                  }
-                  filterFields={[
-                    ...(voiceConfigSubTab === "models"
-                      ? [
-                          {
-                            id: "provider",
-                            label: "Provider",
-                            type: "select" as const,
-                            value: modelProviderFilter,
-                            onChange: (val: any) => setModelProviderFilter(val || "All Providers"),
-                            options: [
-                              { label: "All Providers", value: "All Providers" },
-                              { label: "Google", value: "Google" },
-                              { label: "OpenAI", value: "OpenAI" },
-                              { label: "Anthropic", value: "Anthropic" },
-                              { label: "DeepSeek", value: "DeepSeek" },
-                              { label: "Meta", value: "Meta" },
-                            ],
-                          },
-                          {
-                            id: "status",
-                            label: "Status",
-                            type: "select" as const,
-                            value: modelStatusFilter,
-                            onChange: (val: any) => setModelStatusFilter(val || "All Status"),
-                            options: [
-                              { label: "All Status", value: "All Status" },
-                              { label: "Active", value: "Active" },
-                              { label: "Inactive", value: "Inactive" },
-                            ],
-                          },
-                        ]
-                      : [
-                          {
-                            id: "language",
-                            label: "Language",
-                            type: "select" as const,
-                            value: voiceFilters.language,
-                            onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, language: val || "All Languages" })),
-                            options: [
-                              { label: "All Languages", value: "All Languages" },
-                              { label: "English", value: "English" },
-                              { label: "Spanish", value: "Spanish" },
-                              { label: "French", value: "French" },
-                              { label: "German", value: "German" },
-                              { label: "Japanese", value: "Japanese" },
-                              { label: "Hindi", value: "Hindi" },
-                              { label: "Portuguese", value: "Portuguese" },
-                            ],
-                          },
-                          {
-                            id: "gender",
-                            label: "Gender",
-                            type: "select" as const,
-                            value: voiceFilters.gender,
-                            onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, gender: val || "All Genders" })),
-                            options: [
-                              { label: "All Genders", value: "All Genders" },
-                              { label: "Female", value: "Female" },
-                              { label: "Male", value: "Male" },
-                            ],
-                          },
-                          {
-                            id: "accent",
-                            label: "Accent",
-                            type: "select" as const,
-                            value: voiceFilters.country,
-                            onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, country: val || "All Accents" })),
-                            options: [
-                              { label: "All Accents", value: "All Accents" },
-                              { label: "American", value: "American" },
-                              { label: "British", value: "British" },
-                              { label: "Australian", value: "Australian" },
-                              { label: "Canadian", value: "Canadian" },
-                              { label: "Irish", value: "Irish" },
-                              { label: "European", value: "European" },
-                              { label: "Latin American", value: "Latin American" },
-                              { label: "Indian", value: "Indian" },
-                              { label: "East Asian", value: "East Asian" },
-                            ],
-                          },
-                          {
-                            id: "tone",
-                            label: "Tone",
-                            type: "select" as const,
-                            value: voiceFilters.tone,
-                            onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, tone: val || "All Tones" })),
-                            options: [
-                              { label: "All Tones", value: "All Tones" },
-                              { label: "Professional", value: "Professional" },
-                              { label: "Formal", value: "Formal" },
-                              { label: "Friendly", value: "Friendly" },
-                              { label: "Casual", value: "Casual" },
-                              { label: "Empathetic", value: "Empathetic" },
-                              { label: "Energetic", value: "Energetic" },
-                            ],
-                          },
-                        ]),
-                  ]}
-                  onClearAllFilters={() => {
-                    setVoiceSearchQuery("");
-                    setModelProviderFilter("All Providers");
-                    setModelStatusFilter("All Status");
-                    setVoiceFilters({ language: "All Languages", tone: "All Tones", gender: "All Genders", age: "All Ages", country: "All Accents" });
-                  }}
-                />
+                          <option value="All Genders">Gender: All</option>
+                          <option value="Female">Female</option>
+                          <option value="Male">Male</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
 
-                {/* ======================================================== */}
-                {/* SECTION 1: AI MODELS (Clean Direct Cards Grid with Logos) */}
-                {/* ======================================================== */}
-                {voiceConfigSubTab === "models" && (
-                  filteredAIModels.length === 0 ? (
-                    <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
-                      No AI models found matching your search.
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-                      {filteredAIModels.map((model) => (
-                        <div
-                          key={model.id}
-                          className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs transition-all duration-200 p-4 flex items-center justify-between gap-3 shadow-2xs"
+                      {/* Accent Filter */}
+                      <div className="relative">
+                        <select
+                          value={voiceFilters.country}
+                          onChange={(e) => setVoiceFilters((prev) => ({ ...prev, country: e.target.value }))}
+                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
                         >
-                          <div className="flex items-center gap-3 min-w-0">
-                            {renderProviderLogo(model.provider)}
+                          <option value="All Accents">Accent: All</option>
+                          <option value="American">American</option>
+                          <option value="British">British</option>
+                          <option value="Australian">Australian</option>
+                          <option value="Canadian">Canadian</option>
+                          <option value="Irish">Irish</option>
+                          <option value="European">European</option>
+                          <option value="Latin American">Latin American</option>
+                          <option value="Indian">Indian</option>
+                          <option value="East Asian">East Asian</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
 
-                            <div className="min-w-0">
+                      {/* Language Filter */}
+                      <div className="relative">
+                        <select
+                          value={voiceFilters.language}
+                          onChange={(e) => setVoiceFilters((prev) => ({ ...prev, language: e.target.value }))}
+                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <option value="All Languages">Language: All</option>
+                          <option value="English">English</option>
+                          <option value="Spanish">Spanish</option>
+                          <option value="French">French</option>
+                          <option value="German">German</option>
+                          <option value="Japanese">Japanese</option>
+                          <option value="Hindi">Hindi</option>
+                          <option value="Portuguese">Portuguese</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {/* Model Provider Filter */}
+                      <div className="relative">
+                        <select
+                          value={modelProviderFilter}
+                          onChange={(e) => setModelProviderFilter(e.target.value)}
+                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <option value="All Providers">Provider: All</option>
+                          <option value="Google">Google</option>
+                          <option value="OpenAI">OpenAI</option>
+                          <option value="Anthropic">Anthropic</option>
+                          <option value="DeepSeek">DeepSeek</option>
+                          <option value="Meta">Meta</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+
+                      {/* Model Status Filter */}
+                      <div className="relative">
+                        <select
+                          value={modelStatusFilter}
+                          onChange={(e) => setModelStatusFilter(e.target.value)}
+                          className="h-[36px] pl-3 pr-7 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 appearance-none cursor-pointer shadow-2xs transition-colors"
+                          style={{ fontFamily: "Outfit, sans-serif" }}
+                        >
+                          <option value="All Status">Status: All</option>
+                          <option value="Active">Active</option>
+                          <option value="Inactive">Inactive</option>
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Reset Filters button if any filter is active */}
+                  {((voiceConfigSubTab === "voices" && (voiceFilters.gender !== "All Genders" || (voiceFilters.country !== "All Accents" && voiceFilters.country !== "All Countries") || voiceFilters.language !== "All Languages" || voiceSearchQuery)) ||
+                    (voiceConfigSubTab === "models" && (modelProviderFilter !== "All Providers" || modelStatusFilter !== "All Status" || voiceSearchQuery))) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVoiceSearchQuery("");
+                          setModelProviderFilter("All Providers");
+                          setModelStatusFilter("All Status");
+                          setVoiceFilters({ language: "All Languages", tone: "All Tones", gender: "All Genders", age: "All Ages", country: "All Accents" });
+                        }}
+                        className="h-[36px] px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0 shadow-2xs"
+                        title="Reset all filters"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                </div>
+              }
+              filterFields={[
+                ...(voiceConfigSubTab === "models"
+                  ? [
+                    {
+                      id: "provider",
+                      label: "Provider",
+                      type: "select" as const,
+                      value: modelProviderFilter,
+                      onChange: (val: any) => setModelProviderFilter(val || "All Providers"),
+                      options: [
+                        { label: "All Providers", value: "All Providers" },
+                        { label: "Google", value: "Google" },
+                        { label: "OpenAI", value: "OpenAI" },
+                        { label: "Anthropic", value: "Anthropic" },
+                        { label: "DeepSeek", value: "DeepSeek" },
+                        { label: "Meta", value: "Meta" },
+                      ],
+                    },
+                    {
+                      id: "status",
+                      label: "Status",
+                      type: "select" as const,
+                      value: modelStatusFilter,
+                      onChange: (val: any) => setModelStatusFilter(val || "All Status"),
+                      options: [
+                        { label: "All Status", value: "All Status" },
+                        { label: "Active", value: "Active" },
+                        { label: "Inactive", value: "Inactive" },
+                      ],
+                    },
+                  ]
+                  : [
+                    {
+                      id: "language",
+                      label: "Language",
+                      type: "select" as const,
+                      value: voiceFilters.language,
+                      onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, language: val || "All Languages" })),
+                      options: [
+                        { label: "All Languages", value: "All Languages" },
+                        { label: "English", value: "English" },
+                        { label: "Spanish", value: "Spanish" },
+                        { label: "French", value: "French" },
+                        { label: "German", value: "German" },
+                        { label: "Japanese", value: "Japanese" },
+                        { label: "Hindi", value: "Hindi" },
+                        { label: "Portuguese", value: "Portuguese" },
+                      ],
+                    },
+                    {
+                      id: "gender",
+                      label: "Gender",
+                      type: "select" as const,
+                      value: voiceFilters.gender,
+                      onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, gender: val || "All Genders" })),
+                      options: [
+                        { label: "All Genders", value: "All Genders" },
+                        { label: "Female", value: "Female" },
+                        { label: "Male", value: "Male" },
+                      ],
+                    },
+                    {
+                      id: "accent",
+                      label: "Accent",
+                      type: "select" as const,
+                      value: voiceFilters.country,
+                      onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, country: val || "All Accents" })),
+                      options: [
+                        { label: "All Accents", value: "All Accents" },
+                        { label: "American", value: "American" },
+                        { label: "British", value: "British" },
+                        { label: "Australian", value: "Australian" },
+                        { label: "Canadian", value: "Canadian" },
+                        { label: "Irish", value: "Irish" },
+                        { label: "European", value: "European" },
+                        { label: "Latin American", value: "Latin American" },
+                        { label: "Indian", value: "Indian" },
+                        { label: "East Asian", value: "East Asian" },
+                      ],
+                    },
+                    {
+                      id: "tone",
+                      label: "Tone",
+                      type: "select" as const,
+                      value: voiceFilters.tone,
+                      onChange: (val: any) => setVoiceFilters((prev) => ({ ...prev, tone: val || "All Tones" })),
+                      options: [
+                        { label: "All Tones", value: "All Tones" },
+                        { label: "Professional", value: "Professional" },
+                        { label: "Formal", value: "Formal" },
+                        { label: "Friendly", value: "Friendly" },
+                        { label: "Casual", value: "Casual" },
+                        { label: "Empathetic", value: "Empathetic" },
+                        { label: "Energetic", value: "Energetic" },
+                      ],
+                    },
+                  ]),
+              ]}
+              onClearAllFilters={() => {
+                setVoiceSearchQuery("");
+                setModelProviderFilter("All Providers");
+                setModelStatusFilter("All Status");
+                setVoiceFilters({ language: "All Languages", tone: "All Tones", gender: "All Genders", age: "All Ages", country: "All Accents" });
+              }}
+            />
+
+            {/* ======================================================== */}
+            {/* SECTION 1: AI MODELS (Clean Direct Cards Grid with Logos) */}
+            {/* ======================================================== */}
+            {voiceConfigSubTab === "models" && (
+              filteredAIModels.length === 0 ? (
+                <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
+                  No AI models found matching your search.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                  {filteredAIModels.map((model) => (
+                    <div
+                      key={model.id}
+                      className="bg-white rounded-2xl border border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs transition-all duration-200 p-4 flex items-center justify-between gap-3 shadow-2xs"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        {renderProviderLogo(model.provider)}
+
+                        <div className="min-w-0">
+                          <h4
+                            className="text-sm font-bold text-gray-900 truncate"
+                            style={{ fontFamily: 'Outfit, sans-serif' }}
+                          >
+                            {model.name}
+                          </h4>
+                          <p
+                            className="text-xs text-gray-500 font-medium truncate mt-0.5"
+                            style={{ fontFamily: 'DM Sans, sans-serif' }}
+                          >
+                            {model.provider} · {model.contextWindow}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Client Process Active Toggle Switch */}
+                      <div className="flex items-center shrink-0">
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            className="sr-only peer"
+                            checked={model.clientEnabled !== false}
+                            onChange={() => handleToggleModel(model.id, model.name)}
+                          />
+                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+
+            {/* ======================================================== */}
+            {/* SECTION 2: AI VOICES (Direct Cards with Audio Preview & Toggle) */}
+            {/* ======================================================== */}
+            {voiceConfigSubTab === "voices" && (
+              filteredVoiceTableData.length === 0 ? (
+                <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
+                  No AI voices found matching your search or filters.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                  {filteredVoiceTableData.map((voice) => {
+                    const isPlaying = playingVoiceId === voice.id;
+                    return (
+                      <div
+                        key={voice.id}
+                        className={`bg-white rounded-2xl border transition-all duration-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 group shadow-2xs ${isPlaying
+                            ? "border-blue-500 shadow-xs ring-2 ring-blue-100"
+                            : "border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs"
+                          }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <button
+                            type="button"
+                            onClick={() => handlePlayVoice(voice)}
+                            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-2xs ${isPlaying
+                                ? "bg-blue-600 text-white ring-4 ring-blue-100 scale-105"
+                                : "bg-slate-900 hover:bg-slate-800 text-white group-hover:scale-105"
+                              }`}
+                            title={isPlaying ? "Stop audio" : "Play preview"}
+                          >
+                            {isPlaying ? (
+                              <Square className="w-3.5 h-3.5 fill-current" />
+                            ) : (
+                              <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
+                            )}
+                          </button>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
                               <h4
                                 className="text-sm font-bold text-gray-900 truncate"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               >
-                                {model.name}
+                                {voice.name} - {VOICE_ROLES[voice.name] || `${voice.tone} Assistant`}
                               </h4>
-                              <p
-                                className="text-xs text-gray-500 font-medium truncate mt-0.5"
-                                style={{ fontFamily: 'DM Sans, sans-serif' }}
-                              >
-                                {model.provider} · {model.contextWindow}
-                              </p>
+                              {isPlaying && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 shrink-0">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />
+                                  Playing
+                                </span>
+                              )}
                             </div>
-                          </div>
-
-                          {/* Client Process Active Toggle Switch */}
-                          <div className="flex items-center shrink-0">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                className="sr-only peer"
-                                checked={model.clientEnabled !== false}
-                                onChange={() => handleToggleModel(model.id, model.name)}
-                              />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-                            </label>
+                            <p
+                              className="text-xs text-gray-500 font-medium truncate mt-0.5"
+                              style={{ fontFamily: 'DM Sans, sans-serif' }}
+                            >
+                              {voice.language || "English"} · {voice.accent || getNationality(voice.country)} · {voice.gender} · {voice.tone}
+                            </p>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )
-                )}
 
-                {/* ======================================================== */}
-                {/* SECTION 2: AI VOICES (Direct Cards with Audio Preview & Toggle) */}
-                {/* ======================================================== */}
-                {voiceConfigSubTab === "voices" && (
-                  filteredVoiceTableData.length === 0 ? (
-                    <div className="py-12 text-center text-xs text-gray-400 bg-white rounded-2xl border border-dashed border-gray-200">
-                      No AI voices found matching your search or filters.
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-                      {filteredVoiceTableData.map((voice) => {
-                        const isPlaying = playingVoiceId === voice.id;
-                        return (
-                          <div
-                            key={voice.id}
-                            className={`bg-white rounded-2xl border transition-all duration-200 p-3.5 sm:p-4 flex items-center justify-between gap-3 group shadow-2xs ${
-                              isPlaying
-                                ? "border-blue-500 shadow-xs ring-2 ring-blue-100"
-                                : "border-[#E2E8F0] hover:border-slate-300 hover:shadow-xs"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <button
-                                type="button"
-                                onClick={() => handlePlayVoice(voice)}
-                                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-2xs ${
-                                  isPlaying
-                                    ? "bg-blue-600 text-white ring-4 ring-blue-100 scale-105"
-                                    : "bg-slate-900 hover:bg-slate-800 text-white group-hover:scale-105"
-                                }`}
-                                title={isPlaying ? "Stop audio" : "Play preview"}
-                              >
-                                {isPlaying ? (
-                                  <Square className="w-3.5 h-3.5 fill-current" />
-                                ) : (
-                                  <Play className="w-3.5 h-3.5 ml-0.5 fill-current" />
-                                )}
-                              </button>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                <h4
-                                  className="text-sm font-bold text-gray-900 truncate"
-                                  style={{ fontFamily: 'Outfit, sans-serif' }}
-                                >
-                                  {voice.name} - {VOICE_ROLES[voice.name] || `${voice.tone} Assistant`}
-                                </h4>
-                                {isPlaying && (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 shrink-0">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />
-                                    Playing
-                                  </span>
-                                )}
-                              </div>
-                              <p
-                                className="text-xs text-gray-500 font-medium truncate mt-0.5"
-                                style={{ fontFamily: 'DM Sans, sans-serif' }}
-                              >
-                                {voice.language || "English"} · {voice.accent || getNationality(voice.country)} · {voice.gender} · {voice.tone}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Client Process Active Toggle Switch */}
-                          <div className="flex items-center shrink-0 pl-1">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                className="sr-only peer"
-                                checked={voice.clientEnabled !== false}
-                                onChange={() => handleToggleVoice(voice.id, voice.name)}
-                              />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-                            </label>
-                          </div>
+                        {/* Client Process Active Toggle Switch */}
+                        <div className="flex items-center shrink-0 pl-1">
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              className="sr-only peer"
+                              checked={voice.clientEnabled !== false}
+                              onChange={() => handleToggleVoice(voice.id, voice.name)}
+                            />
+                            <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                          </label>
                         </div>
-                      );
-                    })}
-                  </div>
-                )
-              )}
-              </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )
             )}
+          </div>
+        )}
 
-            {/* Numbers tab has been integrated into Integrations > Telephony */}
+        {/* Numbers tab has been integrated into Integrations > Telephony */}
 
-            {/* Layout Tab (Custom Fields & Custom Sections) */}
-            {(activeTab === "custom-fields" || activeTab === "layout" || activeTab === "sections-fields") && (
-              <div className="space-y-4">
-                {/* Top Toolbar using standard PageTopBar */}
-                <PageTopBar
-                  modes={[
-                    { id: "fields", label: "Fields" },
-                    { id: "sections", label: "Sections" },
-                  ]}
-                  activeMode={layoutViewTab}
-                  onModeChange={(mode) => {
-                    setLayoutViewTab(mode as any);
-                    setLayoutCurrentPage(1);
-                  }}
-                  leftElement={
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={customFieldsTab}
-                        onChange={(e) => {
-                          setCustomFieldsTab(e.target.value as any);
+        {/* Layout Tab (Custom Fields & Custom Sections) */}
+        {(activeTab === "custom-fields" || activeTab === "layout" || activeTab === "sections-fields") && (
+          <div className="space-y-4">
+            {/* Top Toolbar using standard PageTopBar */}
+            <PageTopBar
+              modes={[
+                { id: "fields", label: "Fields" },
+                { id: "sections", label: "Sections" },
+              ]}
+              activeMode={layoutViewTab}
+              onModeChange={(mode) => {
+                setLayoutViewTab(mode as any);
+                setLayoutCurrentPage(1);
+              }}
+              leftElement={
+                <div className="flex items-center gap-2">
+                  <select
+                    value={customFieldsTab}
+                    onChange={(e) => {
+                      setCustomFieldsTab(e.target.value as any);
+                      setLayoutCurrentPage(1);
+                    }}
+                    className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="organization">Organizations</option>
+                    <option value="clients">Contact</option>
+                    <option value="call-logs">Call Logs</option>
+                    <option value="processes">Processes</option>
+                    <option value="appointments">Appointments</option>
+                    <option value="services">Services</option>
+                    <option value="invoices">Invoices</option>
+                    <option value="claims">Insurance & Claims</option>
+                    <option value="forms">Forms</option>
+                    <option value="team">Team</option>
+                  </select>
+
+                  {customFieldsTab === "clients" && (
+                    <select
+                      value={contactCategoryFilter}
+                      onChange={(e) => {
+                        if (e.target.value === "__add_category__") {
+                          setIsAddCategoryModalOpen(true);
+                        } else {
+                          setContactCategoryFilter(e.target.value);
                           setLayoutCurrentPage(1);
-                        }}
-                        className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
-                        style={{ fontFamily: "Outfit, sans-serif" }}
-                      >
-                        <option value="organization">Organizations</option>
-                        <option value="clients">Contact</option>
-                        <option value="call-logs">Call Logs</option>
-                        <option value="processes">Processes</option>
-                        <option value="appointments">Appointments</option>
-                        <option value="services">Services</option>
-                        <option value="invoices">Invoices</option>
-                        <option value="claims">Insurance & Claims</option>
-                        <option value="forms">Forms</option>
-                        <option value="team">Team</option>
-                      </select>
+                        }
+                      }}
+                      className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {contactCategories.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                      <option value="__add_category__">+ Add Category</option>
+                    </select>
+                  )}
+                </div>
+              }
+              searchQuery={layoutSearchQuery}
+              onSearchChange={(query) => {
+                setLayoutSearchQuery(query);
+                setLayoutCurrentPage(1);
+              }}
+              searchPlaceholder={layoutViewTab === "fields" ? "Search fields..." : "Search sections..."}
+              filterPresets={
+                layoutViewTab === "fields"
+                  ? [
+                    {
+                      id: "all",
+                      label: "All Fields",
+                      isActive: !layoutSearchQuery,
+                      onClick: () => setLayoutSearchQuery(""),
+                    },
+                    {
+                      id: "required",
+                      label: "Required Fields",
+                      isActive: false,
+                      onClick: () => setLayoutSearchQuery("required"),
+                    },
+                    {
+                      id: "text",
+                      label: "Text Fields",
+                      isActive: false,
+                      onClick: () => setLayoutSearchQuery("text"),
+                    },
+                    {
+                      id: "select",
+                      label: "Dropdowns & Choices",
+                      isActive: false,
+                      onClick: () => setLayoutSearchQuery("select"),
+                    },
+                  ]
+                  : [
+                    {
+                      id: "all",
+                      label: "All Sections",
+                      isActive: !layoutSearchQuery,
+                      onClick: () => setLayoutSearchQuery(""),
+                    },
+                  ]
+              }
+              filterFields={
+                layoutViewTab === "fields"
+                  ? [
+                    {
+                      id: "label",
+                      label: "Field Label / Key",
+                      type: "text",
+                      placeholder: "Filter by field name...",
+                      value: layoutSearchQuery,
+                      onChange: (val) => setLayoutSearchQuery(val || ""),
+                    },
+                    {
+                      id: "entity",
+                      label: "Target Entity",
+                      type: "select",
+                      value: customFieldsTab,
+                      onChange: (val) => setCustomFieldsTab(val as any),
+                      options: [
+                        { label: "Organizations", value: "organization" },
+                        { label: "Contact", value: "clients" },
+                        { label: "Call Logs", value: "call-logs" },
+                        { label: "Processes", value: "processes" },
+                        { label: "Appointments", value: "appointments" },
+                        { label: "Services", value: "services" },
+                        { label: "Invoices", value: "invoices" },
+                        { label: "Insurance & Claims", value: "claims" },
+                        { label: "Forms", value: "forms" },
+                        { label: "Team", value: "team" },
+                      ],
+                    },
+                  ]
+                  : [
+                    {
+                      id: "title",
+                      label: "Section Title",
+                      type: "text",
+                      placeholder: "Filter sections...",
+                      value: layoutSearchQuery,
+                      onChange: (val) => setLayoutSearchQuery(val || ""),
+                    },
+                  ]
+              }
+              primaryAction={{
+                label: layoutViewTab === "fields" ? "Add Field" : "Add Section",
+                icon: <Plus className="w-3.5 h-3.5" />,
+                onClick: () => {
+                  if (layoutViewTab === "fields") {
+                    setNewFieldData({
+                      label: "",
+                      key: "",
+                      type: "String / Text",
+                      sectionId: "",
+                      required: false,
+                      multiple: false,
+                      showAlways: true,
+                      enableTooltip: false,
+                      visibleToSelected: false,
+                      options: [
+                        { id: 1, label: "Option 1", value: "option_1" },
+                        { id: 2, label: "Option 2", value: "option_2" },
+                      ],
+                      tableColumns: [
+                        { id: "col_1", name: "Item Name", type: "Text" },
+                        { id: "col_2", name: "Quantity", type: "Number" },
+                        { id: "col_3", name: "Unit Price", type: "Money" },
+                      ],
+                    });
+                    setShowAddFieldDrawer(true);
+                  } else {
+                    setNewSectionData({ title: "", description: "", fieldKeys: [] });
+                    setShowAddSectionDrawer(true);
+                  }
+                },
+              }}
+            />
 
-                      {customFieldsTab === "clients" && (
-                        <select
-                          value={contactCategoryFilter}
-                          onChange={(e) => {
-                            if (e.target.value === "__add_category__") {
-                              setIsAddCategoryModalOpen(true);
-                            } else {
-                              setContactCategoryFilter(e.target.value);
-                              setLayoutCurrentPage(1);
-                            }
-                          }}
-                          className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
-                          style={{ fontFamily: "Outfit, sans-serif" }}
-                        >
-                          {contactCategories.map((cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
-                            </option>
-                          ))}
-                          <option value="__add_category__">+ Add Category</option>
-                        </select>
-                      )}
-                    </div>
-                  }
-                  searchQuery={layoutSearchQuery}
-                  onSearchChange={(query) => {
-                    setLayoutSearchQuery(query);
-                    setLayoutCurrentPage(1);
-                  }}
-                  searchPlaceholder={layoutViewTab === "fields" ? "Search fields..." : "Search sections..."}
-                  filterPresets={
-                    layoutViewTab === "fields"
-                      ? [
-                          {
-                            id: "all",
-                            label: "All Fields",
-                            isActive: !layoutSearchQuery,
-                            onClick: () => setLayoutSearchQuery(""),
-                          },
-                          {
-                            id: "required",
-                            label: "Required Fields",
-                            isActive: false,
-                            onClick: () => setLayoutSearchQuery("required"),
-                          },
-                          {
-                            id: "text",
-                            label: "Text Fields",
-                            isActive: false,
-                            onClick: () => setLayoutSearchQuery("text"),
-                          },
-                          {
-                            id: "select",
-                            label: "Dropdowns & Choices",
-                            isActive: false,
-                            onClick: () => setLayoutSearchQuery("select"),
-                          },
-                        ]
-                      : [
-                          {
-                            id: "all",
-                            label: "All Sections",
-                            isActive: !layoutSearchQuery,
-                            onClick: () => setLayoutSearchQuery(""),
-                          },
-                        ]
-                  }
-                  filterFields={
-                    layoutViewTab === "fields"
-                      ? [
-                          {
-                            id: "label",
-                            label: "Field Label / Key",
-                            type: "text",
-                            placeholder: "Filter by field name...",
-                            value: layoutSearchQuery,
-                            onChange: (val) => setLayoutSearchQuery(val || ""),
-                          },
-                          {
-                            id: "entity",
-                            label: "Target Entity",
-                            type: "select",
-                            value: customFieldsTab,
-                            onChange: (val) => setCustomFieldsTab(val as any),
-                            options: [
-                              { label: "Organizations", value: "organization" },
-                              { label: "Contact", value: "clients" },
-                              { label: "Call Logs", value: "call-logs" },
-                              { label: "Processes", value: "processes" },
-                              { label: "Appointments", value: "appointments" },
-                              { label: "Services", value: "services" },
-                              { label: "Invoices", value: "invoices" },
-                              { label: "Insurance & Claims", value: "claims" },
-                              { label: "Forms", value: "forms" },
-                              { label: "Team", value: "team" },
-                            ],
-                          },
-                        ]
-                      : [
-                          {
-                            id: "title",
-                            label: "Section Title",
-                            type: "text",
-                            placeholder: "Filter sections...",
-                            value: layoutSearchQuery,
-                            onChange: (val) => setLayoutSearchQuery(val || ""),
-                          },
-                        ]
-                  }
-                  primaryAction={{
-                    label: layoutViewTab === "fields" ? "Add Field" : "Add Section",
-                    icon: <Plus className="w-3.5 h-3.5" />,
-                    onClick: () => {
-                      if (layoutViewTab === "fields") {
-                        setNewFieldData({
-                          label: "",
-                          key: "",
-                          type: "String / Text",
-                          sectionId: "",
-                          required: false,
-                          multiple: false,
-                          showAlways: true,
-                          enableTooltip: false,
-                          visibleToSelected: false,
-                          options: [
+            {/* TABLE CONTAINER */}
+            <div className="bg-white rounded-none border-0 overflow-hidden shadow-2xs">
+              {/* TAB 1: FIELDS TABLE VIEW */}
+              {layoutViewTab === "fields" && (() => {
+                const currentFields = getAllFields(currentModule)
+                  .filter((field) => isFieldMatchingOrg(field, activeOrganization))
+                  .filter((field) => currentModule !== "client" || isFieldMatchingContactCategory(field, contactCategoryFilter));
+                const sections = getAllSections(currentModule)
+                  .filter((sec) => isSectionMatchingOrg(sec, activeOrganization))
+                  .filter((sec) => currentModule !== "client" || isSectionMatchingContactCategory(sec, contactCategoryFilter));
+
+                const filteredFields = currentFields.filter((field) => {
+                  if (!layoutSearchQuery.trim()) return true;
+                  const q = layoutSearchQuery.toLowerCase();
+                  const typeName = (FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType).toLowerCase();
+                  const originType = (field.source || "custom").toLowerCase();
+                  return (
+                    field.label.toLowerCase().includes(q) ||
+                    field.key.toLowerCase().includes(q) ||
+                    typeName.includes(q) ||
+                    originType.includes(q)
+                  );
+                });
+
+                const fieldsColumns: TableColumn<any>[] = [
+                  {
+                    id: "label",
+                    header: "Label",
+                    render: (field) => <span className="font-medium text-[#111827]">{field.label}</span>,
+                  },
+                  {
+                    id: "key",
+                    header: "Key",
+                    render: (field) => <span className="font-mono text-gray-600">{field.key}</span>,
+                  },
+                  {
+                    id: "type",
+                    header: "Type",
+                    render: (field) => {
+                      const isSystem = field.source === "system";
+                      const isTemplate = field.source === "template";
+                      return (
+                        <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
+                          {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
+                        </span>
+                      );
+                    },
+                  },
+                  {
+                    id: "fieldType",
+                    header: "Field Type",
+                    render: (field) => {
+                      const isCompositeField =
+                        field.inputType !== "new_list" &&
+                        (field.compositeDisplayMode !== undefined ||
+                          field.inputType === "table" ||
+                          field.inputType === "group" ||
+                          field.inputType === "group_repeatable" ||
+                          (field.inputType === "list_open" && (field.listEntryType === "structured" || (field.subFields && field.subFields.length > 0))) ||
+                          (field.tableColumns && field.tableColumns.length > 0 && field.inputType !== "list_select" && field.inputType !== "multiselect" && !field.listConfig));
+
+                      const isListField =
+                        !isCompositeField &&
+                        (field.inputType === "list_open" ||
+                          field.inputType === "list_select" ||
+                          field.inputType === "select" ||
+                          field.inputType === "multiselect" ||
+                          field.inputType === "list");
+
+                      const isAdvanceList =
+                        field.inputType === "new_list" &&
+                        (field.newListConfig?.sourceMode === "advance_2" ||
+                          field.newListConfig?.sourceMode === "advance_list" ||
+                          Boolean(field.newListConfig?.advanceListId));
+
+                      const typeName =
+                        isCompositeField
+                          ? field.compositeDisplayMode === "table" || field.inputType === "table"
+                            ? "Group Field (Table)"
+                            : "Group Field (Group)"
+                          : isAdvanceList
+                            ? "List (Advance)"
+                            : field.inputType === "new_list"
+                              ? "List"
+                              : field.inputType === "list_open"
+                                ? "List (Open · Tags)"
+                                : isListField
+                                  ? field.selectionMode === "multiple" || field.inputType === "multiselect"
+                                    ? "List (Multi)"
+                                    : "List"
+                                  : FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType.toUpperCase();
+
+                      let typeBadgeStyle = "bg-blue-50 text-blue-700";
+                      let TypeIcon = Type;
+                      if (isCompositeField) {
+                        typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                        TypeIcon = field.compositeDisplayMode === "table" || field.inputType === "table" ? TableIcon : Layers;
+                      }
+                      else if (isAdvanceList) {
+                        typeBadgeStyle = "bg-purple-50 text-purple-700";
+                        TypeIcon = Layers;
+                      }
+                      else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = PenTool; }
+                      else if (field.inputType === "select" || field.inputType === "list" || field.inputType === "list_select") {
+                        typeBadgeStyle = field.selectionMode === "multiple" ? "bg-teal-50 text-teal-700" : "bg-emerald-50 text-emerald-700";
+                        TypeIcon = ClipboardList;
+                      }
+                      else if (field.inputType === "new_list") {
+                        typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                        TypeIcon = Layers;
+                      }
+                      else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-teal-50 text-teal-700"; TypeIcon = Tag; }
+                      else if (field.inputType === "list_open") {
+                        typeBadgeStyle = "bg-emerald-50 text-emerald-700";
+                        TypeIcon = Tag;
+                      }
+                      else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = LinkIcon; }
+                      else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Calendar; }
+                      else if (field.inputType === "number") { typeBadgeStyle = "bg-purple-50 text-purple-700"; TypeIcon = Hash; }
+                      else if (field.inputType === "money") { typeBadgeStyle = "bg-green-50 text-green-700"; TypeIcon = DollarSign; }
+                      else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-orange-50 text-orange-700"; TypeIcon = AlignLeft; }
+                      else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-sky-50 text-sky-700"; TypeIcon = LinkIcon; }
+                      else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = CheckCircle2; }
+                      else if (field.inputType === "file") { typeBadgeStyle = "bg-violet-50 text-violet-700"; TypeIcon = FileText; }
+                      else if (field.inputType === "rating") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Star; }
+                      else if (field.inputType === "user") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = User; }
+
+                      return (
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${typeBadgeStyle}`}>
+                          <TypeIcon className="w-3.5 h-3.5" />
+                          <span>{typeName}</span>
+                        </span>
+                      );
+                    },
+                  },
+                  {
+                    id: "required",
+                    header: "Required",
+                    render: (field) => field.required ? (
+                      <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-none border border-amber-200/50">Required</span>
+                    ) : (
+                      <span className="text-gray-400">Optional</span>
+                    ),
+                  },
+                ];
+
+                const fieldsRowActions = (field: any) => {
+                  const isSystem = field.source === "system";
+                  const assignedSection = sections.find((s) => s.fieldKeys?.includes(field.key) || s.id === field.sectionId);
+                  const actions: TableRowAction<any>[] = [];
+                  if (!isSystem) {
+                    actions.push({
+                      label: "Edit field",
+                      icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
+                      onClick: () => {
+                        setEditingFieldId(field.id);
+                        setEditingFieldData({
+                          label: field.label,
+                          type: FIELD_TYPE_REVERSE_MAP[field.inputType] || "String / Text",
+                          sectionId: assignedSection?.id || "",
+                          required: field.required || false,
+                          options: field.options || [
                             { id: 1, label: "Option 1", value: "option_1" },
                             { id: 2, label: "Option 2", value: "option_2" },
                           ],
-                          tableColumns: [
+                          tableColumns: field.tableColumns || [
                             { id: "col_1", name: "Item Name", type: "Text" },
                             { id: "col_2", name: "Quantity", type: "Number" },
-                            { id: "col_3", name: "Unit Price", type: "Money" },
                           ],
                         });
-                        setShowAddFieldDrawer(true);
-                      } else {
-                        setNewSectionData({ title: "", description: "", fieldKeys: [] });
-                        setShowAddSectionDrawer(true);
-                      }
+                      },
+                    });
+                  }
+                  actions.push({
+                    label: "Copy key",
+                    icon: <Copy className="w-3.5 h-3.5 text-gray-500" />,
+                    onClick: () => {
+                      navigator.clipboard.writeText(field.key);
+                      toast.success(`Copied key "${field.key}"`);
                     },
-                  }}
-                />
-
-                {/* TABLE CONTAINER */}
-                <div className="bg-white rounded-none border-0 overflow-hidden shadow-2xs">
-                  {/* TAB 1: FIELDS TABLE VIEW */}
-                  {layoutViewTab === "fields" && (() => {
-                    const currentFields = getAllFields(currentModule)
-                      .filter((field) => isFieldMatchingOrg(field, activeOrganization))
-                      .filter((field) => currentModule !== "client" || isFieldMatchingContactCategory(field, contactCategoryFilter));
-                    const sections = getAllSections(currentModule)
-                      .filter((sec) => isSectionMatchingOrg(sec, activeOrganization))
-                      .filter((sec) => currentModule !== "client" || isSectionMatchingContactCategory(sec, contactCategoryFilter));
-
-                    const filteredFields = currentFields.filter((field) => {
-                      if (!layoutSearchQuery.trim()) return true;
-                      const q = layoutSearchQuery.toLowerCase();
-                      const typeName = (FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType).toLowerCase();
-                      const originType = (field.source || "custom").toLowerCase();
-                      return (
-                        field.label.toLowerCase().includes(q) ||
-                        field.key.toLowerCase().includes(q) ||
-                        typeName.includes(q) ||
-                        originType.includes(q)
-                      );
+                  });
+                  if (!isSystem) {
+                    actions.push({
+                      label: "Delete field",
+                      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                      isDanger: true,
+                      onClick: () => {
+                        if (confirm(`Delete field "${field.label}"?`)) {
+                          deleteCustomField(currentModule, field.id);
+                          toast.success("Field deleted");
+                        }
+                      },
                     });
+                  }
+                  return actions;
+                };
 
-                    const fieldsColumns: TableColumn<any>[] = [
+                return (
+                  <TableComponent
+                    data={filteredFields}
+                    columns={fieldsColumns}
+                    getRowId={(f) => f.id}
+                    rowActions={fieldsRowActions}
+                    selectedIds={selectedFieldIds}
+                    onSelectionChange={setSelectedFieldIds}
+                    bulkActions={[
                       {
-                        id: "label",
-                        header: "Label",
-                        render: (field) => <span className="font-medium text-[#111827]">{field.label}</span>,
-                      },
-                      {
-                        id: "key",
-                        header: "Key",
-                        render: (field) => <span className="font-mono text-gray-600">{field.key}</span>,
-                      },
-                      {
-                        id: "type",
-                        header: "Type",
-                        render: (field) => {
-                          const isSystem = field.source === "system";
-                          const isTemplate = field.source === "template";
-                          return (
-                            <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
-                              {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
-                            </span>
-                          );
+                        label: "Delete Selected",
+                        icon: <Trash2 className="w-3.5 h-3.5" />,
+                        variant: "danger",
+                        onClick: (ids) => {
+                          const customSelected = currentFields.filter((f) => ids.has(f.id) && f.source !== "system");
+                          if (customSelected.length === 0) {
+                            toast.info("Selected fields are system fields and cannot be deleted");
+                            return;
+                          }
+                          if (confirm(`Delete ${customSelected.length} selected field(s)?`)) {
+                            customSelected.forEach((f) => deleteCustomField(currentModule, f.id));
+                            setSelectedFieldIds(new Set());
+                            toast.success(`Deleted ${customSelected.length} field(s)`);
+                          }
                         },
                       },
-                      {
-                        id: "fieldType",
-                        header: "Field Type",
-                        render: (field) => {
-                          const isCompositeField =
-                            field.inputType !== "new_list" &&
-                            (field.compositeDisplayMode !== undefined ||
-                            field.inputType === "table" ||
-                            field.inputType === "group" ||
-                            field.inputType === "group_repeatable" ||
-                            (field.inputType === "list_open" && (field.listEntryType === "structured" || (field.subFields && field.subFields.length > 0))) ||
-                            (field.tableColumns && field.tableColumns.length > 0 && field.inputType !== "list_select" && field.inputType !== "multiselect" && !field.listConfig));
+                    ]}
+                    emptyMessage="No fields found for this entity."
+                  />
+                );
+              })()}
 
-                          const isListField =
-                            !isCompositeField &&
-                            (field.inputType === "list_open" ||
-                            field.inputType === "list_select" ||
-                            field.inputType === "select" ||
-                            field.inputType === "multiselect" ||
-                            field.inputType === "list");
+              {/* TAB 2: SECTIONS TABLE VIEW */}
+              {layoutViewTab === "sections" && (() => {
+                const allSecs = getAllSections(currentModule)
+                  .filter((sec) => isSectionMatchingOrg(sec, activeOrganization))
+                  .filter((sec) => currentModule !== "client" || isSectionMatchingContactCategory(sec, contactCategoryFilter));
 
-                          const isAdvanceList =
-                            field.inputType === "new_list" &&
-                            (field.newListConfig?.sourceMode === "advance_2" ||
-                             field.newListConfig?.sourceMode === "advance_list" ||
-                             Boolean(field.newListConfig?.advanceListId));
+                const filteredSections = allSecs.filter((sec) => {
+                  if (!layoutSearchQuery.trim()) return true;
+                  const q = layoutSearchQuery.toLowerCase();
+                  const originType = (sec.source || "custom").toLowerCase();
+                  return (
+                    sec.title.toLowerCase().includes(q) ||
+                    (sec.description && sec.description.toLowerCase().includes(q)) ||
+                    originType.includes(q)
+                  );
+                });
 
-                          const typeName =
-                            isCompositeField
-                              ? field.compositeDisplayMode === "table" || field.inputType === "table"
-                                ? "Group Field (Table)"
-                                : "Group Field (Group)"
-                              : isAdvanceList
-                              ? "List (Advance)"
-                              : field.inputType === "new_list"
-                              ? "List"
-                              : field.inputType === "list_open"
-                              ? "List (Open · Tags)"
-                              : isListField
-                              ? field.selectionMode === "multiple" || field.inputType === "multiselect"
-                                ? "List (Multi)"
-                                : "List"
-                              : FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType.toUpperCase();
-
-                          let typeBadgeStyle = "bg-blue-50 text-blue-700";
-                          let TypeIcon = Type;
-                          if (isCompositeField) {
-                            typeBadgeStyle = "bg-indigo-50 text-indigo-700";
-                            TypeIcon = field.compositeDisplayMode === "table" || field.inputType === "table" ? TableIcon : Layers;
-                          }
-                          else if (isAdvanceList) {
-                            typeBadgeStyle = "bg-purple-50 text-purple-700";
-                            TypeIcon = Layers;
-                          }
-                          else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = PenTool; }
-                          else if (field.inputType === "select" || field.inputType === "list" || field.inputType === "list_select") {
-                            typeBadgeStyle = field.selectionMode === "multiple" ? "bg-teal-50 text-teal-700" : "bg-emerald-50 text-emerald-700";
-                            TypeIcon = ClipboardList;
-                          }
-                          else if (field.inputType === "new_list") {
-                            typeBadgeStyle = "bg-indigo-50 text-indigo-700";
-                            TypeIcon = Layers;
-                          }
-                          else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-teal-50 text-teal-700"; TypeIcon = Tag; }
-                          else if (field.inputType === "list_open") {
-                            typeBadgeStyle = "bg-emerald-50 text-emerald-700";
-                            TypeIcon = Tag;
-                          }
-                          else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = LinkIcon; }
-                          else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Calendar; }
-                          else if (field.inputType === "number") { typeBadgeStyle = "bg-purple-50 text-purple-700"; TypeIcon = Hash; }
-                          else if (field.inputType === "money") { typeBadgeStyle = "bg-green-50 text-green-700"; TypeIcon = DollarSign; }
-                          else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-orange-50 text-orange-700"; TypeIcon = AlignLeft; }
-                          else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-sky-50 text-sky-700"; TypeIcon = LinkIcon; }
-                          else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = CheckCircle2; }
-                          else if (field.inputType === "file") { typeBadgeStyle = "bg-violet-50 text-violet-700"; TypeIcon = FileText; }
-                          else if (field.inputType === "rating") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Star; }
-                          else if (field.inputType === "user") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = User; }
-
-                          return (
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${typeBadgeStyle}`}>
-                              <TypeIcon className="w-3.5 h-3.5" />
-                              <span>{typeName}</span>
-                            </span>
-                          );
-                        },
-                      },
-                      {
-                        id: "required",
-                        header: "Required",
-                        render: (field) => field.required ? (
-                          <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-none border border-amber-200/50">Required</span>
-                        ) : (
-                          <span className="text-gray-400">Optional</span>
-                        ),
-                      },
-                    ];
-
-                    const fieldsRowActions = (field: any) => {
-                      const isSystem = field.source === "system";
-                      const assignedSection = sections.find((s) => s.fieldKeys?.includes(field.key) || s.id === field.sectionId);
-                      const actions: TableRowAction<any>[] = [];
-                      if (!isSystem) {
-                        actions.push({
-                          label: "Edit field",
-                          icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
-                          onClick: () => {
-                            setEditingFieldId(field.id);
-                            setEditingFieldData({
-                              label: field.label,
-                              type: FIELD_TYPE_REVERSE_MAP[field.inputType] || "String / Text",
-                              sectionId: assignedSection?.id || "",
-                              required: field.required || false,
-                              options: field.options || [
-                                { id: 1, label: "Option 1", value: "option_1" },
-                                { id: 2, label: "Option 2", value: "option_2" },
-                              ],
-                              tableColumns: field.tableColumns || [
-                                { id: "col_1", name: "Item Name", type: "Text" },
-                                { id: "col_2", name: "Quantity", type: "Number" },
-                              ],
-                            });
-                          },
-                        });
-                      }
-                      actions.push({
-                        label: "Copy key",
-                        icon: <Copy className="w-3.5 h-3.5 text-gray-500" />,
-                        onClick: () => {
-                          navigator.clipboard.writeText(field.key);
-                          toast.success(`Copied key "${field.key}"`);
-                        },
-                      });
-                      if (!isSystem) {
-                        actions.push({
-                          label: "Delete field",
-                          icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
-                          isDanger: true,
-                          onClick: () => {
-                            if (confirm(`Delete field "${field.label}"?`)) {
-                              deleteCustomField(currentModule, field.id);
-                              toast.success("Field deleted");
-                            }
-                          },
-                        });
-                      }
-                      return actions;
-                    };
-
-                    return (
-                      <TableComponent
-                        data={filteredFields}
-                        columns={fieldsColumns}
-                        getRowId={(f) => f.id}
-                        rowActions={fieldsRowActions}
-                        selectedIds={selectedFieldIds}
-                        onSelectionChange={setSelectedFieldIds}
-                        bulkActions={[
-                          {
-                            label: "Delete Selected",
-                            icon: <Trash2 className="w-3.5 h-3.5" />,
-                            variant: "danger",
-                            onClick: (ids) => {
-                              const customSelected = currentFields.filter((f) => ids.has(f.id) && f.source !== "system");
-                              if (customSelected.length === 0) {
-                                toast.info("Selected fields are system fields and cannot be deleted");
-                                return;
-                              }
-                              if (confirm(`Delete ${customSelected.length} selected field(s)?`)) {
-                                customSelected.forEach((f) => deleteCustomField(currentModule, f.id));
-                                setSelectedFieldIds(new Set());
-                                toast.success(`Deleted ${customSelected.length} field(s)`);
-                              }
-                            },
-                          },
-                        ]}
-                        emptyMessage="No fields found for this entity."
-                      />
-                    );
-                  })()}
-
-                  {/* TAB 2: SECTIONS TABLE VIEW */}
-                  {layoutViewTab === "sections" && (() => {
-                    const allSecs = getAllSections(currentModule)
-                      .filter((sec) => isSectionMatchingOrg(sec, activeOrganization))
-                      .filter((sec) => currentModule !== "client" || isSectionMatchingContactCategory(sec, contactCategoryFilter));
-
-                    const filteredSections = allSecs.filter((sec) => {
-                      if (!layoutSearchQuery.trim()) return true;
-                      const q = layoutSearchQuery.toLowerCase();
-                      const originType = (sec.source || "custom").toLowerCase();
-                      return (
-                        sec.title.toLowerCase().includes(q) ||
-                        (sec.description && sec.description.toLowerCase().includes(q)) ||
-                        originType.includes(q)
-                      );
-                    });
-
-                    const sectionsColumns: TableColumn<any>[] = [
-                      {
-                        id: "title",
-                        header: "Section",
-                        render: (sec) => <span className="font-medium text-[#111827]">{sec.title}</span>,
-                      },
-                      {
-                        id: "type",
-                        header: "Type",
-                        render: (sec) => {
-                          const isSystem = sec.source === "system";
-                          const isTemplate = sec.source === "template";
-                          return (
-                            <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
-                              {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
-                            </span>
-                          );
-                        },
-                      },
-                      {
-                        id: "fields",
-                        header: "Fields",
-                        render: (sec) => {
-                          const count = (sec.fieldKeys || []).length;
-                          return (
-                            <span className="text-gray-500 font-medium">
-                              {count} {count === 1 ? "field" : "fields"}
-                            </span>
-                          );
-                        },
-                      },
-                      {
-                        id: "description",
-                        header: "Description",
-                        render: (sec) => (
-                          <span className="text-gray-500 truncate max-w-[200px] inline-block" title={sec.description || ""}>
-                            {sec.description || <span className="text-gray-300 italic">—</span>}
-                          </span>
-                        ),
-                      },
-                    ];
-
-                    const sectionsRowActions = (sec: any) => {
+                const sectionsColumns: TableColumn<any>[] = [
+                  {
+                    id: "title",
+                    header: "Section",
+                    render: (sec) => <span className="font-medium text-[#111827]">{sec.title}</span>,
+                  },
+                  {
+                    id: "type",
+                    header: "Type",
+                    render: (sec) => {
                       const isSystem = sec.source === "system";
-                      const actions: TableRowAction<any>[] = [
-                        {
-                          label: "Edit section",
-                          icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
-                          onClick: () => {
-                            setEditingSectionId(sec.id);
-                            setEditingSectionData({
-                              title: sec.title,
-                              description: sec.description || "",
-                              fieldKeys: sec.fieldKeys || [],
-                            });
-                          },
-                        },
-                      ];
-                      if (!isSystem) {
-                        actions.push({
-                          label: "Delete section",
-                          icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
-                          isDanger: true,
-                          onClick: () => {
-                            if (confirm(`Delete section "${sec.title}"?`)) {
-                              deleteCustomSection(currentModule, sec.id);
-                              toast.success("Section deleted");
-                            }
-                          },
+                      const isTemplate = sec.source === "template";
+                      return (
+                        <span className={`font-medium ${isSystem ? "text-gray-500" : isTemplate ? "text-purple-600" : "text-blue-600"}`}>
+                          {isSystem ? "System" : isTemplate ? "Template" : "Custom"}
+                        </span>
+                      );
+                    },
+                  },
+                  {
+                    id: "fields",
+                    header: "Fields",
+                    render: (sec) => {
+                      const count = (sec.fieldKeys || []).length;
+                      return (
+                        <span className="text-gray-500 font-medium">
+                          {count} {count === 1 ? "field" : "fields"}
+                        </span>
+                      );
+                    },
+                  },
+                  {
+                    id: "description",
+                    header: "Description",
+                    render: (sec) => (
+                      <span className="text-gray-500 truncate max-w-[200px] inline-block" title={sec.description || ""}>
+                        {sec.description || <span className="text-gray-300 italic">—</span>}
+                      </span>
+                    ),
+                  },
+                ];
+
+                const sectionsRowActions = (sec: any) => {
+                  const isSystem = sec.source === "system";
+                  const actions: TableRowAction<any>[] = [
+                    {
+                      label: "Edit section",
+                      icon: <Edit className="w-3.5 h-3.5 text-gray-500" />,
+                      onClick: () => {
+                        setEditingSectionId(sec.id);
+                        setEditingSectionData({
+                          title: sec.title,
+                          description: sec.description || "",
+                          fieldKeys: sec.fieldKeys || [],
                         });
-                      }
-                      return actions;
-                    };
+                      },
+                    },
+                  ];
+                  if (!isSystem) {
+                    actions.push({
+                      label: "Delete section",
+                      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                      isDanger: true,
+                      onClick: () => {
+                        if (confirm(`Delete section "${sec.title}"?`)) {
+                          deleteCustomSection(currentModule, sec.id);
+                          toast.success("Section deleted");
+                        }
+                      },
+                    });
+                  }
+                  return actions;
+                };
 
-                    return (
-                      <TableComponent
-                        data={filteredSections}
-                        columns={sectionsColumns}
-                        getRowId={(s) => s.id}
-                        rowActions={sectionsRowActions}
-                        selectedIds={selectedSectionIds}
-                        onSelectionChange={setSelectedSectionIds}
-                        bulkActions={[
-                          {
-                            label: "Delete Selected",
-                            icon: <Trash2 className="w-3.5 h-3.5" />,
-                            variant: "danger",
-                            onClick: (ids) => {
-                              const customSelected = allSecs.filter((s) => ids.has(s.id) && s.source !== "system");
-                              if (customSelected.length === 0) {
-                                toast.info("Selected sections are system sections and cannot be deleted");
-                                return;
-                              }
-                              if (confirm(`Delete ${customSelected.length} selected section(s)?`)) {
-                                customSelected.forEach((s) => deleteCustomSection(currentModule, s.id));
-                                setSelectedSectionIds(new Set());
-                                toast.success(`Deleted ${customSelected.length} section(s)`);
-                              }
-                            },
-                          },
-                        ]}
-                        emptyMessage="No sections found for this entity."
-                      />
-                    );
-                  })()}
-                </div>
-              </div>
-            )}
+                return (
+                  <TableComponent
+                    data={filteredSections}
+                    columns={sectionsColumns}
+                    getRowId={(s) => s.id}
+                    rowActions={sectionsRowActions}
+                    selectedIds={selectedSectionIds}
+                    onSelectionChange={setSelectedSectionIds}
+                    bulkActions={[
+                      {
+                        label: "Delete Selected",
+                        icon: <Trash2 className="w-3.5 h-3.5" />,
+                        variant: "danger",
+                        onClick: (ids) => {
+                          const customSelected = allSecs.filter((s) => ids.has(s.id) && s.source !== "system");
+                          if (customSelected.length === 0) {
+                            toast.info("Selected sections are system sections and cannot be deleted");
+                            return;
+                          }
+                          if (confirm(`Delete ${customSelected.length} selected section(s)?`)) {
+                            customSelected.forEach((s) => deleteCustomSection(currentModule, s.id));
+                            setSelectedSectionIds(new Set());
+                            toast.success(`Deleted ${customSelected.length} section(s)`);
+                          }
+                        },
+                      },
+                    ]}
+                    emptyMessage="No sections found for this entity."
+                  />
+                );
+              })()}
+            </div>
+          </div>
+        )}
 
-            {/* Audit Logs Tab */}
-            {activeTab === "audit-logs" && (
-              <AdminAuditLogs isSettingsTab={true} />
-            )}
+        {/* Audit Logs Tab */}
+        {activeTab === "audit-logs" && (
+          <AdminAuditLogs isSettingsTab={true} />
+        )}
 
-            {/* Notifications Tab */}
-            {activeTab === "notifications" && (
-              <NotificationsSettingsTab />
-            )}
+        {/* Notifications Tab */}
+        {activeTab === "notifications" && (
+          <NotificationsSettingsTab />
+        )}
 
-            {/* Integrations Tab */}
-            {activeTab === "integrations" && (
+        {/* Integrations Tab */}
+        {activeTab === "integrations" && (
+          <div className="space-y-6">
+            {/* Integration Category Tabs (Pill Buttons) */}
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { id: "all" as const, label: "All Integrations", icon: Layers },
+                { id: "ehr" as const, label: "EHR", icon: Stethoscope },
+                { id: "crm" as const, label: "CRM / Data Source", icon: LinkIcon },
+                { id: "telephony" as const, label: "Telephony", icon: Phone },
+                { id: "mailbox" as const, label: "Mailbox", icon: Mail },
+                { id: "sms" as const, label: "SMS", icon: MessageSquare },
+                { id: "marketing" as const, label: "Marketing", icon: Megaphone },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = integrationTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setIntegrationTab(tab.id)}
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-[#1456f0] text-white shadow-xs"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Integration Cards */}
+            {integrationTab === "telephony" ? (
               <div className="space-y-6">
-                {/* Integration Category Tabs */}
-                <div className="border-b border-border">
-                  <div className="flex gap-6">
-                    <button
-                      onClick={() => setIntegrationTab("all")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "all"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      All Integrations
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("ehr")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "ehr"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      EHR
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("crm")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "crm"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      CRM / Data Source
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("telephony")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "telephony"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      Telephony
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("mailbox")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "mailbox"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      Mailbox
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("sms")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "sms"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      SMS
-                    </button>
-                    <button
-                      onClick={() => setIntegrationTab("marketing")}
-                      className={`pb-3 px-1 border-b-2 transition-colors ${integrationTab === "marketing"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      Marketing
-                    </button>
-                  </div>
-                </div>
-
-                {/* Integration Cards */}
-                {integrationTab === "telephony" ? (
-                  <div className="space-y-6">
-                    <TelephonyIntegrationPanel />
-                    {renderPhoneNumbersSection()}
+                <TelephonyIntegrationPanel onBuyNumber={() => setShowBuyNumberModal(true)} />
+                {renderPhoneNumbersSection()}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -7988,52 +7759,52 @@ export default function Settings() {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {(() => {
-                      const filteredList = integrations.filter((integration) => {
-                        const matchesCategory = integrationTab === "all" || integration.category === integrationTab;
-                        const matchesSearch = !integrationSearchQuery.trim() ||
-                          integration.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
-                          integration.description.toLowerCase().includes(integrationSearchQuery.toLowerCase());
-                        return matchesCategory && matchesSearch;
-                      });
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {(() => {
+                    const filteredList = integrations.filter((integration) => {
+                      const matchesCategory = integrationTab === "all" || integration.category === integrationTab;
+                      const matchesSearch = !integrationSearchQuery.trim() ||
+                        integration.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
+                        integration.description.toLowerCase().includes(integrationSearchQuery.toLowerCase());
+                      return matchesCategory && matchesSearch;
+                    });
 
-                      if (filteredList.length === 0) {
-                        return (
-                          <div className="col-span-full p-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-2">
-                            <p className="text-xs font-semibold text-slate-700">No integrations found</p>
-                            <p className="text-xs text-slate-400">
-                              No integration matches &quot;{integrationSearchQuery}&quot;. Try searching for Cliniko, Healthie, or Phorest.
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => setIntegrationSearchQuery("")}
-                              className="text-xs font-semibold text-slate-900 underline hover:no-underline mt-2 cursor-pointer"
-                            >
-                              Clear search query
-                            </button>
-                          </div>
-                        );
-                      }
+                    if (filteredList.length === 0) {
+                      return (
+                        <div className="col-span-full p-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-2">
+                          <p className="text-xs font-semibold text-slate-700">No integrations found</p>
+                          <p className="text-xs text-slate-400">
+                            No integration matches &quot;{integrationSearchQuery}&quot;. Try searching for Cliniko, Healthie, or Phorest.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setIntegrationSearchQuery("")}
+                            className="text-xs font-semibold text-slate-900 underline hover:no-underline mt-2 cursor-pointer"
+                          >
+                            Clear search query
+                          </button>
+                        </div>
+                      );
+                    }
 
-                      const customIconIds = new Set([
-                        "gmail",
-                        "outlook",
-                        "twilio-sms",
-                        "cliniko",
-                        "healthie",
-                        "epic",
-                        "athena",
-                        "phorest",
-                        "meta-leads",
-                        "whatsapp-business",
-                      ]);
+                    const customIconIds = new Set([
+                      "gmail",
+                      "outlook",
+                      "twilio-sms",
+                      "cliniko",
+                      "healthie",
+                      "epic",
+                      "athena",
+                      "phorest",
+                      "meta-leads",
+                      "whatsapp-business",
+                    ]);
 
-                      return filteredList.map((integration) => {
-                        const registryDef = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
-                        const storedConfig = registryDef ? getStoredIntegrationConfig(integration.id) : null;
+                    return filteredList.map((integration) => {
+                      const registryDef = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
+                      const storedConfig = registryDef ? getStoredIntegrationConfig(integration.id) : null;
 
-                        return (
+                      return (
                         <div
                           key={integration.id}
                           className="flex items-center justify-between gap-4 p-5 bg-card rounded-xl border border-border hover:border-primary/30 transition-colors"
@@ -8239,17 +8010,17 @@ export default function Settings() {
                             )}
                           </div>
                         </div>
-                        );
-                      });
-                    })()}
-                  </div>
+                      );
+                    });
+                  })()}
                 </div>
-                )}
               </div>
             )}
+          </div>
+        )}
 
-            {/* Reception Tab */}
-            {activeTab === "reception" && <ReceptionSettingsTab />}
+        {/* Reception Tab */}
+        {activeTab === "reception" && <ReceptionSettingsTab />}
         {/* Unified Integration Capability & Sync Config Drawer */}
         <IntegrationConfigDrawer
           isOpen={isRegistryDrawerOpen}
@@ -9172,15 +8943,14 @@ export default function Settings() {
                                   },
                                 },
                               })}
-                              className={`px-2.5 py-1 font-semibold transition-colors capitalize ${
-                                readScope === opt
+                              className={`px-2.5 py-1 font-semibold transition-colors capitalize ${readScope === opt
                                   ? opt === "deny"
                                     ? "bg-red-500 text-white"
                                     : opt === "own"
-                                    ? "bg-amber-500 text-white"
-                                    : "bg-blue-600 text-white"
+                                      ? "bg-amber-500 text-white"
+                                      : "bg-blue-600 text-white"
                                   : "bg-white text-gray-500 hover:bg-gray-50"
-                              }`}
+                                }`}
                             >
                               {opt}
                             </button>
@@ -11570,7 +11340,7 @@ export default function Settings() {
                               ? (!phorestConnectionTested
                                 ? "Test connection first to enable saving"
                                 : "Save Phorest credentials and activate synchronization.")
-                            : "Save and activate this provider"
+                              : "Save and activate this provider"
                       }
                     >
                       <Button

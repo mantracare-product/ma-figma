@@ -426,7 +426,7 @@ function AddSipTrunkView({
 
 // ─── Main Panel ───────────────────────────────────────────────────────────────
 
-export function TelephonyIntegrationPanel() {
+export function TelephonyIntegrationPanel({ onBuyNumber }: { onBuyNumber?: () => void } = {}) {
   const [mode, setMode] = useState<"list" | "add">("list");
   const [trunks, setTrunks] = useState<SipTrunk[]>(SEED_TRUNKS);
   const [directionFilter, setDirectionFilter] = useState<"all" | "inbound" | "outbound">("all");
@@ -508,14 +508,25 @@ export function TelephonyIntegrationPanel() {
           </div>
 
           {mode === "list" && (
-            <div className="relative">
-              <button
-                onClick={() => setShowDirectionPopover(!showDirectionPopover)}
-                className="inline-flex items-center gap-1.5 bg-[#111827] hover:bg-[#1f2937] text-white rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Add SIP Trunk
-              </button>
+            <div className="flex items-center gap-2.5 flex-shrink-0">
+              {onBuyNumber && (
+                <button
+                  type="button"
+                  onClick={onBuyNumber}
+                  className="inline-flex items-center gap-1.5 bg-[#1456f0] hover:bg-[#1046c8] text-white rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Buy a New Number
+                </button>
+              )}
+              <div className="relative">
+                <button
+                  onClick={() => setShowDirectionPopover(!showDirectionPopover)}
+                  className="inline-flex items-center gap-1.5 bg-[#111827] hover:bg-[#1f2937] text-white rounded-full px-4 py-2 text-sm font-medium transition-colors flex-shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add SIP Trunk
+                </button>
 
               {/* Popover */}
               {showDirectionPopover && (
@@ -557,6 +568,7 @@ export function TelephonyIntegrationPanel() {
                   </div>
                 </>
               )}
+              </div>
             </div>
           )}
         </div>

@@ -13,6 +13,8 @@ import DrawerShell from "../ui/DrawerShell";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 import { WebsiteTemplate } from "../../../lib/websiteTemplateStore";
 import { WebsiteChannel } from "../../../lib/websiteWidgetStore";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 interface WebsiteTemplateDrawerProps {
   isOpen: boolean;
@@ -21,6 +23,9 @@ interface WebsiteTemplateDrawerProps {
   channels: WebsiteChannel[];
   activeChannelId?: string;
   onSave: (tpl: WebsiteTemplate) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 const CATEGORIES = ["Greeting", "Scheduling", "Support", "Billing", "Follow-up"];
@@ -51,6 +56,9 @@ export default function WebsiteTemplateDrawer({
   channels,
   activeChannelId,
   onSave,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: WebsiteTemplateDrawerProps) {
   const [name, setName] = useState("");
   const [shortcut, setShortcut] = useState("");
@@ -328,6 +336,15 @@ export default function WebsiteTemplateDrawer({
               </div>
             </div>
           </div>
+
+          {isAdminMode && onScopingRulesChange && (
+            <div className="lg:col-span-12">
+              <AdminScopeSection
+                scopingRules={scopingRules}
+                onScopingRulesChange={onScopingRulesChange}
+              />
+            </div>
+          )}
         </div>
       </DrawerShell>
 

@@ -42,6 +42,8 @@ import { getStoredDepartments } from "../../../lib/departmentStore";
 import { getContactCategories } from "../../../lib/contactCategoriesStore";
 import DocumentSelectFieldsModal from "../ui/DocumentSelectFieldsModal";
 import HandoffConditionsSection from "./HandoffConditionsSection";
+import AdminScopeSection from "../../pages/admin/components/AdminScopeSection";
+import type { ScopingRule } from "../../context/FieldRegistryContext";
 
 export interface WebsiteAgentDrawerProps {
   isOpen: boolean;
@@ -49,6 +51,9 @@ export interface WebsiteAgentDrawerProps {
   rule: WebsiteAgentRule | null;
   onSave: (rule: WebsiteAgentRule) => void;
   onDelete?: (ruleId: string) => void;
+  isAdminMode?: boolean;
+  scopingRules?: ScopingRule[];
+  onScopingRulesChange?: (rules: ScopingRule[]) => void;
 }
 
 interface DropdownPos {
@@ -79,6 +84,9 @@ export default function WebsiteAgentDrawer({
   rule,
   onSave,
   onDelete,
+  isAdminMode = false,
+  scopingRules = [],
+  onScopingRulesChange,
 }: WebsiteAgentDrawerProps) {
   const isEditing = Boolean(rule);
   const { rules } = useWebsiteAgentStore();
@@ -1078,6 +1086,8 @@ export default function WebsiteAgentDrawer({
                 toggleLabel="Hand off to a team member"
                 toggleTooltip="Escalate the live website conversation when a condition matches."
                 promptPlaceholder="e.g. Visitor asks to speak with billing or clinical staff"
+                isAdminMode={isAdminMode}
+                scopingRules={scopingRules}
                 emptyUsersText={
                   channelTeamMembers.length === 0
                     ? "No team members added to this Website channel yet. Add members in Channel settings first."
@@ -1221,6 +1231,13 @@ export default function WebsiteAgentDrawer({
             </div>
           )}
         </div>
+
+        {isAdminMode && onScopingRulesChange && (
+          <AdminScopeSection
+            scopingRules={scopingRules}
+            onScopingRulesChange={onScopingRulesChange}
+          />
+        )}
       </div>
 
       <DocumentSelectFieldsModal
