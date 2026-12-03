@@ -61,6 +61,8 @@ import { useSidebar } from "../../context/SidebarContext";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
 import AddToSidebarModal from "./AddToSidebarModal";
+import ChooseLayoutControl from "../common/ChooseLayoutControl";
+import { isOrgAdminRole, resolveEffectiveLayout, saveUserLayoutPreference } from "../../../lib/layoutTemplatesStore";
 import { toast } from "sonner";
 import { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
 
@@ -404,7 +406,29 @@ export default function Sidebar() {
     reorderSections,
     deleteSection,
     addToSidebar,
+    updateConfig,
   } = useSidebarMenu();
+
+  const sidebarLayoutAppliedRef = useRef<string>("");
+  useEffect(() => {
+    const orgId = activeOrganization?.id || "org-default";
+    const userId = String(user?.id || user?.email || "admin-1");
+    const key = `${orgId}::${userId}`;
+    if (sidebarLayoutAppliedRef.current === key) return;
+    sidebarLayoutAppliedRef.current = key;
+
+    const resolved = resolveEffectiveLayout(
+      "sidebar",
+      orgId,
+      userId,
+      (user as any)?.department || "",
+      isOrgAdminRole(user?.role)
+    );
+    if (resolved && resolved.payload && Array.isArray(resolved.payload.sections)) {
+      updateConfig(resolved.payload);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeOrganization, user?.id, user?.email, user?.role]);
 
   const [isAddingSection, setIsAddingSection] = useState(false);
   const [showAddToSidebarModal, setShowAddToSidebarModal] = useState(false);
@@ -1314,28 +1338,47 @@ export default function Sidebar() {
         {/* ── Fixed/Pinned Bottom Controls (Configure controls OR User Dropdown) ── */}
         {isConfiguring ? (
           /* Configuring Sticky Bottom Bar */
-          <div className="p-3 border-t border-gray-200/90 bg-white flex items-center justify-between gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                resetToDefault();
-                toast.success("Sidebar reset to default");
-              }}
-              className="px-3 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
-            >
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsConfiguring(false);
-                toast.success("Sidebar navigation saved");
-              }}
-              className="flex-1 px-4 py-1.5 bg-[#1E293B] hover:bg-black text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>Done</span>
-            </button>
+          <div className="p-3 border-t border-gray-200/90 bg-white space-y-2 shrink-0">
+            <ChooseLayoutControl
+              entity="sidebar"
+              currentPayload={config}
+              onApplyPayload={(nextCfg) => updateConfig(nextCfg)}
+              onResetToStandard={() => resetToDefault()}
+              compact
+              align="left"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  resetToDefault();
+                  saveUserLayoutPreference(
+                    "sidebar",
+                    activeOrganization?.id || "org-default",
+                    String(user?.id || user?.email || "admin-1"),
+                    {
+                      selectedLayoutId: "__standard__",
+                      updatedAt: new Date().toISOString(),
+                    }
+                  );
+                  toast.success("Sidebar reset to Standard Layout");
+                }}
+                className="px-3 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsConfiguring(false);
+                  toast.success("Sidebar navigation saved");
+                }}
+                className="flex-1 px-4 py-1.5 bg-[#1E293B] hover:bg-black text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>Done</span>
+              </button>
+            </div>
           </div>
         ) : collapsed ? (
           <CollapsedUserMenu

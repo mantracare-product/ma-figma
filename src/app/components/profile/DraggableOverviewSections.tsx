@@ -58,6 +58,12 @@ import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
 import { AdminFieldDrawer } from "../../pages/admin/components/AdminFieldDrawer";
 import { InfoTooltip } from "../help/InfoTooltip";
+import ChooseLayoutControl from "../common/ChooseLayoutControl";
+import {
+  LayoutEntity,
+  isOrgAdminRole,
+  resolveEffectiveLayout,
+} from "../../../lib/layoutTemplatesStore";
 import { FieldInputRenderer } from "../fields/FieldInputRenderer";
 import { RichTextEditor } from "../fields/RichTextEditor";
 import {
@@ -392,6 +398,40 @@ export default function DraggableOverviewSections({
   const { getAllFields, getAllSections, addCustomSection, updateCustomSection, deleteCustomSection, updateCustomField } = useFieldRegistry();
   const { activeOrganization } = useOrganization();
   const { user } = useAuth();
+
+  const layoutEntity: LayoutEntity | null =
+    mode === "client" || mode === "appointment" || mode === "invoice" || mode === "process"
+      ? mode
+      : null;
+  const layoutAppliedKeyRef = React.useRef<string>("");
+  const standardSectionsRef = React.useRef<OverviewSection[] | null>(null);
+
+  useEffect(() => {
+    if (!standardSectionsRef.current && sections.length > 0) {
+      standardSectionsRef.current = sections;
+    }
+  }, [sections]);
+
+  useEffect(() => {
+    if (!layoutEntity) return;
+    const orgId = activeOrganization?.id || "org-default";
+    const userId = String(user?.id || user?.email || "admin-1");
+    const applyKey = `${layoutEntity}::${orgId}::${userId}`;
+    if (layoutAppliedKeyRef.current === applyKey) return;
+    layoutAppliedKeyRef.current = applyKey;
+
+    const resolved = resolveEffectiveLayout<OverviewSection[]>(
+      layoutEntity,
+      orgId,
+      userId,
+      (user as any)?.department || "",
+      isOrgAdminRole(user?.role)
+    );
+    if (resolved && Array.isArray(resolved.payload) && resolved.payload.length > 0) {
+      onSectionsChange(resolved.payload);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layoutEntity, activeOrganization, user?.id, user?.email, user?.role]);
   const isUserAdmin = Boolean(
     user?.role?.toLowerCase().includes("admin") ||
     user?.role?.toLowerCase().includes("system") ||
@@ -2662,8 +2702,21 @@ export default function DraggableOverviewSections({
         })}
       </div>
 
-      {/* Add Section Button (At the bottom right of sections column) */}
-      <div className="flex justify-end pt-1 px-1">
+      {/* Choose Layout & Add Section Buttons (At the bottom right of sections column) */}
+      <div className="flex items-center justify-end gap-3 pt-1 px-1">
+        {layoutEntity && (
+          <ChooseLayoutControl<OverviewSection[]>
+            entity={layoutEntity}
+            currentPayload={sections}
+            onApplyPayload={onSectionsChange}
+            onResetToStandard={() => {
+              if (standardSectionsRef.current) {
+                onSectionsChange(standardSectionsRef.current);
+              }
+            }}
+            align="right"
+          />
+        )}
         <button
           type="button"
           onClick={() => setAddSectionModalOpen(true)}
