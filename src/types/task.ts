@@ -88,6 +88,8 @@ export interface TaskChecklistItem {
   text: string;
   isCompleted: boolean;
   isImportant: boolean;
+  description?: string;
+  resource?: TaskStudioItemResource;
 }
 
 export interface TaskChecklist {
@@ -133,12 +135,53 @@ export interface TaskTimePlanningConfig {
   startDate?: string;
   dueDate?: string;
   durationDays?: number;
+  timeTakenValue?: number;
+  timeTakenUnit?: "hour" | "day" | "week";
   assigneeCanEditDates: boolean;
+  askReasonForChange?: boolean;
+  defaultDeadlineValue?: number;
+  defaultDeadlineUnit?: "hours" | "days" | "weeks";
   skipWeekends: boolean;
   skipOffDays?: boolean;
   weeklyOffDays?: string[];
   customOffDates?: string[];
   useSubtaskDates: boolean;
+}
+
+export interface TaskDeadlineSettings {
+  useDefaultDeadline: boolean;
+  defaultDeadlineValue: number;
+  defaultDeadlineUnit: "hours" | "days" | "weeks";
+  assigneeCanChangeDeadline: boolean;
+  askReasonForChange: boolean;
+  skipOffDay: boolean;
+  timePlanningEnabled?: boolean;
+  timeTakenValue?: number;
+  timeTakenUnit?: "hour" | "day" | "week";
+}
+
+export interface TaskTemplate {
+  id: string;
+  title: string;
+  description: string;
+  categoryId?: string;
+  categoryName?: string;
+  isImportant: boolean;
+  scopeLevel: "admin" | "client";
+  scopingRules?: any[];
+  checklists: TaskChecklist[];
+  studioItems?: TaskStudioItem[];
+  attachments: TaskFileAttachment[];
+  deadlineSettings?: TaskDeadlineSettings;
+  timePlanning?: TaskTimePlanningConfig;
+  recurrence?: TaskRecurrenceConfig;
+  createdBy: {
+    id: string;
+    name: string;
+    role?: string;
+  };
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface TaskFileAttachment {
@@ -183,6 +226,7 @@ export interface TaskEntity {
   deadline?: string;
   deadlineDate?: string;
   deadlineTime?: string;
+  deadlineSettings?: TaskDeadlineSettings;
   scopingRules?: any[];
   createdAt: string;
   updatedAt: string;

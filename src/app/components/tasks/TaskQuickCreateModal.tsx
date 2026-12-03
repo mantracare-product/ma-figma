@@ -12,17 +12,33 @@ import {
   Trash2,
   Check,
   Search,
+  Settings,
+  MoreVertical,
+  Clock,
+  FileText,
+  Video,
+  Image as ImageIcon,
+  Link as LinkIcon,
+  BookmarkPlus,
+  FileCode,
+  LayoutTemplate,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTeamMembers } from "../../../lib/teamStore";
 import { initialClients } from "../../../data/canonicalClients";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, Stage } from "../../../lib/useProcessStore";
+import { useResources } from "../../../lib/resourcesStore";
+import { useTaskTemplates } from "../../../lib/taskTemplatesStore";
 import { useAuth } from "../../context/AuthContext";
 import {
   TaskEntity,
   TaskFileAttachment,
   TaskResponsiblePerson,
   TaskStudioItem,
+  TaskStudioItemResource,
+  TaskStudioResourceType,
+  TaskDeadlineSettings,
+  TaskTemplate,
 } from "../../../types/task";
 import {
   TaskAssigneePicker,
@@ -36,11 +52,21 @@ export interface QuickTaskDraft {
   isImportant: boolean;
   assigneeType: "team" | "contact";
   assigneeMemberId: string;
+  assigneeMemberIds?: string[];
   assigneeContactId: string;
+  assigneeContactIds?: string[];
   deadlineDate: string;
   deadlineTime: string;
+  deadlineSettings?: TaskDeadlineSettings;
   workflowId: string;
-  checklistItems: Array<{ id: string; text: string; checklistId?: string; checklistTitle?: string }>;
+  checklistItems: Array<{
+    id: string;
+    text: string;
+    description?: string;
+    resource?: TaskStudioItemResource;
+    checklistId?: string;
+    checklistTitle?: string;
+  }>;
   attachments: TaskFileAttachment[];
 }
 
@@ -48,11 +74,27 @@ interface TaskQuickCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateTask: (taskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt">) => void;
+  onSaveAsTemplate?: (templateData: Omit<TaskTemplate, "id" | "createdAt" | "updatedAt">) => void;
+  initialTemplate?: TaskTemplate | null;
   onOpenDetailedForm: (draft: QuickTaskDraft) => void;
   defaultWorkflowId?: string;
   defaultWorkflowName?: string;
   taskStages?: Stage[];
   isAdmin?: boolean;
+}
+
+function getDeadlineHoursRemaining(dateStr: string, timeStr: string): number | null {
+  if (!dateStr) return null;
+  const target = new Date(`${dateStr}T${timeStr || "18:30"}:00`);
+  if (Number.isNaN(target.getTime())) return null;
+  const diffHours = (target.getTime() - Date.now()) / (1000 * 60 * 60);
+  return Math.max(1, Math.round(diffHours));
+}
+
+function convertDurationToHours(value: number, unit: "hour" | "day" | "week"): number {
+  if (unit === "hour") return value;
+  if (unit === "day") return value * 24;
+  return value * 24 * 7;
 }
 
 function getDefaultDeadlineDate(): string {
@@ -76,6 +118,8 @@ export default function TaskQuickCreateModal({
   isOpen,
   onClose,
   onCreateTask,
+  onSaveAsTemplate,
+  initialTemplate,
   onOpenDetailedForm,
   defaultWorkflowId,
   defaultWorkflowName,
@@ -85,6 +129,8 @@ export default function TaskQuickCreateModal({
   const { user } = useAuth();
   const { teamMembers: allTeamMembers } = useTeamMembers();
   const { processes } = useProcessStore();
+  const { resources: libraryResources } = useResources();
+  const { templates: taskTemplates } = useTaskTemplates();
 
   const teamMembers = useMemo(
     () => allTeamMembers.filter((m) => m.status !== false),
@@ -102,34 +148,118 @@ export default function TaskQuickCreateModal({
   const [assigneeType, setAssigneeType] = useState<"team" | "contact">("team");
   const [assigneeMode, setAssigneeMode] = useState<AssigneePickerMode>("user");
   const [selectedDepartment, setSelectedDepartment] = useState("");
-  const [assigneeMemberId, setAssigneeMemberId] = useState("");
-  const [assigneeContactId, setAssigneeContactId] = useState("");
+  const [assigneeMemberIds, setAssigneeMemberIds] = useState<string[]>([]);
+  const [assigneeContactIds, setAssigneeContactIds] = useState<string[]>([]);
   const [assigneeSearch, setAssigneeSearch] = useState("");
   const [deadlineDate, setDeadlineDate] = useState(getDefaultDeadlineDate);
   const [deadlineTime, setDeadlineTime] = useState("18:30");
   const [workflowId, setWorkflowId] = useState(defaultWorkflowId || "");
 
+  // Deadline preferences + Time planning
+  const [deadlineSettings, setDeadlineSettings] = useState<TaskDeadlineSettings>({
+    useDefaultDeadline: true,
+    defaultDeadlineValue: 5,
+    defaultDeadlineUnit: "days",
+    assigneeCanChangeDeadline: true,
+    askReasonForChange: false,
+    skipOffDay: true,
+    timePlanningEnabled: false,
+    timeTakenValue: 2,
+    timeTakenUnit: "hour",
+  });
+
   const [showAssigneeMenu, setShowAssigneeMenu] = useState(false);
   const [showDeadlinePicker, setShowDeadlinePicker] = useState(false);
+  const [showDeadlineSettings, setShowDeadlineSettings] = useState(false);
   const [showProjectMenu, setShowProjectMenu] = useState(false);
+  const [showResourcesMenu, setShowResourcesMenu] = useState(false);
+  const [showTemplateMenu, setShowTemplateMenu] = useState(false);
   const [showChecklistBox, setShowChecklistBox] = useState(false);
+  const [openItemMenuId, setOpenItemMenuId] = useState<string | null>(null);
+  const [openDraftItemMenuChkId, setOpenDraftItemMenuChkId] = useState<string | null>(null);
+  const [draftItemOptions, setDraftItemOptions] = useState<
+    Record<
+      string,
+      {
+        enabledSections: string[];
+        description: string;
+        html: string;
+        resource?: TaskStudioItemResource;
+      }
+    >
+  >({});
+  const [itemEnabledSections, setItemEnabledSections] = useState<Record<string, string[]>>({});
   const [checklists, setChecklists] = useState<
-    Array<{ id: string; title: string; items: Array<{ id: string; text: string }> }>
+    Array<{
+      id: string;
+      title: string;
+      items: Array<{
+        id: string;
+        text: string;
+        description?: string;
+        html?: string;
+        resource?: TaskStudioItemResource;
+      }>;
+    }>
   >([]);
   const [itemInputs, setItemInputs] = useState<Record<string, string>>({});
   const [attachments, setAttachments] = useState<TaskFileAttachment[]>([]);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const itemFileInputRef = useRef<HTMLInputElement>(null);
+  const [pendingItemFileTarget, setPendingItemFileTarget] = useState<{ chkId: string; itemId: string } | null>(null);
   const assigneeRef = useRef<HTMLDivElement>(null);
   const deadlineRef = useRef<HTMLDivElement>(null);
   const projectRef = useRef<HTMLDivElement>(null);
+  const resourcesRef = useRef<HTMLDivElement>(null);
+  const templateRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
-    setTitle("");
-    setDescription("");
-    setIsImportant(false);
+    if (initialTemplate) {
+      setTitle(initialTemplate.title || "");
+      setDescription(initialTemplate.description || "");
+      setIsImportant(Boolean(initialTemplate.isImportant));
+      setWorkflowId(initialTemplate.categoryId || defaultWorkflowId || taskProcesses[0]?.id || "");
+      setChecklists(
+        (initialTemplate.checklists || []).map((c) => ({
+          id: c.id || `chk-${Date.now()}-${Math.random()}`,
+          title: c.title,
+          items: (c.items || []).map((it) => ({
+            id: it.id || `qchk-${Date.now()}-${Math.random()}`,
+            text: it.text,
+            description: it.description,
+            resource: it.resource,
+          })),
+        }))
+      );
+      setShowChecklistBox((initialTemplate.checklists || []).length > 0);
+      setAttachments(initialTemplate.attachments || []);
+      if (initialTemplate.deadlineSettings) {
+        setDeadlineSettings(initialTemplate.deadlineSettings);
+      }
+    } else {
+      setTitle("");
+      setDescription("");
+      setIsImportant(false);
+      setWorkflowId(defaultWorkflowId || taskProcesses[0]?.id || "");
+      setShowChecklistBox(false);
+      setChecklists([]);
+      setAttachments([]);
+      setDeadlineSettings({
+        useDefaultDeadline: true,
+        defaultDeadlineValue: 5,
+        defaultDeadlineUnit: "days",
+        assigneeCanChangeDeadline: true,
+        askReasonForChange: false,
+        skipOffDay: true,
+        timePlanningEnabled: false,
+        timeTakenValue: 2,
+        timeTakenUnit: "hour",
+      });
+    }
+
     const defaultMember =
       teamMembers.find((m) => {
         const emailMatch = user?.email && m.email?.toLowerCase() === user.email.toLowerCase();
@@ -139,28 +269,36 @@ export default function TaskQuickCreateModal({
     setAssigneeType("team");
     setAssigneeMode("user");
     setSelectedDepartment("");
-    setAssigneeMemberId(defaultMember ? String(defaultMember.id) : "");
-    setAssigneeContactId(initialClients[0]?.id || "");
+    setAssigneeMemberIds(initialTemplate ? [] : defaultMember ? [String(defaultMember.id)] : []);
+    setAssigneeContactIds(initialTemplate ? [] : initialClients[0]?.id ? [initialClients[0].id] : []);
     setAssigneeSearch("");
     setDeadlineDate(getDefaultDeadlineDate());
     setDeadlineTime("18:30");
-    setWorkflowId(defaultWorkflowId || taskProcesses[0]?.id || "");
     setShowAssigneeMenu(false);
     setShowDeadlinePicker(false);
+    setShowDeadlineSettings(false);
     setShowProjectMenu(false);
-    setShowChecklistBox(false);
-    setChecklists([]);
+    setShowResourcesMenu(false);
+    setShowTemplateMenu(false);
+    setOpenItemMenuId(null);
+    setOpenDraftItemMenuChkId(null);
+    setDraftItemOptions({});
+    setItemEnabledSections({});
     setItemInputs({});
-    setAttachments([]);
     setTimeout(() => titleInputRef.current?.focus(), 30);
-  }, [isOpen, defaultWorkflowId, teamMembers, taskProcesses, user?.email]);
+  }, [isOpen, initialTemplate, defaultWorkflowId, teamMembers, taskProcesses, user?.email]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       const t = e.target as Node;
       if (assigneeRef.current && !assigneeRef.current.contains(t)) setShowAssigneeMenu(false);
-      if (deadlineRef.current && !deadlineRef.current.contains(t)) setShowDeadlinePicker(false);
+      if (deadlineRef.current && !deadlineRef.current.contains(t)) {
+        setShowDeadlinePicker(false);
+        setShowDeadlineSettings(false);
+      }
       if (projectRef.current && !projectRef.current.contains(t)) setShowProjectMenu(false);
+      if (resourcesRef.current && !resourcesRef.current.contains(t)) setShowResourcesMenu(false);
+      if (templateRef.current && !templateRef.current.contains(t)) setShowTemplateMenu(false);
     };
     document.addEventListener("mousedown", handleOutside);
     return () => document.removeEventListener("mousedown", handleOutside);
@@ -168,21 +306,74 @@ export default function TaskQuickCreateModal({
 
   if (!isOpen) return null;
 
-  const selectedMember = teamMembers.find((m) => String(m.id) === String(assigneeMemberId));
-  const selectedContact = initialClients.find((c) => c.id === assigneeContactId);
+  const selectedMembers = teamMembers.filter((m) => assigneeMemberIds.includes(String(m.id)));
+  const selectedContacts = initialClients.filter((c) => assigneeContactIds.includes(c.id));
   const departmentMembers = selectedDepartment
     ? getMembersForDepartment(teamMembers, selectedDepartment)
     : [];
   const selectedAssigneeName =
     assigneeMode === "contact"
-      ? selectedContact?.name || "Select contact"
+      ? selectedContacts.length === 0
+        ? "Select contact"
+        : selectedContacts.length === 1
+        ? selectedContacts[0].name
+        : `${selectedContacts[0].name} +${selectedContacts.length - 1}`
       : assigneeMode === "department"
       ? selectedDepartment
         ? `${selectedDepartment} (${departmentMembers.length})`
         : "Select department"
-      : selectedMember?.name || "Select assignee";
+      : selectedMembers.length === 0
+      ? "Select assignee"
+      : selectedMembers.length === 1
+      ? selectedMembers[0].name
+      : `${selectedMembers[0].name} +${selectedMembers.length - 1}`;
+
+  const applyTemplateToModal = (tpl: TaskTemplate) => {
+    setTitle(tpl.title || "");
+    setDescription(tpl.description || "");
+    setIsImportant(Boolean(tpl.isImportant));
+    if (tpl.categoryId) setWorkflowId(tpl.categoryId);
+    if (tpl.checklists && tpl.checklists.length > 0) {
+      setChecklists(
+        tpl.checklists.map((c) => ({
+          id: c.id || `chk-${Date.now()}-${Math.random()}`,
+          title: c.title,
+          items: (c.items || []).map((it) => ({
+            id: it.id || `qchk-${Date.now()}-${Math.random()}`,
+            text: it.text,
+            description: it.description,
+            resource: it.resource,
+          })),
+        }))
+      );
+      setShowChecklistBox(true);
+    } else {
+      setChecklists([]);
+    }
+    setAttachments(tpl.attachments || []);
+    if (tpl.deadlineSettings) {
+      setDeadlineSettings(tpl.deadlineSettings);
+    }
+    setShowTemplateMenu(false);
+    toast.success(`Applied template "${tpl.title}"`);
+  };
   const selectedProject =
     taskProcesses.find((p) => p.id === workflowId) || taskProcesses[0];
+  const selectedCategoryLabel =
+    selectedProject?.name === "Task Workflow" ? "General Tasks" : selectedProject?.name || "Choose Category";
+
+  // Time planning validation against deadline
+  const deadlineHoursRemaining = getDeadlineHoursRemaining(deadlineDate, deadlineTime);
+  const plannedHours = deadlineSettings.timePlanningEnabled
+    ? convertDurationToHours(
+        deadlineSettings.timeTakenValue || 0,
+        deadlineSettings.timeTakenUnit || "hour"
+      )
+    : 0;
+  const isTimePlanningExceedingDeadline =
+    Boolean(deadlineSettings.timePlanningEnabled) &&
+    deadlineHoursRemaining !== null &&
+    plannedHours > deadlineHoursRemaining;
 
   const filteredMembers = teamMembers.filter((m) =>
     !assigneeSearch.trim() || m.name.toLowerCase().includes(assigneeSearch.toLowerCase())
@@ -213,14 +404,43 @@ export default function TaskQuickCreateModal({
   const handleAddChecklistItem = (chkId: string) => {
     const text = (itemInputs[chkId] || "").trim();
     if (!text) return;
+    const draftCfg = draftItemOptions[chkId];
+    const newItemId = `qchk-${Date.now()}-${Math.random()}`;
+    const enabled = draftCfg?.enabledSections || [];
+    const resourceVal =
+      enabled.includes("html") && draftCfg?.html
+        ? { type: "html" as const, source: "url" as const, value: draftCfg.html, name: "HTML Block" }
+        : draftCfg?.resource;
+
     setChecklists((prev) =>
       prev.map((c) =>
         c.id === chkId
-          ? { ...c, items: [...c.items, { id: `qchk-${Date.now()}-${Math.random()}`, text }] }
+          ? {
+              ...c,
+              items: [
+                ...c.items,
+                {
+                  id: newItemId,
+                  text,
+                  description: enabled.includes("description") ? draftCfg?.description || "" : undefined,
+                  html: enabled.includes("html") ? draftCfg?.html || "" : undefined,
+                  resource: resourceVal,
+                },
+              ],
+            }
           : c
       )
     );
+    if (enabled.length > 0) {
+      setItemEnabledSections((prev) => ({ ...prev, [newItemId]: enabled }));
+    }
     setItemInputs((prev) => ({ ...prev, [chkId]: "" }));
+    setDraftItemOptions((prev) => {
+      const copy = { ...prev };
+      delete copy[chkId];
+      return copy;
+    });
+    setOpenDraftItemMenuChkId(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -247,6 +467,56 @@ export default function TaskQuickCreateModal({
     e.target.value = "";
   };
 
+  const handleItemFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f || !pendingItemFileTarget) return;
+    const { chkId, itemId } = pendingItemFileTarget;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : URL.createObjectURL(f);
+      const rType: TaskStudioResourceType = f.type.startsWith("video/")
+        ? "video"
+        : f.type.startsWith("image/")
+          ? "image"
+          : "file";
+      const resObj: TaskStudioItemResource = {
+        type: rType,
+        source: "upload",
+        value: dataUrl,
+        name: f.name,
+        size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+        mimeType: f.type || "application/octet-stream",
+      };
+      if (itemId === "__DRAFT__") {
+        setDraftItemOptions((prev) => ({
+          ...prev,
+          [chkId]: {
+            enabledSections: prev[chkId]?.enabledSections || [rType],
+            description: prev[chkId]?.description || "",
+            html: prev[chkId]?.html || "",
+            resource: resObj,
+          },
+        }));
+      } else {
+        setChecklists((prev) =>
+          prev.map((c) =>
+            c.id === chkId
+              ? {
+                  ...c,
+                  items: c.items.map((it) =>
+                    it.id === itemId ? { ...it, resource: resObj } : it
+                  ),
+                }
+              : c
+          )
+        );
+      }
+      setPendingItemFileTarget(null);
+    };
+    reader.readAsDataURL(f);
+    e.target.value = "";
+  };
+
   const handleCreate = () => {
     if (!title.trim()) {
       toast.error("Please enter a task name");
@@ -254,37 +524,36 @@ export default function TaskQuickCreateModal({
       return;
     }
 
+    if (isTimePlanningExceedingDeadline) {
+      toast.error("Time planning duration must be within the deadline.");
+      setShowDeadlineSettings(true);
+      return;
+    }
+
     const responsiblePeople: TaskResponsiblePerson[] =
       assigneeType === "contact"
-        ? selectedContact
-          ? [
-              {
-                id: selectedContact.id,
-                name: selectedContact.name,
-                category: selectedContact.contactType || "Client",
-                type: "contact",
-              },
-            ]
-          : []
-        : selectedMember
-        ? [
-            {
-              id: String(selectedMember.id),
-              name: selectedMember.name,
-              role: selectedMember.role || selectedMember.department || "Team Member",
-              type: "member",
-            },
-          ]
-        : [];
+        ? selectedContacts.map((c) => ({
+            id: c.id,
+            name: c.name,
+            category: c.contactType || "Client",
+            type: "contact" as const,
+          }))
+        : selectedMembers.map((m) => ({
+            id: String(m.id),
+            name: m.name,
+            role: m.role || m.department || "Team Member",
+            type: "member" as const,
+          }));
 
     const firstStage = selectedProject?.stages?.[0] || taskStages[0];
     const studioItems: TaskStudioItem[] = checklists.flatMap((chk) =>
       chk.items.map((c) => ({
         id: c.id,
         title: c.text,
-        description: "",
+        description: c.description || "",
         checklistId: chk.id,
         checklistTitle: chk.title.trim() || "Checklist",
+        resource: c.resource,
         isImportant: false,
         order: 0,
       }))
@@ -302,12 +571,30 @@ export default function TaskQuickCreateModal({
       stageName: firstStage?.name || "Task Created",
       stageId: firstStage?.id || "stage-1",
       workflowId: selectedProject?.id || defaultWorkflowId || "task-proc-1",
-      workflowName: selectedProject?.name || defaultWorkflowName || "General Tasks",
+      workflowName:
+        selectedProject?.name === "Task Workflow"
+          ? "General Tasks"
+          : selectedProject?.name || defaultWorkflowName || "General Tasks",
       isImportant,
       studioItems,
       deadline: deadlineDate ? formatDeadlineDisplay(deadlineDate, deadlineTime) : undefined,
       deadlineDate: deadlineDate || undefined,
       deadlineTime: deadlineTime || undefined,
+      deadlineSettings,
+      timePlanning: deadlineSettings.timePlanningEnabled
+        ? {
+            dueDate: deadlineDate || undefined,
+            timeTakenValue: deadlineSettings.timeTakenValue || 2,
+            timeTakenUnit: deadlineSettings.timeTakenUnit || "hour",
+            assigneeCanEditDates: deadlineSettings.assigneeCanChangeDeadline,
+            askReasonForChange: deadlineSettings.askReasonForChange,
+            defaultDeadlineValue: deadlineSettings.defaultDeadlineValue,
+            defaultDeadlineUnit: deadlineSettings.defaultDeadlineUnit,
+            skipWeekends: deadlineSettings.skipOffDay,
+            skipOffDays: deadlineSettings.skipOffDay,
+            useSubtaskDates: false,
+          }
+        : undefined,
       checklists: checklists
         .filter((chk) => chk.items.length > 0)
         .map((chk) => ({
@@ -318,6 +605,8 @@ export default function TaskQuickCreateModal({
             text: c.text,
             isCompleted: false,
             isImportant: false,
+            description: c.description,
+            resource: c.resource,
           })),
         })),
       observers: [],
@@ -357,26 +646,74 @@ export default function TaskQuickCreateModal({
       return;
     }
 
+    if (responsiblePeople.length > 1) {
+      responsiblePeople.forEach((person) => {
+        const indivAssignee =
+          person.type === "contact"
+            ? {
+                scopeLevel: "contact" as const,
+                clientId: person.id,
+                clientName: person.name,
+                assigneeName: person.name,
+              }
+            : {
+                scopeLevel: "org" as const,
+                userId: person.id,
+                assigneeName: person.name,
+              };
+        onCreateTask({
+          ...baseTaskFields,
+          scopeLevel: isAdmin ? "admin" : person.type === "contact" ? "portal" : "client",
+          assignee: indivAssignee,
+          assignees: [indivAssignee],
+          responsiblePeople: [person],
+          responsibleType: isAdmin ? "org_role" : person.type === "contact" ? "contact" : "team",
+        });
+      });
+      toast.success(
+        `Created ${responsiblePeople.length} tasks for ${responsiblePeople.map((p) => p.name).join(", ")}`
+      );
+      onClose();
+      return;
+    }
+
+    const primaryMember = selectedMembers[0];
+    const primaryContact = selectedContacts[0];
+    const allAssignees =
+      assigneeType === "contact"
+        ? selectedContacts.map((c) => ({
+            scopeLevel: "contact" as const,
+            clientId: c.id,
+            clientName: c.name,
+            assigneeName: c.name,
+          }))
+        : selectedMembers.map((m) => ({
+            scopeLevel: "org" as const,
+            userId: String(m.id),
+            assigneeName: m.name,
+          }));
+
     const newTaskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt"> = {
       ...baseTaskFields,
       scopeLevel: isAdmin ? "admin" : assigneeType === "contact" ? "portal" : "client",
       assignee:
         assigneeType === "contact"
-          ? selectedContact
+          ? primaryContact
             ? {
                 scopeLevel: "contact",
-                clientId: selectedContact.id,
-                clientName: selectedContact.name,
-                assigneeName: selectedContact.name,
+                clientId: primaryContact.id,
+                clientName: primaryContact.name,
+                assigneeName: primaryContact.name,
               }
-            : undefined
-          : selectedMember
+            : { scopeLevel: "org", assigneeName: "Unassigned" }
+          : primaryMember
           ? {
               scopeLevel: "org",
-              userId: String(selectedMember.id),
-              assigneeName: selectedMember.name,
+              userId: String(primaryMember.id),
+              assigneeName: primaryMember.name,
             }
-          : undefined,
+          : { scopeLevel: "org", assigneeName: "Unassigned" },
+      assignees: allAssignees,
       responsiblePeople,
       responsibleType: isAdmin ? "org_role" : assigneeType,
     };
@@ -386,11 +723,53 @@ export default function TaskQuickCreateModal({
     onClose();
   };
 
+  const handleSaveTemplate = () => {
+    if (!title.trim()) {
+      toast.error("Please enter a template name");
+      titleInputRef.current?.focus();
+      return;
+    }
+    if (!onSaveAsTemplate) return;
+    // Templates do NOT save deadline date/time or assignee
+    onSaveAsTemplate({
+      title: title.trim(),
+      description: description.trim(),
+      categoryId: selectedProject?.id || workflowId,
+      categoryName: selectedCategoryLabel,
+      isImportant,
+      scopeLevel: isAdmin ? "admin" : "client",
+      checklists: checklists
+        .filter((chk) => chk.items.length > 0)
+        .map((chk) => ({
+          id: chk.id,
+          title: chk.title.trim() || "Checklist",
+          items: chk.items.map((c) => ({
+            id: c.id,
+            text: c.text,
+            isCompleted: false,
+            isImportant: false,
+            description: c.description,
+            resource: c.resource,
+          })),
+        })),
+      attachments,
+      deadlineSettings,
+      createdBy: {
+        id: user?.email || (isAdmin ? "admin-1" : "member-1"),
+        name: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
+        role: user?.role || (isAdmin ? "SuperAdmin" : "Physician"),
+      },
+    });
+    onClose();
+  };
+
   const handleOpenDetailed = () => {
     const flattenedItems = checklists.flatMap((chk) =>
       chk.items.map((c) => ({
         id: c.id,
         text: c.text,
+        description: c.description,
+        resource: c.resource,
         checklistId: chk.id,
         checklistTitle: chk.title.trim() || "Checklist",
       }))
@@ -400,10 +779,13 @@ export default function TaskQuickCreateModal({
       description,
       isImportant,
       assigneeType,
-      assigneeMemberId,
-      assigneeContactId,
+      assigneeMemberId: assigneeMemberIds[0] || "",
+      assigneeMemberIds,
+      assigneeContactId: assigneeContactIds[0] || "",
+      assigneeContactIds,
       deadlineDate,
       deadlineTime,
+      deadlineSettings,
       workflowId: selectedProject?.id || workflowId,
       checklistItems: flattenedItems,
       attachments,
@@ -502,13 +884,18 @@ export default function TaskQuickCreateModal({
                     setAssigneeType(nextMode === "contact" ? "contact" : "team");
                   }}
                   teamMembers={teamMembers}
-                  selectedMemberIds={assigneeMemberId ? [assigneeMemberId] : []}
+                  multiSelectMembers
+                  selectedMemberIds={assigneeMemberIds}
                   onToggleMember={(m) => {
                     setAssigneeMode("user");
                     setAssigneeType("team");
                     setSelectedDepartment("");
-                    setAssigneeMemberId(String(m.id));
-                    setShowAssigneeMenu(false);
+                    const idStr = String(m.id);
+                    setAssigneeMemberIds((prev) =>
+                      prev.includes(idStr)
+                        ? prev.filter((id) => id !== idStr)
+                        : [...prev, idStr]
+                    );
                   }}
                   selectedDepartment={selectedDepartment}
                   onSelectDepartment={(dept) => {
@@ -519,32 +906,55 @@ export default function TaskQuickCreateModal({
                   }}
                   allowContact
                   contacts={initialClients}
-                  selectedContactId={assigneeContactId}
+                  selectedContactIds={assigneeContactIds}
                   onSelectContact={(c) => {
                     setAssigneeMode("contact");
                     setAssigneeType("contact");
                     setSelectedDepartment("");
-                    setAssigneeContactId(c.id);
-                    setShowAssigneeMenu(false);
+                    setAssigneeContactIds((prev) =>
+                      prev.includes(c.id)
+                        ? prev.filter((id) => id !== c.id)
+                        : [...prev, c.id]
+                    );
                   }}
                 />
               </div>
             )}
           </div>
 
-          {/* Deadline */}
+          {/* Deadline + Settings Gear */}
           <div className="flex items-center gap-4 relative" ref={deadlineRef}>
             <span className="text-xs font-medium text-slate-500 w-24 shrink-0">
               Deadline:
             </span>
-            <button
-              type="button"
-              onClick={() => setShowDeadlinePicker((v) => !v)}
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 hover:text-[#1456f0] transition-colors cursor-pointer"
-            >
-              <Calendar className="w-4 h-4 text-[#1456f0] shrink-0" />
-              <span>{formatDeadlineDisplay(deadlineDate, deadlineTime)}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeadlineSettings(false);
+                  setShowDeadlinePicker((v) => !v);
+                }}
+                className="inline-flex items-center gap-2 text-sm font-medium text-slate-800 hover:text-[#1456f0] transition-colors cursor-pointer"
+              >
+                <Calendar className="w-4 h-4 text-[#1456f0] shrink-0" />
+                <span>{formatDeadlineDisplay(deadlineDate, deadlineTime)}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeadlinePicker(false);
+                  setShowDeadlineSettings((v) => !v);
+                }}
+                title="Deadline & Time Planning Settings"
+                className={`p-1 rounded-md transition-colors cursor-pointer ${
+                  showDeadlineSettings
+                    ? "bg-blue-50 text-[#1456f0]"
+                    : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                <Settings className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
             {showDeadlinePicker && (
               <div className="absolute left-28 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl p-3 z-30 flex items-center gap-2">
@@ -569,12 +979,154 @@ export default function TaskQuickCreateModal({
                 </button>
               </div>
             )}
+
+            {showDeadlineSettings && (
+              <div className="absolute left-28 top-full mt-1.5 w-80 bg-white border border-slate-200 rounded-xl shadow-2xl p-3.5 z-40 space-y-3 text-xs">
+                {/* Set default deadline (checkbox only) */}
+                <div className="pb-2.5 border-b border-slate-100">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="font-semibold text-slate-800">Set default deadline</span>
+                    <input
+                      type="checkbox"
+                      checked={deadlineSettings.useDefaultDeadline}
+                      onChange={(e) =>
+                        setDeadlineSettings((prev) => ({
+                          ...prev,
+                          useDefaultDeadline: e.target.checked,
+                        }))
+                      }
+                      className="rounded border-slate-300 text-[#1456f0]"
+                    />
+                  </label>
+                </div>
+
+                {/* Assignee can change deadline & Ask for a reason to change deadline */}
+                <div className="space-y-2 pb-2.5 border-b border-slate-100">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="font-medium text-slate-700">Assignee can change deadline</span>
+                    <input
+                      type="checkbox"
+                      checked={deadlineSettings.assigneeCanChangeDeadline}
+                      onChange={(e) =>
+                        setDeadlineSettings((prev) => ({
+                          ...prev,
+                          assigneeCanChangeDeadline: e.target.checked,
+                          askReasonForChange: e.target.checked ? prev.askReasonForChange : false,
+                        }))
+                      }
+                      className="rounded border-slate-300 text-[#1456f0]"
+                    />
+                  </label>
+                  {deadlineSettings.assigneeCanChangeDeadline && (
+                    <label className="flex items-center justify-between cursor-pointer pl-2">
+                      <span className="text-slate-600">Ask for a reason to change deadline</span>
+                      <input
+                        type="checkbox"
+                        checked={deadlineSettings.askReasonForChange}
+                        onChange={(e) =>
+                          setDeadlineSettings((prev) => ({
+                            ...prev,
+                            askReasonForChange: e.target.checked,
+                          }))
+                        }
+                        className="rounded border-slate-300 text-[#1456f0]"
+                      />
+                    </label>
+                  )}
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="font-medium text-slate-700">Skip off day</span>
+                    <input
+                      type="checkbox"
+                      checked={deadlineSettings.skipOffDay}
+                      onChange={(e) =>
+                        setDeadlineSettings((prev) => ({
+                          ...prev,
+                          skipOffDay: e.target.checked,
+                        }))
+                      }
+                      className="rounded border-slate-300 text-[#1456f0]"
+                    />
+                  </label>
+                </div>
+
+                {/* Time planning */}
+                <div className="space-y-2">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="font-semibold text-slate-800 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#1456f0]" />
+                      <span>Time planning</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(deadlineSettings.timePlanningEnabled)}
+                      onChange={(e) =>
+                        setDeadlineSettings((prev) => ({
+                          ...prev,
+                          timePlanningEnabled: e.target.checked,
+                        }))
+                      }
+                      className="rounded border-slate-300 text-[#1456f0]"
+                    />
+                  </label>
+                  {deadlineSettings.timePlanningEnabled && (
+                    <div className="space-y-1.5 bg-slate-50 p-2 rounded-lg border border-slate-200/80">
+                      <span className="text-[11px] font-medium text-slate-600 block">
+                        Time taken to complete the task
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          value={deadlineSettings.timeTakenValue || 1}
+                          onChange={(e) =>
+                            setDeadlineSettings((prev) => ({
+                              ...prev,
+                              timeTakenValue: Math.max(1, parseInt(e.target.value, 10) || 1),
+                            }))
+                          }
+                          className="w-20 h-8 px-2 rounded-lg border border-slate-200 bg-white text-slate-800"
+                        />
+                        <select
+                          value={deadlineSettings.timeTakenUnit || "hour"}
+                          onChange={(e) =>
+                            setDeadlineSettings((prev) => ({
+                              ...prev,
+                              timeTakenUnit: e.target.value as "hour" | "day" | "week",
+                            }))
+                          }
+                          className="flex-1 h-8 px-2 rounded-lg border border-slate-200 bg-white text-slate-800"
+                        >
+                          <option value="hour">hour</option>
+                          <option value="day">day</option>
+                          <option value="week">week</option>
+                        </select>
+                      </div>
+                      {isTimePlanningExceedingDeadline && (
+                        <p className="text-[11px] text-rose-600 font-medium">
+                          Duration exceeds the deadline ({deadlineHoursRemaining}h remaining).
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowDeadlineSettings(false)}
+                    className="px-3 py-1 rounded-lg bg-[#1456f0] text-white font-semibold cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Divider */}
         <div className="border-t border-slate-100 pt-3 space-y-3">
-          {/* Quick Pills: Files, Checklists, Project */}
+          {/* Quick Pills: Resources, Checklists, Category */}
           <div className="flex items-center flex-wrap gap-2">
             <input
               ref={fileInputRef}
@@ -583,18 +1135,78 @@ export default function TaskQuickCreateModal({
               className="hidden"
               onChange={handleFileChange}
             />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className={`h-8 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                attachments.length > 0
-                  ? "border-blue-200 bg-blue-50/70 text-[#1456f0]"
-                  : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-              }`}
-            >
-              <Paperclip className="w-3.5 h-3.5" />
-              <span>Files{attachments.length > 0 ? ` (${attachments.length})` : ""}</span>
-            </button>
+            <input
+              ref={itemFileInputRef}
+              type="file"
+              className="hidden"
+              onChange={handleItemFileChange}
+            />
+            <div className="relative" ref={resourcesRef}>
+              <button
+                type="button"
+                onClick={() => setShowResourcesMenu((v) => !v)}
+                className={`h-8 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  attachments.length > 0
+                    ? "border-blue-200 bg-blue-50/70 text-[#1456f0]"
+                    : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
+                }`}
+              >
+                <Paperclip className="w-3.5 h-3.5" />
+                <span>Resources{attachments.length > 0 ? ` (${attachments.length})` : ""}</span>
+              </button>
+
+              {showResourcesMenu && (
+                <div className="absolute left-0 top-full mt-1.5 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowResourcesMenu(false);
+                      fileInputRef.current?.click();
+                    }}
+                    className="w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold text-[#1456f0] bg-blue-50/70 hover:bg-blue-100/70 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Upload file / video / image</span>
+                  </button>
+                  {libraryResources.length > 0 && (
+                    <div className="space-y-1 max-h-44 overflow-y-auto pt-1 border-t border-slate-100">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1.5 block">
+                        From Resources Library
+                      </span>
+                      {libraryResources.map((res) => {
+                        const already = attachments.some((a) => a.id === `lib-${res.id}`);
+                        return (
+                          <button
+                            key={res.id}
+                            type="button"
+                            onClick={() => {
+                              if (!already) {
+                                setAttachments((prev) => [
+                                  ...prev,
+                                  {
+                                    id: `lib-${res.id}`,
+                                    name: res.title,
+                                    size: res.fileSize || res.type,
+                                    type: res.mimeType || res.type,
+                                    url: res.url,
+                                    uploadedAt: new Date().toISOString(),
+                                  },
+                                ]);
+                              }
+                              setShowResourcesMenu(false);
+                            }}
+                            className="w-full px-2 py-1.5 rounded-lg text-left text-xs hover:bg-slate-50 flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <span className="truncate text-slate-700">{res.title}</span>
+                            {already && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -615,20 +1227,17 @@ export default function TaskQuickCreateModal({
               <button
                 type="button"
                 onClick={() => setShowProjectMenu((v) => !v)}
-                className={`h-8 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  selectedProject
-                    ? "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
-                    : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
-                }`}
+                className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Folder className="w-3.5 h-3.5 text-slate-500" />
-                <span>{selectedProject?.name || "Project"}</span>
+                <span>{selectedCategoryLabel}</span>
               </button>
 
               {showProjectMenu && (
                 <div className="absolute left-0 bottom-full mb-1.5 w-60 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl p-1 z-30">
                   {taskProcesses.map((proc) => {
                     const active = proc.id === workflowId;
+                    const label = proc.name === "Task Workflow" ? "General Tasks" : proc.name;
                     return (
                       <button
                         key={proc.id}
@@ -643,7 +1252,7 @@ export default function TaskQuickCreateModal({
                             : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
-                        <span className="truncate">{proc.name}</span>
+                        <span className="truncate">{label}</span>
                         {active && <Check className="w-3.5 h-3.5 shrink-0" />}
                       </button>
                     );
@@ -651,9 +1260,46 @@ export default function TaskQuickCreateModal({
                 </div>
               )}
             </div>
+
+            {/* Select Template pill */}
+            <div className="relative" ref={templateRef}>
+              <button
+                type="button"
+                onClick={() => setShowTemplateMenu((v) => !v)}
+                className="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <LayoutTemplate className="w-3.5 h-3.5 text-[#1456f0]" />
+                <span>Templates</span>
+              </button>
+
+              {showTemplateMenu && (
+                <div className="absolute left-0 bottom-full mb-1.5 w-64 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-30 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-0.5 block">
+                    Select Template
+                  </span>
+                  {taskTemplates.length === 0 ? (
+                    <div className="px-2 py-2 text-xs text-slate-400">No templates saved yet</div>
+                  ) : (
+                    taskTemplates.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => applyTemplateToModal(tpl)}
+                        className="w-full px-2.5 py-2 rounded-lg text-left text-xs hover:bg-blue-50/70 text-slate-700 hover:text-[#1456f0] transition-colors cursor-pointer"
+                      >
+                        <div className="font-semibold truncate">{tpl.title}</div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {tpl.categoryName || "General Tasks"}
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Attached Files Chips */}
+          {/* Attached Resources Chips */}
           {attachments.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {attachments.map((att) => (
@@ -712,57 +1358,492 @@ export default function TaskQuickCreateModal({
                   </div>
 
                   {chk.items.length > 0 && (
-                    <div className="space-y-1">
-                      {chk.items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/80 text-xs text-slate-700"
-                        >
-                          <span className="truncate">{item.text}</span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setChecklists((prev) =>
-                                prev.map((c) =>
-                                  c.id === chk.id
-                                    ? { ...c, items: c.items.filter((it) => it.id !== item.id) }
-                                    : c
-                                )
-                              )
-                            }
-                            className="text-slate-400 hover:text-red-500 cursor-pointer"
+                    <div className="space-y-1.5">
+                      {chk.items.map((item) => {
+                        const isItemMenuOpen = openItemMenuId === item.id;
+                        return (
+                          <div
+                            key={item.id}
+                            className="rounded-lg bg-white border border-slate-200/80 text-xs text-slate-700"
                           >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
+                            <div className="flex items-center justify-between px-2.5 py-1.5 gap-2">
+                              <div className="min-w-0 flex-1">
+                                <span className="truncate block font-medium">{item.text}</span>
+                                {(item.description || item.resource) && (
+                                  <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                                    {item.description && <span>Has description</span>}
+                                    {item.resource && (
+                                      <span className="text-[#1456f0] truncate">
+                                        Resource: {item.resource.name || item.resource.type}
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setOpenItemMenuId(isItemMenuOpen ? null : item.id)
+                                  }
+                                  title="Add description or resource"
+                                  className={`p-1 rounded cursor-pointer ${
+                                    isItemMenuOpen
+                                      ? "bg-blue-50 text-[#1456f0]"
+                                      : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  <MoreVertical className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setChecklists((prev) =>
+                                      prev.map((c) =>
+                                        c.id === chk.id
+                                          ? { ...c, items: c.items.filter((it) => it.id !== item.id) }
+                                          : c
+                                      )
+                                    )
+                                  }
+                                  className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {isItemMenuOpen && (() => {
+                              const enabled = itemEnabledSections[item.id] || [
+                                ...(item.description ? ["description"] : []),
+                                ...(item.html ? ["html"] : []),
+                                ...(item.resource && item.resource.type !== "html" ? [item.resource.type] : []),
+                              ];
+                              const toggleOpt = (opt: string) => {
+                                setItemEnabledSections((prev) => {
+                                  const cur = prev[item.id] || enabled;
+                                  const next = cur.includes(opt)
+                                    ? cur.filter((x) => x !== opt)
+                                    : [...cur, opt];
+                                  return { ...prev, [item.id]: next };
+                                });
+                              };
+                              return (
+                                <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-100 space-y-2 bg-slate-50/50">
+                                  {/* Multi-select option toggles */}
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {[
+                                      { id: "description", label: "Description" },
+                                      { id: "html", label: "HTML" },
+                                      { id: "file", label: "File" },
+                                      { id: "image", label: "Image" },
+                                      { id: "video", label: "Video" },
+                                      { id: "url", label: "URL" },
+                                      { id: "library", label: "Resources Library" },
+                                    ].map((opt) => {
+                                      const checked = enabled.includes(opt.id);
+                                      return (
+                                        <label
+                                          key={opt.id}
+                                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer ${
+                                            checked
+                                              ? "border-blue-300 bg-blue-50 text-[#1456f0]"
+                                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                          }`}
+                                        >
+                                          <input
+                                            type="checkbox"
+                                            checked={checked}
+                                            onChange={() => toggleOpt(opt.id)}
+                                            className="rounded border-slate-300 text-[#1456f0] w-3 h-3"
+                                          />
+                                          <span>{opt.label}</span>
+                                        </label>
+                                      );
+                                    })}
+                                  </div>
+
+                                  {enabled.includes("description") && (
+                                    <div>
+                                      <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                                        Description
+                                      </label>
+                                      <textarea
+                                        rows={2}
+                                        value={item.description || ""}
+                                        onChange={(e) => {
+                                          const val = e.target.value;
+                                          setChecklists((prev) =>
+                                            prev.map((c) =>
+                                              c.id === chk.id
+                                                ? {
+                                                    ...c,
+                                                    items: c.items.map((it) =>
+                                                      it.id === item.id ? { ...it, description: val } : it
+                                                    ),
+                                                  }
+                                                : c
+                                            )
+                                          );
+                                        }}
+                                        placeholder="Add instructions for this checklist item..."
+                                        className="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {enabled.includes("html") && (
+                                    <div>
+                                      <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                                        HTML
+                                      </label>
+                                      <textarea
+                                        rows={2}
+                                        value={item.html || ""}
+                                        onChange={(e) => {
+                                          const val = e.target.value;
+                                          setChecklists((prev) =>
+                                            prev.map((c) =>
+                                              c.id === chk.id
+                                                ? {
+                                                    ...c,
+                                                    items: c.items.map((it) =>
+                                                      it.id === item.id ? { ...it, html: val } : it
+                                                    ),
+                                                  }
+                                                : c
+                                            )
+                                          );
+                                        }}
+                                        placeholder="<p>Enter HTML snippet...</p>"
+                                        className="w-full p-2 text-xs font-mono rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {(enabled.includes("file") ||
+                                    enabled.includes("image") ||
+                                    enabled.includes("video")) && (
+                                    <div>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setPendingItemFileTarget({ chkId: chk.id, itemId: item.id });
+                                          itemFileInputRef.current?.click();
+                                        }}
+                                        className="px-2.5 py-1.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-medium text-slate-700 cursor-pointer"
+                                      >
+                                        {item.resource?.name
+                                          ? `Uploaded: ${item.resource.name}`
+                                          : "Upload File / Image / Video"}
+                                      </button>
+                                    </div>
+                                  )}
+
+                                  {enabled.includes("url") && (
+                                    <div>
+                                      <input
+                                        type="url"
+                                        value={item.resource?.type === "url" ? item.resource.value : ""}
+                                        onChange={(e) => {
+                                          const val = e.target.value;
+                                          setChecklists((prev) =>
+                                            prev.map((c) =>
+                                              c.id === chk.id
+                                                ? {
+                                                    ...c,
+                                                    items: c.items.map((it) =>
+                                                      it.id === item.id
+                                                        ? {
+                                                            ...it,
+                                                            resource: {
+                                                              type: "url",
+                                                              source: "url",
+                                                              value: val,
+                                                              name: "External Link",
+                                                            },
+                                                          }
+                                                        : it
+                                                    ),
+                                                  }
+                                                : c
+                                            )
+                                          );
+                                        }}
+                                        placeholder="https://..."
+                                        className="w-full h-7 px-2 text-[11px] rounded-md border border-slate-200 bg-white text-slate-800"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {enabled.includes("library") && libraryResources.length > 0 && (
+                                    <div>
+                                      <select
+                                        value={
+                                          libraryResources.find(
+                                            (r) =>
+                                              r.url === item.resource?.value ||
+                                              r.title === item.resource?.name
+                                          )?.id || ""
+                                        }
+                                        onChange={(e) => {
+                                          const res = libraryResources.find((r) => r.id === e.target.value);
+                                          if (!res) return;
+                                          setChecklists((prev) =>
+                                            prev.map((c) =>
+                                              c.id === chk.id
+                                                ? {
+                                                    ...c,
+                                                    items: c.items.map((it) =>
+                                                      it.id === item.id
+                                                        ? {
+                                                            ...it,
+                                                            html: res.type === "html" ? res.htmlContent || res.url : it.html,
+                                                            resource: {
+                                                              type: res.type,
+                                                              source: res.source,
+                                                              value: res.url,
+                                                              name: res.title,
+                                                              size: res.fileSize,
+                                                              mimeType: res.mimeType,
+                                                            },
+                                                          }
+                                                        : it
+                                                    ),
+                                                  }
+                                                : c
+                                            )
+                                          );
+                                        }}
+                                        className="w-full h-7 px-2 text-[11px] rounded-md border border-slate-200 bg-white text-slate-700"
+                                      >
+                                        <option value="">Select from Resources library...</option>
+                                        {libraryResources.map((r) => (
+                                          <option key={r.id} value={r.id}>
+                                            {r.title} ({r.type})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={itemInputs[chk.id] || ""}
-                      onChange={(e) =>
-                        setItemInputs((prev) => ({ ...prev, [chk.id]: e.target.value }))
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddChecklistItem(chk.id);
+                  {/* Add item row with 3-dots hamburger available from the start */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={itemInputs[chk.id] || ""}
+                        onChange={(e) =>
+                          setItemInputs((prev) => ({ ...prev, [chk.id]: e.target.value }))
                         }
-                      }}
-                      placeholder="Add item..."
-                      className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleAddChecklistItem(chk.id)}
-                      className="h-8 px-2.5 rounded-lg bg-[#1456f0] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add</span>
-                    </button>
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleAddChecklistItem(chk.id);
+                          }
+                        }}
+                        placeholder="Add item..."
+                        className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenDraftItemMenuChkId((prev) => (prev === chk.id ? null : chk.id))
+                        }
+                        title="Add description, HTML, or resources"
+                        className={`h-8 w-8 rounded-lg border flex items-center justify-center cursor-pointer ${
+                          openDraftItemMenuChkId === chk.id
+                            ? "border-blue-300 bg-blue-50 text-[#1456f0]"
+                            : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                        }`}
+                      >
+                        <MoreVertical className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddChecklistItem(chk.id)}
+                        className="h-8 px-2.5 rounded-lg bg-[#1456f0] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add</span>
+                      </button>
+                    </div>
+
+                    {openDraftItemMenuChkId === chk.id && (() => {
+                      const cfg = draftItemOptions[chk.id] || {
+                        enabledSections: [],
+                        description: "",
+                        html: "",
+                      };
+                      const toggleDraftOpt = (opt: string) => {
+                        setDraftItemOptions((prev) => {
+                          const cur = prev[chk.id] || {
+                            enabledSections: [],
+                            description: "",
+                            html: "",
+                          };
+                          const nextSecs = cur.enabledSections.includes(opt)
+                            ? cur.enabledSections.filter((x) => x !== opt)
+                            : [...cur.enabledSections, opt];
+                          return { ...prev, [chk.id]: { ...cur, enabledSections: nextSecs } };
+                        });
+                      };
+                      return (
+                        <div className="p-2.5 rounded-lg border border-slate-200 bg-white space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              { id: "description", label: "Description" },
+                              { id: "html", label: "HTML" },
+                              { id: "file", label: "File" },
+                              { id: "image", label: "Image" },
+                              { id: "video", label: "Video" },
+                              { id: "url", label: "URL" },
+                              { id: "library", label: "Resources Library" },
+                            ].map((opt) => {
+                              const checked = cfg.enabledSections.includes(opt.id);
+                              return (
+                                <label
+                                  key={opt.id}
+                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer ${
+                                    checked
+                                      ? "border-blue-300 bg-blue-50 text-[#1456f0]"
+                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() => toggleDraftOpt(opt.id)}
+                                    className="rounded border-slate-300 text-[#1456f0] w-3 h-3"
+                                  />
+                                  <span>{opt.label}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+
+                          {cfg.enabledSections.includes("description") && (
+                            <textarea
+                              rows={2}
+                              value={cfg.description}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setDraftItemOptions((prev) => ({
+                                  ...prev,
+                                  [chk.id]: { ...cfg, description: val },
+                                }));
+                              }}
+                              placeholder="Add description..."
+                              className="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                            />
+                          )}
+
+                          {cfg.enabledSections.includes("html") && (
+                            <textarea
+                              rows={2}
+                              value={cfg.html}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setDraftItemOptions((prev) => ({
+                                  ...prev,
+                                  [chk.id]: { ...cfg, html: val },
+                                }));
+                              }}
+                              placeholder="<p>Enter HTML snippet...</p>"
+                              className="w-full p-2 text-xs font-mono rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                            />
+                          )}
+
+                          {(cfg.enabledSections.includes("file") ||
+                            cfg.enabledSections.includes("image") ||
+                            cfg.enabledSections.includes("video")) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPendingItemFileTarget({ chkId: chk.id, itemId: "__DRAFT__" });
+                                itemFileInputRef.current?.click();
+                              }}
+                              className="px-2.5 py-1.5 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-medium text-slate-700 cursor-pointer"
+                            >
+                              {cfg.resource?.name
+                                ? `Uploaded: ${cfg.resource.name}`
+                                : "Upload File / Image / Video"}
+                            </button>
+                          )}
+
+                          {cfg.enabledSections.includes("url") && (
+                            <input
+                              type="url"
+                              value={cfg.resource?.type === "url" ? cfg.resource.value : ""}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setDraftItemOptions((prev) => ({
+                                  ...prev,
+                                  [chk.id]: {
+                                    ...cfg,
+                                    resource: {
+                                      type: "url",
+                                      source: "url",
+                                      value: val,
+                                      name: "External Link",
+                                    },
+                                  },
+                                }));
+                              }}
+                              placeholder="https://..."
+                              className="w-full h-7 px-2 text-[11px] rounded-md border border-slate-200 bg-white text-slate-800"
+                            />
+                          )}
+
+                          {cfg.enabledSections.includes("library") && libraryResources.length > 0 && (
+                            <select
+                              value={
+                                libraryResources.find(
+                                  (r) =>
+                                    r.url === cfg.resource?.value ||
+                                    r.title === cfg.resource?.name
+                                )?.id || ""
+                              }
+                              onChange={(e) => {
+                                const res = libraryResources.find((r) => r.id === e.target.value);
+                                if (!res) return;
+                                setDraftItemOptions((prev) => ({
+                                  ...prev,
+                                  [chk.id]: {
+                                    ...cfg,
+                                    html: res.type === "html" ? res.htmlContent || res.url : cfg.html,
+                                    resource: {
+                                      type: res.type,
+                                      source: res.source,
+                                      value: res.url,
+                                      name: res.title,
+                                      size: res.fileSize,
+                                      mimeType: res.mimeType,
+                                    },
+                                  },
+                                }));
+                              }}
+                              className="w-full h-7 px-2 text-[11px] rounded-md border border-slate-200 bg-white text-slate-700"
+                            >
+                              <option value="">Select from Resources library...</option>
+                              {libraryResources.map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.title} ({r.type})
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               ))}
@@ -789,6 +1870,16 @@ export default function TaskQuickCreateModal({
             >
               Create
             </button>
+            {onSaveAsTemplate && (
+              <button
+                type="button"
+                onClick={handleSaveTemplate}
+                className="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5 text-[#1456f0]" />
+                <span>Save as Template</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

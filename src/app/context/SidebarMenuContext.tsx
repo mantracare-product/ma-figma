@@ -50,6 +50,7 @@ export const DEFAULT_SIDEBAR_CONFIG: SidebarMenuConfig = {
         { id: "chats", label: "Chats", iconName: "MessageCircle", path: "/chats", visible: true, isFeatured: true },
         { id: "processes", label: "Process", iconName: "RefreshCw", path: "/deals", visible: true, isFeatured: true },
         { id: "tasks", label: "Tasks", iconName: "CheckSquare", path: "/tasks", visible: true, isFeatured: true },
+        { id: "resources", label: "Resources", iconName: "BookOpen", path: "/resources", visible: true },
         { id: "appointments", label: "Appointments", iconName: "Calendar", path: "/appointments", visible: true, isFeatured: true },
         { id: "scribe", label: "AI Scribe", iconName: "Stethoscope", path: "/scribe", visible: true, isFeatured: true },
       ],
@@ -262,6 +263,22 @@ function loadAndMigrateConfig(storageKey: string, org?: Organization | null): Si
                   items.push(taskItem);
                 }
               }
+              const hasResources = items.some((it) => it.id === "resources");
+              if (!hasResources) {
+                const taskIdx = items.findIndex((it) => it.id === "tasks");
+                const resItem: NavItemConfig = {
+                  id: "resources",
+                  label: "Resources",
+                  iconName: "BookOpen",
+                  path: "/resources",
+                  visible: true,
+                };
+                if (taskIdx !== -1) {
+                  items.splice(taskIdx + 1, 0, resItem);
+                } else {
+                  items.push(resItem);
+                }
+              }
               items = items.map((it) => {
                 if (it.id === "clients") return { ...it, label: "Contact" };
                 if (it.id === "processes") return { ...it, label: "Process", path: "/deals" };
@@ -334,6 +351,21 @@ function loadAndMigrateConfig(storageKey: string, org?: Organization | null): Si
       wsSec.items.splice(procIdx + 1, 0, taskItem);
     } else {
       wsSec.items.push(taskItem);
+    }
+  }
+  if (wsSec && !wsSec.items.some((it) => it.id === "resources")) {
+    const taskIdx = wsSec.items.findIndex((it) => it.id === "tasks");
+    const resItem: NavItemConfig = {
+      id: "resources",
+      label: "Resources",
+      iconName: "BookOpen",
+      path: "/resources",
+      visible: true,
+    };
+    if (taskIdx !== -1) {
+      wsSec.items.splice(taskIdx + 1, 0, resItem);
+    } else {
+      wsSec.items.push(resItem);
     }
   }
 

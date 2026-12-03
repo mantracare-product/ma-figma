@@ -36,6 +36,9 @@ import {
   Search,
   ListTodo,
   Play,
+  Settings,
+  MoreVertical,
+  BookmarkPlus,
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { CircularProgressRing } from "../ui/CircularProgressRing";
@@ -60,10 +63,13 @@ import {
   TaskNurtureConfig,
   NurtureSurface,
   NurtureTriggerEvent,
+  TaskDeadlineSettings,
+  TaskTemplate,
 } from "../../../types/task";
 import { getEmbedVideoUrl, summarizeNurtureResources } from "../../../lib/taskNurtureStore";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, Stage } from "../../../lib/useProcessStore";
 import { useTeamMembers } from "../../../lib/teamStore";
+import { useResources } from "../../../lib/resourcesStore";
 import { initialClients } from "../../../data/canonicalClients";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
@@ -77,6 +83,10 @@ export interface TaskQuickCreateDrawerProps {
   onCreateTask: (taskData: Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt">) => void;
   onCreateMultipleTasks?: (tasksData: Array<Omit<TaskEntity, "id" | "code" | "createdAt" | "updatedAt">>) => TaskEntity[] | void;
   onUpdateTask?: (id: string, patch: Partial<TaskEntity>) => void;
+  onSaveAsTemplate?: (templateData: Omit<TaskTemplate, "id" | "createdAt" | "updatedAt">) => void;
+  isTemplateMode?: boolean;
+  templateToEdit?: TaskTemplate | null;
+  initialTemplate?: TaskTemplate | null;
   taskToEdit?: TaskEntity | null;
   initialDraft?: QuickTaskDraft | null;
   isAdmin?: boolean;
@@ -664,6 +674,10 @@ export default function TaskQuickCreateDrawer({
   onCreateTask,
   onCreateMultipleTasks,
   onUpdateTask,
+  onSaveAsTemplate,
+  isTemplateMode = false,
+  templateToEdit = null,
+  initialTemplate = null,
   taskToEdit = null,
   initialDraft = null,
   isAdmin = false,
@@ -673,6 +687,7 @@ export default function TaskQuickCreateDrawer({
 }: TaskQuickCreateDrawerProps) {
   const { teamMembers } = useTeamMembers();
   const { processes } = useProcessStore();
+  const { resources: libraryResources } = useResources();
   const { user } = useAuth();
 
   // Task workflows (processes)
@@ -701,6 +716,7 @@ export default function TaskQuickCreateDrawer({
   const [previewSlideIndex, setPreviewSlideIndex] = useState<number>(0);
 
   // Responsible Mode: "team" vs "contact" (Clinic) or "admin_org_role" (Admin)
+  const [assigneeTypeChosen, setAssigneeTypeChosen] = useState<boolean>(false);
   const [responsibleType, setResponsibleType] = useState<"team" | "contact">("team");
 
   // Clinic: Team Member Assignment
@@ -811,6 +827,19 @@ export default function TaskQuickCreateDrawer({
     return tomorrow.toISOString().split("T")[0];
   });
   const [deadlineTime, setDeadlineTime] = useState("17:00");
+  const [deadlineSettings, setDeadlineSettings] = useState<TaskDeadlineSettings>({
+    useDefaultDeadline: true,
+    defaultDeadlineValue: 5,
+    defaultDeadlineUnit: "days",
+    assigneeCanChangeDeadline: true,
+    askReasonForChange: false,
+    skipOffDay: true,
+    timePlanningEnabled: false,
+    timeTakenValue: 2,
+    timeTakenUnit: "hour",
+  });
+  const [openDrawerItemMenuId, setOpenDrawerItemMenuId] = useState<string | null>(null);
+  const [newChecklistItemInputs, setNewChecklistItemInputs] = useState<Record<string, string>>({});
   const [isImportant, setIsImportant] = useState(false);
   const [taskAttachments, setTaskAttachments] = useState<TaskFileAttachment[]>([]);
   const taskAttachmentInputRef = useRef<HTMLInputElement>(null);
@@ -1077,15 +1106,24 @@ export default function TaskQuickCreateDrawer({
       setAdminScopingRules([]);
       setSelectedAdminRoles(["Lead Physician"]);
       if (initialDraft.workflowId) setSelectedPipelineId(initialDraft.workflowId);
-      if (initialDraft.assigneeType === "contact" && initialDraft.assigneeContactId) {
+      setAssigneeTypeChosen(true);
+      if (initialDraft.assigneeType === "contact") {
         setResponsibleType("contact");
-        setSelectedContactIds([initialDraft.assigneeContactId]);
+        if (initialDraft.assigneeContactIds && initialDraft.assigneeContactIds.length > 0) {
+          setSelectedContactIds(initialDraft.assigneeContactIds);
+        } else if (initialDraft.assigneeContactId) {
+          setSelectedContactIds([initialDraft.assigneeContactId]);
+        }
+      } else if (initialDraft.assigneeMemberIds && initialDraft.assigneeMemberIds.length > 0) {
+        setResponsibleType("team");
+        setSelectedTeamMemberIds(initialDraft.assigneeMemberIds);
       } else if (initialDraft.assigneeMemberId) {
         setResponsibleType("team");
         setSelectedTeamMemberIds([initialDraft.assigneeMemberId]);
       }
       if (initialDraft.deadlineDate) setDeadlineDate(initialDraft.deadlineDate);
       if (initialDraft.deadlineTime) setDeadlineTime(initialDraft.deadlineTime);
+      if (initialDraft.deadlineSettings) setDeadlineSettings(initialDraft.deadlineSettings);
       setTaskAttachments(initialDraft.attachments || []);
       if (initialDraft.checklistItems.length > 0) {
         const derivedChecklists: Array<{ id: string; title: string }> = [];
@@ -1100,18 +1138,52 @@ export default function TaskQuickCreateDrawer({
           return {
             id: ci.id,
             title: ci.text,
-            description: "",
+            description: ci.description || "",
             checklistId: cId,
             checklistTitle: cTitle,
             isImportant: false,
-            resourceType: "none",
-            resourceSource: "upload",
-            resourceValue: "",
-            resourceName: "",
-            resourceSize: "",
+            resourceType: ci.resource?.type || "none",
+            resourceSource: ci.resource?.source || "upload",
+            resourceValue: ci.resource?.value || "",
+            resourceName: ci.resource?.name || "",
+            resourceSize: ci.resource?.size || "",
             isExpanded: false,
           };
         });
+        setStudioChecklists(derivedChecklists);
+        setStudioItems(mappedItems);
+      } else {
+        setStudioChecklists([]);
+        setStudioItems([]);
+      }
+    } else if (templateToEdit || initialTemplate) {
+      const tpl = templateToEdit || initialTemplate!;
+      setTitle(tpl.title || "");
+      setDescription(tpl.description || "");
+      setIsImportant(Boolean(tpl.isImportant));
+      if (tpl.categoryId) setSelectedPipelineId(tpl.categoryId);
+      if (tpl.deadlineSettings) setDeadlineSettings(tpl.deadlineSettings);
+      setTaskAttachments(tpl.attachments || []);
+      setSelectedTeamMemberIds([]);
+      setSelectedContactIds([]);
+      if (tpl.checklists && tpl.checklists.length > 0) {
+        const derivedChecklists = tpl.checklists.map((c) => ({ id: c.id, title: c.title }));
+        const mappedItems: StudioDraftItem[] = tpl.checklists.flatMap((c) =>
+          (c.items || []).map((it) => ({
+            id: it.id,
+            title: it.text,
+            description: it.description || "",
+            checklistId: c.id,
+            checklistTitle: c.title,
+            isImportant: Boolean(it.isImportant),
+            resourceType: it.resource?.type || ("none" as const),
+            resourceSource: it.resource?.source || ("upload" as const),
+            resourceValue: it.resource?.value || "",
+            resourceName: it.resource?.name || "",
+            resourceSize: it.resource?.size || "",
+            isExpanded: false,
+          }))
+        );
         setStudioChecklists(derivedChecklists);
         setStudioItems(mappedItems);
       } else {
@@ -1190,34 +1262,60 @@ export default function TaskQuickCreateDrawer({
         .filter(Boolean)
         .join(", ");
       if (adminUserType === "portal") {
-        return [
-          {
-            id: "all-portal-users",
-            name: "All Users",
-            role: "Client Portal",
-            type: "org_role",
+        if (initialClients.length > 0) {
+          return initialClients.map((c) => ({
+            id: c.id,
+            name: c.name,
+            role: c.contactType || c.contact_type || "Client",
             category: activeCats || "Global",
-          },
-        ];
+            type: "contact" as const,
+          }));
+        }
+        return [];
       }
       if (adminAssignAllAppUsers) {
-        return [
-          {
-            id: "all-app-users",
-            name: "All Users",
-            role: "App",
-            type: "org_role",
-            category: activeCats || "Global",
-          },
-        ];
+        const activeMembers = teamMembers.filter((m) => m.status !== false);
+        return activeMembers.map((m) => ({
+          id: String(m.id),
+          name: m.name,
+          role: m.role || m.department || "Team Member",
+          type: "member" as const,
+          category: activeCats || "Global",
+          avatar: (m as any)?.avatar,
+        }));
       }
-      return selectedAdminRoles.map((role, idx) => ({
-        id: `admin-role-${idx}`,
-        name: role,
-        role: role,
-        type: "org_role",
-        category: activeCats || "Global",
-      }));
+      const matchingMembers = teamMembers.filter(
+        (m) =>
+          m.status !== false &&
+          selectedAdminRoles.some(
+            (r) =>
+              (m.role || "").toLowerCase() === r.toLowerCase() ||
+              (m.role || "").toLowerCase().includes(r.toLowerCase())
+          )
+      );
+      if (matchingMembers.length > 0) {
+        return matchingMembers.map((m) => ({
+          id: String(m.id),
+          name: m.name,
+          role: m.role || selectedAdminRoles[0],
+          type: "member" as const,
+          category: activeCats || "Global",
+          avatar: (m as any)?.avatar,
+        }));
+      }
+      const fallbackMember = teamMembers.find((m) => m.status !== false) || teamMembers[0];
+      return fallbackMember
+        ? [
+            {
+              id: String(fallbackMember.id),
+              name: fallbackMember.name,
+              role: selectedAdminRoles[0] || fallbackMember.role,
+              type: "member" as const,
+              category: activeCats || "Global",
+              avatar: (fallbackMember as any)?.avatar,
+            },
+          ]
+        : [];
     } else if (responsibleType === "team") {
       if (selectedTeamMemberIds.length > 0) {
         return selectedTeamMemberIds.map((id) => {
@@ -1445,6 +1543,30 @@ export default function TaskQuickCreateDrawer({
   };
 
   // ── Studio Checklist & Item Management ──
+  const handleTaskAttachmentUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    files.forEach((f, idx) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : URL.createObjectURL(f);
+        setTaskAttachments((prev) => [
+          ...prev,
+          {
+            id: `att-${Date.now()}-${idx}`,
+            name: f.name,
+            size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+            type: f.type || "application/octet-stream",
+            url: dataUrl,
+            uploadedAt: new Date().toISOString(),
+          },
+        ]);
+      };
+      reader.readAsDataURL(f);
+    });
+    e.target.value = "";
+  };
+
   const handleAddChecklist = () => {
     const nextNum = studioChecklists.length + 1;
     const newChkId = `chk-${Date.now()}-${nextNum}`;
@@ -1860,144 +1982,165 @@ export default function TaskQuickCreateDrawer({
     return `Every ${repeatInterval} ${repeatUnit}`;
   }, [repeatEnabled, repeatInterval, repeatUnit]);
 
+  // Deadline validation for Time Planning
+  const drawerDeadlineHoursRemaining = useMemo(() => {
+    if (!deadlineDate) return null;
+    const target = new Date(`${deadlineDate}T${deadlineTime || "17:00"}:00`);
+    if (Number.isNaN(target.getTime())) return null;
+    return Math.max(1, Math.round((target.getTime() - Date.now()) / (1000 * 60 * 60)));
+  }, [deadlineDate, deadlineTime]);
+
+  const drawerPlannedHours = useMemo(() => {
+    if (!deadlineSettings.timePlanningEnabled) return 0;
+    const val = deadlineSettings.timeTakenValue || 0;
+    const unit = deadlineSettings.timeTakenUnit || "hour";
+    if (unit === "hour") return val;
+    if (unit === "day") return val * 24;
+    return val * 24 * 7;
+  }, [deadlineSettings]);
+
+  const isDrawerTimePlanningInvalid =
+    Boolean(deadlineSettings.timePlanningEnabled) &&
+    drawerDeadlineHoursRemaining !== null &&
+    drawerPlannedHours > drawerDeadlineHoursRemaining;
+
+  const handleSaveDrawerTemplate = () => {
+    if (!title.trim()) {
+      toast.error("Please enter a Template Title");
+      return;
+    }
+    if (!onSaveAsTemplate) return;
+    const groupedChecklists: TaskChecklist[] = studioChecklists.map((chk) => ({
+      id: chk.id,
+      title: chk.title,
+      items: studioItems
+        .filter((it) => (it.checklistId || studioChecklists[0]?.id) === chk.id)
+        .map((it) => ({
+          id: it.id,
+          text: it.title,
+          isCompleted: false,
+          isImportant: it.isImportant,
+          description: it.description,
+          resource:
+            it.resourceType !== "none" && (it.resourceValue || it.resourceName)
+              ? {
+                  type: it.resourceType,
+                  source: it.resourceSource,
+                  value: it.resourceValue,
+                  name: it.resourceName,
+                  size: it.resourceSize,
+                }
+              : undefined,
+        })),
+    }));
+
+    // Templates do NOT save deadline date/time or assignee
+    onSaveAsTemplate({
+      title: title.trim(),
+      description: description.trim(),
+      categoryId: selectedPipeline.id,
+      categoryName:
+        selectedPipeline.name === "Task Workflow" ? "General Tasks" : selectedPipeline.name,
+      isImportant,
+      scopeLevel: isAdmin ? "admin" : "client",
+      scopingRules: isAdmin ? adminScopingRules : undefined,
+      checklists: groupedChecklists.filter((c) => c.items.length > 0),
+      attachments: taskAttachments,
+      deadlineSettings,
+      createdBy: {
+        id: user?.email || (isAdmin ? "admin-1" : "member-1"),
+        name: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
+        role: user?.role || (isAdmin ? "SuperAdmin" : "Physician"),
+      },
+    });
+    onClose();
+  };
+
   return (
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
-      title={taskToEdit ? `Edit Task (${taskToEdit.code})` : "Create Task"}
+      title={
+        isTemplateMode
+          ? templateToEdit
+            ? "Edit Task Template"
+            : "New Task Template"
+          : taskToEdit
+            ? `Edit Task (${taskToEdit.code})`
+            : "Create Task"
+      }
       subtitle={
-        taskToEdit
-          ? step === 1
-            ? "Step 1: Configure task scope & assignment"
-            : "Step 2: Task Studio & checklists"
-          : step === 1
-            ? "Step 1: Configure task scope & assignment"
-            : "Step 2: Task Studio & checklists"
+        isTemplateMode
+          ? "Configure reusable task structure, checklists, resources, and deadline rules"
+          : "Configure task details, deadline, category, checklists, and resources"
       }
       icon={<CheckSquare className="w-5 h-5 text-slate-700" />}
-      width={
-        step === 2 && effectiveShowAsPopup
-          ? "max-w-[960px]"
-          : step === 2
-            ? "max-w-[760px]"
-            : "max-w-[640px]"
-      }
+      width="max-w-[680px]"
       zIndex={650}
-      headerRight={
-        <div className="flex items-center gap-3">
-          {/* Step Indicator */}
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${step === 1
-                ? "bg-[#1E293B] text-white shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              <span>1</span>
-              <span>Configure</span>
-            </button>
-            <div className="w-2.5 h-px bg-slate-300" />
-            <button
-              type="button"
-              onClick={() => {
-                if (title.trim()) setStep(2);
-                else toast.error("Please enter a Task Title first");
-              }}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${step === 2
-                ? "bg-[#1E293B] text-white shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              <span>2</span>
-              <span>Task Studio</span>
-            </button>
-          </div>
-        </div>
-      }
       footer={
         <div className="flex items-center justify-between w-full">
-          {step === 1 ? (
-            <>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            Cancel
+          </button>
+
+          <div className="flex items-center gap-2">
+            {!isTemplateMode && onSaveAsTemplate && (
               <button
                 type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                onClick={handleSaveDrawerTemplate}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                Cancel
+                <BookmarkPlus className="w-3.5 h-3.5 text-[#1456f0]" />
+                <span>Save as Template</span>
               </button>
+            )}
+
+            {isTemplateMode ? (
               <button
                 type="button"
-                onClick={handleNextStep}
-                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#1E293B] hover:bg-slate-800 rounded-xl shadow-xs transition-all cursor-pointer"
+                onClick={handleSaveDrawerTemplate}
+                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <span>Next: Task Studio</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <Check className="w-4 h-4" />
+                <span>{templateToEdit ? "Update Template" : "Save Template"}</span>
               </button>
-            </>
-          ) : (
-            <>
+            ) : (
               <button
                 type="button"
-                onClick={() => setStep(1)}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+                onClick={() => {
+                  if (isDrawerTimePlanningInvalid) {
+                    toast.error("Time planning duration must be within the deadline.");
+                    setOpenSettingsRow("schedule");
+                    return;
+                  }
+                  handleFinalCreate(effectiveShowAsPopup ? "live" : undefined);
+                }}
+                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{effectiveShowAsPopup ? "Back" : "Back to Configure"}</span>
+                <Check className="w-4 h-4" />
+                <span>{taskToEdit ? "Save Changes" : "Create Task"}</span>
               </button>
-              {effectiveShowAsPopup ? (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleFinalCreate("draft")}
-                    className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Save as Draft
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleFinalCreate("live")}
-                    className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>{taskToEdit ? "Publish Changes" : "Publish Task"}</span>
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleFinalCreate()}
-                  className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-primary hover:bg-primary/90 rounded-xl shadow-xs transition-all cursor-pointer"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{taskToEdit ? "Save Changes" : "Create Task"}</span>
-                </button>
-              )}
-            </>
-          )}
+            )}
+          </div>
         </div>
       }
       bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-slate-50/50"
     >
-      {/* ─────────────────────────────────────────────────────────────
-          STEP 1: CONFIGURE THE TASK
-      ───────────────────────────────────────────────────────────── */}
-      {step === 1 && (
-        <div className="space-y-3.5 animate-in fade-in duration-150" style={{ fontFamily: "Outfit, sans-serif" }}>
-          {/* 1. Task Title & Description (Required) */}
-          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
-            <div>
+      <div className="space-y-3.5 animate-in fade-in duration-150" style={{ fontFamily: "Outfit, sans-serif" }}>
+        {/* 1. Task Title & Description (Required) + Top-right Important Star */}
+        <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4 relative">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex-1">
               <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
-                <span>Task title</span>
+                <span>{isTemplateMode ? "Template name" : "Task title"}</span>
                 <span className="text-red-500 ml-0.5">*</span>
               </label>
               <input
@@ -2008,86 +2151,84 @@ export default function TaskQuickCreateDrawer({
                 className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
               />
             </div>
-
-            <div>
-              <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
-                <span>{effectiveShowAsPopup ? "Description (also shown in popup)" : "Description"}</span>
-              </label>
-              <textarea
-                rows={3}
-                placeholder="Provide background context, clinical objectives, and deliverables instructions..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
-              />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsImportant((v) => !v)}
+              title={isImportant ? "Important task" : "Mark as important"}
+              className={`mt-6 p-2 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                isImportant
+                  ? "bg-amber-50 border-amber-200 text-amber-500"
+                  : "bg-white border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Star className={`w-4 h-4 ${isImportant ? "fill-amber-400 text-amber-500" : ""}`} />
+            </button>
           </div>
 
-          {/* 2. Admin Control (Scope Rules) - Only in Admin Mode, above Mark as Important & Assignee */}
-          {isAdmin && (
-            <div className="space-y-2">
-              <AdminControlAccordion
-                scopingRules={adminScopingRules}
-                onScopingRulesChange={(newRules) => setAdminScopingRules(newRules)}
-                defaultAdminControlOpen={true}
-                defaultScopeOpen={true}
-                defaultPermissionsOpen={false}
-                scopeTooltip="Define which tenant organization categories, industries, and locations this administrative task applies to. Assigned roles below are filtered by this scope."
-              />
-            </div>
-          )}
-
-          {/* Mark as Important Toggle (Above Assignee in both Admin & Client) */}
-          <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-white">
-            <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
-              <span>Mark as important</span>
-              <InfoTooltip content="Flags this task with high urgency priority." />
+          <div>
+            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+              <span>{effectiveShowAsPopup ? "Description (also shown in popup)" : "Description"}</span>
             </label>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isImportant}
-                onChange={(e) => setIsImportant(e.target.checked)}
-                className="sr-only peer"
-              />
-              <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-            </label>
+            <textarea
+              rows={3}
+              placeholder="Provide background context, clinical objectives, and deliverables instructions..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+            />
           </div>
+        </div>
 
-          {/* 3. Assignee (incorporates Audience) */}
+        {/* 2. Admin Control (Scope Rules) - Only in Admin Mode */}
+        {isAdmin && (
+          <div className="space-y-2">
+            <AdminControlAccordion
+              scopingRules={adminScopingRules}
+              onScopingRulesChange={(newRules) => setAdminScopingRules(newRules)}
+              defaultAdminControlOpen={true}
+              defaultScopeOpen={true}
+              defaultPermissionsOpen={false}
+              scopeTooltip="Define which tenant organization categories, industries, and locations this administrative task applies to. Assigned roles below are filtered by this scope."
+            />
+          </div>
+        )}
+
+          {/* 3. Assignee (hidden in Template Mode) */}
+          {!isTemplateMode && (
           <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-bold text-slate-900">
                   Assignee
                 </span>
-                <InfoTooltip content="Select who receives this task: user type, all users, or specific permissions / people." />
+                <InfoTooltip content="Select who receives this task." />
               </div>
               {!isAdmin && (
-                <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
-                  <button
-                    type="button"
-                    onClick={() => setResponsibleType("team")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${responsibleType === "team"
-                      ? "bg-white text-blue-700 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                      }`}
-                  >
-                    Team Members
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResponsibleType("contact")}
-                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${responsibleType === "contact"
-                      ? "bg-white text-blue-700 shadow-2xs"
-                      : "text-slate-600 hover:text-slate-900"
-                      }`}
-                  >
-                    Contacts
-                  </button>
-                </div>
+                <select
+                  value={assigneeTypeChosen ? responsibleType : ""}
+                  onChange={(e) => {
+                    const val = e.target.value as "" | "team" | "contact";
+                    if (!val) {
+                      setAssigneeTypeChosen(false);
+                    } else {
+                      setAssigneeTypeChosen(true);
+                      setResponsibleType(val);
+                    }
+                  }}
+                  className="h-9 px-3 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                >
+                  <option value="">Choose assignee type...</option>
+                  <option value="team">Team Members</option>
+                  <option value="contact">Contacts</option>
+                </select>
               )}
             </div>
+
+            {!isAdmin && !assigneeTypeChosen ? (
+              <p className="text-xs text-slate-400">
+                Select <strong>Team Members</strong> or <strong>Contacts</strong> above to choose assignees.
+              </p>
+            ) : null}
 
             {/* Admin Responsible: User Type dropdown (App / Client Portal), then Permission/Role dropdown for App only */}
             {isAdmin ? (
@@ -2197,7 +2338,7 @@ export default function TaskQuickCreateDrawer({
                   </p>
                 )}
               </div>
-            ) : responsibleType === "team" ? (
+            ) : !assigneeTypeChosen ? null : responsibleType === "team" ? (
               /* Clinic Team Members: Vertically aligned Role -> Searchable Multi-select members */
               <div className="space-y-3">
                 <div>
@@ -2345,35 +2486,12 @@ export default function TaskQuickCreateDrawer({
               </div>
             )}
           </div>
-
-          {/* 5. Stages (Required; omitted for Admin tasks) */}
-          {!isAdmin && (
-            <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-1.5">
-              <div className="flex items-center">
-                <label className="flex items-center text-[13px] font-medium text-slate-700">
-                  <span>Stages</span>
-                  <span className="text-red-500 ml-0.5">*</span>
-                </label>
-                <InfoTooltip content="The task will start in the first stage of the selected group." />
-              </div>
-              <select
-                value={selectedPipelineId}
-                onChange={(e) => setSelectedPipelineId(e.target.value)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
-              >
-                {taskPipelines.map((pipe) => (
-                  <option key={pipe.id} value={pipe.id}>
-                    {pipe.name}
-                  </option>
-                ))}
-              </select>
-            </div>
           )}
 
-          {/* 6. Settings Accordion Rows (Deadline & Repeat task — omitted for Admin tasks) */}
+          {/* 5. Settings Accordion Rows: Deadline (moved ABOVE Category) */}
           <div className="space-y-3.5">
-            {/* Row A: Deadline (Client only) */}
-            {!isAdmin && (
+            {/* Row A: Deadline (Client / Template) */}
+            {(!isAdmin || isTemplateMode) && (
               <div className="border border-slate-200 rounded-lg bg-white">
                 <button
                   type="button"
@@ -2383,12 +2501,13 @@ export default function TaskQuickCreateDrawer({
                 >
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-bold text-slate-900">Deadline</span>
-                    <InfoTooltip content="Set the due date and time for this task." />
+                    <InfoTooltip content="Set the due date, default deadline rules, and time planning." />
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-medium text-slate-500">
-                      {scheduleChipSummary}
+                      {isTemplateMode ? "Template Rules" : scheduleChipSummary}
                     </span>
+                    <Settings className="w-3.5 h-3.5 text-slate-400" />
                     {openSettingsRow === "schedule" ? (
                       <ChevronUp className="w-4 h-4 text-slate-400" />
                     ) : (
@@ -2399,30 +2518,183 @@ export default function TaskQuickCreateDrawer({
 
                 {openSettingsRow === "schedule" && (
                   <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Deadline date</label>
-                        <input
-                          type="date"
-                          value={deadlineDate}
-                          onChange={(e) => setDeadlineDate(e.target.value)}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        />
+                    {!isTemplateMode && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Deadline date</label>
+                          <input
+                            type="date"
+                            value={deadlineDate}
+                            onChange={(e) => setDeadlineDate(e.target.value)}
+                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Target time</label>
+                          <input
+                            type="time"
+                            value={deadlineTime}
+                            onChange={(e) => setDeadlineTime(e.target.value)}
+                            className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Target time</label>
+                    )}
+
+                    {/* Deadline Preferences */}
+                    <div className="p-3 rounded-lg bg-slate-50/70 border border-slate-200/80 space-y-3 text-xs">
+                      <label className="flex items-center justify-between cursor-pointer">
+                        <span className="font-semibold text-slate-800">Set default deadline</span>
                         <input
-                          type="time"
-                          value={deadlineTime}
-                          onChange={(e) => setDeadlineTime(e.target.value)}
-                          className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          type="checkbox"
+                          checked={deadlineSettings.useDefaultDeadline}
+                          onChange={(e) =>
+                            setDeadlineSettings((prev) => ({
+                              ...prev,
+                              useDefaultDeadline: e.target.checked,
+                            }))
+                          }
+                          className="rounded border-slate-300 text-[#1456f0]"
                         />
+                      </label>
+
+                      <div className="border-t border-slate-200/70 pt-2.5 space-y-2">
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="font-medium text-slate-700">Assignee can change deadline</span>
+                          <input
+                            type="checkbox"
+                            checked={deadlineSettings.assigneeCanChangeDeadline}
+                            onChange={(e) =>
+                              setDeadlineSettings((prev) => ({
+                                ...prev,
+                                assigneeCanChangeDeadline: e.target.checked,
+                                askReasonForChange: e.target.checked ? prev.askReasonForChange : false,
+                              }))
+                            }
+                            className="rounded border-slate-300 text-[#1456f0]"
+                          />
+                        </label>
+                        {deadlineSettings.assigneeCanChangeDeadline && (
+                          <label className="flex items-center justify-between cursor-pointer pl-2">
+                            <span className="text-slate-600">Ask for a reason to change deadline</span>
+                            <input
+                              type="checkbox"
+                              checked={deadlineSettings.askReasonForChange}
+                              onChange={(e) =>
+                                setDeadlineSettings((prev) => ({
+                                  ...prev,
+                                  askReasonForChange: e.target.checked,
+                                }))
+                              }
+                              className="rounded border-slate-300 text-[#1456f0]"
+                            />
+                          </label>
+                        )}
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="font-medium text-slate-700">Skip off day</span>
+                          <input
+                            type="checkbox"
+                            checked={deadlineSettings.skipOffDay}
+                            onChange={(e) =>
+                              setDeadlineSettings((prev) => ({
+                                ...prev,
+                                skipOffDay: e.target.checked,
+                              }))
+                            }
+                            className="rounded border-slate-300 text-[#1456f0]"
+                          />
+                        </label>
+                      </div>
+
+                      {/* Time planning */}
+                      <div className="border-t border-slate-200/70 pt-2.5 space-y-2">
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="font-semibold text-slate-800 flex items-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5 text-[#1456f0]" />
+                            <span>Time planning</span>
+                          </span>
+                          <input
+                            type="checkbox"
+                            checked={Boolean(deadlineSettings.timePlanningEnabled)}
+                            onChange={(e) =>
+                              setDeadlineSettings((prev) => ({
+                                ...prev,
+                                timePlanningEnabled: e.target.checked,
+                              }))
+                            }
+                            className="rounded border-slate-300 text-[#1456f0]"
+                          />
+                        </label>
+                        {deadlineSettings.timePlanningEnabled && (
+                          <div className="space-y-1.5 bg-white p-2.5 rounded-lg border border-slate-200">
+                            <span className="text-[11px] font-medium text-slate-600 block">
+                              Time taken to complete the task
+                            </span>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="number"
+                                min={1}
+                                value={deadlineSettings.timeTakenValue || 1}
+                                onChange={(e) =>
+                                  setDeadlineSettings((prev) => ({
+                                    ...prev,
+                                    timeTakenValue: Math.max(1, parseInt(e.target.value, 10) || 1),
+                                  }))
+                                }
+                                className="w-24 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-800"
+                              />
+                              <select
+                                value={deadlineSettings.timeTakenUnit || "hour"}
+                                onChange={(e) =>
+                                  setDeadlineSettings((prev) => ({
+                                    ...prev,
+                                    timeTakenUnit: e.target.value as "hour" | "day" | "week",
+                                  }))
+                                }
+                                className="flex-1 h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-800"
+                              >
+                                <option value="hour">hour</option>
+                                <option value="day">day</option>
+                                <option value="week">week</option>
+                              </select>
+                            </div>
+                            {isDrawerTimePlanningInvalid && (
+                              <p className="text-[11px] text-rose-600 font-medium">
+                                Duration exceeds the deadline ({drawerDeadlineHoursRemaining}h remaining).
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                 )}
               </div>
             )}
+
+          {/* Category (renamed from Stages; placed below Deadline) */}
+          {(!isAdmin || isTemplateMode) && (
+            <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-1.5">
+              <div className="flex items-center">
+                <label className="flex items-center text-[13px] font-medium text-slate-700">
+                  <span>Category</span>
+                  <span className="text-red-500 ml-0.5">*</span>
+                </label>
+                <InfoTooltip content="Choose the category for this task." />
+              </div>
+              <select
+                value={selectedPipelineId}
+                onChange={(e) => setSelectedPipelineId(e.target.value)}
+                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
+              >
+                {taskPipelines.map((pipe) => (
+                  <option key={pipe.id} value={pipe.id}>
+                    {pipe.name === "Task Workflow" ? "General Tasks" : pipe.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
             {/* Row B: Repeat task (Inline recurrence settings — Client only; hidden for Admin) */}
             {!isAdmin && (
@@ -2651,8 +2923,8 @@ export default function TaskQuickCreateDrawer({
             )}
           </div>
 
-          {/* Show as Popup Setting Card (Admin only, below Observers) */}
-          {isAdmin && (
+          {/* Show as Popup Setting Card (Admin Tasks only, hidden in Template Mode) */}
+          {isAdmin && !isTemplateMode && (
             <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
               <div className="p-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -2772,770 +3044,411 @@ export default function TaskQuickCreateDrawer({
               )}
             </div>
           )}
-        </div>
-      )}
-
-      {/* ─────────────────────────────────────────────────────────────
-          STEP 2: TASK STUDIO (Items, Resources, HTML Blocks & Live Preview)
-      ───────────────────────────────────────────────────────────── */}
-      {step === 2 && (
-        <div className="space-y-4 animate-in fade-in duration-150">
-          {/* Studio Header: Title & Switcher (Builder vs Task Preview) */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Task Studio
-                </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
-                  {studioItems.length} {studioItems.length === 1 ? "checklist item" : "checklist items"}
-                </span>
+          {/* Resources Accordion Section */}
+          <div className="border border-slate-200 rounded-lg bg-white">
+            <button
+              type="button"
+              onClick={() => setOpenSettingsRow(openSettingsRow === "resources" ? null : "resources")}
+              className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "resources" ? "rounded-t-lg" : "rounded-lg"}`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold text-slate-900">Resources</span>
+                <InfoTooltip content="Upload files or attach shared videos, documents, and links from the Resources library." />
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {studioTab === "builder"
-                  ? "Build and arrange sequential checklist items for your assignees."
-                  : "Live preview of how assignees will interact with this task."}
-              </p>
-            </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500">
+                  {taskAttachments.length} {taskAttachments.length === 1 ? "Resource" : "Resources"}
+                </span>
+                {openSettingsRow === "resources" ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
 
-            <div className="flex items-center gap-2">
-              {studioTab === "builder" ? (
-                <button
-                  type="button"
-                  onClick={() => setStudioTab("preview")}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <Eye className="w-3.5 h-3.5 text-[#1456f0]" />
-                  <span>Show Preview</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setStudioTab("builder")}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Back</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* ── SUB-VIEW A: BUILDER ── */}
-          {studioTab === "builder" && (
-            <div className={showAsPopup ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start" : ""}>
-              <div className={showAsPopup ? "lg:col-span-7 space-y-3" : "space-y-3"}>
-                {/* General Task Resources / File Attachments */}
-                <div className="border border-slate-200 rounded-xl bg-white p-3.5 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Paperclip className="w-4 h-4 text-slate-500" />
-                      <div>
-                        <span className="text-xs font-bold text-slate-900 block">
-                          Resources &amp; Files
-                        </span>
-                        <span className="text-[11px] text-slate-500">
-                          Attach files or reference documents directly to this task.
-                        </span>
-                      </div>
-                    </div>
-                    <input
-                      ref={taskAttachmentInputRef}
-                      type="file"
-                      multiple
-                      className="hidden"
+            {openSettingsRow === "resources" && (
+              <div className="px-4 py-4 border-t border-slate-100 space-y-3">
+                <input
+                  ref={taskAttachmentInputRef}
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={handleTaskAttachmentUpload}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => taskAttachmentInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-[#1456f0] hover:bg-blue-100 text-xs font-semibold cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload file</span>
+                  </button>
+                  {libraryResources.length > 0 && (
+                    <select
+                      value=""
                       onChange={(e) => {
-                        const files = Array.from(e.target.files || []);
-                        if (files.length === 0) return;
-                        files.forEach((f, idx) => {
-                          const addAttachment = (url: string) => {
-                            setTaskAttachments((prev) => [
-                              ...prev,
-                              {
-                                id: `tatt-${Date.now()}-${idx}`,
-                                name: f.name,
-                                size: `${Math.max(1, Math.round(f.size / 1024))} KB`,
-                                url,
-                                type: f.type || "application/octet-stream",
-                                uploadedAt: new Date().toISOString(),
-                              },
-                            ]);
-                          };
-                          if (f.size > 512 * 1024) {
-                            addAttachment(URL.createObjectURL(f));
-                          } else {
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              const dataUrl =
-                                typeof reader.result === "string"
-                                  ? reader.result
-                                  : URL.createObjectURL(f);
-                              addAttachment(dataUrl);
-                            };
-                            reader.readAsDataURL(f);
-                          }
-                        });
-                        e.target.value = "";
+                        const res = libraryResources.find((r) => r.id === e.target.value);
+                        if (!res) return;
+                        if (!taskAttachments.some((a) => a.id === `lib-${res.id}`)) {
+                          setTaskAttachments((prev) => [
+                            ...prev,
+                            {
+                              id: `lib-${res.id}`,
+                              name: res.title,
+                              size: res.fileSize || res.type,
+                              type: res.mimeType || res.type,
+                              url: res.url,
+                              uploadedAt: new Date().toISOString(),
+                            },
+                          ]);
+                        }
                       }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => taskAttachmentInputRef.current?.click()}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      className="h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-700"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#1456f0]" />
-                      <span>Attach file</span>
-                    </button>
-                  </div>
-
-                  {taskAttachments.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {taskAttachments.map((att) => (
-                        <span
-                          key={att.id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
-                          <span className="truncate max-w-[220px]">{att.name}</span>
-                          <span className="text-[10px] text-slate-400">{att.size}</span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
-                            }
-                            className="text-slate-400 hover:text-rose-500 cursor-pointer ml-0.5"
-                            title="Remove resource"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </span>
+                      <option value="">Attach from Resources library...</option>
+                      {libraryResources.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.title} ({r.type})
+                        </option>
                       ))}
-                    </div>
+                    </select>
                   )}
                 </div>
 
+                {taskAttachments.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {taskAttachments.map((att) => (
+                      <span
+                        key={att.id}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                      >
+                        <Paperclip className="w-3 h-3 text-slate-400" />
+                        <span className="truncate max-w-[200px]">{att.name}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTaskAttachments((prev) => prev.filter((a) => a.id !== att.id))
+                          }
+                          className="text-slate-400 hover:text-red-500 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Checklists Accordion Section (with 3-dots menu per item for Description & Resources) */}
+          <div className="border border-slate-200 rounded-lg bg-white">
+            <button
+              type="button"
+              onClick={() => setOpenSettingsRow(openSettingsRow === "checklists" ? null : "checklists")}
+              className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${openSettingsRow === "checklists" ? "rounded-t-lg" : "rounded-lg"}`}
+            >
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-bold text-slate-900">Checklists</span>
+                <InfoTooltip content="Add checklist items. Click the 3-dots menu on any item to attach descriptions or resources." />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500">
+                  {studioItems.length} {studioItems.length === 1 ? "Item" : "Items"}
+                </span>
+                {openSettingsRow === "checklists" ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+
+            {openSettingsRow === "checklists" && (
+              <div className="px-4 py-4 border-t border-slate-100 space-y-3">
                 {studioChecklists.map((chk) => {
                   const chkItems = studioItems.filter(
-                    (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
+                    (it) => (it.checklistId || studioChecklists[0]?.id) === chk.id
                   );
                   return (
                     <div
                       key={chk.id}
-                      className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+                      className="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5"
                     >
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/70">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <ListTodo className="w-4 h-4 text-[#1456f0] shrink-0" />
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                          <ListTodo className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
                           <input
                             type="text"
                             value={chk.title}
-                            onChange={(e) => handleRenameChecklist(chk.id, e.target.value)}
-                            placeholder="Checklist title..."
-                            className="flex-1 min-w-0 text-xs sm:text-sm font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
-                            style={{ fontFamily: "Outfit, sans-serif" }}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setStudioChecklists((prev) =>
+                                prev.map((c) => (c.id === chk.id ? { ...c, title: val } : c))
+                              );
+                            }}
+                            placeholder="Checklist name"
+                            className="flex-1 min-w-0 text-xs font-semibold text-slate-800 bg-transparent border-b border-transparent focus:border-[#1456f0] outline-none py-0.5"
                           />
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-slate-200 text-slate-500 shrink-0">
-                            {chkItems.length} {chkItems.length === 1 ? "item" : "items"}
-                          </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleDeleteChecklist(chk.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-white transition-colors cursor-pointer"
+                          className="text-slate-400 hover:text-red-500 p-1 rounded cursor-pointer"
                           title="Delete checklist"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      {chkItems.length === 0 ? (
-                        <div className="text-center py-4 text-xs text-slate-400 bg-white/70 rounded-xl border border-dashed border-slate-200">
-                          No items in this checklist yet.
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {chkItems.map((item, localIdx) => {
-                            const globalIdx = studioItems.findIndex((si) => si.id === item.id);
+                      {chkItems.length > 0 && (
+                        <div className="space-y-1.5">
+                          {chkItems.map((item) => {
+                            const isMenuOpen = openDrawerItemMenuId === item.id;
                             return (
-                              <StudioItemCard
+                              <div
                                 key={item.id}
-                                item={item}
-                                index={localIdx}
-                                totalItems={chkItems.length}
-                                onUpdate={handleUpdateStudioItem}
-                                onMove={(_, dir) => handleMoveStudioItem(globalIdx, dir)}
-                                onDelete={handleDeleteStudioItem}
-                                onFileUpload={handleItemFileUpload}
-                              />
+                                className="rounded-lg bg-white border border-slate-200/80 text-xs text-slate-700"
+                              >
+                                <div className="flex items-center justify-between px-2.5 py-2 gap-2">
+                                  <div className="min-w-0 flex-1">
+                                    <span className="truncate block font-medium">{item.title}</span>
+                                    {(item.description || item.resourceType !== "none") && (
+                                      <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                                        {item.description && <span>Has description</span>}
+                                        {item.resourceType !== "none" && (
+                                          <span className="text-[#1456f0] truncate">
+                                            Resource: {item.resourceName || item.resourceType}
+                                          </span>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setOpenDrawerItemMenuId(isMenuOpen ? null : item.id)
+                                      }
+                                      title="Add description or resource"
+                                      className={`p-1 rounded cursor-pointer ${isMenuOpen ? "bg-blue-50 text-[#1456f0]" : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"}`}
+                                    >
+                                      <MoreVertical className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteStudioItem(item.id)}
+                                      className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {isMenuOpen && (
+                                  <div className="px-2.5 pb-2.5 pt-2 border-t border-slate-100 space-y-2 bg-slate-50/50">
+                                    <div>
+                                      <label className="text-[11px] font-medium text-slate-600 block mb-1">
+                                        Description
+                                      </label>
+                                      <textarea
+                                        rows={2}
+                                        value={item.description}
+                                        onChange={(e) =>
+                                          handleUpdateStudioItem(item.id, {
+                                            description: e.target.value,
+                                          })
+                                        }
+                                        placeholder="Add instructions for this checklist item..."
+                                        className="w-full p-2 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                                      />
+                                    </div>
+                                    <div className="space-y-1.5">
+                                      <label className="text-[11px] font-medium text-slate-600 block">
+                                        Resource
+                                      </label>
+                                      <div className="flex flex-wrap gap-1">
+                                        {(["none", "file", "image", "video", "url"] as const).map((rType) => (
+                                          <button
+                                            key={rType}
+                                            type="button"
+                                            onClick={() =>
+                                              handleUpdateStudioItem(item.id, {
+                                                resourceType: rType,
+                                                resourceSource: rType === "url" ? "url" : "upload",
+                                              })
+                                            }
+                                            className={`px-2 py-1 rounded-md border text-[11px] font-medium capitalize cursor-pointer ${item.resourceType === rType ? "border-blue-300 bg-blue-50 text-[#1456f0]" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`}
+                                          >
+                                            {rType}
+                                          </button>
+                                        ))}
+                                      </div>
+
+                                      {libraryResources.length > 0 && (
+                                        <select
+                                          value=""
+                                          onChange={(e) => {
+                                            const res = libraryResources.find((r) => r.id === e.target.value);
+                                            if (!res) return;
+                                            handleUpdateStudioItem(item.id, {
+                                              resourceType:
+                                                res.type === "url"
+                                                  ? "url"
+                                                  : res.type === "video"
+                                                    ? "video"
+                                                    : res.type === "image"
+                                                      ? "image"
+                                                      : "file",
+                                              resourceSource: res.source,
+                                              resourceValue: res.url,
+                                              resourceName: res.title,
+                                              resourceSize: res.fileSize || "",
+                                            });
+                                          }}
+                                          className="w-full h-8 px-2 text-xs rounded-md border border-slate-200 bg-white text-slate-700"
+                                        >
+                                          <option value="">Attach from Resources library...</option>
+                                          {libraryResources.map((r) => (
+                                            <option key={r.id} value={r.id}>
+                                              {r.title} ({r.type})
+                                            </option>
+                                          ))}
+                                        </select>
+                                      )}
+
+                                      {item.resourceType !== "none" && item.resourceType !== "url" && (
+                                        <input
+                                          type="file"
+                                          onChange={(e) => {
+                                            const f = e.target.files?.[0];
+                                            if (!f) return;
+                                            const reader = new FileReader();
+                                            reader.onload = () => {
+                                              handleUpdateStudioItem(item.id, {
+                                                resourceValue:
+                                                  typeof reader.result === "string"
+                                                    ? reader.result
+                                                    : URL.createObjectURL(f),
+                                                resourceName: f.name,
+                                                resourceSize: `${Math.max(1, Math.round(f.size / 1024))} KB`,
+                                              });
+                                            };
+                                            reader.readAsDataURL(f);
+                                          }}
+                                          className="w-full text-[11px] text-slate-600"
+                                        />
+                                      )}
+
+                                      {item.resourceType === "url" && (
+                                        <input
+                                          type="url"
+                                          value={item.resourceValue}
+                                          onChange={(e) =>
+                                            handleUpdateStudioItem(item.id, {
+                                              resourceValue: e.target.value,
+                                              resourceName: item.resourceName || "External Link",
+                                            })
+                                          }
+                                          placeholder="https://..."
+                                          className="w-full h-8 px-2.5 text-xs rounded-md border border-slate-200 bg-white text-slate-800"
+                                        />
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
                             );
                           })}
                         </div>
                       )}
 
-                      <div className="flex justify-end pt-1">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={newChecklistItemInputs[chk.id] || ""}
+                          onChange={(e) =>
+                            setNewChecklistItemInputs((prev) => ({
+                              ...prev,
+                              [chk.id]: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const val = (newChecklistItemInputs[chk.id] || "").trim();
+                              if (!val) return;
+                              setStudioItems((prev) => [
+                                ...prev,
+                                {
+                                  id: `draft-item-${Date.now()}-${Math.random()}`,
+                                  checklistId: chk.id,
+                                  checklistTitle: chk.title,
+                                  title: val,
+                                  description: "",
+                                  isImportant: false,
+                                  resourceType: "none",
+                                  resourceSource: "upload",
+                                  resourceValue: "",
+                                  resourceName: "",
+                                  resourceSize: "",
+                                  isExpanded: false,
+                                },
+                              ]);
+                              setNewChecklistItemInputs((prev) => ({ ...prev, [chk.id]: "" }));
+                            }
+                          }}
+                          placeholder="Add checklist item..."
+                          className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-800 outline-none focus:border-[#1456f0]"
+                        />
                         <button
                           type="button"
-                          onClick={() => handleAddStudioItem(chk.id)}
-                          className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                          onClick={() => {
+                            const val = (newChecklistItemInputs[chk.id] || "").trim();
+                            if (!val) return;
+                            setStudioItems((prev) => [
+                              ...prev,
+                              {
+                                id: `draft-item-${Date.now()}-${Math.random()}`,
+                                checklistId: chk.id,
+                                checklistTitle: chk.title,
+                                title: val,
+                                description: "",
+                                isImportant: false,
+                                resourceType: "none",
+                                resourceSource: "upload",
+                                resourceValue: "",
+                                resourceName: "",
+                                resourceSize: "",
+                                isExpanded: false,
+                              },
+                            ]);
+                            setNewChecklistItemInputs((prev) => ({ ...prev, [chk.id]: "" }));
+                          }}
+                          className="h-8 px-3 rounded-lg bg-[#1456f0] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
-                          <span>Add Item</span>
+                          <span>Add</span>
                         </button>
                       </div>
                     </div>
                   );
                 })}
 
-                {/* Bottom Actions: Add Checklist */}
-                <div className="flex justify-end pt-2 pb-1">
-                  <button
-                    type="button"
-                    onClick={handleAddChecklist}
-                    className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Plus className="w-4 h-4 text-[#1456f0]" />
-                    <span>Add Checklist</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleAddChecklist}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1456f0] hover:text-blue-700 px-1 py-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add checklist</span>
+                </button>
               </div>
-
-              {/* Right Column: Live "What users see on entry" Popup Preview (Admin only when Show as popup is ON) */}
-              {effectiveShowAsPopup && (() => {
-                const safeSlideIdx = Math.min(previewSlideIndex, Math.max(0, studioItems.length - 1));
-                const currentSlide = studioItems[safeSlideIdx];
-
-                return (
-                  <div className="lg:col-span-5 lg:sticky lg:top-0 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        What users see on entry
-                      </span>
-                      <span className="text-[10px] font-semibold text-slate-400">Live preview</span>
-                    </div>
-
-                    <div className="rounded-2xl border border-slate-200 bg-white shadow-md p-4 space-y-3.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h4 className="text-sm font-bold text-slate-900 leading-snug">
-                            {title.trim() || "Untitled task"}
-                          </h4>
-                          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                            {description.trim() || "Your short description will appear here."}
-                          </p>
-                        </div>
-                        <X className="w-3.5 h-3.5 text-slate-300 shrink-0 mt-0.5" />
-                      </div>
-
-                      {/* Checklist Item Slides Preview */}
-                      {studioItems.length > 0 && currentSlide && (() => {
-                        const defaultChkId = studioChecklists[0]?.id || "chk-default-1";
-                        const slideChkId = currentSlide.checklistId || defaultChkId;
-                        const slideChkTitle =
-                          studioChecklists.find((c) => c.id === slideChkId)?.title ||
-                          currentSlide.checklistTitle ||
-                          "Checklist";
-                        const checklistGroupItems = studioItems.filter(
-                          (it) => (it.checklistId || defaultChkId) === slideChkId
-                        );
-                        const checklistItemIdx = Math.max(
-                          0,
-                          checklistGroupItems.findIndex((it) => it.id === currentSlide.id)
-                        );
-                        return (
-                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-700 tabular-nums">
-                                {slideChkTitle}
-                                {checklistGroupItems.length > 1
-                                  ? ` · ${checklistItemIdx + 1}/${checklistGroupItems.length}`
-                                  : ""}
-                              </span>
-                              {currentSlide.isImportant && (
-                                <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
-                              )}
-                            </div>
-                            {studioItems.length > 1 && (
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  disabled={safeSlideIdx === 0}
-                                  onClick={() => setPreviewSlideIndex((i) => Math.max(0, i - 1))}
-                                  className="p-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
-                                >
-                                  <ChevronLeft className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={safeSlideIdx >= studioItems.length - 1}
-                                  onClick={() => setPreviewSlideIndex((i) => Math.min(studioItems.length - 1, i + 1))}
-                                  className="p-1 rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
-                                >
-                                  <ChevronRight className="w-3 h-3" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-
-                          {currentSlide.resourceType === "video" && (
-                            currentSlide.resourceValue ? (() => {
-                              const embedUrl = getEmbedVideoUrl(currentSlide.resourceValue);
-                              return embedUrl ? (
-                                <div className="rounded-lg overflow-hidden border border-slate-800 bg-black">
-                                  <iframe
-                                    key={currentSlide.id}
-                                    src={embedUrl}
-                                    title={currentSlide.title}
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                    className="w-full aspect-video max-h-36 border-0"
-                                  />
-                                </div>
-                              ) : (
-                                <div className="rounded-lg overflow-hidden border border-slate-800 bg-black">
-                                  <video
-                                    key={currentSlide.id}
-                                    src={currentSlide.resourceValue}
-                                    controls
-                                    className="w-full aspect-video max-h-36"
-                                  />
-                                </div>
-                              );
-                            })() : (
-                              <div className="rounded-lg bg-slate-900 aspect-video max-h-32 flex flex-col items-center justify-center text-white border border-slate-800">
-                                <div className="w-9 h-9 rounded-full bg-white/95 text-[#1456f0] flex items-center justify-center shadow-md">
-                                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                                </div>
-                              </div>
-                            )
-                          )}
-
-                          {currentSlide.resourceType === "image" && currentSlide.resourceValue && (
-                            <div className="rounded-lg overflow-hidden border border-slate-200 bg-white">
-                              <img
-                                src={currentSlide.resourceValue}
-                                alt={currentSlide.title}
-                                className="w-full max-h-32 object-contain"
-                              />
-                            </div>
-                          )}
-
-                          {currentSlide.resourceType === "url" && currentSlide.resourceValue && (
-                            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-[#1456f0] font-medium truncate">
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                              <span className="truncate">{currentSlide.resourceValue}</span>
-                            </div>
-                          )}
-
-                          {currentSlide.resourceType === "file" && currentSlide.resourceValue && (
-                            <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-700 font-medium truncate">
-                              <FileText className="w-3 h-3 text-slate-400 shrink-0" />
-                              <span className="truncate">{currentSlide.resourceName || currentSlide.title}</span>
-                            </div>
-                          )}
-
-                          <div>
-                            <h5 className="text-xs font-bold text-slate-900 leading-snug">
-                              {currentSlide.title || "Untitled step"}
-                            </h5>
-                            {currentSlide.description && (
-                              <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                                {currentSlide.description}
-                              </p>
-                            )}
-                          </div>
-
-                          {studioItems.length > 1 && (
-                            <div className="flex items-center justify-center gap-1.5 pt-0.5">
-                              {studioItems.map((it, idx) => (
-                                <button
-                                  key={it.id}
-                                  type="button"
-                                  onClick={() => setPreviewSlideIndex(idx)}
-                                  className={`h-1.5 rounded-full transition-all cursor-pointer ${idx === safeSlideIdx
-                                    ? "w-4 bg-[#1456f0]"
-                                    : "w-1.5 bg-slate-300 hover:bg-slate-400"
-                                    }`}
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        );
-                      })()}
-
-                      <div className="flex items-center justify-between gap-1.5 pt-1">
-                        <div className="py-1.5 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-[11px] font-semibold text-center">
-                          View resources
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <div className="py-1.5 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-[11px] font-semibold text-center">
-                            Start
-                          </div>
-                          <div className="py-1.5 px-3 rounded-xl bg-[#1456f0] text-white text-[11px] font-bold text-center">
-                            Mark done
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-
-          {/* ── SUB-VIEW B: TASK PREVIEW (Matches Task / Patient Portal Page) ── */}
-          {studioTab === "preview" && (
-            <div className="space-y-5 animate-in fade-in duration-150">
-              {isImportant && (
-                <div className="flex justify-end">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                    <span>High Priority</span>
-                  </span>
-                </div>
-              )}
-
-              {/* 1. Task Info Block */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <h2
-                      className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      {title.trim() || "Untitled Task"}
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      {currentResponsiblePeople.length > 0
-                        ? `Assigned to ${currentResponsiblePeople.map((p) => p.name).join(", ")}`
-                        : "No assignees selected"}
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex items-center">
-                    <CircularProgressRing
-                      value={previewDoneCount}
-                      max={studioItems.length}
-                      size={36}
-                      strokeWidth={3.5}
-                      indicatorColor={
-                        previewDoneCount === studioItems.length && studioItems.length > 0
-                          ? "#10b981"
-                          : "#1456f0"
-                      }
-                    />
-                  </div>
-                </div>
-
-                {/* Description */}
-                {description.trim() && (
-                  <div className="px-4 py-3 rounded-lg bg-slate-50/80 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
-                    {description.trim()}
-                  </div>
-                )}
-
-                {/* Task Details Strip & Actions */}
-                <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-slate-100 text-xs text-slate-600">
-                  <div className="flex items-center gap-4 flex-wrap">
-                    {!isAdmin && deadlineFormatted && (
-                      <div className="flex items-center gap-1.5 font-medium">
-                        <Calendar className="w-4 h-4 text-blue-600" />
-                        <span>Due: {deadlineFormatted}</span>
-                      </div>
-                    )}
-
-                    {studioItems.length > 0 && (
-                      <div className="flex items-center gap-1.5 font-medium">
-                        <Clock className="w-4 h-4 text-slate-400" />
-                        <span>
-                          {previewDoneCount}/{studioItems.length} items completed ({previewPercent}%)
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
-                    >
-                      <Play className="w-3.5 h-3.5 text-[#1456f0]" />
-                      <span>Start</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextDone: Record<string, boolean> = {};
-                        studioItems.forEach((it) => {
-                          nextDone[it.id] = true;
-                        });
-                        setPreviewDoneItems(nextDone);
-                        toast.success("Task marked as done (Preview)");
-                      }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-                    >
-                      <CheckSquare className="w-3.5 h-3.5" />
-                      <span>Mark as done</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. Checklists */}
-              {studioItems.length > 0 && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between px-2">
-                    <h2
-                      className="text-xs font-bold uppercase tracking-wider text-slate-500"
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      Checklists ({studioItems.length})
-                    </h2>
-                    <span className="text-xs text-slate-400 font-medium">
-                      Check off each item as completed
-                    </span>
-                  </div>
-
-                  <div className="space-y-4">
-                    {studioChecklists
-                      .map((chk) => ({
-                        ...chk,
-                        chkItems: studioItems.filter(
-                          (it) => (it.checklistId || studioChecklists[0]?.id || "chk-default-1") === chk.id
-                        ),
-                      }))
-                      .filter((g) => g.chkItems.length > 0)
-                      .map((group) => (
-                        <div
-                          key={group.id}
-                          className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3"
-                        >
-                          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                            <div className="flex items-center gap-2">
-                              <ListTodo className="w-4 h-4 text-[#1456f0]" />
-                              <span className="text-xs sm:text-sm font-bold text-slate-900">{group.title}</span>
-                            </div>
-                            <span className="text-[11px] font-medium text-slate-500">
-                              {group.chkItems.filter((it) => Boolean(previewDoneItems[it.id])).length}/{group.chkItems.length} done
-                            </span>
-                          </div>
-                          <div className="space-y-2.5">
-                            {group.chkItems.map((item, idx) => {
-                              const isDone = Boolean(previewDoneItems[item.id]);
-
-                              return (
-                                <div
-                                  key={item.id}
-                                  className={`rounded-2xl border p-4 space-y-3 transition-all ${isDone
-                                    ? "bg-emerald-50/20 border-emerald-200/80"
-                                    : "bg-white border-slate-200/90 shadow-xs hover:border-slate-300"
-                                    }`}
-                                >
-                                  <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                                      <span
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${isDone
-                                          ? "bg-emerald-600 text-white"
-                                          : "bg-blue-50 text-blue-700 border border-blue-200/70"
-                                          }`}
-                                      >
-                                        {isDone ? "✓" : idx + 1}
-                                      </span>
-                                      <div className="min-w-0 flex-1">
-                                        <h4
-                                          className={`text-sm font-bold leading-snug ${isDone ? "line-through text-slate-400" : "text-slate-900"
-                                            }`}
-                                          style={{ fontFamily: "Outfit, sans-serif" }}
-                                        >
-                                          {item.title || `Item ${idx + 1}`}
-                                        </h4>
-                                        {item.description && (
-                                          <p className="text-xs text-slate-600 mt-1 whitespace-pre-wrap leading-relaxed">
-                                            {item.description}
-                                          </p>
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                      {item.isImportant && (
-                                        <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
-                                      )}
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setPreviewDoneItems((prev) => ({
-                                            ...prev,
-                                            [item.id]: !prev[item.id],
-                                          }));
-                                          if (!isDone) {
-                                            toast.success(`Completed "${item.title || "Item"}" (Preview)`);
-                                          }
-                                        }}
-                                        className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${isDone
-                                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                                          : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
-                                          }`}
-                                        style={{ fontFamily: "Outfit, sans-serif" }}
-                                      >
-                                        {isDone ? (
-                                          <>
-                                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                                            <span>Completed</span>
-                                            <span className="text-[10px] opacity-75 font-normal">(Undo)</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
-                                            <span>Mark as done</span>
-                                          </>
-                                        )}
-                                      </button>
-                                    </div>
-                                  </div>
-
-                                  {item.resourceType !== "none" && item.resourceValue && (
-                                    <div className="pt-1 w-full">
-                                      {item.resourceType === "image" && (
-                                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                                          <img
-                                            src={item.resourceValue}
-                                            alt={item.title}
-                                            className="w-full h-auto max-h-[560px] object-contain"
-                                            onError={(e) => {
-                                              (e.target as HTMLElement).style.display = "none";
-                                            }}
-                                          />
-                                        </div>
-                                      )}
-
-                                      {item.resourceType === "video" && (() => {
-                                        const embedUrl = getEmbedVideoUrl(item.resourceValue);
-                                        return embedUrl ? (
-                                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                                            <iframe
-                                              src={embedUrl}
-                                              title={item.title}
-                                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                              allowFullScreen
-                                              className="w-full aspect-video max-h-[560px] border-0"
-                                            />
-                                          </div>
-                                        ) : (
-                                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
-                                            <video
-                                              src={item.resourceValue}
-                                              controls
-                                              className="w-full aspect-video max-h-[560px]"
-                                            />
-                                          </div>
-                                        );
-                                      })()}
-
-                                      {item.resourceType === "url" && (
-                                        <a
-                                          href={item.resourceValue}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
-                                        >
-                                          <LinkIcon className="w-3.5 h-3.5 shrink-0" />
-                                          <span className="truncate">{item.resourceValue}</span>
-                                        </a>
-                                      )}
-
-                                      {item.resourceType === "file" && (
-                                        <a
-                                          href={item.resourceValue}
-                                          download={item.resourceName || "document"}
-                                          className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
-                                        >
-                                          <div className="flex items-center gap-2 min-w-0">
-                                            <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                                            <span className="truncate">{item.resourceName || "Download Document"}</span>
-                                            {item.resourceSize && (
-                                              <span className="text-[10px] text-slate-400 font-mono">
-                                                ({item.resourceSize})
-                                              </span>
-                                            )}
-                                          </div>
-                                          <Download className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                                        </a>
-                                      )}
-
-                                      {item.resourceType === "html" && (
-                                        <div className="w-full rounded-xl border border-slate-200 overflow-hidden bg-white p-3">
-                                          <iframe
-                                            srcDoc={`<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;}*,*::before,*::after{box-sizing:border-box;}body>div,body>table,body>section,body>article,body>main,body>center{max-width:100%!important;width:100%!important;margin:0!important;}img,table,video{max-width:100%;height:auto;}</style>${item.resourceValue}`}
-                                            sandbox="allow-same-origin"
-                                            title={item.title}
-                                            onLoad={(e) => {
-                                              const doc = e.currentTarget.contentWindow?.document;
-                                              const h = doc?.body?.scrollHeight || doc?.documentElement?.scrollHeight;
-                                              if (h) {
-                                                e.currentTarget.style.height = `${h}px`;
-                                              }
-                                            }}
-                                            className="w-full block border-0"
-                                          />
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 3. Resources & Files */}
-              {taskAttachments.length > 0 && (
-                <div className="space-y-3">
-                  <h2
-                    className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Resources &amp; Files ({taskAttachments.length})
-                  </h2>
-                  <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {taskAttachments.map((att) => (
-                        <a
-                          key={att.id}
-                          href={att.url}
-                          download={att.name}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                              <FileText className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 truncate">{att.name}</p>
-                              {att.size && <p className="text-[11px] text-slate-400">{att.size}</p>}
-                            </div>
-                          </div>
-                          <Download className="w-4 h-4 text-slate-400 shrink-0" />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      )}
     </DrawerShell>
   );
 }

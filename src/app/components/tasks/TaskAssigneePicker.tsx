@@ -18,6 +18,7 @@ export interface TaskAssigneePickerProps {
   allowContact?: boolean;
   contacts?: Client[];
   selectedContactId?: string;
+  selectedContactIds?: string[];
   onSelectContact?: (contact: Client) => void;
   multiSelectMembers?: boolean;
   className?: string;
@@ -49,6 +50,7 @@ export function TaskAssigneePicker({
   allowContact = false,
   contacts = [],
   selectedContactId = "",
+  selectedContactIds,
   onSelectContact,
   className = "",
 }: TaskAssigneePickerProps) {
@@ -244,7 +246,9 @@ export function TaskAssigneePicker({
             </div>
           ) : (
             filteredContacts.map((c) => {
-              const active = c.id === selectedContactId;
+              const active = selectedContactIds
+                ? selectedContactIds.includes(c.id)
+                : c.id === selectedContactId;
               return (
                 <button
                   key={c.id}

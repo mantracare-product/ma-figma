@@ -1,0 +1,661 @@
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useLocation } from "react-router";
+import { Plus, Trash2, Upload, FolderOpen, ChevronDown, Check } from "lucide-react";
+import PageHeader from "../components/layout/PageHeader";
+import PageTopBar from "../components/layout/PageTopBar";
+import TableComponent, { TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import DrawerShell from "../components/ui/DrawerShell";
+import { Tooltip } from "../components/ui/Tooltip";
+import { useResources, ResourceItem, ResourceItemType } from "../../lib/resourcesStore";
+import { useAuth } from "../context/AuthContext";
+import { toast } from "sonner";
+
+const TYPE_OPTIONS: Array<{ value: ResourceItemType; label: string }> = [
+  { value: "video", label: "Video" },
+  { value: "file", label: "File / Document" },
+  { value: "image", label: "Image" },
+  { value: "url", label: "External Link" },
+  { value: "html", label: "HTML Block" },
+];
+
+function formatTypeLabel(type: ResourceItemType): string {
+  switch (type) {
+    case "video":
+      return "Video";
+    case "image":
+      return "Image";
+    case "url":
+      return "Link";
+    case "html":
+      return "HTML";
+    default:
+      return "File";
+  }
+}
+
+export default function Resources() {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith("/admin");
+  const { user } = useAuth();
+  const { resources, addResource, updateResource, deleteResource } = useResources();
+
+  const [activeType, setActiveType] = useState<"all" | ResourceItemType>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editingResource, setEditingResource] = useState<ResourceItem | null>(null);
+
+  // Form state
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [type, setType] = useState<ResourceItemType>("file");
+  const [source, setSource] = useState<"upload" | "url">("upload");
+  const [url, setUrl] = useState("");
+  const [htmlContent, setHtmlContent] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileSize, setFileSize] = useState("");
+  const [mimeType, setMimeType] = useState("");
+  const [category, setCategory] = useState("General");
+  const [customCategories, setCustomCategories] = useState<string[]>([]);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [categorySearch, setCategorySearch] = useState("");
+  const categoryDropdownRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(e.target as Node)) {
+        setShowCategoryDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>(["General", "Onboarding", "Clinical", "Compliance", "SOP"]);
+    resources.forEach((r) => {
+      if (r.category?.trim()) set.add(r.category.trim());
+    });
+    customCategories.forEach((c) => {
+      if (c.trim()) set.add(c.trim());
+    });
+    return Array.from(set);
+  }, [resources, customCategories]);
+
+  const filteredCategories = useMemo(() => {
+    const q = categorySearch.trim().toLowerCase();
+    if (!q) return availableCategories;
+    return availableCategories.filter((c) => c.toLowerCase().includes(q));
+  }, [availableCategories, categorySearch]);
+
+  const visibleResources = useMemo(() => {
+    return resources.filter((r) => {
+      if (activeType !== "all" && r.type !== activeType) return false;
+      const q = searchQuery.toLowerCase().trim();
+      if (!q) return true;
+      return (
+        r.title.toLowerCase().includes(q) ||
+        (r.description || "").toLowerCase().includes(q) ||
+        (r.category || "").toLowerCase().includes(q) ||
+        (r.fileName || "").toLowerCase().includes(q)
+      );
+    });
+  }, [resources, activeType, searchQuery]);
+
+  const openCreateDrawer = () => {
+    setEditingResource(null);
+    setTitle("");
+    setDescription("");
+    setType("file");
+    setSource("upload");
+    setUrl("");
+    setHtmlContent("");
+    setFileName("");
+    setFileSize("");
+    setMimeType("");
+    setCategory("General");
+    setDrawerOpen(true);
+  };
+
+  const openEditDrawer = (item: ResourceItem) => {
+    setEditingResource(item);
+    setTitle(item.title);
+    setDescription(item.description || "");
+    setType(item.type);
+    setSource(item.source);
+    setUrl(item.url);
+    setHtmlContent(item.htmlContent || (item.type === "html" ? item.url : ""));
+    setFileName(item.fileName || "");
+    setFileSize(item.fileSize || "");
+    setMimeType(item.mimeType || "");
+    setCategory(item.category || "General");
+    setDrawerOpen(true);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : URL.createObjectURL(file);
+      setUrl(dataUrl);
+      setFileName(file.name);
+      setFileSize(`${Math.max(1, Math.round(file.size / 1024))} KB`);
+      setMimeType(file.type || "application/octet-stream");
+      if (!title.trim()) {
+        setTitle(file.name.replace(/\.[^.]+$/, ""));
+      }
+      if (file.type.startsWith("video/")) setType("video");
+      else if (file.type.startsWith("image/")) setType("image");
+      else setType("file");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleSave = () => {
+    if (!title.trim()) {
+      toast.error("Please enter a resource title");
+      return;
+    }
+    if (type === "html") {
+      if (!htmlContent.trim()) {
+        toast.error("Please enter HTML content");
+        return;
+      }
+    } else if (!url.trim()) {
+      toast.error("Please provide a file upload or resource URL");
+      return;
+    }
+
+    const payload = {
+      title: title.trim(),
+      description: description.trim(),
+      type,
+      source: type === "html" ? ("url" as const) : source,
+      url: type === "html" ? htmlContent.trim() : url.trim(),
+      htmlContent: type === "html" ? htmlContent.trim() : undefined,
+      fileName: type === "html" ? "HTML Block" : fileName.trim() || title.trim(),
+      fileSize: fileSize || undefined,
+      mimeType: mimeType || undefined,
+      category: category.trim() || "General",
+      scopeLevel: isAdmin ? ("admin" as const) : ("client" as const),
+      createdBy: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
+    };
+
+    if (editingResource) {
+      updateResource(editingResource.id, payload);
+      toast.success("Resource updated");
+    } else {
+      addResource(payload);
+      toast.success("Resource added");
+    }
+    setDrawerOpen(false);
+  };
+
+  const columns: TableColumn<ResourceItem>[] = [
+    {
+      key: "title",
+      header: "RESOURCE NAME",
+      minWidth: "220px",
+      align: "left",
+      render: (row) => (
+        <Tooltip content={row.title}>
+          <span
+            onClick={() => openEditDrawer(row)}
+            className="font-bold text-xs text-slate-900 hover:text-[#1456f0] hover:underline cursor-pointer truncate block pr-2"
+          >
+            {row.title}
+          </span>
+        </Tooltip>
+      ),
+    },
+    {
+      key: "description",
+      header: "DESCRIPTION",
+      minWidth: "240px",
+      align: "left",
+      render: (row) => (
+        <Tooltip content={row.description || "NA"}>
+          <span className="text-xs text-slate-600 truncate block pr-2">
+            {row.description || "NA"}
+          </span>
+        </Tooltip>
+      ),
+    },
+    {
+      key: "type",
+      header: "TYPE",
+      width: "100px",
+      minWidth: "90px",
+      align: "left",
+      render: (row) => (
+        <span className="text-xs font-medium text-slate-700">{formatTypeLabel(row.type)}</span>
+      ),
+    },
+    {
+      key: "category",
+      header: "CATEGORY",
+      width: "140px",
+      minWidth: "120px",
+      align: "left",
+      render: (row) => (
+        <span className="text-xs font-medium text-slate-700">{row.category || "General"}</span>
+      ),
+    },
+    {
+      key: "fileName",
+      header: "FILE / LINK",
+      width: "200px",
+      minWidth: "160px",
+      align: "left",
+      render: (row) =>
+        row.type === "html" ? (
+          <span className="text-xs text-slate-600">HTML Block</span>
+        ) : (
+          <Tooltip content={row.url}>
+            <a
+              href={row.url}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-xs text-[#1456f0] hover:underline truncate block max-w-[180px]"
+            >
+              {row.fileName || row.url}
+            </a>
+          </Tooltip>
+        ),
+    },
+    {
+      key: "createdBy",
+      header: "ADDED BY",
+      width: "160px",
+      minWidth: "140px",
+      align: "left",
+      render: (row) => (
+        <span className="text-xs text-slate-700 font-medium truncate block">{row.createdBy}</span>
+      ),
+    },
+  ];
+
+  const rowActions: TableRowAction<ResourceItem>[] = [
+    {
+      label: "Open / View",
+      onClick: (row) => {
+        if (row.type === "html") {
+          openEditDrawer(row);
+        } else {
+          window.open(row.url, "_blank", "noopener,noreferrer");
+        }
+      },
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: "Edit",
+            onClick: (row: ResourceItem) => openEditDrawer(row),
+          },
+          {
+            label: "Delete",
+            isDanger: true,
+            onClick: (row: ResourceItem) => {
+              deleteResource(row.id);
+              toast.success("Resource deleted");
+            },
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#fafafa]">
+      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+        <PageHeader
+          title="Resources"
+          subtitle={
+            isAdmin
+              ? "Manage videos, documents, images, HTML blocks, and links available for tasks and workspaces"
+              : "Shared training videos, SOP documents, HTML guides, and reference links"
+          }
+        />
+
+        <PageTopBar
+          modes={[
+            { id: "all", label: "All", badge: resources.length },
+            { id: "video", label: "Videos", badge: resources.filter((r) => r.type === "video").length },
+            { id: "file", label: "Files", badge: resources.filter((r) => r.type === "file").length },
+            { id: "image", label: "Images", badge: resources.filter((r) => r.type === "image").length },
+            { id: "url", label: "Links", badge: resources.filter((r) => r.type === "url").length },
+            { id: "html", label: "HTML", badge: resources.filter((r) => r.type === "html").length },
+          ]}
+          activeMode={activeType}
+          onModeChange={(id) => setActiveType(id as "all" | ResourceItemType)}
+          searchPlaceholder="Search resources by name, description, category, or file..."
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          primaryAction={{
+            label: "Add Resource",
+            icon: <Plus className="w-4 h-4" />,
+            onClick: openCreateDrawer,
+          }}
+        />
+
+        <TableComponent<ResourceItem>
+          data={visibleResources}
+          columns={columns}
+          getRowId={(r) => r.id}
+          rowActions={rowActions}
+          onRowClick={(r) => {
+            if (isAdmin || r.scopeLevel === "client" || r.type === "html") {
+              openEditDrawer(r);
+            } else {
+              window.open(r.url, "_blank", "noopener,noreferrer");
+            }
+          }}
+          emptyMessage="No resources found. Click '+ Add Resource' to upload videos, files, HTML blocks, or links."
+        />
+      </div>
+
+      <DrawerShell
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title={editingResource ? "Edit Resource" : "Add Resource"}
+        subtitle="Upload any file/video/image, attach an external URL, or create an HTML block"
+        icon={<FolderOpen className="w-5 h-5 text-slate-700" />}
+        width="max-w-lg"
+        bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-slate-50/50"
+        footer={
+          <div className="flex items-center justify-between w-full">
+            {editingResource ? (
+              <button
+                type="button"
+                onClick={() => {
+                  deleteResource(editingResource.id);
+                  setDrawerOpen(false);
+                  toast.success("Resource deleted");
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
+              </button>
+            ) : (
+              <div />
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSave}
+                className="px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-lg cursor-pointer"
+              >
+                {editingResource ? "Save Changes" : "Add Resource"}
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* Card 1: Name & Description */}
+          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
+            <div>
+              <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                Resource Title <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Patient Intake Walkthrough Video"
+                className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                Description
+              </label>
+              <textarea
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Optional description or instructions for this resource..."
+                className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
+              />
+            </div>
+          </div>
+
+          {/* Card 2: Type & Category */}
+          <div className="border border-slate-200 rounded-lg bg-white p-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                  Resource Type
+                </label>
+                <select
+                  value={type}
+                  onChange={(e) => {
+                    const nextType = e.target.value as ResourceItemType;
+                    setType(nextType);
+                    if (nextType === "url") {
+                      setSource("url");
+                    } else if (nextType === "file" || nextType === "image" || nextType === "video") {
+                      setSource("upload");
+                    }
+                  }}
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                >
+                  {TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="relative" ref={categoryDropdownRef}>
+                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                  Category
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategorySearch("");
+                    setShowCategoryDropdown((v) => !v);
+                  }}
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                >
+                  <span className="truncate">{category || "Select or create category..."}</span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
+                </button>
+
+                {showCategoryDropdown && (
+                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 space-y-1.5">
+                    <input
+                      type="text"
+                      value={categorySearch}
+                      onChange={(e) => setCategorySearch(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && categorySearch.trim()) {
+                          e.preventDefault();
+                          const nextCat = categorySearch.trim();
+                          setCustomCategories((prev) =>
+                            prev.includes(nextCat) ? prev : [...prev, nextCat]
+                          );
+                          setCategory(nextCat);
+                          setShowCategoryDropdown(false);
+                        }
+                      }}
+                      placeholder="Type to search or create..."
+                      autoFocus
+                      className="w-full h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:bg-white focus:border-[#1456f0]"
+                    />
+                    <div className="max-h-40 overflow-y-auto space-y-0.5">
+                      {filteredCategories.map((cat) => {
+                        const active = cat.toLowerCase() === category.toLowerCase();
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => {
+                              setCategory(cat);
+                              setShowCategoryDropdown(false);
+                            }}
+                            className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
+                              active
+                                ? "bg-blue-50 text-[#1456f0] font-semibold"
+                                : "text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            <span className="truncate">{cat}</span>
+                            {active && <Check className="w-3.5 h-3.5 shrink-0" />}
+                          </button>
+                        );
+                      })}
+                      {categorySearch.trim() &&
+                        !availableCategories.some(
+                          (c) => c.toLowerCase() === categorySearch.trim().toLowerCase()
+                        ) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextCat = categorySearch.trim();
+                              setCustomCategories((prev) =>
+                                prev.includes(nextCat) ? prev : [...prev, nextCat]
+                              );
+                              setCategory(nextCat);
+                              setShowCategoryDropdown(false);
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-[#1456f0] bg-blue-50/70 hover:bg-blue-100/70 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">Create &quot;{categorySearch.trim()}&quot;</span>
+                          </button>
+                        )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Source / HTML Block */}
+          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-3">
+            {type === "html" ? (
+              <div>
+                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                  HTML Content <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  rows={5}
+                  value={htmlContent}
+                  onChange={(e) => setHtmlContent(e.target.value)}
+                  placeholder="<div><h3>Guide</h3><p>Enter HTML content...</p></div>"
+                  className="w-full p-2.5 text-xs font-mono rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-y"
+                />
+              </div>
+            ) : type === "url" ? (
+              <div>
+                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                  External URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://..."
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                  {type === "image"
+                    ? "Image Source"
+                    : type === "video"
+                      ? "Video Source"
+                      : "File Source"}
+                </label>
+                <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => setSource("upload")}
+                    className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
+                      source === "upload" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-600"
+                    }`}
+                  >
+                    {type === "image"
+                      ? "Upload Image"
+                      : type === "video"
+                        ? "Upload Video"
+                        : "Upload File"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSource("url")}
+                    className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
+                      source === "url" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-600"
+                    }`}
+                  >
+                    External URL
+                  </button>
+                </div>
+
+                {source === "upload" ? (
+                  <div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept={
+                        type === "image"
+                          ? "image/*"
+                          : type === "video"
+                            ? "video/*"
+                            : "*/*"
+                      }
+                      className="hidden"
+                      onChange={handleFileUpload}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="w-full py-6 px-4 border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl bg-slate-50/70 flex flex-col items-center justify-center gap-1.5 text-xs text-slate-600 cursor-pointer"
+                    >
+                      <Upload className="w-5 h-5 text-blue-600" />
+                      <span className="font-semibold text-slate-800">
+                        {fileName ||
+                          (type === "image"
+                            ? "Click to upload an image (PNG, JPG, WebP)"
+                            : type === "video"
+                              ? "Click to upload a video (MP4, WebM)"
+                              : "Click to upload a document or file")}
+                      </span>
+                      {fileSize && <span className="text-[11px] text-slate-400">{fileSize}</span>}
+                    </button>
+                  </div>
+                ) : (
+                  <input
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder={
+                      type === "video"
+                        ? "https://youtube.com/... or video URL"
+                        : "https://..."
+                    }
+                    className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </DrawerShell>
+    </div>
+  );
+}

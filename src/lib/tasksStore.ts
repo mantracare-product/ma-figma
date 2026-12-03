@@ -541,7 +541,7 @@ export const INITIAL_TASKS: TaskEntity[] = [
     scopeLevel: "client",
     assignee: {
       scopeLevel: "client",
-      assigneeName: "Lead Physician",
+      assigneeName: "Dr. Alistair Mehta",
       roleName: "Lead Physician",
     },
     creator: {

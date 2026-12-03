@@ -35,6 +35,7 @@ const Deals = withLazy(() => import("./pages/Deals"));
 const Process = withLazy(() => import("./pages/Process"));
 const Tasks = withLazy(() => import("./pages/Tasks"));
 const TaskDetailPage = withLazy(() => import("./pages/TaskDetailPage"));
+const Resources = withLazy(() => import("./pages/Resources"));
 const Automation = withLazy(() => import("./pages/Automation"));
 const KnowledgeBase = withLazy(() => import("./pages/KnowledgeBase"));
 const WebForms = withLazy(() => import("./pages/WebForms"));
@@ -235,6 +236,8 @@ export const router = createBrowserRouter([
           { path: "process", Component: Process },
           { path: "tasks", Component: Tasks },
           { path: "tasks/:taskId", Component: TaskDetailPage },
+          { path: "task-templates", Component: Tasks },
+          { path: "resources", Component: Resources },
           { path: "automation", Component: Automation },
           { path: "knowledge-base", Component: KnowledgeBase },
           { path: "forms", element: <Navigate to="/web-forms" replace /> },
@@ -341,6 +344,8 @@ export const router = createBrowserRouter([
           { path: "logs", Component: AdminAuditLogs },
           { path: "tasks", Component: Tasks },
           { path: "tasks/:taskId", Component: TaskDetailPage },
+          { path: "task-templates", Component: Tasks },
+          { path: "resources", Component: Resources },
           { path: "reports", Component: Reports },
           { path: "campaigns", Component: Reports },
         ],

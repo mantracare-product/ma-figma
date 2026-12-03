@@ -20,8 +20,13 @@ export default function TaskTimePlanningDrawer({
 }: TaskTimePlanningDrawerProps) {
   const [startDate, setStartDate] = useState(config?.startDate ?? new Date().toISOString().split("T")[0]);
   const [dueDate, setDueDate] = useState(config?.dueDate ?? "");
-  const [durationDays, setDurationDays] = useState(config?.durationDays ?? 3);
+  const [durationDays, setDurationDays] = useState(config?.durationDays ?? 5);
+  const [defaultDeadlineValue, setDefaultDeadlineValue] = useState(config?.defaultDeadlineValue ?? 5);
+  const [defaultDeadlineUnit, setDefaultDeadlineUnit] = useState<"hours" | "days" | "weeks">(config?.defaultDeadlineUnit ?? "days");
+  const [timeTakenValue, setTimeTakenValue] = useState(config?.timeTakenValue ?? 2);
+  const [timeTakenUnit, setTimeTakenUnit] = useState<"hour" | "day" | "week">(config?.timeTakenUnit ?? "hour");
   const [assigneeCanEditDates, setAssigneeCanEditDates] = useState(config?.assigneeCanEditDates ?? true);
+  const [askReasonForChange, setAskReasonForChange] = useState(config?.askReasonForChange ?? false);
   const [skipOffDays, setSkipOffDays] = useState(config?.skipOffDays ?? config?.skipWeekends ?? true);
   const [weeklyOffDays, setWeeklyOffDays] = useState<string[]>(config?.weeklyOffDays ?? ["sat", "sun"]);
   const [customOffDates, setCustomOffDates] = useState<string[]>(config?.customOffDates ?? []);
@@ -64,7 +69,12 @@ export default function TaskTimePlanningDrawer({
       startDate,
       dueDate,
       durationDays,
+      defaultDeadlineValue,
+      defaultDeadlineUnit,
+      timeTakenValue,
+      timeTakenUnit,
       assigneeCanEditDates,
+      askReasonForChange,
       skipWeekends: skipOffDays,
       skipOffDays,
       weeklyOffDays,
@@ -153,6 +163,52 @@ export default function TaskTimePlanningDrawer({
             />
           </div>
         </div>
+        {/* Set default deadline + Time taken */}
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 block">Set default deadline</label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={1}
+                value={defaultDeadlineValue}
+                onChange={(e) => setDefaultDeadlineValue(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="w-16 text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 font-mono"
+              />
+              <select
+                value={defaultDeadlineUnit}
+                onChange={(e) => setDefaultDeadlineUnit(e.target.value as "hours" | "days" | "weeks")}
+                className="flex-1 text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900"
+              >
+                <option value="hours">hours</option>
+                <option value="days">days</option>
+                <option value="weeks">weeks</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 block">Time taken to complete</label>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={1}
+                value={timeTakenValue}
+                onChange={(e) => setTimeTakenValue(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="w-16 text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900 font-mono"
+              />
+              <select
+                value={timeTakenUnit}
+                onChange={(e) => setTimeTakenUnit(e.target.value as "hour" | "day" | "week")}
+                className="flex-1 text-xs p-2 bg-slate-50 border border-gray-200 rounded-xl text-slate-900"
+              >
+                <option value="hour">hour</option>
+                <option value="day">day</option>
+                <option value="week">week</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ── Constraints & Permissions Card ── */}
@@ -164,10 +220,10 @@ export default function TaskTimePlanningDrawer({
           <InfoTooltip content="Enforce operational scheduling rules and delegation boundaries" />
         </div>
 
-        {/* Assignee can edit dates */}
+        {/* Assignee can change deadline */}
         <div className="flex items-center justify-between py-1 border-b border-gray-50">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold text-slate-800">Assignee Can Edit Dates</span>
+            <span className="text-xs font-semibold text-slate-800">Assignee can change deadline</span>
             <InfoTooltip content="Allow the designated assignee to reschedule start or due dates" />
           </div>
           <input
@@ -177,6 +233,19 @@ export default function TaskTimePlanningDrawer({
             className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
           />
         </div>
+
+        {/* Ask for a reason to change deadline */}
+        {assigneeCanEditDates && (
+          <div className="flex items-center justify-between py-1 border-b border-gray-50 pl-3">
+            <span className="text-xs font-medium text-slate-700">Ask for a reason to change deadline</span>
+            <input
+              type="checkbox"
+              checked={askReasonForChange}
+              onChange={(e) => setAskReasonForChange(e.target.checked)}
+              className="w-4 h-4 rounded text-slate-900 focus:ring-slate-900 cursor-pointer"
+            />
+          </div>
+        )}
 
         {/* Skip Off Days Config (Weekly + Custom Off Dates) */}
         <div className="py-2 border-b border-gray-100 space-y-2.5">
