@@ -88,7 +88,7 @@ export default function HandoffConditionsSection({
   defaultHandoffMessage = "Thanks {{contact_name}}, I'm connecting you with our team who will reply shortly.",
   promptPlaceholder = "e.g. Contact is upset, asks for a refund, or raises a medical emergency",
   messagePlaceholder = "e.g. Thanks {{contact_name}}, I'm connecting you with our specialist who will reply shortly.",
-  toggleLabel = "Hand off to team",
+  toggleLabel = "Transfer to Human",
   toggleTooltip = "Pause AI automation and transfer the conversation to a human team member.",
   emptyUsersText = "No team members found.",
   isAdminMode = false,
@@ -281,7 +281,7 @@ export default function HandoffConditionsSection({
                     handoffConditionsOpen ? "rotate-180" : ""
                   }`}
                 />
-                <span>Handoff Conditions ({handoffConditions.length})</span>
+                <span>Transfer to Human ({handoffConditions.length})</span>
               </button>
               <button
                 type="button"
@@ -333,9 +333,9 @@ export default function HandoffConditionsSection({
                       {/* 1. Hand off when */}
                       <div>
                         <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
-                          <span>Hand off when</span>
+                          <span>Transfer when</span>
                           <span className="text-red-500 ml-0.5">*</span>
-                          <SectionInfoTip text="Describe in plain language when the agent should trigger hand off for this condition." />
+                          <SectionInfoTip text="Describe in plain language when the agent should trigger transfer for this condition." />
                         </label>
                         <textarea
                           rows={2}
@@ -363,7 +363,7 @@ export default function HandoffConditionsSection({
                           <label className="flex items-center text-[13px] font-medium text-slate-700">
                             <span>Assign responsible</span>
                             <span className="text-red-500 ml-0.5">*</span>
-                            <SectionInfoTip text="Assign responsible team members or departments to handle this handoff." />
+                            <SectionInfoTip text="Assign responsible team members or departments to handle this transfer." />
                           </label>
 
                           <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
@@ -512,9 +512,9 @@ export default function HandoffConditionsSection({
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
                           <label className="flex items-center text-[13px] font-medium text-slate-700">
-                            <span>Hand off message</span>
+                            <span>Transfer message</span>
                             <span className="text-red-500 ml-0.5">*</span>
-                            <SectionInfoTip text="Sent to the contact when this specific condition triggers handoff." />
+                            <SectionInfoTip text="Sent to the contact when this specific condition triggers transfer." />
                           </label>
                           {onInsertVariable && (
                             <button

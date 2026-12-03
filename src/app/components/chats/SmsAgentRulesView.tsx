@@ -96,7 +96,7 @@ export default function SmsAgentRulesView({
     },
     {
       id: "handoff_conditions",
-      header: "HANDOFF CONDITIONS",
+      header: "TRANSFER TO HUMAN",
       align: "left",
       width: "160px",
       render: (row) => {
@@ -183,7 +183,7 @@ export default function SmsAgentRulesView({
       ]}
       onRowClick={(row) => onEditRule?.(row)}
       defaultRowsPerPage={20}
-      emptyMessage="No SMS agent rules found. Click '+ New Rule' to automate SMS replies and handoffs."
+      emptyMessage="No SMS agent rules found. Click '+ New Rule' to automate SMS replies and transfers."
     />
   );
 }

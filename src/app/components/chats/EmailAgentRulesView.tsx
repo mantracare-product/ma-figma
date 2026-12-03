@@ -209,7 +209,7 @@ export default function EmailAgentRulesView({
     },
     {
       id: "handoffRule",
-      header: "HANDOFF CONDITIONS",
+      header: "TRANSFER TO HUMAN",
       align: "left",
       width: "160px",
       render: (row) => {

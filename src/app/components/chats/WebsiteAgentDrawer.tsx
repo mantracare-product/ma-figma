@@ -1042,7 +1042,7 @@ export default function WebsiteAgentDrawer({
               openSection === 4 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">4. Hand off</span>
+            <span className="text-sm font-bold text-slate-900">4. Transfer to Human</span>
             <div className="flex items-center gap-2">
               {isSection4Valid && <Check className="w-4 h-4 text-emerald-600" />}
               {openSection === 4 ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
@@ -1083,7 +1083,7 @@ export default function WebsiteAgentDrawer({
                 registerMessageRef={(conditionId, el) => {
                   handoffMessageRefs.current[conditionId] = el;
                 }}
-                toggleLabel="Hand off to a team member"
+                toggleLabel="Transfer to Human"
                 toggleTooltip="Escalate the live website conversation when a condition matches."
                 promptPlaceholder="e.g. Visitor asks to speak with billing or clinical staff"
                 isAdminMode={isAdminMode}

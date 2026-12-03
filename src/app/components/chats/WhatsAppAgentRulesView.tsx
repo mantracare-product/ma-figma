@@ -193,7 +193,7 @@ export default function WhatsAppAgentRulesView({
     },
     {
       id: "handoff_conditions",
-      header: "HANDOFF CONDITIONS",
+      header: "TRANSFER TO HUMAN",
       align: "left",
       width: "180px",
       minWidth: "150px",
@@ -217,7 +217,7 @@ export default function WhatsAppAgentRulesView({
 
         if (!isHandoffEnabled || conditionCount === 0) {
           return (
-            <Tooltip content={!isHandoffEnabled ? "Handoff disabled (0 conditions)" : "0 handoff conditions"} position="top">
+            <Tooltip content={!isHandoffEnabled ? "Transfer disabled (0 conditions)" : "0 transfer conditions"} position="top">
               <span className="text-xs font-medium text-slate-400 cursor-help">
                 0
               </span>

@@ -151,7 +151,8 @@ export default function WhatsAppAgentDrawer({
   // ── Section 1: Name & Description ──
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [connectedAccount, setConnectedAccount] = useState<string>("all");
+  const [selectedAccountIds, setSelectedAccountIds] = useState<string[]>([]);
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
 
   // ── Section 2: When it runs ──
   const [triggerType, setTriggerType] = useState<"template_reply" | "new_message">("template_reply");
@@ -460,7 +461,12 @@ export default function WhatsAppAgentDrawer({
       // ── Step 1: Agent Identification ──
       setName(rule.name || "");
       setDescription(rule.description || "");
-      setConnectedAccount(rule.connected_account || "all");
+      const rawAcc = rule.connected_account || "all";
+      if (rawAcc === "all") {
+        setSelectedAccountIds(connectedAccounts.map((a) => a.id));
+      } else {
+        setSelectedAccountIds(rawAcc.split(",").map((s) => s.trim()).filter(Boolean));
+      }
 
       // ── Step 2: Trigger & Condition Rules ──
       const tType = rule.trigger_type || "template_reply";
@@ -596,7 +602,7 @@ export default function WhatsAppAgentDrawer({
       // ═════════════════════════════════════════════════════════════════════════
       setName("");
       setDescription("");
-      setConnectedAccount("all");
+      setSelectedAccountIds(connectedAccounts.map((a) => a.id));
 
       // Step 2: Trigger & Condition Defaults
       setTriggerType("template_reply");
@@ -803,7 +809,7 @@ export default function WhatsAppAgentDrawer({
     // 4. Hand off validation (Multi-condition & Multi-assignees)
     if (handoffEnabled) {
       if (handoffConditions.length === 0) {
-        nextErrors.handoff = "At least one handoff condition is required.";
+        nextErrors.handoff = "At least one transfer condition is required.";
         if (Object.keys(nextErrors).length === 1) setOpenSection(4);
       } else {
         handoffConditions.forEach((c, idx) => {
@@ -815,7 +821,7 @@ export default function WhatsAppAgentDrawer({
             nextErrors[`handoff_assignee_${c.id}`] = `Condition ${idx + 1}: At least one responsible member or department is required.`;
           }
           if (!c.handoffMessage.trim()) {
-            nextErrors[`handoff_message_${c.id}`] = `Condition ${idx + 1}: Hand off message is required.`;
+            nextErrors[`handoff_message_${c.id}`] = `Condition ${idx + 1}: Transfer message is required.`;
           }
         });
         if (Object.keys(nextErrors).some((k) => k.startsWith("handoff_"))) {
@@ -887,7 +893,10 @@ export default function WhatsAppAgentDrawer({
       id: rule?.id || `wa-rule-${Date.now()}`,
       name: name.trim(),
       description: description.trim() || undefined,
-      connected_account: connectedAccount || "all",
+      connected_account:
+        selectedAccountIds.length === 0 || selectedAccountIds.length === connectedAccounts.length
+          ? "all"
+          : selectedAccountIds.join(","),
       is_active: isActive,
       enabled: isActive,
       priority: rule?.priority || rules.length + 1,
@@ -1053,29 +1062,106 @@ export default function WhatsAppAgentDrawer({
                 />
               </div>
 
-              <div>
+              <div className="relative">
                 <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
                   <span>Connected WhatsApp Account</span>
-                  <InfoTip text="Choose which connected WhatsApp business account or phone number this agent is connected to." />
+                  <InfoTip text="Choose one or more connected WhatsApp business accounts for this agent." />
                 </label>
-                <select
-                  value={connectedAccount}
-                  onChange={(e) => setConnectedAccount(e.target.value)}
-                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                <button
+                  type="button"
+                  onClick={() => setShowAccountDropdown((v) => !v)}
+                  className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 flex items-center justify-between gap-2 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
                 >
-                  <option value="all">All Connected Accounts</option>
-                  {connectedAccounts.map((acc) => {
-                    const label =
-                      acc.name && !acc.name.includes(acc.displayPhoneNumber)
-                        ? `${acc.name} (${acc.displayPhoneNumber})`
-                        : acc.name || acc.displayPhoneNumber;
-                    return (
-                      <option key={acc.id} value={acc.id}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                </select>
+                  <span className="truncate">
+                    {selectedAccountIds.length === 0
+                      ? "Select accounts..."
+                      : selectedAccountIds.length === connectedAccounts.length
+                        ? `All Selected (${connectedAccounts.length})`
+                        : selectedAccountIds.length === 1
+                          ? (() => {
+                              const acc = connectedAccounts.find((a) => a.id === selectedAccountIds[0]);
+                              if (!acc) return "1 account selected";
+                              return acc.name && !acc.name.includes(acc.displayPhoneNumber)
+                                ? `${acc.name} (${acc.displayPhoneNumber})`
+                                : acc.name || acc.displayPhoneNumber;
+                            })()
+                          : `${selectedAccountIds.length} accounts selected`}
+                  </span>
+                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAccountDropdown ? "rotate-180" : ""}`} />
+                </button>
+
+                {showAccountDropdown && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-20"
+                      onClick={() => setShowAccountDropdown(false)}
+                    />
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-1.5 space-y-0.5 max-h-56 overflow-y-auto">
+                      {/* Select All Option */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (selectedAccountIds.length === connectedAccounts.length) {
+                            setSelectedAccountIds([]);
+                          } else {
+                            setSelectedAccountIds(connectedAccounts.map((a) => a.id));
+                          }
+                        }}
+                        className="w-full px-2.5 py-2 rounded-lg text-left text-xs font-semibold text-slate-800 hover:bg-slate-50 flex items-center justify-between gap-2 border-b border-slate-100 mb-1 cursor-pointer"
+                      >
+                        <span>Select All</span>
+                        <span
+                          className={`w-4 h-4 rounded border flex items-center justify-center ${
+                            selectedAccountIds.length === connectedAccounts.length && connectedAccounts.length > 0
+                              ? "bg-[#1456f0] border-[#1456f0] text-white"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        >
+                          {selectedAccountIds.length === connectedAccounts.length && connectedAccounts.length > 0 && (
+                            <Check className="w-3 h-3" />
+                          )}
+                        </span>
+                      </button>
+
+                      {connectedAccounts.map((acc) => {
+                        const label =
+                          acc.name && !acc.name.includes(acc.displayPhoneNumber)
+                            ? `${acc.name} (${acc.displayPhoneNumber})`
+                            : acc.name || acc.displayPhoneNumber;
+                        const isChecked = selectedAccountIds.includes(acc.id);
+                        return (
+                          <button
+                            key={acc.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedAccountIds((prev) =>
+                                prev.includes(acc.id)
+                                  ? prev.filter((id) => id !== acc.id)
+                                  : [...prev, acc.id]
+                              )
+                            }
+                            className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                              isChecked
+                                ? "bg-slate-100 text-slate-900 font-semibold"
+                                : "text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            <span className="truncate">{label}</span>
+                            <span
+                              className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                                isChecked
+                                  ? "bg-[#1456f0] border-[#1456f0] text-white"
+                                  : "border-slate-300 bg-white"
+                              }`}
+                            >
+                              {isChecked && <Check className="w-3 h-3" />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -1672,7 +1758,7 @@ export default function WhatsAppAgentDrawer({
               openSection === 4 ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">4. Hand off</span>
+            <span className="text-sm font-bold text-slate-900">4. Transfer to Human</span>
             <div className="flex items-center gap-2">
               {isSection4Valid && <Check className="w-4 h-4 text-emerald-600" />}
               {openSection === 4 ? (
@@ -1717,7 +1803,7 @@ export default function WhatsAppAgentDrawer({
                 registerMessageRef={(conditionId, el) => {
                   handoffMessageRefs.current[conditionId] = el;
                 }}
-                toggleLabel="Hand off to a team member"
+                toggleLabel="Transfer to Human"
                 toggleTooltip="When enabled, conditions below determine when the agent stops replying and assigns the conversation to a team member."
                 isAdminMode={isAdminMode}
                 scopingRules={scopingRules}

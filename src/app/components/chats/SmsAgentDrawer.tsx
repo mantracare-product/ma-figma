@@ -318,7 +318,7 @@ export default function SmsAgentDrawer({
       isOpen={isOpen}
       onClose={onClose}
       title={rule ? "Edit SMS Agent Rule" : "New SMS Agent Rule"}
-      subtitle="Automate SMS replies, template follow-ups, and team handoffs"
+      subtitle="Automate SMS replies, template follow-ups, and team transfers"
       width="max-w-2xl"
       footer={
         <div className="flex items-center justify-between w-full">
@@ -621,9 +621,9 @@ export default function SmsAgentDrawer({
           )}
         </div>
 
-        {/* 4. Hand off */}
+        {/* 4. Transfer to Human */}
         <div className="border border-slate-200 rounded-lg bg-white">
-          {renderSectionHeader(4, "Hand off", "Escalate SMS conversations to team members or departments")}
+          {renderSectionHeader(4, "Transfer to Human", "Escalate SMS conversations to team members or departments")}
           {openSection === 4 && (
             <div className="px-4 py-4 border-t border-slate-100 space-y-4">
               <HandoffConditionsSection
@@ -655,7 +655,7 @@ export default function SmsAgentDrawer({
                 registerMessageRef={(conditionId, el) => {
                   handoffMessageRefs.current[conditionId] = el;
                 }}
-                toggleLabel="Hand off to a team member"
+                toggleLabel="Transfer to Human"
                 toggleTooltip="Escalate the SMS conversation when a condition matches."
                 isAdminMode={isAdminMode}
                 scopingRules={scopingRules}
