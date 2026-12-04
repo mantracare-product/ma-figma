@@ -15,6 +15,7 @@ export interface ResourceItem {
   mimeType?: string;
   category?: string;
   scopeLevel: "admin" | "client";
+  scopingRules?: any[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;

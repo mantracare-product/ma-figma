@@ -75,6 +75,7 @@ export const ROLE_PERMISSION_MODULES = [
   { id: "calls", label: "Calls" },
   { id: "clients", label: "Clients" },
   { id: "dashboard", label: "Dashboard" },
+  { id: "documentTemplates", label: "DocumentTemplates" },
   { id: "integrations", label: "Integrations" },
   { id: "knowledgeBase", label: "KnowledgeBase" },
   { id: "processes", label: "Processes" },

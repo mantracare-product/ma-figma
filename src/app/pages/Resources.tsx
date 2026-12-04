@@ -8,6 +8,8 @@ import DrawerShell from "../components/ui/DrawerShell";
 import { Tooltip } from "../components/ui/Tooltip";
 import { useResources, ResourceItem, ResourceItemType } from "../../lib/resourcesStore";
 import { useAuth } from "../context/AuthContext";
+import { AdminControlAccordion } from "./admin/components/AdminControlAccordion";
+import type { ScopingRule } from "../context/FieldRegistryContext";
 import { toast } from "sonner";
 
 const TYPE_OPTIONS: Array<{ value: ResourceItemType; label: string }> = [
@@ -55,6 +57,7 @@ export default function Resources() {
   const [fileSize, setFileSize] = useState("");
   const [mimeType, setMimeType] = useState("");
   const [category, setCategory] = useState("General");
+  const [adminScopingRules, setAdminScopingRules] = useState<ScopingRule[]>([]);
   const [customCategories, setCustomCategories] = useState<string[]>([]);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [categorySearch, setCategorySearch] = useState("");
@@ -114,6 +117,7 @@ export default function Resources() {
     setFileSize("");
     setMimeType("");
     setCategory("General");
+    setAdminScopingRules([]);
     setDrawerOpen(true);
   };
 
@@ -129,6 +133,7 @@ export default function Resources() {
     setFileSize(item.fileSize || "");
     setMimeType(item.mimeType || "");
     setCategory(item.category || "General");
+    setAdminScopingRules((item.scopingRules as ScopingRule[]) || []);
     setDrawerOpen(true);
   };
 
@@ -180,6 +185,7 @@ export default function Resources() {
       mimeType: mimeType || undefined,
       category: category.trim() || "General",
       scopeLevel: isAdmin ? ("admin" as const) : ("client" as const),
+      scopingRules: isAdmin ? adminScopingRules : undefined,
       createdBy: user?.name || (isAdmin ? "Platform Administrator" : "Dr. Alistair Mehta"),
     };
 
@@ -243,6 +249,30 @@ export default function Resources() {
         <span className="text-xs font-medium text-slate-700">{row.category || "General"}</span>
       ),
     },
+    ...(isAdmin
+      ? [
+          {
+            key: "scope",
+            header: "SCOPE",
+            width: "160px",
+            minWidth: "140px",
+            align: "left" as const,
+            render: (row: ResourceItem) => {
+              const scopeDisplay =
+                row.scopingRules && row.scopingRules.length > 0
+                  ? row.scopingRules.map((r: any) => r.industryCategory || "All").join(", ")
+                  : "Global";
+              return (
+                <Tooltip content={scopeDisplay}>
+                  <span className="text-xs font-medium text-slate-700 truncate block">
+                    {scopeDisplay}
+                  </span>
+                </Tooltip>
+              );
+            },
+          },
+        ]
+      : []),
     {
       key: "fileName",
       header: "FILE / LINK",
@@ -431,7 +461,19 @@ export default function Resources() {
             </div>
           </div>
 
-          {/* Card 2: Type & Category */}
+          {/* Card 2: Admin Scope (Admin only) */}
+          {isAdmin && (
+            <AdminControlAccordion
+              scopingRules={adminScopingRules}
+              onScopingRulesChange={(newRules) => setAdminScopingRules(newRules)}
+              defaultAdminControlOpen={true}
+              defaultScopeOpen={true}
+              defaultPermissionsOpen={false}
+              scopeTooltip="Define which tenant organization categories, industries, and locations this resource applies to."
+            />
+          )}
+
+          {/* Card 3: Type & Category */}
           <div className="border border-slate-200 rounded-lg bg-white p-4">
             <div className="grid grid-cols-2 gap-3">
               <div>

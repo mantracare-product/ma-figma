@@ -51,6 +51,8 @@ export const ROLE_PERMISSION_MODULES: RoleModuleItem[] = [
   { id: "chats", label: "Chats" },
   { id: "clients", label: "Clients" },
   { id: "dashboard", label: "Dashboard" },
+  { id: "documents", label: "Documents" },
+  { id: "documentTemplates", label: "Document Templates" },
   { id: "integrations", label: "Integrations" },
   { id: "knowledgeBase", label: "Knowledge Base" },
   { id: "settings", label: "Settings" },
