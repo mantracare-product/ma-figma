@@ -209,6 +209,7 @@ interface OrganizationDetailDrawerProps {
   onClose: () => void;
   organization: OrganizationDetail | null;
   onSave: (updated: OrganizationDetail) => void;
+  inline?: boolean;
 }
 
 export default function OrganizationDetailDrawer({
@@ -216,6 +217,7 @@ export default function OrganizationDetailDrawer({
   onClose,
   organization,
   onSave,
+  inline = false,
 }: OrganizationDetailDrawerProps) {
   const [formData, setFormData] = useState<OrganizationDetail | null>(null);
 
@@ -313,14 +315,24 @@ export default function OrganizationDetailDrawer({
     }
     const reader = new FileReader();
     reader.onload = () => {
-      setFormData((prev) => (prev ? { ...prev, logo: reader.result as string } : prev));
+      setFormData((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, logo: reader.result as string };
+        if (inline) onSave(next);
+        return next;
+      });
       toast.success("Organization logo uploaded");
     };
     reader.readAsDataURL(file);
   };
 
   const handleRemoveLogo = () => {
-    setFormData((prev) => (prev ? { ...prev, logo: undefined } : prev));
+    setFormData((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, logo: undefined };
+      if (inline) onSave(next);
+      return next;
+    });
     toast.success("Organization logo removed");
   };
 
@@ -737,10 +749,62 @@ export default function OrganizationDetailDrawer({
     setExpandedSecurityRow((prev) => (prev === rowId ? null : rowId));
   };
 
+  // Draggable section order (persisted per organization) - declared before early return
+  const [sectionOrder, setSectionOrder] = useState<string[]>(["basic", "billing"]);
+  const [draggedSectionId, setDraggedSectionId] = useState<string | null>(null);
+  const [dragOverSectionId, setDragOverSectionId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const baseIds = ["basic", "billing", ...customOrgSections.map((s) => s.id)];
+    if (!organization?.id) {
+      setSectionOrder(baseIds);
+      return;
+    }
+    try {
+      const saved = localStorage.getItem(`mantra_org_section_order_${organization.id}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const valid = parsed.filter((id: string) => baseIds.includes(id));
+          const missing = baseIds.filter((id) => !valid.includes(id));
+          setSectionOrder([...valid, ...missing]);
+          return;
+        }
+      }
+    } catch {}
+    setSectionOrder(baseIds);
+  }, [organization?.id, customOrgSections]);
+
   if (!isOpen || !formData) return null;
 
   const handleFieldChange = (field: keyof OrganizationDetail, value: any) => {
-    setFormData((prev) => (prev ? { ...prev, [field]: value } : prev));
+    setFormData((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, [field]: value };
+      if (inline) {
+        onSave({ ...next, customFields: customFieldValues });
+      }
+      return next;
+    });
+  };
+
+  const handleReorderSection = (fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    setSectionOrder((prev) => {
+      const next = [...prev];
+      const fromIdx = next.indexOf(fromId);
+      const toIdx = next.indexOf(toId);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      if (formData?.id) {
+        try {
+          localStorage.setItem(`mantra_org_section_order_${formData.id}`, JSON.stringify(next));
+        } catch {}
+      }
+      return next;
+    });
+    toast.success("Section order updated");
   };
 
   const handleOpenAddField = (sectionId: string) => {
@@ -822,90 +886,160 @@ export default function OrganizationDetailDrawer({
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity animate-in fade-in"
-        onClick={onClose}
-      />
+      {/* Backdrop (drawer mode only) */}
+      {!inline && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 transition-opacity animate-in fade-in"
+          onClick={onClose}
+        />
+      )}
 
-      {/* Slide-out Drawer */}
+      {/* Slide-out Drawer OR Inline Main-Background Panel */}
       <div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-[#fafafa] shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300"
+        className={
+          inline
+            ? "w-full flex flex-col"
+            : "fixed inset-y-0 right-0 z-50 w-full max-w-[1020px] bg-[#fafafa] shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300"
+        }
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
-        {/* Floating Outside-Left Action Rail */}
-        <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
-            title="Close (Esc)"
-            aria-label="Close drawer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
-            title="Save Changes"
-            aria-label="Save Changes"
-          >
-            <Save className="w-4 h-4" />
-          </button>
-        </div>
+        {/* Hidden file input for org logo upload (shared across inline & drawer) */}
+        <input
+          ref={logoInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleLogoUpload}
+          className="hidden"
+        />
 
-        {/* Pearl-White Drawer Header */}
-        <div className="bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative group w-11 h-11 rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0 overflow-hidden border border-slate-200">
-              {formData.logo ? (
-                <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
-              ) : formData.flag ? (
-                formData.flag
-              ) : (
-                <Building2 className="w-5 h-5 text-white" />
-              )}
-            </div>
+        {/* Floating Outside-Left Action Rail (drawer mode only) */}
+        {!inline && (
+          <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+              title="Close (Esc)"
+              aria-label="Close drawer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              title="Save Changes"
+              aria-label="Save Changes"
+            >
+              <Save className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Header + Tabs Topbar */}
+        {inline ? (
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 shrink-0">
             <div className="min-w-0">
-              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">
+              <h2
+                className="text-2xl font-bold text-slate-900 truncate"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
                 {formData.name}
               </h2>
-              <p className="text-xs text-slate-400 truncate mt-0.5">
+              <p
+                className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate"
+                style={{ fontFamily: "DM Sans, sans-serif" }}
+              >
                 {[formData.email, formData.industry || formData.industryCategory || "Healthcare"].filter(Boolean).join(" · ")}
               </p>
             </div>
+
+            <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-auto shrink-0 flex-wrap gap-0.5">
+              {(["general", "availability", "security"] as const).map((tab) => {
+                const isSelected = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer capitalize ${
+                      isSelected
+                        ? "bg-[#181e25] text-white shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        ) : (
+          <>
+            <div className="bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="relative group shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    title="Click to upload or change organization logo"
+                    className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-sm shadow-xs overflow-hidden border border-slate-200 cursor-pointer relative"
+                  >
+                    {formData.logo ? (
+                      <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
+                    ) : formData.flag ? (
+                      <span className="text-lg select-none">{formData.flag}</span>
+                    ) : (
+                      <Building2 className="w-5 h-5 text-white" />
+                    )}
+                    <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
+                      <Camera className="w-4 h-4" />
+                    </div>
+                  </button>
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">
+                    {formData.name}
+                  </h2>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                    {[formData.email, formData.industry || formData.industryCategory || "Healthcare"].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+              </div>
+            </div>
 
-        {/* Clean SaaS Tab Switcher */}
-        <div className="bg-[#FCFCFD] px-7 border-b border-slate-100 flex items-center gap-7 shrink-0">
-          {(["general", "availability", "security"] as const).map((tab) => {
-            const isSelected = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`py-3 text-[13px] relative transition-colors cursor-pointer capitalize ${
-                  isSelected
-                    ? "text-[#1456f0] font-semibold"
-                    : "text-slate-400 hover:text-slate-700 font-medium"
-                }`}
-              >
-                {tab}
-                {isSelected && (
-                  <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+            {/* Clean SaaS Tab Switcher Topbar (drawer mode) */}
+            <div className="bg-[#FCFCFD] px-7 border-b border-slate-100 flex items-center gap-7 shrink-0">
+              {(["general", "availability", "security"] as const).map((tab) => {
+                const isSelected = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setActiveTab(tab)}
+                    className={`py-3 text-[13px] relative transition-colors cursor-pointer capitalize ${
+                      isSelected
+                        ? "text-[#1456f0] font-semibold"
+                        : "text-slate-400 hover:text-slate-700 font-medium"
+                    }`}
+                  >
+                    {tab}
+                    {isSelected && (
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
 
-        {/* Drawer Body (Scrollable Sections) */}
-        <div className="flex-1 overflow-y-auto p-6 bg-[#F8FAFC]">
-          <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start">
-            {/* Left Column: Organization Sticky Identity Card */}
+        {/* Body */}
+        <div className={inline ? "pt-5" : "flex-1 overflow-y-auto p-6 bg-[#F8FAFC]"}>
+          <div className={inline ? "space-y-4" : "grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6 items-start"}>
+            {/* Left Column: Organization Sticky Identity Card (drawer mode only) */}
+            {!inline && (
             <div className="space-y-4 md:sticky md:top-0 md:max-h-[calc(100vh-140px)] md:overflow-y-auto">
               {/* Mobile/Tablet Compact View */}
               <div className="md:hidden bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-xs flex items-center gap-4">
@@ -965,7 +1099,6 @@ export default function OrganizationDetailDrawer({
                     </div>
 
                     <input
-                      ref={logoInputRef}
                       type="file"
                       accept="image/*"
                       onChange={handleLogoUpload}
@@ -1084,23 +1217,124 @@ export default function OrganizationDetailDrawer({
                 </div>
               </div>
             </div>
+            )}
 
             {/* Right Column: Forms & Custom Sections */}
             <div className="space-y-4 min-w-0">
               {activeTab === "general" && (
-                <>
-                  {/* SECTION 1: BASIC INFO / ORGANIZATION DETAILS */}
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
+                <div className="flex flex-col gap-4">
+                  {/* SECTION 1: BASIC INFO */}
+              <div
+                key="basic"
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.effectAllowed = "move";
+                  setDraggedSectionId("basic");
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dragOverSectionId !== "basic") setDragOverSectionId("basic");
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (draggedSectionId) {
+                    handleReorderSection(draggedSectionId, "basic");
+                  }
+                  setDraggedSectionId(null);
+                  setDragOverSectionId(null);
+                }}
+                onDragEnd={() => {
+                  setDraggedSectionId(null);
+                  setDragOverSectionId(null);
+                }}
+                style={{ order: sectionOrder.indexOf("basic") }}
+                className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
+                  draggedSectionId === "basic"
+                    ? "opacity-50 border-dashed border-blue-400"
+                    : dragOverSectionId === "basic"
+                    ? "border-blue-500 ring-2 ring-blue-500/20"
+                    : "border-[#E2E8F0]"
+                }`}
+              >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <GripVertical className="w-3.5 h-3.5 text-slate-300" />
+                    <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                       BASIC INFO
                     </h3>
-              </div>
-            </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingSectionDef(
+                        systemBasicSec || {
+                          id: "sec-org-basic",
+                          module: "organization",
+                          title: "Basic Info",
+                          fieldKeys: ["org_name", "industryCategory", "industry", "location"],
+                          source: "system",
+                        } as SectionDefinition
+                      );
+                      setAddSectionDrawerOpen(true);
+                    }}
+                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                    title="Section Settings"
+                  >
+                    <SettingsIcon className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
             <div className="flex flex-col gap-3.5">
+              {/* Organization Logo */}
+              <div>
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  <GripVertical className="w-3 h-3 text-slate-300" />
+                  <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
+                    ORGANIZATION LOGO
+                  </label>
+                </div>
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      onClick={() => logoInputRef.current?.click()}
+                      className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-slate-200 cursor-pointer"
+                    >
+                      {formData.logo ? (
+                        <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <Building2 className="w-4 h-4 text-white" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-slate-800 truncate">
+                        {formData.logo ? "Custom organization logo uploaded" : "No logo uploaded"}
+                      </p>
+                      <p className="text-[11px] text-slate-400">PNG, JPG or SVG up to 2MB</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {formData.logo && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveLogo}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => logoInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-slate-500" />
+                      <span>{formData.logo ? "Change" : "Upload Logo"}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               {/* Organization Name */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
@@ -1270,14 +1504,65 @@ export default function OrganizationDetailDrawer({
           </div>
 
           {/* SECTION 2: BILLING INFO */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
+          <div
+            key="billing"
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move";
+              setDraggedSectionId("billing");
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              if (dragOverSectionId !== "billing") setDragOverSectionId("billing");
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (draggedSectionId) {
+                handleReorderSection(draggedSectionId, "billing");
+              }
+              setDraggedSectionId(null);
+              setDragOverSectionId(null);
+            }}
+            onDragEnd={() => {
+              setDraggedSectionId(null);
+              setDragOverSectionId(null);
+            }}
+            style={{ order: sectionOrder.indexOf("billing") }}
+            className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
+              draggedSectionId === "billing"
+                ? "opacity-50 border-dashed border-blue-400"
+                : dragOverSectionId === "billing"
+                ? "border-blue-500 ring-2 ring-blue-500/20"
+                : "border-[#E2E8F0]"
+            }`}
+          >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <GripVertical className="w-3.5 h-3.5 text-slate-300" />
+                <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                   BILLING INFO
                 </h3>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSectionDef(
+                    systemBillingSec || {
+                      id: "sec-org-contact-billing",
+                      module: "organization",
+                      title: "Billing Info",
+                      fieldKeys: ["email", "phone", "timezone", "address"],
+                      source: "system",
+                    } as SectionDefinition
+                  );
+                  setAddSectionDrawerOpen(true);
+                }}
+                className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                title="Section Settings"
+              >
+                <SettingsIcon className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             <div className="space-y-3.5">
@@ -1440,11 +1725,40 @@ export default function OrganizationDetailDrawer({
           {customOrgSections.map((section) => (
             <div
               key={section.id}
-              className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = "move";
+                setDraggedSectionId(section.id);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (dragOverSectionId !== section.id) setDragOverSectionId(section.id);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (draggedSectionId) {
+                  handleReorderSection(draggedSectionId, section.id);
+                }
+                setDraggedSectionId(null);
+                setDragOverSectionId(null);
+              }}
+              onDragEnd={() => {
+                setDraggedSectionId(null);
+                setDragOverSectionId(null);
+              }}
+              style={{ order: sectionOrder.indexOf(section.id) }}
+              className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
+                draggedSectionId === section.id
+                  ? "opacity-50 border-dashed border-blue-400"
+                  : dragOverSectionId === section.id
+                  ? "border-blue-500 ring-2 ring-blue-500/20"
+                  : "border-[#E2E8F0]"
+              }`}
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <GripVertical className="w-3.5 h-3.5 text-slate-300" />
+                  <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                     {section.title}
                   </h3>
@@ -1456,10 +1770,10 @@ export default function OrganizationDetailDrawer({
                       setEditingSectionDef(section);
                       setAddSectionDrawerOpen(true);
                     }}
-                    className="p-1 text-slate-400 hover:text-blue-600 rounded-md transition-colors cursor-pointer"
-                    title="Edit section"
+                    className="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                    title="Section Settings"
                   >
-                    <Edit3 className="w-3.5 h-3.5" />
+                    <SettingsIcon className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
@@ -1547,7 +1861,7 @@ export default function OrganizationDetailDrawer({
           ))}
 
           {/* + Add Section Button at bottom right */}
-          <div className="flex justify-end pt-2 pb-2">
+          <div className="flex justify-end pt-2 pb-2" style={{ order: 999 }}>
             <button
               type="button"
               onClick={() => {
@@ -1560,7 +1874,7 @@ export default function OrganizationDetailDrawer({
               Add Section
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {/* ── TAB 2: AVAILABILITY & OPERATING HOURS (LOCATION ACCORDIONS) ───── */}
@@ -2002,14 +2316,11 @@ export default function OrganizationDetailDrawer({
       {/* ── TAB 3: SECURITY & ACCESS SETTINGS ─────────────────────────────── */}
       {activeTab === "security" && (
         <div className="space-y-3">
-          {/* Card 1: Robo Call Detection & Shielding */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs transition-all">
-            <div
-              className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
-              onClick={() => toggleSecurityRow("robocall")}
-            >
+          {/* Card 1: Robo Call Detection & Shielding (Direct Toggle — matching WhatsApp Agent Settings) */}
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+            <div className="flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
                   <PhoneOff className="w-4 h-4" />
                 </div>
                 <div>
@@ -2023,7 +2334,7 @@ export default function OrganizationDetailDrawer({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0">
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
                     roboCallEnabled
@@ -2033,28 +2344,17 @@ export default function OrganizationDetailDrawer({
                 >
                   {roboCallEnabled ? "Active" : "Disabled"}
                 </span>
-                <div onClick={(e) => e.stopPropagation()}>
-                  <Switch checked={roboCallEnabled} onCheckedChange={setRoboCallEnabled} />
-                </div>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
-                    expandedSecurityRow === "robocall" ? "rotate-180" : ""
-                  }`}
-                />
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={roboCallEnabled}
+                    onChange={(e) => setRoboCallEnabled(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
               </div>
             </div>
-
-            {expandedSecurityRow === "robocall" && (
-              <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/30">
-                <div className="flex items-center justify-between py-2">
-                  <div>
-                    <div className="text-xs font-bold text-slate-800">Auto-Block Known Spam Numbers</div>
-                    <div className="text-[11px] text-slate-500">Automatically add recognized spam numbers to the blocklist</div>
-                  </div>
-                  <Switch checked={autoBlockSpam} onCheckedChange={setAutoBlockSpam} />
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Card 2: Blocked Numbers */}
@@ -2064,7 +2364,7 @@ export default function OrganizationDetailDrawer({
               onClick={() => toggleSecurityRow("blocked")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
                   <Ban className="w-4 h-4" />
                 </div>
                 <div>
@@ -2079,7 +2379,7 @@ export default function OrganizationDetailDrawer({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-rose-50 text-rose-700 border border-rose-200/60">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
                   {blockedNumbers.length} Blocked
                 </span>
                 <ChevronDown
@@ -2181,7 +2481,7 @@ export default function OrganizationDetailDrawer({
               onClick={() => toggleSecurityRow("twoFa")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
@@ -2199,7 +2499,7 @@ export default function OrganizationDetailDrawer({
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase ${
                     enforce2FA
-                      ? "bg-indigo-50 text-indigo-700 border border-indigo-200/60"
+                      ? "bg-blue-50 text-[#1456f0] border border-blue-200/60"
                       : "bg-slate-100 text-slate-500"
                   }`}
                 >
@@ -2247,7 +2547,7 @@ export default function OrganizationDetailDrawer({
               onClick={() => toggleSecurityRow("session")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
@@ -2262,7 +2562,7 @@ export default function OrganizationDetailDrawer({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-50 text-amber-700 border border-amber-200/60">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
                   {sessionTimeout}
                 </span>
                 <ChevronDown
@@ -2311,7 +2611,7 @@ export default function OrganizationDetailDrawer({
               onClick={() => toggleSecurityRow("password")}
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-[#1456f0] flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div>
@@ -2326,7 +2626,7 @@ export default function OrganizationDetailDrawer({
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-purple-50 text-purple-700 border border-purple-200/60">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-700 border border-slate-200/70">
                   Min {minPasswordLength} chars
                 </span>
                 <ChevronDown

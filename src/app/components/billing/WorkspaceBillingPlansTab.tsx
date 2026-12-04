@@ -280,9 +280,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* ── Control Bar: Categories Filter (before Monthly/Yearly) + Cadence Toggle + Cart ── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-1">
-        {/* Categories selector pills placed BEFORE monthly / yearly */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Categories selector pills placed BEFORE monthly / yearly (matching Monthly/Yearly segmented toggle) */}
+        <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200/80 overflow-x-auto max-w-full scrollbar-none">
           {availableCategories.map((cat) => {
             const isSelected = isCategoryMatch(selectedCategory, cat);
             return (
@@ -290,10 +290,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   isSelected
-                    ? "bg-[#1E293B] text-white shadow-2xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+                    ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >

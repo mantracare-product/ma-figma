@@ -486,20 +486,12 @@ export default function Sidebar() {
     setIsConfiguring(true);
   };
 
-  // Dynamic sections mapped from config
+  // Dynamic sections mapped from config (Settings is now a dedicated single-page button above User Profile)
   const sections = React.useMemo(() => {
     return config.sections
+      .filter((sec) => sec.id !== "settings")
       .map((sec) => {
-        let rawItems = sec.items.filter((item) => item.visible && item.id !== "settings-security");
-        if (sec.id === "settings" && !rawItems.some((it) => it.id === "settings-notifications")) {
-          rawItems.push({
-            id: "settings-notifications",
-            label: "Notifications",
-            iconName: "Bell",
-            path: "/settings/notifications",
-            visible: true,
-          });
-        }
+        const rawItems = sec.items.filter((item) => item.visible && item.id !== "settings-security");
         return {
           id: sec.id,
           title: sec.title || (sec.id === "billing" ? "REVENUE & INSIGHTS" : sec.id === "automation" ? "CUSTOMIZATIONS" : sec.id.toUpperCase()),
@@ -516,12 +508,13 @@ export default function Sidebar() {
       .filter((sec) => sec.items.length > 0);
   }, [config]);
 
-  // Collapsed mode items: all items marked visible AND featured (default quick icons)
+  // Collapsed mode items: all items marked visible AND featured (excluding settings)
   const collapsedItems = React.useMemo(() => {
     const list: Array<NavItem & { isFeatured?: boolean }> = [];
     const seenIds = new Set<string>();
 
     config.sections.forEach((sec) => {
+      if (sec.id === "settings") return;
       sec.items.forEach((item) => {
         if (item.visible && item.isFeatured && !seenIds.has(item.id)) {
           seenIds.add(item.id);
@@ -539,6 +532,16 @@ export default function Sidebar() {
 
     return list;
   }, [config]);
+
+  // Auto-collapse main sidebar when Settings page is opened
+  const wasInSettingsRef = useRef(false);
+  useEffect(() => {
+    const inSettings = location.pathname.startsWith("/settings");
+    if (inSettings && !wasInSettingsRef.current) {
+      setCollapsed(true);
+    }
+    wasInSettingsRef.current = inSettings;
+  }, [location.pathname, setCollapsed]);
 
   // Accordion state for expanded sidebar initialized with section defaults
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
@@ -1381,15 +1384,46 @@ export default function Sidebar() {
             </div>
           </div>
         ) : collapsed ? (
-          <CollapsedUserMenu
-            user={user}
-            onSignOut={handleSignOut}
-            onNavigate={(path) => navigate(path)}
-            onOpenConfigure={startConfiguring}
-          />
+          <>
+            <div className="shrink-0 px-2 pb-2 pt-1 flex justify-center">
+              <SidebarPortalTooltip text="Settings">
+                <Link
+                  to="/settings/organization"
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                    location.pathname.startsWith("/settings")
+                      ? "bg-[#1E293B] text-white shadow-xs"
+                      : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                  }`}
+                  aria-label="Settings"
+                >
+                  <Settings className="w-4.5 h-4.5" />
+                </Link>
+              </SidebarPortalTooltip>
+            </div>
+            <CollapsedUserMenu
+              user={user}
+              onSignOut={handleSignOut}
+              onNavigate={(path) => navigate(path)}
+              onOpenConfigure={startConfiguring}
+            />
+          </>
         ) : (
-          /* Expanded User Card */
-          <div className="shrink-0 p-3 border-t border-gray-100 bg-[#FAFAFA] relative" ref={userMenuRef}>
+          /* Expanded Settings Button (outside profile card) + User Profile Card */
+          <>
+            <div className="shrink-0 px-3 pb-2 pt-1 bg-white">
+              <Link
+                to="/settings/organization"
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  location.pathname.startsWith("/settings")
+                    ? "bg-[#1E293B] text-white shadow-xs"
+                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                }`}
+              >
+                <Settings className={`w-4 h-4 shrink-0 ${location.pathname.startsWith("/settings") ? "text-white" : "text-gray-500"}`} />
+                <span>Settings</span>
+              </Link>
+            </div>
+            <div className="shrink-0 p-3 border-t border-gray-100 bg-[#FAFAFA] relative" ref={userMenuRef}>
             {/* Upward Dropdown Menu */}
             {showUserMenu && (
               <div className="absolute bottom-full left-3 right-3 mb-2 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
@@ -1467,6 +1501,7 @@ export default function Sidebar() {
               <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 shrink-0" />
             </button>
           </div>
+          </>
         )}
       </div>
 

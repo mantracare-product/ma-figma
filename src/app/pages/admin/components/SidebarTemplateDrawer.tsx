@@ -42,6 +42,7 @@ import {
   Info,
   MoreVertical,
   Wrench,
+  Settings,
 } from "lucide-react";
 import {
   AdminSidebarTemplate,
@@ -1342,11 +1343,12 @@ export default function SidebarTemplateDrawer({
                   </div>
 
                   {/* Mock Navigation Items */}
-                  <div className="flex-1 overflow-y-auto p-2 space-y-4">
+                  <div className="flex-1 overflow-y-auto scrollbar-thin-clean p-2 space-y-4">
                     {previewCollapsed ? (
                       /* Collapsed Icons */
                       <div className="space-y-2 flex flex-col items-center">
                         {sections
+                          .filter((s) => s.id !== "settings")
                           .flatMap((s) => s.items)
                           .filter((i) => i.visible && i.isFeatured)
                           .map((item) => {
@@ -1363,8 +1365,10 @@ export default function SidebarTemplateDrawer({
                           })}
                       </div>
                     ) : (
-                      /* Expanded View */
-                      sections.map((sec) => {
+                      /* Expanded View (Settings is pinned above User Profile) */
+                      sections
+                        .filter((sec) => sec.id !== "settings")
+                        .map((sec) => {
                         const visibleItems = sec.items.filter((i) => i.visible);
                         if (visibleItems.length === 0) return null;
 
@@ -1401,6 +1405,17 @@ export default function SidebarTemplateDrawer({
                         );
                       })
                     )}
+                  </div>
+
+                  {/* Mock Settings Button Above User Profile */}
+                  <div className={`px-3 py-1.5 border-t border-gray-100 bg-gray-50/40 ${previewCollapsed ? "flex justify-center" : ""}`}>
+                    <div
+                      className={`flex items-center ${previewCollapsed ? "w-9 h-9 justify-center" : "gap-2 px-2.5 py-1.5 w-full"} rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer`}
+                      title="Settings (opens single-page Settings with left sidebar)"
+                    >
+                      <Settings className="w-4 h-4 text-gray-500 shrink-0" />
+                      {!previewCollapsed && <span>Settings</span>}
+                    </div>
                   </div>
 
                   {/* Mock Footer */}

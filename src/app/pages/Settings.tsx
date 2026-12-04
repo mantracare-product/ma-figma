@@ -9,9 +9,10 @@ import { Tooltip } from "../components/ui/Tooltip";
 import { toast } from "sonner";
 import { useNavigate, useLocation, useParams, useSearchParams } from "react-router";
 import { useSidebar } from "../context/SidebarContext";
+import { useSidebarMenu } from "../context/SidebarMenuContext";
+import { getSidebarIcon } from "../components/layout/ConfigureMenuModal";
 import { useFieldRegistry, FieldDefinition, FieldModule, isFieldMatchingOrg, isSectionMatchingOrg, isFieldMatchingContactCategory, isSectionMatchingContactCategory } from "../context/FieldRegistryContext";
 import { getContactCategories, addContactCategory, useContactCategories } from "../../lib/contactCategoriesStore";
-import { TelephonyIntegrationPanel } from "../components/telephony/TelephonyIntegrationPanel";
 import { getStoredWhatsAppNumbers, saveStoredWhatsAppNumbers, WHATSAPP_NUMBERS_EVENT, WhatsAppNumberEntry } from "../../lib/useWhatsAppNumbers";
 import { SelectFieldsModal } from "../components/help/FieldManager";
 import PageTopBar from "../components/layout/PageTopBar";
@@ -369,6 +370,7 @@ const DraggableNumbersColumnHeader: React.FC<DraggableNumbersColumnHeaderProps> 
 
 interface CountryRouting {
   id: number;
+  label?: string;
   phoneNumber: string;
   country: string;
   priority: number;
@@ -430,6 +432,164 @@ const countries = [
   { code: "+61", flag: "🇦🇺", name: "Australia" },
   { code: "+81", flag: "🇯🇵", name: "Japan" },
 ];
+
+const COUNTRY_ISO_MAP: Record<string, string> = {
+  all: "all",
+  us: "us",
+  usa: "us",
+  "united states": "us",
+  uk: "gb",
+  gb: "gb",
+  "united kingdom": "gb",
+  in: "in",
+  india: "in",
+  au: "au",
+  australia: "au",
+  jp: "jp",
+  japan: "jp",
+  ca: "ca",
+  canada: "ca",
+  de: "de",
+  germany: "de",
+  fr: "fr",
+  france: "fr",
+  es: "es",
+  spain: "es",
+  it: "it",
+  italy: "it",
+  br: "br",
+  brazil: "br",
+  mx: "mx",
+  mexico: "mx",
+  ae: "ae",
+  uae: "ae",
+  sa: "sa",
+  "saudi arabia": "sa",
+  cn: "cn",
+  china: "cn",
+  kr: "kr",
+  "south korea": "kr",
+  sg: "sg",
+  singapore: "sg",
+  my: "my",
+  malaysia: "my",
+  th: "th",
+  thailand: "th",
+  id: "id",
+  indonesia: "id",
+  pk: "pk",
+  pakistan: "pk",
+  bh: "bh",
+  bahrain: "bh",
+  qa: "qa",
+  qatar: "qa",
+  kw: "kw",
+  kuwait: "kw",
+  nl: "nl",
+  netherlands: "nl",
+  be: "be",
+  belgium: "be",
+  ch: "ch",
+  switzerland: "ch",
+  se: "se",
+  sweden: "se",
+  no: "no",
+  norway: "no",
+  dk: "dk",
+  denmark: "dk",
+  fi: "fi",
+  finland: "fi",
+  pl: "pl",
+  poland: "pl",
+  ru: "ru",
+  russia: "ru",
+  tr: "tr",
+  turkey: "tr",
+  eg: "eg",
+  egypt: "eg",
+  za: "za",
+  "south africa": "za",
+  ng: "ng",
+  nigeria: "ng",
+  ke: "ke",
+  kenya: "ke",
+  ar: "ar",
+  argentina: "ar",
+  cl: "cl",
+  chile: "cl",
+  co: "co",
+  colombia: "co",
+  pe: "pe",
+  peru: "pe",
+  ve: "ve",
+  venezuela: "ve",
+  nz: "nz",
+  "new zealand": "nz",
+  ph: "ph",
+  philippines: "ph",
+  vn: "vn",
+  vietnam: "vn",
+  ie: "ie",
+  ireland: "ie",
+  pt: "pt",
+  portugal: "pt",
+  gr: "gr",
+  greece: "gr",
+  at: "at",
+  austria: "at",
+  cz: "cz",
+  "czech republic": "cz",
+  hu: "hu",
+  hungary: "hu",
+  ro: "ro",
+  romania: "ro",
+  ua: "ua",
+  ukraine: "ua",
+  il: "il",
+  israel: "il",
+  ma: "ma",
+  morocco: "ma",
+  dz: "dz",
+  algeria: "dz",
+  tn: "tn",
+  tunisia: "tn",
+};
+
+const getCountryIsoCode = (countryOrCode?: string, phoneNumber?: string): string => {
+  if (countryOrCode) {
+    const mapped = COUNTRY_ISO_MAP[countryOrCode.trim().toLowerCase()];
+    if (mapped) return mapped;
+  }
+  if (phoneNumber) {
+    const clean = phoneNumber.replace(/\s+/g, "");
+    if (clean.startsWith("+91")) return "in";
+    if (clean.startsWith("+44")) return "gb";
+    if (clean.startsWith("+32")) return "be";
+    if (clean.startsWith("+61")) return "au";
+    if (clean.startsWith("+81")) return "jp";
+    if (clean.startsWith("+971")) return "ae";
+    if (clean.startsWith("+46")) return "se";
+    if (clean.startsWith("+65")) return "sg";
+    if (clean.startsWith("+27")) return "za";
+    if (clean.startsWith("+1")) return "us";
+  }
+  return "all";
+};
+
+function CountryFlagIcon({ country, phoneNumber }: { country?: string; phoneNumber?: string }) {
+  const iso = getCountryIsoCode(country, phoneNumber);
+  if (iso === "all") {
+    return <Globe className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />;
+  }
+  return (
+    <img
+      src={`https://flagcdn.com/w40/${iso}.png`}
+      alt={iso.toUpperCase()}
+      className="w-4 h-3 object-cover rounded-[2px] border border-black/10 flex-shrink-0"
+      loading="lazy"
+    />
+  );
+}
 
 const allCountriesList = [
   "All",
@@ -741,6 +901,8 @@ export default function Settings() {
   const { tab: urlTab, subtab: urlSubtab } = useParams<{ tab?: string; subtab?: string }>();
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("organization");
+  const [settingsSidebarCollapsed, setSettingsSidebarCollapsed] = useState(false);
+  const { config: sidebarConfig } = useSidebarMenu();
   const [billingSubTab, setBillingSubTab] = useState<"overview" | "plans" | "payments" | "credit-usage" | "transactions">("overview");
   const [billingExpanded, setBillingExpanded] = useState(true);
   const [selectedLanguage, setSelectedLanguage] = useState("English");
@@ -1972,10 +2134,11 @@ export default function Settings() {
   const [countryRoutings, setCountryRoutings] = useState<CountryRouting[]>([
     {
       id: 1,
+      label: "Primary US",
       phoneNumber: "+1 (555) 123-4567",
       country: "United States",
       priority: 20,
-      countriesServed: ["All"],
+      countriesServed: ["United States"],
       processes: ["Insurance Verification", "Appointment Scheduling"],
       provider: "VAPI",
       costIncoming: 0.012,
@@ -1986,6 +2149,7 @@ export default function Settings() {
     },
     {
       id: 2,
+      label: "India Support",
       phoneNumber: "+91 200 2020",
       country: "India",
       priority: 30,
@@ -2000,12 +2164,13 @@ export default function Settings() {
     },
     {
       id: 3,
+      label: "UK Outbound",
       phoneNumber: "+32 200 2020",
       country: "UK",
       priority: 5,
       countriesServed: ["UK"],
       processes: ["Follow-up Calls"],
-      provider: "Zardarma",
+      provider: "Zadarma",
       costIncoming: 0.018,
       costOutgoing: 0.022,
       inboundOutbound: "Both",
@@ -2014,12 +2179,13 @@ export default function Settings() {
     },
     {
       id: 4,
+      label: "UAE Line",
       phoneNumber: "+1 200 2020",
       country: "UAE",
       priority: 2,
       countriesServed: ["UK"],
       processes: ["Follow-up Calls"],
-      provider: "Zardarma",
+      provider: "Zadarma",
       costIncoming: 0.018,
       costOutgoing: 0.022,
       inboundOutbound: "Both",
@@ -2034,6 +2200,15 @@ export default function Settings() {
     processes: [] as string[],
   });
   const [showAddCountryModal, setShowAddCountryModal] = useState(false);
+  const [sipTrunkProvider, setSipTrunkProvider] = useState<"Twilio" | "Zadarma" | "Plivo">("Twilio");
+  const [sipTrunkDirection, setSipTrunkDirection] = useState<"inbound" | "outbound">("outbound");
+  const [sipTrunkLabel, setSipTrunkLabel] = useState("");
+  const [sipTrunkPriority, setSipTrunkPriority] = useState(1);
+  const [sipTrunkCountryCode, setSipTrunkCountryCode] = useState("US");
+  const [sipTrunkPhoneNumber, setSipTrunkPhoneNumber] = useState("");
+  const [sipTrunkUsername, setSipTrunkUsername] = useState("");
+  const [sipTrunkPassword, setSipTrunkPassword] = useState("");
+  const [sipTrunkShowPassword, setSipTrunkShowPassword] = useState(false);
   const [addCountryData, setAddCountryData] = useState({
     phoneNumber: "",
     country: "",
@@ -2053,7 +2228,29 @@ export default function Settings() {
   // Numbers table state
   const [editingRowId, setEditingRowId] = useState<number | null>(null);
   const [editingRowData, setEditingRowData] = useState<CountryRouting | null>(null);
+  const [openCountriesDropdownId, setOpenCountriesDropdownId] = useState<number | null>(null);
+  const [openProcessesDropdownId, setOpenProcessesDropdownId] = useState<number | null>(null);
+  const [dropdownAnchorRect, setDropdownAnchorRect] = useState<{ top: number; left: number; width: number } | null>(null);
   const [tableScrollLeft, setTableScrollLeft] = useState(0);
+
+  const addBoughtNumberToTable = (phoneNumber: string, country: string, provider: string) => {
+    const cleanNumber = phoneNumber.trim() || "+1 (725) 555-" + String(Math.floor(1000 + Math.random() * 9000));
+    const newRouting: CountryRouting = {
+      id: Date.now(),
+      phoneNumber: cleanNumber,
+      country: country || "United States",
+      priority: 1,
+      countriesServed: [],
+      processes: [],
+      provider,
+      costIncoming: 0.015,
+      costOutgoing: 0.02,
+      inboundOutbound: numbersDirectionTab === "inbound" ? "Inbound" : "Outbound",
+      status: true,
+      verified: (country || "United States") === "United States",
+    };
+    setCountryRoutings((prev) => [...prev, newRouting]);
+  };
   const numbersTableRef = useRef<HTMLDivElement>(null);
   const [dontCallUnlistedCountries, setDontCallUnlistedCountries] = useState(false);
   const [defaultOutboundNumber, setDefaultOutboundNumber] = useState("+1 (555) 123-4567");
@@ -2284,12 +2481,12 @@ export default function Settings() {
     }
 
     const newRouting: CountryRouting = {
-      id: countryRoutings.length + 1,
+      id: Date.now(),
       phoneNumber: addCountryData.phoneNumber,
       country: addCountryData.country,
       priority: addCountryData.priority,
       countriesServed: addCountryData.allCountries ? ["All"] : addCountryData.countriesServed,
-      processes: addCountryData.processes,
+      processes: [],
       provider: addCountryData.provider,
       costIncoming: addCountryData.costIncoming,
       costOutgoing: addCountryData.costOutgoing,
@@ -3253,7 +3450,7 @@ export default function Settings() {
     { id: "meta-leads", name: "Meta Lead Ads", description: "Pull leads from your Meta Ad campaigns automatically", category: "marketing", connected: false },
     { id: "whatsapp-business", name: "WhatsApp Business", description: "Send and receive WhatsApp messages, manage templates, and automate conversations", category: "marketing", connected: false },
   ]);
-  const [integrationTab, setIntegrationTab] = useState<"all" | "ehr" | "crm" | "telephony" | "mailbox" | "sms" | "marketing">("all");
+  const [integrationTab, setIntegrationTab] = useState<"ehr" | "crm" | "telephony" | "mailbox" | "sms" | "marketing">("telephony");
   const [integrationSearchQuery, setIntegrationSearchQuery] = useState("");
   const [selectedRegistryDef, setSelectedRegistryDef] = useState<IntegrationDefinition | null>(null);
   const [isRegistryDrawerOpen, setIsRegistryDrawerOpen] = useState(false);
@@ -3466,6 +3663,11 @@ export default function Settings() {
         title: "How Integrations works",
         description:
           "Connect your existing tools and systems to sync data automatically. Choose from EHR systems (MantraCare, Epic, Athena Health), CRM platforms (Bitrix 24, HubSpot, Salesforce), and telephony providers (Twilio, Zadarma). Set up API credentials to enable seamless data flow between systems.",
+      },
+      "add-number": {
+        title: "How to Add a Number / SIP Trunk",
+        description:
+          "Select your Call Direction (Outbound or Inbound) and choose your Telephony Provider (Twilio, Zadarma, or Plivo). Enter your Trunk Name or Label, configure Priority for outbound routing, provide your phone number with country code, and add your SIP/API credentials for outbound trunks. Once created, you can assign Targeted Countries and Processes directly from the table.",
       },
     };
 
@@ -4207,19 +4409,34 @@ export default function Settings() {
       {
         id: "phoneNumber",
         header: "Phone Number",
-        minWidth: "170px",
+        minWidth: "180px",
         render: (routing) => (
-          <span className="text-xs font-semibold text-slate-900 whitespace-nowrap">
-            {routing.phoneNumber}
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <CountryFlagIcon country={routing.country} phoneNumber={routing.phoneNumber} />
+            <span className="text-xs font-semibold text-slate-900">
+              {routing.phoneNumber}
+            </span>
+          </div>
+        ),
+      },
+      {
+        id: "label",
+        header: "Label",
+        minWidth: "140px",
+        render: (routing) => (
+          <span className="text-xs font-medium text-slate-800 whitespace-nowrap">
+            {routing.label || "—"}
           </span>
         ),
       },
       {
-        id: "country",
-        header: "Country",
-        minWidth: "130px",
+        id: "provider",
+        header: "Provider",
+        minWidth: "110px",
         render: (routing) => (
-          <span className="text-xs text-slate-600 whitespace-nowrap">{routing.country}</span>
+          <span className="text-xs text-slate-700 whitespace-nowrap">
+            {routing.provider}
+          </span>
         ),
       },
       ...(numbersDirectionTab === "outbound"
@@ -4228,203 +4445,267 @@ export default function Settings() {
             id: "priority",
             header: "Priority",
             minWidth: "110px",
-            render: (routing: CountryRouting) => {
-              const isEditing = editingRowId === routing.id;
-              const displayData = isEditing && editingRowData ? editingRowData : routing;
-              return isEditing ? (
-                <div className="flex items-center gap-1">
+            render: (routing: CountryRouting) => (
+              <div className="inline-flex items-center border border-slate-200 rounded-md bg-white overflow-hidden h-8">
+                <input
+                  type="number"
+                  value={routing.priority}
+                  onChange={(e) => {
+                    const nextVal = Math.max(0, parseInt(e.target.value, 10) || 0);
+                    setCountryRoutings((prev) =>
+                      prev.map((r) =>
+                        r.id === routing.id ? { ...r, priority: nextVal } : r
+                      )
+                    );
+                  }}
+                  className="w-11 px-2 text-xs font-semibold text-slate-800 text-center bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  min="0"
+                />
+                <div className="flex flex-col h-full">
                   <button
                     type="button"
                     onClick={() =>
-                      setEditingRowData({
-                        ...editingRowData!,
-                        priority: Math.max(0, editingRowData!.priority - 1),
-                      })
+                      setCountryRoutings((prev) =>
+                        prev.map((r) =>
+                          r.id === routing.id ? { ...r, priority: r.priority + 1 } : r
+                        )
+                      )
                     }
-                    className="p-0.5 hover:bg-muted rounded transition-colors cursor-pointer"
-                    title="Decrease priority"
-                  >
-                    <Minus className="w-3 h-3" />
-                  </button>
-                  <input
-                    type="number"
-                    value={displayData.priority}
-                    onChange={(e) =>
-                      setEditingRowData({
-                        ...editingRowData!,
-                        priority: Math.max(0, parseInt(e.target.value) || 0),
-                      })
-                    }
-                    className="w-14 px-2 py-1 text-xs text-center border border-input rounded bg-input-background"
-                    min="0"
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingRowData({
-                        ...editingRowData!,
-                        priority: editingRowData!.priority + 1,
-                      })
-                    }
-                    className="p-0.5 hover:bg-muted rounded transition-colors cursor-pointer"
+                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
                     title="Increase priority"
                   >
-                    <Plus className="w-3 h-3" />
+                    <ChevronUp className="w-2.5 h-2.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCountryRoutings((prev) =>
+                        prev.map((r) =>
+                          r.id === routing.id
+                            ? { ...r, priority: Math.max(0, r.priority - 1) }
+                            : r
+                        )
+                      )
+                    }
+                    className="flex-1 px-1.5 flex items-center justify-center hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                    title="Decrease priority"
+                  >
+                    <ChevronDown className="w-2.5 h-2.5" />
                   </button>
                 </div>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700">
-                  {routing.priority}
-                </span>
+              </div>
+            ),
+          } as TableColumn<CountryRouting>,
+          {
+            id: "countriesServed",
+            header: "Targeted Countries",
+            minWidth: "236px",
+            render: (routing: CountryRouting) => {
+              const isOpen = openCountriesDropdownId === routing.id;
+              const selectedCountries = routing.countriesServed.filter((c) => c !== "All");
+              return (
+                <div className="relative w-[220px]">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      setOpenProcessesDropdownId(null);
+                      if (isOpen) {
+                        setOpenCountriesDropdownId(null);
+                        setDropdownAnchorRect(null);
+                      } else {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setDropdownAnchorRect({
+                          top: rect.bottom + 4,
+                          left: rect.left,
+                          width: 220,
+                        });
+                        setOpenCountriesDropdownId(routing.id);
+                      }
+                    }}
+                    className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white hover:border-slate-300 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                      {selectedCountries.length > 0 ? (
+                        <>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 truncate">
+                            {selectedCountries[0]}
+                          </span>
+                          {selectedCountries.length > 1 && (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 whitespace-nowrap">
+                              +{selectedCountries.length - 1} more
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">Select countries...</span>
+                      )}
+                    </div>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                  </button>
+                  {isOpen && dropdownAnchorRect && createPortal(
+                    <>
+                      <div
+                        className="fixed inset-0 z-[9998]"
+                        onClick={() => {
+                          setOpenCountriesDropdownId(null);
+                          setDropdownAnchorRect(null);
+                        }}
+                      />
+                      <div
+                        className="fixed bg-white border border-slate-200 rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
+                        style={{
+                          top: Math.min(dropdownAnchorRect.top, window.innerHeight - 250),
+                          left: dropdownAnchorRect.left,
+                          width: dropdownAnchorRect.width,
+                        }}
+                      >
+                        {allCountriesList
+                          .filter((c) => c !== "All")
+                          .map((country) => (
+                            <label
+                              key={country}
+                              className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selectedCountries.includes(country)}
+                                onChange={(e) => {
+                                  const newCountries = e.target.checked
+                                    ? [...selectedCountries, country]
+                                    : selectedCountries.filter((c) => c !== country);
+                                  setCountryRoutings((prev) =>
+                                    prev.map((r) =>
+                                      r.id === routing.id ? { ...r, countriesServed: newCountries } : r
+                                    )
+                                  );
+                                }}
+                                className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
+                              />
+                              <span>{country}</span>
+                            </label>
+                          ))}
+                      </div>
+                    </>,
+                    document.body
+                  )}
+                </div>
               );
             },
           } as TableColumn<CountryRouting>,
         ]
         : []),
       {
-        id: "countriesServed",
-        header: "Targeted Countries",
-        minWidth: "200px",
-        render: (routing) => {
-          const isEditing = editingRowId === routing.id;
-          const displayData = isEditing && editingRowData ? editingRowData : routing;
-          return isEditing ? (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowEditCountriesDropdown(!showEditCountriesDropdown)}
-                className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
-              >
-                <span className="truncate">
-                  {displayData.countriesServed.length > 0
-                    ? displayData.countriesServed.join(", ")
-                    : "Select countries"}
-                </span>
-                <ChevronDown className="w-3 h-3 flex-shrink-0" />
-              </button>
-              {showEditCountriesDropdown && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowEditCountriesDropdown(false)}
-                  />
-                  <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
-                    {allCountriesList.map((country) => (
-                      <label
-                        key={country}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={displayData.countriesServed.includes(country)}
-                          onChange={(e) => {
-                            let newCountries;
-                            if (country === "All") {
-                              newCountries = e.target.checked ? ["All"] : [];
-                            } else {
-                              newCountries = e.target.checked
-                                ? [...displayData.countriesServed.filter((c) => c !== "All"), country]
-                                : displayData.countriesServed.filter((c) => c !== country);
-                            }
-                            setEditingRowData({
-                              ...editingRowData!,
-                              countriesServed: newCountries,
-                            });
-                          }}
-                          className="w-3.5 h-3.5"
-                        />
-                        <span>{country}</span>
-                      </label>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-1">
-              {routing.countriesServed.map((c) => (
-                <span
-                  key={c}
-                  className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700"
-                >
-                  {c}
-                </span>
-              ))}
-            </div>
-          );
-        },
-      },
-      {
         id: "processes",
         header: "Processes",
-        minWidth: "240px",
+        minWidth: "236px",
         render: (routing) => {
-          const isEditing = editingRowId === routing.id;
-          const displayData = isEditing && editingRowData ? editingRowData : routing;
-          return isEditing ? (
-            <div className="relative">
+          const isOpen = openProcessesDropdownId === routing.id;
+          return (
+            <div className="relative w-[220px]">
               <button
                 type="button"
-                onClick={() => setShowEditProcessDropdown(!showEditProcessDropdown)}
-                className="w-full px-2 py-1 text-xs border border-input rounded bg-input-background text-left flex items-center justify-between"
+                onClick={(e) => {
+                  setOpenCountriesDropdownId(null);
+                  if (isOpen) {
+                    setOpenProcessesDropdownId(null);
+                    setDropdownAnchorRect(null);
+                  } else {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setDropdownAnchorRect({
+                      top: rect.bottom + 4,
+                      left: rect.left,
+                      width: 220,
+                    });
+                    setOpenProcessesDropdownId(routing.id);
+                  }
+                }}
+                className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white hover:border-slate-300 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
               >
-                <span className="truncate">
-                  {displayData.processes.length > 0
-                    ? `${displayData.processes.length} selected`
-                    : "Select processes"}
-                </span>
-                <ChevronDown className="w-3 h-3 flex-shrink-0" />
+                <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                  {routing.processes.length > 0 ? (
+                    <>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 truncate">
+                        {routing.processes[0]}
+                      </span>
+                      {routing.processes.length > 1 && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 whitespace-nowrap">
+                          +{routing.processes.length - 1} more
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">Assign processes...</span>
+                  )}
+                </div>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
               </button>
-              {showEditProcessDropdown && (
+              {isOpen && dropdownAnchorRect && createPortal(
                 <>
                   <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowEditProcessDropdown(false)}
+                    className="fixed inset-0 z-[9998]"
+                    onClick={() => {
+                      setOpenProcessesDropdownId(null);
+                      setDropdownAnchorRect(null);
+                    }}
                   />
-                  <div className="absolute top-full left-0 mt-1 w-full min-w-[200px] bg-white border border-border rounded-lg shadow-lg z-20 max-h-60 overflow-y-auto">
+                  <div
+                    className="fixed bg-white border border-slate-200 rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
+                    style={{
+                      top: Math.min(dropdownAnchorRect.top, window.innerHeight - 250),
+                      left: dropdownAnchorRect.left,
+                      width: dropdownAnchorRect.width,
+                    }}
+                  >
                     {availableProcesses.map((process) => (
                       <label
                         key={process.id}
-                        className="flex items-center gap-2 px-3 py-2 hover:bg-muted/50 cursor-pointer text-xs"
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
                       >
                         <input
                           type="checkbox"
-                          checked={displayData.processes.includes(process.label)}
+                          checked={routing.processes.includes(process.label)}
                           onChange={(e) => {
                             const newProcesses = e.target.checked
-                              ? [...displayData.processes, process.label]
-                              : displayData.processes.filter((p) => p !== process.label);
-                            setEditingRowData({
-                              ...editingRowData!,
-                              processes: newProcesses,
-                            });
+                              ? [...routing.processes, process.label]
+                              : routing.processes.filter((p) => p !== process.label);
+                            setCountryRoutings((prev) =>
+                              prev.map((r) =>
+                                r.id === routing.id ? { ...r, processes: newProcesses } : r
+                              )
+                            );
                           }}
-                          className="w-3.5 h-3.5"
+                          className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
                         />
                         <span>{process.label}</span>
                       </label>
                     ))}
                   </div>
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-wrap gap-1">
-              {routing.processes.length > 0 ? (
-                routing.processes.map((process) => (
-                  <span
-                    key={process}
-                    className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary/10 text-primary whitespace-nowrap"
-                  >
-                    {process}
-                  </span>
-                ))
-              ) : (
-                <span className="text-[11px] text-muted-foreground">No processes</span>
+                </>,
+                document.body
               )}
             </div>
           );
         },
+      },
+      {
+        id: "status",
+        header: "Status",
+        minWidth: "90px",
+        render: (routing) => (
+          <div className="flex items-center gap-2">
+            <Switch
+              checked={routing.status}
+              onCheckedChange={(checked) => {
+                setCountryRoutings((prev) =>
+                  prev.map((r) => (r.id === routing.id ? { ...r, status: checked } : r))
+                );
+                toast.success(checked ? "Number activated" : "Number deactivated");
+              }}
+              className="data-[state=checked]:bg-slate-700 data-[state=unchecked]:bg-slate-200"
+              aria-label={`Toggle ${routing.phoneNumber} status`}
+            />
+          </div>
+        ),
       },
     ];
 
@@ -4485,7 +4766,7 @@ export default function Settings() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   numbersDirectionTab === "outbound"
-                    ? "bg-[#1456f0] text-white shadow-xs"
+                    ? "bg-slate-800 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -4500,7 +4781,7 @@ export default function Settings() {
                 }}
                 className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   numbersDirectionTab === "inbound"
-                    ? "bg-[#1456f0] text-white shadow-xs"
+                    ? "bg-slate-800 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -4512,6 +4793,37 @@ export default function Settings() {
           searchQuery={numbersSearchQuery}
           onSearchChange={setNumbersSearchQuery}
           searchPlaceholder="Search numbers..."
+          secondaryActions={
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSipTrunkProvider("Twilio");
+                  setSipTrunkDirection(numbersDirectionTab === "inbound" ? "inbound" : "outbound");
+                  setSipTrunkLabel("");
+                  setSipTrunkPriority(1);
+                  setSipTrunkCountryCode("US");
+                  setSipTrunkPhoneNumber("");
+                  setSipTrunkUsername("");
+                  setSipTrunkPassword("");
+                  setSipTrunkShowPassword(false);
+                  setShowAddCountryModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Number
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowBuyNumberModal(true)}
+                className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Buy Number
+              </button>
+            </div>
+          }
         />
 
         <TableComponent<CountryRouting>
@@ -4531,8 +4843,119 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
-      <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
+    <div className="min-h-screen bg-[#fafafa] flex items-start">
+      {/* Hanging, Separate Rounded Settings Left Sidebar */}
+      <aside
+        className={`${
+          settingsSidebarCollapsed ? "w-[64px]" : "w-60"
+        } bg-white border border-slate-200/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative`}
+        style={{ fontFamily: "Outfit, sans-serif" }}
+      >
+        {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
+        <button
+          type="button"
+          onClick={() => setSettingsSidebarCollapsed((c) => !c)}
+          className="absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
+          title={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
+          aria-label={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
+        >
+          {settingsSidebarCollapsed ? (
+            <ChevronRight className="w-3 h-3 text-gray-600" />
+          ) : (
+            <ChevronLeft className="w-3 h-3 text-gray-600" />
+          )}
+        </button>
+
+        <nav className="flex-1 overflow-y-auto scrollbar-thin-clean p-2.5 space-y-1">
+          {(() => {
+            const SETTINGS_ORDER = [
+              "settings-org",
+              "settings-team",
+              "settings-sections",
+              "settings-integrations",
+              "settings-voices",
+              "settings-reception",
+              "settings-audit",
+              "settings-notifications",
+              "settings-billing",
+            ];
+            const settingsSec = sidebarConfig.sections.find((s) => s.id === "settings");
+            const fallbackItems = [
+              { id: "settings-org", label: "Organization", iconName: "Building2", path: "/settings/organization", visible: true },
+              { id: "settings-team", label: "Team", iconName: "UserCog", path: "/settings/team", visible: true },
+              { id: "settings-sections", label: "Sections / Fields", iconName: "Layers", path: "/settings/sections-fields", visible: true },
+              { id: "settings-integrations", label: "Integrations", iconName: "Link", path: "/settings/integrations", visible: true },
+              { id: "settings-voices", label: "AI Voices / Models", iconName: "Volume2", path: "/settings/voices", visible: true },
+              { id: "settings-reception", label: "AI Receptionist", iconName: "Monitor", path: "/settings/reception", visible: true },
+              { id: "settings-audit", label: "Audit Logs", iconName: "ScrollText", path: "/settings/audit-logs", visible: true },
+              { id: "settings-notifications", label: "Notifications", iconName: "Bell", path: "/settings/notifications", visible: true },
+              { id: "settings-billing", label: "Billing", iconName: "CreditCard", path: "/settings/billing", visible: true },
+            ];
+            const rawItems = (
+              settingsSec && settingsSec.items.length > 0
+                ? settingsSec.items.filter((it) => it.visible && it.id !== "settings-security")
+                : fallbackItems
+            )
+              .slice()
+              .sort((a, b) => {
+                const ai = SETTINGS_ORDER.indexOf(a.id);
+                const bi = SETTINGS_ORDER.indexOf(b.id);
+                return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+              });
+
+            const mapPathToTab = (p: string): string => {
+              if (p.includes("/team")) return "users";
+              if (p.includes("/billing")) return "billing";
+              if (p.includes("/reception")) return "reception";
+              if (p.includes("/voices")) return "voice-config";
+              if (p.includes("/sections-fields") || p.includes("/sections")) return "custom-fields";
+              if (p.includes("/integrations")) return "integrations";
+              if (p.includes("/audit-logs")) return "audit-logs";
+              if (p.includes("/notifications")) return "notifications";
+              return "organization";
+            };
+
+            return rawItems.map((item) => {
+              const IconComp = getSidebarIcon(item.iconName);
+              const tabKey = mapPathToTab(item.path);
+              const isBillingActive =
+                tabKey === "billing" &&
+                (activeTab === "billing" ||
+                  activeTab === "plans" ||
+                  activeTab === "payments" ||
+                  activeTab === "credit-usage");
+              const isItemActive = isBillingActive || activeTab === tabKey;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.path)}
+                  title={item.label}
+                  className={`w-full flex items-center ${
+                    settingsSidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                  } py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                    isItemActive
+                      ? "bg-[#1E293B] text-white font-semibold shadow-xs"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  <IconComp
+                    className={`w-4 h-4 shrink-0 ${
+                      isItemActive ? "text-white" : "text-slate-500"
+                    }`}
+                  />
+                  {!settingsSidebarCollapsed && (
+                    <span className="truncate">{item.label}</span>
+                  )}
+                </button>
+              );
+            });
+          })()}
+        </nav>
+      </aside>
+
+      <div className="flex-1 min-w-0 px-8 sm:px-10 py-7.5 sm:py-8 space-y-7">
         <PageHeader
           title={getSettingsPageTitle()}
           subtitle={getSettingsPageSubtitle()}
@@ -4545,193 +4968,19 @@ export default function Settings() {
           <HowItWorksButton label="How it works" onClick={() => openHowItWorks(activeTab)} />
         </PageHeader>
 
-        {/* Organization Tab (Matching Reference Image 2) */}
+        {/* Organization Tab: Inline Organization Details & Tabs (no drawer) */}
         {activeTab === "organization" && (
-          <div className="space-y-4">
-            {/* Top Filter & Search Action Bar using PageTopBar */}
-            <PageTopBar
-              searchQuery={orgSearchQuery}
-              onSearchChange={(q) => {
-                setOrgSearchQuery(q);
-                setOrgCurrentPage(1);
-              }}
-              searchPlaceholder="Search organizations..."
-              filterPresets={[
-                {
-                  id: "all",
-                  label: "All Organizations",
-                  count: orgList.length,
-                  isActive: orgCategoryFilter === "All",
-                  onClick: () => {
-                    setOrgCategoryFilter("All");
-                    setOrgCurrentPage(1);
-                  },
-                },
-                {
-                  id: "healthcare",
-                  label: "Healthcare",
-                  count: orgList.filter((o) => o.industryCategory === "Healthcare" || o.industry === "Healthcare").length,
-                  isActive: orgCategoryFilter === "Healthcare",
-                  onClick: () => {
-                    setOrgCategoryFilter("Healthcare");
-                    setOrgCurrentPage(1);
-                  },
-                },
-                {
-                  id: "ophthalmology",
-                  label: "Ophthalmology",
-                  count: orgList.filter((o) => o.industryCategory === "Ophthalmology" || o.industry === "Ophthalmology").length,
-                  isActive: orgCategoryFilter === "Ophthalmology",
-                  onClick: () => {
-                    setOrgCategoryFilter("Ophthalmology");
-                    setOrgCurrentPage(1);
-                  },
-                },
-                {
-                  id: "dental",
-                  label: "Dental Care",
-                  count: orgList.filter((o) => o.industryCategory === "Dental Care" || o.industry === "Dental Care").length,
-                  isActive: orgCategoryFilter === "Dental Care",
-                  onClick: () => {
-                    setOrgCategoryFilter("Dental Care");
-                    setOrgCurrentPage(1);
-                  },
-                },
-              ]}
-              filterFields={[
-                {
-                  id: "name",
-                  label: "Organization Name",
-                  type: "text",
-                  placeholder: "Filter by organization name...",
-                  value: orgSearchQuery,
-                  onChange: (val) => {
-                    setOrgSearchQuery(val || "");
-                    setOrgCurrentPage(1);
-                  },
-                },
-                {
-                  id: "category",
-                  label: "Industry Category",
-                  type: "select",
-                  value: orgCategoryFilter,
-                  onChange: (val) => {
-                    setOrgCategoryFilter(val || "All");
-                    setOrgCurrentPage(1);
-                  },
-                  options: [
-                    { label: "All Categories", value: "All" },
-                    { label: "Healthcare", value: "Healthcare" },
-                    { label: "Ophthalmology", value: "Ophthalmology" },
-                    { label: "Dental Care", value: "Dental Care" },
-                    { label: "Dermatologist", value: "Dermatologist" },
-                  ],
-                },
-              ]}
-              primaryAction={{
-                label: "Create Organization",
-                icon: <Plus className="w-3.5 h-3.5" />,
-                onClick: () => setShowCreateOrgModal(true),
-              }}
-            />
-
-            {/* Organizations Table */}
-            {(() => {
-              const filteredOrgs = orgList.filter((o) => {
-                const matchCategory =
-                  orgCategoryFilter === "All" ||
-                  o.industryCategory === orgCategoryFilter ||
-                  o.industry === orgCategoryFilter;
-                const matchSearch =
-                  !orgSearchQuery.trim() ||
-                  o.name.toLowerCase().includes(orgSearchQuery.toLowerCase()) ||
-                  o.email.toLowerCase().includes(orgSearchQuery.toLowerCase()) ||
-                  o.industry.toLowerCase().includes(orgSearchQuery.toLowerCase());
-                return matchCategory && matchSearch;
-              });
-
-              const orgColumns: TableColumn<typeof orgList[0]>[] = [
-                {
-                  key: "name",
-                  header: "ORGANIZATION NAME",
-                  align: "left",
-                  render: (org) => (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenOrgDrawer(org)}
-                      className="inline-flex items-center gap-2 text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer text-left"
-                    >
-                      <span>{org.flag || "🇮🇳"}</span>
-                      <span>{org.name}</span>
-                    </button>
-                  ),
-                },
-                {
-                  key: "email",
-                  header: "EMAIL",
-                  align: "left",
-                  render: (org) => (
-                    <span className="text-xs text-gray-600 font-normal">
-                      {org.email}
-                    </span>
-                  ),
-                },
-                {
-                  key: "industry",
-                  header: "INDUSTRY",
-                  align: "center",
-                  render: (org) => (
-                    <span className="text-xs text-gray-700 font-medium">
-                      {org.industry || "Ophthalmology"}
-                    </span>
-                  ),
-                },
-                {
-                  key: "preferredTime",
-                  header: "PREFERRED TIME",
-                  align: "center",
-                  render: (org) => (
-                    <span className="text-xs text-gray-600">
-                      {org.preferredTime || "2:00 PM · IST"}
-                    </span>
-                  ),
-                },
-                {
-                  key: "users",
-                  header: "USERS",
-                  align: "center",
-                  render: (org) => (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600">
-                      <User className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{org.users ?? 1} Users</span>
-                    </span>
-                  ),
-                },
-                {
-                  key: "createdDate",
-                  header: "CREATED ON",
-                  align: "center",
-                  render: (org) => (
-                    <span className="text-xs text-gray-500">
-                      {org.createdDate || "Oct 02, 26, 12:33 PM"}
-                    </span>
-                  ),
-                },
-              ];
-
-              return (
-                <TableComponent
-                  columns={orgColumns}
-                  data={filteredOrgs}
-                  getRowId={(org) => org.id}
-                  enableSelection={true}
-                  selectedIds={selectedOrgRows}
-                  onSelectionChange={setSelectedOrgRows}
-                  emptyMessage="No organizations found matching your criteria."
-                />
-              );
-            })()}
-          </div>
+          <OrganizationDetailDrawer
+            inline
+            isOpen={true}
+            onClose={() => {}}
+            organization={
+              orgList.find((o) => o.id === activeOrganization?.id) ||
+              orgList[0] ||
+              null
+            }
+            onSave={handleSaveOrgFromDrawer}
+          />
         )}
 
         {/* Users / Team Tab (Matching Image 3 & 4) */}
@@ -5283,7 +5532,7 @@ export default function Settings() {
         {(activeTab === "billing" || ["overview", "plans", "payments", "payment", "credit-usage", "transactions"].includes(activeTab)) && (
           <div className="space-y-6">
             {/* Billing Top Sub-Tabs Navigation */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <h2
                   className="text-2xl font-bold text-slate-900"
@@ -7694,75 +7943,91 @@ export default function Settings() {
         {/* Integrations Tab */}
         {activeTab === "integrations" && (
           <div className="space-y-6">
-            {/* Integration Category Tabs (Pill Buttons) */}
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { id: "all" as const, label: "All Integrations", icon: Layers },
-                { id: "ehr" as const, label: "EHR", icon: Stethoscope },
-                { id: "crm" as const, label: "CRM / Data Source", icon: LinkIcon },
-                { id: "telephony" as const, label: "Telephony", icon: Phone },
-                { id: "mailbox" as const, label: "Mailbox", icon: Mail },
-                { id: "sms" as const, label: "SMS", icon: MessageSquare },
-                { id: "marketing" as const, label: "Marketing", icon: Megaphone },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isActive = integrationTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setIntegrationTab(tab.id)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-[#1456f0] text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                    }`}
+            {/* PageTopBar with Integration Type Dropdown & Search */}
+            <PageTopBar
+              leftElement={
+                <div className="relative">
+                  <select
+                    value={integrationTab}
+                    onChange={(e) =>
+                      setIntegrationTab(
+                        e.target.value as "telephony" | "ehr" | "crm" | "mailbox" | "sms" | "marketing"
+                      )
+                    }
+                    className="h-9 pl-3 pr-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer transition-colors"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                    aria-label="Integration Type"
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    <option value="telephony">Telephony</option>
+                    <option value="ehr">EHR</option>
+                    <option value="crm">CRM / Data Source</option>
+                    <option value="mailbox">Mailbox</option>
+                    <option value="sms">SMS</option>
+                    <option value="marketing">Marketing</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
+              }
+              showSearch={integrationTab !== "telephony"}
+              searchQuery={integrationSearchQuery}
+              onSearchChange={setIntegrationSearchQuery}
+              searchPlaceholder="Search integrations (e.g. Cliniko, Healthie, Phorest, Epic)..."
+              filterPresets={[
+                { id: "telephony", label: "Telephony", isActive: integrationTab === "telephony", onClick: () => setIntegrationTab("telephony") },
+                { id: "ehr", label: "EHR", isActive: integrationTab === "ehr", onClick: () => setIntegrationTab("ehr") },
+                { id: "crm", label: "CRM / Data Source", isActive: integrationTab === "crm", onClick: () => setIntegrationTab("crm") },
+                { id: "mailbox", label: "Mailbox", isActive: integrationTab === "mailbox", onClick: () => setIntegrationTab("mailbox") },
+                { id: "sms", label: "SMS", isActive: integrationTab === "sms", onClick: () => setIntegrationTab("sms") },
+                { id: "marketing", label: "Marketing", isActive: integrationTab === "marketing", onClick: () => setIntegrationTab("marketing") },
+              ]}
+              filterFields={[
+                {
+                  id: "category",
+                  label: "Integration Type",
+                  type: "select",
+                  value: integrationTab,
+                  onChange: (val) =>
+                    setIntegrationTab(
+                      (val || "telephony") as "telephony" | "ehr" | "crm" | "mailbox" | "sms" | "marketing"
+                    ),
+                  options: [
+                    { label: "Telephony", value: "telephony" },
+                    { label: "EHR", value: "ehr" },
+                    { label: "CRM / Data Source", value: "crm" },
+                    { label: "Mailbox", value: "mailbox" },
+                    { label: "SMS", value: "sms" },
+                    { label: "Marketing", value: "marketing" },
+                  ],
+                },
+              ]}
+              secondaryActions={
+                integrationTab !== "telephony" ? (
+                  <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
+                    {
+                      integrations.filter(
+                        (int) =>
+                          int.category === integrationTab &&
+                          (int.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
+                            int.description.toLowerCase().includes(integrationSearchQuery.toLowerCase()))
+                      ).length
+                    }{" "}
+                    integrations available
+                  </span>
+                ) : undefined
+              }
+            />
 
             {/* Integration Cards */}
             {integrationTab === "telephony" ? (
               <div className="space-y-6">
-                <TelephonyIntegrationPanel onBuyNumber={() => setShowBuyNumberModal(true)} />
                 {renderPhoneNumbersSection()}
-                  </div>
-                ) : (
+              </div>
+            ) : (
                   <div className="space-y-4">
-                    {/* Live Search & Counter Bar */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-1">
-                      <div className="relative flex-1 max-w-md">
-                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                          type="text"
-                          value={integrationSearchQuery}
-                          onChange={(e) => setIntegrationSearchQuery(e.target.value)}
-                          placeholder="Search integrations (e.g. Cliniko, Healthie, Phorest, Epic)..."
-                          className="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 transition-all"
-                        />
-                        {integrationSearchQuery && (
-                          <button
-                            type="button"
-                            onClick={() => setIntegrationSearchQuery("")}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-500 font-medium self-end sm:self-center">
-                        {integrations.filter((int) => (integrationTab === "all" || int.category === integrationTab) && (int.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) || int.description.toLowerCase().includes(integrationSearchQuery.toLowerCase()))).length} integrations available
-                      </span>
-                    </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {(() => {
                     const filteredList = integrations.filter((integration) => {
-                      const matchesCategory = integrationTab === "all" || integration.category === integrationTab;
+                      const matchesCategory = integration.category === integrationTab;
                       const matchesSearch = !integrationSearchQuery.trim() ||
                         integration.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
                         integration.description.toLowerCase().includes(integrationSearchQuery.toLowerCase());
@@ -9000,59 +9265,48 @@ export default function Settings() {
           </div>
         </Modal>
 
-        {/* Buy Number Modal */}
-        {showBuyNumberModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* Dark backdrop */}
-            <div
-              className="absolute inset-0 bg-black/70"
-              onClick={() => {
-                setShowBuyNumberModal(false);
-                setBuyNumberOption("free-vapi-number");
-              }}
-            />
-
-            {/* Modal content */}
-            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex">
-              {/* Close button */}
-              <button
-                onClick={() => {
-                  setShowBuyNumberModal(false);
-                  setBuyNumberOption("free-vapi-number");
-                }}
-                className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition-colors z-10"
-              >
-                <X className="w-6 h-6" />
-              </button>
-
-              {/* Left sidebar */}
-              <div className="w-64 bg-gray-50 border-r border-gray-200 p-6">
-                <h3 className="text-gray-900 font-semibold text-lg mb-4">Phone Number Options</h3>
-                <div className="space-y-1">
-                  {[
-                    { id: "free-vapi-number", label: "Free Vapi Number" },
-                    { id: "free-vapi-sip", label: "Free Vapi SIP" },
-                    { id: "import-twilio", label: "Import Twilio" },
-                    { id: "import-vonage", label: "Import Vonage" },
-                    { id: "import-telnyx", label: "Import Telnyx" },
-                    { id: "byo-sip-trunk", label: "BYO SIP Trunk Number" },
-                  ].map((option) => (
-                    <button
-                      key={option.id}
-                      onClick={() => setBuyNumberOption(option.id)}
-                      className={`w-full text-left px-4 py-2.5 rounded-lg text-sm transition-colors ${buyNumberOption === option.id
+        {/* Buy Number Side Drawer */}
+        <Drawer
+          isOpen={showBuyNumberModal}
+          onClose={() => {
+            setShowBuyNumberModal(false);
+            setBuyNumberOption("free-vapi-number");
+          }}
+          title="Buy a New Number"
+          maxWidth="sm:max-w-4xl"
+          bodyClassName="p-0"
+        >
+          <div className="flex min-h-full">
+            {/* Left sidebar */}
+            <div className="w-60 bg-gray-50 border-r border-gray-200 p-5 shrink-0">
+              <h3 className="text-gray-900 font-semibold text-sm mb-3">Phone Number Options</h3>
+              <div className="space-y-1">
+                {[
+                  { id: "free-vapi-number", label: "Free Vapi Number" },
+                  { id: "free-vapi-sip", label: "Free Vapi SIP" },
+                  { id: "import-twilio", label: "Import Twilio" },
+                  { id: "import-vonage", label: "Import Vonage" },
+                  { id: "import-telnyx", label: "Import Telnyx" },
+                  { id: "byo-sip-trunk", label: "BYO SIP Trunk Number" },
+                ].map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setBuyNumberOption(option.id)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
+                      buyNumberOption === option.id
                         ? "bg-blue-600 text-white font-medium"
                         : "text-gray-700 hover:bg-gray-100"
-                        }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Right content area */}
-              <div className="flex-1 p-8 overflow-y-auto">
+            {/* Right content area */}
+            <div className="flex-1 p-6 overflow-y-auto">
                 {/* Free Vapi Number */}
                 {buyNumberOption === "free-vapi-number" && (
                   <div className="space-y-6">
@@ -9089,6 +9343,9 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          const area = buyNumberFormData.areaCode.trim() || "725";
+                          const generated = `+1 (${area}) 555-${String(Math.floor(1000 + Math.random() * 9000))}`;
+                          addBoughtNumberToTable(generated, "United States", "VAPI");
                           toast.success("Free Vapi Number created successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({ ...buyNumberFormData, areaCode: "" });
@@ -9173,6 +9430,7 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          addBoughtNumberToTable(buyNumberFormData.sipIdentifier || buyNumberFormData.sipLabel, "United States", "VAPI SIP");
                           toast.success("SIP URI imported successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({ ...buyNumberFormData, sipIdentifier: "", sipLabel: "", sipUsername: "", sipPassword: "" });
@@ -9275,6 +9533,7 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          addBoughtNumberToTable(buyNumberFormData.twilioPhoneNumber, buyNumberFormData.twilioCountryCode, "Twilio");
                           toast.success("Twilio number imported successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({
@@ -9367,6 +9626,7 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          addBoughtNumberToTable(buyNumberFormData.vonagePhoneNumber, buyNumberFormData.vonageCountryCode, "Vonage");
                           toast.success("Vonage number imported successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({
@@ -9448,6 +9708,7 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          addBoughtNumberToTable(buyNumberFormData.telnyxPhoneNumber, buyNumberFormData.telnyxCountryCode, "Telnyx");
                           toast.success("Telnyx number imported successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({
@@ -9536,6 +9797,7 @@ export default function Settings() {
                       <Button
                         variant="primary"
                         onClick={() => {
+                          addBoughtNumberToTable(buyNumberFormData.byoPhoneNumber, "United States", "SIP Trunk");
                           toast.success("SIP phone number imported successfully");
                           setShowBuyNumberModal(false);
                           setBuyNumberFormData({
@@ -9552,10 +9814,9 @@ export default function Settings() {
                     </div>
                   </div>
                 )}
-              </div>
             </div>
           </div>
-        )}
+        </Drawer>
 
         {/* Edit Routing Modal */}
         <Modal
@@ -9657,330 +9918,246 @@ export default function Settings() {
           </div>
         </Modal>
 
-        {/* Add Number Modal */}
-        <Modal
+        {/* Add Number / SIP Trunk Side Drawer */}
+        <Drawer
           isOpen={showAddCountryModal}
-          onClose={() => {
-            setShowAddCountryModal(false);
-            setAddCountryData({
-              phoneNumber: "",
-              country: "",
-              priority: 0,
-              countriesServed: [],
-              allCountries: false,
-              processes: [],
-              provider: "",
-              costIncoming: 0,
-              costOutgoing: 0,
-              inboundOutbound: "Both",
-              status: true,
-            });
-            setCountriesServedInput("");
-          }}
-          title="Add Number"
-          maxWidth="lg"
-          footer={
-            <>
+          onClose={() => setShowAddCountryModal(false)}
+          title={
+            <div className="flex items-center justify-between w-full pr-2">
+              <span>Add Number / SIP Trunk</span>
               <button
-                onClick={() => {
-                  setShowAddCountryModal(false);
-                  setAddCountryData({
-                    phoneNumber: "",
-                    country: "",
-                    priority: 0,
-                    countriesServed: [],
-                    allCountries: false,
-                    processes: [],
-                    provider: "",
-                    costIncoming: 0,
-                    costOutgoing: 0,
-                    inboundOutbound: "Both",
-                    status: true,
-                  });
-                  setCountriesServedInput("");
-                }}
-                className="px-4 text-sm font-medium border border-border rounded hover:bg-muted transition-colors"
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  color: '#374151',
-                  height: '36px',
-                  fontFamily: 'Outfit, sans-serif'
-                }}
+                type="button"
+                onClick={() => openHowItWorks("add-number")}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                How it works
+              </button>
+            </div>
+          }
+          maxWidth="sm:max-w-lg"
+          footer={
+            <div className="flex items-center justify-end gap-2.5 w-full">
+              <button
+                type="button"
+                onClick={() => setShowAddCountryModal(false)}
+                className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-sm font-medium text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                onClick={handleSubmitAddCountry}
-                disabled={!addCountryData.phoneNumber || !addCountryData.country || !addCountryData.provider}
-                className="px-4 text-sm font-medium rounded transition-opacity"
-                style={{
-                  backgroundColor: (!addCountryData.phoneNumber || !addCountryData.country || !addCountryData.provider) ? '#9CA3AF' : '#1A73E8',
-                  color: '#FFFFFF',
-                  height: '36px',
-                  width: '120px',
-                  fontFamily: 'Outfit, sans-serif',
-                  cursor: (!addCountryData.phoneNumber || !addCountryData.country || !addCountryData.provider) ? 'not-allowed' : 'pointer',
-                  opacity: (!addCountryData.phoneNumber || !addCountryData.country || !addCountryData.provider) ? 0.6 : 1
+                type="button"
+                onClick={() => {
+                  if (!sipTrunkLabel.trim()) {
+                    toast.error(sipTrunkDirection === "inbound" ? "Trunk Name is required" : "Label is required");
+                    return;
+                  }
+                  if (!sipTrunkPhoneNumber.trim()) {
+                    toast.error("Phone number is required");
+                    return;
+                  }
+                  const newRouting: CountryRouting = {
+                    id: Date.now(),
+                    label: sipTrunkLabel.trim(),
+                    phoneNumber: sipTrunkPhoneNumber.trim(),
+                    country: sipTrunkCountryCode,
+                    priority: sipTrunkDirection === "outbound" ? sipTrunkPriority : 1,
+                    countriesServed: [],
+                    processes: [],
+                    provider: sipTrunkProvider,
+                    costIncoming: 0.015,
+                    costOutgoing: 0.02,
+                    inboundOutbound: sipTrunkDirection === "inbound" ? "Inbound" : "Outbound",
+                    status: true,
+                    verified: sipTrunkCountryCode === "US",
+                  };
+                  setCountryRoutings((prev) => [...prev, newRouting]);
+                  setNumbersDirectionTab(sipTrunkDirection);
+                  setShowAddCountryModal(false);
+                  toast.success(
+                    sipTrunkDirection === "inbound"
+                      ? "Inbound trunk added successfully"
+                      : "SIP trunk added successfully"
+                  );
                 }}
+                className="px-5 py-2 bg-[#111827] hover:bg-[#1f2937] text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
               >
-                Add
+                Create
               </button>
-            </>
+            </div>
           }
         >
           <div className="space-y-4">
-            {/* Phone Number */}
+            {/* 1. Direction */}
             <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Phone Number <span style={{ color: '#EF4444' }}>*</span>
-              </label>
-              <input
-                type="text"
-                value={addCountryData.phoneNumber}
-                onChange={(e) => setAddCountryData({ ...addCountryData, phoneNumber: e.target.value })}
-                placeholder="+1 (555) 123-4567"
-                className="w-full px-3 bg-white border text-sm"
-                style={{
-                  borderColor: '#E5E7EB',
-                  borderRadius: '8px',
-                  height: '40px',
-                  fontFamily: 'Outfit, sans-serif',
-                  fontSize: '13px'
-                }}
-              />
-              <p className="text-xs mt-1" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif', fontSize: '11px' }}>
-                Must start with + and include country code
-              </p>
-            </div>
-
-            {/* Country */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Country <span style={{ color: '#EF4444' }}>*</span>
+              <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                Direction
               </label>
               <select
-                value={addCountryData.country}
-                onChange={(e) => setAddCountryData({ ...addCountryData, country: e.target.value })}
-                className="w-full px-3 bg-white border text-sm"
-                style={{
-                  borderColor: '#E5E7EB',
-                  borderRadius: '8px',
-                  height: '40px',
-                  fontFamily: 'Outfit, sans-serif',
-                  fontSize: '13px'
-                }}
+                value={sipTrunkDirection}
+                onChange={(e) => setSipTrunkDirection(e.target.value as "inbound" | "outbound")}
+                className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] focus:outline-none focus:border-slate-400 transition-colors cursor-pointer"
               >
-                <option value="">Choose a country</option>
-                {countries.map((country) => (
-                  <option key={country.name} value={country.name}>
-                    {country.flag} {country.name}
-                  </option>
-                ))}
+                <option value="outbound">Outbound</option>
+                <option value="inbound">Inbound</option>
               </select>
             </div>
 
-            {/* Priority */}
+            {/* 2. Phone Number Options (Provider) */}
             <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Priority
-              </label>
-              <input
-                type="number"
-                value={addCountryData.priority || ''}
-                onChange={(e) => setAddCountryData({ ...addCountryData, priority: parseInt(e.target.value) || 0 })}
-                placeholder="e.g. 20"
-                min="1"
-                className="w-full px-3 bg-white border text-sm"
-                style={{
-                  borderColor: '#E5E7EB',
-                  borderRadius: '8px',
-                  height: '40px',
-                  fontFamily: 'Outfit, sans-serif',
-                  fontSize: '13px'
-                }}
-              />
-            </div>
-
-            {/* Countries Served */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Countries Served
-              </label>
-              <div className="space-y-2">
-                <div className="relative">
-                  <select
-                    value=""
-                    onChange={(e) => {
-                      if (e.target.value && !addCountryData.countriesServed.includes(e.target.value)) {
-                        setAddCountryData({
-                          ...addCountryData,
-                          countriesServed: [...addCountryData.countriesServed, e.target.value]
-                        });
-                      }
-                    }}
-                    disabled={addCountryData.allCountries}
-                    className="w-full px-3 bg-white border text-sm"
-                    style={{
-                      borderColor: '#E5E7EB',
-                      borderRadius: '8px',
-                      height: '40px',
-                      fontFamily: 'Outfit, sans-serif',
-                      fontSize: '13px',
-                      opacity: addCountryData.allCountries ? 0.5 : 1
-                    }}
-                  >
-                    <option value="">Select country...</option>
-                    {countries.map((country) => (
-                      <option key={country.code} value={country.name}>
-                        {country.flag} {country.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {addCountryData.countriesServed.length > 0 && !addCountryData.allCountries && (
-                  <div className="flex flex-wrap gap-2">
-                    {addCountryData.countriesServed.map((country, index) => (
-                      <span
-                        key={index}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded"
-                        style={{ backgroundColor: '#F3F4F6', color: '#374151', fontFamily: 'Outfit, sans-serif' }}
-                      >
-                        {country}
-                        <button
-                          onClick={() => {
-                            setAddCountryData({
-                              ...addCountryData,
-                              countriesServed: addCountryData.countriesServed.filter((_, i) => i !== index)
-                            });
-                          }}
-                          className="hover:text-destructive"
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={addCountryData.allCountries}
-                    onChange={(e) => setAddCountryData({ ...addCountryData, allCountries: e.target.checked })}
-                    className="w-4 h-4"
-                  />
-                  <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '13px', color: '#374151' }}>
-                    Applies to all countries
-                  </span>
-                </label>
-                {addCountryData.allCountries && (
-                  <span
-                    className="inline-flex items-center px-2 py-1 text-xs rounded"
-                    style={{ backgroundColor: '#F3F4F6', color: '#374151', fontFamily: 'Outfit, sans-serif' }}
-                  >
-                    All
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Process */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Process
+              <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                Phone Number Options
               </label>
               <select
-                value={addCountryData.processes[0] || ""}
-                onChange={(e) => setAddCountryData({ ...addCountryData, processes: e.target.value ? [e.target.value] : [] })}
-                className="w-full px-3 bg-white border text-sm"
-                style={{
-                  borderColor: '#E5E7EB',
-                  borderRadius: '8px',
-                  height: '40px',
-                  fontFamily: 'Outfit, sans-serif',
-                  fontSize: '13px'
-                }}
+                value={sipTrunkProvider}
+                onChange={(e) => setSipTrunkProvider(e.target.value as "Twilio" | "Zadarma" | "Plivo")}
+                className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] focus:outline-none focus:border-slate-400 transition-colors cursor-pointer"
               >
-                <option value="">Select process</option>
-                <option value="Insurance Verification">Insurance Verification</option>
-                <option value="Appointment Scheduling">Appointment Scheduling</option>
-                <option value="Follow-up">Follow-up</option>
-                <option value="Payment Reminder">Payment Reminder</option>
-              </select>
-            </div>
-
-            {/* Provider */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Provider <span style={{ color: '#EF4444' }}>*</span>
-              </label>
-              <select
-                value={addCountryData.provider}
-                onChange={(e) => setAddCountryData({ ...addCountryData, provider: e.target.value })}
-                className="w-full px-3 bg-white border text-sm"
-                style={{
-                  borderColor: '#E5E7EB',
-                  borderRadius: '8px',
-                  height: '40px',
-                  fontFamily: 'Outfit, sans-serif',
-                  fontSize: '13px'
-                }}
-              >
-                <option value="">Select provider</option>
-                <option value="VAPI">VAPI</option>
                 <option value="Twilio">Twilio</option>
-                <option value="Zardarma">Zardarma</option>
-                <option value="Vonage">Vonage</option>
-                <option value="Telnyx">Telnyx</option>
+                <option value="Zadarma">Zadarma</option>
+                <option value="Plivo">Plivo</option>
               </select>
             </div>
 
-            {/* Call Direction */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Call Direction
-              </label>
-              <div className="flex gap-2">
-                {["Inbound", "Outbound", "Both"].map((option) => (
-                  <button
-                    key={option}
-                    onClick={() => setAddCountryData({ ...addCountryData, inboundOutbound: option as "Inbound" | "Outbound" | "Both" })}
-                    className="flex-1 px-4 py-2 text-sm font-medium rounded transition-all"
-                    style={{
-                      backgroundColor: addCountryData.inboundOutbound === option ? '#1A73E8' : '#FFFFFF',
-                      color: addCountryData.inboundOutbound === option ? '#FFFFFF' : '#374151',
-                      border: `1px solid ${addCountryData.inboundOutbound === option ? '#1A73E8' : '#E5E7EB'}`,
-                      fontFamily: 'Outfit, sans-serif',
-                      fontSize: '13px'
-                    }}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Status */}
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: '#374151', fontFamily: 'Outfit, sans-serif' }}>
-                Status
-              </label>
-              <label className="flex items-center gap-3 cursor-pointer">
-                <div className="relative inline-flex items-center">
+            {/* 3. Direction-specific settings vertically stacked */}
+            {sipTrunkDirection === "inbound" ? (
+              <>
+                {/* Trunk Name */}
+                <div>
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <label className="block text-sm font-medium text-[#374151]">Trunk Name</label>
+                    <Tooltip text="A friendly internal name to identify this inbound trunk.">
+                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
+                    </Tooltip>
+                  </div>
                   <input
-                    type="checkbox"
-                    checked={addCountryData.status}
-                    onChange={(e) => setAddCountryData({ ...addCountryData, status: e.target.checked })}
-                    className="sr-only peer"
+                    type="text"
+                    value={sipTrunkLabel}
+                    onChange={(e) => setSipTrunkLabel(e.target.value)}
+                    placeholder="e.g. Primary Support Line"
+                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
                   />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                 </div>
-                <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: '#374151' }}>
-                  {addCountryData.status ? 'Active' : 'Inactive'}
-                </span>
-              </label>
-            </div>
+
+                {/* Number */}
+                <div>
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <label className="block text-sm font-medium text-[#374151]">Number</label>
+                    <Tooltip text="The phone number that will receive inbound calls on this trunk.">
+                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
+                    </Tooltip>
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <div className="flex items-center gap-1.5 px-2.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg">
+                      <CountryFlagIcon country={sipTrunkCountryCode} />
+                      <select
+                        value={sipTrunkCountryCode}
+                        onChange={(e) => setSipTrunkCountryCode(e.target.value)}
+                        className="bg-transparent text-sm focus:outline-none cursor-pointer"
+                      >
+                        {["US", "IN", "SE", "GB", "SG", "ZA", "AU", "CA", "DE", "FR", "JP", "BR", "MX", "AE", "SA"].map((code) => (
+                          <option key={code} value={code}>{code}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      type="tel"
+                      value={sipTrunkPhoneNumber}
+                      onChange={(e) => setSipTrunkPhoneNumber(e.target.value)}
+                      placeholder="+1 (555) 000-0000"
+                      className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Label */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Label</label>
+                  <input
+                    type="text"
+                    value={sipTrunkLabel}
+                    onChange={(e) => setSipTrunkLabel(e.target.value)}
+                    placeholder="e.g. Primary US Number"
+                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                  />
+                </div>
+
+                {/* Priority */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Priority</label>
+                  <input
+                    type="number"
+                    value={sipTrunkPriority}
+                    onChange={(e) => setSipTrunkPriority(Math.max(1, Number(e.target.value) || 1))}
+                    min={1}
+                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                  />
+                </div>
+
+                {/* Phone Number */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Phone Number</label>
+                  <div className="flex gap-2 items-center">
+                    <div className="flex items-center gap-1.5 px-2.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg">
+                      <CountryFlagIcon country={sipTrunkCountryCode} />
+                      <select
+                        value={sipTrunkCountryCode}
+                        onChange={(e) => setSipTrunkCountryCode(e.target.value)}
+                        className="bg-transparent text-sm focus:outline-none cursor-pointer"
+                      >
+                        {["US", "IN", "SE", "GB", "SG", "ZA", "AU", "CA", "DE", "FR", "JP", "BR", "MX", "AE", "SA"].map((code) => (
+                          <option key={code} value={code}>{code}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      type="tel"
+                      value={sipTrunkPhoneNumber}
+                      onChange={(e) => setSipTrunkPhoneNumber(e.target.value)}
+                      placeholder="+1 (555) 000-0000"
+                      className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Username / API Key */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Username / API Key</label>
+                  <input
+                    type="text"
+                    value={sipTrunkUsername}
+                    onChange={(e) => setSipTrunkUsername(e.target.value)}
+                    placeholder="Enter Username or API Key"
+                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                  />
+                </div>
+
+                {/* Password / API Secret */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Password / API Secret</label>
+                  <div className="relative">
+                    <input
+                      type={sipTrunkShowPassword ? "text" : "password"}
+                      value={sipTrunkPassword}
+                      onChange={(e) => setSipTrunkPassword(e.target.value)}
+                      placeholder="Enter Password or API Secret"
+                      className="w-full px-3.5 py-2 pr-10 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSipTrunkShowPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                    >
+                      {sipTrunkShowPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
-        </Modal>
+        </Drawer>
 
         {/* Add/Edit Number Modal */}
         <Modal

@@ -189,19 +189,9 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "180px",
       render: (log) => (
-        <div className="flex items-center gap-2.5 truncate">
-          <div className="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[10px] text-slate-700 shrink-0">
-            {log.actorName.charAt(0)}
-          </div>
-          <div className="min-w-0">
-            <span className="text-xs font-semibold text-slate-900 truncate block" title={log.actorName}>
-              {log.actorName}
-            </span>
-            <span className="text-[10px] text-slate-400 font-medium block truncate">
-              {log.actorRole}
-            </span>
-          </div>
-        </div>
+        <span className="text-xs font-semibold text-slate-900 truncate block" title={log.actorName}>
+          {log.actorName}
+        </span>
       ),
     },
     {
@@ -209,20 +199,11 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       header: "ACTION",
       align: "center",
       width: "115px",
-      render: (log) => {
-        const style = ACTION_COLORS[log.action] || {
-          bg: "bg-slate-100",
-          text: "text-slate-700",
-          border: "border-slate-200",
-        };
-        return (
-          <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${style.bg} ${style.text} ${style.border}`}
-          >
-            {log.action.replace("_", " ")}
-          </span>
-        );
-      },
+      render: (log) => (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-100 text-slate-700 border-slate-200">
+          {log.action.replace("_", " ")}
+        </span>
+      ),
     },
     {
       key: "module",
@@ -230,9 +211,8 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "140px",
       render: (log) => (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-          <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <span className="truncate">{log.module}</span>
+        <span className="text-xs font-semibold text-slate-700 truncate block">
+          {log.module}
         </span>
       ),
     },
@@ -242,14 +222,9 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "190px",
       render: (log) => (
-        <div className="min-w-0">
-          <span className="text-xs font-semibold text-slate-900 truncate block" title={log.targetName}>
-            {log.targetName}
-          </span>
-          <span className="text-[10px] font-mono text-slate-400 block truncate">
-            {log.entityId}
-          </span>
-        </div>
+        <span className="text-xs font-semibold text-slate-900 truncate block" title={log.targetName}>
+          {log.targetName}
+        </span>
       ),
     },
     {
@@ -367,7 +342,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
           getRowId={(log) => log.id}
           actionIcon="menu"
           onRowClick={(log) => setSelectedLog(log)}
-          enableSelection={true}
+          enableSelection={false}
           enableColumnCustomization={false}
           defaultRowsPerPage={20}
           pageSizeOptions={[20, 50, 100]}
@@ -396,11 +371,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
           selectedLog && (
             <div className="flex items-center gap-2.5">
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                  ACTION_COLORS[selectedLog.action]?.bg || "bg-slate-100"
-                } ${ACTION_COLORS[selectedLog.action]?.text || "text-slate-700"} ${
-                  ACTION_COLORS[selectedLog.action]?.border || "border-slate-200"
-                }`}
+                className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-100 text-slate-700 border-slate-200"
               >
                 {selectedLog.action}
               </span>
