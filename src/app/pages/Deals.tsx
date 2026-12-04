@@ -32,6 +32,7 @@ import { getActivityForProcess } from "../../lib/activityLog";
 import { getStoredCallLogs, saveCallLogs, PROCESS_LOGS_STORE_EVENT, updateProcessCallLogStage } from "../../lib/processLogsStore";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../lib/processFieldValidation";
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
+import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { getStagesForProcess } from "../components/ui/ProcessStageSelect";
 import { getStoredProcesses, Process, PROCESS_STORE_EVENT } from "../../lib/useProcessStore";
 import RequiredFieldsModal from "../components/deals/RequiredFieldsModal";
@@ -1896,16 +1897,18 @@ export default function Deals() {
       key: "activity",
       header: "Activity",
       render: (log) => (
-        <div className="flex items-center justify-start gap-1.5 text-xs whitespace-nowrap">
-          <span style={{ color: log.status === "Pending" ? '#DC2626' : '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-            {log.status === "Pending" ? "Scheduled call" : "Last contact"} - {new Date(log.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-          </span>
-          <span className="text-slate-300">•</span>
-          <span className="truncate max-w-[140px]" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
-            {log.status === "Pending" ? "Follow up needed" : log.currentStage}
-          </span>
-        </div>
-      )
+        <TableActivityCell
+          clientId={log.clientId}
+          processId={log.process}
+          defaultAssignee={log.responsiblePerson}
+          onOpenActivity={() => {
+            setSelectedLogForView(log);
+            setViewDrawerTab("activity");
+            setHistoryFilter("");
+            setShowViewDrawer(true);
+          }}
+        />
+      ),
     },
     {
       key: "responsible",

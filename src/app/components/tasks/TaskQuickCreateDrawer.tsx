@@ -69,6 +69,7 @@ import {
 import { getEmbedVideoUrl, summarizeNurtureResources } from "../../../lib/taskNurtureStore";
 import { useProcessStore, DEFAULT_TASK_PROCESSES, Stage } from "../../../lib/useProcessStore";
 import { useTeamMembers } from "../../../lib/teamStore";
+import { getStoredDepartments } from "../../../lib/departmentStore";
 import { useResources } from "../../../lib/resourcesStore";
 import { initialClients } from "../../../data/canonicalClients";
 import { useAuth } from "../../context/AuthContext";
@@ -76,6 +77,11 @@ import { toast } from "sonner";
 import { AdminControlAccordion } from "../../pages/admin/components/AdminControlAccordion";
 import type { ScopingRule } from "../../context/FieldRegistryContext";
 import type { QuickTaskDraft } from "./TaskQuickCreateModal";
+import {
+  TaskAssigneePicker,
+  AssigneePickerMode,
+  getMembersForDepartment,
+} from "./TaskAssigneePicker";
 
 export interface TaskQuickCreateDrawerProps {
   isOpen: boolean;
@@ -719,20 +725,15 @@ export default function TaskQuickCreateDrawer({
   const [assigneeTypeChosen, setAssigneeTypeChosen] = useState<boolean>(false);
   const [responsibleType, setResponsibleType] = useState<"team" | "contact">("team");
 
-  // Clinic: Team Member Assignment
-  const availableRoles = useMemo(() => {
-    const roles = Array.from(new Set(teamMembers.map((m) => m.role).filter(Boolean))) as string[];
-    return ["All Roles", ...roles];
-  }, [teamMembers]);
+  // Clinic: Team Member Assignment (using Activity TaskAssigneePicker)
+  const [showAssigneePickerDropdown, setShowAssigneePickerDropdown] = useState(false);
+  const [assigneePickerMode, setAssigneePickerMode] = useState<AssigneePickerMode>("user");
+  const [selectedAssigneeDepartment, setSelectedAssigneeDepartment] = useState("");
+  const assigneePickerRef = useRef<HTMLDivElement>(null);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState("All Roles");
   const [selectedTeamMemberIds, setSelectedTeamMemberIds] = useState<string[]>(() => {
     return teamMembers[0] ? [String(teamMembers[0].id)] : ["1"];
   });
-
-  const filteredTeamMembers = useMemo(() => {
-    if (selectedRoleFilter === "All Roles") return teamMembers;
-    return teamMembers.filter((m) => m.role === selectedRoleFilter);
-  }, [teamMembers, selectedRoleFilter]);
 
   // Clinic: Contact Assignment
   const [selectedContactCategory, setSelectedContactCategory] = useState("All Categories");
@@ -745,11 +746,17 @@ export default function TaskQuickCreateDrawer({
     );
   }, [selectedContactCategory]);
 
-  // Admin Control (Scope Rules) & Roles
+  // Admin Control (Scope Rules) & Departments / Users
   const [adminScopingRules, setAdminScopingRules] = useState<ScopingRule[]>([]);
   const [adminUserType, setAdminUserType] = useState<"app" | "portal">("app");
   const [adminAssignAllAppUsers, setAdminAssignAllAppUsers] = useState<boolean>(false);
-  const [selectedAdminRoles, setSelectedAdminRoles] = useState<string[]>(["Lead Physician"]);
+  const [selectedAdminRoles, setSelectedAdminRoles] = useState<string[]>([]);
+  const [selectedAdminMemberIds, setSelectedAdminMemberIds] = useState<string[]>([]);
+  const [showAdminAssigneePicker, setShowAdminAssigneePicker] = useState(false);
+  const [adminPickerMode, setAdminPickerMode] = useState<AssigneePickerMode>("user");
+  const adminAssigneePickerRef = useRef<HTMLDivElement>(null);
+
+  const adminDepartments = useMemo(() => getStoredDepartments(), [isOpen]);
 
   const availableAdminRoles = useMemo(() => {
     // 1. Get any custom roles saved in localStorage by Admin Roles console
@@ -853,47 +860,87 @@ export default function TaskQuickCreateDrawer({
   const [repeatStopCount, setRepeatStopCount] = useState(10);
   const [repeatStopDate, setRepeatStopDate] = useState("");
 
-  // Settings: Observers (Role, Multi-select, All-role logic for Team Members)
-  const [observerRoleFilter, setObserverRoleFilter] = useState("All Roles");
+  // Settings: Observers (Choose members/departments, excluding assigned users)
+  const [showObserverPickerDropdown, setShowObserverPickerDropdown] = useState(false);
+  const [observerPickerMode, setObserverPickerMode] = useState<AssigneePickerMode>("user");
+  const [selectedObserverDepartment, setSelectedObserverDepartment] = useState("");
+  const observerPickerRef = useRef<HTMLDivElement>(null);
   const [selectedObserverMemberIds, setSelectedObserverMemberIds] = useState<string[]>([]);
 
-  const filteredObserverTeamMembers = useMemo(() => {
-    if (observerRoleFilter === "All Roles") return teamMembers;
-    return teamMembers.filter((m) => m.role === observerRoleFilter);
-  }, [teamMembers, observerRoleFilter]);
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (assigneePickerRef.current && !assigneePickerRef.current.contains(target)) {
+        setShowAssigneePickerDropdown(false);
+      }
+      if (adminAssigneePickerRef.current && !adminAssigneePickerRef.current.contains(target)) {
+        setShowAdminAssigneePicker(false);
+      }
+      if (observerPickerRef.current && !observerPickerRef.current.contains(target)) {
+        setShowObserverPickerDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const assignedMemberIdsSet = useMemo(() => {
+    if (isAdmin) {
+      if (adminUserType !== "app") return new Set<string>();
+      if (adminAssignAllAppUsers) {
+        return new Set(teamMembers.filter((m) => m.status !== false).map((m) => String(m.id)));
+      }
+      const ids = new Set<string>(selectedAdminMemberIds);
+      selectedAdminRoles.forEach((deptName) => {
+        getMembersForDepartment(teamMembers, deptName).forEach((m) => ids.add(String(m.id)));
+      });
+      return ids;
+    }
+    if (responsibleType === "team") {
+      return new Set(selectedTeamMemberIds);
+    }
+    return new Set<string>();
+  }, [
+    isAdmin,
+    adminUserType,
+    adminAssignAllAppUsers,
+    selectedAdminMemberIds,
+    selectedAdminRoles,
+    responsibleType,
+    selectedTeamMemberIds,
+    teamMembers,
+  ]);
+
+  const availableObserverMembers = useMemo(
+    () => teamMembers.filter((m) => m.status !== false && !assignedMemberIdsSet.has(String(m.id))),
+    [teamMembers, assignedMemberIdsSet]
+  );
+
+  // Ensure assigned users can never remain selected as observers
+  useEffect(() => {
+    if (assignedMemberIdsSet.size === 0) return;
+    setSelectedObserverMemberIds((prev) => {
+      const next = prev.filter((id) => !assignedMemberIdsSet.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [assignedMemberIdsSet]);
 
   const computedObservers = useMemo<TaskObserver[]>(() => {
     if (selectedObserverMemberIds.length > 0) {
-      return selectedObserverMemberIds.map((id) => {
-        const m = teamMembers.find((tm) => String(tm.id) === id);
-        return {
-          id: String(m?.id || id),
-          name: m?.name || "Team Member",
-          role: m?.role,
-          type: "member" as const,
-        };
-      });
-    } else if (observerRoleFilter !== "All Roles") {
-      const matching = teamMembers.filter((m) => m.role === observerRoleFilter);
-      if (matching.length > 0) {
-        return matching.map((m) => ({
-          id: String(m.id),
-          name: m.name,
-          role: m.role,
-          type: "member" as const,
-        }));
-      }
-      return [
-        {
-          id: `obs-role-${observerRoleFilter}`,
-          name: `All ${observerRoleFilter}s`,
-          role: observerRoleFilter,
-          type: "member" as const,
-        },
-      ];
+      return selectedObserverMemberIds
+        .filter((id) => !assignedMemberIdsSet.has(id))
+        .map((id) => {
+          const m = teamMembers.find((tm) => String(tm.id) === id);
+          return {
+            id: String(m?.id || id),
+            name: m?.name || "Team Member",
+            role: m?.department || m?.role,
+            type: "member" as const,
+          };
+        });
     }
     return [];
-  }, [selectedObserverMemberIds, observerRoleFilter, teamMembers]);
+  }, [selectedObserverMemberIds, assignedMemberIdsSet, teamMembers]);
 
   const observers = computedObservers;
 
@@ -1103,8 +1150,10 @@ export default function TaskQuickCreateDrawer({
       setIsImportant(Boolean(initialDraft.isImportant));
       setRepeatEnabled(false);
       setSelectedObserverMemberIds([]);
+      setSelectedObserverDepartment("");
       setAdminScopingRules([]);
-      setSelectedAdminRoles(["Lead Physician"]);
+      setSelectedAdminRoles([]);
+      setSelectedAdminMemberIds([]);
       if (initialDraft.workflowId) setSelectedPipelineId(initialDraft.workflowId);
       setAssigneeTypeChosen(true);
       if (initialDraft.assigneeType === "contact") {
@@ -1208,8 +1257,10 @@ export default function TaskQuickCreateDrawer({
       setTaskAttachments([]);
       setRepeatEnabled(false);
       setSelectedObserverMemberIds([]);
+      setSelectedObserverDepartment("");
       setAdminScopingRules([]);
-      setSelectedAdminRoles(["Lead Physician"]);
+      setSelectedAdminRoles([]);
+      setSelectedAdminMemberIds([]);
       setStudioChecklists([{ id: "chk-default-1", title: "Checklist #1" }]);
       setStudioItems([
         {
@@ -1284,24 +1335,34 @@ export default function TaskQuickCreateDrawer({
           avatar: (m as any)?.avatar,
         }));
       }
-      const matchingMembers = teamMembers.filter(
-        (m) =>
-          m.status !== false &&
-          selectedAdminRoles.some(
-            (r) =>
-              (m.role || "").toLowerCase() === r.toLowerCase() ||
-              (m.role || "").toLowerCase().includes(r.toLowerCase())
-          )
-      );
-      if (matchingMembers.length > 0) {
-        return matchingMembers.map((m) => ({
-          id: String(m.id),
-          name: m.name,
-          role: m.role || selectedAdminRoles[0],
-          type: "member" as const,
-          category: activeCats || "Global",
-          avatar: (m as any)?.avatar,
-        }));
+      const matchedById = new Map<string, TaskResponsiblePerson>();
+      selectedAdminMemberIds.forEach((id) => {
+        const m = teamMembers.find((tm) => String(tm.id) === id);
+        if (m) {
+          matchedById.set(String(m.id), {
+            id: String(m.id),
+            name: m.name,
+            role: m.department || m.role || "Team Member",
+            type: "member" as const,
+            category: activeCats || "Global",
+            avatar: (m as any)?.avatar,
+          });
+        }
+      });
+      selectedAdminRoles.forEach((deptName) => {
+        getMembersForDepartment(teamMembers, deptName).forEach((m) => {
+          matchedById.set(String(m.id), {
+            id: String(m.id),
+            name: m.name,
+            role: deptName,
+            type: "member" as const,
+            category: activeCats || "Global",
+            avatar: (m as any)?.avatar,
+          });
+        });
+      });
+      if (matchedById.size > 0) {
+        return Array.from(matchedById.values());
       }
       const fallbackMember = teamMembers.find((m) => m.status !== false) || teamMembers[0];
       return fallbackMember
@@ -1309,7 +1370,7 @@ export default function TaskQuickCreateDrawer({
           {
             id: String(fallbackMember.id),
             name: fallbackMember.name,
-            role: selectedAdminRoles[0] || fallbackMember.role,
+            role: selectedAdminRoles[0] || fallbackMember.department || fallbackMember.role,
             type: "member" as const,
             category: activeCats || "Global",
             avatar: (fallbackMember as any)?.avatar,
@@ -1323,37 +1384,18 @@ export default function TaskQuickCreateDrawer({
           return {
             id: String(m?.id || id),
             name: m?.name || "Team Member",
-            role: m?.role,
+            role: m?.department || m?.role,
             type: "member" as const,
             avatar: (m as any)?.avatar,
           };
         });
-      } else if (selectedRoleFilter !== "All Roles") {
-        const matching = teamMembers.filter((m) => m.role === selectedRoleFilter);
-        if (matching.length > 0) {
-          return matching.map((m) => ({
-            id: String(m.id),
-            name: m.name,
-            role: m.role,
-            type: "member" as const,
-            avatar: (m as any)?.avatar,
-          }));
-        }
-        return [
-          {
-            id: `role-all-${selectedRoleFilter}`,
-            name: `All ${selectedRoleFilter}s`,
-            role: selectedRoleFilter,
-            type: "member" as const,
-          },
-        ];
       } else {
         return teamMembers[0]
           ? [
             {
               id: String(teamMembers[0].id),
               name: teamMembers[0].name,
-              role: teamMembers[0].role,
+              role: teamMembers[0].department || teamMembers[0].role,
               type: "member" as const,
               avatar: (teamMembers[0] as any)?.avatar,
             },
@@ -1412,9 +1454,9 @@ export default function TaskQuickCreateDrawer({
     isAdmin,
     adminScopingRules,
     selectedAdminRoles,
+    selectedAdminMemberIds,
     responsibleType,
     selectedTeamMemberIds,
-    selectedRoleFilter,
     teamMembers,
     selectedContactIds,
     selectedContactCategory,
@@ -1651,8 +1693,14 @@ export default function TaskQuickCreateDrawer({
       toast.error("Please enter a Task Title");
       return;
     }
-    if (isAdmin && adminUserType === "app" && !adminAssignAllAppUsers && selectedAdminRoles.length === 0) {
-      toast.error("Please select All Users or at least one permission / role");
+    if (
+      isAdmin &&
+      adminUserType === "app" &&
+      !adminAssignAllAppUsers &&
+      selectedAdminRoles.length === 0 &&
+      selectedAdminMemberIds.length === 0
+    ) {
+      toast.error("Please select All Users, a department, or at least one user");
       return;
     }
     if (!isAdmin && !selectedPipelineId) {
@@ -1734,7 +1782,7 @@ export default function TaskQuickCreateDrawer({
       };
     }
 
-    const effectiveObservers = (isAdmin ? adminUserType === "app" : responsibleType === "team") ? observers : [];
+    const effectiveObservers = (isAdmin ? adminUserType === "app" : true) ? observers : [];
     const adminTargetRoleValue =
       adminUserType === "portal"
         ? "Client Portal"
@@ -1815,7 +1863,7 @@ export default function TaskQuickCreateDrawer({
         recurrence: isAdmin ? undefined : recurrence,
         timePlanning,
         observers: effectiveObservers,
-        targetRole: isAdmin ? adminTargetRoleValue : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
+        targetRole: isAdmin ? adminTargetRoleValue : undefined,
         targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
         targetOrgId: undefined,
         targetOrgName: undefined,
@@ -1937,7 +1985,7 @@ export default function TaskQuickCreateDrawer({
       assignees: allAssignees,
       responsiblePeople,
       responsibleType: isAdmin ? "org_role" : responsibleType,
-      targetRole: isAdmin ? adminTargetRoleValue : selectedRoleFilter !== "All Roles" ? selectedRoleFilter : undefined,
+      targetRole: isAdmin ? adminTargetRoleValue : undefined,
       targetCategory: responsibleType === "contact" && selectedContactCategory !== "All Categories" ? selectedContactCategory : undefined,
       scopingRules: isAdmin ? adminScopingRules : undefined,
       studioItems: finalStudioItems,
@@ -2259,7 +2307,7 @@ export default function TaskQuickCreateDrawer({
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label className="text-[13px] font-medium text-slate-700">
-                          Permission / Role
+                          Departments
                         </label>
                         {adminScopingRules.length > 0 && (
                           <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">
@@ -2282,18 +2330,73 @@ export default function TaskQuickCreateDrawer({
                         className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
                       >
                         <option value="" disabled>
-                          Select All Users or permission / role...
+                          Select All Users or a department...
                         </option>
                         <option value="__ALL_USERS__">
                           All Users {adminAssignAllAppUsers ? "✓ (Selected)" : ""}
                         </option>
-                        {availableAdminRoles.map((role) => (
-                          <option key={role} value={role}>
-                            {role} {!adminAssignAllAppUsers && selectedAdminRoles.includes(role) ? "✓ (Selected)" : ""}
+                        {adminDepartments.map((dept) => (
+                          <option key={dept.id} value={dept.name}>
+                            {dept.name} {!adminAssignAllAppUsers && selectedAdminRoles.includes(dept.name) ? "✓ (Selected)" : ""}
                           </option>
                         ))}
                       </select>
                     </div>
+
+                    {!adminAssignAllAppUsers && (
+                      <div className="space-y-1.5" ref={adminAssigneePickerRef}>
+                        <label className="text-[13px] font-medium text-slate-700 block">
+                          Choose users
+                        </label>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setShowAdminAssigneePicker((v) => !v)}
+                            className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          >
+                            <span className="inline-flex items-center gap-2 truncate">
+                              <Users className="w-4 h-4 text-slate-500 shrink-0" />
+                              <span className={selectedAdminMemberIds.length > 0 ? "text-slate-900 font-medium" : "text-slate-400"}>
+                                {selectedAdminMemberIds.length === 0
+                                  ? "Select team member"
+                                  : selectedAdminMemberIds.length === 1
+                                  ? teamMembers.find((m) => String(m.id) === selectedAdminMemberIds[0])?.name || "1 selected"
+                                  : `${teamMembers.find((m) => String(m.id) === selectedAdminMemberIds[0])?.name || "Member"} +${selectedAdminMemberIds.length - 1}`}
+                              </span>
+                            </span>
+                            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAdminAssigneePicker ? "rotate-180" : ""}`} />
+                          </button>
+
+                          {showAdminAssigneePicker && (
+                            <div className="absolute left-0 top-full mt-1.5 z-50">
+                              <TaskAssigneePicker
+                                mode={adminPickerMode}
+                                onModeChange={setAdminPickerMode}
+                                teamMembers={teamMembers}
+                                multiSelectMembers
+                                selectedMemberIds={selectedAdminMemberIds}
+                                onToggleMember={(member) => {
+                                  const idStr = String(member.id);
+                                  setSelectedAdminMemberIds((prev) =>
+                                    prev.includes(idStr)
+                                      ? prev.filter((id) => id !== idStr)
+                                      : [...prev, idStr]
+                                  );
+                                }}
+                                selectedDepartment={selectedAdminRoles[0] || ""}
+                                onSelectDepartment={(deptName) => {
+                                  setAdminAssignAllAppUsers(false);
+                                  if (!selectedAdminRoles.includes(deptName)) {
+                                    setSelectedAdminRoles((prev) => [...prev, deptName]);
+                                  }
+                                  setShowAdminAssigneePicker(false);
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Selected Chip(s) */}
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -2309,25 +2412,50 @@ export default function TaskQuickCreateDrawer({
                             <X className="w-3 h-3 opacity-60 hover:opacity-100" />
                           </button>
                         </span>
-                      ) : selectedAdminRoles.length === 0 ? (
-                        <p className="text-xs text-slate-400">Select All Users or at least one permission / role above.</p>
+                      ) : selectedAdminRoles.length === 0 && selectedAdminMemberIds.length === 0 ? (
+                        <p className="text-xs text-slate-400">Select All Users, a department, or choose users above.</p>
                       ) : (
-                        selectedAdminRoles.map((role) => (
-                          <span
-                            key={role}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
-                          >
-                            <span>{role}</span>
-                            <button
-                              type="button"
-                              onClick={() => removeAdminRoleChip(role)}
-                              className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
-                              title={`Remove ${role}`}
+                        <>
+                          {selectedAdminRoles.map((dept) => (
+                            <span
+                              key={dept}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
                             >
-                              <X className="w-3 h-3 opacity-60 hover:opacity-100" />
-                            </button>
-                          </span>
-                        ))
+                              <Building2 className="w-3 h-3" />
+                              <span>{dept}</span>
+                              <button
+                                type="button"
+                                onClick={() => removeAdminRoleChip(dept)}
+                                className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                title={`Remove ${dept}`}
+                              >
+                                <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                              </button>
+                            </span>
+                          ))}
+                          {selectedAdminMemberIds.map((id) => {
+                            const m = teamMembers.find((tm) => String(tm.id) === id);
+                            return (
+                              <span
+                                key={id}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                              >
+                                <User className="w-3 h-3" />
+                                <span>{m?.name || "Member"}</span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedAdminMemberIds((prev) => prev.filter((x) => x !== id))
+                                  }
+                                  className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                  title="Remove user"
+                                >
+                                  <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                                </button>
+                              </span>
+                            );
+                          })}
+                        </>
                       )}
                     </div>
                   </>
@@ -2338,52 +2466,61 @@ export default function TaskQuickCreateDrawer({
                 )}
               </div>
             ) : !assigneeTypeChosen ? null : responsibleType === "team" ? (
-              /* Clinic Team Members: Vertically aligned Role -> Searchable Multi-select members */
+              /* Clinic Team Members: Choose users using Activity TaskAssigneePicker */
               <div className="space-y-3">
-                <div>
-                  <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Role</label>
-                  <select
-                    value={selectedRoleFilter}
-                    onChange={(e) => {
-                      setSelectedRoleFilter(e.target.value);
-                      setSelectedTeamMemberIds([]);
-                    }}
-                    className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
-                  >
-                    {availableRoles.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="space-y-1.5" ref={assigneePickerRef}>
+                  <label className="text-[13px] font-medium text-slate-700 block">
+                    Choose users
+                  </label>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowAssigneePickerDropdown((v) => !v)}
+                      className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    >
+                      <span className="inline-flex items-center gap-2 truncate">
+                        <Users className="w-4 h-4 text-slate-500 shrink-0" />
+                        <span className={selectedTeamMemberIds.length > 0 || selectedAssigneeDepartment ? "text-slate-900 font-medium" : "text-slate-400"}>
+                          {selectedAssigneeDepartment
+                            ? `${selectedAssigneeDepartment} (${selectedTeamMemberIds.length})`
+                            : selectedTeamMemberIds.length === 0
+                            ? "Select team member"
+                            : selectedTeamMemberIds.length === 1
+                            ? teamMembers.find((m) => String(m.id) === selectedTeamMemberIds[0])?.name || "1 selected"
+                            : `${teamMembers.find((m) => String(m.id) === selectedTeamMemberIds[0])?.name || "Member"} +${selectedTeamMemberIds.length - 1}`}
+                        </span>
+                      </span>
+                      <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showAssigneePickerDropdown ? "rotate-180" : ""}`} />
+                    </button>
 
-                <div>
-                  <SearchableMultiSelectPicker
-                    label="Select members"
-                    placeholder="Select team members..."
-                    searchPlaceholder="Search team members by name or role..."
-                    options={filteredTeamMembers.map((m) => ({
-                      id: String(m.id),
-                      name: m.name,
-                      subtitle: m.role,
-                    }))}
-                    selectedIds={selectedTeamMemberIds}
-                    onChange={setSelectedTeamMemberIds}
-                    autoRoleText={
-                      selectedRoleFilter !== "All Roles" && selectedTeamMemberIds.length === 0
-                        ? `All ${selectedRoleFilter} members (${filteredTeamMembers.length} members)`
-                        : undefined
-                    }
-                  />
-                </div>
-
-                {/* If Role is selected and no individual members are picked: show role-wide assignment banner */}
-                {selectedRoleFilter !== "All Roles" && selectedTeamMemberIds.length === 0 && (
-                  <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
-                    Assigned to all <strong>{filteredTeamMembers.length} {selectedRoleFilter}</strong> members.
+                    {showAssigneePickerDropdown && (
+                      <div className="absolute left-0 top-full mt-1.5 z-50">
+                        <TaskAssigneePicker
+                          mode={assigneePickerMode}
+                          onModeChange={setAssigneePickerMode}
+                          teamMembers={teamMembers}
+                          multiSelectMembers
+                          selectedMemberIds={selectedTeamMemberIds}
+                          onToggleMember={(member) => {
+                            setSelectedAssigneeDepartment("");
+                            const idStr = String(member.id);
+                            setSelectedTeamMemberIds((prev) =>
+                              prev.includes(idStr)
+                                ? prev.filter((id) => id !== idStr)
+                                : [...prev, idStr]
+                            );
+                          }}
+                          selectedDepartment={selectedAssigneeDepartment}
+                          onSelectDepartment={(deptName, membersInDept) => {
+                            setSelectedAssigneeDepartment(deptName);
+                            setSelectedTeamMemberIds(membersInDept.map((m) => String(m.id)));
+                            setShowAssigneePickerDropdown(false);
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
 
                 {/* Selected People Removable Chips */}
                 {selectedTeamMemberIds.length > 0 && (
@@ -2818,8 +2955,8 @@ export default function TaskQuickCreateDrawer({
             </div>
           )}
 
-          {/* Row C: Observers (Team level only) */}
-          {(isAdmin ? adminUserType === "app" : responsibleType === "team") && (
+          {/* Row C: Observers */}
+          {(!isAdmin || adminUserType === "app") && !isTemplateMode && (
             <div className="border border-slate-200 rounded-lg bg-white">
               <button
                 type="button"
@@ -2829,7 +2966,7 @@ export default function TaskQuickCreateDrawer({
               >
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-bold text-slate-900">Observers</span>
-                  <InfoTooltip content="Observers receive notifications and progress updates without direct responsibility." />
+                  <InfoTooltip content="Observers receive notifications and progress updates without direct responsibility. Assigned users cannot be observers." />
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-medium text-slate-500">
@@ -2846,50 +2983,67 @@ export default function TaskQuickCreateDrawer({
               {openSettingsRow === "observers" && (
                 <div className="px-4 py-4 border-t border-slate-100 space-y-4">
                   <div className="space-y-3">
-                    <div>
-                      <label className="text-[13px] font-medium text-slate-700 block mb-1.5">Role</label>
-                      <select
-                        value={observerRoleFilter}
-                        onChange={(e) => {
-                          setObserverRoleFilter(e.target.value);
-                          setSelectedObserverMemberIds([]);
-                        }}
-                        className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer transition-colors"
-                      >
-                        {availableRoles.map((r) => (
-                          <option key={r} value={r}>
-                            {r}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <div className="space-y-1.5" ref={observerPickerRef}>
+                      <label className="text-[13px] font-medium text-slate-700 block">
+                        Choose members
+                      </label>
+                      {availableObserverMembers.length === 0 ? (
+                        <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2.5">
+                          All team members are already assigned to this task. Assigned users cannot be observers.
+                        </p>
+                      ) : (
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setShowObserverPickerDropdown((v) => !v)}
+                            className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 hover:border-slate-300 rounded-lg text-slate-800 flex items-center justify-between transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          >
+                            <span className="inline-flex items-center gap-2 truncate">
+                              <Users className="w-4 h-4 text-slate-500 shrink-0" />
+                              <span className={selectedObserverMemberIds.length > 0 ? "text-slate-900 font-medium" : "text-slate-400"}>
+                                {selectedObserverMemberIds.length === 0
+                                  ? "Select observers"
+                                  : selectedObserverMemberIds.length === 1
+                                  ? teamMembers.find((m) => String(m.id) === selectedObserverMemberIds[0])?.name || "1 selected"
+                                  : `${teamMembers.find((m) => String(m.id) === selectedObserverMemberIds[0])?.name || "Member"} +${selectedObserverMemberIds.length - 1}`}
+                              </span>
+                            </span>
+                            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showObserverPickerDropdown ? "rotate-180" : ""}`} />
+                          </button>
 
-                    <div>
-                      <SearchableMultiSelectPicker
-                        label="Select observer members"
-                        placeholder="Select observers..."
-                        searchPlaceholder="Search team members by name or role..."
-                        options={filteredObserverTeamMembers.map((m) => ({
-                          id: String(m.id),
-                          name: m.name,
-                          subtitle: m.role,
-                        }))}
-                        selectedIds={selectedObserverMemberIds}
-                        onChange={setSelectedObserverMemberIds}
-                        autoRoleText={
-                          observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0
-                            ? `All ${observerRoleFilter} members (${filteredObserverTeamMembers.length} observers)`
-                            : undefined
-                        }
-                      />
+                          {showObserverPickerDropdown && (
+                            <div className="absolute left-0 top-full mt-1.5 z-50">
+                              <TaskAssigneePicker
+                                mode={observerPickerMode}
+                                onModeChange={setObserverPickerMode}
+                                teamMembers={availableObserverMembers}
+                                multiSelectMembers
+                                selectedMemberIds={selectedObserverMemberIds}
+                                onToggleMember={(member) => {
+                                  setSelectedObserverDepartment("");
+                                  const idStr = String(member.id);
+                                  if (assignedMemberIdsSet.has(idStr)) return;
+                                  setSelectedObserverMemberIds((prev) =>
+                                    prev.includes(idStr)
+                                      ? prev.filter((id) => id !== idStr)
+                                      : [...prev, idStr]
+                                  );
+                                }}
+                                selectedDepartment={selectedObserverDepartment}
+                                onSelectDepartment={(deptName, membersInDept) => {
+                                  setSelectedObserverDepartment(deptName);
+                                  const nonAssignedIds = membersInDept
+                                    .map((m) => String(m.id))
+                                    .filter((id) => !assignedMemberIdsSet.has(id));
+                                  setSelectedObserverMemberIds(nonAssignedIds);
+                                  setShowObserverPickerDropdown(false);
+                                }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-
-                    {/* If role is selected and no members picked: show role-wide banner */}
-                    {observerRoleFilter !== "All Roles" && selectedObserverMemberIds.length === 0 && (
-                      <div className="p-3 bg-blue-50/60 border border-blue-200 rounded-lg text-xs text-blue-900">
-                        All <strong>{filteredObserverTeamMembers.length} {observerRoleFilter}</strong> members will observe this task.
-                      </div>
-                    )}
 
                     {/* Active observer chips */}
                     {selectedObserverMemberIds.length > 0 && (

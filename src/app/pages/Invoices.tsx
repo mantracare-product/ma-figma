@@ -3,6 +3,7 @@ import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import { TableComponent, TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import { TableActivityCell } from "../components/activity/TableActivityCell";
 import { useInvoices } from "../context/InvoiceContext";
 import { ClientInvoice, InvoiceStatus } from "../types/invoiceTypes";
 import InvoiceDetailDrawer from "../components/invoices/InvoiceDetailDrawer";
@@ -691,16 +692,16 @@ export default function Invoices() {
                 ),
               },
               {
-                id: "lastActivity",
-                header: "Last Activity",
+                id: "activity",
+                header: "Activity",
                 align: "left",
                 render: (inv) => (
-                  <span
-                    className="text-xs font-medium"
-                    style={{ color: inv.status === "overdue" ? "#DC2626" : "#475569", fontFamily: "Outfit, sans-serif" }}
-                  >
-                    {getInvoiceActivityText(inv)}
-                  </span>
+                  <TableActivityCell
+                    clientId={inv.clientId}
+                    invoiceId={inv.id}
+                    defaultAssignee={inv.createdBy === "system" ? "Automated Flow" : inv.createdBy}
+                    onOpenActivity={() => handleOpenDetail(inv)}
+                  />
                 ),
               },
               {

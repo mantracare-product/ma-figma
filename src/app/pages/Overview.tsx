@@ -20,6 +20,8 @@ import {
   CheckCircle,
   Clock,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Sparkles,
   BarChart3,
   TrendingUp,
@@ -566,8 +568,110 @@ export default function Overview() {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const filterBarRef = useRef<HTMLDivElement>(null);
 
+  // Horizontal scroller state for Overview dashboard tabs (matching ActivityTab UX)
+  const tabsScrollRef = useRef<HTMLDivElement>(null);
+  const tabsHoverScrollRafRef = useRef<number | null>(null);
+  const tabsHoverScrollDirRef = useRef<"left" | "right" | null>(null);
+  const [canScrollTabsLeft, setCanScrollTabsLeft] = useState(false);
+  const [canScrollTabsRight, setCanScrollTabsRight] = useState(false);
+
+  const updateTabsScroll = () => {
+    const el = tabsScrollRef.current;
+    if (!el) return;
+    setCanScrollTabsLeft(el.scrollLeft > 4);
+    setCanScrollTabsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  const stopTabsHoverScroll = () => {
+    tabsHoverScrollDirRef.current = null;
+    if (tabsHoverScrollRafRef.current !== null) {
+      cancelAnimationFrame(tabsHoverScrollRafRef.current);
+      tabsHoverScrollRafRef.current = null;
+    }
+  };
+
+  const startTabsHoverScroll = (direction: "left" | "right") => {
+    if (tabsHoverScrollDirRef.current === direction && tabsHoverScrollRafRef.current !== null) return;
+    stopTabsHoverScroll();
+    tabsHoverScrollDirRef.current = direction;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const el = tabsScrollRef.current;
+      if (!el || !tabsHoverScrollDirRef.current) return;
+      const dt = Math.min(32, now - lastTime) / 1000;
+      lastTime = now;
+      const delta = (tabsHoverScrollDirRef.current === "right" ? 1 : -1) * 220 * dt;
+      el.scrollLeft += delta;
+      updateTabsScroll();
+
+      const atEnd =
+        (tabsHoverScrollDirRef.current === "right" &&
+          el.scrollLeft + el.clientWidth >= el.scrollWidth - 1) ||
+        (tabsHoverScrollDirRef.current === "left" && el.scrollLeft <= 1);
+      if (atEnd) {
+        stopTabsHoverScroll();
+        return;
+      }
+      tabsHoverScrollRafRef.current = requestAnimationFrame(step);
+    };
+
+    tabsHoverScrollRafRef.current = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    updateTabsScroll();
+    const el = tabsScrollRef.current;
+    if (!el) return;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateTabsScroll) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", updateTabsScroll);
+    return () => {
+      stopTabsHoverScroll();
+      ro?.disconnect();
+      window.removeEventListener("resize", updateTabsScroll);
+    };
+  }, []);
+
+  const scrollDashboardTabs = (direction: "left" | "right") => {
+    const el = tabsScrollRef.current;
+    if (!el) return;
+    stopTabsHoverScroll();
+    el.scrollBy({ left: direction === "left" ? -160 : 160, behavior: "smooth" });
+  };
+
+  const handleTabsMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = tabsScrollRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 4) return;
+    const rect = el.getBoundingClientRect();
+    const edgeThreshold = 34;
+    const x = e.clientX - rect.left;
+    if (x >= rect.width - edgeThreshold && el.scrollLeft + el.clientWidth < el.scrollWidth - 2) {
+      startTabsHoverScroll("right");
+    } else if (x <= edgeThreshold && el.scrollLeft > 2) {
+      startTabsHoverScroll("left");
+    } else {
+      stopTabsHoverScroll();
+    }
+  };
+
+  const handleTabsWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = tabsScrollRef.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 4) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      stopTabsHoverScroll();
+      el.scrollLeft += e.deltaY;
+      updateTabsScroll();
+    }
+  };
+
   // Dashboards & Active Tab state
   const [dashboardTabs, setDashboardTabs] = useState<DashboardTab[]>(() => getStoredDashboardTabs());
+
+  useEffect(() => {
+    updateTabsScroll();
+  }, [dashboardTabs.length]);
   const [activeTabId, setActiveTab] = useState<string>(() => getActiveDashboardTabId());
 
   // Creation Modals
@@ -1157,53 +1261,97 @@ export default function Overview() {
             ref={filterBarRef}
             className="col-span-1 md:col-span-2 lg:col-span-6 bg-white/95 backdrop-blur-xl rounded-[22px] border border-white/80 shadow-[0_2px_14px_rgba(0,0,0,0.02)] p-2.5 sm:px-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 relative z-20"
           >
-            {/* Left: Dashboard Tabs Switcher Pill Bar + Plus Button */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full py-0.5">
-              <div className="bg-[#f1f4f9] p-1 rounded-full flex items-center gap-1 shrink-0 border border-slate-200/40">
-                {dashboardTabs.map((tab) => {
-                  const isActive = tab.id === activeTabId;
-                  return (
-                    <div
-                      key={tab.id}
-                      className={`inline-flex items-center rounded-full text-xs transition-all whitespace-nowrap select-none ${
-                        isActive
-                          ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/50"
-                          : "text-slate-500 hover:text-slate-900 font-medium hover:bg-white/40"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab(tab.id);
-                          setActiveDashboardTabId(tab.id);
-                        }}
-                        className="px-3.5 py-1.5 cursor-pointer"
+            {/* Left: Dashboard Tabs Switcher (ActivityTab Clean Pill Style) + Plus Button */}
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div
+                className="relative flex-1 min-w-0 flex items-center group"
+                onMouseMove={handleTabsMouseMove}
+                onMouseLeave={stopTabsHoverScroll}
+              >
+                {canScrollTabsLeft && (
+                  <button
+                    type="button"
+                    onMouseEnter={() => startTabsHoverScroll("left")}
+                    onMouseLeave={stopTabsHoverScroll}
+                    onClick={() => scrollDashboardTabs("left")}
+                    className="absolute left-0 z-10 w-7 h-8 flex items-center justify-start pl-0.5 bg-gradient-to-r from-white via-white/95 to-transparent text-gray-500 hover:text-gray-900 cursor-pointer transition-colors"
+                    aria-label="Scroll dashboards left"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
+                <div
+                  ref={tabsScrollRef}
+                  onScroll={updateTabsScroll}
+                  onWheel={handleTabsWheel}
+                  className={`flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 w-full ${
+                    canScrollTabsLeft ? "pl-6" : ""
+                  } ${canScrollTabsRight ? "pr-6" : ""}`}
+                >
+                  {dashboardTabs.map((tab) => {
+                    const isActive = tab.id === activeTabId;
+                    return (
+                      <div
+                        key={tab.id}
+                        className={`shrink-0 inline-flex items-center rounded-full text-xs transition-all whitespace-nowrap select-none ${
+                          isActive
+                            ? "bg-[#1F2937] text-white shadow-sm font-semibold"
+                            : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 font-medium"
+                        }`}
+                        style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        {tab.name}
-                      </button>
-                      {!tab.isDefault && (
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (confirm(`Delete dashboard "${tab.name}"?`)) {
-                              deleteDashboardTab(tab.id);
-                              setDashboardTabs(getStoredDashboardTabs());
-                              if (activeTabId === tab.id) {
-                                setActiveTab("call_overview");
-                              }
-                              toast.success("Dashboard deleted");
-                            }
+                          onClick={() => {
+                            setActiveTab(tab.id);
+                            setActiveDashboardTabId(tab.id);
                           }}
-                          className="pr-2.5 -ml-1 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
-                          title="Delete dashboard"
+                          className="px-3.5 py-1.5 cursor-pointer"
                         >
-                          <X className="w-3 h-3" />
+                          {tab.name}
                         </button>
-                      )}
-                    </div>
-                  );
-                })}
+                        {!tab.isDefault && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (confirm(`Delete dashboard "${tab.name}"?`)) {
+                                deleteDashboardTab(tab.id);
+                                setDashboardTabs(getStoredDashboardTabs());
+                                if (activeTabId === tab.id) {
+                                  setActiveTab("call_overview");
+                                }
+                                toast.success("Dashboard deleted");
+                              }
+                            }}
+                            className={`pr-2.5 -ml-1 transition-colors cursor-pointer ${
+                              isActive
+                                ? "text-gray-300 hover:text-white"
+                                : "text-gray-400 hover:text-rose-500"
+                            }`}
+                            title="Delete dashboard"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {canScrollTabsRight && (
+                  <button
+                    type="button"
+                    onMouseEnter={() => startTabsHoverScroll("right")}
+                    onMouseLeave={stopTabsHoverScroll}
+                    onClick={() => scrollDashboardTabs("right")}
+                    className="absolute right-0 z-10 w-7 h-8 flex items-center justify-end pr-0.5 bg-gradient-to-l from-white via-white/95 to-transparent text-gray-500 hover:text-gray-900 cursor-pointer transition-colors"
+                    aria-label="Scroll dashboards right"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               {/* Add Custom Dashboard (+) Button */}

@@ -846,7 +846,7 @@ export default function Sidebar() {
         {/* ── Middle Scrollable Body (Configure Mode OR Normal Navigation) ── */}
         {isConfiguring ? (
           /* Configuring Body List */
-          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4 min-h-0">
+          <div className="flex-1 overflow-y-auto scrollbar-thin-clean px-3 py-3 space-y-4 min-h-0">
             {/* Top Add Section Header / Button */}
             {isAddingSection ? (
               <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5 animate-in fade-in duration-150">
@@ -1166,7 +1166,7 @@ export default function Sidebar() {
           </div>
         ) : collapsed ? (
           /* Collapsed Icon-Only Navigation: Workspace items + Featured items + "v" Expand button */
-          <div className="flex-1 overflow-y-auto py-3 px-2 flex flex-col items-center gap-1.5 min-h-0">
+          <div className="flex-1 overflow-y-auto scrollbar-thin-clean py-3 px-2 flex flex-col items-center gap-1.5 min-h-0">
             {collapsedItems.map((item) => {
               const active = isPathActive(item.path, item.id);
               const Icon = item.icon;
@@ -1201,7 +1201,7 @@ export default function Sidebar() {
           </div>
         ) : (
           /* Expanded Accordion Navigation */
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+          <div className="flex-1 overflow-y-auto scrollbar-thin-clean p-4 space-y-4 min-h-0">
             {sections.map((section) => {
               const isExpanded = !!expandedSections[section.id];
 

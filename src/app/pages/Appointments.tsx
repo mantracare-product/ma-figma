@@ -65,6 +65,7 @@ import { DataExportModal } from "../components/common/DataExportModal";
 import ImportIntegrationsTab from "../components/common/ImportIntegrationsTab";
 
 import TableComponent, { TableColumn, TableRowAction } from "../components/ui/TableComponent";
+import { TableActivityCell } from "../components/activity/TableActivityCell";
 import AppointmentDetailDrawer from "../components/appointments/AppointmentDetailDrawer";
 import JoinTeleconsultModal from "../components/appointments/JoinTeleconsultModal";
 import AppointmentCard from "../components/appointments/AppointmentCard";
@@ -1931,6 +1932,27 @@ export default function Appointments() {
                         <Building2 className="w-3 h-3" />
                         <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
                       </span>
+                    );
+                  },
+                },
+                {
+                  header: "Activity",
+                  accessorKey: "activity",
+                  align: "left",
+                  minWidth: 260,
+                  render: (apt) => {
+                    const emp = employees.find((e) => String(e.id) === String(apt.employeeId));
+                    return (
+                      <TableActivityCell
+                        clientId={apt.clientId}
+                        appointmentId={apt.id}
+                        defaultAssignee={emp?.name}
+                        onOpenActivity={() => {
+                          setSelectedAppointmentForDrawer(apt);
+                          setDetailInitialTab("overview");
+                          setIsDetailDrawerOpen(true);
+                        }}
+                      />
                     );
                   },
                 },

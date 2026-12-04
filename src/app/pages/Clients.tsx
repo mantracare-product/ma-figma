@@ -35,6 +35,7 @@ import { type Client, useClients, saveStoredClients, addOrUpdateClient, CLIENTS_
 import { useTeamMembers } from "../../lib/teamStore";
 import { useContactCategories, addContactCategory } from "../../lib/contactCategoriesStore";
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
+import { TableActivityCell } from "../components/activity/TableActivityCell";
 
 interface DraggableColumnHeaderProps {
   columnKey: string;
@@ -2947,6 +2948,20 @@ export default function Clients() {
                 id: "lastContact",
                 header: "Last Contact",
                 render: (client) => <span className="text-xs text-muted-foreground">{client.lastContact || "—"}</span>,
+              },
+              {
+                id: "activity",
+                header: "Activity",
+                render: (client) => (
+                  <TableActivityCell
+                    clientId={client.id}
+                    defaultAssignee={client.responsible}
+                    onOpenActivity={() => {
+                      const targetId = client.id ? String(client.id).replace(/^#/, "") : `CL-${Date.now()}`;
+                      navigate(`/clients/${targetId}`);
+                    }}
+                  />
+                ),
               },
               {
                 id: "status",
