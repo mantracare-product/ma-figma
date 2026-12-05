@@ -228,7 +228,20 @@ export interface CreditAction {
   name: string;
   unitLabel: string; // e.g. "per minute", "per message", "per execution"
   creditsDeducted: number;
-  linkedFeature: "Calls" | "SMS" | "Email" | "Workflows" | "AI Scribe";
+  linkedFeature:
+    | "Calls"
+    | "Outbound Calls"
+    | "Inbound Calls"
+    | "SMS"
+    | "AI SMS"
+    | "Email"
+    | "Email AI Replies"
+    | "WhatsApp AI Replies"
+    | "Website AI Replies"
+    | "Workflows"
+    | "Workflow Automations"
+    | "AI Scribe"
+    | "Phone Numbers";
   description?: string;
 }
 
@@ -237,10 +250,24 @@ export interface CreditDeductionLog {
   workspaceId: string;
   actionId: string;
   actionName: string;
-  linkedFeature: "Calls" | "SMS" | "Email" | "Workflows" | "AI Scribe";
+  linkedFeature:
+    | "Calls"
+    | "Outbound Calls"
+    | "Inbound Calls"
+    | "SMS"
+    | "AI SMS"
+    | "Email"
+    | "Email AI Replies"
+    | "WhatsApp AI Replies"
+    | "Website AI Replies"
+    | "Workflows"
+    | "Workflow Automations"
+    | "AI Scribe"
+    | "Phone Numbers";
   units: number;
   creditsDeducted: number;
   timestamp: string;
+  teamMember?: string;
   details?: string;
 }
 
@@ -321,7 +348,7 @@ export const CREDIT_PACKAGES_STORAGE_KEY = "mantra_admin_credit_packages_v2";
 export const TEAM_MEMBER_PACKS_STORAGE_KEY = "mantra_admin_team_member_packs_v1";
 export const GLOBAL_BILLING_SETTINGS_KEY = "mantra_global_billing_settings_v1";
 export const CREDIT_ACTIONS_STORAGE_KEY = "mantra_admin_credit_actions_v1";
-export const CREDIT_DEDUCTION_LOGS_KEY = "mantra_credit_deduction_logs_v1";
+export const CREDIT_DEDUCTION_LOGS_KEY = "mantra_credit_deduction_logs_v3";
 export const SUBSCRIPTIONS_STORAGE_KEY = "mantra_workspace_subscriptions_v2";
 export const PLANS_BILLING_CHANGED_EVENT = "mantra_plans_billing_changed";
 
@@ -1262,6 +1289,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 4,
     creditsDeducted: 8,
     timestamp: "2026-03-20T14:30:00Z",
+    teamMember: "Dr. Sarah Jenkins",
     details: "4-minute inbound patient consultation intake call",
   },
   {
@@ -1273,6 +1301,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 3,
     creditsDeducted: 3,
     timestamp: "2026-03-20T15:10:00Z",
+    teamMember: "Alex Rivera",
     details: "3-minute outbound treatment plan review call",
   },
   {
@@ -1284,6 +1313,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 1,
     creditsDeducted: 3,
     timestamp: "2026-03-20T16:45:00Z",
+    teamMember: "Org Admin",
     details: "Automated missed call recovery for caller +1 (415) 892-1200",
   },
   {
@@ -1295,6 +1325,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 5,
     creditsDeducted: 5,
     timestamp: "2026-03-21T09:00:00Z",
+    teamMember: "Elena Rostova",
     details: "5 appointment confirmation SMS notifications",
   },
   {
@@ -1306,6 +1337,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 2,
     creditsDeducted: 2,
     timestamp: "2026-03-21T11:20:00Z",
+    teamMember: "Org Admin",
     details: "2 automated stage-entry pipeline movements",
   },
   {
@@ -1317,6 +1349,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 400,
     creditsDeducted: 800,
     timestamp: "2026-03-15T12:00:00Z",
+    teamMember: "Org Admin",
     details: "Monthly cumulative AI receptionist answering (400 minutes)",
   },
   {
@@ -1328,6 +1361,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 250,
     creditsDeducted: 250,
     timestamp: "2026-03-16T12:00:00Z",
+    teamMember: "Elena Rostova",
     details: "Monthly cumulative two-way patient chat & reminder SMS",
   },
   {
@@ -1339,6 +1373,7 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 100,
     creditsDeducted: 100,
     timestamp: "2026-03-17T12:00:00Z",
+    teamMember: "Dr. David Miller",
     details: "Monthly cumulative intake packet & bill emails",
   },
   {
@@ -1350,7 +1385,68 @@ export const INITIAL_CREDIT_DEDUCTION_LOGS: CreditDeductionLog[] = [
     units: 69,
     creditsDeducted: 69,
     timestamp: "2026-03-18T12:00:00Z",
+    teamMember: "Org Admin",
     details: "Monthly cumulative automated lifecycle actions",
+  },
+  {
+    id: "deduct-10",
+    workspaceId: "demo",
+    actionId: "act-inbound-ai",
+    actionName: "Inbound AI Call Answering",
+    linkedFeature: "Inbound Calls",
+    units: 320,
+    creditsDeducted: 320,
+    timestamp: "2026-03-22T10:15:00Z",
+    teamMember: "Org Admin",
+    details: "320 minutes of inbound AI receptionist call handling",
+  },
+  {
+    id: "deduct-11",
+    workspaceId: "demo",
+    actionId: "act-wa-ai-reply",
+    actionName: "WhatsApp AI Agent Reply",
+    linkedFeature: "WhatsApp AI Replies",
+    units: 145,
+    creditsDeducted: 145,
+    timestamp: "2026-03-22T11:40:00Z",
+    teamMember: "Alex Rivera",
+    details: "145 automated WhatsApp AI & stage chatbot responses",
+  },
+  {
+    id: "deduct-12",
+    workspaceId: "demo",
+    actionId: "act-web-ai-reply",
+    actionName: "Website Widget AI Reply",
+    linkedFeature: "Website AI Replies",
+    units: 90,
+    creditsDeducted: 90,
+    timestamp: "2026-03-22T13:05:00Z",
+    teamMember: "Org Admin",
+    details: "90 website widget AI assistant patient inquiries answered",
+  },
+  {
+    id: "deduct-13",
+    workspaceId: "demo",
+    actionId: "act-ai-scribe",
+    actionName: "AI Scribe Transcription",
+    linkedFeature: "AI Scribe",
+    units: 90,
+    creditsDeducted: 180,
+    timestamp: "2026-03-22T15:25:00Z",
+    teamMember: "Dr. Sarah Jenkins",
+    details: "90 minutes of clinical consultation audio transcription",
+  },
+  {
+    id: "deduct-14",
+    workspaceId: "demo",
+    actionId: "act-phone-number",
+    actionName: "Phone Number Monthly Rental",
+    linkedFeature: "Phone Numbers",
+    units: 3,
+    creditsDeducted: 45,
+    timestamp: "2026-03-22T16:00:00Z",
+    teamMember: "Dr. David Miller",
+    details: "3 active workspace telephony numbers renewed",
   },
 ];
 

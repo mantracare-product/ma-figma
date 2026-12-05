@@ -24,6 +24,7 @@ export interface Organization {
   currency?: string;
   email: string;
   phone: string;
+  logo?: string;
   status: "Active" | "Inactive";
   aiProvider?: "LiveKit" | "Dograh";
   default_category?: string;

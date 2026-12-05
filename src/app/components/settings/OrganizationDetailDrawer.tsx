@@ -107,6 +107,7 @@ export interface OrganizationDetail {
   users?: number;
   createdDate?: string;
   customSections?: CustomSectionItem[];
+  customFields?: Record<string, any>;
 }
 
 export interface LocationDayTimeSlot {
@@ -308,6 +309,7 @@ export default function OrganizationDetailDrawer({
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
       toast.error("File size must be under 2MB");
@@ -954,7 +956,7 @@ export default function OrganizationDetailDrawer({
               </p>
             </div>
 
-            <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-auto shrink-0 flex-wrap gap-0.5">
+            <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 self-start lg:self-auto shrink-0 flex-wrap gap-1">
               {(["general", "availability", "security"] as const).map((tab) => {
                 const isSelected = activeTab === tab;
                 return (
@@ -962,10 +964,10 @@ export default function OrganizationDetailDrawer({
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer capitalize ${
+                    className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer capitalize ${
                       isSelected
-                        ? "bg-[#181e25] text-white shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                        : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -1097,13 +1099,6 @@ export default function OrganizationDetailDrawer({
                     >
                       <Camera className="w-3.5 h-3.5" />
                     </div>
-
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLogoUpload}
-                      className="hidden"
-                    />
                   </div>
 
                   {formData.logo && (
@@ -1226,40 +1221,11 @@ export default function OrganizationDetailDrawer({
                   {/* SECTION 1: BASIC INFO */}
               <div
                 key="basic"
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.effectAllowed = "move";
-                  setDraggedSectionId("basic");
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = "move";
-                  if (dragOverSectionId !== "basic") setDragOverSectionId("basic");
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (draggedSectionId) {
-                    handleReorderSection(draggedSectionId, "basic");
-                  }
-                  setDraggedSectionId(null);
-                  setDragOverSectionId(null);
-                }}
-                onDragEnd={() => {
-                  setDraggedSectionId(null);
-                  setDragOverSectionId(null);
-                }}
                 style={{ order: sectionOrder.indexOf("basic") }}
-                className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
-                  draggedSectionId === "basic"
-                    ? "opacity-50 border-dashed border-blue-400"
-                    : dragOverSectionId === "basic"
-                    ? "border-blue-500 ring-2 ring-blue-500/20"
-                    : "border-[#E2E8F0]"
-                }`}
+                className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                     <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                       BASIC INFO
                     </h3>
@@ -1289,23 +1255,20 @@ export default function OrganizationDetailDrawer({
               {/* Organization Logo */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     ORGANIZATION LOGO
                   </label>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      onClick={() => logoInputRef.current?.click()}
-                      className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-slate-200 cursor-pointer"
-                    >
-                      {formData.logo ? (
+                    {formData.logo && (
+                      <div
+                        onClick={() => logoInputRef.current?.click()}
+                        className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0 overflow-hidden border border-slate-200 cursor-pointer"
+                      >
                         <img src={formData.logo} alt={formData.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <Building2 className="w-4 h-4 text-white" />
-                      )}
-                    </div>
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-slate-800 truncate">
                         {formData.logo ? "Custom organization logo uploaded" : "No logo uploaded"}
@@ -1338,7 +1301,6 @@ export default function OrganizationDetailDrawer({
               {/* Organization Name */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     ORGANIZATION NAME
                   </label>
@@ -1358,7 +1320,6 @@ export default function OrganizationDetailDrawer({
               {/* Industry Category (Fetched from Admin scope: INITIAL_CATEGORIES) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     INDUSTRY CATEGORY
                   </label>
@@ -1390,7 +1351,6 @@ export default function OrganizationDetailDrawer({
               {/* Industry (Fetched dynamically based on selected Category) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     INDUSTRY
                   </label>
@@ -1414,7 +1374,6 @@ export default function OrganizationDetailDrawer({
               {/* Location (Fetched from Admin scope: STANDARD_LOCATIONS) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     LOCATION
                   </label>
@@ -1447,7 +1406,6 @@ export default function OrganizationDetailDrawer({
                   <div key={fieldKey}>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <GripVertical className="w-3 h-3 text-slate-300" />
                         <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                           {fieldLabel}
                         </label>
@@ -1506,40 +1464,11 @@ export default function OrganizationDetailDrawer({
           {/* SECTION 2: BILLING INFO */}
           <div
             key="billing"
-            draggable
-            onDragStart={(e) => {
-              e.dataTransfer.effectAllowed = "move";
-              setDraggedSectionId("billing");
-            }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              e.dataTransfer.dropEffect = "move";
-              if (dragOverSectionId !== "billing") setDragOverSectionId("billing");
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              if (draggedSectionId) {
-                handleReorderSection(draggedSectionId, "billing");
-              }
-              setDraggedSectionId(null);
-              setDragOverSectionId(null);
-            }}
-            onDragEnd={() => {
-              setDraggedSectionId(null);
-              setDragOverSectionId(null);
-            }}
             style={{ order: sectionOrder.indexOf("billing") }}
-            className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
-              draggedSectionId === "billing"
-                ? "opacity-50 border-dashed border-blue-400"
-                : dragOverSectionId === "billing"
-                ? "border-blue-500 ring-2 ring-blue-500/20"
-                : "border-[#E2E8F0]"
-            }`}
+            className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                   BILLING INFO
                 </h3>
@@ -1618,7 +1547,6 @@ export default function OrganizationDetailDrawer({
               {/* Billing Contact Name */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     BILLING CONTACT NAME
                   </label>
@@ -1638,7 +1566,6 @@ export default function OrganizationDetailDrawer({
               {/* Billing Contact Email */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <GripVertical className="w-3 h-3 text-slate-300" />
                   <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                     BILLING CONTACT EMAIL
                   </label>
@@ -1663,7 +1590,6 @@ export default function OrganizationDetailDrawer({
                   <div key={fieldKey}>
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
-                        <GripVertical className="w-3 h-3 text-slate-300" />
                         <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                           {fieldLabel}
                         </label>
@@ -1725,40 +1651,11 @@ export default function OrganizationDetailDrawer({
           {customOrgSections.map((section) => (
             <div
               key={section.id}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.effectAllowed = "move";
-                setDraggedSectionId(section.id);
-              }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-                if (dragOverSectionId !== section.id) setDragOverSectionId(section.id);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (draggedSectionId) {
-                  handleReorderSection(draggedSectionId, section.id);
-                }
-                setDraggedSectionId(null);
-                setDragOverSectionId(null);
-              }}
-              onDragEnd={() => {
-                setDraggedSectionId(null);
-                setDragOverSectionId(null);
-              }}
               style={{ order: sectionOrder.indexOf(section.id) }}
-              className={`bg-white rounded-2xl border p-5 shadow-xs transition-all ${
-                draggedSectionId === section.id
-                  ? "opacity-50 border-dashed border-blue-400"
-                  : dragOverSectionId === section.id
-                  ? "border-blue-500 ring-2 ring-blue-500/20"
-                  : "border-[#E2E8F0]"
-              }`}
+              className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs transition-all"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <GripVertical className="w-3.5 h-3.5 text-slate-300 cursor-grab active:cursor-grabbing" />
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                     {section.title}
                   </h3>
@@ -1802,7 +1699,6 @@ export default function OrganizationDetailDrawer({
                       <div key={fieldKey}>
                         <div className="flex items-center justify-between mb-1.5">
                           <div className="flex items-center gap-1.5">
-                            <GripVertical className="w-3 h-3 text-slate-300" />
                             <label className="text-[11px] font-bold text-[#475569] uppercase tracking-wider">
                               {fieldLabel}
                             </label>

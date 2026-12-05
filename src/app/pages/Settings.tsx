@@ -1334,6 +1334,7 @@ export default function Settings() {
     return organizations.map((org) => ({
       id: org.id,
       name: org.name,
+      logo: org.logo,
       flag: org.locations?.includes("India") || org.name.includes("Mantra") || org.name.includes("DENTAL") || org.name.includes("DERMA") || org.name.includes("Eye") ? "🇮🇳" : "🇺🇸",
       email: org.email || "contact@mantraassist.com",
       phone: org.phone || "+1 (555) 123-4567",
@@ -1376,6 +1377,7 @@ export default function Settings() {
       name: updated.name,
       email: updated.email,
       phone: updated.phone,
+      logo: updated.logo,
       industryCategory: updated.industryCategory,
       industry: updated.industry,
       location: updated.location,
@@ -4757,17 +4759,17 @@ export default function Settings() {
         {/* Outbound / Inbound Segmented Tabs + Search via PageTopBar */}
         <PageTopBar
           leftElement={
-            <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-slate-100 w-fit">
+            <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70 w-fit">
               <button
                 type="button"
                 onClick={() => {
                   setNumbersDirectionTab("outbound");
                   setEditingRowId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   numbersDirectionTab === "outbound"
-                    ? "bg-slate-800 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                 }`}
               >
                 <PhoneOutgoing className="w-3.5 h-3.5" />
@@ -4779,10 +4781,10 @@ export default function Settings() {
                   setNumbersDirectionTab("inbound");
                   setEditingRowId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
                   numbersDirectionTab === "inbound"
-                    ? "bg-slate-800 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                    : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                 }`}
               >
                 <PhoneIncoming className="w-3.5 h-3.5" />
@@ -5557,16 +5559,16 @@ export default function Settings() {
                 </p>
               </div>
 
-              <div className="inline-flex p-1 bg-slate-100 rounded-2xl border border-slate-200/80 self-start lg:self-auto shrink-0 flex-wrap gap-0.5">
+              <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 self-start lg:self-auto shrink-0 flex-wrap gap-1">
                 <button
                   type="button"
                   onClick={() => {
                     setBillingSubTab("overview");
                     navigate("/settings/billing/overview");
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
-                      ? "bg-[#181e25] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                  className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "overview" || billingSubTab === "payments" || billingSubTab === "transactions"
+                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5578,9 +5580,9 @@ export default function Settings() {
                     setBillingSubTab("plans");
                     navigate("/settings/billing/plans");
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "plans"
-                      ? "bg-[#181e25] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                  className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "plans"
+                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -5592,9 +5594,9 @@ export default function Settings() {
                     setBillingSubTab("credit-usage");
                     navigate("/settings/billing/credit-usage");
                   }}
-                  className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${billingSubTab === "credit-usage"
-                      ? "bg-[#181e25] text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                  className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${billingSubTab === "credit-usage"
+                      ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                      : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
                     }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >

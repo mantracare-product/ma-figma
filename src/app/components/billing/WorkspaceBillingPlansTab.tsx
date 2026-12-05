@@ -669,12 +669,11 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               {/* Summary Box */}
               <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block">Monthly add-on</span>
+                  <span className="text-xs text-slate-400 font-medium block">Add-on</span>
                   <div className="flex items-baseline gap-1 mt-0.5">
                     <span className="text-3xl font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
                       ${creditCost.toFixed(2)}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium">/ month</span>
                   </div>
                   <span className="text-[11px] text-slate-400 mt-1 block">
                     {customCreditAmount.toLocaleString()} credits · billed monthly · cancel anytime
@@ -826,12 +825,11 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               {/* Summary Box */}
               <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block">Monthly add-on</span>
+                  <span className="text-xs text-slate-400 font-medium block">Add-on</span>
                   <div className="flex items-baseline gap-1 mt-0.5">
                     <span className="text-3xl font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
                       ${memberCost.toFixed(2)}
                     </span>
-                    <span className="text-xs text-slate-500 font-medium">/ month</span>
                   </div>
                   <span className="text-[11px] text-slate-400 mt-1 block">
                     +{customMemberAmount} extra team seats · billed monthly · cancel anytime
