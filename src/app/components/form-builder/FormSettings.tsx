@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { InfoTooltip } from "../help/InfoTooltip";
 import ProcessStageSelect from "../ui/ProcessStageSelect";
+import { useContactCategories } from "../../../lib/contactCategoriesStore";
 
 export interface FormSettingsProps {
   formTitle: string;
@@ -16,6 +17,10 @@ export interface FormSettingsProps {
   onAutoCreateProcessIdChange: (val: string) => void;
   autoCreateStageId: string;
   onAutoCreateStageIdChange: (val: string) => void;
+  createContactIfMissing?: boolean;
+  onCreateContactIfMissingChange?: (val: boolean) => void;
+  contactCategory?: string;
+  onContactCategoryChange?: (val: string) => void;
   customUrlSlug?: string;
   onCustomUrlSlugChange?: (val: string) => void;
   backgroundTheme?: "light" | "dark";
@@ -39,6 +44,10 @@ export default function FormSettings({
   onAutoCreateProcessIdChange,
   autoCreateStageId,
   onAutoCreateStageIdChange,
+  createContactIfMissing = false,
+  onCreateContactIfMissingChange,
+  contactCategory = "",
+  onContactCategoryChange,
   customUrlSlug = "",
   onCustomUrlSlugChange,
   backgroundTheme = "light",
@@ -50,6 +59,8 @@ export default function FormSettings({
   submitButtonText = "Submit",
   onSubmitButtonTextChange,
 }: FormSettingsProps) {
+  const contactCategories = useContactCategories();
+
   // Tabs: General, Appearance, Multi-Step, Confirmation
   const [activeTab, setActiveTab] = useState<"general" | "appearance" | "multiStep" | "confirmation">("general");
 
@@ -393,13 +404,52 @@ export default function FormSettings({
               </div>
             </SectionCard>
 
-            {/* Section 4: Client Profile */}
+            {/* Section 4: Contact Settings */}
             <SectionCard
               id="general_client"
-              title="Client Profile"
-              info="Automatically create a new client record in the CRM from submissions"
-              statusPill={{ label: autoCreateClient ? "On" : "Off", isOn: autoCreateClient }}
+              title="Contact Settings"
+              info="Control how submissions create contacts and processes"
+              statusPill={{
+                label: autoCreateClient || createContactIfMissing ? "On" : "Off",
+                isOn: autoCreateClient || createContactIfMissing,
+              }}
             >
+              <ToggleSubCard
+                label="Create contact if it doesn't exist"
+                desc="If the submitter's phone or email doesn't match an existing contact, a new contact is created. Name and Phone fields are added to the form by default."
+                isOn={createContactIfMissing}
+                onToggle={() => onCreateContactIfMissingChange?.(!createContactIfMissing)}
+              />
+
+              {createContactIfMissing && (
+                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                  <label
+                    className="block text-[13px] font-medium text-[#0F172A]"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Contact Category <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={contactCategory}
+                    onChange={(e) => onContactCategoryChange?.(e.target.value)}
+                    className={`w-full h-9 px-3 border rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs ${
+                      contactCategory ? "border-[#E2E8F0]" : "border-amber-400"
+                    }`}
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    <option value="">-- Choose a contact category --</option>
+                    {contactCategories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[12px] text-[#64748B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    New contacts created by this form are added under this category.
+                  </p>
+                </div>
+              )}
+
               <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 pr-2">
@@ -408,15 +458,15 @@ export default function FormSettings({
                         className="text-[13px] font-medium text-[#0F172A]"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        Create Submitter as Client Profile
+                        Assign a new Process on every submission
                       </label>
-                      <InfoTooltip text="When on, every submission creates a new client record and enrolls them in the process/stage below." />
+                      <InfoTooltip text="When on, every submission creates a new process record for the contact, filled with the submitted fields, at the stage below." />
                     </div>
                     <p
                       className="text-[12px] text-[#64748B] leading-normal"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      Automatically create a new client record in the CRM if the submitter's email or phone doesn't match an existing client.
+                      Each time this form is submitted, a new process ID is created for that contact with the submitted field values.
                     </p>
                   </div>
                   <button
@@ -760,18 +810,35 @@ export default function FormSettings({
                 >
                   <option>Show Message</option>
                   <option>Redirect to URL</option>
-                  <option>Redirect to Page</option>
-                  <option>Show Modal</option>
                 </select>
               </div>
 
-              {/* Redirect URL */}
+              {submissionBehavior === "Show Message" && (
+                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                  <label
+                    className="block text-[13px] font-medium text-[#0F172A]"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Message to show
+                  </label>
+                  <textarea
+                    value={successMessage}
+                    onChange={(e) => setSuccessMessage(e.target.value)}
+                    placeholder="Thank you! Your submission has been received."
+                    className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] resize-none h-20 shadow-2xs"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  />
+                </div>
+              )}
+
+              {/* Redirect URL (only when redirecting) */}
+              {submissionBehavior === "Redirect to URL" && (
               <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
                 <label
                   className="block text-[13px] font-medium text-[#0F172A]"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  Redirect URL (optional)
+                  Redirect URL
                 </label>
                 <input
                   type="url"
@@ -782,28 +849,7 @@ export default function FormSettings({
                   style={{ fontFamily: "monospace" }}
                 />
               </div>
-            </SectionCard>
-
-            {/* Section 2: Confirmation Message */}
-            <SectionCard
-              id="confirmation_message"
-              title="Confirmation Message"
-              info="Display message shown to the user upon submission"
-            >
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
-                <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  Success Message
-                </label>
-                <textarea
-                  value={successMessage}
-                  onChange={(e) => setSuccessMessage(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] resize-none h-20 shadow-2xs"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                />
-              </div>
+              )}
             </SectionCard>
 
             {/* Section 3: Post-Submission Display */}

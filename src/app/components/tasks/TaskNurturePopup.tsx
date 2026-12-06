@@ -44,6 +44,8 @@ export default function TaskNurturePopup({
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const recordedIdsRef = useRef<Set<string>>(new Set());
+  // Only one popup per mount: recording "shown" re-renders the list and would otherwise swap in the next task
+  const hasShownRef = useRef(false);
 
   const eligibleTask = useMemo(() => {
     if (!userId) return null;
@@ -64,12 +66,16 @@ export default function TaskNurturePopup({
   useEffect(() => {
     if (!eligibleTask || !userId) return;
     if (recordedIdsRef.current.has(eligibleTask.id)) return;
+    // Never swap an open popup for another task; on fresh signup show just one
+    const freshSignup = sessionStorage.getItem("mantra_just_signed_up") === "1";
+    if (activeTaskId || (freshSignup && hasShownRef.current)) return;
 
+    hasShownRef.current = true;
     recordedIdsRef.current.add(eligibleTask.id);
     setActiveTaskId(eligibleTask.id);
     setSlideIndex(0);
     recordNurturePopupShown(eligibleTask.id, userId);
-  }, [eligibleTask, userId]);
+  }, [eligibleTask, userId, activeTaskId]);
 
   const activeTask = useMemo(() => {
     if (!activeTaskId) return null;

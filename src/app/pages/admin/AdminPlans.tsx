@@ -45,6 +45,8 @@ import {
   Save,
   CheckSquare,
   Square,
+  Star,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -63,6 +65,9 @@ import {
   deletePlanCategory,
   isCategoryMatchingScope,
   getPlanCategoriesForScope,
+  getPlanCategoriesForIndustry,
+  isFreeTrialTier,
+  isEnterpriseTier,
   isCategoryMatch,
   CountryPricing,
   CountryPackagePrice,
@@ -89,6 +94,18 @@ import {
   DEFAULT_COUNTRY_PRICING,
   PLANS_BILLING_CHANGED_EVENT,
 } from "../../../lib/plansBillingStore";
+function getStoredOrgOptions(): Array<{ id: string; name: string }> {
+  try {
+    const raw = localStorage.getItem("mantra_organizations_v1");
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return [];
+    return list.map((o: any) => ({ id: o.id, name: o.name || o.id }));
+  } catch {
+    return [];
+  }
+}
+
 import {
   INITIAL_CATEGORIES,
   INITIAL_INDUSTRIES,
@@ -273,19 +290,21 @@ export default function AdminPlans() {
   const [categoryForm, setCategoryForm] = useState<{
     name: string;
     description: string;
-    scopingRules: ScopingRule[];
+    industryCategory: string;
     isActive: boolean;
   }>({
     name: "",
     description: "",
-    scopingRules: [],
+    industryCategory: "Healthcare",
     isActive: true,
   });
 
-  // Dynamically compute available categories for the plan currently being edited/created based on its admin scope
+  const orgOptions = useMemo(() => getStoredOrgOptions(), [plans, isPlanDrawerOpen]);
+
+  // Dynamically compute available categories based on selected Industry Category
   const availablePlanCategories = useMemo(() => {
-    return getPlanCategoriesForScope(planForm.scopingRules, planForm.targetCategory);
-  }, [planCategories, planForm.scopingRules, planForm.targetCategory]);
+    return getPlanCategoriesForIndustry(planForm.industryCategory || planForm.targetCategory);
+  }, [planCategories, planForm.industryCategory, planForm.targetCategory]);
 
   const loadData = () => {
     setPlans(getStoredPlans());
@@ -404,14 +423,7 @@ export default function AdminPlans() {
     setCategoryForm({
       name: "",
       description: "",
-      scopingRules: [
-        {
-          id: `sr_${Date.now()}`,
-          industryCategory: "Healthcare",
-          industries: [],
-          locations: [],
-        },
-      ],
+      industryCategory: "Healthcare",
       isActive: true,
     });
     setIsCategoryDrawerOpen(true);
@@ -422,17 +434,7 @@ export default function AdminPlans() {
     setCategoryForm({
       name: cat.name,
       description: cat.description || "",
-      scopingRules:
-        cat.scopingRules && cat.scopingRules.length > 0
-          ? [...cat.scopingRules]
-          : [
-              {
-                id: `sr_${Date.now()}`,
-                industryCategory: "All",
-                industries: [],
-                locations: [],
-              },
-            ],
+      industryCategory: cat.industryCategory || cat.scopingRules?.[0]?.industryCategory || "Healthcare",
       isActive: cat.isActive !== false,
     });
     setIsCategoryDrawerOpen(true);
@@ -448,7 +450,7 @@ export default function AdminPlans() {
       id: editingCategory ? editingCategory.id : `pcat-${Date.now()}`,
       name: categoryForm.name.trim(),
       description: categoryForm.description.trim(),
-      scopingRules: categoryForm.scopingRules,
+      industryCategory: categoryForm.industryCategory || "Healthcare",
       isActive: categoryForm.isActive,
       createdAt: editingCategory?.createdAt,
     };
@@ -492,7 +494,12 @@ export default function AdminPlans() {
       name: "",
       category: "AI Receptionist",
       tier: "Starter",
-      targetCategory: "Global",
+      industryCategory: "Healthcare",
+      targetCategory: "Healthcare",
+      trialDurationDays: 14,
+      organizationId: "",
+      organizationName: "",
+      isHiddenFromPublicPricing: false,
       scopingRules: [],
       description: "",
       includedSeats: 2,
@@ -521,15 +528,15 @@ export default function AdminPlans() {
     setEditingPlan(plan);
     setPlanForm({
       name: plan.name,
-      category: plan.category || "AI Receptionist",
+      category: plan.category || "",
       tier: plan.tier,
-      targetCategory: plan.targetCategory,
-      scopingRules: plan.scopingRules ? [...plan.scopingRules] : (plan.targetCategory && plan.targetCategory !== "Global" ? [{
-        id: `rule_init_${Date.now()}`,
-        industryCategory: plan.targetCategory,
-        industries: [],
-        locations: [],
-      }] : []),
+      industryCategory: plan.industryCategory || plan.targetCategory || "Healthcare",
+      targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
+      trialDurationDays: plan.trialDurationDays || 14,
+      organizationId: plan.organizationId || "",
+      organizationName: plan.organizationName || "",
+      isHiddenFromPublicPricing: Boolean(plan.isHiddenFromPublicPricing || isFreeTrialTier(plan.tier)),
+      scopingRules: plan.scopingRules ? [...plan.scopingRules] : [],
       description: plan.description,
       includedSeats: plan.includedSeats || 2,
       monthlyCredits: plan.monthlyCredits,
@@ -574,11 +581,26 @@ export default function AdminPlans() {
       return;
     }
 
-    const primaryCat = (!planForm.scopingRules || planForm.scopingRules.length === 0) ? "Global" : (planForm.scopingRules[0]?.industryCategory || "Global");
+    const isFree = isFreeTrialTier(planForm.tier);
+    const isEnt = isEnterpriseTier(planForm.tier);
+    if (isEnt && !planForm.organizationId) {
+      toast.error("Please select a target organization for the Enterprise plan");
+      return;
+    }
+    const indCat = isFree ? (planForm.industryCategory || "All") : (planForm.industryCategory || "Healthcare");
+    const zeroPricing = planForm.countryPricing.map((cp) => ({ ...cp, monthlyPrice: 0, yearlyPrice: 0 }));
     const planToSave: IndustryPlan = {
       ...planForm,
-      targetCategory: primaryCat,
-      scopingRules: planForm.scopingRules || [],
+      category: isFree ? "" : (planForm.category || "AI Receptionist"),
+      industryCategory: indCat,
+      targetCategory: indCat === "All" ? "Global" : indCat,
+      trialDurationDays: isFree ? Math.max(1, planForm.trialDurationDays || 14) : undefined,
+      organizationId: isEnt ? planForm.organizationId : undefined,
+      organizationName: isEnt ? planForm.organizationName : undefined,
+      isHiddenFromPublicPricing: isFree,
+      yearlyCredits: isFree ? 0 : planForm.yearlyCredits,
+      countryPricing: isFree ? zeroPricing : planForm.countryPricing,
+      scopingRules: [],
       features: cleanedFeatures,
       id: editingPlan ? editingPlan.id : `plan-${Date.now()}`,
       createdAt: editingPlan ? editingPlan.createdAt : new Date().toISOString(),
@@ -973,31 +995,23 @@ export default function AdminPlans() {
         align: "left",
         width: "22%",
         render: (plan) => (
-          <div className="flex items-center gap-2 flex-wrap">
-            <span
-              onClick={() => handleOpenEditPlan(plan)}
-              className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              {plan.name}
-            </span>
-            {(plan.isPopular === true || (plan.isPopular as any) === "true") && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                <Sparkles className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
-                Popular
-              </span>
-            )}
-          </div>
+          <span
+            onClick={() => handleOpenEditPlan(plan)}
+            className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+          >
+            {plan.name}
+          </span>
         ),
       },
       {
         id: "planCategory",
         header: "CATEGORY",
         align: "left",
-        width: "14%",
+        width: "12%",
         render: (plan) => (
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-            {plan.category || "AI Receptionist"}
+          <span className="text-xs font-medium text-slate-700">
+            {isFreeTrialTier(plan.tier) ? "—" : plan.category || "—"}
           </span>
         ),
       },
@@ -1006,37 +1020,52 @@ export default function AdminPlans() {
         header: "TIER",
         align: "left",
         width: "10%",
-        render: (plan) => {
-          const t = (plan.tier || "").toUpperCase();
-          const colorClass =
-            t === "FREE"
-              ? "bg-emerald-100/70 text-emerald-700 border-emerald-200"
-              : t === "PROFESSIONAL"
-              ? "bg-indigo-100/70 text-indigo-700 border-indigo-200"
-              : t === "STARTER"
-              ? "bg-blue-100/70 text-blue-700 border-blue-200"
-              : "bg-amber-100/70 text-amber-700 border-amber-200";
-          return (
-            <span
-              className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider border uppercase ${colorClass}`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              {t || "STARTER"}
-            </span>
-          );
-        },
+        render: (plan) => (
+          <span className="text-xs font-semibold text-slate-800">
+            {plan.tier || "Starter"}
+          </span>
+        ),
       },
       {
         id: "category",
-        header: "ADMIN SCOPE",
+        header: "INDUSTRY CATEGORY",
         align: "left",
-        width: "18%",
+        width: "16%",
         render: (plan) => (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200/80">
-            <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{getScopingSummary(plan.scopingRules, plan.targetCategory)}</span>
-          </span>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs font-medium text-slate-700">
+              {plan.industryCategory || plan.targetCategory || "All"}
+            </span>
+            {isEnterpriseTier(plan.tier) && plan.organizationName && (
+              <span className="text-[11px] font-medium text-amber-700">
+                Org: {plan.organizationName}
+              </span>
+            )}
+            {isFreeTrialTier(plan.tier) && (
+              <span className="text-[11px] font-medium text-emerald-700">
+                {plan.trialDurationDays || 14}-day trial
+              </span>
+            )}
+          </div>
         ),
+      },
+      {
+        id: "popular",
+        header: "POPULAR",
+        align: "center",
+        width: "8%",
+        render: (plan) => {
+          const isPop = plan.isPopular === true || (plan.isPopular as any) === "true";
+          return isPop ? (
+            <span className="inline-flex items-center justify-center" title="Popular plan">
+              <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
+            </span>
+          ) : (
+            <span className="inline-flex items-center justify-center text-slate-300" title="Standard">
+              <Star className="w-4 h-4" />
+            </span>
+          );
+        },
       },
       {
         id: "seats",
@@ -1054,16 +1083,26 @@ export default function AdminPlans() {
         header: "INCLUDED CREDITS",
         align: "left",
         width: "14%",
-        render: (plan) => (
-          <div className="flex flex-col text-xs leading-snug">
-            <span className="font-bold text-gray-900">
-              {(plan.monthlyCredits || 0).toLocaleString()} / mo
-            </span>
-            <span className="text-[11px] text-gray-400">
-              {(plan.yearlyCredits || 0).toLocaleString()} / yr
-            </span>
-          </div>
-        ),
+        render: (plan) =>
+          isFreeTrialTier(plan.tier) ? (
+            <div className="flex flex-col text-xs leading-snug">
+              <span className="font-bold text-gray-900">
+                {(plan.monthlyCredits || 0).toLocaleString()} trial credits
+              </span>
+              <span className="text-[11px] text-gray-400">
+                {plan.trialDurationDays || 14} days · ₹0 / $0
+              </span>
+            </div>
+          ) : (
+            <div className="flex flex-col text-xs leading-snug">
+              <span className="font-bold text-gray-900">
+                {(plan.monthlyCredits || 0).toLocaleString()} / mo
+              </span>
+              <span className="text-[11px] text-gray-400">
+                {(plan.yearlyCredits || 0).toLocaleString()} / yr
+              </span>
+            </div>
+          ),
       },
       {
         id: "status",
@@ -1073,24 +1112,24 @@ export default function AdminPlans() {
         render: (plan) => {
           if (plan.isInternalStaffOnly) {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                Staff Only
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+                <Shield className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>Staff Only</span>
               </span>
             );
           }
           if (plan.isActive) {
             return (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Active
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>Active</span>
               </span>
             );
           }
           return (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500 border border-gray-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
-              Inactive
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+              <EyeOff className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span>Inactive</span>
             </span>
           );
         },
@@ -1685,22 +1724,76 @@ export default function AdminPlans() {
           </div>
         )}
 
-        {/* ── TAB: PLAN CATEGORIES ── */}
+        {/* ── TAB: PLAN CATEGORIES (Category Cards) ── */}
         {activeTab === "plan-categories" && (
           <div className="space-y-4">
-            <TableComponent<AdminPlanCategory>
-              data={filteredPlanCategories}
-              columns={categoryColumns}
-              getRowId={(c) => c.id}
-              rowActions={categoryRowActions}
-              actionIcon="menu"
-              enableSelection={false}
-              enableColumnCustomization={true}
-              defaultRowsPerPage={20}
-              pageSizeOptions={[20, 50, 100]}
-              emptyMessage="No plan categories found. Click 'Create Plan Category' to add one."
-              tableId="admin-plan-categories-table"
-            />
+            {filteredPlanCategories.length === 0 ? (
+              <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center text-sm text-gray-500">
+                No plan categories found. Click &apos;Create Plan Category&apos; to add one.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredPlanCategories.map((cat) => {
+                  const plansCount = plans.filter(
+                    (p) =>
+                      isCategoryMatch(p.category, cat.name) &&
+                      (!cat.industryCategory ||
+                        (p.industryCategory || p.targetCategory || "").toLowerCase() === cat.industryCategory.toLowerCase())
+                  ).length;
+                  return (
+                    <div
+                      key={cat.id}
+                      className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-[15px] font-bold text-slate-900">{cat.name}</h3>
+                            <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                              {cat.industryCategory || "All Industries"}
+                            </span>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              cat.isActive !== false
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-slate-100 text-slate-500 border-slate-200"
+                            }`}
+                          >
+                            {cat.isActive !== false ? "Active" : "Inactive"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          {cat.description || "No description provided."}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-500">
+                          {plansCount} {plansCount === 1 ? "plan" : "plans"}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditCategory(cat)}
+                            className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategoryConfirm(cat.id, cat.name)}
+                            className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -2141,38 +2234,121 @@ export default function AdminPlans() {
                         <label className="block text-xs font-bold text-gray-700 mb-1">Tier *</label>
                         <select
                           value={planForm.tier}
-                          onChange={(e) => setPlanForm({ ...planForm, tier: e.target.value as PlanTier })}
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                          onChange={(e) => {
+                            const nextTier = e.target.value as PlanTier;
+                            const isFree = isFreeTrialTier(nextTier);
+                            setPlanForm((prev) => ({
+                              ...prev,
+                              tier: nextTier,
+                              isHiddenFromPublicPricing: isFree,
+                              category: isFree ? "" : (prev.category || availablePlanCategories[0]?.name || "AI Receptionist"),
+                            }));
+                          }}
+                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
                         >
-                          <option value="Free">Free (Onboarding)</option>
+                          <option value="Free Trial">Free Trial (0-priced, custom days)</option>
                           <option value="Starter">Starter</option>
                           <option value="Growth">Growth</option>
-                          <option value="Professional">Professional</option>
+                          <option value="Enterprise">Enterprise (Custom pricing)</option>
                         </select>
                       </div>
 
                       <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <label className="block text-xs font-bold text-gray-700">Plan Category *</label>
-                          <span className="text-[10px] text-blue-600 font-semibold">
-                            {availablePlanCategories.length} {availablePlanCategories.length === 1 ? "category" : "categories"} available
-                          </span>
-                        </div>
+                        <label className="block text-xs font-bold text-gray-700 mb-1">Industry Category *</label>
                         <select
-                          value={planForm.category || (availablePlanCategories[0]?.name ?? "AI Receptionist")}
-                          onChange={(e) => setPlanForm({ ...planForm, category: e.target.value })}
+                          value={planForm.industryCategory || "Healthcare"}
+                          onChange={(e) => {
+                            const nextInd = e.target.value;
+                            const nextCats = getPlanCategoriesForIndustry(nextInd);
+                            setPlanForm((prev) => ({
+                              ...prev,
+                              industryCategory: nextInd,
+                              targetCategory: nextInd === "All" ? "Global" : nextInd,
+                              category: isFreeTrialTier(prev.tier) ? "" : (nextCats[0]?.name || prev.category || "AI Receptionist"),
+                            }));
+                          }}
                           className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
                         >
-                          {availablePlanCategories.map((cat) => (
-                            <option key={cat.id} value={cat.name}>
-                              {cat.name}
+                          {isFreeTrialTier(planForm.tier) && <option value="All">All Industries</option>}
+                          {INITIAL_CATEGORIES.map((ind) => (
+                            <option key={ind.id} value={ind.name}>
+                              {ind.name}
                             </option>
                           ))}
                         </select>
-                        <p className="mt-1 text-[11px] text-gray-500">
-                          Filtered by the plan&apos;s configured Admin Scope below.
-                        </p>
                       </div>
+
+                      {!isFreeTrialTier(planForm.tier) ? (
+                        <div className="sm:col-span-2">
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-bold text-gray-700">Plan Category *</label>
+                            <span className="text-[10px] text-blue-600 font-semibold">
+                              {availablePlanCategories.length} {availablePlanCategories.length === 1 ? "category" : "categories"} in {planForm.industryCategory || "Healthcare"}
+                            </span>
+                          </div>
+                          <select
+                            value={planForm.category || (availablePlanCategories[0]?.name ?? "")}
+                            onChange={(e) => setPlanForm({ ...planForm, category: e.target.value })}
+                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                          >
+                            {availablePlanCategories.map((cat) => (
+                              <option key={cat.id} value={cat.name}>
+                                {cat.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      ) : (
+                        <div className="sm:col-span-2 p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div>
+                            <div className="text-xs font-bold text-emerald-900">Free Trial Duration (Days) *</div>
+                            <div className="text-[11px] text-emerald-700">
+                              Allocated one-time on free-trial signup. Priced at 0 with no category, hidden from public plans.
+                            </div>
+                          </div>
+                          <input
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={planForm.trialDurationDays || 14}
+                            onChange={(e) =>
+                              setPlanForm({ ...planForm, trialDurationDays: Math.max(1, parseInt(e.target.value) || 14) })
+                            }
+                            className="w-28 px-3 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-bold text-emerald-900 shrink-0"
+                          />
+                        </div>
+                      )}
+
+                      {isEnterpriseTier(planForm.tier) && (
+                        <div className="sm:col-span-2 p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
+                          <label className="block text-xs font-bold text-amber-900">
+                            Target Organization (Enterprise Custom Plan) *
+                          </label>
+                          <select
+                            value={planForm.organizationId || ""}
+                            onChange={(e) => {
+                              const orgId = e.target.value;
+                              const found = orgOptions.find((o) => o.id === orgId);
+                              setPlanForm((prev) => ({
+                                ...prev,
+                                organizationId: orgId,
+                                organizationName: found?.name || "",
+                              }));
+                            }}
+                            className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-semibold"
+                          >
+                            <option value="">Select organization...</option>
+                            {orgOptions.map((org) => (
+                              <option key={org.id} value={org.id}>
+                                {org.name}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-[11px] text-amber-800">
+                            Custom pricing and features on this Enterprise plan apply only to the selected organization.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="sm:col-span-2">
@@ -2186,36 +2362,6 @@ export default function AdminPlans() {
                       />
                     </div>
 
-                    {/* Admin Scope Card via AdminControlAccordion */}
-                    <div className="sm:col-span-2 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                          <Globe className="w-3.5 h-3.5 text-blue-600" />
-                          <span>Admin Scope &amp; Target Visibility</span>
-                        </label>
-                        <span className="text-[11px] text-slate-500 font-medium">
-                          {getScopingSummary(planForm.scopingRules, planForm.targetCategory)}
-                        </span>
-                      </div>
-                      <AdminControlAccordion
-                        scopingRules={planForm.scopingRules || []}
-                        onScopingRulesChange={(newRules) => {
-                          const derivedCat = newRules[0]?.industryCategory || "Global";
-                          const newAvailable = getPlanCategoriesForScope(newRules, derivedCat);
-                          const currentValid = newAvailable.some((c) => isCategoryMatch(c.name, planForm.category));
-                          setPlanForm((prev) => ({
-                            ...prev,
-                            scopingRules: newRules,
-                            targetCategory: derivedCat,
-                            category: currentValid ? prev.category : (newAvailable[0]?.name || prev.category),
-                          }));
-                        }}
-                        defaultAdminControlOpen={true}
-                        defaultScopeOpen={true}
-                        defaultPermissionsOpen={false}
-                        scopeTooltip="Define which tenant organization categories, industries, and locations have visibility to this subscription plan tier."
-                      />
-                    </div>
                   </div>
 
                   {/* Quotas Section: Included Seats + Credits (FR-1) */}
@@ -2263,20 +2409,22 @@ export default function AdminPlans() {
                         <p className="text-[11px] text-gray-500 mt-1">Renewed every month</p>
                       </div>
 
-                      {/* Yearly Credits */}
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">Yearly Credits *</label>
-                        <input
-                          type="number"
-                          min={0}
-                          value={planForm.yearlyCredits}
-                          onChange={(e) =>
-                            setPlanForm({ ...planForm, yearlyCredits: parseInt(e.target.value) || 0 })
-                          }
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                        />
-                        <p className="text-[11px] text-gray-500 mt-1">Annual included block</p>
-                      </div>
+                      {/* Yearly Credits (hidden for Free Trial) */}
+                      {!isFreeTrialTier(planForm.tier) && (
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 mb-1">Yearly Credits *</label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={planForm.yearlyCredits}
+                            onChange={(e) =>
+                              setPlanForm({ ...planForm, yearlyCredits: parseInt(e.target.value) || 0 })
+                            }
+                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                          />
+                          <p className="text-[11px] text-gray-500 mt-1">Annual included block</p>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -2545,6 +2693,14 @@ export default function AdminPlans() {
 
               {/* TAB 4: Country Pricing */}
               {planDrawerTab === "pricing" && (
+                isFreeTrialTier(planForm.tier) ? (
+                  <div className="p-6 bg-emerald-50/60 border border-emerald-200 rounded-2xl text-center space-y-1.5">
+                    <div className="text-sm font-bold text-emerald-900">Free Trial — Priced at ₹0 / $0</div>
+                    <p className="text-xs text-emerald-700">
+                      Free Trial plans have no monthly or yearly quotes and are allocated one-time for {planForm.trialDurationDays || 14} days on signup.
+                    </p>
+                  </div>
+                ) : (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -2634,6 +2790,7 @@ export default function AdminPlans() {
                     </table>
                   </div>
                 </div>
+                )
               )}
             </form>
 
@@ -3168,27 +3325,19 @@ export default function AdminPlans() {
                   />
                 </div>
 
-                {/* Admin Scope Accordion */}
-                <div className="space-y-1.5 pt-2">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-blue-600" />
-                      <span>Admin Scope &amp; Target Visibility</span>
-                    </label>
-                    <span className="text-[11px] text-slate-500 font-medium">
-                      {getScopingSummary(categoryForm.scopingRules)}
-                    </span>
-                  </div>
-                  <AdminControlAccordion
-                    scopingRules={categoryForm.scopingRules}
-                    onScopingRulesChange={(newRules) =>
-                      setCategoryForm((prev) => ({ ...prev, scopingRules: newRules }))
-                    }
-                    defaultAdminControlOpen={true}
-                    defaultScopeOpen={true}
-                    defaultPermissionsOpen={false}
-                    scopeTooltip="Define which tenant organization categories, industries, and locations this plan category applies to."
-                  />
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Industry Category *</label>
+                  <select
+                    value={categoryForm.industryCategory || "Healthcare"}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, industryCategory: e.target.value })}
+                    className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-blue-500"
+                  >
+                    {INITIAL_CATEGORIES.map((ind) => (
+                      <option key={ind.id} value={ind.name}>
+                        {ind.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Active Toggle */}

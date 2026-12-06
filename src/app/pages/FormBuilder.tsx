@@ -157,8 +157,36 @@ export default function FormBuilder({
   const [autoCreateClient, setAutoCreateClient] = useState(existingForm?.autoCreateClient ?? false);
   const [autoCreateProcessId, setAutoCreateProcessId] = useState(existingForm?.autoCreateProcessId ?? "");
   const [autoCreateStageId, setAutoCreateStageId] = useState(existingForm?.autoCreateStageId ?? "");
+  const [contactCategory, setContactCategory] = useState<string>(existingForm?.contactCategory ?? "");
+  const [createContactIfMissing, setCreateContactIfMissing] = useState<boolean>(existingForm?.createContactIfMissing ?? false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+
+  // Contact Settings: when "create contact if it doesn't exist" is on, the form always carries Name + Phone
+  const handleCreateContactIfMissingChange = (val: boolean) => {
+    setCreateContactIfMissing(val);
+    if (!val) return;
+    setFormFields((prev) => {
+      const has = (key: string, type: string, labelRe: RegExp) =>
+        prev.some((f) => f.sourceFieldKey === key || f.type === type || labelRe.test(f.label || f.name || ""));
+      const next = [...prev];
+      const stamp = Date.now();
+      if (!has("name", "__none__", /^(full\s*)?name$/i)) {
+        next.unshift({
+          id: stamp, name: "Name", label: "Name", type: "text", placeholder: "Full name",
+          required: true, essential: true, module: "client" as any, sourceType: "system", sourceFieldKey: "name",
+        } as FormField);
+      }
+      if (!has("phone", "tel", /phone/i)) {
+        const nameIdx = next.findIndex((f) => f.sourceFieldKey === "name");
+        next.splice(nameIdx >= 0 ? nameIdx + 1 : 0, 0, {
+          id: stamp + 1, name: "Phone", label: "Phone", type: "tel", placeholder: "Phone number",
+          required: true, essential: true, validation: "phone", module: "client" as any, sourceType: "system", sourceFieldKey: "phone",
+        } as FormField);
+      }
+      return next;
+    });
+  };
 
   // Inline custom field creation state
   const [showInlineCreateField, setShowInlineCreateField] = useState(false);
@@ -406,6 +434,8 @@ export default function FormBuilder({
       if (existingForm.autoCreateClient !== undefined) setAutoCreateClient(existingForm.autoCreateClient);
       if (existingForm.autoCreateProcessId) setAutoCreateProcessId(existingForm.autoCreateProcessId);
       if (existingForm.autoCreateStageId) setAutoCreateStageId(existingForm.autoCreateStageId);
+      if (existingForm.contactCategory) setContactCategory(existingForm.contactCategory);
+      if (existingForm.createContactIfMissing !== undefined) setCreateContactIfMissing(existingForm.createContactIfMissing);
     } else {
       setFormTitle("Untitled Form");
       setFormDescription("");
@@ -457,6 +487,8 @@ export default function FormBuilder({
         autoCreateClient,
         autoCreateProcessId,
         autoCreateStageId,
+        createContactIfMissing,
+        contactCategory: createContactIfMissing ? contactCategory : undefined,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -499,6 +531,10 @@ export default function FormBuilder({
       toast.error("Please select a Process and Initial Stage before publishing.");
       return;
     }
+    if (createContactIfMissing && !contactCategory) {
+      toast.error("Please choose a Contact Category for new contacts before publishing.");
+      return;
+    }
     setIsPublishing(true);
     try {
       // Persist form data back to webForms storage
@@ -529,6 +565,8 @@ export default function FormBuilder({
         autoCreateClient,
         autoCreateProcessId,
         autoCreateStageId,
+        createContactIfMissing,
+        contactCategory: createContactIfMissing ? contactCategory : undefined,
         category: existingForm?.category,
         industry: existingForm?.industry,
         scopingRules: existingForm?.scopingRules,
@@ -2423,6 +2461,10 @@ export default function FormBuilder({
                   onAutoCreateProcessIdChange={setAutoCreateProcessId}
                   autoCreateStageId={autoCreateStageId}
                   onAutoCreateStageIdChange={setAutoCreateStageId}
+                  createContactIfMissing={createContactIfMissing}
+                  onCreateContactIfMissingChange={handleCreateContactIfMissingChange}
+                  contactCategory={contactCategory}
+                  onContactCategoryChange={setContactCategory}
                   customUrlSlug={customUrlSlug}
                   onCustomUrlSlugChange={setCustomUrlSlug}
                   backgroundTheme={backgroundTheme}

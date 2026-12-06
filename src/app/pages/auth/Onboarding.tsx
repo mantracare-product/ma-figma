@@ -1318,6 +1318,12 @@ export default function Onboarding() {
     const savedWebsite = localStorage.getItem("signup_website") || "";
     const matchedCategory = (pricingSelection?.category || "AI Receptionist") as PlanCategoryType;
     const matchedTier = (pricingSelection?.tier || "Starter") as RecommendedTierType;
+    const resolvedCategory =
+      selectedIndustry.toLowerCase().includes("health") ||
+      selectedIndustry.toLowerCase().includes("clinic") ||
+      selectedIndustry.toLowerCase().includes("dental")
+        ? "Healthcare"
+        : selectedIndustry || "Healthcare";
     const currentOrgId =
       localStorage.getItem("mantra_active_org_id_v1") ||
       localStorage.getItem("signup_org_id") ||
@@ -1327,6 +1333,8 @@ export default function Onboarding() {
         orgData: {
           id: currentOrgId,
           name: cleanOrgName,
+          industry: selectedServiceCategory || selectedIndustry,
+          industryCategory: resolvedCategory,
           country: country.trim() || "India",
           currency: "INR",
           email: userEmail || "contact@mantraassist.com",

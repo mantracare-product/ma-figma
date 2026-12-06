@@ -20,6 +20,11 @@ import {
   getStoredPlans,
   assignPlanToWorkspace,
 } from "../../../lib/plansBillingStore";
+import {
+  addWorkspacePaymentMethod,
+  saveWorkspaceBillingAddress,
+  recordWorkspaceTransaction,
+} from "../../../lib/workspaceBillingDetailsStore";
 import { WorkspaceSetupLoader } from "../../components/auth/WorkspaceSetupLoader";
 
 export default function PaymentScreen() {
@@ -212,6 +217,33 @@ export default function PaymentScreen() {
 
         if (selectedPlan) {
           assignPlanToWorkspace(currentOrgId, selectedPlan.id, billingCycle, "INR");
+          if (paymentMethod === "card") {
+            const digits = cardNumber.replace(/\D/g, "");
+            const last4 = digits.slice(-4) || "1234";
+            const provider = digits.startsWith("5") ? "Mastercard" : "Visa";
+            addWorkspacePaymentMethod(currentOrgId, {
+              provider,
+              last4,
+              expiryDate: cardExpiry.replace(/\s+/g, "") || "12/28",
+              cardholderName: cardName.trim() || billingOrgName.trim(),
+              isDefault: true,
+            });
+          }
+          saveWorkspaceBillingAddress(currentOrgId, {
+            street: "",
+            city: "",
+            state: "",
+            postalCode: "",
+            country: "India",
+            billingName: billingOrgName.trim(),
+            billingEmail: userEmail,
+          });
+          recordWorkspaceTransaction(currentOrgId, {
+            category: "Plan",
+            description: `${selectedPlan.name} (${billingCycle === "yearly" ? "Yearly" : "Monthly"})`,
+            amount: `₹${amountDue.toLocaleString("en-IN")}`,
+            status: "Paid",
+          });
         }
 
         const isFromAdminInvite = Boolean(inviteSession);
@@ -249,9 +281,15 @@ export default function PaymentScreen() {
         // Clear pending payment flag & pricing flow selection
         localStorage.removeItem("pending_onboarding_payment");
         localStorage.removeItem("pricing_flow_selection");
+        localStorage.removeItem("verify_origin");
         localStorage.setItem("active_organization_name", billingOrgName.trim());
         localStorage.setItem("onboarding_complete", "true");
         sessionStorage.setItem("mantra_just_signed_up", "1");
+        Object.keys(sessionStorage).forEach((k) => {
+          if (k.startsWith("mantra_nurture_session_")) {
+            sessionStorage.removeItem(k);
+          }
+        });
 
         // Authenticate user
         login();

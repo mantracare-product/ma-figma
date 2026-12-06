@@ -842,9 +842,15 @@ export default function Overview() {
     });
   }, [tasks, user]);
 
-  // Most recent assigned tasks for banner (maximum 2)
+  // Most recent assigned tasks for banner (maximum 2, prioritizing Welcome then Setup Telephony)
   const displayedTasks = useMemo(() => {
-    return assignedTasks.slice(0, 2);
+    const priorityRank = (t: typeof assignedTasks[number]) => {
+      if (t.id === "tsk-demo-app-signup") return 0;
+      if (t.id === "tsk-demo-telephony-setup") return 1;
+      return 2;
+    };
+    const sorted = [...assignedTasks].sort((a, b) => priorityRank(a) - priorityRank(b));
+    return sorted.slice(0, 2);
   }, [assignedTasks]);
 
   // Most recent notifications for banner (maximum 2)

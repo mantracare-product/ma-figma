@@ -48,6 +48,8 @@ export default function Signup() {
     const categoryParam = searchParams.get("category");
     const tierParam = searchParams.get("tier");
     const cycleParam = searchParams.get("cycle") || "monthly";
+    const planIdParam = searchParams.get("planId");
+    const industryParam = searchParams.get("industry");
 
     if (!categoryParam || !tierParam) {
       // If user navigated directly to /signup without pricing params, do not enforce pricing flow
@@ -55,15 +57,12 @@ export default function Signup() {
     }
 
     const catLower = categoryParam.toLowerCase().trim();
-    let normalizedCategory = "AI Receptionist";
+    let normalizedCategory = categoryParam.trim();
     if (catLower.includes("scribe")) normalizedCategory = "AI Scribe";
-    else if (catLower.includes("ehr")) normalizedCategory = "AI EHR";
-    else if (catLower.includes("rcm")) normalizedCategory = "AI RCM";
+    else if (catLower.includes("ehr")) normalizedCategory = "EHR";
+    else if (catLower.includes("rcm")) normalizedCategory = "RCM";
+    else if (catLower === "crm" || catLower.includes("crm")) normalizedCategory = "CRM";
     else if (catLower.includes("reception")) normalizedCategory = "AI Receptionist";
-    else {
-      localStorage.removeItem("pricing_flow_selection");
-      return;
-    }
 
     // Clear stale invite session when entering through public pricing flow
     localStorage.removeItem("active_invite_session");
@@ -72,42 +71,69 @@ export default function Signup() {
     let normalizedTier: PlanTier = "Starter";
     if (tierLower === "growth") normalizedTier = "Growth";
     else if (tierLower === "scale" || tierLower === "pro" || tierLower === "professional") normalizedTier = "Professional";
-    else if (tierLower === "custom" || tierLower === "enterprise") normalizedTier = "Custom";
+    else if (tierLower === "custom" || tierLower === "enterprise") normalizedTier = "Enterprise";
     else if (tierLower === "free") normalizedTier = "Free";
     else if (tierLower === "starter") normalizedTier = "Starter";
-    else {
-      normalizedTier = "Starter";
-    }
 
     // Validate plan against active plans from admin
     const plans = getStoredPlans();
-    const matchedPlan = plans.find((p) => {
-      const pCat = (p.category || "").toLowerCase();
-      const pTier = (p.tier || "").toLowerCase();
-      const catMatch =
-        (normalizedCategory === "AI Receptionist" && pCat.includes("reception")) ||
-        (normalizedCategory === "AI Scribe" && pCat.includes("scribe")) ||
-        (normalizedCategory === "AI EHR" && pCat.includes("ehr")) ||
-        (normalizedCategory === "AI RCM" && pCat.includes("rcm"));
-      const tierMatch =
+    const normInd = (industryParam || "").toLowerCase().trim();
+    const normCatLower = normalizedCategory.toLowerCase();
+
+    const matchesCategory = (pCatRaw: string) => {
+      const pCat = (pCatRaw || "").toLowerCase().trim();
+      return (
+        pCat === normCatLower ||
+        pCat.includes(catLower) ||
+        catLower.includes(pCat) ||
+        (normCatLower === "ehr" && pCat.includes("ehr")) ||
+        (normCatLower === "rcm" && pCat.includes("rcm")) ||
+        (normCatLower === "crm" && pCat.includes("crm"))
+      );
+    };
+
+    const matchesTier = (pTierRaw: string) => {
+      const pTier = (pTierRaw || "").toLowerCase().trim();
+      return (
         pTier === normalizedTier.toLowerCase() ||
         (normalizedTier === "Professional" && (pTier === "professional" || pTier === "scale")) ||
-        (normalizedTier === "Growth" && pTier === "growth");
-      return catMatch && tierMatch && p.isActive !== false;
-    });
+        (normalizedTier === "Enterprise" && (pTier === "enterprise" || pTier === "custom")) ||
+        (normalizedTier === "Growth" && pTier === "growth")
+      );
+    };
+
+    const matchedById = planIdParam
+      ? plans.find((p) => p.id === planIdParam && p.isActive !== false)
+      : undefined;
+
+    const matchedByIndustry = normInd
+      ? plans.find(
+          (p) =>
+            p.isActive !== false &&
+            (p.industryCategory || p.targetCategory || "").toLowerCase().trim() === normInd &&
+            matchesCategory(p.category) &&
+            matchesTier(p.tier)
+        )
+      : undefined;
+
+    const matchedPlan =
+      matchedById ||
+      matchedByIndustry ||
+      plans.find((p) => p.isActive !== false && matchesCategory(p.category) && matchesTier(p.tier));
 
     const finalPlan =
       matchedPlan ||
-      plans.find((p) => (p.category || "").toLowerCase().includes(catLower) && p.isActive !== false) ||
+      plans.find((p) => p.isActive !== false && matchesCategory(p.category)) ||
       plans[0];
 
     if (finalPlan) {
       const selection = {
-        category: normalizedCategory,
+        category: finalPlan.category || normalizedCategory,
         tier: finalPlan.tier,
         cycle: cycleParam === "yearly" ? "yearly" : "monthly",
         planId: finalPlan.id,
         planName: finalPlan.name,
+        industryCategory: industryParam || finalPlan.industryCategory || finalPlan.targetCategory || "Healthcare",
       };
       localStorage.setItem("pricing_flow_selection", JSON.stringify(selection));
     } else {

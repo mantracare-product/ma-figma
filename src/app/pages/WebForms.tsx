@@ -1042,7 +1042,13 @@ export default function WebForms() {
 
     let resolvedClientId = "";
 
-    if (form.autoCreateClient) {
+    // Contact Settings: legacy forms (no explicit flag) keep creating contacts when autoCreateClient is on
+    const canCreateContact = form.createContactIfMissing ?? Boolean(form.autoCreateClient);
+    const assignProcessEachSubmission = Boolean(form.autoCreateClient) && Boolean(form.autoCreateProcessId);
+    const newProcessRecordId = `PRC-${Date.now().toString(36).toUpperCase()}`;
+    const processStage = form.autoCreateStageId || "Initial Contact";
+
+    if (canCreateContact || assignProcessEachSubmission) {
       // Try to find matching client by email
       const existing = clients.find(c =>
         (submittedEmail && c.email.toLowerCase() === submittedEmail.toLowerCase()) ||
@@ -1082,10 +1088,32 @@ export default function WebForms() {
           }
         });
 
+        // Assign a brand-new process record to the contact on every submission
+        if (assignProcessEachSubmission) {
+          const procName = form.autoCreateProcessId as string;
+          const records = Array.isArray((updated as any).processRecords) ? (updated as any).processRecords : [];
+          (updated as any).processRecords = [
+            ...records,
+            {
+              id: newProcessRecordId,
+              process: procName,
+              stage: processStage,
+              formId: form.id,
+              createdAt: new Date().toISOString(),
+              fields: Object.fromEntries(
+                Object.entries(fieldValues).map(([k, v]) => [k.startsWith("submit-") ? k.slice(7) : k, v])
+              ),
+            },
+          ];
+          updated.processes = Array.from(new Set([...(updated.processes || []), procName]));
+          updated.stage = `${procName}: ${processStage}`;
+          updatedAny = true;
+        }
+
         if (updatedAny) {
           setClients(prev => prev.map(c => c.id === existing.id ? updated : c));
         }
-      } else {
+      } else if (canCreateContact) {
         // Auto-create a new Client
         const newId = `CL-${String(Date.now()).slice(-6)}`;
 
@@ -1143,6 +1171,21 @@ export default function WebForms() {
         });
 
         (newClient as any).visibleFieldKeys = visibleKeys;
+        if (form.contactCategory) (newClient as any).contactCategory = form.contactCategory;
+        if (assignProcessEachSubmission) {
+          (newClient as any).processRecords = [
+            {
+              id: newProcessRecordId,
+              process: form.autoCreateProcessId,
+              stage: processStage,
+              formId: form.id,
+              createdAt: new Date().toISOString(),
+              fields: Object.fromEntries(
+                Object.entries(fieldValues).map(([k, v]) => [k.startsWith("submit-") ? k.slice(7) : k, v])
+              ),
+            },
+          ];
+        }
 
         setClients(prev => [newClient, ...prev]);
         resolvedClientId = newId;

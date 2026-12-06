@@ -787,8 +787,48 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
         resource: {
           type: "video",
           source: "url",
-          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+          value: "https://youtu.be/211UG5b9swI",
           name: "Telephony Setup",
+        },
+      },
+    ],
+  }),
+  buildDemoPopupTask({
+    id: "tsk-demo-telephony-setup",
+    code: "TSK-200",
+    title: "Setup AI Telephony & Call Routing",
+    description: "Connect your clinic phone number and configure 24/7 AI call answering and escalation.",
+    surface: "client",
+    trigger: { event: "on_signup" },
+    targetRole: "All Users",
+    isImportant: true,
+    observers: [{ id: "obs-demo-1", name: "Dr. Alistair Mehta", role: "Lead Physician" }],
+    items: [
+      {
+        id: "demo-200-1",
+        title: "Connect your primary phone number",
+        description: "Provision a local or toll-free number or forward your existing clinic line.",
+        checklistId: "chk-200-1",
+        checklistTitle: "1. Phone Line",
+        isImportant: true,
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://youtu.be/211UG5b9swI",
+          name: "Telephony Setup Guide",
+        },
+      },
+      {
+        id: "demo-200-2",
+        title: "Configure greeting & after-hours routing",
+        description: "Set your AI receptionist greeting, escalation rules, and voicemail fallback.",
+        checklistId: "chk-200-1",
+        checklistTitle: "1. Phone Line",
+        resource: {
+          type: "video",
+          source: "url",
+          value: "https://youtu.be/211UG5b9swI",
+          name: "Call Routing Walkthrough",
         },
       },
     ],
@@ -814,7 +854,7 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
         resource: {
           type: "video",
           source: "url",
-          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+          value: "https://youtu.be/211UG5b9swI",
           name: "Feature Highlights Video",
         },
       },
@@ -875,7 +915,7 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
         resource: {
           type: "video",
           source: "url",
-          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+          value: "https://youtu.be/211UG5b9swI",
           name: "Patient Directory Tour",
         },
       },
@@ -960,7 +1000,7 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
         resource: {
           type: "video",
           source: "url",
-          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+          value: "https://youtu.be/211UG5b9swI",
           name: "AI Scribe Demo",
         },
       },
@@ -1036,7 +1076,7 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
         resource: {
           type: "video",
           source: "url",
-          value: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+          value: "https://youtu.be/211UG5b9swI",
           name: "Patient Portal Tour",
         },
       },
@@ -1129,7 +1169,7 @@ const DEMO_MANAGEMENT_TASKS: TaskEntity[] = [
   }),
 ];
 
-INITIAL_TASKS.push(...DEMO_MANAGEMENT_TASKS);
+INITIAL_TASKS.unshift(...DEMO_MANAGEMENT_TASKS);
 
 export function getPersonTaskProgress(task: TaskEntity, personIdOrName?: string) {
   const items = task.studioItems || [];

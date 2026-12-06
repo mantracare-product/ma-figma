@@ -43,7 +43,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Tasks Works",
     description:
       "Tasks help you delegate operational assignments, track clinical checklists, and coordinate with team members across workflow stages.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/tasks",
     bullets: [
       "Track personal assignments in 'My Tasks' and delegated assignments in 'Tasks by me'",
@@ -62,7 +62,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Contacts Works",
     description:
       "Manage patients, leads, and external partners with complete clinical history, communication logs, and custom intake fields.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/contacts",
     bullets: [
       "View unified contact profiles with timeline activity and documents",
@@ -80,7 +80,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Appointments Works",
     description:
       "Schedule consultations, manage provider availability, and automate reminders across in-person and telehealth visits.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/appointments",
     bullets: [
       "Book and reschedule visits across calendar, day, and list views",
@@ -98,7 +98,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Process Works",
     description:
       "Track every client and operational workflow across customizable stages with automated triggers and stage-level SLAs.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/process",
     bullets: [
       "Visualize pipeline progress across Kanban and list layouts",
@@ -116,7 +116,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Chats Works",
     description:
       "Collaborate across SMS, WhatsApp, email, and web chat from a single unified inbox with AI-assisted replies.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/chats",
     bullets: [
       "Respond across channels without switching tools",
@@ -134,7 +134,7 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
     title: "How Call Logs Works",
     description:
       "Review inbound and outbound call recordings, AI transcripts, call outcomes, and automated follow-up actions.",
-    videoUrl: "",
+    videoUrl: "https://youtu.be/211UG5b9swI",
     resourceLink: "/guide/call-logs",
     bullets: [
       "Listen to call recordings and inspect AI-generated summaries",

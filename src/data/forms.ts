@@ -33,7 +33,9 @@ export type Form = {
   description: string;
   createdAt: string;
   lastUpdated?: string;
-  autoCreateClient?: boolean;
+  autoCreateClient?: boolean; // Contact Settings: assign a new Process on every submission
+  contactCategory?: string; // Category assigned to contacts created by this form
+  createContactIfMissing?: boolean; // Contact Settings: create contact if it does not exist
   autoCreateProcessId?: string;
   autoCreateStageId?: string;
 

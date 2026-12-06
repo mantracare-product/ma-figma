@@ -34,6 +34,8 @@ import {
 import { toast } from "sonner";
 import {
   WorkspaceSubscription,
+  isFreeTrialTier,
+  isEnterpriseTier,
   CreditPackage,
   TeamMemberPack,
   GlobalBillingSettings,
@@ -121,18 +123,15 @@ export default function WorkspaceBillingOverviewTab({
     (p) => p.id === sub?.planId || (sub?.planName && p.name.toLowerCase() === sub.planName.toLowerCase())
   );
 
-  const isFreePlan = (sub?.tier || "").toLowerCase() === "free";
+  const isFreePlan = isFreeTrialTier(sub?.tier);
+  const trialDays = sub?.trialDurationDays || currentPlanObj?.trialDurationDays || 14;
   const hasPlan = Boolean(
     sub?.status === "Active" ||
+      sub?.status === "Trial" ||
       (sub?.planName && sub.planName !== "No Plan Assigned")
   );
-  const freeCategory = formatCategoryWithPrefix(
-    activeOrganization?.default_category ||
-    sub?.activePlans?.[0]?.category ||
-    "AI Receptionist"
-  );
   const planName = isFreePlan
-    ? `Free Plan · ${freeCategory}`
+    ? "Free Trial"
     : getSubscriptionDisplayPlanName(sub);
   const currencySymbol = sub?.currencySymbol || "$";
   const planRate = isFreePlan
@@ -384,7 +383,25 @@ export default function WorkspaceBillingOverviewTab({
               className="text-sm font-semibold text-slate-800 text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
-              {planCredits.toLocaleString()} credits / month · renewed monthly
+              {isFreePlan
+                ? `${planCredits.toLocaleString()} trial credits · valid for ${trialDays} days`
+                : `${planCredits.toLocaleString()} credits / ${isYearly ? "year" : "month"}`}
+            </span>
+          </div>
+
+          {/* Row 4b: Billing Cycle */}
+          <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span
+              className="text-sm font-medium text-slate-500"
+              style={{ fontFamily: "Outfit, sans-serif" }}
+            >
+              Billing Cycle
+            </span>
+            <span
+              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              style={{ fontFamily: "DM Sans, sans-serif" }}
+            >
+              {isFreePlan ? `One-time (${trialDays}-day trial)` : isYearly ? "Yearly" : "Monthly"}
             </span>
           </div>
 
@@ -432,10 +449,10 @@ export default function WorkspaceBillingOverviewTab({
               className="text-sm font-bold text-slate-900 text-left sm:text-right"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              {(sub?.tier || currentPlanObj?.tier || "").toLowerCase() === "custom"
+              {isEnterpriseTier(sub?.tier || currentPlanObj?.tier)
                 ? "Custom"
                 : isFreePlan && extraSeats === 0
-                ? "Free ($0) / month"
+                ? `Free Trial (${trialDays} days)`
                 : `${currencySymbol}${(((sub?.amount ?? currentPlanObj?.countryPricing?.[0]?.monthlyPrice ?? 0)) + extraSeats * (globalSettings.defaultPricePerExtraMember || 20)).toLocaleString()} / ${isYearly ? "year" : "month"}`}
             </span>
           </div>

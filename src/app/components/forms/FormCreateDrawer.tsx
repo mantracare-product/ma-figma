@@ -38,9 +38,6 @@ export default function FormCreateDrawer({
   const [formType, setFormType] = useState<"standard" | "intake" | "meta-ads">("standard");
   const [category, setCategory] = useState("Healthcare");
 
-  // Client mode: auto-create client settings
-  const [autoCreateClient, setAutoCreateClient] = useState(true);
-
   // Admin mode: scoping & permissions
   const [scopingRules, setScopingRules] = useState<ScopingRule[]>([]);
   const [roles, setRoles] = useState<string[]>(["admin", "manager", "reception"]);
@@ -81,7 +78,6 @@ export default function FormCreateDrawer({
       createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
       lastUpdated: new Date().toISOString(),
       category,
-      autoCreateClient: !isAdmin ? autoCreateClient : undefined,
       scopingRules: isAdmin && scopingRules.length > 0 ? scopingRules : undefined,
       roles: isAdmin ? roles : undefined,
       permissions: isAdmin ? permissions : undefined,
@@ -233,31 +229,6 @@ export default function FormCreateDrawer({
                     </div>
                   );
                 })}
-              </div>
-            </div>
-          )}
-
-          {/* Client Mode: Auto-create Client Toggle */}
-          {!isAdmin && (
-            <div className="bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xs font-semibold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Auto-create or match contact record
-                  </h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Automatically create a new Contact or update existing profile upon submission.
-                  </p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-3">
-                  <input
-                    type="checkbox"
-                    checked={autoCreateClient}
-                    onChange={(e) => setAutoCreateClient(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
               </div>
             </div>
           )}

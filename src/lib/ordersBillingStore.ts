@@ -819,3 +819,109 @@ export function useAdminInvoicesData() {
   return { invoices, refresh };
 }
 
+export function recordWorkspaceBillingFromPlan(params: {
+  orgId: string;
+  orgName: string;
+  planId: string;
+  planName: string;
+  billingCycle: BillingCycle;
+  amount: number;
+  currency: string;
+  creditsIncluded: number;
+  isFreeTrial: boolean;
+  trialDurationDays?: number;
+  paymentMethod?: string;
+}): void {
+  const {
+    orgId,
+    orgName,
+    planId,
+    planName,
+    billingCycle,
+    amount,
+    currency,
+    creditsIncluded,
+    isFreeTrial,
+    trialDurationDays = 14,
+    paymentMethod = "Card •••• 1234",
+  } = params;
+
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const orgCode = (orgName || "ORG")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(0, 4)
+    .toUpperCase() || "ORG";
+
+  const subs = getStoredSubscriptions();
+  const existingSubIdx = subs.findIndex((s) => s.orgId === orgId);
+  const trialEndsDate = isFreeTrial
+    ? new Date(now.getTime() + Math.max(1, trialDurationDays) * 86400000).toISOString()
+    : undefined;
+  const renewalDate = isFreeTrial
+    ? trialEndsDate!
+    : new Date(now.getTime() + (billingCycle === "Yearly" ? 365 : 30) * 86400000).toISOString();
+
+  const nextSub: AdminSubscriptionItem = {
+    id: existingSubIdx >= 0 ? subs[existingSubIdx].id : `SUB-${Math.floor(1000 + Math.random() * 9000)}`,
+    orgId,
+    orgName,
+    orgCode,
+    planId,
+    planName,
+    billingCycle,
+    status: isFreeTrial ? "Trial" : "Active",
+    startDate: existingSubIdx >= 0 ? subs[existingSubIdx].startDate : nowIso,
+    renewalDate,
+    trialEndsDate,
+    mrr: isFreeTrial ? 0 : billingCycle === "Yearly" ? Math.round(amount / 12) : amount,
+    creditsIncluded,
+    creditsUsed: existingSubIdx >= 0 ? subs[existingSubIdx].creditsUsed : 0,
+    additionalNumbers: existingSubIdx >= 0 ? subs[existingSubIdx].additionalNumbers : 0,
+  };
+
+  if (existingSubIdx >= 0) {
+    subs[existingSubIdx] = nextSub;
+  } else {
+    subs.unshift(nextSub);
+  }
+  saveStoredSubscriptions(subs);
+
+  // Only create an Order when it is a PAID plan (never for Free Trial)
+  if (!isFreeTrial && amount > 0) {
+    const orders = getStoredOrders();
+    const newOrder: AdminOrderItem = {
+      id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+      orgId,
+      orgName,
+      orgCode,
+      type: "New plan",
+      items: [
+        {
+          id: `item-${Date.now()}`,
+          title: `${planName} (${billingCycle})`,
+          quantity: 1,
+          unitPrice: amount,
+          total: amount,
+        },
+      ],
+      amount,
+      currency,
+      paymentStatus: "Paid",
+      orderStatus: "Completed",
+      paymentMethod,
+      createdDate: nowIso,
+      timeline: [
+        {
+          date: nowIso,
+          status: "Completed",
+          note: `Paid ${currency} ${amount.toLocaleString()} for ${planName}`,
+          actor: orgName,
+        },
+      ],
+    };
+    orders.unshift(newOrder);
+    saveStoredOrders(orders);
+  }
+}
+

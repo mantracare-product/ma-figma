@@ -42,6 +42,7 @@ import {
   PublicComparisonGroup,
   getPublicPricingData,
 } from "../../lib/plansBillingStore";
+import { INITIAL_CATEGORIES } from "../../data/industryReferenceData";
 
 const FAQ_ITEMS = [
   {
@@ -81,6 +82,7 @@ const AUDIENCE_BY_TIER: Record<string, string> = {
   growth: "For busy growing healthcare clinics",
   scale: "For multi-specialty & hospital networks",
   custom: "For large hospital health systems",
+  enterprise: "For large organizations & multi-site networks",
 };
 
 export default function Pricing() {
@@ -90,8 +92,29 @@ export default function Pricing() {
   // Cadence: monthly or yearly
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
 
-  // Selected product tab
-  const [selectedProductId, setSelectedProductId] = useState<string>("receptionist");
+  // Selected industry category
+  const [selectedIndustry, setSelectedIndustry] = useState<string>(() => {
+    try {
+      const ind = new URLSearchParams(window.location.search).get("industry");
+      if (ind && INITIAL_CATEGORIES.some((c) => c.name.toLowerCase() === ind.toLowerCase())) {
+        return INITIAL_CATEGORIES.find((c) => c.name.toLowerCase() === ind.toLowerCase())!.name;
+      }
+    } catch {}
+    return "Healthcare";
+  });
+
+  // Selected product tab (supports ?category= query param from UpgradeFeatureModal)
+  const [selectedProductId, setSelectedProductId] = useState<string>(() => {
+    try {
+      const cat = new URLSearchParams(window.location.search).get("category")?.toLowerCase() || "";
+      if (cat.includes("ehr")) return "ehr";
+      if (cat.includes("rcm")) return "rcm";
+      if (cat.includes("scribe")) return "scribe";
+      if (cat.includes("crm")) return "crm";
+      if (cat.includes("reception")) return "receptionist";
+    } catch {}
+    return "receptionist";
+  });
 
   // Expanded FAQ items
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(null);
@@ -101,39 +124,25 @@ export default function Pricing() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const loadData = async () => {
+  const loadData = async (industry = selectedIndustry) => {
     setIsLoading(true);
     setFetchError(null);
     try {
-      // First attempt to fetch from endpoint
-      const res = await fetch("/api/public/pricing");
-      if (res.ok) {
-        const json: PublicPricingData = await res.json();
-        if (json && json.products && json.products.length > 0) {
-          setPricingData(json);
-          setIsLoading(false);
-          return;
-        }
+      const data = getPublicPricingData(industry);
+      setPricingData(data);
+      if (data.products.length > 0 && !data.products.some((p) => p.id === selectedProductId)) {
+        setSelectedProductId(data.products[0].id);
       }
-      // Direct store fallback
-      const fallback = getPublicPricingData();
-      setPricingData(fallback);
       setIsLoading(false);
-    } catch (err: any) {
-      try {
-        const fallback = getPublicPricingData();
-        setPricingData(fallback);
-        setIsLoading(false);
-      } catch (innerErr) {
-        setFetchError("Unable to load pricing plans. Please check your connection and try again.");
-        setIsLoading(false);
-      }
+    } catch (innerErr) {
+      setFetchError("Unable to load pricing plans. Please check your connection and try again.");
+      setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    loadData(selectedIndustry);
+  }, [selectedIndustry]);
 
   const handleScrollToPlans = () => {
     if (plansSectionRef.current) {
@@ -142,9 +151,11 @@ export default function Pricing() {
   };
 
   const handleGetStarted = (plan: PublicPricingPlan, product: PublicPricingProduct) => {
-    const catSlug = product.id; // "receptionist", "scribe", "ehr", "rcm"
-    const tierSlug = plan.tier.toLowerCase(); // "starter", "growth", "scale", "custom"
-    navigate(`/signup?category=${encodeURIComponent(catSlug)}&tier=${encodeURIComponent(tierSlug)}&cycle=${billingCycle}`);
+    const catSlug = product.name || product.id;
+    const tierSlug = plan.tier.toLowerCase(); // "starter", "growth", "scale", "custom", "enterprise"
+    navigate(
+      `/signup?category=${encodeURIComponent(catSlug)}&tier=${encodeURIComponent(tierSlug)}&cycle=${billingCycle}&planId=${encodeURIComponent(plan.id)}&industry=${encodeURIComponent(selectedIndustry)}`
+    );
   };
 
   // Find currently active product
@@ -216,7 +227,7 @@ export default function Pricing() {
           <p className="text-sm text-slate-500">{fetchError}</p>
           <button
             type="button"
-            onClick={loadData}
+            onClick={() => loadData(selectedIndustry)}
             className="px-6 py-2.5 bg-[#1456F0] hover:bg-[#2563EB] text-white text-sm font-semibold rounded-full shadow-sm transition-all cursor-pointer"
           >
             Retry
@@ -248,8 +259,8 @@ export default function Pricing() {
               3. CONTROLS: CADENCE TOGGLE & PRODUCT TABS
               ───────────────────────────────────────────────────────────── */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            {/* Monthly / Yearly Cadence Toggle */}
-            <div className="flex items-center justify-center">
+            {/* Monthly / Yearly Cadence Toggle + Industry Selector */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <div className="inline-flex items-center p-1.5 bg-slate-100 rounded-full border border-slate-200/80 shadow-2xs">
                 <button
                   type="button"
@@ -278,6 +289,19 @@ export default function Pricing() {
                   </span>
                 </button>
               </div>
+
+              <select
+                value={selectedIndustry}
+                onChange={(e) => setSelectedIndustry(e.target.value)}
+                aria-label="Industry category"
+                className="px-4 py-2.5 bg-white border border-slate-200 rounded-full text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs outline-none focus:border-[#1456F0] cursor-pointer"
+              >
+                {INITIAL_CATEGORIES.filter((c) => c.isActive).map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Product Tabs: AI Receptionist, AI Scribe, AI EHR, AI RCM */}
@@ -411,7 +435,7 @@ export default function Pricing() {
                               Everything in Starter, plus:
                             </p>
                           )}
-                          {plan.tier.toLowerCase() === "scale" && (
+                          {(plan.tier.toLowerCase() === "scale" || isCustom) && (
                             <p className="text-xs font-bold text-slate-900">
                               Everything in Growth, plus:
                             </p>

@@ -17,6 +17,8 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
+import { useSearchParams } from "react-router";
+import { CheckCircle2, Lock } from "lucide-react";
 import {
   CreditCard,
   Coins,
@@ -61,9 +63,20 @@ import {
   removeFromCart,
   clearCart,
   checkoutCart,
+  isFreeTrialTier,
+  isEnterpriseTier,
   PLANS_BILLING_CHANGED_EVENT,
   CART_CHANGED_EVENT,
 } from "../../../lib/plansBillingStore";
+import {
+  getWorkspacePaymentMethods,
+  addWorkspacePaymentMethod,
+  getWorkspaceBillingAddress,
+  saveWorkspaceBillingAddress,
+  recordWorkspaceTransaction,
+  SavedPaymentMethod,
+  WorkspaceBillingAddress,
+} from "../../../lib/workspaceBillingDetailsStore";
 import {
   normalizeCategoryToTabName,
   isPlanMatchingRecommendedTier,
@@ -72,6 +85,7 @@ import { useOrganization } from "../../context/OrganizationContext";
 
 export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHeader?: boolean } = {}) {
   const { activeOrganization, organizations, setActiveOrganization } = useOrganization();
+  const [searchParams] = useSearchParams();
 
   const [plans, setPlans] = useState<IndustryPlan[]>([]);
   const [creditPackages, setCreditPackages] = useState<CreditPackage[]>([]);
@@ -81,27 +95,32 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
   // Scope-filtered categories for this workspace
   const availableCategories = useMemo(() => {
-    const scopeRules = activeOrganization?.industryCategory
-      ? [
-          {
-            id: "org-scope",
-            industryCategory: activeOrganization.industryCategory,
-            industries: activeOrganization.industry ? [activeOrganization.industry] : [],
-            locations: activeOrganization.location ? [activeOrganization.location] : [],
-          },
-        ]
-      : undefined;
-    const matching = getPlanCategoriesForScope(scopeRules, activeOrganization?.industryCategory);
-    const names = matching
-      .filter((c) => c.name !== "Internal" && c.name !== "Onboarding")
-      .map((c) => c.name);
-    return names.length > 0 ? names : Array.from(PLAN_CATEGORIES).filter((c) => c !== "Internal" && c !== "Onboarding");
+    const fallbackInd = activeOrganization?.industryCategory || "Healthcare";
+    const scopeRules = [
+      {
+        id: "org-scope",
+        industryCategory: fallbackInd,
+        industries: activeOrganization?.industry ? [activeOrganization.industry] : [],
+        locations: activeOrganization?.location ? [activeOrganization.location] : [],
+      },
+    ];
+    const matching = getPlanCategoriesForScope(scopeRules, fallbackInd);
+    const names = Array.from(
+      new Set(
+        matching
+          .filter((c) => c.name !== "Internal" && c.name !== "Onboarding")
+          .map((c) => c.name)
+      )
+    );
+    return names.length > 0 ? names : Array.from(PLAN_CATEGORIES);
   }, [activeOrganization?.industryCategory, activeOrganization?.industry, activeOrganization?.location]);
 
   // Category filter state (strictly category-wise: "AI Receptionist", "AI Scribe", "EHR", "RCM")
   // Preselect category tab that matches default_category on first open.
   // Existing organizations with no saved answers open Plans on the first tab as it does today.
   const [selectedCategory, setSelectedCategory] = useState<string>(() => {
+    const qCat = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "").get("category");
+    if (qCat) return normalizeCategoryToTabName(qCat);
     if (activeOrganization?.default_category) {
       return normalizeCategoryToTabName(activeOrganization.default_category);
     }
@@ -109,12 +128,18 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
   });
 
   useEffect(() => {
+    const qCat = searchParams.get("category");
+    if (qCat) {
+      const matched = availableCategories.find((c) => isCategoryMatch(qCat, c));
+      setSelectedCategory(matched || normalizeCategoryToTabName(qCat));
+      return;
+    }
     if (activeOrganization?.default_category) {
       setSelectedCategory(normalizeCategoryToTabName(activeOrganization.default_category));
     } else if (availableCategories.length > 0 && !availableCategories.some((c) => isCategoryMatch(selectedCategory, c))) {
       setSelectedCategory(availableCategories[0]);
     }
-  }, [activeOrganization?.id, activeOrganization?.default_category, availableCategories]);
+  }, [activeOrganization?.id, activeOrganization?.default_category, availableCategories, searchParams]);
 
   // Cart modal/slide-over state
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -172,6 +197,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
   // Apply Scope-based visibility filtering & Tier positioning
   const scopedPlanItems = useMemo(() => {
     const available = getAvailablePlansForWorkspace(plans, {
+      workspaceId: activeOrganization?.id,
       id: activeOrganization?.id,
       industryCategory: activeOrganization?.industryCategory,
       industry: activeOrganization?.industry,
@@ -183,10 +209,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
     // 1. Free plan is an onboarding plan and is NOT shown on the plans page
     let visiblePlans = available.filter(
-      ({ plan }) => (plan.tier || "").toLowerCase() !== "free"
+      ({ plan }) => !isFreeTrialTier(plan.tier) && !plan.isHiddenFromPublicPricing
     );
 
-    // Filter strictly by selected category ("AI Receptionist", "AI Scribe", "EHR", "RCM")
+    // Filter strictly by selected category ("AI Receptionist", "CRM", "EHR", "RCM")
     if (selectedCategory) {
       visiblePlans = visiblePlans.filter(
         ({ plan }) => isCategoryMatch(plan.category, selectedCategory)
@@ -197,7 +223,8 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     // display all active plans for that category so the tenant workspace is never locked out
     if (visiblePlans.length === 0 && plans.length > 0) {
       const fallbackActive = plans
-        .filter((p) => p.isActive && !p.isInternalStaffOnly && (p.tier || "").toLowerCase() !== "free")
+        .filter((p) => p.isActive && !p.isInternalStaffOnly && !isFreeTrialTier(p.tier) && !p.isHiddenFromPublicPricing)
+        .filter((p) => !(isEnterpriseTier(p.tier) && p.organizationId && p.organizationId !== activeOrganization?.id))
         .filter((p) => !selectedCategory || isCategoryMatch(p.category, selectedCategory));
 
       if (fallbackActive.length > 0) {
@@ -216,7 +243,45 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       }
     }
 
-    // 2. Tier decides the positioning of the cards: Starter > Professional > Enterprise > Custom
+    // Always include an Enterprise card in every category
+    const hasEnterprise = visiblePlans.some(({ plan }) => isEnterpriseTier(plan.tier));
+    if (!hasEnterprise) {
+      const targetCurrency = activeOrganization?.currency || "INR";
+      const fallbackPricing =
+        DEFAULT_COUNTRY_PRICING.find((c) => c.currency === targetCurrency) || DEFAULT_COUNTRY_PRICING[0];
+      visiblePlans.push({
+        plan: {
+          id: `enterprise-contact-${(selectedCategory || "general").toLowerCase().replace(/\s+/g, "-")}`,
+          name: `${selectedCategory || "MantraAssist"} Enterprise`,
+          category: selectedCategory || "AI Receptionist",
+          tier: "Enterprise",
+          industryCategory: activeOrganization?.industryCategory || "Healthcare",
+          targetCategory: activeOrganization?.industryCategory || "Global",
+          description: "Custom pricing, dedicated SLA, and tailored multi-location AI workflows.",
+          includedSeats: 25,
+          monthlyCredits: 25000,
+          yearlyCredits: 300000,
+          isActive: true,
+          isPopular: false,
+          isInternalStaffOnly: false,
+          features: [
+            "Custom team seats & roles",
+            "Custom monthly & annual credit volume",
+            "Dedicated account manager & SLA",
+            "Custom integrations & security review",
+          ],
+          modules: ["clients", "appointments", "telephony", "messaging", "workflows", "documents", "billing", "scribe"],
+          linkedProcessTemplates: [],
+          countryPricing: [fallbackPricing],
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        pricing: fallbackPricing,
+        isIndustrySpecific: false,
+      });
+    }
+
+    // 2. Tier decides the positioning of the cards: Starter > Growth > Enterprise
     return visiblePlans.sort((a, b) => {
       const tierA = (a.plan.tier || "").toLowerCase();
       const tierB = (b.plan.tier || "").toLowerCase();
@@ -226,13 +291,131 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     });
   }, [plans, activeOrganization, selectedCategory]);
 
-  // Handle plan selection / upgrade
-  const handleSelectPlan = (plan: IndustryPlan) => {
+  // Subscribe & Payment Drawer State
+  const [subscribeTarget, setSubscribeTarget] = useState<{
+    plan: IndustryPlan;
+    pricing: typeof DEFAULT_COUNTRY_PRICING[number];
+  } | null>(null);
+  const [drawerPhase, setDrawerPhase] = useState<"form" | "processing" | "verified">("form");
+  const [savedCards, setSavedCards] = useState<SavedPaymentMethod[]>([]);
+  const [selectedCardId, setSelectedCardId] = useState<string>("");
+  const [attachNewCard, setAttachNewCard] = useState(false);
+  const [newCard, setNewCard] = useState({ cardholderName: "", cardNumber: "", expiry: "", cvc: "" });
+  const [savedAddress, setSavedAddress] = useState<WorkspaceBillingAddress | null>(null);
+  const [editingBillingInDrawer, setEditingBillingInDrawer] = useState(false);
+  const [drawerBillingForm, setDrawerBillingForm] = useState<WorkspaceBillingAddress>({
+    street: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: activeOrganization?.country || "India",
+  });
+
+  // Handle plan selection / upgrade -> opens Subscribe Payment Drawer
+  const handleSelectPlan = (plan: IndustryPlan, pricingOverride?: typeof DEFAULT_COUNTRY_PRICING[number]) => {
     if (!activeOrganization?.id) return;
-    const currency = activeOrganization.currency || "USD";
-    const updated = assignPlanToWorkspace(activeOrganization.id, plan.id, billingCycle, currency);
-    setSubscription(updated);
-    toast.success(`Switched to ${plan.name} (${billingCycle}) with ${plan.includedSeats || 1} team seats! ✓`);
+    if (plan.id.startsWith("enterprise-contact-")) {
+      toast.success(`Enterprise request noted for ${plan.name}. Our team will contact you with custom pricing.`);
+      return;
+    }
+    const cards = getWorkspacePaymentMethods(activeOrganization.id);
+    const addr = getWorkspaceBillingAddress(activeOrganization.id);
+    const hasAddr = Boolean(addr && (addr.street || addr.city || addr.billingName));
+    setSavedCards(cards);
+    setSelectedCardId(cards.find((c) => c.isDefault)?.id || cards[0]?.id || "");
+    setAttachNewCard(cards.length === 0);
+    setNewCard({ cardholderName: "", cardNumber: "", expiry: "", cvc: "" });
+    setSavedAddress(hasAddr ? addr : null);
+    setEditingBillingInDrawer(!hasAddr);
+    setDrawerBillingForm(
+      addr || {
+        street: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        country: activeOrganization.country || "India",
+      }
+    );
+    setDrawerPhase("form");
+    setSubscribeTarget({
+      plan,
+      pricing: pricingOverride || plan.countryPricing?.[0] || DEFAULT_COUNTRY_PRICING[0],
+    });
+  };
+
+  const handleConfirmSubscribePayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeOrganization?.id || !subscribeTarget) return;
+    const orgId = activeOrganization.id;
+
+    if (attachNewCard || savedCards.length === 0) {
+      const digits = newCard.cardNumber.replace(/\D/g, "");
+      if (digits.length < 12) {
+        toast.error("Please enter a valid card number");
+        return;
+      }
+      if (!newCard.expiry.trim()) {
+        toast.error("Please enter card expiry (MM/YY)");
+        return;
+      }
+      if (newCard.cvc.trim().length < 3) {
+        toast.error("Please enter a valid CVC");
+        return;
+      }
+      if (!newCard.cardholderName.trim()) {
+        toast.error("Please enter the cardholder name");
+        return;
+      }
+    }
+
+    if (editingBillingInDrawer && !drawerBillingForm.street.trim() && !drawerBillingForm.city.trim()) {
+      toast.error("Please add your billing address details");
+      return;
+    }
+
+    setDrawerPhase("processing");
+
+    const { plan, pricing } = subscribeTarget;
+    setTimeout(() => {
+      try {
+        if (attachNewCard || savedCards.length === 0) {
+          const digits = newCard.cardNumber.replace(/\D/g, "");
+          addWorkspacePaymentMethod(orgId, {
+            provider: digits.startsWith("5") ? "Mastercard" : "Visa",
+            last4: digits.slice(-4) || "4242",
+            expiryDate: newCard.expiry.trim(),
+            cardholderName: newCard.cardholderName.trim(),
+            isDefault: true,
+          });
+        }
+        if (editingBillingInDrawer) {
+          saveWorkspaceBillingAddress(orgId, drawerBillingForm);
+        }
+
+        const amount = billingCycle === "yearly" ? pricing.yearlyPrice : pricing.monthlyPrice;
+        recordWorkspaceTransaction(orgId, {
+          category: "Plan",
+          description: `${plan.name} (${billingCycle === "yearly" ? "Yearly" : "Monthly"})`,
+          amount: `${pricing.currencySymbol}${(amount ?? 0).toLocaleString()}`,
+          status: "Paid",
+        });
+
+        const updated = assignPlanToWorkspace(orgId, plan.id, billingCycle, pricing.currency);
+        if (updated) setSubscription(updated);
+        setDrawerPhase("verified");
+      } catch (err) {
+        console.error("Plan upgrade failed", err);
+        setDrawerPhase("form");
+        toast.error("Payment couldn't be completed. Please try again.");
+        return;
+      }
+
+      setTimeout(() => {
+        setSubscribeTarget(null);
+        setDrawerPhase("form");
+        toast.success(`Payment verified · Plan upgraded to ${plan.name}!`);
+      }, 1300);
+    }, 1000);
   };
 
   // Credit calculation
@@ -411,7 +594,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
                 {/* Price Block */}
                 <div>
-                  {(plan.tier || "").toLowerCase() === "custom" ? (
+                  {isEnterpriseTier(plan.tier) ? (
                     <div>
                       <div className="flex items-baseline gap-1">
                         <span
@@ -534,11 +717,15 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleSelectPlan(plan)}
+                      onClick={() => handleSelectPlan(plan, pricing)}
                       className="flex-1 py-3 rounded-full text-xs font-bold bg-[#1E293B] hover:bg-slate-900 text-white cursor-pointer transition-all shadow-xs text-center"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
-                      {(plan.tier || "").toLowerCase() === "custom" ? "Contact Us" : "Subscribe"}
+                      {plan.id.startsWith("enterprise-contact-")
+                        ? "Contact Sales"
+                        : (plan.tier || "").toLowerCase() === "custom"
+                          ? "Contact Us"
+                          : "Subscribe"}
                     </button>
                   </div>
                 )}
@@ -1076,6 +1263,283 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <CreditCard className="w-4 h-4 text-slate-300" />
                   <span>Pay &amp; Activate All (${cartItems.reduce((sum, item) => sum + (item.price || 0), 0).toFixed(2)})</span>
                   <ArrowRight className="w-4 h-4 ml-1" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Subscribe & Payment Drawer ── */}
+      {subscribeTarget && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+          onClick={() => drawerPhase === "form" && setSubscribeTarget(null)}
+        >
+          <div
+            className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70 shrink-0">
+              <div>
+                <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  Subscribe to {subscribeTarget.plan.name}
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {subscribeTarget.pricing.currencySymbol}
+                  {(billingCycle === "yearly"
+                    ? subscribeTarget.pricing.yearlyPrice
+                    : subscribeTarget.pricing.monthlyPrice
+                  ).toLocaleString()}{" "}
+                  / {billingCycle === "yearly" ? "year" : "month"}
+                </p>
+              </div>
+              {drawerPhase === "form" && (
+                <button
+                  type="button"
+                  onClick={() => setSubscribeTarget(null)}
+                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            {drawerPhase === "processing" ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
+                <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-[#0F172A] animate-spin" />
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">Processing payment...</p>
+                  <p className="text-xs text-slate-500 mt-1">Verifying card and upgrading your workspace plan.</p>
+                </div>
+              </div>
+            ) : drawerPhase === "verified" ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4 animate-in fade-in duration-200">
+                <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-slate-900">Payment verified</p>
+                  <p className="text-xs text-slate-500 mt-1">Plan upgraded to {subscribeTarget.plan.name}</p>
+                </div>
+              </div>
+            ) : (
+              <form id="subscribe-payment-form" onSubmit={handleConfirmSubscribePayment} className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Payment Method Section */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Payment Method
+                    </span>
+                    {savedCards.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setAttachNewCard(!attachNewCard)}
+                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        {attachNewCard ? "Use saved card" : "+ Attach new card"}
+                      </button>
+                    )}
+                  </div>
+
+                  {!attachNewCard && savedCards.length > 0 ? (
+                    <div className="space-y-2">
+                      {savedCards.map((pm) => (
+                        <label
+                          key={pm.id}
+                          className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
+                            selectedCardId === pm.id
+                              ? "border-[#0F172A] bg-slate-50"
+                              : "border-slate-200 hover:border-slate-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="radio"
+                              name="selectedCard"
+                              checked={selectedCardId === pm.id}
+                              onChange={() => setSelectedCardId(pm.id)}
+                              className="accent-[#0F172A]"
+                            />
+                            <div>
+                              <div className="text-xs font-semibold text-slate-900">
+                                {pm.provider} ending in {pm.last4}
+                              </div>
+                              <div className="text-[11px] text-slate-500">Expires {pm.expiryDate}</div>
+                            </div>
+                          </div>
+                          {pm.isDefault && (
+                            <span className="text-[10px] font-semibold text-slate-500">Default</span>
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="space-y-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Cardholder name *</label>
+                        <input
+                          type="text"
+                          value={newCard.cardholderName}
+                          onChange={(e) => setNewCard({ ...newCard, cardholderName: e.target.value })}
+                          placeholder="Name on card"
+                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Card number *</label>
+                        <input
+                          type="text"
+                          value={newCard.cardNumber}
+                          onChange={(e) => {
+                            const v = e.target.value.replace(/\D/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+                            setNewCard({ ...newCard, cardNumber: v });
+                          }}
+                          placeholder="1234 1234 1234 1234"
+                          maxLength={19}
+                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Expiry *</label>
+                          <input
+                            type="text"
+                            value={newCard.expiry}
+                            onChange={(e) => {
+                              let v = e.target.value.replace(/\D/g, "").slice(0, 4);
+                              if (v.length > 2) v = `${v.slice(0, 2)}/${v.slice(2)}`;
+                              setNewCard({ ...newCard, expiry: v });
+                            }}
+                            placeholder="MM/YY"
+                            maxLength={5}
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">CVC *</label>
+                          <input
+                            type="password"
+                            value={newCard.cvc}
+                            onChange={(e) => setNewCard({ ...newCard, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+                            placeholder="123"
+                            maxLength={4}
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Billing Details Section */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Billing Details
+                    </span>
+                    {savedAddress && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingBillingInDrawer(!editingBillingInDrawer)}
+                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        {editingBillingInDrawer ? "Done" : "Edit"}
+                      </button>
+                    )}
+                  </div>
+
+                  {!editingBillingInDrawer && savedAddress ? (
+                    <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700 space-y-0.5">
+                      {savedAddress.billingName && <div className="font-semibold text-slate-900">{savedAddress.billingName}</div>}
+                      <div>{[savedAddress.street, savedAddress.city, savedAddress.state, savedAddress.postalCode].filter(Boolean).join(", ") || savedAddress.country}</div>
+                      {savedAddress.country && <div className="text-slate-500">{savedAddress.country}</div>}
+                    </div>
+                  ) : (
+                    <div className="space-y-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1">Street address *</label>
+                        <input
+                          type="text"
+                          value={drawerBillingForm.street}
+                          onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, street: e.target.value })}
+                          placeholder="123 Main St, Suite 100"
+                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+                          <input
+                            type="text"
+                            value={drawerBillingForm.city}
+                            onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, city: e.target.value })}
+                            placeholder="City"
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province</label>
+                          <input
+                            type="text"
+                            value={drawerBillingForm.state}
+                            onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, state: e.target.value })}
+                            placeholder="State"
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Postal code</label>
+                          <input
+                            type="text"
+                            value={drawerBillingForm.postalCode}
+                            onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, postalCode: e.target.value })}
+                            placeholder="Postal code"
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
+                          <input
+                            type="text"
+                            value={drawerBillingForm.country}
+                            onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, country: e.target.value })}
+                            placeholder="Country"
+                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </form>
+            )}
+
+            {drawerPhase === "form" && (
+              <div className="p-5 border-t border-slate-200 bg-white flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSubscribeTarget(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  form="subscribe-payment-form"
+                  className="flex-1 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5 text-slate-300" />
+                  <span>
+                    Pay {subscribeTarget.pricing.currencySymbol}
+                    {(billingCycle === "yearly"
+                      ? subscribeTarget.pricing.yearlyPrice
+                      : subscribeTarget.pricing.monthlyPrice
+                    ).toLocaleString()}{" "}
+                    &amp; Upgrade
+                  </span>
                 </button>
               </div>
             )}

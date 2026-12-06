@@ -9,8 +9,27 @@
 
 import type { ScopingRule } from "../app/context/FieldRegistryContext";
 import { formatCategoryWithPrefix } from "./planRecommendation";
+import { recordWorkspaceBillingFromPlan } from "./ordersBillingStore";
 
-export type PlanTier = "Free" | "Starter" | "Growth" | "Scale" | "Professional" | "Custom";
+export type PlanTier =
+  | "Free Trial"
+  | "Starter"
+  | "Growth"
+  | "Enterprise"
+  | "Free"
+  | "Scale"
+  | "Professional"
+  | "Custom";
+
+export function isFreeTrialTier(tier?: string | null): boolean {
+  const t = (tier || "").trim().toLowerCase();
+  return t === "free trial" || t === "free";
+}
+
+export function isEnterpriseTier(tier?: string | null): boolean {
+  const t = (tier || "").trim().toLowerCase();
+  return t === "enterprise" || t === "custom";
+}
 
 export interface CountryPricing {
   country: string;
@@ -30,115 +49,160 @@ export interface PlanLinkedTemplate {
 
 export const PLAN_CATEGORIES = [
   "AI Receptionist",
-  "AI Scribe",
+  "CRM",
   "EHR",
   "RCM",
-  "Internal",
-  "Onboarding",
+  "AI Scribe",
 ] as const;
 
-export type PlanCategory = (typeof PLAN_CATEGORIES)[number] | "AI EHR" | "AI RCM";
+export type PlanCategory = (typeof PLAN_CATEGORIES)[number] | "AI EHR" | "AI RCM" | string;
 
 export interface AdminPlanCategory {
   id: string;
   name: string;
   description?: string;
+  industryCategory: string;
   scopingRules?: ScopingRule[];
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export const PLAN_CATEGORIES_STORAGE_KEY = "mantra_admin_plan_categories_v1";
+export const PLAN_CATEGORIES_STORAGE_KEY = "mantra_admin_plan_categories_v2";
 
 export const INITIAL_PLAN_CATEGORIES: AdminPlanCategory[] = [
+  // Healthcare: AI Receptionist, CRM, EHR, RCM
   {
-    id: "pcat-ai-receptionist",
+    id: "pcat-hc-receptionist",
     name: "AI Receptionist",
-    description: "24/7 AI-powered voice receptionist, triage, and multi-channel call handling.",
-    scopingRules: [
-      {
-        id: "sr-pcat-ai-rec",
-        industryCategory: "All",
-        industries: [],
-        locations: [],
-      },
-    ],
+    description: "24/7 AI-powered voice receptionist, patient triage, and appointment scheduling.",
+    industryCategory: "Healthcare",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "pcat-ai-scribe",
-    name: "AI Scribe",
-    description: "Automated clinical ambient documentation and notes transcription for healthcare practices.",
-    scopingRules: [
-      {
-        id: "sr-pcat-ai-scribe",
-        industryCategory: "Healthcare",
-        industries: ["General Physician", "Dentist", "Dermatologist", "Therapist", "Cardiologist"],
-        locations: [],
-      },
-    ],
+    id: "pcat-hc-crm",
+    name: "CRM",
+    description: "Patient relationship management, smart intake lists, and multi-channel follow-ups.",
+    industryCategory: "Healthcare",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "pcat-ehr",
+    id: "pcat-hc-ehr",
     name: "EHR",
-    description: "Electronic Health Records, patient charting, and medical workflow management.",
-    scopingRules: [
-      {
-        id: "sr-pcat-ehr",
-        industryCategory: "Healthcare",
-        industries: ["General Physician", "Dentist", "Dermatologist", "Therapist", "Cardiologist"],
-        locations: [],
-      },
-    ],
+    description: "Electronic Health Records, patient charting, AI Scribe, and clinical documentation.",
+    industryCategory: "Healthcare",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "pcat-rcm",
+    id: "pcat-hc-rcm",
     name: "RCM",
     description: "Revenue Cycle Management, electronic claims submission, and billing automation.",
-    scopingRules: [
-      {
-        id: "sr-pcat-rcm",
-        industryCategory: "Healthcare",
-        industries: ["General Physician", "Dentist", "Dermatologist", "Therapist", "Cardiologist"],
-        locations: [],
-      },
-    ],
+    industryCategory: "Healthcare",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // Automobile
+  {
+    id: "pcat-auto-receptionist",
+    name: "AI Receptionist",
+    description: "24/7 service bay call answering, test-drive booking, and customer updates.",
+    industryCategory: "Automobile",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "pcat-internal",
-    name: "Internal",
-    description: "Internal staff, administrative and operational capabilities.",
-    scopingRules: [
-      {
-        id: "sr-pcat-internal",
-        industryCategory: "All",
-        industries: [],
-        locations: [],
-      },
-    ],
+    id: "pcat-auto-crm",
+    name: "CRM",
+    description: "Vehicle owner CRM, service reminders, and dealership deal pipelines.",
+    industryCategory: "Automobile",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // Coaching & Advisory
+  {
+    id: "pcat-coach-receptionist",
+    name: "AI Receptionist",
+    description: "Automated client inquiry handling and discovery call scheduling.",
+    industryCategory: "Coaching & Advisory",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
   {
-    id: "pcat-onboarding",
-    name: "Onboarding",
-    description: "Free onboarding and trial tier for newly signed up workspaces.",
-    scopingRules: [
-      {
-        id: "sr-pcat-onboarding",
-        industryCategory: "All",
-        industries: [],
-        locations: [],
-      },
-    ],
+    id: "pcat-coach-crm",
+    name: "CRM",
+    description: "Client engagement, session tracking, and advisory pipelines.",
+    industryCategory: "Coaching & Advisory",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // Household Care
+  {
+    id: "pcat-home-receptionist",
+    name: "AI Receptionist",
+    description: "24/7 dispatch call answering, instant quotes, and home visit booking.",
+    industryCategory: "Household Care",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "pcat-home-crm",
+    name: "CRM",
+    description: "Homeowner CRM, recurring service scheduling, and follow-up automation.",
+    industryCategory: "Household Care",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // IT/Tech
+  {
+    id: "pcat-tech-receptionist",
+    name: "AI Receptionist",
+    description: "Inbound prospect qualification, support triage, and demo booking.",
+    industryCategory: "IT/Tech",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "pcat-tech-crm",
+    name: "CRM",
+    description: "B2B sales pipeline, client onboarding, and account management.",
+    industryCategory: "IT/Tech",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // Real Estate
+  {
+    id: "pcat-re-receptionist",
+    name: "AI Receptionist",
+    description: "24/7 property inquiry answering, tour booking, and lead capture.",
+    industryCategory: "Real Estate",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "pcat-re-crm",
+    name: "CRM",
+    description: "Buyer & seller CRM, property deal pipelines, and automated follow-ups.",
+    industryCategory: "Real Estate",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  // Wellness & Lifestyle
+  {
+    id: "pcat-well-receptionist",
+    name: "AI Receptionist",
+    description: "24/7 studio call answering, class booking, and client inquiries.",
+    industryCategory: "Wellness & Lifestyle",
+    isActive: true,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+  {
+    id: "pcat-well-crm",
+    name: "CRM",
+    description: "Member CRM, retention workflows, and session reminders.",
+    industryCategory: "Wellness & Lifestyle",
     isActive: true,
     createdAt: "2026-01-01T00:00:00.000Z",
   },
@@ -159,22 +223,27 @@ export function isCategoryMatch(a?: string | null, b?: string | null): boolean {
 export interface IndustryPlan {
   id: string;
   name: string;
-  category?: PlanCategory | string; // Category: AI Scribe, AI Receptionist, EHR, RCM, AI EHR, AI RCM
+  category?: PlanCategory | string;
   tier: PlanTier;
-  targetCategory: string; // "Global" or specific category e.g. "Wellness & Lifestyle", "Real Estate", "Healthcare", "IT/Tech"
-  scopingRules?: ScopingRule[]; // Unified Admin Scope rules (category, industries, locations)
+  industryCategory?: string; // Selected Admin Industry Category (e.g. "Healthcare", "Automobile", "All")
+  targetCategory: string; // Kept for compatibility with existing callers
+  trialDurationDays?: number; // Custom duration in days for Free Trial plans
+  organizationId?: string; // Assigned organization ID for Enterprise plans
+  organizationName?: string; // Assigned organization name for Enterprise plans
+  isHiddenFromPublicPricing?: boolean; // True for Free Trial (one-time allocation, hidden from public plans)
+  scopingRules?: ScopingRule[];
   description: string;
-  includedSeats?: number; // FR-1: Number of seats (team members) allowed with plan at no extra charge
+  includedSeats?: number;
   monthlyCredits: number;
   yearlyCredits: number;
   isActive: boolean;
   isPopular: boolean;
   isInternalStaffOnly: boolean;
-  features: string[]; // FR-3: Marketing display text
-  modules?: string[]; // FR-2: Assigned module IDs
-  moduleFeatures?: Record<string, string[]>; // FR-2: Features included under each assigned module
-  linkedTemplates?: PlanLinkedTemplate[]; // FR-4: Templates by type and industry
-  linkedProcessTemplates: string[]; // Legacy process IDs
+  features: string[];
+  modules?: string[];
+  moduleFeatures?: Record<string, string[]>;
+  linkedTemplates?: PlanLinkedTemplate[];
+  linkedProcessTemplates: string[];
   countryPricing: CountryPricing[];
   createdAt: string;
   updatedAt: string;
@@ -297,6 +366,8 @@ export interface WorkspaceSubscription {
   status: "Active" | "Past Due" | "Canceled" | "Trial" | "Inactive" | "Unassigned";
   nextRenewalDate: string;
   startDate: string;
+  trialDurationDays?: number;
+  trialEndsDate?: string;
   userCount: number; // Total active users
   activePlans?: ActivePlanItem[]; // Multi-category subscription: 1 active plan per category (AI Receptionist, AI Scribe, EHR, RCM)
   includedSeats?: number; // FR-1, FR-11: Seats from plan
@@ -343,7 +414,7 @@ export interface CartItem {
 
 export const CART_STORAGE_KEY = "mantra_billing_cart_v2";
 export const CART_CHANGED_EVENT = "mantra_cart_changed";
-export const PLANS_STORAGE_KEY = "mantra_admin_industry_plans_v7";
+export const PLANS_STORAGE_KEY = "mantra_admin_industry_plans_v8";
 export const CREDIT_PACKAGES_STORAGE_KEY = "mantra_admin_credit_packages_v2";
 export const TEAM_MEMBER_PACKS_STORAGE_KEY = "mantra_admin_team_member_packs_v1";
 export const GLOBAL_BILLING_SETTINGS_KEY = "mantra_global_billing_settings_v1";
@@ -409,545 +480,141 @@ export function getPackageLocalizedPrice(
   return { price: pkg.totalPrice, currencySymbol: pkg.currencySymbol || "$", currency: "USD" };
 }
 
-export const INITIAL_INDUSTRY_PLANS: IndustryPlan[] = [
-  // ── CATEGORY 1: AI RECEPTIONIST (Healthcare) ──
-  {
-    id: "plan-ai-rec-starter",
-    name: "AI Clinic Receptionist Starter",
-    category: "AI Receptionist",
-    tier: "Starter",
-    targetCategory: "Healthcare",
-    description: "24/7 autonomous AI voice receptionist for outpatient clinics and medical practices.",
-    includedSeats: 2,
-    monthlyCredits: 1000,
-    yearlyCredits: 12000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "2 staff members included",
-      "1,000 Voice & Chat Credits / mo",
-      "24/7 AI Medical Call Answering",
-      "Appointment Booking & Triage",
-      "HIPAA Compliant Call Logs",
-    ],
-    modules: ["telephony", "clients", "appointments"],
-    moduleFeatures: {
-      telephony: ["24/7 AI Voice Answering Agent", "Inbound Calling"],
+function makeCountryPricing(usdMonthly: number, inrMonthly: number): CountryPricing[] {
+  return [
+    { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: usdMonthly, yearlyPrice: Math.round(usdMonthly * 12 * 0.8) },
+    { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: inrMonthly, yearlyPrice: Math.round(inrMonthly * 12 * 0.8) },
+    { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: Math.round(usdMonthly * 0.8), yearlyPrice: Math.round(usdMonthly * 0.8 * 12 * 0.8) },
+    { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: Math.round(usdMonthly * 1.35), yearlyPrice: Math.round(usdMonthly * 1.35 * 12 * 0.8) },
+    { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: Math.round(usdMonthly * 1.5), yearlyPrice: Math.round(usdMonthly * 1.5 * 12 * 0.8) },
+    { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: Math.round(usdMonthly * 0.92), yearlyPrice: Math.round(usdMonthly * 0.92 * 12 * 0.8) },
+  ];
+}
+
+function buildInitialIndustryPlans(): IndustryPlan[] {
+  const plans: IndustryPlan[] = [
+    {
+      id: "plan-free-trial",
+      name: "Free Trial Plan",
+      category: "",
+      tier: "Free Trial",
+      industryCategory: "All",
+      targetCategory: "Global",
+      trialDurationDays: 14,
+      isHiddenFromPublicPricing: true,
+      description: "Complimentary 14-day trial workspace allocated on new free-trial signup.",
+      includedSeats: 2,
+      monthlyCredits: 500,
+      yearlyCredits: 0,
+      isActive: true,
+      isPopular: false,
+      isInternalStaffOnly: false,
+      features: [
+        "14-day trial duration",
+        "2 team members included",
+        "500 Trial Credits",
+        "Contacts & CRM basics",
+        "Appointments & Booking",
+      ],
+      modules: ["clients", "appointments"],
+      moduleFeatures: {
+        clients: ["Contact Management & History"],
+        appointments: ["Online Booking Widget"],
+      },
+      linkedTemplates: [],
+      linkedProcessTemplates: [],
+      countryPricing: makeCountryPricing(0, 0),
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
     },
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 49, yearlyPrice: 470 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 3999, yearlyPrice: 38390 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 39, yearlyPrice: 375 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 65, yearlyPrice: 624 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 75, yearlyPrice: 720 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 45, yearlyPrice: 432 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ai-rec-pro",
-    name: "AI Clinic Receptionist Pro",
-    category: "AI Receptionist",
-    tier: "Professional",
-    targetCategory: "Healthcare",
-    description: "Multi-line inbound/outbound call triage, nurse line transfers, and emergency routing.",
-    includedSeats: 5,
-    monthlyCredits: 3500,
-    yearlyCredits: 42000,
-    isActive: true,
-    isPopular: true,
-    isInternalStaffOnly: false,
-    features: [
-      "5 staff members included",
-      "3,500 Voice & Chat Credits / mo",
-      "Multi-Line Concurrent Call Handling",
-      "Intelligent Clinical Triage & Urgency Rules",
-      "Direct Provider & On-Call Transfers",
-      "SMS Appointment Confirmation & Reminders",
-    ],
-    modules: ["telephony", "clients", "appointments"],
-    moduleFeatures: {
-      telephony: ["24/7 AI Voice Answering Agent", "Inbound & Outbound Calling", "Smart Routing"],
+  ];
+
+  const CATEGORY_MODULES: Record<string, { starter: string[]; growth: string[]; starterFeatures: string[]; growthFeatures: string[] }> = {
+    "AI Receptionist": {
+      starter: ["clients", "appointments", "telephony"],
+      growth: ["clients", "appointments", "telephony", "messaging", "workflows"],
+      starterFeatures: ["24/7 AI Voice Answering Agent", "Appointment Booking & Triage", "Call Logs & Recordings"],
+      growthFeatures: ["24/7 AI Voice Answering Agent", "Inbound & Outbound Calling", "Multi-Channel Messaging", "Workflows & Automations", "Priority Escalation Routing"],
     },
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 99, yearlyPrice: 950 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 7999, yearlyPrice: 76790 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 79, yearlyPrice: 758 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 135, yearlyPrice: 1296 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 150, yearlyPrice: 1440 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 90, yearlyPrice: 864 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ai-rec-custom",
-    name: "AI Hospital Reception Enterprise",
-    category: "AI Receptionist",
-    tier: "Custom",
-    targetCategory: "Healthcare",
-    description: "Hospital network deployment, custom multilingual voice models, and PBX telephony bridge.",
-    includedSeats: 20,
-    monthlyCredits: 15000,
-    yearlyCredits: 180000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "20+ staff seats included",
-      "Custom High-Volume Credit Allocation",
-      "Enterprise PBX / SIP Trunk Integration",
-      "Custom Trained Voice Models (30+ Languages)",
-      "Dedicated Healthcare SLA & BAA Agreement",
-      "Custom Hospital EHR Rota Dispatch",
-    ],
-    modules: ["telephony", "clients", "appointments", "workflows"],
-    moduleFeatures: {
-      telephony: ["Enterprise PBX Trunking", "Multilingual Voice", "Hospital Rota Dispatch"],
+    "CRM": {
+      starter: ["clients", "appointments", "messaging"],
+      growth: ["clients", "appointments", "messaging", "workflows", "documents"],
+      starterFeatures: ["Contact Management & History", "Two-Way SMS & Email Inbox", "Appointment Reminders"],
+      growthFeatures: ["Contact Management & Smart Lists", "WhatsApp & Multi-Channel Inbox", "Visual Workflow Builder", "Fillable Documents & Web Forms"],
     },
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
+    "EHR": {
+      starter: ["clients", "appointments", "documents", "scribe"],
+      growth: ["clients", "appointments", "documents", "scribe", "messaging", "workflows"],
+      starterFeatures: ["Electronic Health Records", "AI Scribe SOAP Notes", "Patient Registration Web Forms"],
+      growthFeatures: ["Full Clinical EHR Suite", "AI Scribe & ICD-10 Coding", "E-Signature & Document Vault", "Automated Patient Follow-ups"],
+    },
+    "RCM": {
+      starter: ["clients", "appointments", "billing"],
+      growth: ["clients", "appointments", "billing", "documents", "workflows"],
+      starterFeatures: ["Digital Invoicing & Receipts", "Payment Links", "Financial Transaction Logs"],
+      growthFeatures: ["Full Revenue Cycle Suite", "Insurance Claim Filing (CMS 1500)", "Automated Payment Reminders", "Billing Workflows & Reports"],
+    },
+  };
 
-  // ── CATEGORY 2: AI SCRIBE (Healthcare) ──
-  {
-    id: "plan-ai-scribe-starter",
-    name: "AI Clinical Scribe Starter",
-    category: "AI Scribe",
-    tier: "Starter",
-    targetCategory: "Healthcare",
-    description: "Ambient consultation audio capture and instant SOAP note generation for solo practitioners.",
-    includedSeats: 2,
-    monthlyCredits: 1200,
-    yearlyCredits: 14400,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "2 provider seats included",
-      "1,200 Audio Transcription Credits / mo",
-      "Real-Time Ambient Consultation Capture",
-      "Instant Structured SOAP Note Synthesis",
-      "One-Click EHR Copy & Export",
-    ],
-    modules: ["scribe"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 59, yearlyPrice: 566 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 4799, yearlyPrice: 46070 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 47, yearlyPrice: 450 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 79, yearlyPrice: 758 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 89, yearlyPrice: 854 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 55, yearlyPrice: 528 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ai-scribe-pro",
-    name: "AI Clinical Scribe Pro",
-    category: "AI Scribe",
-    tier: "Professional",
-    targetCategory: "Healthcare",
-    description: "Multi-specialty clinical dictation, ICD-10 suggestions, and direct 2-way EHR sync.",
-    includedSeats: 5,
-    monthlyCredits: 4000,
-    yearlyCredits: 48000,
-    isActive: true,
-    isPopular: true,
-    isInternalStaffOnly: false,
-    features: [
-      "5 provider seats included",
-      "4,000 Audio Transcription Credits / mo",
-      "40+ Medical Specialty SOAP Templates",
-      "Automated ICD-10 & CPT Code Suggestions",
-      "Direct EHR Chart Insertion via FHIR API",
-      "Patient Visit Summary & Instructions Draft",
-    ],
-    modules: ["scribe"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 119, yearlyPrice: 1142 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 9599, yearlyPrice: 92150 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 95, yearlyPrice: 912 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 159, yearlyPrice: 1526 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 179, yearlyPrice: 1718 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 110, yearlyPrice: 1056 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ai-scribe-custom",
-    name: "AI Health System Scribe Enterprise",
-    category: "AI Scribe",
-    tier: "Custom",
-    targetCategory: "Healthcare",
-    description: "Hospital-wide ambient documentation, tailored clinical fine-tuning, and on-premise security.",
-    includedSeats: 25,
-    monthlyCredits: 20000,
-    yearlyCredits: 240000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "25+ clinician seats included",
-      "Unlimited Ambient Clinical Audio Processing",
-      "Custom Hospital Specialty Vocabularies",
-      "Epic, Cerner & Athenahealth Deep Bi-Directional Sync",
-      "Enterprise SOC2 & HIPAA Compliance Vault",
-      "Dedicated Clinical Account Manager",
-    ],
-    modules: ["scribe", "workflows"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
+  for (const cat of INITIAL_PLAN_CATEGORIES) {
+    const indSlug = cat.industryCategory.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const catSlug = cat.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const cfg = CATEGORY_MODULES[cat.name] || CATEGORY_MODULES["CRM"];
 
-  // ── CATEGORY 3: EHR (Healthcare) ──
-  {
-    id: "plan-ehr-starter",
-    name: "Cloud EHR Essentials",
-    category: "EHR",
-    tier: "Starter",
-    targetCategory: "Healthcare",
-    description: "Core digital health records, patient demographics, and appointment scheduling.",
-    includedSeats: 3,
-    monthlyCredits: 1500,
-    yearlyCredits: 18000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "3 clinical staff included",
-      "1,500 System & Notification Credits / mo",
-      "Digital Health Records & Demographics",
-      "Patient Portal Self-Service Booking",
-      "Automated SMS & Email Reminders",
-    ],
-    modules: ["clients", "appointments"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 79, yearlyPrice: 758 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 6399, yearlyPrice: 61430 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 63, yearlyPrice: 604 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 105, yearlyPrice: 1008 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 119, yearlyPrice: 1142 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 72, yearlyPrice: 691 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ehr-pro",
-    name: "Integrated Clinical EHR Suite",
-    category: "EHR",
-    tier: "Professional",
-    targetCategory: "Healthcare",
-    description: "Full clinical charting, e-prescriptions, lab integrations, and digital intake forms.",
-    includedSeats: 8,
-    monthlyCredits: 5000,
-    yearlyCredits: 60000,
-    isActive: true,
-    isPopular: true,
-    isInternalStaffOnly: false,
-    features: [
-      "8 clinical staff included",
-      "5,000 System Credits / mo",
-      "Comprehensive Clinical Charting & E-Rx",
-      "Bi-directional Lab & Imaging Interfaces",
-      "Custom Digital Patient Intake Forms",
-      "Secure HIPAA Document & Records Vault",
-    ],
-    modules: ["clients", "appointments", "forms"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 149, yearlyPrice: 1430 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 11999, yearlyPrice: 115190 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 119, yearlyPrice: 1142 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 199, yearlyPrice: 1910 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 225, yearlyPrice: 2160 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 138, yearlyPrice: 1324 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-ehr-custom",
-    name: "Enterprise Health Network EHR",
-    category: "EHR",
-    tier: "Custom",
-    targetCategory: "Healthcare",
-    description: "Multi-facility health system EHR with FHIR interoperability, clinical trials, and HL7 feeds.",
-    includedSeats: 30,
-    monthlyCredits: 25000,
-    yearlyCredits: 300000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "30+ multi-facility staff included",
-      "Unlimited Records & High Quota Allocation",
-      "HL7 & FHIR Interoperability Bridge",
-      "Multi-Department Rota & Inpatient Tracking",
-      "Role-Based Audit Logs & Access Control",
-      "99.99% Guaranteed Enterprise Uptime SLA",
-    ],
-    modules: ["clients", "appointments", "forms", "workflows"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
+    plans.push(
+      {
+        id: `plan-${indSlug}-${catSlug}-starter`,
+        name: `${cat.industryCategory} ${cat.name} Starter`,
+        category: cat.name,
+        tier: "Starter",
+        industryCategory: cat.industryCategory,
+        targetCategory: cat.industryCategory,
+        description: `Essential ${cat.name} tools tailored for ${cat.industryCategory} teams.`,
+        includedSeats: 3,
+        monthlyCredits: 1200,
+        yearlyCredits: 14400,
+        isActive: true,
+        isPopular: false,
+        isInternalStaffOnly: false,
+        features: ["Up to 3 team members", "1,200 credits / mo", ...cfg.starterFeatures],
+        modules: cfg.starter,
+        moduleFeatures: {},
+        linkedTemplates: [],
+        linkedProcessTemplates: [],
+        countryPricing: makeCountryPricing(49, 3999),
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        id: `plan-${indSlug}-${catSlug}-growth`,
+        name: `${cat.industryCategory} ${cat.name} Growth`,
+        category: cat.name,
+        tier: "Growth",
+        industryCategory: cat.industryCategory,
+        targetCategory: cat.industryCategory,
+        description: `Advanced ${cat.name} automation and multi-channel workflows for growing ${cat.industryCategory} organizations.`,
+        includedSeats: 8,
+        monthlyCredits: 4000,
+        yearlyCredits: 48000,
+        isActive: true,
+        isPopular: cat.name === "AI Receptionist" || cat.name === "EHR",
+        isInternalStaffOnly: false,
+        features: ["Up to 8 team members", "4,000 credits / mo", ...cfg.growthFeatures],
+        modules: cfg.growth,
+        moduleFeatures: {},
+        linkedTemplates: [],
+        linkedProcessTemplates: [],
+        countryPricing: makeCountryPricing(99, 7999),
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      }
+    );
+  }
 
-  // ── CATEGORY 4: RCM (Healthcare) ──
-  {
-    id: "plan-rcm-starter",
-    name: "RCM Billing & Claims Starter",
-    category: "RCM",
-    tier: "Starter",
-    targetCategory: "Healthcare",
-    description: "Automated claim submission, real-time eligibility checks, and patient invoicing.",
-    includedSeats: 3,
-    monthlyCredits: 1500,
-    yearlyCredits: 18000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "3 billing specialists included",
-      "1,500 Billing & Claims Credits / mo",
-      "Automated Clearinghouse EDI 837 Submission",
-      "Instant Patient Insurance Eligibility (EDI 270/271)",
-      "Patient Online Invoices & Settlement",
-    ],
-    modules: ["billing"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 69, yearlyPrice: 662 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 5599, yearlyPrice: 53750 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 55, yearlyPrice: 528 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 92, yearlyPrice: 883 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 105, yearlyPrice: 1008 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 64, yearlyPrice: 614 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-rcm-pro",
-    name: "Full Revenue Cycle Suite",
-    category: "RCM",
-    tier: "Professional",
-    targetCategory: "Healthcare",
-    description: "End-to-end denial management, automated ERA posting, and predictive collection analytics.",
-    includedSeats: 6,
-    monthlyCredits: 4500,
-    yearlyCredits: 54000,
-    isActive: true,
-    isPopular: true,
-    isInternalStaffOnly: false,
-    features: [
-      "6 billing specialists included",
-      "4,500 Billing Credits / mo",
-      "Denial Workflow Automation & Resubmission",
-      "Automated ERA (EDI 835) Payment Posting",
-      "A/R Aging & Payer Performance Analytics",
-      "Automated SMS/Email Patient Collections",
-    ],
-    modules: ["billing"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 139, yearlyPrice: 1334 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 11199, yearlyPrice: 107510 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 111, yearlyPrice: 1065 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 185, yearlyPrice: 1776 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 210, yearlyPrice: 2016 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 128, yearlyPrice: 1228 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-rcm-custom",
-    name: "Enterprise Hospital RCM Solutions",
-    category: "RCM",
-    tier: "Custom",
-    targetCategory: "Healthcare",
-    description: "Large-scale revenue cycle operations with contract modeling, underpayment recovery, and dedicated billers.",
-    includedSeats: 25,
-    monthlyCredits: 25000,
-    yearlyCredits: 300000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "25+ enterprise billing seats included",
-      "Custom High-Volume Claims & Invoicing Quota",
-      "Payer Contract Modeling & Fee Schedule Rules",
-      "Automated Underpayment & Overpayment Audits",
-      "Dedicated Certified Billing Account Team",
-      "Tailored Clearinghouse & Bank Lockbox Integration",
-    ],
-    modules: ["billing", "workflows"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Australia", currency: "AUD", currencySymbol: "A$", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "Germany", currency: "EUR", currencySymbol: "€", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
+  return plans;
+}
 
-  // ── CATEGORY 5: ONBOARDING (Free tier given to new organizations) ──
-  {
-    id: "plan-onboarding-free",
-    name: "Onboarding Free Plan",
-    category: "Onboarding",
-    tier: "Free",
-    targetCategory: "Global",
-    description: "Complimentary onboarding tier for new organizations with free starter credits.",
-    includedSeats: 2,
-    monthlyCredits: 500,
-    yearlyCredits: 6000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: false,
-    features: [
-      "2 team members included",
-      "500 included Voice & Chat Credits / mo",
-      "Trial AI Receptionist & Chatbot",
-      "Multi-channel Chat & Call logs",
-      "Basic Scheduling & Confirmations",
-    ],
-    modules: ["telephony", "clients"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-
-  // ── CATEGORY 6: INTERNAL (Internal staff, demo & test organizations) ──
-  {
-    id: "plan-internal-demo",
-    name: "Internal Staff Plan",
-    category: "Internal",
-    tier: "Free",
-    targetCategory: "Global",
-    description: "Internal testing and demonstration tier for staff with full module privileges.",
-    includedSeats: 50,
-    monthlyCredits: 10000,
-    yearlyCredits: 120000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: true,
-    features: [
-      "Full Internal Staff Access",
-      "10,000 monthly credits",
-      "All AI modules unlocked",
-      "Multi-specialty workflows",
-      "Full API & Webhook sandbox",
-    ],
-    modules: ["telephony", "scribe", "ehr", "billing", "clients", "appointments", "workflows"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  {
-    id: "plan-internal-test",
-    name: "Internal Sandbox Plan",
-    category: "Internal",
-    tier: "Free",
-    targetCategory: "Global",
-    description: "Lightweight internal sandbox environment for engineering testing.",
-    includedSeats: 10,
-    monthlyCredits: 2000,
-    yearlyCredits: 24000,
-    isActive: true,
-    isPopular: false,
-    isInternalStaffOnly: true,
-    features: [
-      "Internal Sandbox Access",
-      "2,000 monthly credits",
-      "Developer API tools",
-      "Call & Chat simulation",
-    ],
-    modules: ["telephony", "workflows"],
-    moduleFeatures: {},
-    linkedTemplates: [],
-    linkedProcessTemplates: [],
-    countryPricing: [
-      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 0, yearlyPrice: 0 },
-      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 0, yearlyPrice: 0 },
-    ],
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-];
+export const INITIAL_INDUSTRY_PLANS: IndustryPlan[] = buildInitialIndustryPlans();
 
 export const INITIAL_CREDIT_PACKAGES: CreditPackage[] = [
   // ── India Top-up Packs (Item 6) ──
@@ -1454,7 +1121,63 @@ export const INITIAL_WORKSPACE_SUBSCRIPTIONS: Record<string, WorkspaceSubscripti
 
 // ── GETTERS & SETTERS ──
 
+// ── DEMO WORKSPACE: permanent Enterprise plan with every module unlocked ──
+export const DEMO_WORKSPACE_ID = "demo";
+export const DEMO_ENTERPRISE_PLAN_ID = "plan-demo-enterprise-all-access";
+
+function buildDemoEnterprisePlan(): IndustryPlan {
+  const modules = AVAILABLE_PLAN_MODULES.map((m) => m.id);
+  const moduleFeatures: Record<string, string[]> = {};
+  AVAILABLE_PLAN_MODULES.forEach((m) => {
+    moduleFeatures[m.id] = [...m.features];
+  });
+  return {
+    id: DEMO_ENTERPRISE_PLAN_ID,
+    name: "Demo Enterprise (All Access)",
+    category: "AI Receptionist",
+    tier: "Enterprise",
+    industryCategory: "Healthcare",
+    targetCategory: "Healthcare",
+    organizationId: DEMO_WORKSPACE_ID,
+    organizationName: "Demo Mantra Care",
+    isHiddenFromPublicPricing: true,
+    description: "Internal demo plan: every module and feature unlocked with generous limits.",
+    includedSeats: 100,
+    monthlyCredits: 1000000,
+    yearlyCredits: 12000000,
+    isActive: true,
+    isPopular: false,
+    isInternalStaffOnly: false,
+    features: AVAILABLE_PLAN_MODULES.flatMap((m) => m.features),
+    modules,
+    moduleFeatures,
+    linkedProcessTemplates: [],
+    countryPricing: [
+      { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 9999, yearlyPrice: 99990 } as any,
+      { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 799999, yearlyPrice: 7999990 } as any,
+    ],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+}
+
+function withDemoEnterprisePlan(plans: IndustryPlan[]): IndustryPlan[] {
+  const fresh = buildDemoEnterprisePlan();
+  const idx = plans.findIndex((p) => p.id === DEMO_ENTERPRISE_PLAN_ID);
+  // Always keep it in sync with the current module list so new modules are unlocked automatically
+  if (idx === -1) return [...plans, fresh];
+  const existing = plans[idx];
+  if (JSON.stringify(existing.modules) === JSON.stringify(fresh.modules) && existing.isActive) return plans;
+  const next = [...plans];
+  next[idx] = fresh;
+  return next;
+}
+
 export function getStoredPlans(): IndustryPlan[] {
+  return withDemoEnterprisePlan(readStoredPlans());
+}
+
+function readStoredPlans(): IndustryPlan[] {
   try {
     if (typeof window !== "undefined") {
       localStorage.removeItem("mantra_admin_industry_plans_v1");
@@ -1478,49 +1201,7 @@ export function getStoredPlans(): IndustryPlan[] {
       }
       return INITIAL_INDUSTRY_PLANS;
     }
-    // Guarantee category is populated for every plan and normalize Scale tier
-    let updated = parsed.map((p) => {
-      if ((p.tier as any) === "Scale") {
-        p = {
-          ...p,
-          tier: "Professional",
-          name: p.name.replace(/\bScale\b/i, "Professional"),
-        };
-      }
-      if (p.category) return p;
-      const lower = p.name.toLowerCase();
-      let cat: PlanCategory = "AI Receptionist";
-      if (lower.includes("scribe")) cat = "AI Scribe";
-      else if (lower.includes("ehr") || lower.includes("chart") || lower.includes("record")) cat = "EHR";
-      else if (lower.includes("rcm") || lower.includes("billing") || lower.includes("claim")) cat = "RCM";
-      return { ...p, category: cat };
-    });
-
-    // Ensure all 4 core categories plus Internal and Onboarding plans exist
-    const hasReceptionist = updated.some((p) => isCategoryMatch(p.category, "AI Receptionist"));
-    const hasScribe = updated.some((p) => isCategoryMatch(p.category, "AI Scribe"));
-    const hasEHR = updated.some((p) => isCategoryMatch(p.category, "EHR"));
-    const hasRCM = updated.some((p) => isCategoryMatch(p.category, "RCM"));
-    const hasInternal = updated.some((p) => (p.category || "").toLowerCase() === "internal");
-    const hasOnboarding = updated.some((p) => (p.category || "").toLowerCase() === "onboarding");
-    if (!hasReceptionist || !hasScribe || !hasEHR || !hasRCM || !hasInternal || !hasOnboarding) {
-      const missing = INITIAL_INDUSTRY_PLANS.filter((p) => {
-        if (!hasReceptionist && isCategoryMatch(p.category, "AI Receptionist")) return true;
-        if (!hasScribe && isCategoryMatch(p.category, "AI Scribe")) return true;
-        if (!hasEHR && isCategoryMatch(p.category, "EHR")) return true;
-        if (!hasRCM && isCategoryMatch(p.category, "RCM")) return true;
-        const cat = (p.category || "").toLowerCase();
-        if (!hasInternal && cat === "internal") return true;
-        if (!hasOnboarding && cat === "onboarding") return true;
-        return false;
-      });
-      updated = [...updated, ...missing];
-      if (typeof window !== "undefined") {
-        localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(updated));
-      }
-    }
-
-    return updated;
+    return parsed;
   } catch (err) {
     console.error("Error reading plans:", err);
     return INITIAL_INDUSTRY_PLANS;
@@ -1693,11 +1374,22 @@ export function isCategoryMatchingScope(
   });
 }
 
+export function getPlanCategoriesForIndustry(industryCategory?: string): AdminPlanCategory[] {
+  const categories = getStoredPlanCategories().filter((c) => c.isActive !== false);
+  const norm = (industryCategory || "").trim().toLowerCase();
+  if (!norm || norm === "all" || norm === "global") return categories;
+  return categories.filter((c) => (c.industryCategory || "").trim().toLowerCase() === norm);
+}
+
 export function getPlanCategoriesForScope(
   targetRules?: ScopingRule[],
   fallbackCategory?: string
 ): AdminPlanCategory[] {
   const categories = getStoredPlanCategories().filter((c) => c.isActive !== false);
+  const firstInd = targetRules?.[0]?.industryCategory || fallbackCategory;
+  if (firstInd && firstInd.toLowerCase() !== "all" && firstInd.toLowerCase() !== "global") {
+    return getPlanCategoriesForIndustry(firstInd);
+  }
   return categories.filter((cat) => isCategoryMatchingScope(cat, targetRules, fallbackCategory));
 }
 
@@ -1808,9 +1500,21 @@ export const DEFAULT_FREE_PLAN: IndustryPlan = {
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
 
+let ensuringDemoPlan = false;
+
 export function getWorkspaceSubscription(workspaceId: string): WorkspaceSubscription {
   const subs = getStoredSubscriptions();
   let existing = subs[workspaceId];
+
+  // Demo workspace always runs on the all-access Enterprise plan
+  if (workspaceId === DEMO_WORKSPACE_ID && !ensuringDemoPlan && (!existing || existing.planId !== DEMO_ENTERPRISE_PLAN_ID || existing.status !== "Active")) {
+    ensuringDemoPlan = true;
+    try {
+      return assignPlanToWorkspace(DEMO_WORKSPACE_ID, DEMO_ENTERPRISE_PLAN_ID, "yearly", "USD");
+    } finally {
+      ensuringDemoPlan = false;
+    }
+  }
 
   // Reconcile if organization has an assigned plan from Admin or Signup
   try {
@@ -1965,28 +1669,32 @@ export function assignFreePlanForCategory(workspaceId: string, category: string)
   const existing = subs[workspaceId];
 
   // Do not change a plan the user has already paid for
-  if (existing && existing.planId && existing.tier !== "Free" && existing.amount > 0) {
+  if (existing && existing.planId && !isFreeTrialTier(existing.tier) && existing.amount > 0) {
     return existing;
   }
 
   const normalizedCategory = formatCategoryWithPrefix(category);
   const plans = getStoredPlans();
-  const freePlan = plans.find((p) => (p.tier || "").toLowerCase() === "free" && p.isActive) || DEFAULT_FREE_PLAN;
+  const freePlan = plans.find((p) => isFreeTrialTier(p.tier) && p.isActive) || DEFAULT_FREE_PLAN;
+  const trialDays = Math.max(1, freePlan.trialDurationDays || 14);
+  const trialEndsDate = new Date(Date.now() + trialDays * 86400000).toISOString().slice(0, 10);
 
   const freeSub: WorkspaceSubscription = {
     workspaceId,
     planId: freePlan.id,
-    planName: `Free Plan · ${normalizedCategory}`,
-    tier: "Free",
+    planName: freePlan.name || "Free Trial Plan",
+    tier: "Free Trial",
     billingCycle: "monthly",
     amount: 0,
     currency: "USD",
     currencySymbol: "$",
-    status: "Active",
-    nextRenewalDate: "Free (No Expiration)",
+    status: "Trial",
+    trialDurationDays: trialDays,
+    trialEndsDate,
+    nextRenewalDate: trialEndsDate,
     startDate: existing?.startDate || new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
     userCount: 1,
-    includedSeats: freePlan.includedSeats || 1,
+    includedSeats: freePlan.includedSeats || 2,
     extraSeatsPurchased: existing?.extraSeatsPurchased || 0,
     planCredits: freePlan.monthlyCredits || 500,
     addonCredits: existing?.addonCredits || 0,
@@ -1996,14 +1704,14 @@ export function assignFreePlanForCategory(workspaceId: string, category: string)
     activePlans: [
       {
         planId: freePlan.id,
-        planName: `Free Plan · ${normalizedCategory}`,
-        category: normalizedCategory,
-        tier: "Free",
+        planName: freePlan.name || "Free Trial Plan",
+        category: "",
+        tier: "Free Trial",
         billingCycle: "monthly",
         amount: 0,
         currency: "USD",
         currencySymbol: "$",
-        includedSeats: freePlan.includedSeats || 1,
+        includedSeats: freePlan.includedSeats || 2,
         monthlyCredits: freePlan.monthlyCredits || 500,
       },
     ],
@@ -2016,6 +1724,26 @@ export function assignFreePlanForCategory(workspaceId: string, category: string)
   } catch (err) {
     console.error("Error storing assigned free plan subscription:", err);
   }
+
+  // Create Subscription ONLY (no Order) in admin billing store
+  try {
+    const orgName =
+      (typeof window !== "undefined" && localStorage.getItem("active_organization_name")) ||
+      normalizedCategory ||
+      "New Organization";
+    recordWorkspaceBillingFromPlan({
+      orgId: workspaceId,
+      orgName,
+      planId: freePlan.id,
+      planName: freePlan.name || "Free Trial Plan",
+      billingCycle: "Monthly",
+      amount: 0,
+      currency: "USD",
+      creditsIncluded: freePlan.monthlyCredits || 500,
+      isFreeTrial: true,
+      trialDurationDays: trialDays,
+    });
+  } catch {}
 
   return freeSub;
 }
@@ -2065,6 +1793,7 @@ export function purchaseCreditPackageForWorkspace(workspaceId: string, pkg: Cred
 
 export interface WorkspaceScope {
   id?: string;
+  workspaceId?: string;
   industryCategory?: string; // e.g. "Healthcare", "Wellness & Lifestyle", "Real Estate", "IT/Tech"
   industry?: string; // e.g. "Dental Clinic", "Cardiology"
   locations?: string[];
@@ -2123,8 +1852,20 @@ export function getAvailablePlansForWorkspace(
       // Rule 1: Must be active
       if (!plan.isActive) return false;
 
-      // Rule 2: Must NOT be internal staff only
-      if (plan.isInternalStaffOnly) return false;
+      // Rule 2: Must NOT be internal staff only or hidden Free Trial plan
+      if (plan.isInternalStaffOnly || plan.isHiddenFromPublicPricing || isFreeTrialTier(plan.tier)) return false;
+
+      // Rule 2b: Enterprise plans with assigned organization only show for that organization
+      if (isEnterpriseTier(plan.tier) && plan.organizationId && scope.workspaceId && plan.organizationId !== scope.workspaceId) {
+        return false;
+      }
+
+      // Rule 2c: Industry Category match if set directly on plan
+      if (plan.industryCategory && plan.industryCategory.toLowerCase() !== "all" && targetCategory) {
+        if (!matchesCategoryOrSpecialty(plan.industryCategory, targetCategory, scope.industry)) {
+          return false;
+        }
+      }
 
       // Rule 3: Admin Scope match (scoping rules take precedence if present)
       if (plan.scopingRules && plan.scopingRules.length > 0) {
@@ -2512,6 +2253,25 @@ export function assignPlanToWorkspace(
     }
   } catch {}
 
+  // Create both Subscription AND Order in admin billing store for paid plans
+  try {
+    const orgName =
+      (typeof window !== "undefined" && localStorage.getItem("active_organization_name")) ||
+      "My Organization";
+    recordWorkspaceBillingFromPlan({
+      orgId: workspaceId,
+      orgName,
+      planId: targetPlan.id,
+      planName: targetPlan.name,
+      billingCycle: billingCycle === "yearly" ? "Yearly" : "Monthly",
+      amount,
+      currency: countryPricing.currency,
+      creditsIncluded: planCredits,
+      isFreeTrial: isFreeTrialTier(targetPlan.tier) || amount === 0,
+      trialDurationDays: targetPlan.trialDurationDays,
+    });
+  } catch {}
+
   return updated;
 }
 
@@ -2839,12 +2599,15 @@ export interface PublicPricingData {
   topUpPacks: PublicTopUpPackItem[];
 }
 
-const PRODUCT_DEFINITIONS = [
-  { id: "receptionist", name: "AI Receptionist", subtitle: "Includes AI CRM & Engagement" },
-  { id: "scribe", name: "AI Scribe", subtitle: "Ambient Clinical Dictation & SOAP Notes" },
-  { id: "ehr", name: "AI EHR", subtitle: "Cloud Records, Workflows & Scheduling" },
-  { id: "rcm", name: "AI RCM", subtitle: "Revenue Cycle, Claims & Denial Management" },
-];
+function toPublicProductId(categoryName: string): string {
+  const c = categoryName.trim().toLowerCase();
+  if (c.includes("reception")) return "receptionist";
+  if (c === "crm" || c.includes("crm")) return "crm";
+  if (c.includes("ehr")) return "ehr";
+  if (c.includes("rcm")) return "rcm";
+  if (c.includes("scribe")) return "scribe";
+  return c.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "plan";
+}
 
 const TIER_ORDER: Record<string, number> = {
   starter: 1,
@@ -2855,18 +2618,30 @@ const TIER_ORDER: Record<string, number> = {
   enterprise: 4,
 };
 
-export function getPublicPricingData(): PublicPricingData {
-  const allPlans = getStoredPlans().filter((p) => p.isActive !== false && !p.isInternalStaffOnly);
+export function getPublicPricingData(industryCategory: string = "Healthcare"): PublicPricingData {
+  const normInd = (industryCategory || "Healthcare").trim().toLowerCase();
+  const allPlans = getStoredPlans().filter(
+    (p) =>
+      p.isActive !== false &&
+      !p.isInternalStaffOnly &&
+      !p.isHiddenFromPublicPricing &&
+      !isFreeTrialTier(p.tier) &&
+      !(isEnterpriseTier(p.tier) && p.organizationId) &&
+      (p.industryCategory || p.targetCategory || "").trim().toLowerCase() === normInd
+  );
 
-  const products: PublicPricingProduct[] = PRODUCT_DEFINITIONS.map((prodDef) => {
-    const rawPlans = allPlans.filter((p) => {
-      const c = (p.category || "").toLowerCase();
-      if (prodDef.id === "receptionist") return c.includes("reception");
-      if (prodDef.id === "scribe") return c.includes("scribe");
-      if (prodDef.id === "ehr") return c.includes("ehr");
-      if (prodDef.id === "rcm") return c.includes("rcm");
-      return false;
-    });
+  const industryPlanCats = getPlanCategoriesForIndustry(industryCategory);
+  const effectiveCats =
+    industryPlanCats.length > 0
+      ? industryPlanCats
+      : [
+          { id: "fallback-rec", name: "AI Receptionist", description: "24/7 AI voice receptionist & scheduling", industryCategory },
+          { id: "fallback-crm", name: "CRM", description: "Client relationship management & workflows", industryCategory },
+        ];
+
+  const products: PublicPricingProduct[] = effectiveCats.map((cat) => {
+    const prodId = toPublicProductId(cat.name);
+    const rawPlans = allPlans.filter((p) => isCategoryMatch(p.category, cat.name));
 
     rawPlans.sort((a, b) => {
       const rankA = TIER_ORDER[(a.tier || "").toLowerCase()] || 99;
@@ -2902,24 +2677,53 @@ export function getPublicPricingData(): PublicPricingData {
         id: p.id,
         name: p.name,
         tier: p.tier,
-        category: prodDef.name,
+        category: cat.name,
         description: p.description,
         monthlyPrice,
         yearlyPrice,
         discountedMonthlyPrice,
         monthlyCredits: p.monthlyCredits,
-        includedSeats: p.includedSeats || (tierLower === "starter" ? 8 : tierLower === "growth" ? 25 : 100),
-        teamMembers: `Up to ${p.includedSeats || (tierLower === "starter" ? 8 : tierLower === "growth" ? 25 : 100)}`,
+        includedSeats: p.includedSeats || (tierLower === "starter" ? 3 : tierLower === "growth" ? 8 : 25),
+        teamMembers: `Up to ${p.includedSeats || (tierLower === "starter" ? 3 : tierLower === "growth" ? 8 : 25)}`,
         isPopular: Boolean(p.isPopular),
         features: p.features,
         addedFeatures,
       };
     });
 
+    if (!plans.some((p) => isEnterpriseTier(p.tier))) {
+      const entSeats = 25;
+      const entCredits = 25000;
+      const entFeatures = [
+        `Up to ${entSeats}+ team members`,
+        `${entCredits.toLocaleString()} credits / mo`,
+        "Custom SLA & Dedicated Account Manager",
+        "Multi-location & Custom Integrations",
+        "Enterprise Security, SSO & Audit Controls",
+        "Custom Workflows & Priority API Access",
+      ];
+      plans.push({
+        id: `public-ent-${normInd.replace(/[^a-z0-9]+/g, "-")}-${prodId}`,
+        name: `${industryCategory} ${cat.name} Enterprise`,
+        tier: "Enterprise",
+        category: cat.name,
+        description: `Custom enterprise ${cat.name} solution tailored for large ${industryCategory.toLowerCase()} organizations.`,
+        monthlyPrice: 0,
+        yearlyPrice: 0,
+        discountedMonthlyPrice: 0,
+        monthlyCredits: entCredits,
+        includedSeats: entSeats,
+        teamMembers: `Up to ${entSeats}+`,
+        isPopular: false,
+        features: [...growthFeatures, ...entFeatures],
+        addedFeatures: entFeatures,
+      });
+    }
+
     return {
-      id: prodDef.id,
-      name: prodDef.name,
-      subtitle: prodDef.subtitle,
+      id: prodId,
+      name: cat.name,
+      subtitle: cat.description || "",
       plans,
     };
   });

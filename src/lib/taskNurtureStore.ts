@@ -132,10 +132,10 @@ export function isNurturePopupEligible(
   // Check completion for this user
   const prog = getPersonTaskProgress(task, userId) || (userName ? getPersonTaskProgress(task, userName) : null);
   const isCompletedForUser = Boolean(prog?.isFinished) || state?.status === "completed";
-  if (task.nurture.popup.stopOnComplete !== false && isCompletedForUser) {
+  // Fresh signup session: always welcome the new workspace (the per-session flag below prevents repeats)
+  if (trigger?.event !== "on_signup" && isCompletedForUser) {
     return false;
   }
-  if (isCompletedForUser) return false;
 
   // Max shows check (bypassed during an active fresh signup session for on_signup tasks)
   const shownCount = state?.popupShownCount ?? 0;

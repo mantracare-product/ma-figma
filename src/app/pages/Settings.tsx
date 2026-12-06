@@ -30,6 +30,16 @@ import WorkspaceBillingOverviewTab from "../components/billing/WorkspaceBillingO
 import WorkspaceBillingCreditUsageTab from "../components/billing/WorkspaceBillingCreditUsageTab";
 import Transactions from "./Transactions";
 import { getWorkspaceSubscription } from "../../lib/plansBillingStore";
+import {
+  getWorkspacePaymentMethods,
+  saveWorkspacePaymentMethods,
+  getWorkspaceBillingAddress,
+  saveWorkspaceBillingAddress,
+  getWorkspaceTransactions,
+  WORKSPACE_BILLING_DETAILS_EVENT,
+  SavedPaymentMethod,
+  detectCardProvider,
+} from "../../lib/workspaceBillingDetailsStore";
 import MailboxAccountsSection from "../components/settings/MailboxAccountsSection";
 import {
   INTEGRATIONS_REGISTRY,
@@ -426,11 +436,11 @@ interface AIModel {
 }
 
 const countries = [
-  { code: "+1", flag: "🇺🇸", name: "United States" },
-  { code: "+44", flag: "🇬🇧", name: "United Kingdom" },
-  { code: "+91", flag: "🇮🇳", name: "India" },
-  { code: "+61", flag: "🇦🇺", name: "Australia" },
-  { code: "+81", flag: "🇯🇵", name: "Japan" },
+  { code: "+1", flag: "ðŸ‡ºðŸ‡¸", name: "United States" },
+  { code: "+44", flag: "ðŸ‡¬ðŸ‡§", name: "United Kingdom" },
+  { code: "+91", flag: "ðŸ‡®ðŸ‡³", name: "India" },
+  { code: "+61", flag: "ðŸ‡¦ðŸ‡º", name: "Australia" },
+  { code: "+81", flag: "ðŸ‡¯ðŸ‡µ", name: "Japan" },
 ];
 
 const COUNTRY_ISO_MAP: Record<string, string> = {
@@ -935,30 +945,11 @@ export default function Settings() {
   const [selectedMemberForUsage, setSelectedMemberForUsage] = useState<{ name: string; email: string; used: number; total: number; pct: number } | null>(null);
   const [openMemberRowMenu, setOpenMemberRowMenu] = useState<string | null>(null);
 
-  // Payment Method Modal State
+  // Payment Method Modal State (per-workspace; empty for newly created orgs)
   const [showAddPaymentModal, setShowAddPaymentModal] = useState(false);
-  const [savedPaymentMethods, setSavedPaymentMethods] = useState<Array<{
-    id: string;
-    provider: string;
-    last4: string;
-    expiryDate: string;
-    isDefault: boolean;
-  }>>([
-    {
-      id: "pm-1",
-      provider: "Visa",
-      last4: "4567",
-      expiryDate: "12/27",
-      isDefault: true,
-    },
-    {
-      id: "pm-2",
-      provider: "Mastercard",
-      last4: "8892",
-      expiryDate: "09/28",
-      isDefault: false,
-    },
-  ]);
+  const [savedPaymentMethods, setSavedPaymentMethods] = useState<SavedPaymentMethod[]>(() =>
+    getWorkspacePaymentMethods(activeOrganization?.id || "")
+  );
   const [newPaymentData, setNewPaymentData] = useState({
     provider: "Visa",
     cardholderName: "",
@@ -968,16 +959,41 @@ export default function Settings() {
     setAsDefault: false,
   });
 
-  // Billing Address State
+  // Billing Address State (per-workspace; empty for newly created orgs)
   const [isEditingBillingAddress, setIsEditingBillingAddress] = useState(false);
-  const [billingAddress, setBillingAddress] = useState({
-    street: "123 Healthcare Ave, Suite 100",
-    city: "San Francisco",
-    state: "CA",
-    postalCode: "94102",
-    country: "United States",
+  const [billingAddress, setBillingAddress] = useState(() => {
+    const saved = getWorkspaceBillingAddress(activeOrganization?.id || "");
+    return (
+      saved || {
+        street: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        country: activeOrganization?.country || "",
+      }
+    );
   });
   const [editBillingAddress, setEditBillingAddress] = useState(billingAddress);
+
+  useEffect(() => {
+    const syncDetails = () => {
+      const orgId = activeOrganization?.id || "";
+      setSavedPaymentMethods(getWorkspacePaymentMethods(orgId));
+      const addr = getWorkspaceBillingAddress(orgId);
+      const resolvedAddr = addr || {
+        street: "",
+        city: "",
+        state: "",
+        postalCode: "",
+        country: activeOrganization?.country || "",
+      };
+      setBillingAddress(resolvedAddr);
+      setEditBillingAddress(resolvedAddr);
+    };
+    syncDetails();
+    window.addEventListener(WORKSPACE_BILLING_DETAILS_EVENT, syncDetails);
+    return () => window.removeEventListener(WORKSPACE_BILLING_DETAILS_EVENT, syncDetails);
+  }, [activeOrganization?.id, activeOrganization?.country]);
 
   useEffect(() => {
     const path = location.pathname.toLowerCase();
@@ -1335,14 +1351,14 @@ export default function Settings() {
       id: org.id,
       name: org.name,
       logo: org.logo,
-      flag: org.locations?.includes("India") || org.name.includes("Mantra") || org.name.includes("DENTAL") || org.name.includes("DERMA") || org.name.includes("Eye") ? "🇮🇳" : "🇺🇸",
+      flag: org.locations?.includes("India") || org.name.includes("Mantra") || org.name.includes("DENTAL") || org.name.includes("DERMA") || org.name.includes("Eye") ? "ðŸ‡®ðŸ‡³" : "ðŸ‡ºðŸ‡¸",
       email: org.email || "contact@mantraassist.com",
       phone: org.phone || "+1 (555) 123-4567",
       industryCategory: org.industryCategory || "Healthcare",
       industry: org.industry || "General Physician",
       location: org.location || (org.locations && org.locations[0]) || "California",
       locations: org.locations || [org.location || "California"],
-      preferredTime: "2:00 PM · IST",
+      preferredTime: "2:00 PM Â· IST",
       status: org.status || "Active",
       users: 1,
       createdDate: "Oct 01, 26, 04:16 PM",
@@ -1363,8 +1379,8 @@ export default function Settings() {
     industryCategory: "Healthcare",
     industry: "Ophthalmology",
     location: "California",
-    flag: "🇮🇳",
-    preferredTime: "2:00 PM · IST",
+    flag: "ðŸ‡®ðŸ‡³",
+    preferredTime: "2:00 PM Â· IST",
   });
 
   const handleOpenOrgDrawer = (org: OrganizationDetail) => {
@@ -1408,8 +1424,8 @@ export default function Settings() {
       industryCategory: "Healthcare",
       industry: "Ophthalmology",
       location: "California",
-      flag: "🇮🇳",
-      preferredTime: "2:00 PM · IST",
+      flag: "ðŸ‡®ðŸ‡³",
+      preferredTime: "2:00 PM Â· IST",
     });
     setShowCreateOrgModal(false);
     toast.success("Organization created successfully");
@@ -1428,7 +1444,7 @@ export default function Settings() {
     email: activeOrganization.email,
     phone: activeOrganization.phone || "",
     countryCode: "+1",
-    countryFlag: "🇺🇸",
+    countryFlag: "ðŸ‡ºðŸ‡¸",
     countryName: "United States",
     website: "https://example.com",
     preferredCallingTime: "14:00",
@@ -1828,7 +1844,7 @@ export default function Settings() {
     select: "List",
     list_select: "List",
     new_list: "List",
-    list_open: "List (Open · Tags)",
+    list_open: "List (Open Â· Tags)",
     multiselect: "List (Multi)",
     group: "Group Field (Group)",
     group_repeatable: "Group Field (Group)",
@@ -2054,9 +2070,9 @@ export default function Settings() {
     {
       name: "India",
       code: "IN",
-      flag: "🇮🇳",
+      flag: "ðŸ‡®ðŸ‡³",
       currency: "INR",
-      symbol: "₹",
+      symbol: "â‚¹",
       setupCost: 4800,
       monthlyCost: 800,
       commitmentMonths: 6,
@@ -2064,7 +2080,7 @@ export default function Settings() {
     {
       name: "United States",
       code: "US",
-      flag: "🇺🇸",
+      flag: "ðŸ‡ºðŸ‡¸",
       currency: "USD",
       symbol: "$",
       setupCost: 60,
@@ -2074,7 +2090,7 @@ export default function Settings() {
     {
       name: "Canada",
       code: "CA",
-      flag: "🇨🇦",
+      flag: "ðŸ‡¨ðŸ‡¦",
       currency: "CAD",
       symbol: "$",
       setupCost: 60,
@@ -2084,9 +2100,9 @@ export default function Settings() {
     {
       name: "United Kingdom",
       code: "GB",
-      flag: "🇬🇧",
+      flag: "ðŸ‡¬ðŸ‡§",
       currency: "GBP",
-      symbol: "£",
+      symbol: "Â£",
       setupCost: 48,
       monthlyCost: 8,
       commitmentMonths: 6,
@@ -2094,7 +2110,7 @@ export default function Settings() {
     {
       name: "Australia",
       code: "AU",
-      flag: "🇦🇺",
+      flag: "ðŸ‡¦ðŸ‡º",
       currency: "AUD",
       symbol: "$",
       setupCost: 72,
@@ -2674,7 +2690,7 @@ export default function Settings() {
     // This must load the FB SDK (already common practice for meta-leads-style integrations)
     // and call it with the WhatsApp-specific config_id + response_type: "code".
     if (typeof (window as any).FB === "undefined") {
-      toast.error("Facebook SDK not loaded — please refresh and try again.");
+      toast.error("Facebook SDK not loaded â€” please refresh and try again.");
       return;
     }
 
@@ -2682,7 +2698,7 @@ export default function Settings() {
       (response: any) => {
         if (response.authResponse && response.authResponse.code) {
           // Exchange the auth code server-side for a system user access token,
-          // WABA ID, and phone number ID. This exchange must happen on the backend —
+          // WABA ID, and phone number ID. This exchange must happen on the backend â€”
           // never expose the app secret client-side.
           handleMetaSignupCallback(response.authResponse.code);
         } else {
@@ -2737,7 +2753,7 @@ export default function Settings() {
 
       toast.success(`WhatsApp Business connected: ${result.displayPhoneNumber || "New Number"}`);
     } catch (err) {
-      toast.error("Couldn't complete WhatsApp signup — please try again.");
+      toast.error("Couldn't complete WhatsApp signup â€” please try again.");
     }
   };
 
@@ -3304,7 +3320,7 @@ export default function Settings() {
       ],
       twilio: [
         { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal label to identify this connection" },
-        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console → Account Info", type: "password" },
+        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console â†’ Account Info", type: "password" },
         { name: "authToken", label: "Auth Token *", type: "password", placeholder: "Enter auth token", tooltip: "Secret key used to authenticate API requests" },
       ],
       "tata-tele": [
@@ -3341,33 +3357,33 @@ export default function Settings() {
           name: "appId",
           label: "App ID *",
           placeholder: "Enter your Meta App ID",
-          tooltip: "Found in Meta Developer Portal → Your App → Settings → Basic"
+          tooltip: "Found in Meta Developer Portal â†’ Your App â†’ Settings â†’ Basic"
         },
         {
           name: "appSecret",
           label: "App Secret *",
           type: "password",
           placeholder: "Enter your Meta App Secret",
-          tooltip: "Found in Meta Developer Portal → Your App → Settings → Basic"
+          tooltip: "Found in Meta Developer Portal â†’ Your App â†’ Settings â†’ Basic"
         },
         {
           name: "pageAccessToken",
           label: "Page Access Token *",
           type: "password",
           placeholder: "Enter your Page Access Token",
-          tooltip: "Generated from Meta Business Suite → System Users → Generate Token. Requires ads_read, leads_retrieval, pages_read_engagement permissions"
+          tooltip: "Generated from Meta Business Suite â†’ System Users â†’ Generate Token. Requires ads_read, leads_retrieval, pages_read_engagement permissions"
         },
         {
           name: "adAccountId",
           label: "Ad Account ID *",
           placeholder: "act_XXXXXXXXXXXXXXXXX",
-          tooltip: "Found in Meta Ads Manager → Account Overview. Always starts with 'act_'"
+          tooltip: "Found in Meta Ads Manager â†’ Account Overview. Always starts with 'act_'"
         },
         {
           name: "pageId",
           label: "Facebook Page ID *",
           placeholder: "Enter your Facebook Page ID",
-          tooltip: "Found in Facebook Page Settings → About → Page ID. Used to route incoming leads to your organization."
+          tooltip: "Found in Facebook Page Settings â†’ About â†’ Page ID. Used to route incoming leads to your organization."
         },
         {
           name: "webhookVerifyToken",
@@ -3477,9 +3493,9 @@ export default function Settings() {
   const [metaLeadFormsConnectionTested, setMetaLeadFormsConnectionTested] = useState(false);
   const [metaSelectedForms, setMetaSelectedForms] = useState<string[]>([]);
   const [metaMockForms] = useState([
-    { id: "form_001", label: "Patient Intake Form — Campaign A" },
-    { id: "form_002", label: "Free Consultation — Campaign B" },
-    { id: "form_003", label: "Summer Offer Form — Campaign C" },
+    { id: "form_001", label: "Patient Intake Form â€” Campaign A" },
+    { id: "form_002", label: "Free Consultation â€” Campaign B" },
+    { id: "form_003", label: "Summer Offer Form â€” Campaign C" },
   ]);
   // Mailbox Modal State
   const [showMailboxModal, setShowMailboxModal] = useState(false);
@@ -4427,7 +4443,7 @@ export default function Settings() {
         minWidth: "140px",
         render: (routing) => (
           <span className="text-xs font-medium text-slate-800 whitespace-nowrap">
-            {routing.label || "—"}
+            {routing.label || "â€”"}
           </span>
         ),
       },
@@ -5172,7 +5188,7 @@ export default function Settings() {
                   align: "left",
                   render: (dept) => (
                     <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      {dept.description || "—"}
+                      {dept.description || "â€”"}
                     </span>
                   ),
                 },
@@ -5439,7 +5455,7 @@ export default function Settings() {
                   align: "center",
                   render: (u) => (
                     <span className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      <span className="text-amber-500">🔑</span> {(u as any).credits || "0 / 0"}
+                      <span className="text-amber-500">ðŸ”‘</span> {(u as any).credits || "0 / 0"}
                     </span>
                   ),
                 },
@@ -5690,9 +5706,11 @@ export default function Settings() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    setSavedPaymentMethods((prev) =>
-                                      prev.map((p) => ({ ...p, isDefault: p.id === pm.id }))
-                                    );
+                                    setSavedPaymentMethods((prev) => {
+                                      const next = prev.map((p) => ({ ...p, isDefault: p.id === pm.id }));
+                                      if (activeOrganization?.id) saveWorkspacePaymentMethods(activeOrganization.id, next);
+                                      return next;
+                                    });
                                     toast.success("Set as default payment method");
                                   }}
                                   className="text-xs font-medium text-[#1E293B] hover:underline cursor-pointer transition-colors"
@@ -5703,7 +5721,11 @@ export default function Settings() {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  setSavedPaymentMethods((prev) => prev.filter((p) => p.id !== pm.id));
+                                  setSavedPaymentMethods((prev) => {
+                                    const next = prev.filter((p) => p.id !== pm.id);
+                                    if (activeOrganization?.id) saveWorkspacePaymentMethods(activeOrganization.id, next);
+                                    return next;
+                                  });
                                   toast.success("Payment method removed");
                                 }}
                                 className="text-xs font-medium text-red-500 hover:text-red-700 cursor-pointer transition-colors"
@@ -5759,6 +5781,9 @@ export default function Settings() {
                             type="button"
                             onClick={() => {
                               setBillingAddress(editBillingAddress);
+                              if (activeOrganization?.id) {
+                                saveWorkspaceBillingAddress(activeOrganization.id, editBillingAddress);
+                              }
                               setIsEditingBillingAddress(false);
                               toast.success("Billing address updated successfully");
                             }}
@@ -5783,28 +5808,34 @@ export default function Settings() {
                     </div>
 
                     {!isEditingBillingAddress ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
-                        <div>
-                          <p className="text-xs font-medium text-slate-500">Street Address</p>
-                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street}</p>
+                      !billingAddress.street && !billingAddress.city && !billingAddress.postalCode ? (
+                        <div className="py-4 text-xs text-slate-500 font-medium">
+                          No billing address added yet. Click Edit to add your billing details.
                         </div>
-                        <div>
-                          <p className="text-xs font-medium text-slate-500">City</p>
-                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city}</p>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Street Address</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street || "â€”"}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">City</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city || "â€”"}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">State / Province</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state || "â€”"}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Postal Code</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode || "â€”"}</p>
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Country</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country || "â€”"}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="text-xs font-medium text-slate-500">State / Province</p>
-                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state}</p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-slate-500">Postal Code</p>
-                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode}</p>
-                        </div>
-                        <div>
-                          <p className="text-xs font-medium text-slate-500">Country</p>
-                          <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country}</p>
-                        </div>
-                      </div>
+                      )
                     ) : (
                       <div className="space-y-4 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -5870,48 +5901,7 @@ export default function Settings() {
                     Transaction History
                   </h3>
                   {(() => {
-                    const txData = [
-                      {
-                        id: "tx-1",
-                        transactionId: "TXN-849201",
-                        date: "May 1, 2026",
-                        category: "Plan",
-                        description: "Starter Health (Monthly)",
-                        amount: "$49",
-                        status: "Paid",
-                        invoiceId: "INV-2026-004",
-                      },
-                      {
-                        id: "tx-2",
-                        transactionId: "TXN-849182",
-                        date: "Apr 18, 2026",
-                        category: "Credit Packs",
-                        description: "10,000 Voice & Chat Credits Top-Up",
-                        amount: "$20",
-                        status: "Paid",
-                        invoiceId: "INV-2026-003",
-                      },
-                      {
-                        id: "tx-3",
-                        transactionId: "TXN-849150",
-                        date: "Apr 5, 2026",
-                        category: "Team Member Packs",
-                        description: "+5 Team Member Seats (Monthly)",
-                        amount: "$40",
-                        status: "Paid",
-                        invoiceId: "INV-2026-002",
-                      },
-                      {
-                        id: "tx-4",
-                        transactionId: "TXN-849100",
-                        date: "Apr 1, 2026",
-                        category: "Plan",
-                        description: "Starter Health (Monthly)",
-                        amount: "$49",
-                        status: "Paid",
-                        invoiceId: "INV-2026-001",
-                      },
-                    ];
+                    const txData = getWorkspaceTransactions(activeOrganization?.id || "");
 
                     const txColumns: TableColumn<typeof txData[0]>[] = [
                       {
@@ -6275,7 +6265,7 @@ export default function Settings() {
                     <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team credit usage</h3>
-                        <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 – Jan 17, 2027</span>
+                        <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 â€“ Jan 17, 2027</span>
                       </div>
                       {/* Total usage row */}
                       <div className="flex items-center gap-4 mt-4">
@@ -6963,7 +6953,7 @@ export default function Settings() {
                         },
                         {
                           q: "How are credits counted for each feature?",
-                          a: "Each feature deducts credits based on usage — for example, one outbound voice call may consume 3 credits, one text message consumes 1 credit, and one webform submission consumes 2 credits. You can view the full breakdown by visiting the Credit Transactions tab."
+                          a: "Each feature deducts credits based on usage â€” for example, one outbound voice call may consume 3 credits, one text message consumes 1 credit, and one webform submission consumes 2 credits. You can view the full breakdown by visiting the Credit Transactions tab."
                         },
                         {
                           q: "Can I allocate specific credits to individual team members?",
@@ -7291,7 +7281,7 @@ export default function Settings() {
                             className="text-xs text-gray-500 font-medium truncate mt-0.5"
                             style={{ fontFamily: 'DM Sans, sans-serif' }}
                           >
-                            {model.provider} · {model.contextWindow}
+                            {model.provider} Â· {model.contextWindow}
                           </p>
                         </div>
                       </div>
@@ -7369,7 +7359,7 @@ export default function Settings() {
                               className="text-xs text-gray-500 font-medium truncate mt-0.5"
                               style={{ fontFamily: 'DM Sans, sans-serif' }}
                             >
-                              {voice.language || "English"} · {voice.accent || getNationality(voice.country)} · {voice.gender} · {voice.tone}
+                              {voice.language || "English"} Â· {voice.accent || getNationality(voice.country)} Â· {voice.gender} Â· {voice.tone}
                             </p>
                           </div>
                         </div>
@@ -7662,7 +7652,7 @@ export default function Settings() {
                             : field.inputType === "new_list"
                               ? "List"
                               : field.inputType === "list_open"
-                                ? "List (Open · Tags)"
+                                ? "List (Open Â· Tags)"
                                 : isListField
                                   ? field.selectionMode === "multiple" || field.inputType === "multiselect"
                                     ? "List (Multi)"
@@ -7859,7 +7849,7 @@ export default function Settings() {
                     header: "Description",
                     render: (sec) => (
                       <span className="text-gray-500 truncate max-w-[200px] inline-block" title={sec.description || ""}>
-                        {sec.description || <span className="text-gray-300 italic">—</span>}
+                        {sec.description || <span className="text-gray-300 italic">â€”</span>}
                       </span>
                     ),
                   },
@@ -8412,12 +8402,12 @@ export default function Settings() {
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, flag: e.target.value })}
                   className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-900"
                 >
-                  <option value="🇮🇳">🇮🇳 India</option>
-                  <option value="🇺🇸">🇺🇸 United States</option>
-                  <option value="🇬🇧">🇬🇧 United Kingdom</option>
-                  <option value="🇨🇦">🇨🇦 Canada</option>
-                  <option value="🇦🇺">🇦🇺 Australia</option>
-                  <option value="🇦🇪">🇦🇪 UAE</option>
+                  <option value="ðŸ‡®ðŸ‡³">ðŸ‡®ðŸ‡³ India</option>
+                  <option value="ðŸ‡ºðŸ‡¸">ðŸ‡ºðŸ‡¸ United States</option>
+                  <option value="ðŸ‡¬ðŸ‡§">ðŸ‡¬ðŸ‡§ United Kingdom</option>
+                  <option value="ðŸ‡¨ðŸ‡¦">ðŸ‡¨ðŸ‡¦ Canada</option>
+                  <option value="ðŸ‡¦ðŸ‡º">ðŸ‡¦ðŸ‡º Australia</option>
+                  <option value="ðŸ‡¦ðŸ‡ª">ðŸ‡¦ðŸ‡ª UAE</option>
                 </select>
               </div>
 
@@ -8428,7 +8418,7 @@ export default function Settings() {
                 <Input
                   value={newOrgFormData.preferredTime}
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, preferredTime: e.target.value })}
-                  placeholder="2:00 PM · IST"
+                  placeholder="2:00 PM Â· IST"
                 />
               </div>
             </div>
@@ -9327,7 +9317,7 @@ export default function Settings() {
 
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                       <p className="text-sm text-gray-700">
-                        Free US phone numbers • Up to 10 per account — Only US area codes are supported. For international numbers, use the import options above.
+                        Free US phone numbers â€¢ Up to 10 per account â€” Only US area codes are supported. For international numbers, use the import options above.
                       </p>
                     </div>
 
@@ -9458,9 +9448,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">🇺🇸</option>
-                          <option value="UK">🇬🇧</option>
-                          <option value="CA">🇨🇦</option>
+                          <option value="US">ðŸ‡ºðŸ‡¸</option>
+                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
+                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
                         </select>
                         <input
                           type="text"
@@ -9567,9 +9557,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">🇺🇸</option>
-                          <option value="UK">🇬🇧</option>
-                          <option value="CA">🇨🇦</option>
+                          <option value="US">ðŸ‡ºðŸ‡¸</option>
+                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
+                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
                         </select>
                         <input
                           type="text"
@@ -9660,9 +9650,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">🇺🇸</option>
-                          <option value="UK">🇬🇧</option>
-                          <option value="CA">🇨🇦</option>
+                          <option value="US">ðŸ‡ºðŸ‡¸</option>
+                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
+                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
                         </select>
                         <input
                           type="text"
@@ -10490,7 +10480,7 @@ export default function Settings() {
                           />
                         </div>
 
-                        {/* Base URL / Webhook URL — key and label depend on integration type */}
+                        {/* Base URL / Webhook URL â€” key and label depend on integration type */}
                         <div>
                           <label className="block text-sm font-medium mb-2">
                             {selectedIntegration.id === "custom-webhook" ? "Webhook URL" : "Base URL"}
@@ -10517,7 +10507,7 @@ export default function Settings() {
                           />
                         </div>
 
-                        {/* Allowed Methods — Custom API only */}
+                        {/* Allowed Methods â€” Custom API only */}
                         {selectedIntegration.id !== "custom-webhook" && (
                           <div>
                             <label className="block text-sm font-medium mb-2">Allowed Methods</label>
@@ -10631,7 +10621,7 @@ export default function Settings() {
                             </Tooltip>
                           </div>
 
-                          {/* Step 1 — JSON paste area */}
+                          {/* Step 1 â€” JSON paste area */}
                           <div className="space-y-2">
                             <textarea
                               value={sampleJson}
@@ -10653,7 +10643,7 @@ export default function Settings() {
                                   });
                                   toast.success(`${keys.length} field${keys.length !== 1 ? 's' : ''} detected`);
                                 } catch {
-                                  toast.error("Invalid JSON — please check and try again");
+                                  toast.error("Invalid JSON â€” please check and try again");
                                 }
                               }}
                               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl transition-colors"
@@ -10662,7 +10652,7 @@ export default function Settings() {
                             </button>
                           </div>
 
-                          {/* Step 2 — Auto-generated rows */}
+                          {/* Step 2 â€” Auto-generated rows */}
                           {(() => {
                             const fieldMappings: Array<{ key: string; label: string }> = (() => {
                               try {
@@ -10685,11 +10675,11 @@ export default function Settings() {
                                 <div className="border border-border rounded-xl overflow-hidden divide-y divide-border">
                                   {fieldMappings.map((mapping: any, index: number) => (
                                     <div key={index} className="flex items-center gap-3 px-3 py-2.5 bg-card">
-                                      {/* Key — read-only */}
+                                      {/* Key â€” read-only */}
                                       <div className="flex-1 px-3 py-2 bg-muted/50 border border-border rounded-lg text-sm font-mono text-muted-foreground select-all">
                                         {mapping.key || <span className="italic opacity-50">key</span>}
                                       </div>
-                                      {/* Label — editable */}
+                                      {/* Label â€” editable */}
                                       <input
                                         type="text"
                                         placeholder="e.g. Patient Record"
@@ -12780,22 +12770,6 @@ export default function Settings() {
             title="Add Payment Method"
           >
             <div className="space-y-4">
-              {/* Card Provider */}
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Card Provider</label>
-                <Select value={newPaymentData.provider} onValueChange={(value) => setNewPaymentData({ ...newPaymentData, provider: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Visa">Visa</SelectItem>
-                    <SelectItem value="Mastercard">Mastercard</SelectItem>
-                    <SelectItem value="Amex">Amex</SelectItem>
-                    <SelectItem value="Discover">Discover</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
               {/* Cardholder Name */}
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">Cardholder Name</label>
@@ -12808,13 +12782,24 @@ export default function Settings() {
 
               {/* Card Number */}
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Card Number</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-foreground">Card Number</label>
+                  {newPaymentData.cardNumber.replace(/\D/g, '').length > 0 && (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {detectCardProvider(newPaymentData.cardNumber)}
+                    </span>
+                  )}
+                </div>
                 <Input
                   value={newPaymentData.cardNumber}
                   onChange={(e) => {
                     const value = e.target.value.replace(/\s/g, '');
                     const formatted = value.match(/.{1,4}/g)?.join(' ') || value;
-                    setNewPaymentData({ ...newPaymentData, cardNumber: formatted });
+                    setNewPaymentData({
+                      ...newPaymentData,
+                      cardNumber: formatted,
+                      provider: detectCardProvider(formatted),
+                    });
                   }}
                   placeholder="1234 5678 9012 3456"
                   maxLength={19}
@@ -12894,7 +12879,7 @@ export default function Settings() {
                     const cleanCardNum = newPaymentData.cardNumber.replace(/\s+/g, "");
                     const newCard = {
                       id: `pm-${Date.now()}`,
-                      provider: newPaymentData.provider || "Visa",
+                      provider: detectCardProvider(cleanCardNum),
                       last4: cleanCardNum.slice(-4) || "4567",
                       expiryDate: newPaymentData.expiryDate || "12/28",
                       isDefault: savedPaymentMethods.length === 0 || newPaymentData.setAsDefault,
