@@ -108,6 +108,10 @@ const AdminAnalyticsProcessMovement = withLazy(() => import("./pages/admin/Admin
 const AdminAnalyticsOrgUsage = withLazy(() => import("./pages/admin/AdminAnalyticsOrgUsage"));
 const AdminAnalyticsRevenueInvoices = withLazy(() => import("./pages/admin/AdminAnalyticsRevenueInvoices"));
 const AdminUserManagement = withLazy(() => import("./pages/admin/AdminUserManagement"));
+const LandingLayout = withLazy(() => import("./pages/landing_page/LandingLayout"));
+const LandingHomePage = withLazy(() => import("./pages/landing_page/HomePage"));
+const MantraPracticeLayout = withLazy(() => import("./pages/mantra_practice/MantraPracticeLayout"));
+const MantraPracticeHomePage = withLazy(() => import("./pages/mantra_practice/MantraPracticeHomePage"));
 
 export const router = createBrowserRouter([
   {
@@ -176,6 +180,20 @@ export const router = createBrowserRouter([
       { path: "care-bot", Component: PatientCareBotScreen },
       { path: "bot", Component: PatientCareBotScreen },
       { path: ":clientId", Component: PatientStatusScreen },
+    ],
+  },
+  {
+    path: "/mantra_assist",
+    Component: LandingLayout,
+    children: [
+      { index: true, Component: LandingHomePage },
+    ],
+  },
+  {
+    path: "/mantra_practice",
+    Component: MantraPracticeLayout,
+    children: [
+      { index: true, Component: MantraPracticeHomePage },
     ],
   },
   {

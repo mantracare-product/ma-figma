@@ -1,0 +1,900 @@
+[
+  {
+    "key": "platform",
+    "label": "Platform",
+    "seeAll": {
+      "label": "See all tools",
+      "path": "/platform/"
+    },
+    "tabs": [
+      {
+        "key": "voice",
+        "label": "AI Voice Agents",
+        "icon": "phone",
+        "title": "AI Voice Agents",
+        "tagline": "Human-sounding agents that answer and make calls for you",
+        "items": [
+          {
+            "label": "AI Phone Receptionist",
+            "desc": "Answers calls 24/7, books appointments and routes urgent calls",
+            "path": "/platform/ai-phone-receptionist/"
+          },
+          {
+            "label": "AI Answering Service",
+            "desc": "After-hours and overflow answering with instant summaries",
+            "path": "/platform/ai-answering-service/"
+          },
+          {
+            "label": "AI Outbound Calls",
+            "desc": "Reminders, follow-ups and campaigns by voice",
+            "path": "/platform/ai-outbound-calls/"
+          },
+          {
+            "label": "AI Voice Bot",
+            "desc": "Lets website visitors talk to your business out loud",
+            "path": "/platform/ai-web-voicebot/"
+          },
+          {
+            "label": "AI Multilingual Agent",
+            "desc": "Speaks English, Hindi, Spanish, Arabic and more",
+            "path": "/platform/ai-multilingual-agent/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "chat",
+        "label": "AI Chat & Messaging",
+        "icon": "chat",
+        "title": "AI Chat & Messaging",
+        "tagline": "Reply instantly on your website, WhatsApp, SMS, email and social",
+        "items": [
+          {
+            "label": "AI Web Chatbot",
+            "desc": "Turns website visitors into booked leads",
+            "path": "/platform/ai-web-chatbot/"
+          },
+          {
+            "label": "AI WhatsApp Agent",
+            "desc": "Replies, qualifies and books on WhatsApp",
+            "path": "/platform/ai-whatsapp-agent/"
+          },
+          {
+            "label": "AI SMS Agent",
+            "desc": "Two-way texting that follows up for you",
+            "path": "/platform/ai-sms-agent/"
+          },
+          {
+            "label": "AI Email Agent",
+            "desc": "Drafts and sends replies to inbound email",
+            "path": "/platform/ai-email-agent/"
+          },
+          {
+            "label": "AI Instagram & Facebook DMs",
+            "desc": "Answers social DMs and captures leads",
+            "path": "/platform/ai-social-dm-agent/"
+          },
+          {
+            "label": "AI Missed Call Text Back",
+            "desc": "Texts every missed caller within seconds",
+            "path": "/platform/ai-missed-call-text-back/"
+          },
+          {
+            "label": "AI Outbound SMS & WhatsApp",
+            "desc": "Bulk and triggered messages that convert",
+            "path": "/platform/ai-outbound-sms/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "crm",
+        "label": "AI CRM & Scheduling",
+        "icon": "calendar",
+        "title": "AI CRM & Scheduling",
+        "tagline": "Every lead, booking and request in one place, updated by AI",
+        "items": [
+          {
+            "label": "AI CRM",
+            "desc": "Contacts, deals and conversations updated automatically",
+            "path": "/platform/ai-crm/"
+          },
+          {
+            "label": "AI Scheduling",
+            "desc": "Books, reschedules and confirms appointments",
+            "path": "/platform/ai-scheduling/"
+          },
+          {
+            "label": "AI Ticketing",
+            "desc": "Turns requests into tracked tickets",
+            "path": "/platform/ai-ticketing/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "insights",
+        "label": "AI Call Analytics",
+        "icon": "chart",
+        "title": "AI Call Analytics",
+        "tagline": "Know what's said on every call and how your team performs",
+        "items": [
+          {
+            "label": "AI Call Transcripts & Summaries",
+            "desc": "Every call recorded, transcribed and summarised",
+            "path": "/platform/ai-call-transcription/"
+          },
+          {
+            "label": "AI Call QA & Coaching",
+            "desc": "Scores calls and coaches your team",
+            "path": "/platform/ai-call-qa-coaching/"
+          },
+          {
+            "label": "AI Analytics",
+            "desc": "Dashboards for calls, leads and revenue",
+            "path": "/platform/ai-analytics/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "auto",
+        "label": "Automations & Integrations",
+        "icon": "loop",
+        "title": "Automations & Integrations",
+        "tagline": "Connect your tools and let follow-up run itself",
+        "items": [
+          {
+            "label": "AI Workflow Automation",
+            "desc": "No-code sequences across every channel",
+            "path": "/platform/ai-workflow-automation/"
+          },
+          {
+            "label": "Integrations",
+            "desc": "Connect your CRM, calendar and phone system",
+            "path": "/integrations/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      }
+    ]
+  },
+  {
+    "key": "industries",
+    "label": "Industries",
+    "seeAll": {
+      "label": "See all industries",
+      "path": "/industries/"
+    },
+    "tabs": [
+      {
+        "key": "health",
+        "label": "Healthcare",
+        "icon": "cross",
+        "title": "Healthcare",
+        "tagline": "The full AI stack for clinics, practices and hospitals",
+        "items": [
+          {
+            "label": "AI Medical Scribe",
+            "desc": "Ambient notes in SOAP, DAP and BIRP formats",
+            "path": "/healthcare/ai-medical-scribe/"
+          },
+          {
+            "label": "AI Medical Receptionist",
+            "desc": "Books patients and answers calls 24/7",
+            "path": "/healthcare/ai-medical-receptionist/"
+          },
+          {
+            "label": "AI Nurse",
+            "desc": "Triage, follow-ups and care instructions",
+            "path": "/healthcare/ai-nurse/"
+          },
+          {
+            "label": "AI EHR / EMR",
+            "desc": "Charting, orders and records built around AI",
+            "path": "/healthcare/ai-ehr/"
+          },
+          {
+            "label": "AI Medical Coding",
+            "desc": "ICD-10 and CPT codes suggested from notes",
+            "path": "/healthcare/ai-medical-coding/"
+          },
+          {
+            "label": "AI RCM",
+            "desc": "Eligibility to payment, automated end to end",
+            "path": "/healthcare/ai-rcm/"
+          },
+          {
+            "label": "AI Medical Billing",
+            "desc": "Cleaner claims and faster reimbursement",
+            "path": "/healthcare/ai-medical-billing/"
+          },
+          {
+            "label": "AI Insurance Verification",
+            "desc": "Checks eligibility and benefits before visits",
+            "path": "/healthcare/ai-insurance-verification/"
+          },
+          {
+            "label": "AI Patient CRM",
+            "desc": "Recalls, referrals and patient follow-up",
+            "path": "/healthcare/ai-patient-crm/"
+          }
+        ],
+        "pop": {
+          "label": "Specialties",
+          "more": {
+            "label": "See all",
+            "path": "/healthcare/specialties/"
+          },
+          "links": [
+            {
+              "label": "Therapy",
+              "path": "/healthcare/therapy/"
+            },
+            {
+              "label": "Psychiatry",
+              "path": "/healthcare/psychiatry/"
+            },
+            {
+              "label": "Dental",
+              "path": "/healthcare/dental/"
+            },
+            {
+              "label": "Dermatology",
+              "path": "/healthcare/dermatology/"
+            },
+            {
+              "label": "Physical Therapy",
+              "path": "/healthcare/physical-therapy/"
+            },
+            {
+              "label": "Primary Care",
+              "path": "/healthcare/primary-care/"
+            }
+          ]
+        },
+        "all": {
+          "label": "See all healthcare solutions",
+          "path": "/healthcare/"
+        },
+        "pop2": {
+          "label": "Integrations",
+          "links": [
+            {
+              "label": "Epic",
+              "path": "/healthcare/integrations/epic/"
+            },
+            {
+              "label": "athenahealth",
+              "path": "/healthcare/integrations/athenahealth/"
+            },
+            {
+              "label": "eClinicalWorks",
+              "path": "/healthcare/integrations/eclinicalworks/"
+            },
+            {
+              "label": "SimplePractice",
+              "path": "/healthcare/integrations/simplepractice/"
+            },
+            {
+              "label": "Tebra",
+              "path": "/healthcare/integrations/tebra/"
+            },
+            {
+              "label": "Dentrix",
+              "path": "/healthcare/integrations/dentrix/"
+            }
+          ]
+        }
+      },
+      {
+        "key": "property",
+        "label": "Property Management",
+        "icon": "building",
+        "title": "Property Management",
+        "tagline": "24/7 leasing and resident service for every door",
+        "items": [
+          {
+            "label": "AI Leasing Agent",
+            "desc": "Answers prospects and books tours around the clock",
+            "path": "/property-management/ai-leasing-agent/"
+          },
+          {
+            "label": "AI Tour Scheduling",
+            "desc": "Self-guided and agent tours, confirmed automatically",
+            "path": "/property-management/ai-tour-scheduling/"
+          },
+          {
+            "label": "AI Lead Nurturing",
+            "desc": "Follows up until prospects apply",
+            "path": "/property-management/ai-lead-nurturing/"
+          },
+          {
+            "label": "AI Resident Support",
+            "desc": "Answers resident questions on any channel",
+            "path": "/property-management/ai-resident-support/"
+          },
+          {
+            "label": "AI Maintenance Intake",
+            "desc": "Logs, triages and dispatches work orders",
+            "path": "/property-management/ai-maintenance-intake/"
+          },
+          {
+            "label": "AI Rent Collections",
+            "desc": "Polite, persistent reminders that get paid",
+            "path": "/property-management/ai-rent-collections/"
+          },
+          {
+            "label": "AI Lease Renewals",
+            "desc": "Starts renewal conversations at the right time",
+            "path": "/property-management/ai-lease-renewals/"
+          },
+          {
+            "label": "AI Answering Service",
+            "desc": "After-hours calls and emergencies handled",
+            "path": "/property-management/ai-answering-service/"
+          },
+          {
+            "label": "AI Property Management CRM",
+            "desc": "Prospects and residents in one place",
+            "path": "/property-management/ai-crm/"
+          }
+        ],
+        "pop": {
+          "label": "Who we serve",
+          "links": [
+            {
+              "label": "Multifamily",
+              "path": "/property-management/multifamily/"
+            },
+            {
+              "label": "Affordable Housing",
+              "path": "/property-management/affordable-housing/"
+            },
+            {
+              "label": "Student Housing",
+              "path": "/property-management/student-housing/"
+            },
+            {
+              "label": "HOA",
+              "path": "/property-management/hoa/"
+            },
+            {
+              "label": "Real Estate Agents",
+              "path": "/property-management/real-estate-agents/"
+            }
+          ],
+          "more": {
+            "label": "See all",
+            "path": "/property-management/who-we-serve/"
+          }
+        },
+        "all": {
+          "label": "See all property solutions",
+          "path": "/property-management/"
+        },
+        "pop2": {
+          "label": "Integrations",
+          "links": [
+            {
+              "label": "Yardi",
+              "path": "/property-management/integrations/yardi-voyager/"
+            },
+            {
+              "label": "RealPage",
+              "path": "/property-management/integrations/realpage-onesite/"
+            },
+            {
+              "label": "Entrata",
+              "path": "/property-management/integrations/entrata/"
+            },
+            {
+              "label": "AppFolio",
+              "path": "/property-management/integrations/appfolio/"
+            },
+            {
+              "label": "Buildium",
+              "path": "/property-management/integrations/buildium/"
+            }
+          ]
+        }
+      },
+      {
+        "key": "home",
+        "label": "Home Services",
+        "icon": "house",
+        "title": "Home Services",
+        "tagline": "Book more jobs without hiring more CSRs",
+        "items": [
+          {
+            "label": "AI CSR",
+            "desc": "Answers in two rings and books into your board",
+            "path": "/home-services/ai-csr/"
+          },
+          {
+            "label": "AI Answering Service",
+            "desc": "After-hours and overflow calls answered",
+            "path": "/home-services/ai-answering-service/"
+          },
+          {
+            "label": "AI After-Hours Emergency",
+            "desc": "Triage and dispatch urgent jobs at night",
+            "path": "/home-services/ai-after-hours-emergency/"
+          },
+          {
+            "label": "AI Dispatch",
+            "desc": "Assigns the right tech to the right job",
+            "path": "/home-services/ai-dispatch/"
+          },
+          {
+            "label": "AI Speed-to-Lead",
+            "desc": "Calls new web and LSA leads in seconds",
+            "path": "/home-services/ai-speed-to-lead/"
+          },
+          {
+            "label": "AI Estimate Follow-up",
+            "desc": "Chases unsold estimates until they close",
+            "path": "/home-services/ai-estimate-follow-up/"
+          },
+          {
+            "label": "AI Membership Sales",
+            "desc": "Sells and renews maintenance agreements",
+            "path": "/home-services/ai-membership-sales/"
+          },
+          {
+            "label": "AI Google LSA",
+            "desc": "Responds to Local Services Ads leads instantly",
+            "path": "/home-services/ai-google-lsa/"
+          },
+          {
+            "label": "AI Call Coaching",
+            "desc": "Scores CSR calls and lifts booking rate",
+            "path": "/home-services/ai-call-coaching/"
+          }
+        ],
+        "pop": {
+          "label": "Trades",
+          "links": [
+            {
+              "label": "HVAC",
+              "path": "/home-services/hvac/"
+            },
+            {
+              "label": "Plumbing",
+              "path": "/home-services/plumbing/"
+            },
+            {
+              "label": "Electrical",
+              "path": "/home-services/electrical/"
+            },
+            {
+              "label": "Solar",
+              "path": "/home-services/solar/"
+            },
+            {
+              "label": "Pest Control",
+              "path": "/home-services/pest-control/"
+            },
+            {
+              "label": "Cleaning",
+              "path": "/home-services/cleaning/"
+            }
+          ],
+          "more": {
+            "label": "See all",
+            "path": "/home-services/trades/"
+          }
+        },
+        "all": {
+          "label": "See all home service solutions",
+          "path": "/home-services/"
+        },
+        "pop2": {
+          "label": "Integrations",
+          "links": [
+            {
+              "label": "ServiceTitan",
+              "path": "/home-services/integrations/servicetitan/"
+            },
+            {
+              "label": "Housecall Pro",
+              "path": "/home-services/integrations/housecall-pro/"
+            },
+            {
+              "label": "Jobber",
+              "path": "/home-services/integrations/jobber/"
+            },
+            {
+              "label": "Google LSA",
+              "path": "/home-services/integrations/google-local-services-ads/"
+            }
+          ]
+        }
+      },
+      {
+        "key": "retail",
+        "label": "Retail & Ecommerce",
+        "icon": "bag",
+        "title": "Retail & Ecommerce",
+        "tagline": "Support customers and recover revenue on every channel",
+        "items": [
+          {
+            "label": "AI Customer Support",
+            "desc": "Answers order, product and policy questions",
+            "path": "/retail-ecommerce/ai-customer-support/"
+          },
+          {
+            "label": "AI Order Status (WISMO)",
+            "desc": "Real-time tracking answers by call or chat",
+            "path": "/retail-ecommerce/ai-order-status/"
+          },
+          {
+            "label": "AI Returns & Exchanges",
+            "desc": "Starts returns and offers exchanges first",
+            "path": "/retail-ecommerce/ai-returns-management/"
+          },
+          {
+            "label": "AI Abandoned Cart Recovery",
+            "desc": "Calls, texts and WhatsApps shoppers back",
+            "path": "/retail-ecommerce/ai-abandoned-cart-recovery/"
+          },
+          {
+            "label": "AI COD Confirmation",
+            "desc": "Verifies cash-on-delivery orders before dispatch",
+            "path": "/retail-ecommerce/ai-cod-confirmation/"
+          },
+          {
+            "label": "AI NDR & RTO Reduction",
+            "desc": "Rescues failed deliveries and cuts returns",
+            "path": "/retail-ecommerce/ai-ndr-rto-reduction/"
+          },
+          {
+            "label": "AI WhatsApp Commerce",
+            "desc": "Browse, buy and track orders in WhatsApp",
+            "path": "/retail-ecommerce/ai-whatsapp-commerce/"
+          },
+          {
+            "label": "AI Shopping Assistant",
+            "desc": "Recommends products like your best salesperson",
+            "path": "/retail-ecommerce/ai-shopping-assistant/"
+          },
+          {
+            "label": "AI Store Receptionist",
+            "desc": "Answers store calls about stock and hours",
+            "path": "/retail-ecommerce/ai-store-receptionist/"
+          }
+        ],
+        "pop": {
+          "label": "Who we serve",
+          "links": [
+            {
+              "label": "D2C Brands",
+              "path": "/retail-ecommerce/d2c-brands/"
+            },
+            {
+              "label": "Fashion",
+              "path": "/retail-ecommerce/fashion/"
+            },
+            {
+              "label": "Beauty",
+              "path": "/retail-ecommerce/beauty/"
+            },
+            {
+              "label": "Furniture",
+              "path": "/retail-ecommerce/furniture/"
+            },
+            {
+              "label": "Jewelry",
+              "path": "/retail-ecommerce/jewelry/"
+            }
+          ],
+          "more": {
+            "label": "See all",
+            "path": "/retail-ecommerce/who-we-serve/"
+          }
+        },
+        "all": {
+          "label": "See all ecommerce solutions",
+          "path": "/retail-ecommerce/"
+        },
+        "pop2": {
+          "label": "Integrations",
+          "links": [
+            {
+              "label": "Shopify",
+              "path": "/retail-ecommerce/integrations/shopify/"
+            },
+            {
+              "label": "WooCommerce",
+              "path": "/retail-ecommerce/integrations/woocommerce/"
+            },
+            {
+              "label": "Shiprocket",
+              "path": "/retail-ecommerce/integrations/shiprocket/"
+            },
+            {
+              "label": "WhatsApp",
+              "path": "/retail-ecommerce/integrations/whatsapp-business-api/"
+            },
+            {
+              "label": "Klaviyo",
+              "path": "/retail-ecommerce/integrations/klaviyo/"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "key": "partners",
+    "label": "Partners",
+    "seeAll": {
+      "label": "See all partner programs",
+      "path": "/partners/"
+    },
+    "tabs": [
+      {
+        "key": "sales",
+        "label": "Sales partners",
+        "icon": "handshake",
+        "title": "Sales partners",
+        "tagline": "Resell, refer or white-label MantraAssist",
+        "items": [
+          {
+            "label": "Sales Partner Program",
+            "desc": "For agencies, consultants and resellers: margins, tiers and support",
+            "path": "/partners/sales-partners/"
+          },
+          {
+            "label": "White-Label AI Receptionist",
+            "desc": "Sell AI agents under your own brand",
+            "path": "/partners/white-label/"
+          },
+          {
+            "label": "Referral Program",
+            "desc": "Earn for every customer you introduce",
+            "path": "/partners/referral-program/"
+          },
+          {
+            "label": "Become a Partner",
+            "desc": "Apply in five minutes",
+            "path": "/partners/apply/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "integration",
+        "label": "Integration partners",
+        "icon": "plug",
+        "title": "Integration partners",
+        "tagline": "Build on MantraAssist or connect your product",
+        "items": [
+          {
+            "label": "Integration & Technology Partners",
+            "desc": "For software vendors, EHR, PMS and field service platforms, and VoIP providers",
+            "path": "/partners/integration-partners/"
+          },
+          {
+            "label": "Integrations",
+            "desc": "See what MantraAssist already connects to",
+            "path": "/integrations/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "industry",
+        "label": "By industry",
+        "icon": "cross",
+        "title": "Partners by industry",
+        "tagline": "Programs for the firms that serve each industry",
+        "items": [
+          {
+            "label": "Healthcare partners",
+            "desc": "RCM and medical billing companies, EHR consultants, practice consultants",
+            "path": "/healthcare/partners/"
+          },
+          {
+            "label": "Property management partners",
+            "desc": "Consultants, multifamily agencies, PMS implementers, proptech resellers",
+            "path": "/property-management/partners/"
+          },
+          {
+            "label": "Home services partners",
+            "desc": "Contractor marketing agencies, business coaches, ServiceTitan consultants",
+            "path": "/home-services/partners/"
+          },
+          {
+            "label": "Retail & ecommerce partners",
+            "desc": "Shopify and D2C agencies, marketplace agencies, logistics partners",
+            "path": "/retail-ecommerce/partners/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      }
+    ]
+  },
+  {
+    "key": "resources",
+    "label": "Resources",
+    "seeAll": {
+      "label": "See all resources",
+      "path": "/resources/"
+    },
+    "tabs": [
+      {
+        "key": "blog",
+        "label": "Blog",
+        "icon": "book",
+        "title": "Blog",
+        "tagline": "Guides, comparisons and playbooks by industry",
+        "items": [
+          {
+            "label": "All articles",
+            "desc": "Latest posts across every industry",
+            "path": "/blog/"
+          },
+          {
+            "label": "Healthcare blog",
+            "desc": "Scribes, RCM and running a practice",
+            "path": "/blog/health-care/"
+          },
+          {
+            "label": "Property blog",
+            "desc": "Leasing, renewals and resident service",
+            "path": "/blog/property/"
+          },
+          {
+            "label": "Home services blog",
+            "desc": "Booking rate, CSRs and growth",
+            "path": "/blog/home-service/"
+          },
+          {
+            "label": "Ecommerce blog",
+            "desc": "Support, COD and cart recovery",
+            "path": "/blog/ecommerce/"
+          },
+          {
+            "label": "AI agents blog",
+            "desc": "How AI receptionists and voice agents work",
+            "path": "/blog/ai-agents/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "tools",
+        "label": "Free tools",
+        "icon": "calc",
+        "title": "Free tools",
+        "tagline": "Calculators, generators and audits",
+        "items": [
+          {
+            "label": "Missed Call Revenue Calculator",
+            "desc": "See what unanswered calls cost you",
+            "path": "/tools/missed-call-calculator/"
+          },
+          {
+            "label": "AI Receptionist ROI Calculator",
+            "desc": "Compare AI with hiring",
+            "path": "/tools/ai-receptionist-roi-calculator/"
+          },
+          {
+            "label": "Free Missed-Call Audit",
+            "desc": "We test how your business answers",
+            "path": "/free-audit/"
+          },
+          {
+            "label": "SOAP Note Generator",
+            "desc": "Draft clinical notes in seconds",
+            "path": "/healthcare/tools/soap-note-generator/"
+          },
+          {
+            "label": "HVAC Pricing Calculator",
+            "desc": "Price jobs consistently",
+            "path": "/home-services/tools/hvac-pricing-calculator/"
+          },
+          {
+            "label": "Late Rent Notice Generator",
+            "desc": "A ready-to-send late rent notice",
+            "path": "/property-management/tools/late-rent-notice-generator/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "compare",
+        "label": "Compare",
+        "icon": "scale",
+        "title": "Compare",
+        "tagline": "See how MantraAssist stacks up",
+        "items": [
+          {
+            "label": "All comparisons",
+            "desc": "Every MantraAssist vs page",
+            "path": "/compare/"
+          },
+          {
+            "label": "Sully AI alternatives",
+            "desc": "Healthcare AI agents compared",
+            "path": "/blog/health-care/alternatives/sully-ai-alternatives/"
+          },
+          {
+            "label": "EliseAI alternatives",
+            "desc": "AI leasing platforms compared",
+            "path": "/blog/property/alternatives/eliseai-alternatives/"
+          },
+          {
+            "label": "Avoca alternatives",
+            "desc": "AI CSRs for contractors compared",
+            "path": "/blog/home-service/alternatives/avoca-alternatives/"
+          },
+          {
+            "label": "Gorgias alternatives",
+            "desc": "Ecommerce helpdesks compared",
+            "path": "/blog/ecommerce/alternatives/gorgias-alternatives/"
+          },
+          {
+            "label": "My AI Front Desk alternatives",
+            "desc": "AI receptionists compared",
+            "path": "/blog/ai-agents/alternatives/my-ai-front-desk-alternatives/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      },
+      {
+        "key": "company",
+        "label": "Company",
+        "icon": "info",
+        "title": "Company",
+        "tagline": "About MantraAssist",
+        "items": [
+          {
+            "label": "Customer stories",
+            "desc": "How teams use MantraAssist",
+            "path": "/customers/"
+          },
+          {
+            "label": "About us",
+            "desc": "Our team and mission",
+            "path": "/about-us/"
+          },
+          {
+            "label": "Security & HIPAA",
+            "desc": "SOC 2, HIPAA, GDPR and data residency",
+            "path": "/security/"
+          },
+          {
+            "label": "Help center",
+            "desc": "Setup guides and FAQs",
+            "path": "/help/"
+          },
+          {
+            "label": "Careers",
+            "desc": "Join the team",
+            "path": "/careers/"
+          },
+          {
+            "label": "Contact us",
+            "desc": "Talk to sales or support",
+            "path": "/contact-us/"
+          }
+        ],
+        "pop": null,
+        "all": null
+      }
+    ]
+  }
+]

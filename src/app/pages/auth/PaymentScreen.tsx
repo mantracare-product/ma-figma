@@ -12,8 +12,10 @@ import {
   ArrowLeft,
   AlertCircle,
   Info,
+  CheckCircle2,
 } from "lucide-react";
-import CenteredOnboardingShell from "./CenteredOnboardingShell";
+import AuthShell from "./AuthShell";
+import { getMiraLine } from "./miraCopy";
 import {
   getStoredPlans,
   assignPlanToWorkspace,
@@ -143,6 +145,7 @@ export default function PaymentScreen() {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentPhase, setPaymentPhase] = useState<"idle" | "processing" | "verified">("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
 
   // Setting up organization loader state
@@ -196,6 +199,7 @@ export default function PaymentScreen() {
     setFieldErrors({});
     setPaymentError(null);
     setIsProcessing(true);
+    setPaymentPhase("processing");
 
     setTimeout(() => {
       try {
@@ -220,14 +224,14 @@ export default function PaymentScreen() {
             const updated = orgs.map((o: any) =>
               o.id === currentOrgId || (inviteSession && o.inviteToken === inviteSession.token) || (o.email && o.email.toLowerCase() === userEmail.toLowerCase())
                 ? {
-                    ...o,
-                    name: billingOrgName.trim(),
-                    status: "Active",
-                    assignedPlanId: selectedPlan?.id,
-                    assignedPlanName: selectedPlan?.name,
-                    assignedPlanCategory: selectedPlan?.category,
-                    assignedBillingCycle: billingCycle,
-                  }
+                  ...o,
+                  name: billingOrgName.trim(),
+                  status: "Active",
+                  assignedPlanId: selectedPlan?.id,
+                  assignedPlanName: selectedPlan?.name,
+                  assignedPlanCategory: selectedPlan?.category,
+                  assignedBillingCycle: billingCycle,
+                }
                 : o
             );
             localStorage.setItem("mantra_organizations_v1", JSON.stringify(updated));
@@ -240,459 +244,336 @@ export default function PaymentScreen() {
               localStorage.setItem("user_organization", JSON.stringify(targetOrg));
             }
           }
-        } catch {}
+        } catch { }
 
-        // Clear pending payment flag
+        // Clear pending payment flag & pricing flow selection
         localStorage.removeItem("pending_onboarding_payment");
+        localStorage.removeItem("pricing_flow_selection");
         localStorage.setItem("active_organization_name", billingOrgName.trim());
         localStorage.setItem("onboarding_complete", "true");
+        sessionStorage.setItem("mantra_just_signed_up", "1");
 
         // Authenticate user
         login();
 
         setIsProcessing(false);
-        setIsSettingUp(true);
+        setPaymentPhase("verified");
 
         setTimeout(() => {
-          if (isFromAdminInvite) {
-            localStorage.removeItem("active_invite_session");
+          setIsSettingUp(true);
+          setTimeout(() => {
+            if (isFromAdminInvite) {
+              localStorage.removeItem("active_invite_session");
+            }
             toast.success("Payment successful! Welcome to MantraAssist.");
             navigate("/", { replace: true });
-          } else {
-            toast.success("Payment successful! Let's finish tailoring your workspace.");
-            navigate("/onboarding", {
-              replace: true,
-              state: {
-                email: userEmail,
-                name: billingOrgName.trim(),
-                website: inviteSession?.website || "",
-                fromPayment: true,
-              },
-            });
-          }
-        }, 4200);
+          }, 3600);
+        }, 1400);
       } catch (err: any) {
         setIsProcessing(false);
+        setPaymentPhase("idle");
         setIsSettingUp(false);
         setPaymentError("Payment didn't go through. Check your details and try again.");
       }
     }, 1200);
   };
 
+  const paymentGuideLine = getMiraLine("payment", {
+    orgName: billingOrgName,
+    errorMessage: paymentError || undefined,
+  });
+
+  const paymentFooter =
+    !isSettingUp && paymentPhase === "idle" ? (
+      <>
+        <button
+          type="submit"
+          form="ma-payment-form"
+          disabled={isProcessing}
+          className="ma-auth-btn-primary"
+        >
+          {isProcessing ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span>Processing…</span>
+            </>
+          ) : (
+            <>
+              <Lock className="w-4 h-4 text-slate-300" />
+              <span>Pay ₹{amountDue.toLocaleString("en-IN")}</span>
+            </>
+          )}
+        </button>
+        <div className="ma-auth-back-wrap">
+          <button
+            type="button"
+            onClick={() => navigate("/onboarding", { state: { step: 5 } })}
+            className="ma-auth-back-link"
+          >
+            Back
+          </button>
+        </div>
+      </>
+    ) : undefined;
+
   return (
-    <CenteredOnboardingShell
-      maxWidth={isSettingUp ? "max-w-none" : "max-w-[940px]"}
-      cardClassName={
-        isSettingUp
-          ? ""
-          : "!p-8 sm:!p-10 border border-slate-200/90 shadow-[0_20px_50px_rgba(15,23,42,0.06)] rounded-[24px]"
-      }
+    <AuthShell
+      title={paymentGuideLine}
+      entrySource="mantra_assist"
+      showMiraAndHeading={!isSettingUp}
       showLogo={!isSettingUp}
       showFooter={!isSettingUp}
-      noCard={isSettingUp}
+      showCard={!isSettingUp}
+      cardFooter={paymentFooter}
     >
       {isSettingUp ? (
-        <div className="py-6 px-4">
+        <div className="py-6 px-4 w-full flex justify-center">
           <WorkspaceSetupLoader orgName={billingOrgName} />
         </div>
-      ) : (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          {/* Header */}
-          <div className="border-b border-slate-100 pb-4">
-            <h1
-              className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              Activate your workspace
-            </h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Review your plan and pay securely. Your workspace goes live as soon as payment completes.
+      ) : paymentPhase === "processing" ? (
+        <div className="flex-1 w-full flex flex-col items-center justify-center text-center space-y-4 py-8">
+          <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-[#0F172A] animate-spin" />
+          <div className="space-y-1">
+            <p className="text-[16px] font-semibold text-[#0F172A]">
+              Processing your payment...
+            </p>
+            <p className="text-[13px] text-[#475569]">
+              Please wait while we verify your transaction.
             </p>
           </div>
-
-          {/* Form wrapping both columns */}
-          <form onSubmit={handleProcessPayment}>
-            <div className="flex flex-col gap-5 lg:gap-8 lg:grid lg:grid-cols-12 items-start">
-              {/* Left Column on Desktop: Payment Method & Buttons */}
-              <div className="contents lg:flex lg:flex-col lg:col-span-7 lg:gap-5">
-                {/* 1. Payment Method Block */}
-                <div className="order-3 lg:order-1 p-6 rounded-2xl border border-slate-200/80 bg-white space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium uppercase tracking-wider text-slate-400">
-                      Payment method
-                    </span>
-                    {isTestMode && (
-                      <button
-                        type="button"
-                        onClick={handleQuickFillCard}
-                        className="text-xs font-medium text-blue-600 hover:text-blue-700 underline cursor-pointer"
-                      >
-                        Fill demo card
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Segmented Control Tabs */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod("card");
-                        setPaymentError(null);
-                      }}
-                      className={`h-11 px-3 rounded-xl text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                        paymentMethod === "card"
-                          ? "bg-[#0f172a] text-white border-[#0f172a] shadow-xs"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      <span>Card</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod("upi");
-                        setPaymentError(null);
-                      }}
-                      className={`h-11 px-3 rounded-xl text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                        paymentMethod === "upi"
-                          ? "bg-[#0f172a] text-white border-[#0f172a] shadow-xs"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>UPI / Net Banking</span>
-                    </button>
-                  </div>
-
-                  {paymentMethod === "card" ? (
-                    <div className="space-y-3.5 pt-1">
-                      {/* Card Number */}
-                      <div>
-                        <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                          Card number *
-                        </label>
-                        <input
-                          type="text"
-                          value={cardNumber}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, "").slice(0, 16);
-                            const formatted = val.replace(/(\d{4})(?=\d)/g, "$1 ");
-                            setCardNumber(formatted);
-                            if (fieldErrors.cardNumber) {
-                              setFieldErrors((prev) => ({ ...prev, cardNumber: "" }));
-                            }
-                          }}
-                          placeholder="1234 1234 1234 1234"
-                          maxLength={19}
-                          className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 font-mono tabular-nums placeholder:text-slate-400 focus:outline-none transition-all ${
-                            fieldErrors.cardNumber
-                              ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                              : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          }`}
-                        />
-                        {fieldErrors.cardNumber && (
-                          <p className="mt-1 text-xs text-rose-600">{fieldErrors.cardNumber}</p>
-                        )}
-                      </div>
-
-                      {/* Expiry & CVC */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                            Expiry *
-                          </label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => {
-                              let val = e.target.value.replace(/\D/g, "").slice(0, 4);
-                              if (val.length > 2) val = `${val.slice(0, 2)} / ${val.slice(2)}`;
-                              setCardExpiry(val);
-                              if (fieldErrors.cardExpiry) {
-                                setFieldErrors((prev) => ({ ...prev, cardExpiry: "" }));
-                              }
-                            }}
-                            placeholder="MM / YY"
-                            maxLength={7}
-                            className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 font-mono tabular-nums placeholder:text-slate-400 focus:outline-none transition-all ${
-                              fieldErrors.cardExpiry
-                                ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                                : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            }`}
-                          />
-                          {fieldErrors.cardExpiry && (
-                            <p className="mt-1 text-xs text-rose-600">{fieldErrors.cardExpiry}</p>
-                          )}
-                        </div>
-                        <div>
-                          <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                            CVC *
-                          </label>
-                          <input
-                            type="password"
-                            value={cardCvv}
-                            onChange={(e) => {
-                              const val = e.target.value.replace(/\D/g, "").slice(0, 4);
-                              setCardCvv(val);
-                              if (fieldErrors.cardCvv) {
-                                setFieldErrors((prev) => ({ ...prev, cardCvv: "" }));
-                              }
-                            }}
-                            placeholder="123"
-                            maxLength={4}
-                            className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 font-mono tabular-nums placeholder:text-slate-400 focus:outline-none transition-all ${
-                              fieldErrors.cardCvv
-                                ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                                : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                            }`}
-                          />
-                          {fieldErrors.cardCvv && (
-                            <p className="mt-1 text-xs text-rose-600">{fieldErrors.cardCvv}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Name on Card */}
-                      <div>
-                        <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                          Name on card *
-                        </label>
-                        <input
-                          type="text"
-                          value={cardName}
-                          onChange={(e) => {
-                            setCardName(e.target.value);
-                            if (fieldErrors.cardName) {
-                              setFieldErrors((prev) => ({ ...prev, cardName: "" }));
-                            }
-                          }}
-                          placeholder="Name as shown on card"
-                          className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all ${
-                            fieldErrors.cardName
-                              ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                              : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                          }`}
-                        />
-                        {fieldErrors.cardName && (
-                          <p className="mt-1 text-xs text-rose-600">{fieldErrors.cardName}</p>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="pt-1">
-                      <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                        UPI ID / VPA *
-                      </label>
-                      <input
-                        type="text"
-                        value={upiId}
-                        onChange={(e) => {
-                          setUpiId(e.target.value);
-                          if (fieldErrors.upiId) {
-                            setFieldErrors((prev) => ({ ...prev, upiId: "" }));
-                          }
-                        }}
-                        placeholder="yourname@okhdfcbank"
-                        className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 font-mono tabular-nums placeholder:text-slate-400 focus:outline-none transition-all ${
-                          fieldErrors.upiId
-                            ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                            : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        }`}
-                      />
-                      {fieldErrors.upiId && (
-                        <p className="mt-1 text-xs text-rose-600">{fieldErrors.upiId}</p>
-                      )}
-                    </div>
-                  )}
+        </div>
+      ) : paymentPhase === "verified" ? (
+        <div className="flex-1 w-full flex flex-col items-center justify-center text-center space-y-4 py-8 animate-in fade-in duration-300">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+            <CheckCircle2 className="w-8 h-8" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-[17px] font-semibold text-[#0F172A]">
+              Payment verified
+            </p>
+            <p className="text-[13px] text-[#475569]">
+              Launching your workspace...
+            </p>
+          </div>
+        </div>
+      ) : (
+        <form id="ma-payment-form" onSubmit={handleProcessPayment} className="w-full space-y-5">
+          {/* Order Summary Card (Single-column matching Onboarding UI) */}
+          <div className="rounded-[16px] border border-[#D5DCE6] bg-white p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                  Selected Plan
                 </div>
-
-                {/* 2. Action Buttons (Sticky on mobile, static on desktop) */}
-                <div className="order-4 lg:order-2 space-y-3 sticky bottom-0 -mx-6 px-6 py-3 bg-white/95 backdrop-blur-sm border-t border-slate-200/70 sm:border-0 sm:static sm:bg-transparent sm:p-0 sm:mx-0 z-20">
-                  {/* Error Notification Above Button */}
-                  {paymentError && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium flex items-center gap-2 animate-in fade-in duration-200">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
-                      <span>{paymentError}</span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (window.history.length > 1) {
-                          navigate(-1);
-                        } else {
-                          navigate("/login");
-                        }
-                      }}
-                      className="h-[52px] px-6 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
-                    >
-                      <ArrowLeft className="w-4 h-4 text-slate-500" />
-                      <span>Back</span>
-                    </button>
-
-                    <button
-                      type="submit"
-                      disabled={isProcessing}
-                      className="flex-1 h-[52px] bg-[#0f172a] hover:bg-[#1e293b] active:scale-[0.99] text-white text-sm font-semibold rounded-xl shadow-xs hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {isProcessing ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          <span>Processing payment…</span>
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="w-4 h-4 text-slate-300" />
-                          <span>Pay and launch</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+                <div className="text-[16px] font-semibold text-[#0F172A] mt-0.5">
+                  {planDisplayName}
                 </div>
               </div>
-
-              {/* Right Column on Desktop: Billing Details, Order Summary & Security Note */}
-              <div className="contents lg:flex lg:flex-col lg:col-span-5 lg:gap-5 lg:sticky lg:top-6">
-                {/* 1. Billing Details Block */}
-                <div className="order-2 lg:order-1 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 space-y-4">
-                  <div className="text-[12px] font-medium uppercase tracking-wider text-slate-400">
-                    Billing details
-                  </div>
-
-                  {/* Organization Name Field */}
-                  <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
-                      Organization name *
-                    </label>
-                    <input
-                      type="text"
-                      value={billingOrgName}
-                      onChange={(e) => {
-                        setBillingOrgName(e.target.value);
-                        if (fieldErrors.orgName) {
-                          setFieldErrors((prev) => ({ ...prev, orgName: "" }));
-                        }
-                      }}
-                      placeholder="e.g. Acme Health"
-                      required
-                      className={`w-full h-12 px-3.5 bg-white border rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all ${
-                        fieldErrors.orgName
-                          ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
-                          : "border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      }`}
-                    />
-                    {fieldErrors.orgName && (
-                      <p className="mt-1 text-xs text-rose-600">{fieldErrors.orgName}</p>
-                    )}
-                  </div>
-
-                  {/* Billing Email Field (Read-only with Info Tooltip & Lock Icon) */}
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="text-[13px] font-medium text-slate-700">
-                        Billing email
-                      </label>
-                      <div className="relative group inline-flex items-center">
-                        <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help transition-colors" />
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex flex-col items-center w-max max-w-[240px] px-2.5 py-1.5 bg-slate-900 text-white text-[11px] font-normal rounded-lg shadow-lg z-30 pointer-events-none transition-all">
-                          Invoices and receipts are sent here
-                          <span className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900" />
-                        </div>
-                      </div>
-                    </div>
-                    <div className="relative">
-                      <input
-                        type="email"
-                        value={userEmail}
-                        readOnly
-                        tabIndex={-1}
-                        className="w-full h-12 px-3.5 pr-10 bg-slate-100/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-500 cursor-not-allowed select-none focus:outline-none"
-                      />
-                      <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
+              <div className="text-right">
+                <div className="text-[22px] font-bold text-[#0F172A] leading-tight">
+                  ₹{amountDue.toLocaleString("en-IN")}
                 </div>
-
-                {/* 2. Order Summary Panel */}
-                <div className="order-1 lg:order-2 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6 space-y-4">
-                  <div className="text-[12px] font-medium uppercase tracking-wider text-slate-400">
-                    Order summary
-                  </div>
-
-                  {/* Plan & Billing rows */}
-                  <div className="space-y-3 pb-4 border-b border-slate-200/80">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="text-slate-500 font-medium">Plan</span>
-                      <span className="font-semibold text-slate-900">
-                        {planDisplayName}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[13px]">
-                      <span className="text-slate-500 font-medium">Billing</span>
-                      <span className="font-semibold text-slate-900 capitalize">
-                        {billingCycle === "yearly" ? "Yearly" : "Monthly"}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Two Stat Tiles */}
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 flex items-center gap-2.5">
-                      <Coins className="w-4 h-4 text-blue-600 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-slate-900 text-sm truncate">
-                          {(billingCycle === "yearly"
-                            ? selectedPlan?.yearlyCredits
-                            : selectedPlan?.monthlyCredits || 1000
-                          ).toLocaleString("en-IN")}
-                        </div>
-                        <div className="text-[11px] text-slate-500 leading-tight">credits per month</div>
-                      </div>
-                    </div>
-
-                    <div className="p-3 bg-white rounded-xl border border-slate-200/80 flex items-center gap-2.5">
-                      <Users className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-slate-900 text-sm truncate">
-                          Up to {selectedPlan?.includedSeats || 8}
-                        </div>
-                        <div className="text-[11px] text-slate-500 leading-tight">team members</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Total Section with Thin Divider */}
-                  <div className="pt-3.5 border-t border-slate-200/80 flex items-baseline justify-between">
-                    <div>
-                      <div className="text-[13px] font-semibold text-slate-700">Due today</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-3xl font-bold text-slate-900 tracking-tight">
-                        ₹{amountDue.toLocaleString("en-IN")}
-                      </div>
-                      <div className="text-xs text-slate-500 mt-0.5">
-                        Billed {billingCycle === "yearly" ? "yearly" : "monthly"} · incl. taxes
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Security Note */}
-                <div className="order-5 lg:order-3 p-3.5 bg-slate-100/70 border border-slate-200/80 rounded-xl text-[12.5px] text-slate-600 flex items-start gap-2.5 leading-relaxed">
-                  <ShieldCheck className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
-                  <span>
-                    Payments are encrypted and processed securely. Your workspace activates as soon as payment completes.
-                  </span>
+                <div className="text-[11px] font-medium text-[#475569]">
+                  {billingCycle === "yearly" ? "Billed yearly (20% off)" : "Billed monthly"}
                 </div>
               </div>
             </div>
-          </form>
-        </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="flex items-center gap-2.5 bg-[#F7F9FC] p-3 rounded-[12px] border border-[#D5DCE6]/70">
+                <Coins className="w-4 h-4 text-[#0284C7] shrink-0" />
+                <div>
+                  <span className="font-semibold text-[#0F172A]">
+                    {(billingCycle === "yearly"
+                      ? selectedPlan?.yearlyCredits
+                      : selectedPlan?.monthlyCredits || 1000
+                    ).toLocaleString("en-IN")}
+                  </span>
+                  <span className="text-[#475569] ml-1">credits / mo</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 bg-[#F7F9FC] p-3 rounded-[12px] border border-[#D5DCE6]/70">
+                <Users className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div>
+                  <span className="font-semibold text-[#0F172A]">
+                    Up to {selectedPlan?.includedSeats || 8}
+                  </span>
+                  <span className="text-[#475569] ml-1">team members</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Payment Method */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="ma-auth-label !mb-0">
+                Payment method
+              </label>
+              {isTestMode && (
+                <button
+                  type="button"
+                  onClick={handleQuickFillCard}
+                  className="text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
+                >
+                  Fill demo card details
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setPaymentMethod("card");
+                  setPaymentError(null);
+                }}
+                className={`h-12 px-3 rounded-[12px] text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${paymentMethod === "card"
+                    ? "bg-[#0F172A] text-white border-[#0F172A]"
+                    : "bg-white text-[#475569] border-[#D5DCE6] hover:bg-slate-50"
+                  }`}
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>Credit / Debit Card</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaymentMethod("upi");
+                  setPaymentError(null);
+                }}
+                className={`h-12 px-3 rounded-[12px] text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${paymentMethod === "upi"
+                    ? "bg-[#0F172A] text-white border-[#0F172A]"
+                    : "bg-white text-[#475569] border-[#D5DCE6] hover:bg-slate-50"
+                  }`}
+              >
+                <span>UPI / Net Banking</span>
+              </button>
+            </div>
+
+            {paymentMethod === "card" ? (
+              <div className="space-y-3.5 p-5 rounded-[16px] border border-[#D5DCE6] bg-white">
+                <div>
+                  <label className="ma-auth-label">Card number *</label>
+                  <input
+                    type="text"
+                    value={cardNumber}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/\D/g, "").slice(0, 16);
+                      const formatted = val.replace(/(\d{4})(?=\d)/g, "$1 ");
+                      setCardNumber(formatted);
+                      if (fieldErrors.cardNumber) {
+                        setFieldErrors((prev) => ({ ...prev, cardNumber: "" }));
+                      }
+                    }}
+                    placeholder="1234 1234 1234 1234"
+                    maxLength={19}
+                    className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardNumber ? "!border-rose-400" : ""}`}
+                  />
+                  {fieldErrors.cardNumber && (
+                    <p className="ma-auth-error">{fieldErrors.cardNumber}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="ma-auth-label">Expiry *</label>
+                    <input
+                      type="text"
+                      value={cardExpiry}
+                      onChange={(e) => {
+                        let val = e.target.value.replace(/\D/g, "").slice(0, 4);
+                        if (val.length > 2) val = `${val.slice(0, 2)} / ${val.slice(2)}`;
+                        setCardExpiry(val);
+                        if (fieldErrors.cardExpiry) {
+                          setFieldErrors((prev) => ({ ...prev, cardExpiry: "" }));
+                        }
+                      }}
+                      placeholder="MM / YY"
+                      maxLength={7}
+                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardExpiry ? "!border-rose-400" : ""}`}
+                    />
+                    {fieldErrors.cardExpiry && (
+                      <p className="ma-auth-error">{fieldErrors.cardExpiry}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="ma-auth-label">CVC *</label>
+                    <input
+                      type="password"
+                      value={cardCvv}
+                      onChange={(e) => {
+                        const val = e.target.value.replace(/\D/g, "").slice(0, 4);
+                        setCardCvv(val);
+                        if (fieldErrors.cardCvv) {
+                          setFieldErrors((prev) => ({ ...prev, cardCvv: "" }));
+                        }
+                      }}
+                      placeholder="123"
+                      maxLength={4}
+                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardCvv ? "!border-rose-400" : ""}`}
+                    />
+                    {fieldErrors.cardCvv && (
+                      <p className="ma-auth-error">{fieldErrors.cardCvv}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="ma-auth-label">Name on card *</label>
+                  <input
+                    type="text"
+                    value={cardName}
+                    onChange={(e) => {
+                      setCardName(e.target.value);
+                      if (fieldErrors.cardName) {
+                        setFieldErrors((prev) => ({ ...prev, cardName: "" }));
+                      }
+                    }}
+                    placeholder="Name as shown on card"
+                    className={`ma-auth-input ${fieldErrors.cardName ? "!border-rose-400" : ""}`}
+                  />
+                  {fieldErrors.cardName && (
+                    <p className="ma-auth-error">{fieldErrors.cardName}</p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="p-5 rounded-[16px] border border-[#D5DCE6] bg-white space-y-2">
+                <label className="ma-auth-label">UPI ID / VPA *</label>
+                <input
+                  type="text"
+                  value={upiId}
+                  onChange={(e) => {
+                    setUpiId(e.target.value);
+                    if (fieldErrors.upiId) {
+                      setFieldErrors((prev) => ({ ...prev, upiId: "" }));
+                    }
+                  }}
+                  placeholder="yourname@okhdfcbank"
+                  className={`ma-auth-input font-mono tabular-nums ${fieldErrors.upiId ? "!border-rose-400" : ""}`}
+                />
+                {fieldErrors.upiId && (
+                  <p className="ma-auth-error">{fieldErrors.upiId}</p>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 text-[12px] text-[#475569] px-1">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>256-bit bank-grade encryption · Instant workspace activation</span>
+            </div>
+          </div>
+
+          {paymentError && (
+            <div className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+              <span>{paymentError}</span>
+            </div>
+          )}
+        </form>
       )}
-    </CenteredOnboardingShell>
+    </AuthShell>
   );
 }

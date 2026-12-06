@@ -31,8 +31,10 @@ import {
   Coins,
   Users,
   AlertCircle,
+  Eye,
 } from "lucide-react";
-import CenteredOnboardingShell from "./CenteredOnboardingShell";
+import AuthShell, { getAuthFlowSteps } from "./AuthShell";
+import { getMiraLine, MiraScreenKey } from "./miraCopy";
 import { UploadedDoc, formatBytes } from "./onboardingHelpers";
 import {
   getStoredProcesses,
@@ -251,35 +253,17 @@ export function WebsiteDetectedCapsule({
 // REUSABLE STEP HEADER (Card Heading & Progress Ring)
 // ─────────────────────────────────────────────────────────────
 function StepHeader({
-  title,
-  subtitle,
-  currentStep,
-  totalSteps = 5,
+  title: _title,
+  subtitle: _subtitle,
+  currentStep: _currentStep,
+  totalSteps: _totalSteps = 5,
 }: {
   title: string;
   subtitle: string;
   currentStep: number;
   totalSteps?: number;
 }) {
-  return (
-    <div className="flex items-start justify-between gap-4 mb-4">
-      <div className="min-w-0 flex-1">
-        <h2
-          className="text-2xl sm:text-[26px] font-bold mb-1 text-slate-900 tracking-tight"
-          style={{ fontFamily: "Inter, sans-serif" }}
-        >
-          {title}
-        </h2>
-        <p
-          className="text-[13px] text-slate-500 leading-normal"
-          style={{ fontFamily: "Inter, sans-serif" }}
-        >
-          {subtitle}
-        </p>
-      </div>
-      <ProgressRing currentStep={currentStep} totalSteps={totalSteps} />
-    </div>
-  );
+  return null;
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -443,11 +427,10 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
           updatePosition();
           setIsOpen(!isOpen);
         }}
-        className={`w-full min-h-[44px] px-3.5 py-2 bg-white border rounded-xl text-left flex items-center justify-between gap-2 transition-all cursor-pointer shadow-2xs ${
-          isOpen
-            ? "border-slate-800 ring-2 ring-slate-900/10"
-            : "border-slate-200 hover:border-slate-300"
-        }`}
+        className={`w-full min-h-[56px] px-4 py-2 bg-white border rounded-[14px] text-left text-[16px] flex items-center justify-between gap-2 transition-all cursor-pointer ${isOpen
+            ? "border-[#0F172A] ring-2 ring-[#0F172A]"
+            : "border-[#D5DCE6] hover:border-slate-400"
+          }`}
         style={{ fontFamily: "Inter, sans-serif" }}
       >
         <div className="flex-1 min-w-0">
@@ -459,7 +442,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 {value.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold border border-slate-200"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] bg-[#0F172A] text-white text-xs font-medium"
                   >
                     <span>{item}</span>
                     <span
@@ -482,9 +465,8 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transform transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-slate-800" : ""
-          }`}
+          className={`w-4 h-4 text-slate-400 shrink-0 transform transition-transform duration-200 ${isOpen ? "rotate-180 text-slate-800" : ""
+            }`}
         />
       </button>
 
@@ -504,14 +486,14 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                   typeof window !== "undefined" && window.innerWidth < 640
                     ? undefined
                     : coords.showAbove
-                    ? undefined
-                    : `${coords.top}px`,
+                      ? undefined
+                      : `${coords.top}px`,
                 bottom:
                   typeof window !== "undefined" && window.innerWidth < 640
                     ? 0
                     : coords.showAbove
-                    ? `${Math.max(10, window.innerHeight - coords.top)}px`
-                    : undefined,
+                      ? `${Math.max(10, window.innerHeight - coords.top)}px`
+                      : undefined,
                 left:
                   typeof window !== "undefined" && window.innerWidth < 640
                     ? 0
@@ -527,17 +509,14 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
             >
               {options.length > 7 && (
                 <div className="p-2 border-b border-slate-100 shrink-0">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search..."
-                      className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                      autoFocus
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search..."
+                    className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    autoFocus
+                  />
                 </div>
               )}
 
@@ -559,11 +538,10 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                             <div
                               key={opt}
                               onClick={() => handleSelectOption(opt)}
-                              className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${
-                                selected
+                              className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${selected
                                   ? "bg-slate-100 text-slate-900 font-semibold"
                                   : "text-slate-700 hover:bg-slate-50"
-                              }`}
+                                }`}
                             >
                               <span className="truncate pr-2">{opt}</span>
                               {selected && (
@@ -586,11 +564,10 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                       <div
                         key={opt}
                         onClick={() => handleSelectOption(opt)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${
-                          selected
+                        className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${selected
                             ? "bg-slate-100 text-slate-900 font-semibold"
                             : "text-slate-700 hover:bg-slate-50"
-                        }`}
+                          }`}
                       >
                         <span className="truncate pr-2">{opt}</span>
                         {selected && (
@@ -727,14 +704,10 @@ export default function Onboarding() {
   const isPricingFlow = Boolean(pricingSelection);
   const totalSteps = isPricingFlow ? 6 : 5;
 
-  // Step state: 1 to 6 (Pricing flow adds Step 6 Payment screen)
+  // Step state: 1 to 5
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(() => {
-    try {
-      const raw = localStorage.getItem("pricing_flow_selection");
-      if (raw && !inviteSession && localStorage.getItem("pending_onboarding_payment") === "true") {
-        return 6;
-      }
-    } catch {}
+    const requestedStep = (location.state as any)?.step;
+    if (requestedStep === 5) return 5;
     return 1;
   });
 
@@ -748,6 +721,15 @@ export default function Onboarding() {
     if (inviteSession?.confirmedData?.name) {
       return inviteSession.confirmedData.name;
     }
+    try {
+      const prefillRaw = localStorage.getItem("signup_prefill_data");
+      if (prefillRaw) {
+        const parsed = JSON.parse(prefillRaw);
+        if (parsed?.orgName && String(parsed.orgName).trim()) {
+          return String(parsed.orgName).trim();
+        }
+      }
+    } catch { }
     const saved = localStorage.getItem("active_organization_name");
     if (
       saved &&
@@ -978,6 +960,7 @@ export default function Onboarding() {
   };
 
   // ── Step 5: Knowledge base (Pre-created organization & services policy documents) ──
+  const [previewDoc, setPreviewDoc] = useState<UploadedDoc | null>(null);
   const [uploadedDocs, setUploadedDocs] = useState<UploadedDoc[]>([
     {
       id: "kb-1",
@@ -1170,21 +1153,21 @@ export default function Onboarding() {
 
     const resolvedCategory =
       selectedIndustry.toLowerCase().includes("health") ||
-      selectedIndustry.toLowerCase().includes("clinic") ||
-      selectedIndustry.toLowerCase().includes("dental")
+        selectedIndustry.toLowerCase().includes("clinic") ||
+        selectedIndustry.toLowerCase().includes("dental")
         ? "Healthcare"
         : selectedIndustry;
 
     const matchedCategory = inviteSession
       ? (inviteSession.confirmedData?.assignedPlanCategory as PlanCategoryType) || "AI Receptionist"
       : isPricingFlow && pricingSelection
-      ? (pricingSelection.category as PlanCategoryType)
-      : computeDefaultCategory(selectedRequirements);
+        ? (pricingSelection.category as PlanCategoryType)
+        : computeDefaultCategory(selectedRequirements);
     const matchedTier = inviteSession
       ? "Starter"
       : isPricingFlow && pricingSelection
-      ? (pricingSelection.tier as RecommendedTierType)
-      : computeRecommendedTier(
+        ? (pricingSelection.tier as RecommendedTierType)
+        : computeRecommendedTier(
           matchedCategory,
           selectedRequirements,
           selectedTeamSize,
@@ -1241,15 +1224,15 @@ export default function Onboarding() {
             const orgs = JSON.parse(rawOrgs);
             const updated = orgs.map((o: any) =>
               o.id === currentOrgId ||
-              o.inviteToken === inviteSession.token ||
-              (o.email && o.email.toLowerCase() === userEmail?.toLowerCase())
+                o.inviteToken === inviteSession.token ||
+                (o.email && o.email.toLowerCase() === userEmail?.toLowerCase())
                 ? { ...o, status: "Active" }
                 : o
             );
             localStorage.setItem("mantra_organizations_v1", JSON.stringify(updated));
             window.dispatchEvent(new CustomEvent("mantra_organization_changed"));
           }
-        } catch {}
+        } catch { }
         localStorage.removeItem("active_invite_session");
       } else if (!isPricingFlow) {
         assignFreePlanForCategory(currentOrgId, matchedCategory);
@@ -1260,7 +1243,7 @@ export default function Onboarding() {
       console.warn("Could not initialize fresh workspace directly", err);
       try {
         addOrganization(newOrgData);
-      } catch {}
+      } catch { }
     }
 
     localStorage.setItem("user_organization", JSON.stringify(newOrgData));
@@ -1297,32 +1280,147 @@ export default function Onboarding() {
     }
   }, [inviteSession, location.state]);
 
+  const firstName = useMemo(() => {
+    const stateName = (location.state as any)?.name;
+    if (stateName && String(stateName).trim()) {
+      return String(stateName).trim().split(/\s+/)[0];
+    }
+    try {
+      const prefillRaw = localStorage.getItem("signup_prefill_data");
+      if (prefillRaw) {
+        const parsed = JSON.parse(prefillRaw);
+        if (parsed?.name && String(parsed.name).trim()) {
+          return String(parsed.name).trim().split(/\s+/)[0];
+        }
+      }
+      const userRaw = localStorage.getItem("user_data");
+      if (userRaw) {
+        const parsed = JSON.parse(userRaw);
+        if (parsed?.name && String(parsed.name).trim()) {
+          return String(parsed.name).trim().split(/\s+/)[0];
+        }
+      }
+    } catch { }
+    return "";
+  }, [location.state]);
+
+  const miraStepKey = (`onboarding_${step}` as MiraScreenKey);
+  const guideLine = getMiraLine(miraStepKey, {
+    firstName,
+    orgName,
+    website: signupWebsite,
+  });
+
+  const displayStep = step === 5 ? 4 : step;
+
+  const handleContinueToPayment = () => {
+    const cleanOrgName = orgName.trim() || "My Organization";
+    const savedWebsite = localStorage.getItem("signup_website") || "";
+    const matchedCategory = (pricingSelection?.category || "AI Receptionist") as PlanCategoryType;
+    const matchedTier = (pricingSelection?.tier || "Starter") as RecommendedTierType;
+    const currentOrgId =
+      localStorage.getItem("mantra_active_org_id_v1") ||
+      localStorage.getItem("signup_org_id") ||
+      "demo";
+    try {
+      initializeFreshSignupWorkspace({
+        orgData: {
+          id: currentOrgId,
+          name: cleanOrgName,
+          country: country.trim() || "India",
+          currency: "INR",
+          email: userEmail || "contact@mantraassist.com",
+          status: "Active" as const,
+          website: savedWebsite || undefined,
+          services: servicesList
+            .filter((s) => s.name.trim())
+            .map((s) => ({
+              name: s.name.trim(),
+              description: s.description.trim(),
+            })),
+          operating_hours:
+            locations[0]?.operatingDays.map((d) => `${d} ${locations[0]?.opensAt}-${locations[0]?.closesAt}`).join(", ") || "",
+          default_category: matchedCategory,
+          recommended_tier: matchedTier,
+          skipFreePlan: true,
+        },
+        locations,
+        services: servicesList,
+        uploadedDocs,
+        website: savedWebsite,
+        skipFreePlan: true,
+      });
+    } catch { }
+    localStorage.setItem("pending_onboarding_payment", "true");
+    localStorage.setItem("active_organization_name", cleanOrgName);
+    navigate("/payment");
+  };
+
+  const handleStepperClick = (stepId: string) => {
+    if (stepId === "organization") setStep(1);
+    else if (stepId === "location") setStep(2);
+    else if (stepId === "services") setStep(3);
+    else if (stepId === "knowledge_base") setStep(5);
+  };
+
+  const onboardingFooter = !isBuildingPractice ? (
+    step === 1 ? (
+      <button type="submit" form="ma-onboarding-step1-form" className="ma-auth-btn-primary">
+        <span>Next</span>
+      </button>
+    ) : step === 2 ? (
+      <>
+        <button type="submit" form="ma-onboarding-step2-form" className="ma-auth-btn-primary">
+          <span>Next</span>
+        </button>
+        <div className="ma-auth-back-wrap">
+          <button type="button" onClick={() => setStep(1)} className="ma-auth-back-link">
+            Back
+          </button>
+        </div>
+      </>
+    ) : step === 3 ? (
+      <>
+        <button type="submit" form="ma-onboarding-step3-form" className="ma-auth-btn-primary">
+          <span>Next</span>
+        </button>
+        <div className="ma-auth-back-wrap">
+          <button type="button" onClick={() => setStep(2)} className="ma-auth-back-link">
+            Back
+          </button>
+        </div>
+      </>
+    ) : step === 5 ? (
+      <>
+        {isPricingFlow ? (
+          <button type="button" onClick={handleContinueToPayment} className="ma-auth-btn-primary">
+            <span>Continue to payment</span>
+          </button>
+        ) : (
+          <button type="button" onClick={handleLaunchPracticeBuilding} className="ma-auth-btn-primary">
+            <span>Complete and launch</span>
+          </button>
+        )}
+        <div className="ma-auth-back-wrap">
+          <button type="button" onClick={() => setStep(3)} className="ma-auth-back-link">
+            Back
+          </button>
+        </div>
+      </>
+    ) : undefined
+  ) : undefined;
+
   return (
-    <CenteredOnboardingShell
-      maxWidth={isBuildingPractice ? "max-w-none" : "max-w-[680px]"}
+    <AuthShell
+      title={guideLine}
+      showMiraAndHeading={!isBuildingPractice}
       showLogo={!isBuildingPractice}
       showFooter={!isBuildingPractice}
-      noCard={isBuildingPractice}
-      headerBadge={
-        !isBuildingPractice &&
-        (isPricingFlow && step === 4 ? (
-          <div
-            className="inline-flex items-center h-7 px-3 rounded-full text-[12px] bg-[#EFF8FF] border border-[#CFE6F7] shadow-2xs select-none whitespace-nowrap shrink-0"
-            style={{ height: "28px" }}
-          >
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Sparkles className="w-3.5 h-3.5 text-[#1456F0] shrink-0" />
-              <span className="font-medium text-[#1456F0]">Pre-filled from your plan preference</span>
-            </div>
-          </div>
-        ) : (step === 1 || step === 2 || step === 3 || step === 5) ? (
-          <WebsiteDetectedCapsule
-            label={step === 5 ? "Prepared from" : "Fetched from"}
-            websiteDisplay={cleanWebsiteDisplay}
-          />
-        ) : undefined)
-      }
-      reserveHeaderSpace={!isBuildingPractice}
+      showCard={!isBuildingPractice}
+      steps={!isBuildingPractice ? getAuthFlowSteps() : undefined}
+      currentStepIndex={!isBuildingPractice ? displayStep - 1 : undefined}
+      onStepClick={handleStepperClick}
+      cardFooter={onboardingFooter}
     >
       <div className={isBuildingPractice ? "w-full flex flex-col items-center justify-center min-h-[50vh]" : "w-full"}>
         {/* ─────────────────────────────────────────────────────────────
@@ -1400,11 +1498,10 @@ export default function Onboarding() {
                 {/* 4 Orbiting Satellite Nodes: Light mode, crisp SaaS pill styling */}
                 {/* Top: Workspace */}
                 <div
-                  className={`absolute -top-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
-                    activeBuildStage >= 1
+                  className={`absolute -top-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 1
                       ? "bg-white border-slate-300 text-slate-900 shadow-sm"
                       : "bg-white/70 border-slate-200/80 text-slate-400"
-                  }`}
+                    }`}
                 >
                   <Layers className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 1 ? "text-blue-600" : "text-slate-400"}`} />
                   <span>Workspace</span>
@@ -1412,11 +1509,10 @@ export default function Onboarding() {
 
                 {/* Left: Knowledge */}
                 <div
-                  className={`absolute -left-16 sm:-left-20 md:-left-22 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
-                    activeBuildStage >= 2
+                  className={`absolute -left-16 sm:-left-20 md:-left-22 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 2
                       ? "bg-white border-slate-300 text-slate-900 shadow-sm"
                       : "bg-white/70 border-slate-200/80 text-slate-400"
-                  }`}
+                    }`}
                 >
                   <FileCheck2 className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 2 ? "text-emerald-600" : "text-slate-400"}`} />
                   <span>Knowledge</span>
@@ -1424,11 +1520,10 @@ export default function Onboarding() {
 
                 {/* Right: Schedule */}
                 <div
-                  className={`absolute -right-14 sm:-right-18 md:-right-20 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
-                    activeBuildStage >= 3
+                  className={`absolute -right-14 sm:-right-18 md:-right-20 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 3
                       ? "bg-white border-slate-300 text-slate-900 shadow-sm"
                       : "bg-white/70 border-slate-200/80 text-slate-400"
-                  }`}
+                    }`}
                 >
                   <Calendar className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 3 ? "text-indigo-600" : "text-slate-400"}`} />
                   <span>Schedule</span>
@@ -1436,11 +1531,10 @@ export default function Onboarding() {
 
                 {/* Bottom: AI Reception */}
                 <div
-                  className={`absolute -bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
-                    activeBuildStage >= 4
+                  className={`absolute -bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${activeBuildStage >= 4
                       ? "bg-white border-slate-300 text-slate-900 shadow-sm"
                       : "bg-white/70 border-slate-200/80 text-slate-400"
-                  }`}
+                    }`}
                 >
                   <Headphones className={`w-4 h-4 transition-colors duration-500 ${activeBuildStage >= 4 ? "text-sky-600" : "text-slate-400"}`} />
                   <span>AI Reception</span>
@@ -1458,6 +1552,7 @@ export default function Onboarding() {
                 ───────────────────────────────────────────────────────────── */}
             {step === 1 && (
               <form
+                id="ma-onboarding-step1-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!orgName.trim()) {
@@ -1483,18 +1578,14 @@ export default function Onboarding() {
                   >
                     Organization name *
                   </label>
-                  <div className="relative">
-                    <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={orgName}
-                      onChange={(e) => setOrgName(e.target.value)}
-                      placeholder="e.g. Acme Health Clinic"
-                      className="w-full h-11 pl-10 pr-3.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition-all text-slate-900 placeholder:text-slate-400 hover:border-slate-300 shadow-2xs"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                      autoFocus
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    placeholder="e.g. Acme Health Clinic"
+                    className="ma-auth-input"
+                    autoFocus
+                  />
                 </div>
 
                 {/* 2. Country (Pre-filled) */}
@@ -1523,18 +1614,6 @@ export default function Onboarding() {
                   onChange={(val) => setSelectedServiceCategory(val)}
                   required
                 />
-
-                {/* Bottom Actions */}
-                <div className="pt-4 flex items-center justify-end">
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-[13px] sm:text-sm font-semibold rounded-full shadow-sm shadow-slate-900/10 hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <span>Next</span>
-                    <ArrowRight className="w-4 h-4 text-slate-300" />
-                  </button>
-                </div>
               </form>
             )}
 
@@ -1543,6 +1622,7 @@ export default function Onboarding() {
                 ───────────────────────────────────────────────────────────── */}
             {step === 2 && (
               <form
+                id="ma-onboarding-step2-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (locations.length === 0 || !locations[0].name.trim()) {
@@ -1611,9 +1691,8 @@ export default function Onboarding() {
                             className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                           >
                             <ChevronDown
-                              className={`w-4 h-4 transform transition-transform duration-200 ${
-                                loc.isExpanded ? "rotate-180 text-slate-800" : ""
-                              }`}
+                              className={`w-4 h-4 transform transition-transform duration-200 ${loc.isExpanded ? "rotate-180 text-slate-800" : ""
+                                }`}
                             />
                           </button>
                         </div>
@@ -1649,18 +1728,15 @@ export default function Onboarding() {
                             >
                               Address / City & State
                             </label>
-                            <div className="relative">
-                              <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                              <input
-                                type="text"
-                                value={loc.address}
-                                onChange={(e) =>
-                                  handleUpdateLocation(loc.id, { address: e.target.value })
-                                }
-                                placeholder="e.g. 100 Medical Center Blvd, Suite 250, San Francisco, CA"
-                                className="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                              />
-                            </div>
+                            <input
+                              type="text"
+                              value={loc.address}
+                              onChange={(e) =>
+                                handleUpdateLocation(loc.id, { address: e.target.value })
+                              }
+                              placeholder="e.g. 100 Medical Center Blvd, Suite 250, San Francisco, CA"
+                              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                            />
                           </div>
 
                           {/* ── IMAGE 2 EXACT OPERATING HOURS COMPONENT (Pre-filled) ── */}
@@ -1682,11 +1758,10 @@ export default function Onboarding() {
                                       key={day}
                                       type="button"
                                       onClick={() => handleToggleDay(loc.id, day)}
-                                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 ${
-                                        isSelected
-                                          ? "bg-[#182230] text-white shadow-xs"
-                                          : "bg-white border border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600"
-                                      }`}
+                                      className={`w-10 h-10 rounded-[12px] text-xs font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 ${isSelected
+                                          ? "bg-[#0F172A] text-white"
+                                          : "bg-white border border-[#D5DCE6] text-[#475569] hover:border-slate-400"
+                                        }`}
                                     >
                                       {day}
                                     </button>
@@ -1744,29 +1819,7 @@ export default function Onboarding() {
                     className="w-full py-2.5 px-4 border border-dashed border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100 rounded-xl text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-slate-500" />
-                    <span>+ Add location</span>
-                  </button>
-                </div>
-
-                {/* Bottom Actions */}
-                <div className="pt-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="px-5 h-11 border border-slate-200 hover:bg-slate-50 text-slate-600 text-[13px] font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <ArrowLeft className="w-4 h-4 text-slate-500" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-[13px] sm:text-sm font-semibold rounded-full shadow-sm shadow-slate-900/10 hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <span>Next</span>
-                    <ArrowRight className="w-4 h-4 text-slate-300" />
+                    <span>Add location</span>
                   </button>
                 </div>
               </form>
@@ -1777,13 +1830,14 @@ export default function Onboarding() {
                 ───────────────────────────────────────────────────────────── */}
             {step === 3 && (
               <form
+                id="ma-onboarding-step3-form"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (servicesList.length === 0 || !servicesList[0].name.trim()) {
                     toast.error("Please add at least one service name");
                     return;
                   }
-                  setStep(4);
+                  setStep(5);
                 }}
                 className="space-y-4 sm:space-y-4.5"
               >
@@ -1844,9 +1898,8 @@ export default function Onboarding() {
                             className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                           >
                             <ChevronDown
-                              className={`w-4 h-4 transform transition-transform duration-200 ${
-                                srv.isExpanded ? "rotate-180 text-slate-800" : ""
-                              }`}
+                              className={`w-4 h-4 transform transition-transform duration-200 ${srv.isExpanded ? "rotate-180 text-slate-800" : ""
+                                }`}
                             />
                           </button>
                         </div>
@@ -1902,185 +1955,7 @@ export default function Onboarding() {
                     className="w-full py-2.5 px-4 border border-dashed border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-100 rounded-xl text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-slate-500" />
-                    <span>+ Add service</span>
-                  </button>
-                </div>
-
-                {/* Bottom Actions */}
-                <div className="pt-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="px-5 h-11 border border-slate-200 hover:bg-slate-50 text-slate-600 text-[13px] font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <ArrowLeft className="w-4 h-4 text-slate-500" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-[13px] sm:text-sm font-semibold rounded-full shadow-sm shadow-slate-900/10 hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <span>Next</span>
-                    <ArrowRight className="w-4 h-4 text-slate-300" />
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* ─────────────────────────────────────────────────────────────
-                STEP 4: YOUR WORKSPACE (Row Structure matching Org Step)
-                ───────────────────────────────────────────────────────────── */}
-            {step === 4 && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (selectedRequirements.length === 0) {
-                    toast.error(
-                      "Please select what MantraAssist should handle for you"
-                    );
-                    return;
-                  }
-                  if (!selectedCallVolume) {
-                    toast.error("Please select how many calls you get in a day");
-                    return;
-                  }
-                  if (!operatingCountries || operatingCountries.length === 0) {
-                    toast.error("Please select in which countries you operate in");
-                    return;
-                  }
-
-                  const intlCalls = operatingCountries.length > 1 || (operatingCountries[0] !== country);
-
-                  if (inviteSession) {
-                    if (activeOrganization?.id) {
-                      updateOrganization(activeOrganization.id, {
-                        default_category: inviteSession.confirmedData?.assignedPlanCategory || "AI Receptionist",
-                        recommended_tier: "Starter",
-                        primaryRequirements: selectedRequirements,
-                        teamSize: selectedTeamSize,
-                        callVolume: selectedCallVolume,
-                        operatingCountries,
-                        internationalCalls: intlCalls,
-                        telephonyChoice: "default",
-                      });
-                    }
-                    setStep(5);
-                  } else if (isPricingFlow && pricingSelection) {
-                    if (activeOrganization?.id) {
-                      updateOrganization(activeOrganization.id, {
-                        default_category: pricingSelection.category,
-                        recommended_tier: pricingSelection.tier,
-                        primaryRequirements: selectedRequirements,
-                        teamSize: selectedTeamSize,
-                        callVolume: selectedCallVolume,
-                        operatingCountries,
-                        internationalCalls: intlCalls,
-                        telephonyChoice: "default",
-                      });
-                    }
-                    setStep(5);
-                  } else {
-                    const matchedCategory = computeDefaultCategory(selectedRequirements);
-                    const matchedTier = computeRecommendedTier(
-                      matchedCategory,
-                      selectedRequirements,
-                      selectedTeamSize,
-                      selectedCallVolume
-                    );
-                    if (activeOrganization?.id) {
-                      updateOrganization(activeOrganization.id, {
-                        default_category: matchedCategory,
-                        recommended_tier: matchedTier,
-                        primaryRequirements: selectedRequirements,
-                        teamSize: selectedTeamSize,
-                        callVolume: selectedCallVolume,
-                        operatingCountries,
-                        internationalCalls: intlCalls,
-                        telephonyChoice: "default",
-                      });
-                      assignFreePlanForCategory(activeOrganization.id, matchedCategory);
-                    }
-                    setStep(5);
-                  }
-                }}
-                className="space-y-4 sm:space-y-4.5"
-              >
-                <StepHeader
-                  title="Your workspace"
-                  subtitle="Tell us how your practice runs so we can set up your workspace."
-                  currentStep={4}
-                  totalSteps={totalSteps}
-                />
-
-                {/* Row 1: Team size & Call volume side by side */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-                  <CustomDropdown
-                    label="How big is your team?"
-                    options={["Just me (1)", "2–5", "6–10", "11–25", "25+"]}
-                    value={selectedTeamSize}
-                    onChange={(val) => setSelectedTeamSize(val)}
-                    required
-                  />
-
-                  <CustomDropdown
-                    label="How many calls do you get in a day?"
-                    options={[
-                      "Under 25 a day",
-                      "25–100 a day",
-                      "100–300 a day",
-                      "300+ a day",
-                      "Not sure",
-                    ]}
-                    value={selectedCallVolume}
-                    onChange={(val) => setSelectedCallVolume(val)}
-                    required
-                  />
-                </div>
-
-                {/* Row 2: What should MantraAssist handle for you? */}
-                <CustomDropdown
-                  label="What should MantraAssist handle for you?"
-                  placeholder="Select options..."
-                  isMulti
-                  options={ALL_REQUIREMENT_NAMES}
-                  value={selectedRequirements}
-                  onChange={(val) => setSelectedRequirements(val)}
-                  required
-                />
-
-                {/* Row 3: In which countries do you operate in */}
-                <CustomDropdown
-                  label="In which countries do you operate in?"
-                  placeholder="Select countries..."
-                  isMulti
-                  options={COUNTRIES}
-                  value={operatingCountries}
-                  onChange={(val) => setOperatingCountries(Array.isArray(val) ? val : [val])}
-                  required
-                />
-
-                {/* Bottom Actions */}
-                <div className="pt-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(3)}
-                    className="px-5 h-11 border border-slate-200 hover:bg-slate-50 text-slate-600 text-[13px] font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <ArrowLeft className="w-4 h-4 text-slate-500" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-[13px] sm:text-sm font-semibold rounded-full shadow-sm shadow-slate-900/10 hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <span>Next</span>
-                    <ArrowRight className="w-4 h-4 text-slate-300" />
+                    <span>Add service</span>
                   </button>
                 </div>
               </form>
@@ -2113,7 +1988,7 @@ export default function Onboarding() {
                     onClick={() => fileInputRef.current?.click()}
                     className="p-7 sm:p-8 border-2 border-dashed border-slate-200 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-50 rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-center text-center group"
                   >
-                    <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform shadow-2xs">
+                    <div className="w-10 h-10 rounded-[12px] bg-slate-100 text-slate-700 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
                       <FileUp className="w-5 h-5" />
                     </div>
                     <div className="text-[13px] sm:text-sm font-semibold text-slate-800">
@@ -2136,359 +2011,104 @@ export default function Onboarding() {
                       {uploadedDocs.map((doc) => (
                         <div
                           key={doc.id}
-                          className="p-3 bg-white border border-slate-200/90 rounded-xl flex items-center justify-between gap-3 text-xs shadow-2xs hover:border-slate-300 transition-colors"
+                          className="p-3 bg-white border border-[#D5DCE6] rounded-[14px] flex items-center justify-between gap-3 text-xs hover:border-slate-300 transition-colors"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-[10px] bg-[#EEF4FF] border border-[#D5E3FA] flex items-center justify-center text-[#0B2A5B] shrink-0">
                               <FileText className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="font-semibold text-slate-800 truncate">
+                              <div className="font-semibold text-[#0F172A] truncate">
                                 {doc.name}
                               </div>
-                              <div className="text-[11px] text-slate-400 mt-0.5">
+                              <div className="text-[11px] text-[#475569] mt-0.5">
                                 {doc.sizeLabel}
                               </div>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveDoc(doc.id)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Remove document"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setPreviewDoc(doc)}
+                              className="p-2 text-slate-500 hover:text-[#0F172A] rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                              title="Preview document"
+                              aria-label={`Preview ${doc.name}`}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveDoc(doc.id)}
+                              className="p-2 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                              title="Remove document"
+                              aria-label={`Remove ${doc.name}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-
-                {/* Bottom Actions - "Continue to payment" in pricing flow or "Complete and launch" */}
-                <div className="pt-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(4)}
-                    className="px-5 h-11 border border-slate-200 hover:bg-slate-50 text-slate-600 text-[13px] font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <ArrowLeft className="w-4 h-4 text-slate-500" />
-                    <span>Back</span>
-                  </button>
-
-                  {isPricingFlow ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        localStorage.setItem("pending_onboarding_payment", "true");
-                        localStorage.setItem("active_organization_name", orgName.trim());
-                        navigate("/payment");
-                      }}
-                      className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-sm font-semibold rounded-full shadow-sm hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      <span>Continue to payment</span>
-                      <ArrowRight className="w-4 h-4 text-slate-300" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleLaunchPracticeBuilding}
-                      className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-sm font-semibold rounded-full shadow-sm hover:shadow-md transition-all flex items-center gap-2 cursor-pointer"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      <span>Complete and launch</span>
-                      <ArrowRight className="w-4 h-4 text-slate-300" />
-                    </button>
-                  )}
-                </div>
               </div>
             )}
 
-            {/* ─────────────────────────────────────────────────────────────
-                STEP 6: PAYMENT SCREEN (Pricing Flow Only, Items 10 & 11)
-                ───────────────────────────────────────────────────────────── */}
-            {step === 6 && isPricingFlow && (
-              <div className="space-y-4 sm:space-y-5 animate-fadeIn">
-                <StepHeader
-                  title="Payment"
-                  subtitle="Review your plan and pay to launch your workspace."
-                  currentStep={6}
-                  totalSteps={totalSteps}
-                />
-
-                {/* Order Summary Card */}
-                <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 to-white p-4 sm:p-5 shadow-2xs space-y-3.5">
-                  <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Selected Plan
-                      </div>
-                      <div className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
-                        {pricingSelection?.category} · {pricingSelection?.tier}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-xl sm:text-2xl font-bold text-slate-900">
-                        ₹{amountDue.toLocaleString("en-IN")}
-                      </div>
-                      <div className="text-[11px] font-medium text-slate-500 capitalize">
-                        {pricingSelection?.cycle === "yearly" ? "Billed yearly (20% off)" : "Billed monthly"}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200/60 shadow-2xs">
-                      <Coins className="w-4 h-4 text-blue-600 shrink-0" />
-                      <div>
-                        <span className="font-semibold text-slate-900">
-                          {((pricingSelection?.cycle === "yearly"
-                            ? livePlan?.yearlyCredits
-                            : livePlan?.monthlyCredits) || 1000).toLocaleString("en-IN")}
-                        </span>
-                        <span className="text-slate-500 ml-1">credits / mo</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200/60 shadow-2xs">
-                      <Users className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <span className="font-semibold text-slate-900">
-                          Up to {livePlan?.includedSeats || 8}
-                        </span>
-                        <span className="text-slate-500 ml-1">team members</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Payment Gateway Form (Front-end prototype) */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[13px] font-semibold text-slate-800">
-                      Payment method
-                    </label>
-                    <button
-                      type="button"
-                      onClick={handleQuickFillCard}
-                      className="text-[11px] font-medium text-blue-600 hover:text-blue-700 underline cursor-pointer"
-                    >
-                      Fill demo card details
-                    </button>
-                  </div>
-
-                  {/* Method selector tabs */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod("card");
-                        setPaymentError(null);
-                      }}
-                      className={`h-10 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                        paymentMethod === "card"
-                          ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <CreditCard className="w-3.5 h-3.5" />
-                      <span>Credit / Debit Card</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentMethod("upi");
-                        setPaymentError(null);
-                      }}
-                      className={`h-10 px-3 rounded-xl text-xs font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                        paymentMethod === "upi"
-                          ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                      }`}
-                    >
-                      <span>UPI / Net Banking</span>
-                    </button>
-                  </div>
-
-                  {paymentError && (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                      <span>{paymentError}</span>
-                    </div>
-                  )}
-
-                  {paymentMethod === "card" ? (
-                    <div className="space-y-3 p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Card number
-                        </label>
-                        <div className="relative">
-                          <CreditCard className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          <input
-                            type="text"
-                            value={cardNumber}
-                            onChange={(e) => {
-                              setCardNumber(e.target.value);
-                              setPaymentError(null);
-                            }}
-                            placeholder="4532 •••• •••• 6789"
-                            maxLength={19}
-                            className="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                          />
+            {previewDoc &&
+              createPortal(
+                <div
+                  className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+                  onClick={() => setPreviewDoc(null)}
+                >
+                  <div
+                    className="w-full max-w-lg rounded-[16px] bg-white border border-[#D5DCE6] shadow-xl p-6 space-y-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-[10px] bg-[#EEF4FF] border border-[#D5E3FA] flex items-center justify-center text-[#0B2A5B] shrink-0">
+                          <FileText className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-[15px] font-semibold text-[#0F172A] truncate">
+                            {previewDoc.name}
+                          </h3>
+                          <p className="text-xs text-[#475569] mt-0.5">
+                            {previewDoc.sizeLabel} · Ready for AI Knowledge Base
+                          </p>
                         </div>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            Expiry date
-                          </label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => {
-                              setCardExpiry(e.target.value);
-                              setPaymentError(null);
-                            }}
-                            placeholder="MM / YY"
-                            maxLength={5}
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            CVV
-                          </label>
-                          <input
-                            type="password"
-                            value={cardCvv}
-                            onChange={(e) => {
-                              setCardCvv(e.target.value);
-                              setPaymentError(null);
-                            }}
-                            placeholder="•••"
-                            maxLength={4}
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          Cardholder name
-                        </label>
-                        <input
-                          type="text"
-                          value={cardName}
-                          onChange={(e) => {
-                            setCardName(e.target.value);
-                            setPaymentError(null);
-                          }}
-                          placeholder="Name on card"
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                        />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        aria-label="Close preview"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          UPI ID / VPA
-                        </label>
-                        <input
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => {
-                            setUpiId(e.target.value);
-                            setPaymentError(null);
-                          }}
-                          placeholder="doctor@okhdfcbank"
-                          className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
-                        />
-                      </div>
-                      <p className="text-[11px] text-slate-500">
-                        A payment request will be sent to your UPI app (Google Pay, PhonePe, Paytm).
+                    <div className="rounded-[12px] bg-[#F7F9FC] border border-[#D5DCE6] p-4 text-[13px] leading-relaxed text-[#334155] space-y-2 max-h-64 overflow-y-auto">
+                      <p className="font-medium text-[#0F172A]">Document summary</p>
+                      <p>
+                        This document ({previewDoc.name}) will be indexed into your workspace Knowledge Base so Mira and your AI Receptionist can answer patient questions accurately.
                       </p>
                     </div>
-                  )}
-
-                  <div className="flex items-center gap-2 text-[11px] text-slate-500 px-1">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>256-bit bank-grade encryption · Instant workspace activation</span>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewDoc(null)}
+                        className="h-10 px-5 rounded-[12px] bg-[#0F172A] text-white text-[13px] font-semibold hover:bg-[#1E293B] cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                {/* Bottom Actions */}
-                <div className="pt-4 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setStep(5)}
-                    disabled={isProcessingPayment}
-                    className="px-5 h-11 border border-slate-200 hover:bg-slate-50 text-slate-600 text-[13px] font-semibold rounded-full transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    <ArrowLeft className="w-4 h-4 text-slate-500" />
-                    <span>Back</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isProcessingPayment}
-                    onClick={() => {
-                      if (paymentMethod === "card") {
-                        if (!cardNumber.trim() || cardNumber.replace(/\s+/g, "").length < 12) {
-                          setPaymentError("Please enter a valid card number");
-                          return;
-                        }
-                        if (!cardExpiry.trim()) {
-                          setPaymentError("Please enter card expiry date (MM/YY)");
-                          return;
-                        }
-                        if (!cardCvv.trim() || cardCvv.length < 3) {
-                          setPaymentError("Please enter a valid CVV");
-                          return;
-                        }
-                        if (!cardName.trim()) {
-                          setPaymentError("Please enter the cardholder name");
-                          return;
-                        }
-                      } else {
-                        if (!upiId.trim() || !upiId.includes("@")) {
-                          setPaymentError("Please enter a valid UPI ID (e.g. name@bank)");
-                          return;
-                        }
-                      }
-
-                      setPaymentError(null);
-                      setIsProcessingPayment(true);
-                      setTimeout(() => {
-                        handleLaunchPracticeBuilding();
-                      }, 400);
-                    }}
-                    className="px-8 h-11 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-sm font-semibold rounded-full shadow-sm hover:shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-75"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
-                    {isProcessingPayment ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>Processing payment...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Pay ₹{amountDue.toLocaleString("en-IN")} and launch</span>
-                        <ArrowRight className="w-4 h-4 text-slate-300" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
+                </div>,
+                document.body
+              )}
           </>
         )}
       </div>
-    </CenteredOnboardingShell>
+    </AuthShell>
   );
 }

@@ -47,11 +47,18 @@ export default function TaskNurturePopup({
 
   const eligibleTask = useMemo(() => {
     if (!userId) return null;
-    return (
-      tasks.find((t) =>
-        isNurturePopupEligible(t, userId, surface, userName, states, location.pathname)
-      ) || null
+    const justSignedUp =
+      typeof window !== "undefined" && sessionStorage.getItem("mantra_just_signed_up") === "1";
+    const eligible = tasks.filter((t) =>
+      isNurturePopupEligible(t, userId, surface, userName, states, location.pathname)
     );
+    if (justSignedUp) {
+      const signupTask = eligible.find((t) => t.nurture?.trigger?.event === "on_signup");
+      if (signupTask) return signupTask;
+      // Do not surface unrelated scheduled/login tasks during a fresh signup session
+      return null;
+    }
+    return eligible[0] || null;
   }, [tasks, userId, surface, userName, states, location.pathname]);
 
   useEffect(() => {
