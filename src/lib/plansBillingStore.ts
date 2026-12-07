@@ -1502,6 +1502,8 @@ export const DEFAULT_FREE_PLAN: IndustryPlan = {
 
 let ensuringDemoPlan = false;
 
+let reconcilingAssignedPlan = false;
+
 export function getWorkspaceSubscription(workspaceId: string): WorkspaceSubscription {
   const subs = getStoredSubscriptions();
   let existing = subs[workspaceId];
@@ -1544,13 +1546,18 @@ export function getWorkspaceSubscription(workspaceId: string): WorkspaceSubscrip
       }
     }
 
-    if (assignedPlanId) {
+    if (assignedPlanId && !reconcilingAssignedPlan) {
       const plans = getStoredPlans();
       const targetPlan = plans.find(
         (p) => p.id === assignedPlanId || p.name.toLowerCase() === assignedPlanId.toLowerCase()
       );
       if (targetPlan && (!existing || existing.planId !== targetPlan.id || existing.tier === "Free")) {
-        return assignPlanToWorkspace(workspaceId, targetPlan.id, assignedBillingCycle, orgCurrency);
+        reconcilingAssignedPlan = true;
+        try {
+          return assignPlanToWorkspace(workspaceId, targetPlan.id, assignedBillingCycle, orgCurrency);
+        } finally {
+          reconcilingAssignedPlan = false;
+        }
       }
     }
   } catch (err) {
@@ -1751,7 +1758,7 @@ export function assignFreePlanForCategory(workspaceId: string, category: string)
 export function updateWorkspaceSubscription(workspaceId: string, updates: Partial<WorkspaceSubscription>): void {
   try {
     const subs = getStoredSubscriptions();
-    const existing = getWorkspaceSubscription(workspaceId);
+    const existing = subs[workspaceId] || ({ workspaceId } as WorkspaceSubscription);
     subs[workspaceId] = { ...existing, ...updates };
     localStorage.setItem(SUBSCRIPTIONS_STORAGE_KEY, JSON.stringify(subs));
     window.dispatchEvent(new CustomEvent(PLANS_BILLING_CHANGED_EVENT, { detail: { type: "subscription_updated", workspaceId } }));
@@ -2215,9 +2222,8 @@ export function assignPlanToWorkspace(
     nextRenewalDate: new Date(Date.now() + (billingCycle === "yearly" ? 365 : 30) * 86400000).toISOString().slice(0, 10),
   };
 
-  updateWorkspaceSubscription(workspaceId, updated);
-
-  // Sync to mantra_organizations_v1 and user_organization
+  // Sync mantra_organizations_v1 and user_organization BEFORE dispatching subscription update
+  // so any PLANS_BILLING_CHANGED_EVENT listener reading getWorkspaceSubscription sees the new assignedPlanId.
   try {
     if (typeof window !== "undefined") {
       const rawOrgs = localStorage.getItem("mantra_organizations_v1");
@@ -2252,6 +2258,8 @@ export function assignPlanToWorkspace(
       }
     }
   } catch {}
+
+  updateWorkspaceSubscription(workspaceId, updated);
 
   // Create both Subscription AND Order in admin billing store for paid plans
   try {

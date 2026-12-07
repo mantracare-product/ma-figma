@@ -16,7 +16,7 @@
  *     - Column 2: "Add More Team Members" card (collapsible, preset pills, custom input, monthly add-on summary, Add Now)
  */
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { CheckCircle2, Lock } from "lucide-react";
 import {
@@ -297,6 +297,33 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     pricing: typeof DEFAULT_COUNTRY_PRICING[number];
   } | null>(null);
   const [drawerPhase, setDrawerPhase] = useState<"form" | "processing" | "verified">("form");
+  const processingTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const clearPaymentTimers = () => {
+    if (processingTimerRef.current !== null) {
+      window.clearTimeout(processingTimerRef.current);
+      processingTimerRef.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearPaymentTimers();
+  }, []);
+
+  // Safety watchdog so payment drawer can never stay stuck on "processing"
+  useEffect(() => {
+    if (drawerPhase !== "processing") return;
+    const watchdog = window.setTimeout(() => {
+      setDrawerPhase((prev) => (prev === "processing" ? "form" : prev));
+      toast.error("Payment verification timed out. Please try again.");
+    }, 5000);
+    return () => window.clearTimeout(watchdog);
+  }, [drawerPhase]);
   const [savedCards, setSavedCards] = useState<SavedPaymentMethod[]>([]);
   const [selectedCardId, setSelectedCardId] = useState<string>("");
   const [attachNewCard, setAttachNewCard] = useState(false);
@@ -345,6 +372,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
   const handleConfirmSubscribePayment = (e: React.FormEvent) => {
     e.preventDefault();
+    if (drawerPhase !== "form") return;
     if (!activeOrganization?.id || !subscribeTarget) return;
     const orgId = activeOrganization.id;
 
@@ -373,34 +401,49 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       return;
     }
 
+    clearPaymentTimers();
     setDrawerPhase("processing");
 
     const { plan, pricing } = subscribeTarget;
-    setTimeout(() => {
+    const currentCycle = billingCycle;
+    processingTimerRef.current = window.setTimeout(() => {
+      processingTimerRef.current = null;
       try {
         if (attachNewCard || savedCards.length === 0) {
-          const digits = newCard.cardNumber.replace(/\D/g, "");
-          addWorkspacePaymentMethod(orgId, {
-            provider: digits.startsWith("5") ? "Mastercard" : "Visa",
-            last4: digits.slice(-4) || "4242",
-            expiryDate: newCard.expiry.trim(),
-            cardholderName: newCard.cardholderName.trim(),
-            isDefault: true,
-          });
+          try {
+            const digits = newCard.cardNumber.replace(/\D/g, "");
+            addWorkspacePaymentMethod(orgId, {
+              provider: digits.startsWith("5") ? "Mastercard" : "Visa",
+              last4: digits.slice(-4) || "4242",
+              expiryDate: newCard.expiry.trim(),
+              cardholderName: newCard.cardholderName.trim(),
+              isDefault: true,
+            });
+          } catch (pmErr) {
+            console.warn("Could not save payment method", pmErr);
+          }
         }
         if (editingBillingInDrawer) {
-          saveWorkspaceBillingAddress(orgId, drawerBillingForm);
+          try {
+            saveWorkspaceBillingAddress(orgId, drawerBillingForm);
+          } catch (addrErr) {
+            console.warn("Could not save billing address", addrErr);
+          }
         }
 
-        const amount = billingCycle === "yearly" ? pricing.yearlyPrice : pricing.monthlyPrice;
-        recordWorkspaceTransaction(orgId, {
-          category: "Plan",
-          description: `${plan.name} (${billingCycle === "yearly" ? "Yearly" : "Monthly"})`,
-          amount: `${pricing.currencySymbol}${(amount ?? 0).toLocaleString()}`,
-          status: "Paid",
-        });
+        try {
+          const amount = currentCycle === "yearly" ? pricing.yearlyPrice : pricing.monthlyPrice;
+          recordWorkspaceTransaction(orgId, {
+            category: "Plan",
+            description: `${plan.name} (${currentCycle === "yearly" ? "Yearly" : "Monthly"})`,
+            amount: `${pricing.currencySymbol}${(amount ?? 0).toLocaleString()}`,
+            status: "Paid",
+          });
+        } catch (txErr) {
+          console.warn("Could not record transaction", txErr);
+        }
 
-        const updated = assignPlanToWorkspace(orgId, plan.id, billingCycle, pricing.currency);
+        const updated = assignPlanToWorkspace(orgId, plan.id, currentCycle, pricing.currency);
         if (updated) setSubscription(updated);
         setDrawerPhase("verified");
       } catch (err) {
@@ -410,12 +453,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
         return;
       }
 
-      setTimeout(() => {
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
         setSubscribeTarget(null);
         setDrawerPhase("form");
         toast.success(`Payment verified · Plan upgraded to ${plan.name}!`);
-      }, 1300);
-    }, 1000);
+      }, 1200);
+    }, 900);
   };
 
   // Credit calculation

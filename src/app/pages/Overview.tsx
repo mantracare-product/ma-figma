@@ -782,63 +782,52 @@ export default function Overview() {
   const successRate = totalCalls > 0 ? `${((completedCalls / totalCalls) * 100).toFixed(1)}%` : "0.0%";
   const avgDuration = isFresh ? "0m 00s" : "0m 14s";
 
-  // Filter to tasks assigned to the current user (exclude tasks created for others)
+  // Filter to tasks assigned to the current user only (exclude tasks created for others)
   const assignedTasks = useMemo(() => {
-    const currentUserName = (user?.name || "Dr. Alistair Mehta").toLowerCase();
-    const userName = (user?.name || "").toLowerCase();
+    const currentUserName = (user?.name || "Dr. Alistair Mehta").trim().toLowerCase();
+    const currentUserRole = (user?.role || "").trim().toLowerCase();
+
+    const matchesCurrentUser = (candidate?: string) => {
+      const c = (candidate || "").trim().toLowerCase();
+      if (!c) return false;
+      return c === currentUserName || c.includes(currentUserName) || currentUserName.includes(c);
+    };
+
+    const matchesCurrentRole = (role?: string) => {
+      const r = (role || "").trim().toLowerCase();
+      if (!r) return false;
+      if (r === "all users" || r === "all staff") return true;
+      return Boolean(currentUserRole && (r === currentUserRole || r.includes(currentUserRole)));
+    };
+
     return tasks.filter((t) => {
       if (t.taskType === "feature_nurture") {
         return isNurtureVisibleTo(t, "client");
       }
-      if (t.scopeLevel === "admin") return false;
-      const aName = (t.assignee?.assigneeName || "").toLowerCase();
-      const aRole = (t.assignee?.roleName || "").toLowerCase();
-      if (
-        aName &&
-        (aName.includes(currentUserName) ||
-          currentUserName.includes(aName) ||
-          aName.includes("alistair") ||
-          aName.includes("lead physician"))
-      ) {
-        return true;
+
+      const isExplicitlyAssigned =
+        matchesCurrentUser(t.assignee?.assigneeName) ||
+        matchesCurrentRole(t.assignee?.roleName) ||
+        Boolean(
+          t.assignees?.some(
+            (a) => matchesCurrentUser(a.assigneeName) || matchesCurrentRole(a.roleName)
+          )
+        ) ||
+        Boolean(t.responsiblePeople?.some((p) => matchesCurrentUser(p.name)));
+
+      if (!isExplicitlyAssigned) return false;
+
+      // Exclude tasks created by the current user unless they are also assigned to themselves
+      const creator = (t.creator?.name || "").trim().toLowerCase();
+      if (creator && matchesCurrentUser(creator)) {
+        const selfAssigned =
+          matchesCurrentUser(t.assignee?.assigneeName) ||
+          Boolean(t.assignees?.some((a) => matchesCurrentUser(a.assigneeName))) ||
+          Boolean(t.responsiblePeople?.some((p) => matchesCurrentUser(p.name)));
+        return selfAssigned;
       }
-      if (
-        aRole &&
-        (aRole.includes("lead physician") ||
-          aRole.includes("physician") ||
-          aRole.includes("clinician"))
-      ) {
-        return true;
-      }
-      if (
-        t.assignees &&
-        t.assignees.some((a) => {
-          const name = (a.assigneeName || "").toLowerCase();
-          return (
-            name.includes(currentUserName) ||
-            currentUserName.includes(name) ||
-            name.includes("alistair") ||
-            name.includes("lead physician")
-          );
-        })
-      ) {
-        return true;
-      }
-      if (
-        t.responsiblePeople &&
-        t.responsiblePeople.some((p) => {
-          const pName = (p.name || "").toLowerCase();
-          return (
-            pName.includes(currentUserName) ||
-            currentUserName.includes(pName) ||
-            pName.includes("alistair") ||
-            (userName && (pName.includes(userName) || userName.includes(pName)))
-          );
-        })
-      ) {
-        return true;
-      }
-      return false;
+
+      return true;
     });
   }, [tasks, user]);
 
@@ -1073,7 +1062,7 @@ export default function Overview() {
                   const completedItems = allItems.filter((i) => i.isCompleted);
                   const totalItems = allItems.length;
                   const isCompleted = task.status === "completed";
-                  const targetUrl = `/${task.scopeLevel === "admin" ? "admin/tasks" : "tasks"}/${task.id}`;
+                  const targetUrl = `/tasks/${task.id}`;
 
                   return (
                     <div
@@ -1137,7 +1126,7 @@ export default function Overview() {
                           <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
                         )}
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200/80 shadow-2xs">
-                          {task.stageName || "Task Created"}
+                          {!task.stageName || task.stageName === "Task Created" ? "Assigned" : task.stageName}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#1456f0] group-hover:translate-x-0.5 transition-all" />
                       </div>

@@ -56,6 +56,7 @@ import {
 import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
 import { AdminFieldDrawer } from "../../pages/admin/components/AdminFieldDrawer";
+import { AddOrganizationDrawer } from "./AddOrganizationDrawer";
 import {
   INITIAL_CATEGORIES,
   STANDARD_LOCATIONS,
@@ -303,6 +304,7 @@ export default function OrganizationDetailDrawer({
 
   // Active Tab: General | Availability | Security
   const [activeTab, setActiveTab] = useState<"general" | "availability" | "security">("general");
+  const [isAddOrgDrawerOpen, setIsAddOrgDrawerOpen] = useState(false);
 
   // Logo upload ref & handlers
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -956,25 +958,37 @@ export default function OrganizationDetailDrawer({
               </p>
             </div>
 
-            <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 self-start lg:self-auto shrink-0 flex-wrap gap-1">
-              {(["general", "availability", "security"] as const).map((tab) => {
-                const isSelected = activeTab === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setActiveTab(tab)}
-                    className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer capitalize ${
-                      isSelected
-                        ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                        : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
-                    }`}
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    {tab}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-2.5 flex-wrap self-start lg:self-auto shrink-0">
+              <div className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 flex-wrap gap-1">
+                {(["general", "availability", "security"] as const).map((tab) => {
+                  const isSelected = activeTab === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setActiveTab(tab)}
+                      className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer capitalize ${
+                        isSelected
+                          ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
+                          : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAddOrgDrawerOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Organization</span>
+              </button>
             </div>
           </div>
         ) : (
@@ -2650,6 +2664,12 @@ export default function OrganizationDetailDrawer({
           }}
         />
       )}
+
+      {/* ── Add Organization (Onboarding + Payment) Drawer ──────────────────── */}
+      <AddOrganizationDrawer
+        isOpen={isAddOrgDrawerOpen}
+        onClose={() => setIsAddOrgDrawerOpen(false)}
+      />
     </>
   );
 }

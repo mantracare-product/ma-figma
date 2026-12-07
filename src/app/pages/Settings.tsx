@@ -1497,7 +1497,7 @@ export default function Settings() {
   });
 
   // Team Tab Toolbar & Filter State (Matching Image 3)
-  const [teamSubTab, setTeamSubTab] = useState<"users" | "roles" | "departments">("departments");
+  const [teamSubTab, setTeamSubTab] = useState<"users" | "roles" | "departments">("users");
   const [teamSearchQuery, setTeamSearchQuery] = useState("");
   const [teamRoleFilter, setTeamRoleFilter] = useState("All");
   const [selectedTeamRows, setSelectedTeamRows] = useState<Set<string>>(new Set());
@@ -5007,9 +5007,9 @@ export default function Settings() {
             {/* Team Toolbar using standard PageTopBar */}
             <PageTopBar
               modes={[
+                { id: "users", label: "Users", badge: allUsers.length },
                 { id: "departments", label: "Departments", badge: departments.length },
                 { id: "roles", label: "Permissions", badge: roles.length },
-                { id: "users", label: "Users", badge: allUsers.length },
               ]}
               activeMode={teamSubTab}
               onModeChange={(m) => setTeamSubTab(m as any)}

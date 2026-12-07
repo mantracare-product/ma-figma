@@ -207,8 +207,8 @@ export default function Tasks() {
       setShowQuickCreate(true);
       return;
     }
-    if (isAssignedToMe(task)) {
-      // Assigned to me: show pages
+    if (task.scopeLevel === "admin" || isAssignedToMe(task)) {
+      // Assigned to me or Admin-assigned task in Client: open Client task detail page
       navigate(`/tasks/${task.id}`);
     } else {
       // Created by me: show task editing drawer only

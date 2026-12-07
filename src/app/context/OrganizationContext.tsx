@@ -35,7 +35,7 @@ interface OrganizationContextType {
   organizations: Organization[];
   activeOrganization: Organization;
   setActiveOrganization: (org: Organization) => void;
-  addOrganization: (org: Omit<Organization, "id">) => void;
+  addOrganization: (org: Omit<Organization, "id">) => Organization;
   updateOrganization: (id: string, updates: Partial<Organization>) => void;
   sessionOverride: Partial<Organization> | null;
   setSessionOverride: (override: Partial<Organization> | null) => void;
@@ -239,7 +239,7 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event("deals_updated"));
   };
 
-  const addOrganization = (orgData: Omit<Organization, "id">) => {
+  const addOrganization = (orgData: Omit<Organization, "id">): Organization => {
     const newOrg: Organization = {
       ...orgData,
       id: Date.now().toString(),
@@ -250,6 +250,7 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
       return next;
     });
     setActiveOrganization(newOrg);
+    return newOrg;
   };
 
   const updateOrganization = (id: string, updates: Partial<Organization>) => {
@@ -293,7 +294,7 @@ export function useOrganization() {
       organizations: defaultOrganizations,
       activeOrganization: defaultOrganizations[0],
       setActiveOrganization: () => {},
-      addOrganization: () => {},
+      addOrganization: (org) => ({ ...org, id: Date.now().toString() }),
       updateOrganization: () => {},
       sessionOverride: null,
       setSessionOverride: () => {},

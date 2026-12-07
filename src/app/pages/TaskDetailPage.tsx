@@ -74,6 +74,9 @@ export default function TaskDetailPage() {
   const currentUserId = (user as any)?.id || (isAdmin ? "admin-1" : "usr-lead-physician");
 
   const isAssignedToUser = (t: TaskEntity) => {
+    if (!isAdmin && t.scopeLevel === "admin") {
+      return true;
+    }
     if (isNurtureVisibleTo(t, isAdmin ? "admin" : "client")) {
       return true;
     }
