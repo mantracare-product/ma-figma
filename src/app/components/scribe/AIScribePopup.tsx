@@ -30,7 +30,6 @@ import {
   Plus,
   List,
 } from "lucide-react";
-import symbolLogo from "../../../imports/Ma-symbol-mark.png";
 import { toast } from "sonner";
 import { useClients } from "../../../lib/clientsStore";
 import { useProcessStore, EntityType } from "../../../lib/useProcessStore";
@@ -786,29 +785,10 @@ export default function AIScribePopup({
            ══════════════════════════════════════════════════════ */}
         {step === "record" && (
           <div className="flex-1 flex flex-col justify-between h-full">
-            <div className="w-full flex items-center justify-start pb-1">
-              <button
-                type="button"
-                onClick={() => setStep("list")}
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Available Scribes ({displayedSessions.length})</span>
-              </button>
-            </div>
             <div className="flex flex-col items-center my-auto w-full">
               {!isRecording ? (
                 /* ── Idle State (Ready to Record / Upload) ── */
                 <>
-                  {/* Static Brand Mark Badge */}
-                  <div className="w-13 h-13 rounded-2xl bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700/80 shadow-xs flex items-center justify-center mb-2">
-                    <img
-                      src={symbolLogo}
-                      alt="Mantra AI Scribe"
-                      className="w-7 h-7 object-contain"
-                    />
-                  </div>
-
                   {/* Title & Subtext */}
                   <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-100 tracking-tight text-center">
                     AI Clinical Scribe

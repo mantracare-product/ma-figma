@@ -10,7 +10,7 @@ import {
   GripHorizontal,
   FileText,
 } from "lucide-react";
-import symbolLogo from "../../../imports/Ma-symbol-mark.png";
+import { MiraMascot } from "../MiraMascot";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
 
@@ -245,13 +245,9 @@ export default function AIAssistantPopup({
         {messages.length === 0 ? (
           /* Clean Greyish Initial State (Without spinning satellite animation) */
           <div className="flex flex-col items-center my-auto w-full">
-            {/* Clean Static Symbol Logo Badge (No spinning animation rings) */}
+            {/* Mira Mascot Badge */}
             <div className="w-13 h-13 rounded-2xl bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700/80 shadow-xs flex items-center justify-center my-2">
-              <img
-                src={symbolLogo}
-                alt="Mantra AI"
-                className="w-7 h-7 object-contain"
-              />
+              <MiraMascot size={36} animation="idle" ariaLabel="Mira AI Assistant" />
             </div>
 
             {/* ── Greeting & Subtitle ── */}

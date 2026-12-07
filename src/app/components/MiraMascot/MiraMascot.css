@@ -1,0 +1,102 @@
+.mira-mascot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+  user-select: none;
+}
+
+.mira-mascot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Gentle organic breathing / floating for the cohesive character (body + dot + eyes) */
+.mira-character-group {
+  transform-box: fill-box;
+  transform-origin: 50% 75%;
+  will-change: transform;
+}
+
+.mira-mascot.is-idle .mira-character-group {
+  animation: miraBreathe 4.8s ease-in-out infinite;
+}
+
+.mira-mascot.is-paused .mira-character-group {
+  animation-play-state: paused;
+}
+
+@keyframes miraBreathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  50% {
+    transform: translateY(-1.4px) scale(0.99, 1.018);
+  }
+}
+
+/* Simultaneous blinking via open/closed SVG path crossfade */
+.mira-eye-open {
+  opacity: 1;
+  will-change: opacity;
+}
+
+.mira-eye-closed {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.mira-mascot.is-blinking .mira-eye-open {
+  animation: miraEyeOpenBlink 380ms ease-in-out forwards;
+}
+
+.mira-mascot.is-blinking .mira-eye-closed {
+  animation: miraEyeClosedBlink 380ms ease-in-out forwards;
+}
+
+/* 0–34% (~130ms): closing | 34–55% (~80ms): closed pause | 55–100% (~170ms): opening */
+@keyframes miraEyeOpenBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  34%,
+  55% {
+    opacity: 0;
+  }
+}
+
+@keyframes miraEyeClosedBlink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  34%,
+  55% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mira-mascot.is-idle .mira-character-group {
+    animation: none;
+    transform: none;
+  }
+
+  .mira-mascot.is-blinking .mira-eye-open {
+    animation: none;
+    opacity: 1;
+  }
+
+  .mira-mascot.is-blinking .mira-eye-closed {
+    animation: none;
+    opacity: 0;
+  }
+}

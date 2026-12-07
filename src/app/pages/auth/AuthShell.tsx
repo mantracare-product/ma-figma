@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import maLogo from "@/imports/ma_logo-1.png";
 import mantraPracticeLogo from "@/imports/MantraPractice-logo.webp";
-import MiraBlob from "./MiraBlob";
+import { MiraMascot } from "@/app/components/MiraMascot";
 import WordRevealHeading from "./WordRevealHeading";
 import "./authShell.css";
 
@@ -100,7 +100,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
 
         {showMiraAndHeading && (
           <div className="ma-mira-row">
-            <MiraBlob />
+            <MiraMascot size={52} animation="idle" />
             <WordRevealHeading title={title} />
           </div>
         )}
