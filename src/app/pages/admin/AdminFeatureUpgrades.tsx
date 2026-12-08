@@ -503,7 +503,7 @@ export default function AdminFeatureUpgrades() {
     <div className="min-h-screen bg-[#fafafa] pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
-          title="Feature Upgrades CMS"
+          title="Feature Upgrades"
           subtitle="Configure sections, key points, and per-point photo, video, URL, or HTML resources for gated feature drawers."
         />
 
@@ -543,7 +543,7 @@ export default function AdminFeatureUpgrades() {
           getRowId={(item) => item.id}
           enableSelection={false}
           defaultRowsPerPage={10}
-          emptyMessage="No feature upgrade CMS entries found."
+          emptyMessage="No feature upgrade entries found."
           tableId="admin-feature-upgrades-cms-table"
         />
       </div>
