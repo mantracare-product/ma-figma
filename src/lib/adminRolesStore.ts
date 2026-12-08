@@ -57,6 +57,7 @@ export const ADMIN_MODULES: AdminModuleDefinition[] = [
   { id: "services", label: "Product / Services", group: "Templates", path: "/admin/services" },
   { id: "knowledgeBase", label: "Knowledge Base", group: "Templates", path: "/admin/knowledge-base" },
   { id: "howItWorks", label: "How It Works", group: "CMS", path: "/admin/how-it-works" },
+  { id: "featureUpgrades", label: "Feature Upgrades", group: "CMS", path: "/admin/feature-upgrades" },
   { id: "customFields", label: "Sections/Fields", group: "Templates", path: "/admin/custom-fields" },
   { id: "sidebarNavigation", label: "Sidebar Navigation", group: "Templates", path: "/admin/sidebar-config" },
   // Integrations

@@ -1,0 +1,1200 @@
+import React, { useMemo, useState } from "react";
+import {
+  Download,
+  Edit2,
+  Eye,
+  FileCode,
+  FileText,
+  Link2,
+  Menu,
+  Plus,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
+import PageHeader from "../../components/layout/PageHeader";
+import PageTopBar from "../../components/layout/PageTopBar";
+import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
+import DrawerShell from "../../components/ui/DrawerShell";
+import UpgradeFeatureDrawer from "../../components/billing/UpgradeFeatureDrawer";
+import {
+  useFeatureUpgradeCms,
+  FeatureUpgradeCmsEntry,
+  FeatureUpgradeBenefitItem,
+  FeatureUpgradeSection,
+  FeatureUpgradeResourceType,
+  FEATURE_UPGRADE_MODULES,
+  SAMPLE_SECTIONS_CSV,
+  SAMPLE_FEATURE_UPGRADES_CSV,
+  parseSectionsFromCsv,
+  parseFeatureUpgradesFromCsv,
+} from "../../../lib/featureUpgradeCmsStore";
+import { getEmbedVideoUrl } from "../../../lib/taskNurtureStore";
+
+function downloadCsvFile(filename: string, content: string) {
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+interface KeyPointDraft extends FeatureUpgradeBenefitItem {
+  resourceSource: "upload" | "url";
+}
+
+interface SectionDraft {
+  id: string;
+  heading: string;
+  description: string;
+  keyPoints: KeyPointDraft[];
+}
+
+const SAMPLE_IMPORT_JSON = JSON.stringify(
+  [
+    {
+      moduleId: "scribe",
+      featureName: "AI Scribe",
+      sectionHeading: "What AI Scribe does for clinicians",
+      summary: "Convert ambient patient dialogue into structured SOAP notes and diagnostic suggestions.",
+      sections: [
+        {
+          id: "sec-1",
+          heading: "What AI Scribe does for clinicians",
+          description:
+            "Convert ambient patient dialogue into structured SOAP notes and diagnostic suggestions.",
+          keyPoints: [
+            {
+              id: "kp-1",
+              title: "Real-time ambient audio transcription",
+              description: "Tuned for clinical terminology across specialties.",
+              resourceType: "video",
+              resourceValue: "https://youtu.be/211UG5b9swI",
+            },
+            {
+              id: "kp-2",
+              title: "One-click SOAP note generation",
+              description: "Review and save notes directly to patient charts.",
+              resourceType: "none",
+            },
+          ],
+        },
+      ],
+      isActive: true,
+    },
+  ],
+  null,
+  2
+);
+
+function createEmptyKeyPoint(): KeyPointDraft {
+  return {
+    id: `kp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    title: "",
+    description: "",
+    resourceType: "none",
+    resourceSource: "url",
+    resourceValue: "",
+    resourceName: "",
+  };
+}
+
+function createEmptySection(): SectionDraft {
+  return {
+    id: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    heading: "",
+    description: "",
+    keyPoints: [createEmptyKeyPoint()],
+  };
+}
+
+export default function AdminFeatureUpgrades() {
+  const { entries, addEntry, updateEntry, deleteEntry, importEntries } = useFeatureUpgradeCms();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+
+  // Editor Drawer state
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<FeatureUpgradeCmsEntry | null>(null);
+  const [openKeyPointId, setOpenKeyPointId] = useState<string | null>(null);
+
+  // Form fields
+  const [moduleId, setModuleId] = useState<string>("scribe");
+  const [featureName, setFeatureName] = useState<string>("");
+  const [sections, setSections] = useState<SectionDraft[]>([createEmptySection()]);
+  const [isActive, setIsActive] = useState<boolean>(true);
+
+  // Live Preview Drawer state
+  const [previewItem, setPreviewItem] = useState<FeatureUpgradeCmsEntry | null>(null);
+
+  // Page-level Import Modal state
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
+  const [importActiveSetting, setImportActiveSetting] = useState<"from_file" | "active" | "inactive">("from_file");
+
+  // Drawer-level Section Import state (above Section 1)
+  const [isSectionImportOpen, setIsSectionImportOpen] = useState(false);
+  const [sectionImportCsvText, setSectionImportCsvText] = useState("");
+  const [sectionImportMode, setSectionImportMode] = useState<"replace" | "append">("replace");
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return entries.filter((item) => {
+      if (statusFilter === "active" && !item.isActive) return false;
+      if (statusFilter === "inactive" && item.isActive) return false;
+      if (!q) return true;
+      return (
+        item.featureName.toLowerCase().includes(q) ||
+        item.moduleId.toLowerCase().includes(q) ||
+        item.sectionHeading.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q)
+      );
+    });
+  }, [entries, statusFilter, searchQuery]);
+
+  const handleOpenAdd = () => {
+    setEditingItem(null);
+    setOpenKeyPointId(null);
+    setModuleId("scribe");
+    setFeatureName("AI Scribe");
+    setSections([createEmptySection()]);
+    setIsActive(true);
+    setIsDrawerOpen(true);
+  };
+
+  const handleOpenEdit = (item: FeatureUpgradeCmsEntry) => {
+    setEditingItem(item);
+    setOpenKeyPointId(null);
+    setModuleId(item.moduleId);
+    setFeatureName(item.featureName);
+    setIsActive(item.isActive);
+
+    const toKeyPointDraft = (b: FeatureUpgradeBenefitItem): KeyPointDraft => ({
+      ...b,
+      description: b.description || "",
+      resourceSource:
+        b.resourceValue && /^https?:\/\//i.test(b.resourceValue) ? "url" : "upload",
+    });
+
+    if (item.sections && item.sections.length > 0) {
+      setSections(
+        item.sections.map((sec) => ({
+          id: sec.id,
+          heading: sec.heading,
+          description: sec.description,
+          keyPoints:
+            sec.keyPoints && sec.keyPoints.length > 0
+              ? sec.keyPoints.map(toKeyPointDraft)
+              : [createEmptyKeyPoint()],
+        }))
+      );
+    } else {
+      const fallbackPoints: KeyPointDraft[] =
+        item.benefitItems && item.benefitItems.length > 0
+          ? item.benefitItems.map(toKeyPointDraft)
+          : (item.bullets || []).map((text, idx) => ({
+              id: `kp-${item.id}-${idx}`,
+              title: text,
+              description: "",
+              resourceType: "none",
+              resourceSource: "url",
+            }));
+
+      setSections([
+        {
+          id: `sec-${item.id}`,
+          heading: item.sectionHeading || "",
+          description: item.summary || "",
+          keyPoints: fallbackPoints.length > 0 ? fallbackPoints : [createEmptyKeyPoint()],
+        },
+      ]);
+    }
+
+    setIsDrawerOpen(true);
+  };
+
+  const handleUpdateSection = (secId: string, patch: Partial<SectionDraft>) => {
+    setSections((prev) => prev.map((s) => (s.id === secId ? { ...s, ...patch } : s)));
+  };
+
+  const handleAddSection = () => {
+    setSections((prev) => [...prev, createEmptySection()]);
+  };
+
+  const handleRemoveSection = (secId: string) => {
+    setSections((prev) => (prev.length > 1 ? prev.filter((s) => s.id !== secId) : prev));
+  };
+
+  const handleAddKeyPoint = (secId: string) => {
+    const newKp = createEmptyKeyPoint();
+    setSections((prev) =>
+      prev.map((s) => (s.id === secId ? { ...s, keyPoints: [...s.keyPoints, newKp] } : s))
+    );
+  };
+
+  const handleUpdateKeyPoint = (secId: string, kpId: string, patch: Partial<KeyPointDraft>) => {
+    setSections((prev) =>
+      prev.map((s) =>
+        s.id === secId
+          ? {
+              ...s,
+              keyPoints: s.keyPoints.map((kp) => (kp.id === kpId ? { ...kp, ...patch } : kp)),
+            }
+          : s
+      )
+    );
+  };
+
+  const handleDeleteKeyPoint = (secId: string, kpId: string) => {
+    setSections((prev) =>
+      prev.map((s) =>
+        s.id === secId
+          ? { ...s, keyPoints: s.keyPoints.filter((kp) => kp.id !== kpId) }
+          : s
+      )
+    );
+    if (openKeyPointId === kpId) setOpenKeyPointId(null);
+  };
+
+  const handleKeyPointFileUpload = (secId: string, kpId: string, file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      handleUpdateKeyPoint(secId, kpId, {
+        resourceValue: String(reader.result || ""),
+        resourceName: file.name,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSave = () => {
+    if (!featureName.trim()) {
+      toast.error("Please enter a feature name");
+      return;
+    }
+
+    const firstSection = sections[0];
+    if (!firstSection?.heading.trim()) {
+      toast.error("Please enter a section heading");
+      return;
+    }
+    if (!firstSection?.description.trim()) {
+      toast.error("Please enter a section description");
+      return;
+    }
+
+    const cleanSections: FeatureUpgradeSection[] = sections
+      .filter((s) => s.heading.trim() || s.description.trim() || s.keyPoints.some((k) => k.title.trim()))
+      .map((sec) => ({
+        id: sec.id,
+        heading: sec.heading.trim(),
+        description: sec.description.trim(),
+        keyPoints: sec.keyPoints
+          .filter((kp) => kp.title.trim())
+          .map(({ resourceSource: _src, ...rest }) => ({
+            ...rest,
+            title: rest.title.trim(),
+            description: rest.description?.trim() || undefined,
+            resourceValue: rest.resourceValue?.trim() || undefined,
+            resourceName: rest.resourceName?.trim() || undefined,
+          })),
+      }));
+
+    const allPoints = cleanSections.flatMap((s) => s.keyPoints);
+
+    const payload = {
+      moduleId,
+      featureName: featureName.trim(),
+      sectionHeading: cleanSections[0]?.heading || "",
+      summary: cleanSections[0]?.description || "",
+      bullets: allPoints.map((p) => p.title),
+      benefitItems: allPoints,
+      sections: cleanSections,
+      isActive,
+    };
+
+    if (editingItem) {
+      updateEntry(editingItem.id, payload);
+      toast.success(`Updated upgrade content for "${payload.featureName}"`);
+    } else {
+      addEntry(payload);
+      toast.success(`Created upgrade content for "${payload.featureName}"`);
+    }
+    setIsDrawerOpen(false);
+  };
+
+  const handleImportFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImportText(String(reader.result || ""));
+    };
+    reader.readAsText(file);
+  };
+
+  const handleRunImport = () => {
+    const raw = importText.trim();
+    if (!raw) {
+      toast.error("Paste CSV/JSON or upload a file first");
+      return;
+    }
+    try {
+      let list: Array<Partial<FeatureUpgradeCmsEntry>> = [];
+      if (raw.startsWith("[") || raw.startsWith("{")) {
+        const parsed = JSON.parse(raw);
+        list = Array.isArray(parsed) ? parsed : [parsed];
+      } else {
+        list = parseFeatureUpgradesFromCsv(raw);
+      }
+
+      if (importActiveSetting !== "from_file") {
+        const forced = importActiveSetting === "active";
+        list = list.map((item) => ({ ...item, isActive: forced }));
+      }
+
+      const count = importEntries(list, importMode);
+      if (count === 0) {
+        toast.error("No valid feature upgrade entries found. Check your CSV columns or JSON.");
+        return;
+      }
+      toast.success(`Imported ${count} feature upgrade ${count === 1 ? "entry" : "entries"}`);
+      setIsImportOpen(false);
+      setImportText("");
+    } catch {
+      toast.error("Invalid import format. Please check your CSV or JSON syntax.");
+    }
+  };
+
+  const handleSectionImportFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSectionImportCsvText(String(reader.result || ""));
+    };
+    reader.readAsText(file);
+  };
+
+  const handleRunSectionImport = () => {
+    if (!sectionImportCsvText.trim()) {
+      toast.error("Paste CSV or upload a .csv file first");
+      return;
+    }
+    const parsedSections = parseSectionsFromCsv(sectionImportCsvText);
+    if (parsedSections.length === 0) {
+      toast.error("No valid sections found. Ensure header has section_heading,point_title.");
+      return;
+    }
+    const drafted: SectionDraft[] = parsedSections.map((sec) => ({
+      id: sec.id,
+      heading: sec.heading,
+      description: sec.description,
+      keyPoints:
+        sec.keyPoints.length > 0
+          ? sec.keyPoints.map((kp) => ({
+              ...kp,
+              description: kp.description || "",
+              resourceSource:
+                kp.resourceValue && /^https?:\/\//i.test(kp.resourceValue) ? "url" : "upload",
+            }))
+          : [createEmptyKeyPoint()],
+    }));
+
+    setSections((prev) => (sectionImportMode === "replace" ? drafted : [...prev, ...drafted]));
+    toast.success(`Imported ${drafted.length} ${drafted.length === 1 ? "section" : "sections"}`);
+    setIsSectionImportOpen(false);
+    setSectionImportCsvText("");
+  };
+
+  const columns: TableColumn<FeatureUpgradeCmsEntry>[] = [
+    {
+      id: "featureName",
+      header: "FEATURE",
+      align: "left",
+      width: "22%",
+      render: (item) => (
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-slate-900">{item.featureName}</span>
+          <span className="text-[11px] font-mono text-slate-400">{item.moduleId}</span>
+        </div>
+      ),
+    },
+    {
+      id: "sectionHeading",
+      header: "NURTURING HEADING",
+      align: "left",
+      width: "38%",
+      render: (item) => (
+        <span className="text-slate-700 truncate block max-w-[360px]">{item.sectionHeading}</span>
+      ),
+    },
+    {
+      id: "bullets",
+      header: "KEY POINTS",
+      align: "left",
+      width: "12%",
+      render: (item) => {
+        const count =
+          item.sections && item.sections.length > 0
+            ? item.sections.reduce((acc, s) => acc + s.keyPoints.length, 0)
+            : item.benefitItems && item.benefitItems.length > 0
+              ? item.benefitItems.length
+              : item.bullets.length;
+        return (
+          <span className="text-slate-600 tabular-nums">
+            {count} {count === 1 ? "point" : "points"}
+          </span>
+        );
+      },
+    },
+    {
+      id: "status",
+      header: "STATUS",
+      align: "left",
+      width: "12%",
+      render: (item) => (
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
+            item.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+          }`}
+        >
+          {item.isActive ? "Active" : "Inactive"}
+        </span>
+      ),
+    },
+    {
+      id: "updatedAt",
+      header: "UPDATED",
+      align: "right",
+      width: "16%",
+      render: (item) => (
+        <span className="text-slate-500 font-mono tabular-nums">{item.updatedAt}</span>
+      ),
+    },
+  ];
+
+  const rowActions: TableRowAction<FeatureUpgradeCmsEntry>[] = [
+    {
+      label: "Preview Drawer",
+      icon: <Eye className="w-3.5 h-3.5" />,
+      onClick: (item) => setPreviewItem(item),
+    },
+    {
+      label: "Edit Content",
+      icon: <Edit2 className="w-3.5 h-3.5" />,
+      onClick: (item) => handleOpenEdit(item),
+    },
+    {
+      label: "Delete",
+      icon: <Trash2 className="w-3.5 h-3.5" />,
+      onClick: (item) => {
+        deleteEntry(item.id);
+        toast.success(`Removed "${item.featureName}"`);
+      },
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#fafafa] pb-16">
+      <div className="w-full px-6 pt-5 space-y-5">
+        <PageHeader
+          title="Feature Upgrades CMS"
+          subtitle="Configure sections, key points, and per-point photo, video, URL, or HTML resources for gated feature drawers."
+        />
+
+        <PageTopBar
+          leftElement={
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+              className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+              style={{ fontFamily: "Outfit, sans-serif" }}
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          }
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Search feature upgrade content..."
+          onClearAllFilters={() => {
+            setStatusFilter("all");
+            setSearchQuery("");
+          }}
+          onImport={() => setIsImportOpen(true)}
+          primaryAction={{
+            label: "Add Feature Content",
+            icon: <Plus className="w-3.5 h-3.5" />,
+            onClick: handleOpenAdd,
+          }}
+        />
+
+        <TableComponent<FeatureUpgradeCmsEntry>
+          data={filteredItems}
+          columns={columns}
+          rowActions={rowActions}
+          onRowClick={(item) => handleOpenEdit(item)}
+          getRowId={(item) => item.id}
+          enableSelection={false}
+          defaultRowsPerPage={10}
+          emptyMessage="No feature upgrade CMS entries found."
+          tableId="admin-feature-upgrades-cms-table"
+        />
+      </div>
+
+      {/* ── Clean Task-Drawer Style Editor ── */}
+      <DrawerShell
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        title={editingItem ? `Edit ${editingItem.featureName}` : "Add Feature Upgrade Content"}
+        subtitle="Configure sections, headings, descriptions, and key points with resources"
+        icon={<Sparkles className="w-4 h-4 text-[#1456f0]" />}
+        width="max-w-2xl"
+        footer={
+          <div className="flex items-center justify-between w-full">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(false)}
+              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              className="px-5 py-2 rounded-full bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+            >
+              {editingItem ? "Save Changes" : "Save Feature Content"}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* Target Feature Card */}
+          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">Module</label>
+                <select
+                  value={moduleId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setModuleId(nextId);
+                    if (!editingItem) {
+                      const found = FEATURE_UPGRADE_MODULES.find((m) => m.id === nextId);
+                      if (found) setFeatureName(found.label.split(" (")[0]);
+                    }
+                  }}
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                >
+                  {FEATURE_UPGRADE_MODULES.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} ({m.id})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Feature name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={featureName}
+                  onChange={(e) => setFeatureName(e.target.value)}
+                  placeholder="e.g., AI Scribe"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-center justify-between pt-1 cursor-pointer">
+              <span className="text-xs font-medium text-slate-700">Active in Upgrade Drawer</span>
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+              />
+            </label>
+          </div>
+
+          {/* ── Import Sections Bar (Above Section 1) ── */}
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Sections ({sections.length})
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => downloadCsvFile("sample-sections-import.csv", SAMPLE_SECTIONS_CSV)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-600 cursor-pointer transition-colors"
+              >
+                <Download className="w-3 h-3" />
+                <span>Sample CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsSectionImportOpen((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-[#1456f0] cursor-pointer transition-colors"
+              >
+                <Upload className="w-3 h-3" />
+                <span>Import Sections</span>
+              </button>
+            </div>
+          </div>
+
+          {isSectionImportOpen && (
+            <div className="border border-blue-200 rounded-xl bg-blue-50/40 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                    <Upload className="w-3 h-3" />
+                    <span>Upload .csv</span>
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleSectionImportFile(f);
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setSectionImportCsvText(SAMPLE_SECTIONS_CSV)}
+                    className="text-[11px] font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                  >
+                    Load sample CSV
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                  <label className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="secImportMode"
+                      checked={sectionImportMode === "replace"}
+                      onChange={() => setSectionImportMode("replace")}
+                    />
+                    <span>Replace</span>
+                  </label>
+                  <label className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="secImportMode"
+                      checked={sectionImportMode === "append"}
+                      onChange={() => setSectionImportMode("append")}
+                    />
+                    <span>Append</span>
+                  </label>
+                </div>
+              </div>
+
+              <textarea
+                rows={4}
+                value={sectionImportCsvText}
+                onChange={(e) => setSectionImportCsvText(e.target.value)}
+                placeholder="section_heading,section_description,point_title,point_description,resource_type,resource_value,resource_name"
+                className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-[11px] font-mono text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+              />
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsSectionImportOpen(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-600 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRunSectionImport}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-[11px] font-semibold cursor-pointer"
+                >
+                  Apply CSV Sections
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Segregated Sections */}
+          {sections.map((section, secIdx) => (
+            <div
+              key={section.id}
+              className="border border-slate-200 rounded-xl bg-white p-4 space-y-3.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-900">Section {secIdx + 1}</span>
+                {sections.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSection(section.id)}
+                    className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                    aria-label="Remove section"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Section Heading <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={section.heading}
+                  onChange={(e) => handleUpdateSection(section.id, { heading: e.target.value })}
+                  placeholder="e.g., What AI Scribe does for clinicians"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Section Description <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={section.description}
+                  onChange={(e) => handleUpdateSection(section.id, { description: e.target.value })}
+                  placeholder="Explain how this section helps your team..."
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+                />
+              </div>
+
+              {/* Key Points with Hamburger Resource Menu */}
+              <div className="space-y-2 pt-1">
+                <label className="block text-xs font-semibold text-slate-800">Key points</label>
+
+                <div className="space-y-2">
+                  {section.keyPoints.map((kp, kpIdx) => {
+                    const isMenuOpen = openKeyPointId === kp.id;
+                    const embedUrl =
+                      kp.resourceType === "video" && kp.resourceValue
+                        ? getEmbedVideoUrl(kp.resourceValue)
+                        : null;
+
+                    return (
+                      <div
+                        key={kp.id}
+                        className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                      >
+                        <div className="flex items-center gap-2 px-3 py-2">
+                          <input
+                            type="text"
+                            value={kp.title}
+                            onChange={(e) =>
+                              handleUpdateKeyPoint(section.id, kp.id, { title: e.target.value })
+                            }
+                            placeholder={`Key point ${kpIdx + 1} title...`}
+                            className="flex-1 min-w-0 text-xs font-medium text-slate-800 bg-transparent outline-none"
+                          />
+                          {(kp.description || kp.resourceType !== "none") && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                              {kp.resourceType !== "none"
+                                ? kp.resourceType === "image"
+                                  ? "Photo"
+                                  : kp.resourceType.toUpperCase()
+                                : "Desc"}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setOpenKeyPointId(isMenuOpen ? null : kp.id)}
+                            title="Description & Resources (Photo, Video, URL, HTML)"
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
+                              isMenuOpen
+                                ? "bg-blue-50 text-[#1456f0]"
+                                : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                            }`}
+                          >
+                            <Menu className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteKeyPoint(section.id, kp.id)}
+                            className="p-1 text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                            aria-label="Remove key point"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        {isMenuOpen && (
+                          <div className="px-3 pb-3 pt-2.5 border-t border-slate-100 bg-slate-50/60 space-y-2.5">
+                            <textarea
+                              rows={2}
+                              value={kp.description || ""}
+                              onChange={(e) =>
+                                handleUpdateKeyPoint(section.id, kp.id, {
+                                  description: e.target.value,
+                                })
+                              }
+                              placeholder="Description (optional)..."
+                              className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#1456f0] resize-y"
+                            />
+
+                            {/* Resource Selector */}
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                                Resource:
+                              </span>
+                              {(["none", "image", "video", "url", "html", "file"] as const).map(
+                                (rType: FeatureUpgradeResourceType) => (
+                                  <button
+                                    key={rType}
+                                    type="button"
+                                    onClick={() =>
+                                      handleUpdateKeyPoint(section.id, kp.id, {
+                                        resourceType: rType,
+                                        resourceValue:
+                                          rType === kp.resourceType ? kp.resourceValue : "",
+                                        resourceSource: rType === "url" ? "url" : kp.resourceSource,
+                                      })
+                                    }
+                                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${
+                                      kp.resourceType === rType
+                                        ? "bg-[#1E293B] text-white border-[#1E293B]"
+                                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                                    }`}
+                                  >
+                                    {rType === "none"
+                                      ? "None"
+                                      : rType === "image"
+                                        ? "Photo"
+                                        : rType === "html"
+                                          ? "HTML Block"
+                                          : rType.charAt(0).toUpperCase() + rType.slice(1)}
+                                  </button>
+                                )
+                              )}
+                            </div>
+
+                            {kp.resourceType !== "none" && (
+                              <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
+                                {kp.resourceType === "html" ? (
+                                  <div className="space-y-1.5">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                      <FileCode className="w-3.5 h-3.5" />
+                                      <span>HTML Block</span>
+                                    </label>
+                                    <textarea
+                                      rows={3}
+                                      value={kp.resourceValue || ""}
+                                      onChange={(e) =>
+                                        handleUpdateKeyPoint(section.id, kp.id, {
+                                          resourceValue: e.target.value,
+                                        })
+                                      }
+                                      placeholder="<div>Custom HTML block...</div>"
+                                      className="w-full text-xs font-mono p-2.5 bg-slate-900 text-emerald-400 border border-slate-700 rounded-xl outline-none"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
+                                    {kp.resourceType !== "url" && (
+                                      <div className="flex items-center gap-1 p-0.5 bg-slate-100 border border-slate-200 rounded-lg w-fit text-xs font-semibold">
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleUpdateKeyPoint(section.id, kp.id, {
+                                              resourceSource: "url",
+                                            })
+                                          }
+                                          className={`px-2.5 py-1 rounded-md text-[11px] cursor-pointer ${
+                                            kp.resourceSource === "url"
+                                              ? "bg-white text-slate-900 shadow-2xs"
+                                              : "text-slate-600"
+                                          }`}
+                                        >
+                                          Online URL
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleUpdateKeyPoint(section.id, kp.id, {
+                                              resourceSource: "upload",
+                                            })
+                                          }
+                                          className={`px-2.5 py-1 rounded-md text-[11px] cursor-pointer ${
+                                            kp.resourceSource === "upload"
+                                              ? "bg-white text-slate-900 shadow-2xs"
+                                              : "text-slate-600"
+                                          }`}
+                                        >
+                                          Upload File
+                                        </button>
+                                      </div>
+                                    )}
+
+                                    {kp.resourceSource === "upload" && kp.resourceType !== "url" ? (
+                                      <label className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs text-slate-600">
+                                        <span className="flex items-center gap-2 truncate">
+                                          <Upload className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                          <span className="truncate">
+                                            {kp.resourceName || "Choose file from device..."}
+                                          </span>
+                                        </span>
+                                        <input
+                                          type="file"
+                                          accept={
+                                            kp.resourceType === "image"
+                                              ? "image/*"
+                                              : kp.resourceType === "video"
+                                                ? "video/*"
+                                                : undefined
+                                          }
+                                          onChange={(e) => {
+                                            const f = e.target.files?.[0];
+                                            if (f) handleKeyPointFileUpload(section.id, kp.id, f);
+                                          }}
+                                          className="hidden"
+                                        />
+                                      </label>
+                                    ) : (
+                                      <div className="flex items-center gap-2">
+                                        <Link2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                        <input
+                                          type="url"
+                                          value={kp.resourceValue || ""}
+                                          onChange={(e) =>
+                                            handleUpdateKeyPoint(section.id, kp.id, {
+                                              resourceValue: e.target.value,
+                                            })
+                                          }
+                                          placeholder={
+                                            kp.resourceType === "video"
+                                              ? "https://youtu.be/... or https://.../video.mp4"
+                                              : kp.resourceType === "image"
+                                                ? "https://.../photo.png"
+                                                : "https://..."
+                                          }
+                                          className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                                        />
+                                      </div>
+                                    )}
+
+                                    {kp.resourceType === "image" && kp.resourceValue && (
+                                      <img
+                                        src={kp.resourceValue}
+                                        alt={kp.title || "Preview"}
+                                        className="w-full max-h-40 object-contain rounded-lg border border-slate-200 bg-slate-50"
+                                      />
+                                    )}
+                                    {kp.resourceType === "video" &&
+                                      kp.resourceValue &&
+                                      (embedUrl ? (
+                                        <iframe
+                                          src={embedUrl}
+                                          title={kp.title || "Video preview"}
+                                          className="w-full aspect-video rounded-lg border border-slate-200"
+                                          allowFullScreen
+                                        />
+                                      ) : (
+                                        <video
+                                          src={kp.resourceValue}
+                                          controls
+                                          className="w-full aspect-video rounded-lg border border-slate-200 bg-black"
+                                        />
+                                      ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAddKeyPoint(section.id)}
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add key point
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* Add Section Button (DESIGN.md subtle greyish text button) */}
+          <div className="flex justify-end pt-1 pb-2">
+            <button
+              type="button"
+              onClick={handleAddSection}
+              className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Add section
+            </button>
+          </div>
+        </div>
+      </DrawerShell>
+
+      {/* ── Page-Level Import Side Drawer (CSV & JSON) ── */}
+      <DrawerShell
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        title="Import Feature Upgrades (CSV / JSON)"
+        subtitle="Import multiple features, page toggles, sections, and key points with resources in one file."
+        icon={<Upload className="w-4 h-4 text-[#1456f0]" />}
+        width="max-w-2xl"
+        footer={
+          <div className="flex items-center justify-between w-full">
+            <button
+              type="button"
+              onClick={() => setIsImportOpen(false)}
+              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleRunImport}
+              className="px-5 py-2 rounded-full bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+            >
+              Import
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload .csv / .json</span>
+                  <input
+                    type="file"
+                    accept=".csv,.json,text/csv,application/json"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleImportFile(f);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadCsvFile("sample-feature-upgrades-import.csv", SAMPLE_FEATURE_UPGRADES_CSV)
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Sample CSV</span>
+                </button>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setImportText(SAMPLE_FEATURE_UPGRADES_CSV)}
+                  className="text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                >
+                  Load sample CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setImportText(SAMPLE_IMPORT_JSON)}
+                  className="text-xs font-semibold text-slate-500 hover:underline cursor-pointer"
+                >
+                  Load sample JSON
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              rows={10}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder="Paste CSV (module_id,feature_name,is_active,section_heading,section_description,point_title,point_description,resource_type,resource_value,resource_name) or JSON..."
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+            />
+          </div>
+
+          {/* Page Settings & Toggle Controls */}
+          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+            <h4 className="text-xs font-bold text-slate-900">Import Settings &amp; Page Toggles</h4>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-semibold text-slate-700">Drawer Active Toggle:</span>
+                <select
+                  value={importActiveSetting}
+                  onChange={(e) =>
+                    setImportActiveSetting(e.target.value as "from_file" | "active" | "inactive")
+                  }
+                  className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none"
+                >
+                  <option value="from_file">Use is_active from file</option>
+                  <option value="active">Enable all imported (Active)</option>
+                  <option value="inactive">Disable all imported (Inactive)</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-3 text-xs text-slate-600">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="importMode"
+                    checked={importMode === "merge"}
+                    onChange={() => setImportMode("merge")}
+                  />
+                  <span>Merge by module</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="importMode"
+                    checked={importMode === "replace"}
+                    onChange={() => setImportMode("replace")}
+                  />
+                  <span>Replace all</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DrawerShell>
+
+      {/* Live Preview using actual UpgradeFeatureDrawer */}
+      <UpgradeFeatureDrawer
+        gate={
+          previewItem
+            ? {
+                allowed: false,
+                moduleId: previewItem.moduleId,
+                moduleName: previewItem.featureName,
+                targetCategory: "EHR",
+                targetTier: "Starter",
+              }
+            : null
+        }
+        featureLabel={previewItem?.featureName}
+        onClose={() => setPreviewItem(null)}
+        onExplorePlans={() => {
+          toast.info("Explore plans clicked (Admin Preview)");
+          setPreviewItem(null);
+        }}
+      />
+    </div>
+  );
+}

@@ -21,6 +21,13 @@ export type PlanTier =
   | "Professional"
   | "Custom";
 
+export const PLAN_TIER_ORDER: PlanTier[] = [
+  "Free Trial",
+  "Starter",
+  "Growth",
+  "Enterprise",
+];
+
 export function isFreeTrialTier(tier?: string | null): boolean {
   const t = (tier || "").trim().toLowerCase();
   return t === "free trial" || t === "free";

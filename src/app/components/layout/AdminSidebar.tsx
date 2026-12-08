@@ -160,6 +160,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       title: "CMS",
       items: [
         { id: "how-it-works", label: "How It Works", icon: PlayCircle, path: "/admin/how-it-works", moduleId: "howItWorks" },
+        { id: "feature-upgrades", label: "Feature Upgrades", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
       ],
     },
     {
@@ -191,6 +192,12 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
             return (
               canAdminRoleView(roleName, "telephonyProviders") ||
               canAdminRoleView(roleName, "telephonyNumbers")
+            );
+          }
+          if (item.id === "feature-upgrades") {
+            return (
+              canAdminRoleView(roleName, "featureUpgrades") ||
+              canAdminRoleView(roleName, "howItWorks")
             );
           }
           return canAdminRoleView(roleName, item.moduleId);

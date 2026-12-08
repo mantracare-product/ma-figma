@@ -43,7 +43,6 @@ import {
   UserCog,
   CreditCard,
   Volume2,
-  Lock,
   Hash,
   Layers,
   Link as LinkIcon,
@@ -62,7 +61,7 @@ import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuCont
 import { getSidebarIcon } from "./ConfigureMenuModal";
 import AddToSidebarModal from "./AddToSidebarModal";
 import { getWorkspaceFeatureGate, FeatureGateResult } from "../../../lib/featureGating";
-import UpgradeFeatureModal from "../billing/UpgradeFeatureModal";
+import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
 import ChooseLayoutControl from "../common/ChooseLayoutControl";
 import { isOrgAdminRole, resolveEffectiveLayout, saveUserLayoutPreference } from "../../../lib/layoutTemplatesStore";
 import { toast } from "sonner";
@@ -1174,7 +1173,7 @@ export default function Sidebar() {
               );
 
               return (
-                <SidebarPortalTooltip key={item.id} text={gate.allowed ? item.label : `${item.label} (Upgrade required)`} badge={item.badge}>
+                <SidebarPortalTooltip key={item.id} text={item.label} badge={item.badge}>
                   <Link
                     to={item.path}
                     onClick={(e) => {
@@ -1185,12 +1184,10 @@ export default function Sidebar() {
                     }}
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer relative ${active
                         ? "bg-[#1E293B] text-white shadow-xs"
-                        : !gate.allowed
-                          ? "text-slate-400 hover:text-slate-600 hover:bg-gray-100"
-                          : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                        : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
                       }`}
                   >
-                    <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? "text-white" : !gate.allowed ? "text-slate-400" : "text-[#64748B]"}`} />
+                    <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? "text-white" : "text-[#64748B]"}`} />
                   </Link>
                 </SidebarPortalTooltip>
               );
@@ -1254,19 +1251,15 @@ export default function Sidebar() {
                             }}
                             className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all ${active
                                 ? "bg-[#1E293B] text-white font-semibold shadow-xs"
-                                : !gate.allowed
-                                  ? "text-slate-400 hover:text-slate-700 hover:bg-gray-50"
-                                  : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
+                                : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
                               }`}
                           >
                             <Icon
-                              className={`w-4 h-4 shrink-0 ${active ? "text-white" : !gate.allowed ? "text-slate-400" : "text-[#64748B]"
+                              className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-[#64748B]"
                                 }`}
                             />
                             <span className="truncate flex-1">{item.label}</span>
-                            {!gate.allowed ? (
-                              <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-auto" />
-                            ) : item.badge ? (
+                            {item.badge ? (
                               <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
                                 {item.badge}
                               </span>
@@ -1530,7 +1523,7 @@ export default function Sidebar() {
         }}
       />
 
-      <UpgradeFeatureModal
+      <UpgradeFeatureDrawer
         gate={upgradeGate?.gate || null}
         featureLabel={upgradeGate?.label}
         onClose={() => setUpgradeGate(null)}
