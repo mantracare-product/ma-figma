@@ -15,6 +15,7 @@ import { ProcessTemplateProvider } from "./context/ProcessTemplateContext";
 import { InvoiceProvider } from "./context/InvoiceContext";
 import { Toaster } from "sonner";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import ClaimsBridge from "./components/claims/ClaimsBridge";
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
                             <DndProvider backend={HTML5Backend}>
                               <RouterProvider router={router} />
                               <Toaster position="top-right" />
+                              <ClaimsBridge />
                             </DndProvider>
                           </InvoiceProvider>
                         </ClientFieldsProvider>

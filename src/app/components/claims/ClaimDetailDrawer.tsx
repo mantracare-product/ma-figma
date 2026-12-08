@@ -68,6 +68,8 @@ import {
 import { toast } from "sonner";
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
+import { withRaisedStage } from "../../../lib/claimRaise";
+import ClaimTeamPanel from "./ClaimTeamPanel";
 
 
 export interface ClaimDetailDrawerProps {
@@ -241,7 +243,7 @@ export default function ClaimDetailDrawer({
   const insuranceProcess: Process = useMemo(() => {
     const procs = getStoredProcesses();
     const insProcs = procs.filter((p) => p.entityType === "insurance");
-    return insProcs[0] || DEFAULT_ENTITY_PROCESSES.insurance;
+    return withRaisedStage(insProcs[0] || DEFAULT_ENTITY_PROCESSES.insurance);
   }, []);
 
   const claimStages: Stage[] = useMemo(() => {
@@ -726,9 +728,9 @@ export default function ClaimDetailDrawer({
       <div
         className="w-full bg-white h-full shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
         style={{
-          width: "68vw",
-          minWidth: "780px",
-          maxWidth: "1150px",
+          width: "86vw",
+          minWidth: "900px",
+          maxWidth: "1500px",
         }}
       >
         {/* Floating Outside-Left Close Button */}
@@ -879,6 +881,7 @@ export default function ClaimDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
+                  {!isCreateMode && liveClaim && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
                   <DraggableOverviewSections
                     mode="claim"
                     customFieldsModule="claim"
@@ -934,6 +937,19 @@ export default function ClaimDetailDrawer({
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "documents" && (
             <div className="p-6 space-y-6">
+              {(liveClaim.claimDocuments || []).length > 0 && (
+                <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <p className="text-sm font-semibold text-slate-900">Sent to the claims team</p>
+                  <ul className="mt-3 divide-y divide-slate-100">
+                    {(liveClaim.claimDocuments || []).map((f) => (
+                      <li key={f.id} className="flex items-center justify-between py-2 text-sm">
+                        <span className="text-slate-800">{f.name}</span>
+                        <span className="text-xs text-slate-400">{new Date(f.at).toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <DocumentsTab
                 client={{
                   id: effectiveClientId,

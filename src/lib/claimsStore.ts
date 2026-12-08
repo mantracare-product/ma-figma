@@ -90,9 +90,46 @@ export interface Claim {
   rejectionReason?: string;
   ediControlNumber?: string;
 
+  /** IN: India (rupees, TPA, packages). US: dollars, CPT/ICD, NPI. */
+  region?: "IN" | "US";
+  /** India: pre-authorisation reference and the package the claim is under. */
+  preauthRef?: string;
+  packageName?: string;
+  claimType?: "Cashless" | "Reimbursement";
+
+  // Raised to Mantra's claims team (RCM.MA)
+  raisedAt?: string;
+  teamRequests?: ClaimTeamRequest[];
+  claimMessages?: ClaimMessage[];
+  claimActivity?: ClaimActivityItem[];
+  claimDocuments?: { id: string; name: string; at: string }[];
+
   createdAt: string;
   submittedAt?: string;
   updatedAt: string;
+}
+
+export interface ClaimTeamRequest {
+  id: string;
+  title: string;
+  detail: string;
+  status: "open" | "done";
+  createdAt: string;
+  resolvedAt?: string;
+  response?: string;
+}
+
+export interface ClaimMessage {
+  id: string;
+  from: "clinic" | "team";
+  text: string;
+  at: string;
+}
+
+export interface ClaimActivityItem {
+  id: string;
+  text: string;
+  at: string;
 }
 
 export const POPULAR_PAYERS: ClaimPayer[] = [
@@ -103,6 +140,17 @@ export const POPULAR_PAYERS: ClaimPayer[] = [
   { id: "payer-medicare", name: "Medicare Part B (Noridian/Novitas)", payerId: "00400", type: "Medicare", address: "PO Box 6740, Fargo, ND 58108", contactPhone: "1-800-633-4227" },
   { id: "payer-medicaid", name: "State Medicaid Direct", payerId: "MCD01", type: "Medicaid", address: "PO Box 8800, Capital City, NY 12201", contactPhone: "1-800-541-2831" },
   { id: "payer-humana", name: "Humana Choice", payerId: "61101", type: "Commercial", address: "PO Box 14601, Lexington, KY 40512", contactPhone: "1-800-448-6262" },
+];
+
+export const INDIA_PAYERS: ClaimPayer[] = [
+  { id: "in-star", name: "Star Health", payerId: "STAR", type: "Private" },
+  { id: "in-hdfc", name: "HDFC Ergo", payerId: "HDFC", type: "Private" },
+  { id: "in-medi", name: "Medi Assist (TPA)", payerId: "MEDI", type: "Private" },
+  { id: "in-icici", name: "ICICI Lombard", payerId: "ICICI", type: "Private" },
+  { id: "in-niva", name: "Niva Bupa", payerId: "NIVA", type: "Private" },
+  { id: "in-care", name: "Care Health", payerId: "CARE", type: "Private" },
+  { id: "in-paramount", name: "Paramount (TPA)", payerId: "PARA", type: "Private" },
+  { id: "in-pmjay", name: "Ayushman Bharat (PM-JAY)", payerId: "PMJAY", type: "Medicaid" },
 ];
 
 export const CLAIMS_STORAGE_KEY = "mantra_claims_v1";
@@ -496,3 +544,9 @@ export function moveClaimToStage(claimId: string, stageId: string, stageName?: s
   return updated;
 }
 
+
+/** Format an amount in the claim's own currency (rupees for India, dollars for US). */
+export function claimMoney(c: Pick<Claim, "region">, n: number): string {
+  const v = Number(n) || 0;
+  return c.region === "IN" ? "₹" + v.toLocaleString("en-IN") : "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
