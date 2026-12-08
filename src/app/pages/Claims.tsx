@@ -25,8 +25,11 @@ import {
   getStoredClaims,
   CLAIMS_CHANGED_EVENT,
   saveClaim,
+  claimMoney,
 } from "../../lib/claimsStore";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
+import { withRaisedStage, needsYou } from "../../lib/claimRaise";
+import CreateClaimDrawer from "../components/claims/CreateClaimDrawer";
 import ClaimSubmissionModal from "../components/claims/ClaimSubmissionModal";
 import ClaimStatusModal from "../components/claims/ClaimStatusModal";
 import CMS1500Modal from "../components/claims/CMS1500Modal";
@@ -79,10 +82,35 @@ export default function Claims() {
     return Boolean(params.get("process") || params.get("processName") || params.get("processId"));
   }, [location.search]);
 
+  // Deep links: ?new=1[&appointmentId=..&clientId=..] opens Create Claim; ?claim=<id> opens that claim
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("new")) {
+      setCreateSeed({
+        appointmentId: params.get("appointmentId") || undefined,
+        clientId: params.get("clientId") || undefined,
+        invoiceId: params.get("invoiceId") || undefined,
+      });
+      setIsCreateOpen(true);
+      navigate("/claims", { replace: true });
+    }
+    const claimId = params.get("claim");
+    if (claimId) {
+      const found = getStoredClaims().find((c) => c.id === claimId);
+      if (found) {
+        setSelectedClaimForDetail(found);
+        setIsCreateMode(false);
+        setIsDetailDrawerOpen(true);
+      }
+      navigate("/claims", { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
+
   const insuranceProcesses = useMemo(() => {
     const procs = getStoredProcesses();
     const list = procs.filter((p) => p.entityType === "insurance");
-    return list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.insurance];
+    return (list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.insurance]).map(withRaisedStage);
   }, [storeTick]);
 
   const [selectedProcessFilter, setSelectedProcessFilter] = useState<string>("");
@@ -119,6 +147,8 @@ export default function Claims() {
   const [showExportModal, setShowExportModal] = useState(false);
   const [selectedClaimForDetail, setSelectedClaimForDetail] = useState<Claim | null>(null);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [createSeed, setCreateSeed] = useState<{ appointmentId?: string; clientId?: string; invoiceId?: string }>({});
 
   // Load claims
   const refreshClaims = () => {
@@ -236,6 +266,7 @@ export default function Claims() {
   const filteredClaims = useMemo(() => {
     return claims.filter((claim) => {
       // Tab filter
+      if (selectedStatusTab === "needs_you" && !needsYou(claim)) return false;
       if (selectedStatusTab === "ready" && claim.status !== "Ready to Submit") return false;
       if (selectedStatusTab === "submitted" && !["Submitted", "Under Review"].includes(claim.status)) return false;
       if (selectedStatusTab === "accepted" && claim.status !== "Accepted") return false;
@@ -326,7 +357,7 @@ export default function Claims() {
         {/* Top Header */}
         <PageHeader
           title={isProcessFixed && insuranceProcess.name ? insuranceProcess.name : "Insurance & Claims"}
-          subtitle={isProcessFixed && insuranceProcess.name ? `Manage ${insuranceProcess.name} lifecycle` : "End-to-end RCM: Auto-link appointments, CPT codes, and AI Scribe ICD-10 notes into electronic 837P claims and CMS-1500 forms."}
+          subtitle={isProcessFixed && insuranceProcess.name ? `Manage ${insuranceProcess.name} lifecycle` : "Create a claim from a visit, raise it to the claims team, and follow it through the stages below. Open any claim to see what the team needs from you."}
         />
 
         {/* Filter and Search Bar powered by PageTopBar */}
@@ -346,6 +377,16 @@ export default function Claims() {
               isActive: selectedStatusTab === "all",
               onClick: () => {
                 setSelectedStatusTab("all");
+                setCurrentPage(1);
+              },
+            },
+            {
+              id: "needs_you",
+              label: "Needs you",
+              count: claims.filter(needsYou).length,
+              isActive: selectedStatusTab === "needs_you",
+              onClick: () => {
+                setSelectedStatusTab("needs_you");
                 setCurrentPage(1);
               },
             },
@@ -413,6 +454,7 @@ export default function Claims() {
               },
               options: [
                 { label: `All Claims (${claims.length})`, value: "all" },
+                { label: `Needs you (${claims.filter(needsYou).length})`, value: "needs_you" },
                 { label: `Ready to Submit (${stats.readyCount})`, value: "ready" },
                 { label: `Submitted & Review (${stats.submittedCount})`, value: "submitted" },
                 { label: `Paid (${stats.paidCount})`, value: "paid" },
@@ -502,9 +544,8 @@ export default function Claims() {
             label: "Create Claim",
             icon: <Plus className="w-4 h-4" />,
             onClick: () => {
-              setSelectedClaimForDetail(null);
-              setIsCreateMode(true);
-              setIsDetailDrawerOpen(true);
+              setCreateSeed({});
+              setIsCreateOpen(true);
             },
           }}
           afterPrimaryAction={
@@ -554,7 +595,7 @@ export default function Claims() {
             { key: "insurancePayer", label: "Insurance Payer", getValue: (c) => c.payer?.name || "" },
             { key: "policyNumber", label: "Policy #", getValue: (c) => c.insuredId || "" },
             { key: "serviceDate", label: "Service Date", getValue: (c) => c.serviceDate },
-            { key: "totalAmount", label: "Total Billed", getValue: (c) => `$${(c.totalCharge || 0).toFixed(2)}` },
+            { key: "totalAmount", label: "Total Billed", getValue: (c) => claimMoney(c, c.totalCharge) },
             { key: "status", label: "Status", getValue: (c) => c.status },
             { key: "cptCodes", label: "CPT Codes", getValue: (c) => (c.lines || []).map((x) => x.cptCode).join("; ") },
             { key: "icd10Codes", label: "ICD-10 Diagnoses", getValue: (c) => (c.diagnosisCodes || []).map((x) => x.code).join("; ") },
@@ -672,7 +713,7 @@ export default function Claims() {
               align: "right",
               render: (claim) => (
                 <span className="font-mono font-bold text-slate-900 text-xs">
-                  ${claim.totalCharge.toFixed(2)}
+                  {claimMoney(claim, claim.totalCharge)}
                 </span>
               ),
             },
@@ -738,6 +779,26 @@ export default function Claims() {
           claim={activeCMS1500Claim}
           isOpen={!!activeCMS1500Claim}
           onClose={() => setActiveCMS1500Claim(null)}
+        />
+
+        {/* Create Claim: the one place claim details are filled and raised to the claims team */}
+        <CreateClaimDrawer
+          isOpen={isCreateOpen}
+          onClose={() => setIsCreateOpen(false)}
+          initialAppointmentId={createSeed.appointmentId}
+          initialClientId={createSeed.clientId}
+          initialInvoiceId={createSeed.invoiceId}
+          onClaimCreated={(c, autoOpenSubmit) => {
+            refreshClaims();
+            if (autoOpenSubmit) {
+              setActiveSubmissionClaim(c);
+            } else {
+              // Show the new claim in its pipeline stage via the detail drawer
+              setSelectedClaimForDetail(c);
+              setIsCreateMode(false);
+              setIsDetailDrawerOpen(true);
+            }
+          }}
         />
 
         {/* Claim Detail Drawer (Standard Architecture: Draggable Sections + Activity Feed + Documents) */}

@@ -57,6 +57,7 @@ import { appointmentService, hasAppointmentAutomation, isOnlineAppointment, getM
 import { AUTOMATION_STORE_EVENT } from "../../lib/useAutomationStore";
 import { PROCESS_STORE_EVENT, getStoredProcesses, Process } from "../../lib/useProcessStore";
 import DocumentsTab from "../components/profile/DocumentsTab";
+import { ClientClaimsCard } from "../components/claims/ClaimsLinks";
 import InvoiceProgressBar from "../components/invoices/InvoiceProgressBar";
 import { CHEVRON_PALETTE } from "../components/common/ChevronStageRibbon";
 import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
@@ -2652,6 +2653,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="flex-1 min-w-0 space-y-5 w-full"
               >
+                <ClientClaimsCard patient={client.name} />
                 <DraggableOverviewSections
                   mode="client"
                   client={client}

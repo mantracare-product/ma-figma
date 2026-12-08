@@ -25,6 +25,7 @@ import {
   ClaimDiagnosisCode,
   ClaimServiceLine,
   POPULAR_PAYERS,
+  INDIA_PAYERS,
   generateClaimNumber,
   saveClaim,
 } from "../../../lib/claimsStore";
@@ -34,6 +35,8 @@ import { getICDCodeItem } from "../../../lib/icdCodes";
 import { getCPTCodeOption } from "../../../lib/cptCodes";
 import { useClients } from "../../../lib/clientsStore";
 import { useInvoices } from "../../context/InvoiceContext";
+import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
+import { toast } from "sonner";
 
 interface CreateClaimDrawerProps {
   isOpen: boolean;
@@ -42,6 +45,8 @@ interface CreateClaimDrawerProps {
   initialAppointmentId?: string;
   initialClientId?: string;
   initialInvoiceId?: string;
+  initialPatientName?: string;
+  initialInsurance?: { payerId: string; policyNo: string; region: "IN" | "US" };
   claimToEdit?: Claim | null;
 }
 
@@ -52,6 +57,8 @@ export default function CreateClaimDrawer({
   initialAppointmentId,
   initialClientId,
   initialInvoiceId,
+  initialPatientName,
+  initialInsurance,
   claimToEdit,
 }: CreateClaimDrawerProps) {
   const { clients } = useClients();
@@ -69,15 +76,24 @@ export default function CreateClaimDrawer({
   // Form Fields
   const [patientName, setPatientName] = useState("");
   const [patientId, setPatientId] = useState("CL-001");
-  const [patientDob, setPatientDob] = useState("1992-04-15");
+  const [patientDob, setPatientDob] = useState("");
   const [patientGender, setPatientGender] = useState<"Male" | "Female" | "Other">("Female");
-  const [patientAddress, setPatientAddress] = useState("742 Evergreen Terr, Springfield, IL 62704");
-  const [patientPhone, setPatientPhone] = useState("+1 (555) 123-4567");
+  const [patientAddress, setPatientAddress] = useState("");
+  const [patientPhone, setPatientPhone] = useState("");
 
   // Payer
-  const [selectedPayerId, setSelectedPayerId] = useState(POPULAR_PAYERS[0].id);
-  const [insuredId, setInsuredId] = useState("BCBS-8821940");
-  const [groupNumber, setGroupNumber] = useState("GRP-9901");
+  const [region, setRegion] = useState<"IN" | "US">(() => (localStorage.getItem("mantra_claim_region") as "IN" | "US") || "IN");
+  const [claimType, setClaimType] = useState<"Cashless" | "Reimbursement">("Cashless");
+  const [preauthRef, setPreauthRef] = useState("");
+  const [packageName, setPackageName] = useState("");
+  const [selectedPayerId, setSelectedPayerId] = useState(() => (region === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0].id);
+  const changeRegion = (r: "IN" | "US") => {
+    setRegion(r);
+    localStorage.setItem("mantra_claim_region", r);
+    setSelectedPayerId((r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0].id);
+  };
+  const [insuredId, setInsuredId] = useState("");
+  const [groupNumber, setGroupNumber] = useState("");
 
   // Clinical & Billing
   const [renderingProviderName, setRenderingProviderName] = useState("Dr. Priya Sharma");
@@ -91,7 +107,7 @@ export default function CreateClaimDrawer({
 
   // Diagnoses (ICD-10)
   const [diagnoses, setDiagnoses] = useState<ClaimDiagnosisCode[]>([
-    { pointer: "A", code: "F41.1", description: "Generalized anxiety disorder" },
+    { pointer: "A", code: "", description: "" },
   ]);
 
   // Service Lines (CPT)
@@ -99,12 +115,12 @@ export default function CreateClaimDrawer({
     {
       id: "line-" + Date.now(),
       serviceDate: new Date().toISOString().slice(0, 10),
-      cptCode: "90834",
-      description: "Psychotherapy, 45 minutes with patient",
+      cptCode: "",
+      description: "",
       modifier: "",
       diagnosisPointer: "A",
       units: 1,
-      chargeAmount: 150.0,
+      chargeAmount: 0,
     },
   ]);
 
@@ -413,12 +429,12 @@ export default function CreateClaimDrawer({
       {
         id: "line-" + Date.now(),
         serviceDate: serviceDate,
-        cptCode: "99213",
-        description: "Office/outpatient visit, established patient",
+        cptCode: "",
+        description: "",
         modifier: "",
         diagnosisPointer: "A",
         units: 1,
-        chargeAmount: 120.0,
+        chargeAmount: 0,
       },
     ]);
   };
@@ -440,6 +456,10 @@ export default function CreateClaimDrawer({
       setPatientGender(claimToEdit.patientGender || "Female");
       setPatientAddress(claimToEdit.patientAddress || "742 Evergreen Terr, Springfield, IL 62704");
       setPatientPhone(claimToEdit.patientPhone || "+1 (555) 123-4567");
+      setRegion(claimToEdit.region ?? "US");
+      setClaimType(claimToEdit.claimType ?? "Cashless");
+      setPreauthRef(claimToEdit.preauthRef ?? "");
+      setPackageName(claimToEdit.packageName ?? "");
       setSelectedPayerId(claimToEdit.payer?.id || POPULAR_PAYERS[0].id);
       setInsuredId(claimToEdit.insuredId || "");
       setGroupNumber(claimToEdit.groupNumber || "");
@@ -469,6 +489,14 @@ export default function CreateClaimDrawer({
       if (initialInvoiceId) {
         handleSelectInvoice(initialInvoiceId);
       }
+      if (initialPatientName) {
+        setPatientName((prev) => prev || initialPatientName);
+      }
+      if (initialInsurance) {
+        setRegion(initialInsurance.region);
+        setSelectedPayerId(initialInsurance.payerId);
+        setInsuredId(initialInsurance.policyNo);
+      }
     }
   }, [isOpen, claimToEdit, initialClientId, initialAppointmentId, initialInvoiceId]);
 
@@ -476,8 +504,8 @@ export default function CreateClaimDrawer({
   const totalCharge = lines.reduce((sum, line) => sum + (Number(line.chargeAmount) || 0) * (Number(line.units) || 1), 0);
 
   // Submit / Save
-  const handleSave = (status: "Draft" | "Ready to Submit", autoOpenSubmit = false) => {
-    const selectedPayer = POPULAR_PAYERS.find((p) => p.id === selectedPayerId) || POPULAR_PAYERS[0];
+  const handleSave = (status: "Draft" | "Ready to Submit", autoOpenSubmit = false, raise = false) => {
+    const selectedPayer = [...INDIA_PAYERS, ...POPULAR_PAYERS].find((p) => p.id === selectedPayerId) || POPULAR_PAYERS[0];
 
     if (claimToEdit) {
       const updatedClaim: Claim = {
@@ -491,6 +519,10 @@ export default function CreateClaimDrawer({
         insuredId: insuredId.trim() || claimToEdit.insuredId,
         groupNumber,
         payer: selectedPayer,
+        region,
+        claimType: region === "IN" ? claimType : undefined,
+        preauthRef: preauthRef.trim() || undefined,
+        packageName: packageName.trim() || undefined,
         appointmentId: selectedAppointmentId || claimToEdit.appointmentId,
         appointmentTitle: selectedAppointment?.title || selectedAppointment?.serviceName || claimToEdit.appointmentTitle,
         invoiceId: selectedInvoiceId || claimToEdit.invoiceId,
@@ -516,7 +548,9 @@ export default function CreateClaimDrawer({
       };
 
       saveClaim(updatedClaim);
-      onClaimCreated(updatedClaim, autoOpenSubmit);
+      const finalClaim = raise ? raiseClaim(updatedClaim) : updatedClaim;
+      if (raise) toast.success("Claim raised to the claims team");
+      onClaimCreated(finalClaim, autoOpenSubmit);
       onClose();
       return;
     }
@@ -533,6 +567,10 @@ export default function CreateClaimDrawer({
       insuredId: insuredId.trim() || "INS-000000",
       groupNumber,
       payer: selectedPayer,
+      region,
+      claimType: region === "IN" ? claimType : undefined,
+      preauthRef: preauthRef.trim() || undefined,
+      packageName: packageName.trim() || undefined,
       appointmentId: selectedAppointmentId || undefined,
       appointmentTitle: selectedAppointment?.title || selectedAppointment?.serviceName || undefined,
       invoiceId: selectedInvoiceId || undefined,
@@ -560,529 +598,302 @@ export default function CreateClaimDrawer({
     };
 
     saveClaim(newClaim);
-    onClaimCreated(newClaim, autoOpenSubmit);
+    const finalClaim = raise ? raiseClaim(newClaim) : newClaim;
+    if (raise) toast.success("Claim raised to the claims team");
+    onClaimCreated(finalClaim, autoOpenSubmit);
     onClose();
   };
 
+  // Live readiness from the current form values
+  const readiness = claimReadiness({
+    patientName,
+    patientDob,
+    insuredId,
+    payer: [...INDIA_PAYERS, ...POPULAR_PAYERS].find((p) => p.id === selectedPayerId),
+    region,
+    preauthRef,
+    appointmentId: selectedAppointmentId || claimToEdit?.appointmentId,
+    invoiceId: selectedInvoiceId || claimToEdit?.invoiceId,
+    diagnosisCodes: diagnoses,
+    lines,
+    renderingProviderName,
+    scribeSessionId: scribeSessionMatch?.id || claimToEdit?.scribeSessionId,
+  });
+
   if (!isOpen) return null;
 
+  const isIN = region === "IN";
+  const cur = isIN ? "₹" : "$";
+  const fmt = (n: number) => cur + (Number(n) || 0).toLocaleString(isIN ? "en-IN" : "en-US");
+  const payers = isIN ? INDIA_PAYERS : POPULAR_PAYERS;
+  const payer = payers.find((p) => p.id === selectedPayerId) || payers[0];
+  const input = "w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10";
+
   return (
-    <div className="fixed inset-0 z-[1000] overflow-hidden bg-slate-900/60 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 overflow-hidden">
+    <div className="fixed inset-0 z-[1000] flex justify-end bg-slate-900/40 animate-in fade-in duration-200">
+      <div className="flex h-full w-[min(1240px,95vw)] flex-col bg-white shadow-2xl">
         {/* Header */}
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-xs">
-              <Shield className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                {claimToEdit ? `Edit Claim ${claimToEdit.claimNumber}` : "Create Insurance Claim"}
-              </h3>
-              <p className="text-xs text-slate-500">
-                {claimToEdit
-                  ? `Update CPT codes, ICD-10 diagnosis, or provider information for claim ${claimToEdit.claimNumber}`
-                  : "Seamlessly links Client • Encounter (Appointment) • Billing Invoice"}
-              </p>
-            </div>
+        <div className="flex items-center justify-between border-b border-slate-200 px-8 py-4">
+          <div>
+            <h3 className="text-lg font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+              {claimToEdit ? `Edit claim ${claimToEdit.claimNumber}` : "New insurance claim"}
+            </h3>
+            <p className="text-sm text-slate-500">Pick the visit and we fill in the rest. Check it, then raise it to the claims team.</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/60 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-4">
+            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="tablist" aria-label="Region">
+              {(["IN", "US"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  role="tab"
+                  aria-selected={region === r}
+                  onClick={() => changeRegion(r)}
+                  className={"rounded-md px-3 py-1.5 transition-colors cursor-pointer " + (region === r ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}
+                >
+                  {r === "IN" ? "India · ₹" : "US · $"}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Scrollable Form Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Step 1: Linkage: Client -> Encounter (Appointment Title) -> Invoice */}
-          <div className="bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-slate-50/80 border border-blue-200/80 rounded-2xl p-4.5 shadow-xs">
-            <div className="flex items-center justify-between mb-3.5">
-              <span className="text-xs font-bold text-blue-950 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                <Link2 className="w-4 h-4 text-blue-600" />
-                Step 1: Link Client Encounter &amp; Billing Records
-              </span>
-              <span className="text-[11px] text-blue-700 bg-blue-100/70 px-2.5 py-0.5 rounded-full font-medium flex items-center gap-1">
-                <Check className="w-3 h-3 text-blue-600" />
-                Auto-fill Demographics &amp; CPT Codes
-              </span>
-            </div>
+        <div className="flex min-h-0 flex-1">
+          {/* Form */}
+          <div className="flex-1 overflow-y-auto px-8 py-7">
+            <div className="mx-auto max-w-3xl space-y-9">
+              <Section n={1} title="Visit" hint="Choosing the visit fills in the patient, codes and charges.">
+                <div className="grid grid-cols-3 gap-4">
+                  <Field label="Client">
+                    <select value={selectedClientId} onChange={(e) => handleSelectClient(e.target.value)} className={input}>
+                      <option value="">Choose client</option>
+                      {clients.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name} ({c.id || c.phone || "Client"})</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Visit">
+                    <select value={selectedAppointmentId} onChange={(e) => handleSelectAppointment(e.target.value)} className={input}>
+                      <option value="">Choose visit</option>
+                      {availableAppointments.map((apt) => (
+                        <option key={apt.id} value={apt.id}>{apt.title || apt.serviceName || apt.notes || "Visit"} · {apt.date}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Invoice">
+                    <select value={selectedInvoiceId} onChange={(e) => handleSelectInvoice(e.target.value)} className={input}>
+                      <option value="">No invoice</option>
+                      {availableInvoices.map(({ invoice: inv, isDirectAppointmentMatch }) => (
+                        <option key={inv.id} value={inv.id}>{isDirectAppointmentMatch ? "This visit: " : ""}{inv.invoiceNumber || inv.id} · {fmt(Number(inv.total))}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                {(scribeSessionMatch || selectedInvoice) && (
+                  <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                    {scribeSessionMatch && <span className="inline-flex items-center gap-1 text-purple-700"><Sparkles className="h-3.5 w-3.5" /> AI scribe note attached</span>}
+                    {selectedInvoice && <span className="inline-flex items-center gap-1 text-emerald-700"><Receipt className="h-3.5 w-3.5" /> {selectedInvoice.lineItems?.length || 0} invoice lines copied</span>}
+                  </p>
+                )}
+              </Section>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* 1. Choose Client */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-blue-600" />
-                  1. Client / Patient
-                </label>
-                <select
-                  value={selectedClientId}
-                  onChange={(e) => handleSelectClient(e.target.value)}
-                  className="w-full text-xs font-medium px-3 py-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-slate-800"
-                >
-                  <option value="">-- Choose Client --</option>
-                  {clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.id || c.phone || "Client"})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* 2. Available Encounter (Appointment Title) */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                  2. Encounter (Appt Title)
-                </label>
-                <select
-                  value={selectedAppointmentId}
-                  onChange={(e) => handleSelectAppointment(e.target.value)}
-                  className="w-full text-xs font-medium px-3 py-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 text-slate-800"
-                >
-                  <option value="">-- Choose Encounter --</option>
-                  {availableAppointments.length === 0 ? (
-                    <option value="" disabled>No appointments found for client</option>
+              <Section n={2} title="Patient and cover">
+                <div className="grid grid-cols-3 gap-4">
+                  <Field label="Patient name"><input value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="Full name" className={input} /></Field>
+                  <Field label="Date of birth"><input type="date" value={patientDob} onChange={(e) => setPatientDob(e.target.value)} className={input} /></Field>
+                  <Field label="Phone"><input value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} className={input} /></Field>
+                  <Field label={isIN ? "Insurer / TPA" : "Insurance carrier"}>
+                    <select value={payer.id} onChange={(e) => setSelectedPayerId(e.target.value)} className={input}>
+                      {payers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </Field>
+                  <Field label={isIN ? "Policy / card number" : "Member ID"}>
+                    <input value={insuredId} onChange={(e) => setInsuredId(e.target.value)} placeholder={isIN ? "e.g. SH-219922" : "e.g. BCBS-9842100"} className={input} />
+                  </Field>
+                  {isIN ? (
+                    <Field label="Claim type">
+                      <select value={claimType} onChange={(e) => setClaimType(e.target.value as any)} className={input}>
+                        <option value="Cashless">Cashless</option>
+                        <option value="Reimbursement">Reimbursement</option>
+                      </select>
+                    </Field>
                   ) : (
-                    availableAppointments.map((apt) => {
-                      const encounterTitle = apt.title || apt.serviceName || apt.notes || "Clinical Encounter";
-                      return (
-                        <option key={apt.id} value={apt.id}>
-                          {encounterTitle} &bull; {apt.date} ({apt.time || "10:00"})
-                        </option>
-                      );
-                    })
+                    <Field label="Group number"><input value={groupNumber} onChange={(e) => setGroupNumber(e.target.value)} placeholder="Optional" className={input} /></Field>
                   )}
-                </select>
-              </div>
+                  {isIN && claimType === "Cashless" && (
+                    <Field label="Pre-auth reference"><input value={preauthRef} onChange={(e) => setPreauthRef(e.target.value)} placeholder="If the insurer has approved one" className={input} /></Field>
+                  )}
+                </div>
+              </Section>
 
-              {/* 3. Invoice against that appointment */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5 text-emerald-600" />
-                  3. Invoice Against Encounter
-                </label>
-                <select
-                  value={selectedInvoiceId}
-                  onChange={(e) => handleSelectInvoice(e.target.value)}
-                  className="w-full text-xs font-medium px-3 py-2 bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 text-slate-800"
-                >
-                  <option value="">-- No Invoice / Standalone --</option>
-                  {availableInvoices.map(({ invoice: inv, isDirectAppointmentMatch }) => (
-                    <option key={inv.id} value={inv.id}>
-                      {isDirectAppointmentMatch ? "⭐ [Encounter Invoice] " : ""}{inv.invoiceNumber || inv.id} &bull; ${Number(inv.total).toFixed(2)} ({inv.statusLabel || inv.status || "Active"})
-                    </option>
+              <Section n={3} title="Diagnosis" hint="ICD-10. Filled from the AI scribe note when there is one.">
+                <div className="space-y-2">
+                  {diagnoses.map((diag, index) => (
+                    <div key={diag.pointer} className="flex items-center gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-semibold text-slate-600">{diag.pointer}</span>
+                      <div className="w-48 shrink-0">
+                        <ICDCodeInput value={diag.code} onChange={(code) => handleDiagnosisCodeChange(index, code)} placeholder="e.g. H25.11" />
+                      </div>
+                      <input
+                        value={diag.description}
+                        onChange={(e) => { const u = [...diagnoses]; u[index].description = e.target.value; setDiagnoses(u); }}
+                        placeholder="Description"
+                        className={input}
+                      />
+                      {diagnoses.length > 1 && (
+                        <button type="button" onClick={() => handleRemoveDiagnosis(index)} aria-label="Remove diagnosis" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                      )}
+                    </div>
                   ))}
-                </select>
-              </div>
+                  {diagnoses.length < 4 && (
+                    <button type="button" onClick={handleAddDiagnosis} className="inline-flex items-center gap-1 text-sm font-medium text-[#1456f0] hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add diagnosis</button>
+                  )}
+                </div>
+              </Section>
+
+              <Section n={4} title={isIN ? "Treatment and charges" : "Services and charges"} hint={isIN ? "The procedure or package and what is being claimed." : "CPT codes and charges for this visit."}>
+                {isIN && (
+                  <div className="mb-4 max-w-md">
+                    <Field label="Package / procedure">
+                      <input value={packageName} onChange={(e) => setPackageName(e.target.value)} placeholder="e.g. Cataract surgery (phaco + IOL)" className={input} />
+                    </Field>
+                  </div>
+                )}
+                <div className="overflow-hidden rounded-xl border border-slate-200">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                      <tr>
+                        <th className="px-3 py-2 font-medium">{isIN ? "Item" : "CPT code"}</th>
+                        <th className="px-3 py-2 font-medium">Description</th>
+                        <th className="w-20 px-3 py-2 font-medium">Qty</th>
+                        <th className="w-32 px-3 py-2 text-right font-medium">{isIN ? "Rate (₹)" : "Charge ($)"}</th>
+                        <th className="w-10" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lines.map((line) => (
+                        <tr key={line.id} className="border-t border-slate-100 align-middle">
+                          <td className="w-44 px-3 py-2">
+                            {isIN ? (
+                              <input value={line.cptCode} onChange={(e) => handleLineChange(line.id, "cptCode", e.target.value)} placeholder="Code (optional)" className={input} />
+                            ) : (
+                              <CPTCodeInput value={line.cptCode} onChange={(code) => handleLineChange(line.id, "cptCode", code)} placeholder="e.g. 99213" />
+                            )}
+                          </td>
+                          <td className="px-3 py-2"><input value={line.description} onChange={(e) => handleLineChange(line.id, "description", e.target.value)} placeholder="Service" className={input} /></td>
+                          <td className="px-3 py-2"><input type="number" min="1" value={line.units} onChange={(e) => handleLineChange(line.id, "units", parseInt(e.target.value) || 1)} className={input} /></td>
+                          <td className="px-3 py-2"><input type="number" value={line.chargeAmount} onChange={(e) => handleLineChange(line.id, "chargeAmount", parseFloat(e.target.value) || 0)} className={input + " text-right"} /></td>
+                          <td className="px-2">
+                            {lines.length > 1 && <button type="button" onClick={() => handleRemoveLine(line.id)} aria-label="Remove line" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3 py-2">
+                    <button type="button" onClick={handleAddLine} className="inline-flex items-center gap-1 text-sm font-medium text-[#1456f0] hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add line</button>
+                    <span className="text-sm text-slate-500">Total <strong className="ml-1 text-base text-slate-900">{fmt(totalCharge)}</strong></span>
+                  </div>
+                </div>
+              </Section>
+
+              <Section n={5} title="Doctor and hospital" hint="Filled from clinic settings.">
+                <div className="grid grid-cols-3 gap-4">
+                  <Field label="Treating doctor"><input value={renderingProviderName} onChange={(e) => setRenderingProviderName(e.target.value)} className={input} /></Field>
+                  <Field label={isIN ? "Hospital" : "Billing provider"}><input value={billingProviderName} onChange={(e) => setBillingProviderName(e.target.value)} className={input} /></Field>
+                  {isIN ? (
+                    <Field label="Hospital registration no."><input value={billingProviderTaxId} onChange={(e) => setBillingProviderTaxId(e.target.value)} placeholder="Optional" className={input} /></Field>
+                  ) : (
+                    <>
+                      <Field label="Rendering NPI"><input value={renderingProviderNpi} onChange={(e) => setRenderingProviderNpi(e.target.value)} className={input + " font-mono"} /></Field>
+                      <Field label="Billing NPI"><input value={billingProviderNpi} onChange={(e) => setBillingProviderNpi(e.target.value)} className={input + " font-mono"} /></Field>
+                      <Field label="Place of service">
+                        <select value={placeOfService} onChange={(e) => setPlaceOfService(e.target.value)} className={input}>
+                          <option>11 - Office</option><option>02 - Telehealth</option><option>22 - Outpatient Hospital</option><option>12 - Home</option>
+                        </select>
+                      </Field>
+                    </>
+                  )}
+                </div>
+              </Section>
             </div>
+          </div>
 
-            {/* Visual Confirmation Chips / Feedback Cards */}
-            {(selectedAppointment || selectedInvoice || scribeSessionMatch) && (
-              <div className="mt-3.5 pt-3 border-t border-blue-100 flex flex-col sm:flex-row flex-wrap items-center gap-2">
-                {selectedAppointment && (
-                  <div className="inline-flex items-center gap-1.5 text-[11px] bg-white border border-blue-200/90 px-2.5 py-1 rounded-lg text-slate-700 shadow-2xs">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                    <span>Encounter:</span>
-                    <strong className="text-slate-900 font-semibold truncate max-w-[180px]">
-                      {selectedAppointment.title || selectedAppointment.serviceName || "Clinical Encounter"}
-                    </strong>
-                    <span className="text-slate-400">&bull;</span>
-                    <span className="text-slate-600">{selectedAppointment.date}</span>
-                  </div>
-                )}
+          {/* Summary rail */}
+          <aside className="flex w-[360px] shrink-0 flex-col border-l border-slate-200 bg-slate-50/70" data-testid="claim-readiness">
+            <div className="flex-1 overflow-y-auto p-6">
+              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Claim</p>
+              <p className="mt-1 text-3xl font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>{fmt(totalCharge)}</p>
+              <p className="mt-1 text-sm text-slate-600">{patientName || "No patient yet"}</p>
+              <p className="text-xs text-slate-500">{payer.name}{insuredId ? ` · ${insuredId}` : ""}</p>
 
-                {selectedInvoice && (
-                  <div className="inline-flex items-center gap-1.5 text-[11px] bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg text-emerald-900 shadow-2xs">
-                    <Receipt className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Invoice:</span>
-                    <strong className="font-semibold">{selectedInvoice.invoiceNumber || selectedInvoice.id}</strong>
-                    <span className="text-emerald-400">&bull;</span>
-                    <span className="font-bold text-emerald-700">${Number(selectedInvoice.total).toFixed(2)}</span>
-                    {selectedInvoice.lineItems?.length > 0 && (
-                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-medium ml-1">
-                        {selectedInvoice.lineItems.length} lines synced
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {scribeSessionMatch && (
-                  <div className="inline-flex items-center gap-1.5 text-[11px] bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-lg text-purple-900 shadow-2xs">
-                    <Sparkles className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                    <span>AI Scribe Note:</span>
-                    <strong className="font-mono text-purple-950">
-                      {scribeSessionMatch.extractedData.icd10Code || "H25.11"}
-                    </strong>
-                    <span className="text-purple-400">&bull;</span>
-                    <span className="text-purple-700 truncate max-w-[120px]">
-                      {scribeSessionMatch.extractedData.diagnosis}
+              <div className="mt-6 flex items-center justify-between">
+                <p className="text-sm font-semibold text-slate-900">Ready to raise</p>
+                <p className="text-sm text-slate-500">{readiness.done} of {readiness.total}</p>
+              </div>
+              <div className="mt-2 h-1.5 rounded-full bg-slate-200">
+                <div className="h-1.5 rounded-full bg-emerald-500 transition-all" style={{ width: `${(readiness.done / readiness.total) * 100}%` }} />
+              </div>
+              <ul className="mt-4 space-y-2">
+                {readiness.items.map((i) => (
+                  <li key={i.key} className="flex items-start gap-2 text-sm">
+                    {i.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-amber-400" />}
+                    <span className={i.ok ? "text-slate-700" : "text-slate-900"}>
+                      {i.label}
+                      {!i.ok && <span className="block text-xs text-slate-500">{i.hint}</span>}
                     </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Patient Details */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
-            <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <User className="w-4 h-4 text-slate-600" />
-              Patient Demographics
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <label className="block text-slate-500 mb-1">Patient Full Name</label>
-                <input
-                  type="text"
-                  value={patientName}
-                  onChange={(e) => setPatientName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-500"
-                  placeholder="e.g. Sarah Johnson"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Date of Birth</label>
-                <input
-                  type="date"
-                  value={patientDob}
-                  onChange={(e) => setPatientDob(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Gender</label>
-                <select
-                  value={patientGender}
-                  onChange={(e) => setPatientGender(e.target.value as any)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                >
-                  <option value="Female">Female</option>
-                  <option value="Male">Male</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-xs leading-relaxed text-slate-500">You can raise with items missing. The claims team will ask you for them, and you'll see it under Needs you.</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label className="block text-slate-500 mb-1">Patient Phone</label>
-                <input
-                  type="text"
-                  value={patientPhone}
-                  onChange={(e) => setPatientPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Address</label>
-                <input
-                  type="text"
-                  value={patientAddress}
-                  onChange={(e) => setPatientAddress(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                />
-              </div>
-            </div>
-          </div>
 
-          {/* Insurance Payer & Policy */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
-            <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <Shield className="w-4 h-4 text-slate-600" />
-              Insurance Payer &amp; Coverage
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <label className="block text-slate-500 mb-1">Insurance Carrier / Payer</label>
-                <select
-                  value={selectedPayerId}
-                  onChange={(e) => setSelectedPayerId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-500"
-                >
-                  {POPULAR_PAYERS.map((payer) => (
-                    <option key={payer.id} value={payer.id}>
-                      {payer.name} ({payer.payerId}) - {payer.type}
-                    </option>
-                  ))}
-                </select>
+            <div className="space-y-2 border-t border-slate-200 bg-white p-5">
+              <button
+                type="button"
+                onClick={() => handleSave("Ready to Submit", false, true)}
+                className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+              >
+                Raise to Claims Team
+              </button>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => handleSave("Draft", false)} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Save draft</button>
+                <button type="button" onClick={onClose} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
               </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Insured / Member ID</label>
-                <input
-                  type="text"
-                  value={insuredId}
-                  onChange={(e) => setInsuredId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono font-bold focus:outline-none focus:border-blue-500"
-                  placeholder="e.g. BCBS-9842100"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Group Number</label>
-                <input
-                  type="text"
-                  value={groupNumber}
-                  onChange={(e) => setGroupNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500"
-                  placeholder="e.g. GRP-4402"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Diagnoses (ICD-10) */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-                <Activity className="w-4 h-4 text-emerald-600" />
-                Diagnosis Codes (ICD-10-CM &bull; CMS-1500 Box 21)
-              </span>
-              {diagnoses.length < 4 && (
-                <button
-                  type="button"
-                  onClick={handleAddDiagnosis}
-                  className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" /> Add Secondary Diagnosis
+              {!isIN && (
+                <button type="button" onClick={() => handleSave("Ready to Submit", true)} className="w-full pt-1 text-center text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer">
+                  Or submit it yourself (837P / CMS-1500)
                 </button>
               )}
             </div>
-
-            <div className="space-y-2.5">
-              {diagnoses.map((diag, index) => (
-                <div key={diag.pointer} className="flex items-start gap-2 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200">
-                  <div className="w-6 h-6 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-1">
-                    {diag.pointer}
-                  </div>
-                  <div className="w-44 shrink-0">
-                    <ICDCodeInput
-                      value={diag.code}
-                      onChange={(code) => handleDiagnosisCodeChange(index, code)}
-                      placeholder="e.g. F41.1, H25.11"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <input
-                      type="text"
-                      value={diag.description}
-                      onChange={(e) => {
-                        const updated = [...diagnoses];
-                        updated[index].description = e.target.value;
-                        setDiagnoses(updated);
-                      }}
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs bg-white focus:outline-none focus:border-emerald-500"
-                      placeholder="Diagnosis description"
-                    />
-                  </div>
-                  {diagnoses.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveDiagnosis(index)}
-                      className="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Service Lines (CPT) */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-                <FileCheck className="w-4 h-4 text-blue-600" />
-                Service Lines (CPT / HCPCS Procedures &bull; Box 24)
-              </span>
-              <button
-                type="button"
-                onClick={handleAddLine}
-                className="text-xs text-blue-600 hover:text-blue-700 font-semibold inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Service Line
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {lines.map((line) => (
-                <div key={line.id} className="p-3 bg-slate-50/80 border border-slate-200 rounded-xl space-y-2">
-                  <div className="grid grid-cols-12 gap-2 text-xs">
-                    <div className="col-span-3">
-                      <label className="block text-[11px] text-slate-500 mb-1">Date of Service</label>
-                      <input
-                        type="date"
-                        value={line.serviceDate}
-                        onChange={(e) => handleLineChange(line.id, "serviceDate", e.target.value)}
-                        className="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs bg-white"
-                      />
-                    </div>
-                    <div className="col-span-5">
-                      <label className="block text-[11px] text-slate-500 mb-1">CPT / HCPCS Code</label>
-                      <CPTCodeInput
-                        value={line.cptCode}
-                        onChange={(code) => handleLineChange(line.id, "cptCode", code)}
-                        placeholder="e.g. 90834, 99213"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="block text-[11px] text-slate-500 mb-1">Modifier</label>
-                      <input
-                        type="text"
-                        value={line.modifier || ""}
-                        onChange={(e) => handleLineChange(line.id, "modifier", e.target.value)}
-                        placeholder="e.g. 25, 95"
-                        className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs font-mono uppercase bg-white"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <label className="block text-[11px] text-slate-500 mb-1">Diag Pointer</label>
-                      <input
-                        type="text"
-                        value={line.diagnosisPointer}
-                        onChange={(e) => handleLineChange(line.id, "diagnosisPointer", e.target.value)}
-                        placeholder="A, B"
-                        className="w-full px-2 py-2 border border-slate-200 rounded-lg text-xs font-mono font-bold text-center uppercase bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-12 gap-2 items-center text-xs">
-                    <div className="col-span-7">
-                      <input
-                        type="text"
-                        value={line.description}
-                        onChange={(e) => handleLineChange(line.id, "description", e.target.value)}
-                        placeholder="Service description"
-                        className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <div className="flex items-center">
-                        <span className="text-[11px] text-slate-500 mr-1">Qty:</span>
-                        <input
-                          type="number"
-                          min="1"
-                          value={line.units}
-                          onChange={(e) => handleLineChange(line.id, "units", parseInt(e.target.value) || 1)}
-                          className="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-center bg-white"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-span-2">
-                      <div className="relative">
-                        <span className="absolute left-2 top-1.5 text-slate-400">$</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={line.chargeAmount}
-                          onChange={(e) => handleLineChange(line.id, "chargeAmount", parseFloat(e.target.value) || 0)}
-                          className="w-full pl-5 pr-2 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold text-right bg-white"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-span-1 text-right">
-                      {lines.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveLine(line.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Financial Summary Strip */}
-            <div className="flex justify-between items-center p-3 bg-blue-50/50 rounded-xl border border-blue-100">
-              <span className="text-xs text-slate-600 font-medium">Total Claim Amount:</span>
-              <span className="text-base font-bold font-mono text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                ${totalCharge.toFixed(2)}
-              </span>
-            </div>
-          </div>
-
-          {/* Provider & Place of Service */}
-          <div className="border border-slate-200 rounded-2xl p-4 bg-white space-y-3">
-            <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <FileCheck className="w-4 h-4 text-slate-600" />
-              Provider Details &amp; Place of Service
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <label className="block text-slate-500 mb-1">Rendering Provider</label>
-                <input
-                  type="text"
-                  value={renderingProviderName}
-                  onChange={(e) => setRenderingProviderName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Rendering NPI</label>
-                <input
-                  type="text"
-                  value={renderingProviderNpi}
-                  onChange={(e) => setRenderingProviderNpi(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-slate-500 mb-1">Place of Service</label>
-                <select
-                  value={placeOfService}
-                  onChange={(e) => setPlaceOfService(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
-                >
-                  <option value="11 - Office">11 - Office</option>
-                  <option value="02 - Telehealth">02 - Telehealth</option>
-                  <option value="22 - Outpatient Hospital">22 - Outpatient Hospital</option>
-                  <option value="12 - Home">12 - Home</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleSave("Draft", false)}
-              className="text-xs text-slate-700"
-            >
-              {claimToEdit ? "Update Draft" : "Save as Draft"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => handleSave("Ready to Submit", false)}
-              className="text-xs"
-            >
-              {claimToEdit ? "Update as Ready" : "Mark Ready"}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => handleSave("Ready to Submit", true)}
-              className="text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-            >
-              {claimToEdit ? "Update & Submit Claim →" : "Save & Submit Claim →"}
-            </Button>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
+  );
+}
+
+function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <div className="mb-4 flex items-baseline gap-3">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">{n}</span>
+        <h4 className="text-base font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h4>
+        {hint && <span className="text-xs text-slate-500">{hint}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-slate-600">{label}</span>
+      {children}
+    </label>
   );
 }
