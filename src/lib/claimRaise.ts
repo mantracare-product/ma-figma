@@ -6,6 +6,8 @@ import {
 } from "./claimsStore";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, type Process, type Stage } from "./useProcessStore";
 import { sendToRcm } from "./mantraBridge";
+import { fileToDoc, inferDocKind, toBridgeDocs, docProfile, slotSatisfied, claimServiceText } from "./claimDocs";
+import type { BridgeDoc, DocKind } from "./claimsStore";
 
 /**
  * "Raise claim" hands a claim over to Mantra's claims team (RCM.MA).
@@ -42,19 +44,53 @@ export interface ReadinessItem {
   hint: string;
 }
 
+const isInPatient = (pos?: string) => /^21|inpatient|in-patient/i.test(pos || "");
+
+/** The document slots that apply to this claim, with whether each is covered. */
+export function claimDocSlots(c: Partial<Claim>) {
+  const docs = toBridgeDocs(c.claimDocuments);
+  const have = new Set(docs.map((d) => d.kind));
+  return docProfile({
+    region: c.region,
+    claimType: c.claimType,
+    inPatient: isInPatient(c.placeOfService),
+    serviceText: claimServiceText(c),
+  }).map((slot) => ({ ...slot, ok: slotSatisfied(slot.kind, have, c) }));
+}
+
+function docReadiness(c: Partial<Claim>): ReadinessItem[] {
+  return claimDocSlots(c)
+    .filter((s) => s.required)
+    .map((s) => ({ key: `doc-${s.kind}`, label: s.label, ok: s.ok, hint: `Upload in Documents. ${s.hint}` }));
+}
+
 export function claimReadiness(c: Partial<Claim>): { items: ReadinessItem[]; done: number; total: number } {
-  const items: ReadinessItem[] = [
-    { key: "patient", label: "Patient details", ok: !!(c.patientName && c.patientDob), hint: "Name and date of birth" },
-    { key: "member", label: "Policy / member ID", ok: !!c.insuredId && !/^INS-0+$/.test(c.insuredId), hint: "From the insurance card" },
-    { key: "payer", label: "Insurer / TPA chosen", ok: !!c.payer?.name, hint: "Who will pay" },
-    { key: "visit", label: "Visit linked", ok: !!c.appointmentId, hint: "Pick the appointment" },
-    { key: "invoice", label: "Invoice linked", ok: !!c.invoiceId, hint: "Pick the bill for that visit" },
-    { key: "dx", label: "Diagnosis added", ok: (c.diagnosisCodes || []).some((d) => d.code?.trim()), hint: "At least one diagnosis code" },
-    { key: "lines", label: "Services and charges", ok: (c.lines || []).some((l) => (l.cptCode?.trim() || l.description?.trim()) && Number(l.chargeAmount) > 0), hint: "At least one service with an amount" },
-    { key: "provider", label: "Treating doctor", ok: !!c.renderingProviderName?.trim(), hint: "Who treated the patient" },
-    ...(c.region === "IN" ? [{ key: "preauth", label: "Pre-auth reference", ok: !!c.preauthRef?.trim(), hint: "For cashless claims, once the insurer approves" }] : []),
-    { key: "note", label: "Clinical note attached", ok: !!c.scribeSessionId, hint: "AI scribe note from the visit" },
-  ];
+  const us = c.region === "US";
+  const cashless = !us && c.claimType !== "Reimbursement";
+  const hasDx = (c.diagnosisCodes || []).some((d) => d.code?.trim());
+  const hasLine = (c.lines || []).some((l) => (l.cptCode?.trim() || l.description?.trim()) && Number(l.chargeAmount) > 0);
+  const memberOk = !!c.insuredId && !/^INS-0+$/.test(c.insuredId);
+  const items: ReadinessItem[] = us
+    ? [
+        { key: "patient", label: "Patient demographics", ok: !!(c.patientName && c.patientDob && c.patientGender && c.patientAddress?.trim()), hint: "Name, date of birth, sex and address" },
+        { key: "member", label: "Member ID and group number", ok: memberOk && (c.payer?.type !== "Commercial" || !!c.groupNumber?.trim()), hint: "From the insurance card" },
+        { key: "eligibility", label: "Eligibility ready to verify", ok: !!c.payer?.name && memberOk, hint: "Payer and member ID so the claims team can check coverage" },
+        { key: "visit", label: "Visit linked", ok: !!c.appointmentId, hint: "Pick the appointment" },
+        { key: "dx", label: "ICD-10 diagnosis codes", ok: hasDx, hint: "At least one ICD-10 code" },
+        { key: "lines", label: "CPT procedure codes and charges", ok: (c.lines || []).some((l) => l.cptCode?.trim() && Number(l.chargeAmount) > 0), hint: "At least one CPT code with a charge" },
+        { key: "provider", label: "Rendering provider", ok: !!c.renderingProviderName?.trim(), hint: "Who treated the patient" },
+      ]
+    : [
+        { key: "patient", label: "Patient details", ok: !!(c.patientName && c.patientDob), hint: "Name and date of birth" },
+        { key: "member", label: "Policy number", ok: memberOk, hint: "From the health card or policy" },
+        { key: "eligibility", label: "Insurer / TPA and eligibility", ok: !!c.payer?.name && memberOk, hint: "Insurer and policy number so the claims team can verify cover" },
+        { key: "visit", label: "Visit linked", ok: !!c.appointmentId, hint: "Pick the appointment" },
+        { key: "dx", label: "Diagnosis added", ok: hasDx, hint: "At least one diagnosis" },
+        { key: "lines", label: "Package / procedure and charges", ok: hasLine, hint: "At least one package or procedure with an amount" },
+        { key: "provider", label: "Treating doctor", ok: !!c.renderingProviderName?.trim(), hint: "Who treated the patient" },
+        ...(cashless ? [{ key: "preauth", label: "Pre-auth reference (insurer approval)", ok: !!c.preauthRef?.trim(), hint: "Once the insurer approves the pre-auth request" }] : []),
+      ];
+  items.push(...docReadiness(c));
   return { items, done: items.filter((i) => i.ok).length, total: items.length };
 }
 
@@ -84,16 +120,18 @@ export function raiseClaim(c: Claim): Claim {
   return updated;
 }
 
-const docsMatch = (c: Claim, re: RegExp) => (c.claimDocuments || []).some((d) => re.test(d.name));
+const hasKind = (docs: BridgeDoc[], k: DocKind) => docs.some((d) => d.kind === k);
 
 /** What RCM.MA needs to open a case for this claim. */
 export function buildRaisePayload(c: Claim) {
+  const documents = toBridgeDocs(c.claimDocuments);
   const india = c.region === "IN";
   return {
     externalId: c.id,
     claimNumber: c.claimNumber,
     clinicName: c.billingProviderName || "Clinic",
     country: india ? "India" : "US",
+    ...(india ? { claimType: (c.claimType || "Cashless") as "Cashless" | "Reimbursement" } : {}),
     patient: c.patientName,
     doctor: c.renderingProviderName,
     service: c.packageName || c.appointmentTitle || c.lines?.[0]?.description || "Consultation",
@@ -103,14 +141,23 @@ export function buildRaisePayload(c: Claim) {
     raisedAt: c.raisedAt ? new Date(c.raisedAt).getTime() : Date.now(),
     has: {
       policy: !!c.insuredId,
-      card: docsMatch(c, /card|insurance/i),
+      card: hasKind(documents, "card"),
       note: !!c.scribeSessionId,
-      bill: !!c.invoiceId,
+      bill: !!c.invoiceId || hasKind(documents, "bill"),
+      preauthForm: hasKind(documents, "preauth_form"),
+      claimForm: hasKind(documents, "claim_form"),
+      consent: hasKind(documents, "consent"),
+      cheque: hasKind(documents, "cheque"),
+      implant: hasKind(documents, "implant"),
+      referral: hasKind(documents, "referral"),
+      eob: hasKind(documents, "eob"),
       codes: (c.diagnosisCodes || []).length > 0 && (c.lines || []).length > 0,
-      discharge: docsMatch(c, /discharge/i),
-      reports: docsMatch(c, /report|lab|oct|scan|investigation/i),
-      kyc: docsMatch(c, /kyc|aadhaar|aadhar|passport|id/i),
+      discharge: hasKind(documents, "discharge"),
+      reports: hasKind(documents, "reports"),
+      kyc: hasKind(documents, "kyc"),
+      prescription: hasKind(documents, "prescription"),
     },
+    documents,
     codes: [
       ...(c.diagnosisCodes || []).map((d) => ({ type: "Diagnosis" as const, code: d.code, label: d.description })),
       ...(c.lines || []).map((l) => ({ type: "Procedure" as const, code: l.cptCode || "Package", label: l.description })),
@@ -139,7 +186,7 @@ export interface TeamSync {
   stage: string;
   verified: boolean;
   approved: number;
-  asks: { id: string; title: string; detail: string; at: number; resolved?: boolean; response?: string }[];
+  asks: { id: string; title: string; detail: string; docKind?: DocKind; at: number; resolved?: boolean; response?: string }[];
   events: { id: string; at: number; actor: string; kind: string; text: string }[];
 }
 
@@ -170,6 +217,7 @@ export function applyTeamSync(m: TeamSync) {
       id: a.id,
       title: a.title,
       detail: a.detail,
+      docKind: a.docKind || have.get(a.id)?.docKind,
       status: (a.resolved ? "done" : "open") as "done" | "open",
       createdAt: new Date(a.at).toISOString(),
       resolvedAt: a.resolved ? have.get(a.id)?.resolvedAt || now() : undefined,
@@ -214,35 +262,52 @@ export function needsYou(c: Claim): boolean {
   return openRequests(c).length > 0;
 }
 
-function patch(id: string, fn: (c: Claim) => Claim): Claim | null {
+function patch(id: string, fn: (c: Claim) => Claim, onSaved?: (ok: boolean) => void): Claim | null {
   const c = getStoredClaims().find((x) => x.id === id);
   if (!c) return null;
   const next = fn(c);
-  saveClaim(next);
+  onSaved?.(saveClaim(next));
   return next;
 }
 
 /** Demo control: the claims team asks the clinic for something. */
-export function teamAsk(id: string, title: string, detail: string) {
+export function teamAsk(id: string, title: string, detail: string, docKind?: DocKind) {
   return patch(id, (c) => ({
     ...c,
-    teamRequests: [{ id: uid("req"), title, detail, status: "open" as const, createdAt: now() }, ...(c.teamRequests || [])],
+    teamRequests: [{ id: uid("req"), title, detail, ...(docKind ? { docKind } : {}), status: "open" as const, createdAt: now() }, ...(c.teamRequests || [])],
     claimMessages: [...(c.claimMessages || []), { id: uid("msg"), from: "team" as const, text: `${title}. ${detail}`, at: now() }],
     claimActivity: addActivity(c, `Claims team asked: ${title}`),
   }));
 }
 
-/** Clinic answers an open request, optionally with a file name. */
-export function respondToRequest(id: string, reqId: string, fileName?: string, note?: string) {
-  sendToRcm({ kind: "clinic.responded", externalId: id, requestId: reqId, file: fileName, text: note });
-  return patch(id, (c) => ({
-    ...c,
-    teamRequests: (c.teamRequests || []).map((r) =>
-      r.id === reqId ? { ...r, status: "done" as const, resolvedAt: now(), response: fileName || note || "Done" } : r,
-    ),
-    claimDocuments: fileName ? [{ id: uid("doc"), name: fileName, at: now() }, ...(c.claimDocuments || [])] : c.claimDocuments,
-    claimActivity: addActivity(c, fileName ? `You uploaded ${fileName}` : "You replied to a request"),
-  }));
+/**
+ * Clinic answers an open request. `file` may be a File (converted here), a ready BridgeDoc,
+ * or just a file name (back-compat / "mark as done"). Sends `{externalId, requestId, file?, document?, text?}`.
+ */
+export async function respondToRequest(id: string, reqId: string, file?: File | BridgeDoc | string, note?: string) {
+  const req = getStoredClaims().find((x) => x.id === id)?.teamRequests?.find((r) => r.id === reqId);
+  const kind: DocKind = req?.docKind || (req ? inferDocKind(req.title) : "other");
+  let doc: BridgeDoc | undefined;
+  if (typeof File !== "undefined" && file instanceof File) doc = { ...(await fileToDoc(file, kind)), kind };
+  else if (file && typeof file === "object" && "id" in file) doc = { ...file, kind: file.kind || kind };
+  const fileName = doc?.name ?? (typeof file === "string" ? file : undefined);
+  sendToRcm({ kind: "clinic.responded", externalId: id, requestId: reqId, file: fileName, document: doc, text: note });
+  let stored = true;
+  const next = patch(
+    id,
+    (c) => ({
+      ...c,
+      teamRequests: (c.teamRequests || []).map((r) =>
+        r.id === reqId ? { ...r, status: "done" as const, resolvedAt: now(), response: fileName || note || "Done" } : r,
+      ),
+      claimDocuments: fileName
+        ? [doc || { id: uid("doc"), name: fileName!, kind, at: Date.now() }, ...(c.claimDocuments || [])]
+        : c.claimDocuments,
+      claimActivity: addActivity(c, fileName ? `You uploaded ${fileName}` : "You replied to a request"),
+    }),
+    (ok) => (stored = ok),
+  );
+  return { claim: next, stored, document: doc };
 }
 
 export function clinicMessage(id: string, text: string) {
@@ -275,4 +340,20 @@ export function teamAdvance(id: string, step: "submitted" | "review" | "paid" | 
       claimActivity: addActivity(c, map.text),
     };
   });
+}
+
+/** Add documents to a claim; if it is already raised, resend so RCM.MA (which merges by id) gets them. */
+export function addClaimDocuments(id: string, docs: BridgeDoc[]) {
+  let stored = true;
+  const next = patch(
+    id,
+    (c) => ({
+      ...c,
+      claimDocuments: [...docs, ...(c.claimDocuments || [])],
+      claimActivity: c.raisedAt ? addActivity(c, `You sent ${docs.length === 1 ? docs[0].name : `${docs.length} documents`}`) : c.claimActivity,
+    }),
+    (ok) => (stored = ok),
+  );
+  if (next?.raisedAt) sendRaise({ ...next, claimDocuments: [...docs, ...(next.claimDocuments || []).filter((d) => !docs.some((x) => x.id === d.id))] });
+  return { claim: next, stored };
 }

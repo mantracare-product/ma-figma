@@ -46,6 +46,7 @@ import DraggableOverviewSections, { OverviewSection } from "../profile/Draggable
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
 import DocumentsTab from "../profile/DocumentsTab";
+import { ClaimSentDocs } from "./ClaimDocSlots";
 import {
   useFieldRegistry,
   FieldDefinition,
@@ -937,19 +938,7 @@ export default function ClaimDetailDrawer({
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "documents" && (
             <div className="p-6 space-y-6">
-              {(liveClaim.claimDocuments || []).length > 0 && (
-                <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                  <p className="text-sm font-semibold text-slate-900">Sent to the claims team</p>
-                  <ul className="mt-3 divide-y divide-slate-100">
-                    {(liveClaim.claimDocuments || []).map((f) => (
-                      <li key={f.id} className="flex items-center justify-between py-2 text-sm">
-                        <span className="text-slate-800">{f.name}</span>
-                        <span className="text-xs text-slate-400">{new Date(f.at).toLocaleString()}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <ClaimSentDocs claim={liveClaim} />
               <DocumentsTab
                 client={{
                   id: effectiveClientId,
