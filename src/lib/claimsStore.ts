@@ -102,17 +102,45 @@ export interface Claim {
   teamRequests?: ClaimTeamRequest[];
   claimMessages?: ClaimMessage[];
   claimActivity?: ClaimActivityItem[];
-  claimDocuments?: { id: string; name: string; at: string }[];
+  /** Documents sent to the claims team. Old entries may lack kind/mime/size and have `at` as an ISO string. */
+  claimDocuments?: ClaimDocument[];
 
   createdAt: string;
   submittedAt?: string;
   updatedAt: string;
 }
 
+export type DocKind =
+  | "card" | "kyc" | "prescription" | "reports" | "discharge" | "bill" | "preauth_form" | "claim_form"
+  | "consent" | "cheque" | "implant" | "referral" | "eob" | "other";
+
+/** Shared with RCM.MA. */
+export interface BridgeDoc {
+  id: string;
+  name: string;
+  kind: DocKind;
+  mime: string;
+  size: number;
+  dataUrl?: string;
+  at: number;
+}
+
+/** Stored form: BridgeDoc-compatible, but tolerant of entries saved before documents were real. */
+export interface ClaimDocument {
+  id: string;
+  name: string;
+  kind?: DocKind;
+  mime?: string;
+  size?: number;
+  dataUrl?: string;
+  at: number | string;
+}
+
 export interface ClaimTeamRequest {
   id: string;
   title: string;
   detail: string;
+  docKind?: DocKind;
   status: "open" | "done";
   createdAt: string;
   resolvedAt?: string;
@@ -441,7 +469,8 @@ export function getStoredClaims(): Claim[] {
   }
 }
 
-export function saveClaim(claim: Claim): void {
+/** Returns false when storage was full and file contents had to be dropped (names are kept). */
+export function saveClaim(claim: Claim): boolean {
   const current = getStoredClaims();
   const index = current.findIndex((c) => c.id === claim.id);
   let updated: Claim[];
@@ -451,14 +480,27 @@ export function saveClaim(claim: Claim): void {
   } else {
     updated = [claim, ...current];
   }
+  const key = isFreshWorkspace()
+    ? `claims_${localStorage.getItem("signup_org_id") || "signup"}`
+    : CLAIMS_STORAGE_KEY;
   try {
-    const key = isFreshWorkspace()
-      ? `claims_${localStorage.getItem("signup_org_id") || "signup"}`
-      : CLAIMS_STORAGE_KEY;
     localStorage.setItem(key, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent(CLAIMS_CHANGED_EVENT, { detail: claim }));
+    return true;
   } catch (e) {
-    console.error("Failed to persist claim:", e);
+    console.error("Failed to persist claim (storage full?), retrying without file contents:", e);
+    try {
+      const stripped = updated.map((c) =>
+        c.claimDocuments?.some((d) => d.dataUrl)
+          ? { ...c, claimDocuments: c.claimDocuments.map(({ dataUrl, ...d }) => d) }
+          : c,
+      );
+      localStorage.setItem(key, JSON.stringify(stripped));
+      window.dispatchEvent(new CustomEvent(CLAIMS_CHANGED_EVENT, { detail: claim }));
+    } catch (e2) {
+      console.error("Failed to persist claim:", e2);
+    }
+    return false;
   }
 }
 

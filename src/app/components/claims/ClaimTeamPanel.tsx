@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Check, ExternalLink, Send, Upload, Users } from "lucide-react";
-import { claimMoney, type Claim } from "../../../lib/claimsStore";
+import { claimMoney, type Claim, type DocKind } from "../../../lib/claimsStore";
+import { STORAGE_NOTE } from "../../../lib/claimDocs";
 import type { Stage } from "../../../lib/useProcessStore";
 import {
   claimReadiness,
@@ -19,8 +20,8 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 const DEMO_ASKS = [
-  { title: "Need the insurance card (front and back)", detail: "Please upload a clear photo." },
-  { title: "Need the discharge summary", detail: "Signed by the treating doctor." },
+  { title: "Need the insurance card (front and back)", detail: "Please upload a clear photo.", docKind: "card" as const },
+  { title: "Need the discharge summary", detail: "Signed by the treating doctor.", docKind: "discharge" as const },
   { title: "Diagnosis code missing on the bill", detail: "Please confirm the primary diagnosis." },
 ];
 
@@ -143,14 +144,16 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
         ref={fileRef}
         type="file"
         className="hidden"
-        onChange={(e) => {
+        onChange={async (e) => {
           const f = e.target.files?.[0];
-          if (f && uploadFor) {
-            respondToRequest(claim.id, uploadFor, f.name);
-            toast.success(`Sent ${f.name} to the claims team`);
-          }
+          const reqId = uploadFor;
           e.target.value = "";
           setUploadFor(null);
+          if (!f || !reqId) return;
+          const r = await respondToRequest(claim.id, reqId, f);
+          if (!r.stored) toast.warning("Storage full in this demo, file name only");
+          else if (r.document && !r.document.dataUrl) toast.success(`Sent ${f.name} to the claims team (${STORAGE_NOTE})`);
+          else toast.success(`Sent ${f.name} to the claims team`);
         }}
       />
 
@@ -228,7 +231,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
         {showDemo && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {DEMO_ASKS.map((a) => (
-              <button key={a.title} type="button" onClick={() => teamAsk(claim.id, a.title, a.detail)} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50 cursor-pointer">
+              <button key={a.title} type="button" onClick={() => teamAsk(claim.id, a.title, a.detail, (a as { docKind?: DocKind }).docKind)} className="rounded-md border border-slate-200 px-2.5 py-1 text-xs hover:bg-slate-50 cursor-pointer">
                 Team asks: {a.title.split(" (")[0]}
               </button>
             ))}

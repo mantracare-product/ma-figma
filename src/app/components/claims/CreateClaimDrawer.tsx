@@ -22,6 +22,7 @@ import CPTCodeInput from "../ui/CPTCodeInput";
 import ICDCodeInput from "../ui/ICDCodeInput";
 import {
   Claim,
+  ClaimDocument,
   ClaimDiagnosisCode,
   ClaimServiceLine,
   POPULAR_PAYERS,
@@ -37,6 +38,8 @@ import { useClients } from "../../../lib/clientsStore";
 import { useInvoices } from "../../context/InvoiceContext";
 import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
 import { toast } from "sonner";
+import ClaimDocSlots from "./ClaimDocSlots";
+import { claimServiceText } from "../../../lib/claimDocs";
 
 interface CreateClaimDrawerProps {
   isOpen: boolean;
@@ -94,6 +97,9 @@ export default function CreateClaimDrawer({
   };
   const [insuredId, setInsuredId] = useState("");
   const [groupNumber, setGroupNumber] = useState("");
+
+  // Documents for the claims team
+  const [documents, setDocuments] = useState<ClaimDocument[]>([]);
 
   // Clinical & Billing
   const [renderingProviderName, setRenderingProviderName] = useState("Dr. Priya Sharma");
@@ -448,6 +454,7 @@ export default function CreateClaimDrawer({
   useEffect(() => {
     if (!isOpen) return;
 
+    setDocuments(claimToEdit?.claimDocuments || []);
     if (claimToEdit) {
       setPatientName(claimToEdit.patientName || "");
       setPatientId(claimToEdit.patientId || "CL-001");
@@ -543,11 +550,12 @@ export default function CreateClaimDrawer({
           units: Number(l.units) || 1,
         })),
         totalCharge,
+        claimDocuments: documents,
         status: status,
         updatedAt: new Date().toISOString(),
       };
 
-      saveClaim(updatedClaim);
+      if (!saveClaim(updatedClaim)) toast.warning("Storage full in this demo, file name only");
       const finalClaim = raise ? raiseClaim(updatedClaim) : updatedClaim;
       if (raise) toast.success("Claim raised to the claims team");
       onClaimCreated(finalClaim, autoOpenSubmit);
@@ -592,12 +600,13 @@ export default function CreateClaimDrawer({
       })),
       totalCharge,
       amountPaid: 0,
+      claimDocuments: documents,
       status: status,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    saveClaim(newClaim);
+    if (!saveClaim(newClaim)) toast.warning("Storage full in this demo, file name only");
     const finalClaim = raise ? raiseClaim(newClaim) : newClaim;
     if (raise) toast.success("Claim raised to the claims team");
     onClaimCreated(finalClaim, autoOpenSubmit);
@@ -618,10 +627,19 @@ export default function CreateClaimDrawer({
     lines,
     renderingProviderName,
     scribeSessionId: scribeSessionMatch?.id || claimToEdit?.scribeSessionId,
+    claimType: isINType(region, claimType),
+    packageName,
+    appointmentTitle: selectedAppointment?.title || selectedAppointment?.serviceName || claimToEdit?.appointmentTitle,
+    groupNumber,
+    patientGender,
+    patientAddress,
+    placeOfService,
+    claimDocuments: documents,
   });
 
   if (!isOpen) return null;
 
+  const inPatient = /^21|inpatient|in-patient/i.test(placeOfService);
   const isIN = region === "IN";
   const cur = isIN ? "₹" : "$";
   const fmt = (n: number) => cur + (Number(n) || 0).toLocaleString(isIN ? "en-IN" : "en-US");
@@ -819,6 +837,10 @@ export default function CreateClaimDrawer({
                   )}
                 </div>
               </Section>
+
+              <Section n={6} title="Documents" hint="What the claims team sends to the insurer with the claim.">
+                <ClaimDocSlots docs={documents} onChange={setDocuments} region={region} claimType={claimType} inPatient={inPatient} serviceText={claimServiceText({ packageName, lines, appointmentTitle: selectedAppointment?.title || selectedAppointment?.serviceName || claimToEdit?.appointmentTitle })} invoiceId={selectedInvoiceId || claimToEdit?.invoiceId} scribeSessionId={scribeSessionMatch?.id || claimToEdit?.scribeSessionId} />
+              </Section>
             </div>
           </div>
 
@@ -875,6 +897,8 @@ export default function CreateClaimDrawer({
     </div>
   );
 }
+
+const isINType = (region: "IN" | "US", t: "Cashless" | "Reimbursement") => (region === "IN" ? t : undefined);
 
 function Section({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
   return (
