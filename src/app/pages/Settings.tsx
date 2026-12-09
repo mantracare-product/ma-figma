@@ -48,6 +48,7 @@ import {
   getStoredIntegrationConfig,
 } from "../../lib/integrationsRegistry";
 import IntegrationConfigDrawer from "../components/settings/IntegrationConfigDrawer";
+import IntegrationsPage from "./settings/integrations/IntegrationsPage";
 import { getStoredTeamMembers, saveStoredTeamMembers, cleanLegacyMembers, TEAM_STORE_EVENT, INITIAL_TEAM_MEMBERS } from "../../lib/teamStore";
 import { getStoredServices, updateService, onServicesChanged, Service } from "../../lib/servicesStore";
 import { getStoredVoices, saveStoredVoices, toggleClientVoiceStatus, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
@@ -392,6 +393,7 @@ interface CountryRouting {
   inboundOutbound: "Inbound" | "Outbound" | "Both";
   status: boolean;
   verified: boolean;
+  isTest?: boolean;
 }
 
 interface CountryPricing {
@@ -436,11 +438,11 @@ interface AIModel {
 }
 
 const countries = [
-  { code: "+1", flag: "ðŸ‡ºðŸ‡¸", name: "United States" },
-  { code: "+44", flag: "ðŸ‡¬ðŸ‡§", name: "United Kingdom" },
-  { code: "+91", flag: "ðŸ‡®ðŸ‡³", name: "India" },
-  { code: "+61", flag: "ðŸ‡¦ðŸ‡º", name: "Australia" },
-  { code: "+81", flag: "ðŸ‡¯ðŸ‡µ", name: "Japan" },
+  { code: "+1", flag: "Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸", name: "United States" },
+  { code: "+44", flag: "Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§", name: "United Kingdom" },
+  { code: "+91", flag: "Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³", name: "India" },
+  { code: "+61", flag: "Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº", name: "Australia" },
+  { code: "+81", flag: "Ã°Å¸â€¡Â¯Ã°Å¸â€¡Âµ", name: "Japan" },
 ];
 
 const COUNTRY_ISO_MAP: Record<string, string> = {
@@ -1351,14 +1353,14 @@ export default function Settings() {
       id: org.id,
       name: org.name,
       logo: org.logo,
-      flag: org.locations?.includes("India") || org.name.includes("Mantra") || org.name.includes("DENTAL") || org.name.includes("DERMA") || org.name.includes("Eye") ? "ðŸ‡®ðŸ‡³" : "ðŸ‡ºðŸ‡¸",
+      flag: org.locations?.includes("India") || org.name.includes("Mantra") || org.name.includes("DENTAL") || org.name.includes("DERMA") || org.name.includes("Eye") ? "Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³" : "Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸",
       email: org.email || "contact@mantraassist.com",
       phone: org.phone || "+1 (555) 123-4567",
       industryCategory: org.industryCategory || "Healthcare",
       industry: org.industry || "General Physician",
       location: org.location || (org.locations && org.locations[0]) || "California",
       locations: org.locations || [org.location || "California"],
-      preferredTime: "2:00 PM Â· IST",
+      preferredTime: "2:00 PM Ã‚Â· IST",
       status: org.status || "Active",
       users: 1,
       createdDate: "Oct 01, 26, 04:16 PM",
@@ -1379,8 +1381,8 @@ export default function Settings() {
     industryCategory: "Healthcare",
     industry: "Ophthalmology",
     location: "California",
-    flag: "ðŸ‡®ðŸ‡³",
-    preferredTime: "2:00 PM Â· IST",
+    flag: "Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³",
+    preferredTime: "2:00 PM Ã‚Â· IST",
   });
 
   const handleOpenOrgDrawer = (org: OrganizationDetail) => {
@@ -1424,8 +1426,8 @@ export default function Settings() {
       industryCategory: "Healthcare",
       industry: "Ophthalmology",
       location: "California",
-      flag: "ðŸ‡®ðŸ‡³",
-      preferredTime: "2:00 PM Â· IST",
+      flag: "Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³",
+      preferredTime: "2:00 PM Ã‚Â· IST",
     });
     setShowCreateOrgModal(false);
     toast.success("Organization created successfully");
@@ -1444,7 +1446,7 @@ export default function Settings() {
     email: activeOrganization.email,
     phone: activeOrganization.phone || "",
     countryCode: "+1",
-    countryFlag: "ðŸ‡ºðŸ‡¸",
+    countryFlag: "Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸",
     countryName: "United States",
     website: "https://example.com",
     preferredCallingTime: "14:00",
@@ -1844,7 +1846,7 @@ export default function Settings() {
     select: "List",
     list_select: "List",
     new_list: "List",
-    list_open: "List (Open Â· Tags)",
+    list_open: "List (Open Ã‚Â· Tags)",
     multiselect: "List (Multi)",
     group: "Group Field (Group)",
     group_repeatable: "Group Field (Group)",
@@ -2070,9 +2072,9 @@ export default function Settings() {
     {
       name: "India",
       code: "IN",
-      flag: "ðŸ‡®ðŸ‡³",
+      flag: "Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³",
       currency: "INR",
-      symbol: "â‚¹",
+      symbol: "Ã¢â€šÂ¹",
       setupCost: 4800,
       monthlyCost: 800,
       commitmentMonths: 6,
@@ -2080,7 +2082,7 @@ export default function Settings() {
     {
       name: "United States",
       code: "US",
-      flag: "ðŸ‡ºðŸ‡¸",
+      flag: "Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸",
       currency: "USD",
       symbol: "$",
       setupCost: 60,
@@ -2090,7 +2092,7 @@ export default function Settings() {
     {
       name: "Canada",
       code: "CA",
-      flag: "ðŸ‡¨ðŸ‡¦",
+      flag: "Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦",
       currency: "CAD",
       symbol: "$",
       setupCost: 60,
@@ -2100,9 +2102,9 @@ export default function Settings() {
     {
       name: "United Kingdom",
       code: "GB",
-      flag: "ðŸ‡¬ðŸ‡§",
+      flag: "Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§",
       currency: "GBP",
-      symbol: "Â£",
+      symbol: "Ã‚Â£",
       setupCost: 48,
       monthlyCost: 8,
       commitmentMonths: 6,
@@ -2110,7 +2112,7 @@ export default function Settings() {
     {
       name: "Australia",
       code: "AU",
-      flag: "ðŸ‡¦ðŸ‡º",
+      flag: "Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº",
       currency: "AUD",
       symbol: "$",
       setupCost: 72,
@@ -2151,64 +2153,36 @@ export default function Settings() {
   // Country Routing State
   const [countryRoutings, setCountryRoutings] = useState<CountryRouting[]>([
     {
-      id: 1,
-      label: "Primary US",
-      phoneNumber: "+1 (555) 123-4567",
+      id: 101,
+      label: "Test Line 1",
+      phoneNumber: "+1 (415) 555-0142",
       country: "United States",
-      priority: 20,
+      priority: 10,
       countriesServed: ["United States"],
-      processes: ["Insurance Verification", "Appointment Scheduling"],
-      provider: "VAPI",
-      costIncoming: 0.012,
-      costOutgoing: 0.015,
+      processes: ["Inbound Receptionist"],
+      provider: "MantraAssist",
+      costIncoming: 0,
+      costOutgoing: 0,
       inboundOutbound: "Both",
       status: true,
       verified: true,
+      isTest: true,
     },
     {
-      id: 2,
-      label: "India Support",
-      phoneNumber: "+91 200 2020",
+      id: 102,
+      label: "Test Line 2",
+      phoneNumber: "+91 22 5550 0143",
       country: "India",
-      priority: 30,
-      countriesServed: ["India", "Bahrain", "Spain", "Pakistan"],
-      processes: ["Insurance Verification"],
-      provider: "Twilio",
-      costIncoming: 0.018,
-      costOutgoing: 0.022,
-      inboundOutbound: "Both",
-      status: true,
-      verified: false,
-    },
-    {
-      id: 3,
-      label: "UK Outbound",
-      phoneNumber: "+32 200 2020",
-      country: "UK",
       priority: 5,
-      countriesServed: ["UK"],
+      countriesServed: ["India"],
       processes: ["Follow-up Calls"],
-      provider: "Zadarma",
-      costIncoming: 0.018,
-      costOutgoing: 0.022,
+      provider: "MantraAssist",
+      costIncoming: 0,
+      costOutgoing: 0,
       inboundOutbound: "Both",
       status: true,
-      verified: false,
-    },
-    {
-      id: 4,
-      label: "UAE Line",
-      phoneNumber: "+1 200 2020",
-      country: "UAE",
-      priority: 2,
-      countriesServed: ["UK"],
-      processes: ["Follow-up Calls"],
-      provider: "Zadarma",
-      costIncoming: 0.018,
-      costOutgoing: 0.022,
-      inboundOutbound: "Both",
-      status: true,
-      verified: false,
+      verified: true,
+      isTest: true,
     },
   ]);
   const [showEditRoutingModal, setShowEditRoutingModal] = useState(false);
@@ -2690,7 +2664,7 @@ export default function Settings() {
     // This must load the FB SDK (already common practice for meta-leads-style integrations)
     // and call it with the WhatsApp-specific config_id + response_type: "code".
     if (typeof (window as any).FB === "undefined") {
-      toast.error("Facebook SDK not loaded â€” please refresh and try again.");
+      toast.error("Facebook SDK not loaded Ã¢â‚¬â€ please refresh and try again.");
       return;
     }
 
@@ -2698,7 +2672,7 @@ export default function Settings() {
       (response: any) => {
         if (response.authResponse && response.authResponse.code) {
           // Exchange the auth code server-side for a system user access token,
-          // WABA ID, and phone number ID. This exchange must happen on the backend â€”
+          // WABA ID, and phone number ID. This exchange must happen on the backend Ã¢â‚¬â€
           // never expose the app secret client-side.
           handleMetaSignupCallback(response.authResponse.code);
         } else {
@@ -2753,7 +2727,7 @@ export default function Settings() {
 
       toast.success(`WhatsApp Business connected: ${result.displayPhoneNumber || "New Number"}`);
     } catch (err) {
-      toast.error("Couldn't complete WhatsApp signup â€” please try again.");
+      toast.error("Couldn't complete WhatsApp signup Ã¢â‚¬â€ please try again.");
     }
   };
 
@@ -3320,7 +3294,7 @@ export default function Settings() {
       ],
       twilio: [
         { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal label to identify this connection" },
-        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console â†’ Account Info", type: "password" },
+        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console Ã¢â€ â€™ Account Info", type: "password" },
         { name: "authToken", label: "Auth Token *", type: "password", placeholder: "Enter auth token", tooltip: "Secret key used to authenticate API requests" },
       ],
       "tata-tele": [
@@ -3357,33 +3331,33 @@ export default function Settings() {
           name: "appId",
           label: "App ID *",
           placeholder: "Enter your Meta App ID",
-          tooltip: "Found in Meta Developer Portal â†’ Your App â†’ Settings â†’ Basic"
+          tooltip: "Found in Meta Developer Portal Ã¢â€ â€™ Your App Ã¢â€ â€™ Settings Ã¢â€ â€™ Basic"
         },
         {
           name: "appSecret",
           label: "App Secret *",
           type: "password",
           placeholder: "Enter your Meta App Secret",
-          tooltip: "Found in Meta Developer Portal â†’ Your App â†’ Settings â†’ Basic"
+          tooltip: "Found in Meta Developer Portal Ã¢â€ â€™ Your App Ã¢â€ â€™ Settings Ã¢â€ â€™ Basic"
         },
         {
           name: "pageAccessToken",
           label: "Page Access Token *",
           type: "password",
           placeholder: "Enter your Page Access Token",
-          tooltip: "Generated from Meta Business Suite â†’ System Users â†’ Generate Token. Requires ads_read, leads_retrieval, pages_read_engagement permissions"
+          tooltip: "Generated from Meta Business Suite Ã¢â€ â€™ System Users Ã¢â€ â€™ Generate Token. Requires ads_read, leads_retrieval, pages_read_engagement permissions"
         },
         {
           name: "adAccountId",
           label: "Ad Account ID *",
           placeholder: "act_XXXXXXXXXXXXXXXXX",
-          tooltip: "Found in Meta Ads Manager â†’ Account Overview. Always starts with 'act_'"
+          tooltip: "Found in Meta Ads Manager Ã¢â€ â€™ Account Overview. Always starts with 'act_'"
         },
         {
           name: "pageId",
           label: "Facebook Page ID *",
           placeholder: "Enter your Facebook Page ID",
-          tooltip: "Found in Facebook Page Settings â†’ About â†’ Page ID. Used to route incoming leads to your organization."
+          tooltip: "Found in Facebook Page Settings Ã¢â€ â€™ About Ã¢â€ â€™ Page ID. Used to route incoming leads to your organization."
         },
         {
           name: "webhookVerifyToken",
@@ -3493,9 +3467,9 @@ export default function Settings() {
   const [metaLeadFormsConnectionTested, setMetaLeadFormsConnectionTested] = useState(false);
   const [metaSelectedForms, setMetaSelectedForms] = useState<string[]>([]);
   const [metaMockForms] = useState([
-    { id: "form_001", label: "Patient Intake Form â€” Campaign A" },
-    { id: "form_002", label: "Free Consultation â€” Campaign B" },
-    { id: "form_003", label: "Summer Offer Form â€” Campaign C" },
+    { id: "form_001", label: "Patient Intake Form Ã¢â‚¬â€ Campaign A" },
+    { id: "form_002", label: "Free Consultation Ã¢â‚¬â€ Campaign B" },
+    { id: "form_003", label: "Summer Offer Form Ã¢â‚¬â€ Campaign C" },
   ]);
   // Mailbox Modal State
   const [showMailboxModal, setShowMailboxModal] = useState(false);
@@ -4442,9 +4416,16 @@ export default function Settings() {
         header: "Label",
         minWidth: "140px",
         render: (routing) => (
-          <span className="text-xs font-medium text-slate-800 whitespace-nowrap">
-            {routing.label || "â€”"}
-          </span>
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <span className="text-xs font-medium text-slate-800">
+              {routing.label || "â€”"}
+            </span>
+            {routing.isTest && (
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+                TEST
+              </span>
+            )}
+          </div>
         ),
       },
       {
@@ -4761,12 +4742,16 @@ export default function Settings() {
             setShowEditProcessDropdown(false);
           },
         },
-        {
-          label: "Delete",
-          icon: <Trash2 className="w-3.5 h-3.5" />,
-          isDanger: true,
-          onClick: (row) => handleDeleteRouting(row.id),
-        },
+        ...(routing.isTest
+          ? []
+          : [
+              {
+                label: "Delete",
+                icon: <Trash2 className="w-3.5 h-3.5" />,
+                isDanger: true,
+                onClick: (row: CountryRouting) => handleDeleteRouting(row.id),
+              },
+            ]),
       ];
     };
 
@@ -5188,7 +5173,7 @@ export default function Settings() {
                   align: "left",
                   render: (dept) => (
                     <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      {dept.description || "â€”"}
+                      {dept.description || "Ã¢â‚¬â€"}
                     </span>
                   ),
                 },
@@ -5455,7 +5440,7 @@ export default function Settings() {
                   align: "center",
                   render: (u) => (
                     <span className="inline-flex items-center gap-1 text-xs text-slate-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      <span className="text-amber-500">ðŸ”‘</span> {(u as any).credits || "0 / 0"}
+                      <span className="text-amber-500">Ã°Å¸â€â€˜</span> {(u as any).credits || "0 / 0"}
                     </span>
                   ),
                 },
@@ -5816,23 +5801,23 @@ export default function Settings() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-4">
                           <div>
                             <p className="text-xs font-medium text-slate-500">Street Address</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street || "â€”"}</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.street || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
                             <p className="text-xs font-medium text-slate-500">City</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city || "â€”"}</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.city || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
                             <p className="text-xs font-medium text-slate-500">State / Province</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state || "â€”"}</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.state || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
                             <p className="text-xs font-medium text-slate-500">Postal Code</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode || "â€”"}</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.postalCode || "Ã¢â‚¬â€"}</p>
                           </div>
                           <div>
                             <p className="text-xs font-medium text-slate-500">Country</p>
-                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country || "â€”"}</p>
+                            <p className="text-sm font-medium text-slate-900 mt-1">{billingAddress.country || "Ã¢â‚¬â€"}</p>
                           </div>
                         </div>
                       )
@@ -6265,7 +6250,7 @@ export default function Settings() {
                     <div className="border border-[#E5E7EB] rounded-xl p-6 bg-white">
                       <div className="flex items-center justify-between mb-2">
                         <h3 className="text-base font-bold text-[#111827]" style={{ fontFamily: 'DM Sans, sans-serif' }}>Team credit usage</h3>
-                        <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 â€“ Jan 17, 2027</span>
+                        <span className="text-[13px] text-[#6B7280]" style={{ fontFamily: 'Outfit, sans-serif' }}>Jan 17, 2026 Ã¢â‚¬â€œ Jan 17, 2027</span>
                       </div>
                       {/* Total usage row */}
                       <div className="flex items-center gap-4 mt-4">
@@ -6953,7 +6938,7 @@ export default function Settings() {
                         },
                         {
                           q: "How are credits counted for each feature?",
-                          a: "Each feature deducts credits based on usage â€” for example, one outbound voice call may consume 3 credits, one text message consumes 1 credit, and one webform submission consumes 2 credits. You can view the full breakdown by visiting the Credit Transactions tab."
+                          a: "Each feature deducts credits based on usage Ã¢â‚¬â€ for example, one outbound voice call may consume 3 credits, one text message consumes 1 credit, and one webform submission consumes 2 credits. You can view the full breakdown by visiting the Credit Transactions tab."
                         },
                         {
                           q: "Can I allocate specific credits to individual team members?",
@@ -7281,7 +7266,7 @@ export default function Settings() {
                             className="text-xs text-gray-500 font-medium truncate mt-0.5"
                             style={{ fontFamily: 'DM Sans, sans-serif' }}
                           >
-                            {model.provider} Â· {model.contextWindow}
+                            {model.provider} Ã‚Â· {model.contextWindow}
                           </p>
                         </div>
                       </div>
@@ -7359,7 +7344,7 @@ export default function Settings() {
                               className="text-xs text-gray-500 font-medium truncate mt-0.5"
                               style={{ fontFamily: 'DM Sans, sans-serif' }}
                             >
-                              {voice.language || "English"} Â· {voice.accent || getNationality(voice.country)} Â· {voice.gender} Â· {voice.tone}
+                              {voice.language || "English"} Ã‚Â· {voice.accent || getNationality(voice.country)} Ã‚Â· {voice.gender} Ã‚Â· {voice.tone}
                             </p>
                           </div>
                         </div>
@@ -7652,7 +7637,7 @@ export default function Settings() {
                             : field.inputType === "new_list"
                               ? "List"
                               : field.inputType === "list_open"
-                                ? "List (Open Â· Tags)"
+                                ? "List (Open Ã‚Â· Tags)"
                                 : isListField
                                   ? field.selectionMode === "multiple" || field.inputType === "multiselect"
                                     ? "List (Multi)"
@@ -7849,7 +7834,7 @@ export default function Settings() {
                     header: "Description",
                     render: (sec) => (
                       <span className="text-gray-500 truncate max-w-[200px] inline-block" title={sec.description || ""}>
-                        {sec.description || <span className="text-gray-300 italic">â€”</span>}
+                        {sec.description || <span className="text-gray-300 italic">Ã¢â‚¬â€</span>}
                       </span>
                     ),
                   },
@@ -7934,349 +7919,50 @@ export default function Settings() {
 
         {/* Integrations Tab */}
         {activeTab === "integrations" && (
-          <div className="space-y-6">
-            {/* PageTopBar with Integration Type Dropdown & Search */}
-            <PageTopBar
-              leftElement={
-                <div className="relative">
-                  <select
-                    value={integrationTab}
-                    onChange={(e) =>
-                      setIntegrationTab(
-                        e.target.value as "telephony" | "ehr" | "crm" | "mailbox" | "sms" | "marketing"
-                      )
-                    }
-                    className="h-9 pl-3 pr-8 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer transition-colors"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                    aria-label="Integration Type"
-                  >
-                    <option value="telephony">Telephony</option>
-                    <option value="ehr">EHR</option>
-                    <option value="crm">CRM / Data Source</option>
-                    <option value="mailbox">Mailbox</option>
-                    <option value="sms">SMS</option>
-                    <option value="marketing">Marketing</option>
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
+          <IntegrationsPage
+            integrations={integrations}
+            selectedIntegrationId={urlTab === "integrations" ? urlSubtab : undefined}
+            phoneRows={countryRoutings}
+            phoneNumbersTableNode={renderPhoneNumbersSection()}
+            onOpenExistingConfig={(integrationId) => {
+              const integration = integrations.find((i) => i.id === integrationId);
+              if (!integration) return;
+              if (integration.category === "mailbox") {
+                setSelectedMailboxProvider(integration.id as any);
+                setShowMailboxModal(true);
+              } else if (integration.category === "sms") {
+                setShowSMSModal(true);
+              } else if (integration.category === "marketing") {
+                if (integration.connected) handleManageIntegration(integration);
+                else handleConnectIntegration(integration);
+              } else {
+                const def = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
+                if (def) {
+                  setSelectedRegistryDef(def);
+                  setIsRegistryDrawerOpen(true);
+                } else if (integration.connected) {
+                  handleManageIntegration(integration);
+                } else {
+                  handleConnectIntegration(integration);
+                }
               }
-              showSearch={integrationTab !== "telephony"}
-              searchQuery={integrationSearchQuery}
-              onSearchChange={setIntegrationSearchQuery}
-              searchPlaceholder="Search integrations (e.g. Cliniko, Healthie, Phorest, Epic)..."
-              filterPresets={[
-                { id: "telephony", label: "Telephony", isActive: integrationTab === "telephony", onClick: () => setIntegrationTab("telephony") },
-                { id: "ehr", label: "EHR", isActive: integrationTab === "ehr", onClick: () => setIntegrationTab("ehr") },
-                { id: "crm", label: "CRM / Data Source", isActive: integrationTab === "crm", onClick: () => setIntegrationTab("crm") },
-                { id: "mailbox", label: "Mailbox", isActive: integrationTab === "mailbox", onClick: () => setIntegrationTab("mailbox") },
-                { id: "sms", label: "SMS", isActive: integrationTab === "sms", onClick: () => setIntegrationTab("sms") },
-                { id: "marketing", label: "Marketing", isActive: integrationTab === "marketing", onClick: () => setIntegrationTab("marketing") },
-              ]}
-              filterFields={[
-                {
-                  id: "category",
-                  label: "Integration Type",
-                  type: "select",
-                  value: integrationTab,
-                  onChange: (val) =>
-                    setIntegrationTab(
-                      (val || "telephony") as "telephony" | "ehr" | "crm" | "mailbox" | "sms" | "marketing"
-                    ),
-                  options: [
-                    { label: "Telephony", value: "telephony" },
-                    { label: "EHR", value: "ehr" },
-                    { label: "CRM / Data Source", value: "crm" },
-                    { label: "Mailbox", value: "mailbox" },
-                    { label: "SMS", value: "sms" },
-                    { label: "Marketing", value: "marketing" },
-                  ],
-                },
-              ]}
-              secondaryActions={
-                integrationTab !== "telephony" ? (
-                  <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
-                    {
-                      integrations.filter(
-                        (int) =>
-                          int.category === integrationTab &&
-                          (int.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
-                            int.description.toLowerCase().includes(integrationSearchQuery.toLowerCase()))
-                      ).length
-                    }{" "}
-                    integrations available
-                  </span>
-                ) : undefined
-              }
-            />
-
-            {/* Integration Cards */}
-            {integrationTab === "telephony" ? (
-              <div className="space-y-6">
-                {renderPhoneNumbersSection()}
-              </div>
-            ) : (
-                  <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {(() => {
-                    const filteredList = integrations.filter((integration) => {
-                      const matchesCategory = integration.category === integrationTab;
-                      const matchesSearch = !integrationSearchQuery.trim() ||
-                        integration.name.toLowerCase().includes(integrationSearchQuery.toLowerCase()) ||
-                        integration.description.toLowerCase().includes(integrationSearchQuery.toLowerCase());
-                      return matchesCategory && matchesSearch;
-                    });
-
-                    if (filteredList.length === 0) {
-                      return (
-                        <div className="col-span-full p-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-2">
-                          <p className="text-xs font-semibold text-slate-700">No integrations found</p>
-                          <p className="text-xs text-slate-400">
-                            No integration matches &quot;{integrationSearchQuery}&quot;. Try searching for Cliniko, Healthie, or Phorest.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setIntegrationSearchQuery("")}
-                            className="text-xs font-semibold text-slate-900 underline hover:no-underline mt-2 cursor-pointer"
-                          >
-                            Clear search query
-                          </button>
-                        </div>
-                      );
-                    }
-
-                    const customIconIds = new Set([
-                      "gmail",
-                      "outlook",
-                      "twilio-sms",
-                      "cliniko",
-                      "healthie",
-                      "epic",
-                      "athena",
-                      "phorest",
-                      "meta-leads",
-                      "whatsapp-business",
-                    ]);
-
-                    return filteredList.map((integration) => {
-                      const registryDef = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
-                      const storedConfig = registryDef ? getStoredIntegrationConfig(integration.id) : null;
-
-                      return (
-                        <div
-                          key={integration.id}
-                          className="flex items-center justify-between gap-4 p-5 bg-card rounded-xl border border-border hover:border-primary/30 transition-colors"
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            {/* Provider Logo */}
-                            {integration.id === "gmail" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-white border border-border flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 48 48" className="w-6 h-6">
-                                  <path fill="#EA4335" d="M24 20.3L6 8H42L24 20.3Z" />
-                                  <path fill="#34A853" d="M42 8V40H30V27.7L24 31.7L18 27.7V40H6V8L24 20.3L42 8Z" opacity="0" />
-                                  <path fill="#4285F4" d="M6 8L24 20.3L42 8H6Z" />
-                                  <path fill="#FBBC05" d="M6 8V40H18V27.7L24 31.7L30 27.7V40H42V8L24 20.3L6 8Z" />
-                                  <path fill="#EA4335" d="M6 40V8L18 16V27.7L6 40Z" />
-                                  <path fill="#34A853" d="M42 40V8L30 16V27.7L42 40Z" />
-                                  <path fill="#4285F4" d="M18 16L6 8H18V16Z" opacity="0" />
-                                  <path fill="#FBBC05" d="M30 16L42 8H30V16Z" opacity="0" />
-                                  <g>
-                                    <path fill="#EA4335" d="M6 8v32h12V27.7L6 8z" />
-                                    <path fill="#34A853" d="M42 8v32H30V27.7L42 8z" />
-                                    <path fill="#4285F4" d="M6 8l18 12.3L42 8H6z" />
-                                    <path fill="#FBBC05" d="M18 27.7V40h12V27.7L24 31.7l-6-4z" />
-                                  </g>
-                                </svg>
-                              </div>
-                            )}
-                            {integration.id === "outlook" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-white border border-border flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 48 48" className="w-6 h-6">
-                                  <path fill="#0078D4" d="M28 6h14v8H28z" />
-                                  <path fill="#0078D4" d="M28 16h14v8H28z" />
-                                  <path fill="#0078D4" d="M28 26h14v8H28z" />
-                                  <path fill="#0078D4" d="M28 36h14v8H28z" />
-                                  <path fill="#0078D4" d="M6 12h20v26a2 2 0 01-2 2H8a2 2 0 01-2-2V12z" />
-                                  <circle cx="16" cy="25" r="7" fill="#fff" />
-                                  <ellipse cx="16" cy="25" rx="5" ry="6" fill="#fff" />
-                                  <path fill="#0078D4" d="M6 12h20v5H6z" />
-                                  <rect x="6" y="12" width="20" height="5" fill="#106EBE" />
-                                  <ellipse cx="16" cy="26" rx="5" ry="6" fill="white" />
-                                </svg>
-                              </div>
-                            )}
-                            {integration.id === "twilio-sms" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#F22F46] flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 48 48" className="w-6 h-6" fill="white">
-                                  <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="4" />
-                                  <circle cx="17" cy="17" r="3" fill="white" />
-                                  <circle cx="31" cy="17" r="3" fill="white" />
-                                  <circle cx="17" cy="31" r="3" fill="white" />
-                                  <circle cx="31" cy="31" r="3" fill="white" />
-                                </svg>
-                              </div>
-                            )}
-                            {integration.id === "cliniko" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#2B4B80] flex items-center justify-center shadow-xs">
-                                <span className="text-white font-extrabold text-lg tracking-tight font-display">C</span>
-                              </div>
-                            )}
-                            {integration.id === "healthie" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#764ABC] flex items-center justify-center shadow-xs">
-                                <span className="text-white font-extrabold text-lg tracking-tight font-display">H</span>
-                              </div>
-                            )}
-                            {integration.id === "epic" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#990000] flex items-center justify-center shadow-xs">
-                                <span className="text-white font-extrabold text-lg tracking-tight font-display">E</span>
-                              </div>
-                            )}
-                            {integration.id === "athena" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#582C83] flex items-center justify-center shadow-xs">
-                                <span className="text-white font-extrabold text-lg tracking-tight font-display">A</span>
-                              </div>
-                            )}
-                            {integration.id === "phorest" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#0F5A47] flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
-                                  <rect width="32" height="32" rx="8" fill="#0F5A47" />
-                                  <path d="M10 24V8h6.5a5.5 5.5 0 0 1 0 11H14v5h-4z" fill="white" />
-                                  <circle cx="21" cy="11" r="2.5" fill="#34D399" />
-                                </svg>
-                              </div>
-                            )}
-                            {integration.id === "meta-leads" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#1877F2] flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="white">
-                                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                                </svg>
-                              </div>
-                            )}
-                            {integration.id === "whatsapp-business" && (
-                              <div className="w-10 h-10 flex-shrink-0 rounded-lg bg-[#25D366] flex items-center justify-center shadow-sm">
-                                <svg viewBox="0 0 24 24" className="w-6 h-6" fill="white">
-                                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 00-5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                                </svg>
-                              </div>
-                            )}
-                            {!customIconIds.has(integration.id) && (
-                              <div
-                                className="w-10 h-10 flex-shrink-0 rounded-lg flex items-center justify-center shadow-xs text-white font-extrabold text-lg tracking-tight font-display"
-                                style={{ backgroundColor: registryDef?.brandColor || "#475569" }}
-                              >
-                                {integration.name.charAt(0).toUpperCase()}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <h3 className="font-semibold text-sm text-foreground truncate">{integration.name}</h3>
-                                {integration.connected ? (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                    Connected
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground">
-                                    Not Connected
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{integration.description}</p>
-                              {integration.connected && storedConfig && (
-                                <p className="text-[11px] text-slate-500 mt-1">
-                                  Sync: {formatSyncSchedule(storedConfig)}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex-shrink-0">
-                            {integration.category === "mailbox" ? (
-                              integration.connected ? (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedMailboxProvider(integration.id as any);
-                                    setShowMailboxModal(true);
-                                  }}
-                                >
-                                  Manage
-                                </Button>
-                              ) : (
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedMailboxProvider(integration.id as any);
-                                    setShowMailboxModal(true);
-                                  }}
-                                >
-                                  Connect
-                                </Button>
-                              )
-                            ) : integration.category === "sms" ? (
-                              integration.connected ? (
-                                <Button variant="outline" size="sm">Manage</Button>
-                              ) : (
-                                <Button variant="primary" size="sm" onClick={() => setShowSMSModal(true)}>
-                                  Connect
-                                </Button>
-                              )
-                            ) : integration.category === "marketing" ? (
-                              integration.connected ? (
-                                <Button variant="outline" size="sm" onClick={() => handleManageIntegration(integration)}>
-                                  Manage
-                                </Button>
-                              ) : (
-                                <Button variant="primary" size="sm" onClick={() => handleConnectIntegration(integration)}>
-                                  <LinkIcon className="w-4 h-4" />
-                                  Connect
-                                </Button>
-                              )
-                            ) : integration.connected ? (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  const def = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
-                                  if (def) {
-                                    setSelectedRegistryDef(def);
-                                    setIsRegistryDrawerOpen(true);
-                                  } else {
-                                    handleManageIntegration(integration);
-                                  }
-                                }}
-                              >
-                                Manage
-                              </Button>
-                            ) : (
-                              <Button
-                                variant="primary"
-                                size="sm"
-                                onClick={() => {
-                                  const def = INTEGRATIONS_REGISTRY.find((d) => d.id === integration.id);
-                                  if (def) {
-                                    setSelectedRegistryDef(def);
-                                    setIsRegistryDrawerOpen(true);
-                                  } else {
-                                    handleConnectIntegration(integration);
-                                  }
-                                }}
-                              >
-                                <LinkIcon className="w-4 h-4" />
-                                Connect
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              </div>
-            )}
-          </div>
+            }}
+            onBuyNumber={() => setShowBuyNumberModal(true)}
+            onAddNumber={() => {
+              setSipTrunkProvider("Twilio");
+              setSipTrunkDirection(numbersDirectionTab === "inbound" ? "inbound" : "outbound");
+              setSipTrunkLabel("");
+              setSipTrunkPriority(1);
+              setSipTrunkCountryCode("US");
+              setSipTrunkPhoneNumber("");
+              setSipTrunkUsername("");
+              setSipTrunkPassword("");
+              setSipTrunkShowPassword(false);
+              setShowAddCountryModal(true);
+            }}
+          />
         )}
 
-        {/* Reception Tab */}
         {activeTab === "reception" && <ReceptionSettingsTab />}
         {/* Unified Integration Capability & Sync Config Drawer */}
         <IntegrationConfigDrawer
@@ -8402,12 +8088,12 @@ export default function Settings() {
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, flag: e.target.value })}
                   className="w-full px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-gray-900"
                 >
-                  <option value="ðŸ‡®ðŸ‡³">ðŸ‡®ðŸ‡³ India</option>
-                  <option value="ðŸ‡ºðŸ‡¸">ðŸ‡ºðŸ‡¸ United States</option>
-                  <option value="ðŸ‡¬ðŸ‡§">ðŸ‡¬ðŸ‡§ United Kingdom</option>
-                  <option value="ðŸ‡¨ðŸ‡¦">ðŸ‡¨ðŸ‡¦ Canada</option>
-                  <option value="ðŸ‡¦ðŸ‡º">ðŸ‡¦ðŸ‡º Australia</option>
-                  <option value="ðŸ‡¦ðŸ‡ª">ðŸ‡¦ðŸ‡ª UAE</option>
+                  <option value="Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³">Ã°Å¸â€¡Â®Ã°Å¸â€¡Â³ India</option>
+                  <option value="Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸ United States</option>
+                  <option value="Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§ United Kingdom</option>
+                  <option value="Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦ Canada</option>
+                  <option value="Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº">Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº Australia</option>
+                  <option value="Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âª">Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âª UAE</option>
                 </select>
               </div>
 
@@ -8418,7 +8104,7 @@ export default function Settings() {
                 <Input
                   value={newOrgFormData.preferredTime}
                   onChange={(e) => setNewOrgFormData({ ...newOrgFormData, preferredTime: e.target.value })}
-                  placeholder="2:00 PM Â· IST"
+                  placeholder="2:00 PM Ã‚Â· IST"
                 />
               </div>
             </div>
@@ -9317,7 +9003,7 @@ export default function Settings() {
 
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                       <p className="text-sm text-gray-700">
-                        Free US phone numbers â€¢ Up to 10 per account â€” Only US area codes are supported. For international numbers, use the import options above.
+                        Free US phone numbers Ã¢â‚¬Â¢ Up to 10 per account Ã¢â‚¬â€ Only US area codes are supported. For international numbers, use the import options above.
                       </p>
                     </div>
 
@@ -9448,9 +9134,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, twilioCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">ðŸ‡ºðŸ‡¸</option>
-                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
-                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
+                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
                         </select>
                         <input
                           type="text"
@@ -9557,9 +9243,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, vonageCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">ðŸ‡ºðŸ‡¸</option>
-                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
-                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
+                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
                         </select>
                         <input
                           type="text"
@@ -9650,9 +9336,9 @@ export default function Settings() {
                           onChange={(e) => setBuyNumberFormData({ ...buyNumberFormData, telnyxCountryCode: e.target.value })}
                           className="px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-gray-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none"
                         >
-                          <option value="US">ðŸ‡ºðŸ‡¸</option>
-                          <option value="UK">ðŸ‡¬ðŸ‡§</option>
-                          <option value="CA">ðŸ‡¨ðŸ‡¦</option>
+                          <option value="US">Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸</option>
+                          <option value="UK">Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§</option>
+                          <option value="CA">Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦</option>
                         </select>
                         <input
                           type="text"
@@ -10480,7 +10166,7 @@ export default function Settings() {
                           />
                         </div>
 
-                        {/* Base URL / Webhook URL â€” key and label depend on integration type */}
+                        {/* Base URL / Webhook URL Ã¢â‚¬â€ key and label depend on integration type */}
                         <div>
                           <label className="block text-sm font-medium mb-2">
                             {selectedIntegration.id === "custom-webhook" ? "Webhook URL" : "Base URL"}
@@ -10507,7 +10193,7 @@ export default function Settings() {
                           />
                         </div>
 
-                        {/* Allowed Methods â€” Custom API only */}
+                        {/* Allowed Methods Ã¢â‚¬â€ Custom API only */}
                         {selectedIntegration.id !== "custom-webhook" && (
                           <div>
                             <label className="block text-sm font-medium mb-2">Allowed Methods</label>
@@ -10621,7 +10307,7 @@ export default function Settings() {
                             </Tooltip>
                           </div>
 
-                          {/* Step 1 â€” JSON paste area */}
+                          {/* Step 1 Ã¢â‚¬â€ JSON paste area */}
                           <div className="space-y-2">
                             <textarea
                               value={sampleJson}
@@ -10643,7 +10329,7 @@ export default function Settings() {
                                   });
                                   toast.success(`${keys.length} field${keys.length !== 1 ? 's' : ''} detected`);
                                 } catch {
-                                  toast.error("Invalid JSON â€” please check and try again");
+                                  toast.error("Invalid JSON Ã¢â‚¬â€ please check and try again");
                                 }
                               }}
                               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl transition-colors"
@@ -10652,7 +10338,7 @@ export default function Settings() {
                             </button>
                           </div>
 
-                          {/* Step 2 â€” Auto-generated rows */}
+                          {/* Step 2 Ã¢â‚¬â€ Auto-generated rows */}
                           {(() => {
                             const fieldMappings: Array<{ key: string; label: string }> = (() => {
                               try {
@@ -10675,11 +10361,11 @@ export default function Settings() {
                                 <div className="border border-border rounded-xl overflow-hidden divide-y divide-border">
                                   {fieldMappings.map((mapping: any, index: number) => (
                                     <div key={index} className="flex items-center gap-3 px-3 py-2.5 bg-card">
-                                      {/* Key â€” read-only */}
+                                      {/* Key Ã¢â‚¬â€ read-only */}
                                       <div className="flex-1 px-3 py-2 bg-muted/50 border border-border rounded-lg text-sm font-mono text-muted-foreground select-all">
                                         {mapping.key || <span className="italic opacity-50">key</span>}
                                       </div>
-                                      {/* Label â€” editable */}
+                                      {/* Label Ã¢â‚¬â€ editable */}
                                       <input
                                         type="text"
                                         placeholder="e.g. Patient Record"
@@ -10896,7 +10582,7 @@ export default function Settings() {
                         <p className="text-sm font-semibold text-blue-900">Webhook Endpoint (Auto-generated)</p>
                       </div>
                       <p className="text-xs text-blue-700">
-                        After saving, register this URL in Meta Developer Portal → Webhooks:
+                        After saving, register this URL in Meta Developer Portal â†’ Webhooks:
                       </p>
                       <div className="flex items-center gap-2 bg-white border border-blue-200 rounded-lg px-3 py-2">
                         <code className="text-xs text-blue-800 flex-1 break-all">
@@ -10938,7 +10624,7 @@ export default function Settings() {
                                     {num.displayPhoneNumber}
                                   </p>
                                   <p className="text-xs text-green-700 mt-0.5">
-                                    WABA ID: {num.wabaId || "WABA-META-CLOUD"} · Managed via Meta
+                                    WABA ID: {num.wabaId || "WABA-META-CLOUD"} Â· Managed via Meta
                                   </p>
                                 </div>
                               </div>
@@ -11756,7 +11442,7 @@ export default function Settings() {
           title={
             <div className="flex items-center gap-3">
               <span className="font-semibold text-base text-foreground">Mailbox Settings</span>
-              <span className="text-muted-foreground hover:text-foreground cursor-pointer text-xs">📌</span>
+              <span className="text-muted-foreground hover:text-foreground cursor-pointer text-xs">ðŸ“Œ</span>
             </div>
           }
           footer={
@@ -11787,7 +11473,7 @@ export default function Settings() {
           title={
             <div className="flex items-center gap-2">
               <span className="font-semibold text-base text-foreground">Configure Folders</span>
-              <span className="text-muted-foreground text-xs">📌</span>
+              <span className="text-muted-foreground text-xs">ðŸ“Œ</span>
             </div>
           }
           footer={
@@ -11840,7 +11526,7 @@ export default function Settings() {
 
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-foreground font-medium">
-                      <span className="w-3.5 h-3.5 flex items-center justify-center border border-border rounded text-[10px] leading-none text-muted-foreground font-bold">−</span>
+                      <span className="w-3.5 h-3.5 flex items-center justify-center border border-border rounded text-[10px] leading-none text-muted-foreground font-bold">âˆ’</span>
                       <input
                         type="checkbox"
                         checked={folderSyncAllMail && folderSyncImportant && folderSyncStarred && folderSyncSent && folderSyncDrafts && folderSyncSpam && folderSyncBin}
@@ -12159,7 +11845,7 @@ export default function Settings() {
               {/* Meta Info Row */}
               <div className="px-4 pb-2">
                 <p className="text-xs text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                  {selectedVoiceForPreview.gender} · {selectedVoiceForPreview.country} · {selectedVoiceForPreview.tone} · {selectedVoiceForPreview.age}
+                  {selectedVoiceForPreview.gender} Â· {selectedVoiceForPreview.country} Â· {selectedVoiceForPreview.tone} Â· {selectedVoiceForPreview.age}
                 </p>
               </div>
 
@@ -12330,7 +12016,7 @@ export default function Settings() {
                             <Play className="w-4 h-4 text-gray-500" />
                           </div>
                           {hoveredCarouselVoice ? (
-                            <p className="text-xs text-gray-500">{hoveredCarouselVoice.gender} · {hoveredCarouselVoice.country}</p>
+                            <p className="text-xs text-gray-500">{hoveredCarouselVoice.gender} Â· {hoveredCarouselVoice.country}</p>
                           ) : (
                             <p className="text-xs text-gray-500">Hover a card to preview</p>
                           )}
@@ -12449,7 +12135,7 @@ export default function Settings() {
                           Start Recording
                         </button>
                       </div>
-                      <p className="text-[11px] text-muted-foreground mt-1.5">Maximum file size: 10 MB • Supported formats: WAV, MP3</p>
+                      <p className="text-[11px] text-muted-foreground mt-1.5">Maximum file size: 10 MB â€¢ Supported formats: WAV, MP3</p>
                     </div>
 
                     {/* Create Button */}
@@ -12508,13 +12194,13 @@ export default function Settings() {
               </div>
             </div>
 
-            {/* 1 credit = 12¢ */}
+            {/* 1 credit = 12Â¢ */}
             <div className="flex items-start gap-3 p-4 bg-white border border-border rounded-lg">
               <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                 <Check className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h4 className="font-semibold text-sm mb-1">1 credit = 12¢</h4>
+                <h4 className="font-semibold text-sm mb-1">1 credit = 12Â¢</h4>
                 <p className="text-sm text-muted-foreground">
                   Each credit costs 12 cents, making it easy to understand your costs.
                 </p>
@@ -12613,7 +12299,7 @@ export default function Settings() {
           />
         )}
 
-        {/* ── Add Contact Category Modal ── */}
+        {/* â”€â”€ Add Contact Category Modal â”€â”€ */}
         {isAddCategoryModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
             <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-150">
@@ -12832,7 +12518,7 @@ export default function Settings() {
                       const value = e.target.value.replace(/\D/g, '');
                       setNewPaymentData({ ...newPaymentData, cvv: value });
                     }}
-                    placeholder="•••"
+                    placeholder="â€¢â€¢â€¢"
                     maxLength={4}
                   />
                 </div>
@@ -12984,7 +12670,7 @@ export default function Settings() {
                     ))}
                   </div>
 
-                  {/* Tab content — scrollable */}
+                  {/* Tab content â€” scrollable */}
                   <div className="flex-1 overflow-y-auto">
                     {memberUsageTab === "breakdown" && (
                       <div className="p-6">
@@ -13027,17 +12713,17 @@ export default function Settings() {
                         {/* Scrollable rows with mock data */}
                         <div className="flex-1 overflow-y-auto divide-y divide-[#F3F4F6]">
                           {[
-                            { date: "26 May 2026, 2:23 PM", description: "Voice Call — Outbound to +91-9876543210", credits: 3 },
-                            { date: "25 May 2026, 11:05 AM", description: "Text Message — Campaign: May Followup", credits: 1 },
-                            { date: "24 May 2026, 9:40 AM", description: "Webform Submission — Contact Us Form", credits: 2 },
-                            { date: "23 May 2026, 4:15 PM", description: "Chatbot Conversation — Lead Qualifier Bot", credits: 1 },
-                            { date: "22 May 2026, 3:00 PM", description: "Voice Call — Outbound to +91-9123456789", credits: 3 },
-                            { date: "21 May 2026, 10:30 AM", description: "Text Message — Appointment Reminder", credits: 1 },
+                            { date: "26 May 2026, 2:23 PM", description: "Voice Call â€” Outbound to +91-9876543210", credits: 3 },
+                            { date: "25 May 2026, 11:05 AM", description: "Text Message â€” Campaign: May Followup", credits: 1 },
+                            { date: "24 May 2026, 9:40 AM", description: "Webform Submission â€” Contact Us Form", credits: 2 },
+                            { date: "23 May 2026, 4:15 PM", description: "Chatbot Conversation â€” Lead Qualifier Bot", credits: 1 },
+                            { date: "22 May 2026, 3:00 PM", description: "Voice Call â€” Outbound to +91-9123456789", credits: 3 },
+                            { date: "21 May 2026, 10:30 AM", description: "Text Message â€” Appointment Reminder", credits: 1 },
                           ].map((evt, i) => (
                             <div key={i} className="grid grid-cols-[1fr_2fr_auto] gap-4 items-start px-6 py-3">
                               <p className="text-[12px] text-[#6B7280]" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.date}</p>
                               <p className="text-[12px] text-[#374151]" style={{ fontFamily: "Outfit, sans-serif" }}>{evt.description}</p>
-                              <p className="text-[12px] text-[#9CA3AF] text-right whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>−{evt.credits} {evt.credits === 1 ? 'credit' : 'credits'}</p>
+                              <p className="text-[12px] text-[#9CA3AF] text-right whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif" }}>âˆ’{evt.credits} {evt.credits === 1 ? 'credit' : 'credits'}</p>
                             </div>
                           ))}
                         </div>

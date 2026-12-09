@@ -1,0 +1,297 @@
+import { INTEGRATIONS_REGISTRY, type SyncCapability } from "../../../../lib/integrationsRegistry";
+
+export type MarketplaceCategoryId =
+  | "all"
+  | "telephony"
+  | "ehr"
+  | "crm"
+  | "mailbox"
+  | "sms"
+  | "marketing";
+
+export const RECOMMENDED_INTEGRATION_IDS: readonly string[] = [
+  "cliniko",
+  "healthie",
+  "gmail",
+  "whatsapp-business",
+];
+
+export const CATEGORY_DEFINITIONS: {
+  id: Exclude<MarketplaceCategoryId, "all">;
+  label: string;
+  subtitle: string;
+}[] = [
+  { id: "telephony", label: "Telephony", subtitle: "Numbers, routing and providers" },
+  { id: "ehr", label: "EHR", subtitle: "Patient records and scheduling" },
+  { id: "crm", label: "CRM / Data Source", subtitle: "Leads, deals and contacts" },
+  { id: "mailbox", label: "Mailbox", subtitle: "Email sync into your CRM" },
+  { id: "sms", label: "SMS", subtitle: "Reminders and missed-call text-back" },
+  { id: "marketing", label: "Marketing", subtitle: "Ad leads and WhatsApp" },
+];
+
+export const CATEGORY_LABEL_MAP: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
+  telephony: "Telephony",
+  ehr: "EHR",
+  crm: "CRM / Data Source",
+  mailbox: "Mailbox",
+  sms: "SMS",
+  marketing: "Marketing",
+};
+
+export type AuthKind = "key" | "oauth" | "login" | "smtp";
+
+export interface IntegrationPresentationalMeta {
+  setup: string;
+  auth: AuthKind;
+  authLabel: string;
+  syncKind: "hybrid" | "polling" | "webhook" | "live";
+  letter: string;
+  color: string;
+}
+
+const AUTH_LABELS: Record<AuthKind, string> = {
+  key: "API key",
+  oauth: "OAuth (one click)",
+  login: "Username and password",
+  smtp: "Server login",
+};
+
+export const SYNC_LABELS: Record<IntegrationPresentationalMeta["syncKind"], string> = {
+  hybrid: "Two-way sync",
+  polling: "Scheduled sync",
+  webhook: "Real-time",
+  live: "Live calls",
+};
+
+export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
+  // Telephony
+  twilio: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "T", color: "#E11D48" },
+  "tata-tele": { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "T", color: "#1D4ED8" },
+  exotel: { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "E", color: "#0F766E" },
+  zadarma: { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "Z", color: "#B45309" },
+  "other-telephony": { setup: "~15 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "O", color: "#475569" },
+
+  // EHR
+  cliniko: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "C", color: "#1E3A8A" },
+  healthie: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "H", color: "#7E22CE" },
+  mantracare: { setup: "~3 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "M", color: "#334155" },
+  epic: { setup: "~20 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "E", color: "#991B1B" },
+  athena: { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "A", color: "#6D28D9" },
+
+  // CRM / Data Source
+  phorest: { setup: "~5 min", auth: "login", authLabel: AUTH_LABELS.login, syncKind: "polling", letter: "P", color: "#BE185D" },
+  bitrix24: { setup: "~3 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "polling", letter: "B", color: "#0369A1" },
+  hubspot: { setup: "~3 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "hybrid", letter: "H", color: "#C2410C" },
+  salesforce: { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "hybrid", letter: "S", color: "#0369A1" },
+  "custom-api": { setup: "~15 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "polling", letter: "API", color: "#334155" },
+  "custom-webhook": { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "webhook", letter: "W", color: "#334155" },
+
+  // Mailbox
+  gmail: { setup: "~2 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "hybrid", letter: "G", color: "#B91C1C" },
+  outlook: { setup: "~2 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "hybrid", letter: "O", color: "#1D4ED8" },
+  imap: { setup: "~10 min", auth: "smtp", authLabel: AUTH_LABELS.smtp, syncKind: "polling", letter: "I", color: "#475569" },
+
+  // SMS
+  "twilio-sms": { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "hybrid", letter: "T", color: "#E11D48" },
+
+  // Marketing
+  "meta-leads": { setup: "~5 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "M", color: "#1456f0" },
+  "whatsapp-business": { setup: "~10 min", auth: "oauth", authLabel: AUTH_LABELS.oauth, syncKind: "webhook", letter: "W", color: "#047857" },
+};
+
+export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
+  telephony:
+    "Use this provider for the numbers your AI agents answer and call from. Calls are routed by priority and country, recorded, and transcribed into Call Logs, so every conversation is searchable.",
+  ehr:
+    "Let your AI receptionist work directly with patient records. It looks up clients, books and moves appointments, sends reminders, and writes call notes back, so your front desk stops re-typing what the agent already captured.",
+  crm:
+    "Turn every call into a lead or deal automatically. Contacts stay in sync both ways, call activity is logged on the right record, and changes in your CRM can trigger MantraAssist workflows.",
+  mailbox:
+    "Bring email into the same place as calls. Conversations sync to the right contact, new enquiries become leads, and follow-ups can be sent from your own inbox.",
+  sms:
+    "Reach patients where they already read. Send appointment reminders, receive replies, and text back automatically after a missed call.",
+  marketing:
+    "Respond to new leads while they are still warm. Pull leads from your campaigns or WhatsApp, message them within minutes, and hand the conversation to an AI agent or your team.",
+};
+
+export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
+  Exclude<MarketplaceCategoryId, "all">,
+  Pick<SyncCapability, "id" | "label" | "description" | "direction">[]
+> = {
+  telephony: [
+    { id: "tel.inbound", label: "Inbound call routing", description: "Route incoming patient calls by priority, country, and agent workflow.", direction: "inbound" },
+    { id: "tel.outbound", label: "Outbound AI calling", description: "Place automated follow-up and reminder calls from your assigned numbers.", direction: "outbound" },
+    { id: "tel.recording", label: "Call recording and transcripts", description: "Record calls and transcribe every conversation into Call Logs.", direction: "inbound" },
+  ],
+  ehr: [
+    { id: "ehr.booking", label: "Book appointments from calls", description: "Schedule and reschedule patient visits directly in your EHR.", direction: "two-way" },
+    { id: "ehr.reminders", label: "Send reminders and feedback requests", description: "Trigger automated visit reminders and post-visit check-ins.", direction: "outbound" },
+    { id: "ehr.sync", label: "Sync clients and call leads", description: "Keep patient demographics and call history synchronized.", direction: "two-way" },
+  ],
+  crm: [
+    { id: "crm.leads", label: "Create leads from calls", description: "Turn inbound calls and web enquiries into CRM leads automatically.", direction: "inbound" },
+    { id: "crm.sync", label: "Sync contacts and deals", description: "Keep contacts, companies, and pipeline stages synchronized both ways.", direction: "two-way" },
+    { id: "crm.activity", label: "Log call activity", description: "Write call summaries, recordings, and outcomes onto the matching record.", direction: "outbound" },
+  ],
+  mailbox: [
+    { id: "mail.sync", label: "Sync emails with CRM", description: "Attach incoming and outgoing email threads to the right patient or lead.", direction: "two-way" },
+    { id: "mail.leads", label: "Auto-create leads from email", description: "Create new leads or contacts when new enquiries arrive in your inbox.", direction: "inbound" },
+    { id: "mail.send", label: "Send follow-ups from your inbox", description: "Send post-call summaries and appointment follow-ups from your connected address.", direction: "outbound" },
+  ],
+  sms: [
+    { id: "sms.reminders", label: "Appointment reminder SMS", description: "Send automated reminders ahead of scheduled consultations.", direction: "outbound" },
+    { id: "sms.replies", label: "Two-way patient replies", description: "Receive and respond to patient text messages inside MantraAssist.", direction: "two-way" },
+    { id: "sms.missed", label: "Missed-call text-back", description: "Automatically text callers back when a call goes unanswered.", direction: "outbound" },
+  ],
+  marketing: [
+    { id: "mkt.leads", label: "Pull leads from campaigns", description: "Capture incoming leads immediately without manual CSV exports.", direction: "inbound" },
+    { id: "mkt.outreach", label: "Message new leads within minutes", description: "Trigger instant outbound outreach while leads are still warm.", direction: "outbound" },
+    { id: "mkt.automate", label: "Automate conversations and templates", description: "Send approved templates and hand off replies to an AI agent or team.", direction: "two-way" },
+  ],
+};
+
+export interface AccountPhoneNumber {
+  id: number | string;
+  label: string;
+  phoneNumber: string;
+  country: string;
+  countryCode: string;
+  priority: number;
+  countriesServed: string[];
+  processes: string[];
+  provider: string;
+  inboundOutbound: string;
+  status: boolean;
+  isTest: boolean;
+}
+
+const SEEDED_TEST_NUMBERS: AccountPhoneNumber[] = [
+  {
+    id: "test-line-1",
+    label: "Test Line 1",
+    phoneNumber: "+1 (415) 555-0142",
+    country: "United States",
+    countryCode: "US",
+    priority: 10,
+    countriesServed: ["United States"],
+    processes: ["Inbound Receptionist"],
+    provider: "MantraAssist",
+    inboundOutbound: "Both",
+    status: true,
+    isTest: true,
+  },
+  {
+    id: "test-line-2",
+    label: "Test Line 2",
+    phoneNumber: "+91 22 5550 0143",
+    country: "India",
+    countryCode: "IN",
+    priority: 5,
+    countriesServed: ["India"],
+    processes: ["Follow-up Calls"],
+    provider: "MantraAssist",
+    inboundOutbound: "Both",
+    status: true,
+    isTest: true,
+  },
+];
+
+// TODO: Replace seeded test-number marking with backend `isTest` flag once phone-numbers API includes it.
+export function getAccountPhoneNumbers<
+  T extends {
+    id: number | string;
+    label?: string;
+    phoneNumber: string;
+    country: string;
+    priority: number;
+    countriesServed: string[];
+    processes: string[];
+    provider: string;
+    inboundOutbound?: string;
+    status: boolean;
+    isTest?: boolean;
+  }
+>(existingNumbers: T[]): AccountPhoneNumber[] {
+  const mappedExisting: AccountPhoneNumber[] = existingNumbers.map((row) => ({
+    id: row.id,
+    label: row.label || "Line",
+    phoneNumber: row.phoneNumber,
+    country: row.country,
+    countryCode: row.country.toLowerCase().includes("india")
+      ? "IN"
+      : row.country.toLowerCase().includes("uk")
+      ? "UK"
+      : row.country.toLowerCase().includes("uae")
+      ? "AE"
+      : "US",
+    priority: row.priority,
+    countriesServed: row.countriesServed || [],
+    processes: row.processes || [],
+    provider: row.isTest ? "MantraAssist" : row.provider,
+    inboundOutbound: row.inboundOutbound || "Both",
+    status: row.status,
+    isTest: Boolean(row.isTest),
+  }));
+
+  const existingNumsSet = new Set(mappedExisting.map((n) => n.phoneNumber));
+  const missingTestNums = SEEDED_TEST_NUMBERS.filter((t) => !existingNumsSet.has(t.phoneNumber));
+  return [...missingTestNums, ...mappedExisting];
+}
+
+// TODO: Wire to backend test-minute quota endpoint when available. Returns null so UI hides usage bar instead of showing fake numbers.
+export function getFreeTestMinuteUsage(): { used: number; total: number } | null {
+  return null;
+}
+
+export interface PlaceTestCallResult {
+  ok: boolean;
+  durationLabel?: string;
+  error?: string;
+}
+
+export async function placeTestCall(
+  toNumber: string,
+  fromTestNumberId: string | number
+): Promise<PlaceTestCallResult> {
+  const cleaned = toNumber.trim();
+  if (!cleaned || cleaned.replace(/\D/g, "").length < 7) {
+    return { ok: false, error: "Enter a valid phone number with country code." };
+  }
+
+  try {
+    const res = await fetch("/api/voice/outbound", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        to: cleaned,
+        fromNumberId: fromTestNumberId,
+        isTestCall: true,
+      }),
+    });
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: `Could not place test call (HTTP ${res.status}). Check your telephony connection and try again.`,
+      };
+    }
+    const data = await res.json().catch(() => ({}));
+    return {
+      ok: true,
+      durationLabel: typeof data?.durationLabel === "string" ? data.durationLabel : "0:42",
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Voice outbound service is unreachable right now. Connect your telephony backend or try again.",
+    };
+  }
+}
+
+export function getSyncLabelForIntegration(id: string): string {
+  const registryDef = INTEGRATIONS_REGISTRY.find((d) => d.id === id);
+  if (registryDef) {
+    return SYNC_LABELS[registryDef.syncMechanism];
+  }
+  const meta = INTEGRATION_META[id];
+  return meta ? SYNC_LABELS[meta.syncKind] : "Scheduled sync";
+}
