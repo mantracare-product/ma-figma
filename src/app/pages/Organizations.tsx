@@ -52,7 +52,10 @@ import {
   FileUp,
   TrendingUp,
   Info,
+  UserCheck,
 } from "lucide-react";
+import DrawerShell from "../components/ui/DrawerShell";
+import { getAdminTeamMembers } from "../../lib/supportStore";
 import { toast } from "sonner";
 import PageHeader from "../components/layout/PageHeader";
 import PageTopBar from "../components/layout/PageTopBar";
@@ -128,6 +131,7 @@ export interface OrganizationItem {
   telephonyChoice?: string | null;
   primaryRequirements?: string[];
   aiProvider?: "LiveKit" | "Dograh";
+  responsibleMemberIds?: string[];
   uploadedDocuments?: Array<{ id: string; name: string; sizeLabel: string }>;
   status: OrganizationStatus;
   createdDate: string;
@@ -240,6 +244,11 @@ function sanitizeOrg(o: any, idx: number): OrganizationItem {
     telephonyChoice: o.telephonyChoice || "default",
     primaryRequirements: o.primaryRequirements || ["24/7 AI Receptionist"],
     aiProvider: (o.aiProvider === "Dograh" || o.aiProvider === "LiveKit" ? o.aiProvider : (idx % 2 === 0 ? "LiveKit" : "Dograh")) as "LiveKit" | "Dograh",
+    responsibleMemberIds: Array.isArray(o.responsibleMemberIds)
+      ? o.responsibleMemberIds
+      : idx === 0
+        ? ["usr-001", "usr-002"]
+        : [],
     uploadedDocuments: o.uploadedDocuments || [
       { id: "kb-1", name: "Eye_Mantra_Clinical_Overview_&_Hours.pdf", sizeLabel: "1.8 MB" },
       { id: "kb-2", name: "Eye_Care_Services_Pricing_&_Treatment_Guide.pdf", sizeLabel: "2.4 MB" },
@@ -592,6 +601,31 @@ export default function Organizations() {
     setConfirmModal({ isOpen: false, type: "remove_plan", org: null });
   };
 
+  // ── Assign Responsible Drawer ──
+  const adminTeamMembers = useMemo(() => getAdminTeamMembers(), []);
+  const [responsibleDrawerOrg, setResponsibleDrawerOrg] = useState<OrganizationItem | null>(null);
+  const [editingResponsibleIds, setEditingResponsibleIds] = useState<string[]>([]);
+  const [detailDrawerOrg, setDetailDrawerOrg] = useState<OrganizationItem | null>(null);
+
+  const handleOpenResponsibleDrawer = (org: OrganizationItem) => {
+    setResponsibleDrawerOrg(org);
+    setEditingResponsibleIds(org.responsibleMemberIds || []);
+    setActiveActionMenu(null);
+  };
+
+  const handleSaveResponsible = () => {
+    if (!responsibleDrawerOrg) return;
+    setOrganizations((prev) =>
+      prev.map((o) =>
+        o.id === responsibleDrawerOrg.id
+          ? { ...o, responsibleMemberIds: editingResponsibleIds }
+          : o
+      )
+    );
+    toast.success(`Updated responsible team members for ${responsibleDrawerOrg.name}`);
+    setResponsibleDrawerOrg(null);
+  };
+
   // ── Plan Drawer (Used for both Assign Plan and Upgrade Plan) ──
   const [isPlanDrawerOpen, setIsPlanDrawerOpen] = useState(false);
   const [planDrawerMode, setPlanDrawerMode] = useState<"assign" | "upgrade">("assign");
@@ -687,6 +721,7 @@ export default function Organizations() {
     "Appointment Scheduling & Reminders",
   ]);
   const [selectedOperatingCountries, setSelectedOperatingCountries] = useState<string[]>(["India"]);
+  const [selectedResponsibleIds, setSelectedResponsibleIds] = useState<string[]>([]);
 
   // Knowledge base documents (new)
   const [uploadedDocs, setUploadedDocs] = useState<Array<{ id: string; name: string; sizeLabel: string }>>([
@@ -720,6 +755,7 @@ export default function Organizations() {
     setAiProvider("LiveKit");
     setSelectedTeamSize("2–5");
     setSelectedCallVolume("25–100 a day");
+    setSelectedResponsibleIds([]);
     setSelectedRequirements(["24/7 AI Receptionist", "Appointment Scheduling & Reminders"]);
         setUploadedDocs([
       { id: "kb-1", name: "Eye_Mantra_Clinical_Overview_&_Hours.pdf", sizeLabel: "1.8 MB" },
@@ -869,6 +905,7 @@ export default function Organizations() {
           telephonyChoice: "default",
           primaryRequirements: selectedRequirements,
           aiProvider,
+          responsibleMemberIds: selectedResponsibleIds,
           uploadedDocuments: uploadedDocs,
           status: "Invite sent",
           createdDate,
@@ -1078,6 +1115,32 @@ export default function Organizations() {
       },
     },
 
+    // 6.5 Responsible (Between AI Provider and Created)
+    {
+      id: "responsible",
+      header: "Responsible",
+      width: "180px",
+      render: (org) => {
+        const ids = org.responsibleMemberIds || [];
+        const assigned = adminTeamMembers.filter((m) => ids.includes(m.id));
+        if (assigned.length === 0) {
+          return <span className="text-xs text-slate-400">Unassigned</span>;
+        }
+        const primary = assigned[0];
+        const extra = assigned.length - 1;
+        return (
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-xs font-medium text-slate-800 truncate">{primary.name}</span>
+            {extra > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0 tabular-nums">
+                +{extra}
+              </span>
+            )}
+          </div>
+        );
+      },
+    },
+
     // 7. Created: date only. Remove line under it that shows plan, industry and specialty.
     {
       id: "created",
@@ -1184,6 +1247,7 @@ export default function Organizations() {
             data={filteredOrganizations}
             columns={columns}
             getRowId={(org) => org.id}
+            onRowClick={(org) => setDetailDrawerOrg(org)}
             actionIcon="dots"
             enableSelection={false}
             enableColumnCustomization={false}
@@ -1219,6 +1283,16 @@ export default function Organizations() {
             >
               <CreditCard className="w-4 h-4 text-blue-600 shrink-0" />
               <span>Assign plan</span>
+            </button>
+
+            {/* 1.5 Assign Responsible */}
+            <button
+              type="button"
+              onClick={() => handleOpenResponsibleDrawer(activeActionMenu.org)}
+              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Assign responsible</span>
             </button>
 
             {/* 2. Upgrade plan (new): shown only if org has plan and higher tier plans exist */}
@@ -1806,6 +1880,43 @@ export default function Organizations() {
                         <option value="LiveKit">LiveKit</option>
                         <option value="Dograh">Dograh</option>
                       </select>
+                    </div>
+
+                    {/* Row 4: Responsible Team Members */}
+                    <div>
+                      <DrawerFieldLabel label="Responsible" />
+                      <div className="border border-gray-200 rounded-lg bg-white p-2.5 max-h-36 overflow-y-auto space-y-1.5">
+                        {adminTeamMembers.map((member) => {
+                          const checked = selectedResponsibleIds.includes(member.id);
+                          return (
+                            <label
+                              key={member.id}
+                              className="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 px-1.5 py-1 rounded"
+                            >
+                              <span className="flex items-center gap-2 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setSelectedResponsibleIds((prev) =>
+                                      prev.includes(member.id)
+                                        ? prev.filter((id) => id !== member.id)
+                                        : [...prev, member.id]
+                                    )
+                                  }
+                                  className="w-3.5 h-3.5 rounded border-gray-300 text-[#1456f0]"
+                                />
+                                <span className="font-medium text-slate-800 truncate">
+                                  {member.name}
+                                </span>
+                              </span>
+                              <span className="text-[10px] text-slate-400 shrink-0">
+                                {member.role}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
@@ -2404,6 +2515,395 @@ export default function Organizations() {
       </Modal>
 
       {/* Discard Changes Prompt for Drawer */}
+      {/* Organization Detail Read-Only Drawer */}
+      <DrawerShell
+        isOpen={Boolean(detailDrawerOrg)}
+        onClose={() => setDetailDrawerOrg(null)}
+        title={detailDrawerOrg?.name || "Organization"}
+        subtitle={detailDrawerOrg?.orgCode}
+        icon={<Building2 className="w-4 h-4 text-[#1456f0]" />}
+        width="max-w-2xl"
+        headerRight={
+          detailDrawerOrg ? (
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                detailDrawerOrg.status === "Invite sent"
+                  ? "bg-amber-50 text-amber-700 border-amber-200/80"
+                  : detailDrawerOrg.status === "Onboarding"
+                    ? "bg-blue-50 text-blue-700 border-blue-200/80"
+                    : detailDrawerOrg.status === "Suspended"
+                      ? "bg-rose-50 text-rose-700 border-rose-200/80"
+                      : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+              }`}
+            >
+              {detailDrawerOrg.status}
+            </span>
+          ) : null
+        }
+        footer={
+          <div className="flex items-center justify-end w-full">
+            <button
+              type="button"
+              onClick={() => setDetailDrawerOrg(null)}
+              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        }
+      >
+        {detailDrawerOrg && (() => {
+          const responsibleNames = adminTeamMembers
+            .filter((m) => (detailDrawerOrg.responsibleMemberIds || []).includes(m.id))
+            .map((m) => m.name);
+          const locationList =
+            detailDrawerOrg.locations && detailDrawerOrg.locations.length > 0
+              ? detailDrawerOrg.locations
+              : detailDrawerOrg.location
+                ? [detailDrawerOrg.location]
+                : [];
+          return (
+            <div className="space-y-4">
+              {/* Card 1: Core Identity */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Organization Details
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Name
+                    </p>
+                    <p className="font-semibold text-slate-900 mt-0.5">{detailDrawerOrg.name}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      ORG ID
+                    </p>
+                    <p className="font-mono font-semibold text-slate-800 mt-0.5">
+                      {detailDrawerOrg.orgCode}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Email
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5 break-all">
+                      {detailDrawerOrg.email || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Website
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5 break-all">
+                      {detailDrawerOrg.website || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Country
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.country || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Currency
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.currency || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Created Date
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5 tabular-nums">
+                      {detailDrawerOrg.createdDate || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Status
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">{detailDrawerOrg.status}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Industry, AI Provider, Plan & Responsible */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Classification & Ownership
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Industry Category
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.industryCategory || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Industry
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.industry || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Specialty
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.specialty || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Service Category
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.serviceCategory || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      AI Provider
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.aiProvider || "LiveKit"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Assigned Plan
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.assignedPlanName || detailDrawerOrg.createdPlanName || "No plan"}
+                      {detailDrawerOrg.assignedPlanCategory
+                        ? ` (${detailDrawerOrg.assignedPlanCategory})`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Responsible
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {responsibleNames.length > 0 ? responsibleNames.join(", ") : "Unassigned"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: Operations, Locations, Telephony & Knowledge Base */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Operations & Setup
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Team Size
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.teamSize || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Primary Location
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.primaryLocation || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Locations
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {locationList.length > 0 ? locationList.join(", ") : "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Operating Hours
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.operatingHours || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Call Volume
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.callVolume || "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      International Calls
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.internationalCalls == null
+                        ? "—"
+                        : detailDrawerOrg.internationalCalls
+                          ? "Yes"
+                          : "No"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Operating Countries
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.operatingCountries &&
+                      detailDrawerOrg.operatingCountries.length > 0
+                        ? detailDrawerOrg.operatingCountries.join(", ")
+                        : "—"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Telephony Choice
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.telephonyChoice || "—"}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Primary Requirements
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.primaryRequirements &&
+                      detailDrawerOrg.primaryRequirements.length > 0
+                        ? detailDrawerOrg.primaryRequirements.join(", ")
+                        : "—"}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Services
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.services && detailDrawerOrg.services.length > 0
+                        ? detailDrawerOrg.services.map((s) => s.name).join(", ")
+                        : "—"}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Uploaded Documents
+                    </p>
+                    <p className="font-medium text-slate-800 mt-0.5">
+                      {detailDrawerOrg.uploadedDocuments &&
+                      detailDrawerOrg.uploadedDocuments.length > 0
+                        ? detailDrawerOrg.uploadedDocuments
+                            .map((d) => `${d.name} (${d.sizeLabel})`)
+                            .join(", ")
+                        : "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+      </DrawerShell>
+
+      {/* Assign Responsible Drawer */}
+      <DrawerShell
+        isOpen={Boolean(responsibleDrawerOrg)}
+        onClose={() => setResponsibleDrawerOrg(null)}
+        title={
+          responsibleDrawerOrg
+            ? `Responsible Team: ${responsibleDrawerOrg.name}`
+            : "Assign Responsible"
+        }
+        subtitle="Select team members who will be notified and can join live support chats for this organization."
+        icon={<UserCheck className="w-4 h-4 text-emerald-600" />}
+        width="max-w-md"
+        footer={
+          <div className="flex items-center justify-end gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setResponsibleDrawerOrg(null)}
+              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveResponsible}
+              className="px-4 py-2 bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold rounded-lg cursor-pointer"
+            >
+              Save Changes
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-2 p-1">
+          {adminTeamMembers.map((member) => {
+            const checked = editingResponsibleIds.includes(member.id);
+            const initials = member.name
+              .split(" ")
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
+            return (
+              <label
+                key={member.id}
+                className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                  checked
+                    ? "bg-[#eff6ff] border-[#1456f0]/30"
+                    : "bg-white border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() =>
+                      setEditingResponsibleIds((prev) =>
+                        prev.includes(member.id)
+                          ? prev.filter((id) => id !== member.id)
+                          : [...prev, member.id]
+                      )
+                    }
+                    className="w-4 h-4 rounded border-gray-300 text-[#1456f0]"
+                  />
+                  <span
+                    className={`w-7 h-7 rounded-full ${member.avatarColor || "bg-[#1E293B]"} text-white text-[10px] font-bold flex items-center justify-center shrink-0`}
+                  >
+                    {initials}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-slate-900 truncate">
+                      {member.name}
+                    </span>
+                    <span className="block text-[11px] text-slate-500 truncate">
+                      {member.email}
+                    </span>
+                  </span>
+                </span>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                  {member.role}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </DrawerShell>
+
       <Modal
         isOpen={showDiscardPrompt}
         onClose={() => setShowDiscardPrompt(false)}

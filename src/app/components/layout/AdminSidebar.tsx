@@ -38,6 +38,7 @@ import {
   BookOpen,
   ShieldCheck,
   Phone,
+  Ticket,
   Radio,
   Workflow,
   DollarSign,
@@ -80,6 +81,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
     productAnalytics: true,
     templates: true,
     cms: true,
+    support: true,
     integrations: false,
     settings: false,
   });
@@ -164,6 +166,14 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       ],
     },
     {
+      id: "support",
+      title: "SUPPORT",
+      items: [
+        { id: "support-tickets", label: "Tickets", icon: Ticket, path: "/admin/support/tickets", moduleId: "supportTickets" },
+        { id: "support-chats", label: "Chats", icon: MessageSquare, path: "/admin/support/chats", moduleId: "supportChats" },
+      ],
+    },
+    {
       id: "integrations",
       title: "INTEGRATIONS",
       items: [
@@ -198,6 +208,12 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
             return (
               canAdminRoleView(roleName, "featureUpgrades") ||
               canAdminRoleView(roleName, "howItWorks")
+            );
+          }
+          if (item.id === "support-tickets" || item.id === "support-chats") {
+            return (
+              canAdminRoleView(roleName, item.moduleId) ||
+              canAdminRoleView(roleName, "organizations")
             );
           }
           return canAdminRoleView(roleName, item.moduleId);

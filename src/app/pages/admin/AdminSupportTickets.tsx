@@ -1,0 +1,463 @@
+import React, { useMemo, useState } from "react";
+import { CheckCircle2, ChevronDown, Clock, Eye, Inbox, Send, Ticket } from "lucide-react";
+import { toast } from "sonner";
+import PageHeader from "../../components/layout/PageHeader";
+import PageTopBar from "../../components/layout/PageTopBar";
+import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
+import DrawerShell from "../../components/ui/DrawerShell";
+import { useAuth } from "../../context/AuthContext";
+import {
+  useSupportTickets,
+  type SupportTicket,
+  type SupportTicketStatus,
+  type SupportTicketType,
+} from "../../../lib/supportStore";
+
+const STATUS_BADGE_STYLES: Record<SupportTicketStatus, string> = {
+  Open: "bg-blue-50 text-blue-700 border-blue-200/80",
+  "In Progress": "bg-amber-50 text-amber-700 border-amber-200/80",
+  Resolved: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+};
+
+export default function AdminSupportTickets() {
+  const { user } = useAuth();
+  const { tickets, setStatus, addReply } = useSupportTickets();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"All" | SupportTicketStatus>("All");
+  const [typeFilter, setTypeFilter] = useState<"All" | SupportTicketType>("All");
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+
+  const selectedTicket = useMemo(
+    () => tickets.find((t) => t.id === selectedTicketId) || null,
+    [tickets, selectedTicketId]
+  );
+
+  const ticketMetrics = useMemo(() => {
+    const total = tickets.length;
+    const open = tickets.filter((t) => t.status === "Open").length;
+    const inProgress = tickets.filter((t) => t.status === "In Progress").length;
+    const resolved = tickets.filter((t) => t.status === "Resolved").length;
+    const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+    return { total, open, inProgress, resolved, resolutionRate };
+  }, [tickets]);
+
+  const rowActions: TableRowAction<SupportTicket>[] = [
+    {
+      label: "View & Reply",
+      icon: <Eye className="w-3.5 h-3.5" />,
+      onClick: (t) => setSelectedTicketId(t.id),
+    },
+    {
+      label: "Mark Open",
+      icon: <Inbox className="w-3.5 h-3.5" />,
+      disabled: (t) => t.status === "Open" || t.status === "Resolved",
+      onClick: (t) => {
+        setStatus(t.id, "Open");
+        toast.success(`${t.ticketCode} marked as Open`);
+      },
+    },
+    {
+      label: "Mark In Progress",
+      icon: <Clock className="w-3.5 h-3.5" />,
+      disabled: (t) => t.status === "In Progress" || t.status === "Resolved",
+      onClick: (t) => {
+        setStatus(t.id, "In Progress");
+        toast.success(`${t.ticketCode} marked as In Progress`);
+      },
+    },
+  ];
+
+  const filteredTickets = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tickets.filter((t) => {
+      if (statusFilter !== "All" && t.status !== statusFilter) return false;
+      if (typeFilter !== "All" && t.type !== typeFilter) return false;
+      if (!q) return true;
+      return (
+        t.ticketCode.toLowerCase().includes(q) ||
+        t.subject.toLowerCase().includes(q) ||
+        t.organizationName.toLowerCase().includes(q)
+      );
+    });
+  }, [tickets, statusFilter, typeFilter, searchQuery]);
+
+  const columns: TableColumn<SupportTicket>[] = [
+    {
+      id: "ticketCode",
+      header: "Ticket ID",
+      width: "120px",
+      render: (t) => (
+        <span className="font-mono text-xs font-bold text-slate-800">{t.ticketCode}</span>
+      ),
+    },
+    {
+      id: "subject",
+      header: "Subject",
+      width: "28%",
+      render: (t) => (
+        <span className="text-xs font-semibold text-slate-900 truncate block max-w-[300px]">
+          {t.subject}
+        </span>
+      ),
+    },
+    {
+      id: "type",
+      header: "Type",
+      width: "140px",
+      render: (t) => (
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80 whitespace-nowrap">
+          {t.type}
+        </span>
+      ),
+    },
+    {
+      id: "organizationName",
+      header: "Organization",
+      width: "180px",
+      render: (t) => (
+        <span className="text-xs font-medium text-slate-700 truncate block">
+          {t.organizationName}
+        </span>
+      ),
+    },
+    {
+      id: "raisedByName",
+      header: "Raised By",
+      width: "150px",
+      render: (t) => (
+        <span className="text-xs text-slate-600 truncate block">{t.raisedByName}</span>
+      ),
+    },
+    {
+      id: "status",
+      header: "Status",
+      width: "120px",
+      render: (t) => (
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${
+            STATUS_BADGE_STYLES[t.status]
+          }`}
+        >
+          {t.status}
+        </span>
+      ),
+    },
+    {
+      id: "createdAt",
+      header: "Created",
+      width: "130px",
+      render: (t) => (
+        <span className="text-xs font-medium text-gray-600 tabular-nums whitespace-nowrap">
+          {new Date(t.createdAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "2-digit",
+            year: "numeric",
+          })}
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#fafafa] pb-16">
+      <div className="w-full px-6 pt-5 space-y-5">
+        <PageHeader
+          title="Support Tickets"
+          subtitle="Manage support tickets raised from the AI Assistant across all organizations."
+        />
+
+        {/* Support Ticket Metrics */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Total Tickets
+            </p>
+            <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+              {ticketMetrics.total}
+            </p>
+          </div>
+          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Open
+            </p>
+            <p className="text-2xl font-bold text-blue-600 mt-1 tabular-nums">
+              {ticketMetrics.open}
+            </p>
+          </div>
+          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              In Progress
+            </p>
+            <p className="text-2xl font-bold text-amber-600 mt-1 tabular-nums">
+              {ticketMetrics.inProgress}
+            </p>
+          </div>
+          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Resolved
+              </p>
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded tabular-nums">
+                {ticketMetrics.resolutionRate}%
+              </span>
+            </div>
+            <p className="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">
+              {ticketMetrics.resolved}
+            </p>
+          </div>
+        </div>
+
+        <PageTopBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchPlaceholder="Search by Ticket ID, subject, or organization..."
+          leftElement={
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as any)}
+                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none cursor-pointer hover:border-slate-300"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <option value="All">Status: All</option>
+                  <option value="Open">Open</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              <div className="relative">
+                <select
+                  value={typeFilter}
+                  onChange={(e) => setTypeFilter(e.target.value as any)}
+                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none cursor-pointer hover:border-slate-300"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  <option value="All">Type: All</option>
+                  <option value="Feature Request">Feature Request</option>
+                  <option value="Complaint">Complaint</option>
+                  <option value="Enquiry">Enquiry</option>
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          }
+          onClearAllFilters={() => {
+            setStatusFilter("All");
+            setTypeFilter("All");
+            setSearchQuery("");
+          }}
+        />
+
+        <TableComponent<SupportTicket>
+          data={filteredTickets}
+          columns={columns}
+          getRowId={(t) => t.id}
+          onRowClick={(t) => setSelectedTicketId(t.id)}
+          rowActions={rowActions}
+          enableSelection={false}
+          defaultRowsPerPage={20}
+          emptyMessage="No support tickets found."
+          tableId="admin-support-tickets-table"
+        />
+      </div>
+
+      {/* Ticket Detail Right-Side Drawer */}
+      <DrawerShell
+        isOpen={Boolean(selectedTicket)}
+        onClose={() => {
+          setSelectedTicketId(null);
+          setReplyText("");
+        }}
+        title={selectedTicket ? `${selectedTicket.ticketCode}: ${selectedTicket.subject}` : "Ticket"}
+        subtitle={
+          selectedTicket
+            ? `${selectedTicket.organizationName} · Raised by ${selectedTicket.raisedByName}`
+            : undefined
+        }
+        icon={<Ticket className="w-4 h-4 text-[#1456f0]" />}
+        width="max-w-lg"
+      >
+        {selectedTicket && (
+          <div className="space-y-3.5">
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Ticket Status
+                </span>
+                {selectedTicket.status === "Resolved" ? (
+                  <span
+                    className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${STATUS_BADGE_STYLES.Resolved}`}
+                  >
+                    Resolved
+                  </span>
+                ) : (
+                  <select
+                    value={selectedTicket.status}
+                    onChange={(e) => {
+                      const nextStatus = e.target.value as "Open" | "In Progress";
+                      setStatus(selectedTicket.id, nextStatus);
+                      toast.success(`${selectedTicket.ticketCode} marked as ${nextStatus}`);
+                    }}
+                    className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-[#1456f0] cursor-pointer"
+                  >
+                    <option value="Open">Open</option>
+                    <option value="In Progress">In Progress</option>
+                  </select>
+                )}
+              </div>
+
+              {selectedTicket.resolutionFeedback && (
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                    <CheckCircle2
+                      className={`w-3.5 h-3.5 ${
+                        selectedTicket.resolutionFeedback.decision === "resolved"
+                          ? "text-emerald-600"
+                          : "text-amber-600"
+                      }`}
+                    />
+                    {selectedTicket.resolutionFeedback.decision === "resolved"
+                      ? "Marked resolved by user"
+                      : "User said the issue is not resolved"}
+                  </span>
+                  <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+                    {new Date(selectedTicket.resolutionFeedback.respondedAt).toLocaleString()}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-3.5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Subject
+                </p>
+                <p className="text-sm font-bold text-slate-900 mt-1">{selectedTicket.subject}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 text-xs">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Type
+                  </p>
+                  <p className="font-semibold text-slate-800 mt-1">{selectedTicket.type}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Organization
+                  </p>
+                  <p className="font-semibold text-slate-800 mt-1">
+                    {selectedTicket.organizationName}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Raised By
+                  </p>
+                  <p className="font-semibold text-slate-800 mt-1">
+                    {selectedTicket.raisedByName}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Created
+                  </p>
+                  <p className="font-mono font-medium text-slate-700 mt-1 tabular-nums">
+                    {new Date(selectedTicket.createdAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-2.5 border-t border-slate-100">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Issue Raised
+                </p>
+                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap mt-1.5">
+                  {selectedTicket.body}
+                </p>
+              </div>
+            </div>
+
+            {/* Reply Section */}
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Conversation &amp; Reply
+              </p>
+
+              {selectedTicket.replies && selectedTicket.replies.length > 0 && (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {selectedTicket.replies.map((reply) => (
+                    <div
+                      key={reply.id}
+                      className={`p-3 rounded-lg border text-xs space-y-1 ${
+                        reply.senderType === "team"
+                          ? "bg-slate-50 border-slate-200/90"
+                          : "bg-blue-50/50 border-blue-200/70"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-900">
+                          {reply.senderType === "team" ? "Support Desk" : reply.senderName}
+                        </span>
+                        <span className="text-[11px] text-slate-400 tabular-nums">
+                          {new Date(reply.createdAt).toLocaleString([], {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
+                        {reply.message}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!replyText.trim()) return;
+                  addReply(selectedTicket.id, {
+                    senderType: "team",
+                    senderId: user?.id || "support-desk",
+                    senderName: "Support Desk",
+                    message: replyText,
+                  });
+                  setReplyText("");
+                  toast.success("Reply sent to user");
+                }}
+                className="space-y-2.5"
+              >
+                <textarea
+                  rows={3}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Write a reply as Support Desk..."
+                  className="w-full p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 outline-none focus:border-[#1456f0] resize-y"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={!replyText.trim()}
+                    className="px-4 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Send Reply</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+      </DrawerShell>
+    </div>
+  );
+}

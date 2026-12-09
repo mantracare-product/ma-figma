@@ -1,6 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
-import { ClaimsOverviewRow } from "../components/claims/ClaimsLinks";
 import {
   BarChart,
   Bar,
@@ -1017,7 +1016,6 @@ export default function Overview() {
       <div className="px-10 sm:px-12 pt-4 pb-7.5 sm:pt-5 sm:pb-8 w-full">
         {/* Strict 6-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 items-start">
-          <ClaimsOverviewRow />
           {/* LEFT HALF: ACTIVE TASKS (Recent tasks, maximum 3) */}
           <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-white/80 backdrop-blur-xl rounded-[24px] border border-white/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 mb-3.5">

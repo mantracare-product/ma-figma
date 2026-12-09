@@ -171,6 +171,13 @@ export default function AddToSidebarModal({
         ],
       },
       {
+        group: "Support",
+        options: [
+          { label: "Support > Tickets", path: "/admin/support/tickets", iconName: "FileText" },
+          { label: "Support > Chats", path: "/admin/support/chats", iconName: "MessageCircle" },
+        ],
+      },
+      {
         group: "Settings",
         options: [
           { label: "Settings > Organization", path: "/settings/organization", iconName: "SlidersHorizontal" },

@@ -208,6 +208,7 @@ export default function AdminPlans() {
   const [isPlanDrawerOpen, setIsPlanDrawerOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<IndustryPlan | null>(null);
   const [planDrawerTab, setPlanDrawerTab] = useState<"general" | "features" | "templates" | "pricing">("general");
+  const [expandedModuleIds, setExpandedModuleIds] = useState<string[]>([]);
 
   // Plan Form State (FR-1, FR-2, FR-3, FR-4)
   const [planForm, setPlanForm] = useState<Omit<IndustryPlan, "id" | "createdAt" | "updatedAt">>({
@@ -521,6 +522,7 @@ export default function AdminPlans() {
     });
     setRawFeaturesText(initialFeats.join(", "));
     setPlanDrawerTab("general");
+    setExpandedModuleIds([]);
     setIsPlanDrawerOpen(true);
   };
 
@@ -553,6 +555,7 @@ export default function AdminPlans() {
     });
     setRawFeaturesText(plan.features.join(", "));
     setPlanDrawerTab("general");
+    setExpandedModuleIds([]);
     setIsPlanDrawerOpen(true);
   };
 
@@ -2479,47 +2482,106 @@ export default function AdminPlans() {
                       </div>
                     </div>
 
-                    <div className="space-y-3">
+                    <div className="space-y-1.5">
                       {AVAILABLE_PLAN_MODULES.map((mod) => {
                         const isAssigned = (planForm.modules || []).includes(mod.id);
                         const assignedFeats = planForm.moduleFeatures?.[mod.id] || [];
+                        const isModuleOpen = expandedModuleIds.includes(mod.id);
 
                         return (
                           <div
                             key={mod.id}
-                            className={`border rounded-xl p-3 transition-colors ${
-                              isAssigned ? "bg-white border-blue-200 shadow-2xs" : "bg-gray-50 border-gray-200 opacity-80"
+                            className={`rounded-xl border overflow-hidden transition-colors ${
+                              isAssigned
+                                ? "bg-white border-slate-200 shadow-2xs"
+                                : "bg-slate-50/70 border-slate-200/80"
                             }`}
                           >
-                            <div className="flex items-center justify-between">
-                              <label className="flex items-center gap-2.5 cursor-pointer">
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              onClick={() =>
+                                setExpandedModuleIds((prev) =>
+                                  prev.includes(mod.id)
+                                    ? prev.filter((id) => id !== mod.id)
+                                    : [...prev, mod.id]
+                                )
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setExpandedModuleIds((prev) =>
+                                    prev.includes(mod.id)
+                                      ? prev.filter((id) => id !== mod.id)
+                                      : [...prev, mod.id]
+                                  );
+                                }
+                              }}
+                              className={`w-full px-3 py-2.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                                isModuleOpen
+                                  ? "bg-slate-50 text-slate-900"
+                                  : "hover:bg-slate-50/70 text-slate-800"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
                                 <input
                                   type="checkbox"
                                   checked={isAssigned}
+                                  onClick={(e) => e.stopPropagation()}
                                   onChange={() => handleToggleModule(mod.id)}
-                                  className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                  aria-label={`Enable ${mod.name}`}
+                                  className="w-4 h-4 text-blue-600 rounded border-gray-300 cursor-pointer shrink-0"
                                 />
-                                <span className="text-xs font-bold text-gray-900">{mod.name}</span>
-                              </label>
-                              <span className="text-[10px] font-semibold text-gray-500">
-                                {isAssigned ? `${assignedFeats.length}/${mod.features.length} enabled` : "Disabled"}
-                              </span>
+                                <span className="text-xs font-semibold text-slate-900 truncate">
+                                  {mod.name}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2.5 shrink-0">
+                                <span
+                                  className={`text-[11px] font-medium tabular-nums ${
+                                    isAssigned ? "text-slate-600" : "text-slate-400"
+                                  }`}
+                                >
+                                  {isAssigned
+                                    ? `${assignedFeats.length}/${mod.features.length} enabled`
+                                    : "Disabled"}
+                                </span>
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                                    isModuleOpen ? "rotate-180 text-[#1456f0]" : ""
+                                  }`}
+                                />
+                              </div>
                             </div>
 
-                            {/* Features under module */}
-                            {isAssigned && (
-                              <div className="mt-3 pl-6 grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-100">
+                            {isModuleOpen && (
+                              <div className="p-3 border-t border-slate-100 bg-slate-50/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {mod.features.map((featName) => {
                                   const isChecked = assignedFeats.includes(featName);
                                   return (
-                                    <label key={featName} className="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
+                                    <label
+                                      key={featName}
+                                      className={`flex items-center gap-2 text-xs ${
+                                        isAssigned
+                                          ? "cursor-pointer text-gray-700"
+                                          : "cursor-not-allowed text-gray-400 opacity-70"
+                                      }`}
+                                    >
                                       <input
                                         type="checkbox"
                                         checked={isChecked}
+                                        disabled={!isAssigned}
                                         onChange={() => handleToggleModuleFeature(mod.id, featName)}
-                                        className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300"
+                                        className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 disabled:cursor-not-allowed"
                                       />
-                                      <span className={isChecked ? "font-medium text-gray-900" : "text-gray-500"}>
+                                      <span
+                                        className={
+                                          isAssigned && isChecked
+                                            ? "font-medium text-gray-900"
+                                            : "text-gray-500"
+                                        }
+                                      >
                                         {featName}
                                       </span>
                                     </label>
