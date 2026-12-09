@@ -48,13 +48,6 @@ import {
   getStoredIntegrationConfig,
 } from "../../lib/integrationsRegistry";
 import IntegrationConfigDrawer from "../components/settings/IntegrationConfigDrawer";
-import IntegrationsMarketplace from "../components/settings/IntegrationsMarketplace";
-import MarketplaceDrawer, { type MarketplaceDrawerMode } from "../components/settings/MarketplaceDrawer";
-import {
-  MARKETPLACE_CATALOG,
-  useMarketplaceInstallations,
-  type MarketplaceIntegration,
-} from "../../lib/marketplaceCatalog";
 import { getStoredTeamMembers, saveStoredTeamMembers, cleanLegacyMembers, TEAM_STORE_EVENT, INITIAL_TEAM_MEMBERS } from "../../lib/teamStore";
 import { getStoredServices, updateService, onServicesChanged, Service } from "../../lib/servicesStore";
 import { getStoredVoices, saveStoredVoices, toggleClientVoiceStatus, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
@@ -3479,20 +3472,6 @@ export default function Settings() {
   const [integrationSearchQuery, setIntegrationSearchQuery] = useState("");
   const [selectedRegistryDef, setSelectedRegistryDef] = useState<IntegrationDefinition | null>(null);
   const [isRegistryDrawerOpen, setIsRegistryDrawerOpen] = useState(false);
-
-  // Marketplace State
-  const [integrationsViewTab, setIntegrationsViewTab] = useState<"my" | "marketplace">("my");
-  const [marketplaceDrawerOpen, setMarketplaceDrawerOpen] = useState(false);
-  const [marketplaceDrawerMode, setMarketplaceDrawerMode] = useState<MarketplaceDrawerMode>("detail");
-  const [selectedMarketplaceIntegration, setSelectedMarketplaceIntegration] =
-    useState<MarketplaceIntegration | null>(null);
-  const [newlyInstalledId, setNewlyInstalledId] = useState<string | null>(null);
-
-  const {
-    installed: marketplaceInstalled,
-    installIntegration: installMarketplaceIntegration,
-    updateIntegrationConfig: updateMarketplaceIntegrationConfig,
-  } = useMarketplaceInstallations(activeOrganization?.id || "default");
 
   useEffect(() => {
     const syncRegistryStates = (e?: Event) => {
@@ -7956,167 +7935,8 @@ export default function Settings() {
         {/* Integrations Tab */}
         {activeTab === "integrations" && (
           <div className="space-y-6">
-            {/* Top Pill Tabs: My Integrations | Marketplace */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-slate-100/90 border border-slate-200/70">
-                <button
-                  type="button"
-                  onClick={() => setIntegrationsViewTab("my")}
-                  className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer inline-flex items-center gap-2 ${
-                    integrationsViewTab === "my"
-                      ? "bg-white text-slate-900 font-semibold shadow-2xs ring-1 ring-slate-900/[0.04]"
-                      : "text-slate-500 hover:text-slate-800 font-medium"
-                  }`}
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  <span>My Integrations</span>
-                  <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold tabular-nums">
-                    {marketplaceInstalled.length}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIntegrationsViewTab("marketplace")}
-                  className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer ${
-                    integrationsViewTab === "marketplace"
-                      ? "bg-white text-slate-900 font-semibold shadow-2xs ring-1 ring-slate-900/[0.04]"
-                      : "text-slate-500 hover:text-slate-800 font-medium"
-                  }`}
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  Marketplace
-                </button>
-              </div>
-            </div>
-
-            {integrationsViewTab === "marketplace" ? (
-              <IntegrationsMarketplace
-                installedRecords={marketplaceInstalled}
-                onOpenDetails={(item) => {
-                  setSelectedMarketplaceIntegration(item);
-                  setMarketplaceDrawerMode("detail");
-                  setMarketplaceDrawerOpen(true);
-                }}
-                onStartInstall={(item) => {
-                  setSelectedMarketplaceIntegration(item);
-                  setMarketplaceDrawerMode("install");
-                  setMarketplaceDrawerOpen(true);
-                }}
-                onOpenMyIntegrations={(id) => {
-                  if (id) setNewlyInstalledId(id);
-                  setIntegrationsViewTab("my");
-                }}
-              />
-            ) : (
-              <>
-                {/* Installed Marketplace Integrations Section (Change 5) */}
-                <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs space-y-3.5">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <h3
-                        className="text-sm font-bold text-slate-900"
-                        style={{ fontFamily: "Outfit, sans-serif" }}
-                      >
-                        Installed Integrations
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Marketplace integrations installed for {activeOrganization?.name || "your organization"}.
-                      </p>
-                    </div>
-                    {marketplaceInstalled.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setIntegrationsViewTab("marketplace")}
-                        className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer"
-                      >
-                        Browse Marketplace
-                      </button>
-                    )}
-                  </div>
-
-                  {marketplaceInstalled.length === 0 ? (
-                    <div className="p-8 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-2.5">
-                      <p className="text-xs font-semibold text-slate-700">
-                        No integrations installed yet
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setIntegrationsViewTab("marketplace")}
-                        className="px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
-                      >
-                        Browse Marketplace
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden">
-                      {marketplaceInstalled.map((rec) => {
-                        const catalogItem = MARKETPLACE_CATALOG.find(
-                          (c) => c.id === rec.integrationId
-                        );
-                        if (!catalogItem) return null;
-                        const isNew = newlyInstalledId === rec.integrationId;
-                        return (
-                          <div
-                            key={rec.integrationId}
-                            className={`px-4 py-3 flex items-center justify-between gap-3 flex-wrap transition-colors ${
-                              isNew ? "bg-[#eff6ff]" : "bg-white"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div
-                                className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold border border-slate-200/70 shrink-0"
-                                style={{
-                                  backgroundColor: catalogItem.accentBg,
-                                  color: catalogItem.brandColor,
-                                }}
-                              >
-                                {catalogItem.logoText}
-                              </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-bold text-slate-900 truncate">
-                                    {catalogItem.name}
-                                  </span>
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                                    Connected
-                                  </span>
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/70">
-                                    {catalogItem.categoryLabel}
-                                  </span>
-                                  {isNew && (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1456f0] text-white">
-                                      New
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                                  {rec.useFor === "all"
-                                    ? "All workflows and AI agents"
-                                    : "Only selected agents"}
-                                </p>
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedMarketplaceIntegration(catalogItem);
-                                setMarketplaceDrawerMode("reconfigure");
-                                setMarketplaceDrawerOpen(true);
-                              }}
-                              className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 cursor-pointer shrink-0"
-                            >
-                              Configure
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* PageTopBar with Integration Type Dropdown & Search */}
-                <PageTopBar
+            {/* PageTopBar with Integration Type Dropdown & Search */}
+            <PageTopBar
               leftElement={
                 <div className="relative">
                   <select
@@ -8453,8 +8273,6 @@ export default function Settings() {
                 </div>
               </div>
             )}
-              </>
-            )}
           </div>
         )}
 
@@ -8472,52 +8290,6 @@ export default function Settings() {
             setIntegrations((prev) =>
               prev.map((i) => (i.id === integrationId ? { ...i, connected: isConnected } : i))
             );
-          }}
-        />
-
-        {/* Marketplace Detail / Install / Reconfigure Drawer */}
-        <MarketplaceDrawer
-          isOpen={marketplaceDrawerOpen}
-          mode={marketplaceDrawerMode}
-          integration={selectedMarketplaceIntegration}
-          installedRecord={
-            selectedMarketplaceIntegration
-              ? marketplaceInstalled.find(
-                  (r) => r.integrationId === selectedMarketplaceIntegration.id
-                ) || null
-              : null
-          }
-          onClose={() => setMarketplaceDrawerOpen(false)}
-          onStartInstall={(item) => {
-            setSelectedMarketplaceIntegration(item);
-            setMarketplaceDrawerMode("install");
-          }}
-          onFinishInstall={(item, creds, scope) => {
-            installMarketplaceIntegration({
-              integrationId: item.id,
-              credentials: creds,
-              useFor: scope,
-            });
-            setNewlyInstalledId(item.id);
-            setIntegrations((prev) =>
-              prev.map((i) => (i.id === item.id ? { ...i, connected: true, credentials: creds } : i))
-            );
-          }}
-          onSaveConfig={(id, creds, scope) => {
-            updateMarketplaceIntegrationConfig(id, creds, scope);
-            setIntegrations((prev) =>
-              prev.map((i) => (i.id === id ? { ...i, connected: true, credentials: creds } : i))
-            );
-            toast.success("Integration configuration updated");
-          }}
-          onGoToMyIntegrations={(highlightId) => {
-            if (highlightId) setNewlyInstalledId(highlightId);
-            setMarketplaceDrawerOpen(false);
-            setIntegrationsViewTab("my");
-          }}
-          onAddAnother={() => {
-            setMarketplaceDrawerOpen(false);
-            setIntegrationsViewTab("marketplace");
           }}
         />
 

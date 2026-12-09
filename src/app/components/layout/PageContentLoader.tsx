@@ -185,7 +185,7 @@ export default function PageContentLoader() {
   const CenterIcon = config.icon;
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] w-full py-12 select-none animate-in fade-in duration-300">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-3rem)] h-full w-full px-4 select-none animate-in fade-in duration-300">
       {/* Concentric Precision Rings & Orbiting Nodes */}
       <div className="relative w-[280px] h-[280px] sm:w-[320px] sm:h-[320px] flex items-center justify-center">
         {/* Dynamic SVG Connection Beams */}
