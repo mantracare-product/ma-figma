@@ -67,6 +67,7 @@ import {
   BadgeCheck,
   Bell,
   Monitor,
+  ExternalLink,
 } from "lucide-react";
 import { useSidebarMenu, NavSectionConfig, NavItemConfig } from "../../context/SidebarMenuContext";
 import { toast } from "sonner";
@@ -129,6 +130,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   BadgeCheck,
   Bell,
   Monitor,
+  ExternalLink,
 };
 
 export function getSidebarIcon(iconName: string): React.ComponentType<{ className?: string }> {

@@ -1,0 +1,172 @@
+/**
+ * Plan Modules & Features tree (Module → Sub-module → Feature) with tri-state access.
+ * Pure helpers (no storage / React) so they can be unit-tested.
+ *
+ * Raw state per node: "yes" | "no" | "inherit". Module rows are Yes/No only.
+ * Effective value = explicit yes/no on the node, else the parent's effective value.
+ * The legacy flat output (modules[] + moduleFeatures{}) is derived from effective values
+ * so existing org-side gating keeps working.
+ */
+
+export type TriState = "yes" | "no" | "inherit";
+export type ModuleAccessMap = Record<string, TriState>;
+
+export interface ModuleTreeNode {
+  key: string;
+  label: string;
+  level: 1 | 2 | 3; // 1 = module, 2 = sub-module (or direct feature), 3 = feature
+  kind: "module" | "submodule" | "feature";
+  children?: ModuleTreeNode[];
+}
+
+interface RegistryModule {
+  id: string;
+  name: string;
+  features: string[];
+}
+
+/** Sub-module grouping for modules whose existing registry features map onto channels. */
+const SUBMODULE_GROUPS: Record<string, Array<{ id: string; label: string; features: string[] }>> = {
+  messaging: [
+    { id: "whatsapp", label: "WhatsApp", features: ["WhatsApp Business API Integration"] },
+    { id: "email", label: "Email", features: ["Email Marketing & Notification Hub"] },
+    { id: "sms", label: "SMS", features: ["Two-Way SMS Messaging"] },
+  ],
+};
+
+export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
+  return registry.map((mod) => {
+    const groups = SUBMODULE_GROUPS[mod.id] || [];
+    const grouped = new Set(groups.flatMap((g) => g.features));
+    const children: ModuleTreeNode[] = [];
+
+    for (const g of groups) {
+      const feats = g.features.filter((f) => mod.features.includes(f));
+      if (feats.length === 0) continue;
+      children.push({
+        key: `${mod.id}.${g.id}`,
+        label: g.label,
+        level: 2,
+        kind: "submodule",
+        children: feats.map((f) => ({
+          key: `${mod.id}.${g.id}.${f}`,
+          label: f,
+          level: 3 as const,
+          kind: "feature" as const,
+        })),
+      });
+    }
+    for (const f of mod.features) {
+      if (grouped.has(f)) continue;
+      children.push({ key: `${mod.id}.${f}`, label: f, level: 2, kind: "feature" });
+    }
+    return { key: mod.id, label: mod.name, level: 1 as const, kind: "module" as const, children };
+  });
+}
+
+export function getRawValue(access: ModuleAccessMap, node: ModuleTreeNode): TriState {
+  const v = access[node.key];
+  if (node.level === 1) return v === "yes" ? "yes" : "no"; // modules: Yes/No only
+  return v === "yes" || v === "no" ? v : "inherit";
+}
+
+/** Effective on/off for every node in the tree. */
+export function computeEffective(tree: ModuleTreeNode[], access: ModuleAccessMap): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  const walk = (node: ModuleTreeNode, parentEffective: boolean) => {
+    const raw = getRawValue(access, node);
+    const eff = raw === "inherit" ? parentEffective : raw === "yes";
+    out[node.key] = eff;
+    // A "No" module forces its subtree off visually, but children keep their own raw value;
+    // effective value of children still follows explicit/inherit rules relative to parent.
+    node.children?.forEach((c) => walk(c, eff));
+  };
+  tree.forEach((m) => walk(m, false));
+  return out;
+}
+
+/** Whether a child can actually be on: requires every ancestor to be effectively on. */
+export function computeEffectiveGated(tree: ModuleTreeNode[], access: ModuleAccessMap): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  const walk = (node: ModuleTreeNode, parentOn: boolean, parentEffective: boolean) => {
+    const raw = getRawValue(access, node);
+    const eff = raw === "inherit" ? parentEffective : raw === "yes";
+    const on = parentOn && eff;
+    out[node.key] = on;
+    node.children?.forEach((c) => walk(c, on, eff));
+  };
+  tree.forEach((m) => walk(m, true, false));
+  return out;
+}
+
+export interface LegacyModuleOutput {
+  modules: string[];
+  moduleFeatures: Record<string, string[]>;
+}
+
+function leaves(node: ModuleTreeNode): ModuleTreeNode[] {
+  if (!node.children) return node.kind === "feature" ? [node] : [];
+  return node.children.flatMap(leaves);
+}
+
+/** Derive the existing enabled-modules / enabled-features structure from effective values. */
+export function toLegacyOutput(tree: ModuleTreeNode[], access: ModuleAccessMap): LegacyModuleOutput {
+  const eff = computeEffectiveGated(tree, access);
+  const modules: string[] = [];
+  const moduleFeatures: Record<string, string[]> = {};
+  for (const mod of tree) {
+    if (!eff[mod.key]) continue;
+    modules.push(mod.key);
+    moduleFeatures[mod.key] = leaves(mod)
+      .filter((l) => eff[l.key])
+      .map((l) => l.label);
+  }
+  return { modules, moduleFeatures };
+}
+
+/**
+ * Convert an old flat plan (modules[] + moduleFeatures{}) into tri-state access.
+ * Enabled module → yes; others → no. Features → yes/no as stored (when the module has an
+ * explicit feature list); with no stored list features stay "inherit". Sub-modules → inherit.
+ */
+export function fromLegacy(
+  tree: ModuleTreeNode[],
+  modules: string[] | undefined,
+  moduleFeatures: Record<string, string[]> | undefined
+): ModuleAccessMap {
+  const access: ModuleAccessMap = {};
+  const enabled = new Set(modules || []);
+  for (const mod of tree) {
+    access[mod.key] = enabled.has(mod.key) ? "yes" : "no";
+    const stored = moduleFeatures?.[mod.key];
+    if (enabled.has(mod.key) && stored && stored.length > 0) {
+      const set = new Set(stored);
+      for (const l of leaves(mod)) access[l.key] = set.has(l.label) ? "yes" : "no";
+    }
+  }
+  return access;
+}
+
+/** Enable / disable a module's whole subtree (children reset to inherit). */
+export function setSubtree(tree: ModuleTreeNode[], access: ModuleAccessMap, moduleKey: string, on: boolean): ModuleAccessMap {
+  const next = { ...access };
+  const mod = tree.find((m) => m.key === moduleKey);
+  if (!mod) return next;
+  next[mod.key] = on ? "yes" : "no";
+  const clear = (n: ModuleTreeNode) => {
+    n.children?.forEach((c) => {
+      delete next[c.key];
+      clear(c);
+    });
+  };
+  clear(mod);
+  return next;
+}
+
+export function countEnabled(tree: ModuleTreeNode[], access: ModuleAccessMap, moduleKey: string): { on: number; total: number } {
+  const eff = computeEffectiveGated(tree, access);
+  const mod = tree.find((m) => m.key === moduleKey);
+  if (!mod) return { on: 0, total: 0 };
+  const ls = leaves(mod);
+  return { on: ls.filter((l) => eff[l.key]).length, total: ls.length };
+}

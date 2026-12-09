@@ -7,6 +7,7 @@ import {
   CheckSquare,
   ChevronDown,
   Database,
+  ExternalLink,
   FileText,
   Folder,
   FolderPlus,
@@ -27,6 +28,8 @@ import {
 import { NavSectionConfig } from "../../context/SidebarMenuContext";
 import { useContactCategories } from "../../../lib/contactCategoriesStore";
 import { getStoredProcesses } from "../../../lib/useProcessStore";
+import { normalizeExternalUrl, type SidebarLinkType } from "../../../lib/sidebarLinks";
+import { ExternalUrlField, IconDropdown, LinkTypeSelect } from "./SidebarItemFields";
 
 export interface AddToSidebarModalProps {
   isOpen: boolean;
@@ -35,7 +38,7 @@ export interface AddToSidebarModalProps {
   defaultSectionId?: string;
   onAdd: (
     sectionId: string,
-    item: { id: string; label: string; iconName: string; path: string }
+    item: { id: string; label: string; iconName: string; path: string; linkType: SidebarLinkType; url?: string; openInNewTab?: boolean }
   ) => void;
 }
 
@@ -62,6 +65,7 @@ const SIDEBAR_ICON_CHOICES: Array<{
   { name: "Star", label: "Featured", Icon: Star },
   { name: "SlidersHorizontal", label: "Settings", Icon: SlidersHorizontal },
   { name: "Database", label: "Data", Icon: Database },
+  { name: "ExternalLink", label: "External link", Icon: ExternalLink },
 ];
 
 interface PageOption {
@@ -201,6 +205,8 @@ export default function AddToSidebarModal({
     defaultSectionId || sections[0]?.id || "workspace"
   );
   const [selectedIcon, setSelectedIcon] = useState("Bookmark");
+  const [linkType, setLinkType] = useState<SidebarLinkType>("internal");
+  const [externalUrl, setExternalUrl] = useState("");
 
   // Custom premium dropdown states
   const [isPageDropdownOpen, setIsPageDropdownOpen] = useState(false);
@@ -216,6 +222,8 @@ export default function AddToSidebarModal({
       setSelectedPath("");
       setSelectedSectionId(defaultSectionId || sections[0]?.id || "workspace");
       setSelectedIcon("Bookmark");
+      setLinkType("internal");
+      setExternalUrl("");
       setIsPageDropdownOpen(false);
       setIsSectionDropdownOpen(false);
       setPageSearchQuery("");
@@ -238,8 +246,6 @@ export default function AddToSidebarModal({
 
   if (!isOpen) return null;
 
-  const selectedIconMeta =
-    SIDEBAR_ICON_CHOICES.find((c) => c.name === selectedIcon) || SIDEBAR_ICON_CHOICES[14];
 
   const selectedPageOption = (() => {
     for (const grp of pageGroups) {
@@ -277,21 +283,50 @@ export default function AddToSidebarModal({
     setPageSearchQuery("");
   };
 
+  const normalizedUrl = linkType === "external" ? normalizeExternalUrl(externalUrl) : null;
+  const canSubmit =
+    Boolean(itemName.trim()) &&
+    Boolean(selectedSectionId) &&
+    (linkType === "external" ? Boolean(normalizedUrl) : Boolean(selectedPath));
+
+  // Switching type clears the other type's value (the typed name is kept).
+  const handleLinkTypeChange = (next: SidebarLinkType) => {
+    if (next === linkType) return;
+    setLinkType(next);
+    setIsPageDropdownOpen(false);
+    if (next === "external") {
+      setSelectedPath("");
+      setSelectedIcon("ExternalLink");
+    } else {
+      setExternalUrl("");
+      setSelectedIcon("Bookmark");
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!itemName.trim() || !selectedPath) return;
-    onAdd(selectedSectionId, {
-      id: `custom-${Date.now()}`,
-      label: itemName.trim(),
-      iconName: selectedIcon,
-      path: selectedPath,
-    });
+    if (!canSubmit) return;
+    const base = { id: `custom-${Date.now()}`, label: itemName.trim(), iconName: selectedIcon };
+    onAdd(
+      selectedSectionId,
+      linkType === "external"
+        ? { ...base, path: "", linkType, url: normalizedUrl!, openInNewTab: true }
+        : { ...base, path: selectedPath, linkType }
+    );
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150">
-      <div className="w-full max-w-[430px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-visible animate-in zoom-in-95 duration-150">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add to Sidebar"
+        className="w-full max-w-[430px] max-h-[calc(100vh-32px)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/80 animate-in zoom-in-95 duration-150"
+      >
         {/* Header */}
         <div className="px-6 pt-5 pb-3 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -333,7 +368,12 @@ export default function AddToSidebarModal({
             />
           </div>
 
-          {/* Premium Custom Page & Tab Dropdown */}
+          <LinkTypeSelect value={linkType} onChange={handleLinkTypeChange} />
+
+          {linkType === "external" && <ExternalUrlField value={externalUrl} onChange={setExternalUrl} />}
+
+          {/* Premium Custom Page & Tab Dropdown (internal pages only) */}
+          {linkType === "internal" && (
           <div className="space-y-1.5 relative" ref={pageDropdownRef}>
             <label className="block text-xs font-semibold text-slate-700">
               Page / Tab
@@ -344,7 +384,7 @@ export default function AddToSidebarModal({
                 setIsPageDropdownOpen((v) => !v);
                 setIsSectionDropdownOpen(false);
               }}
-              className={`w-full h-10 px-3.5 rounded-xl border bg-white text-sm text-left flex items-center justify-between transition-all cursor-pointer ${
+              className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm text-left flex items-center justify-between transition-all cursor-pointer ${
                 isPageDropdownOpen
                   ? "border-[#1456f0] ring-2 ring-[#1456f0]/15"
                   : "border-slate-200 hover:border-slate-300"
@@ -462,6 +502,7 @@ export default function AddToSidebarModal({
               </div>
             )}
           </div>
+          )}
 
           {/* Premium Custom Section Dropdown */}
           <div className="space-y-1.5 relative" ref={sectionDropdownRef}>
@@ -474,7 +515,7 @@ export default function AddToSidebarModal({
                 setIsSectionDropdownOpen((v) => !v);
                 setIsPageDropdownOpen(false);
               }}
-              className={`w-full h-10 px-3.5 rounded-xl border bg-white text-sm font-medium text-left flex items-center justify-between transition-all cursor-pointer ${
+              className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm font-medium text-left flex items-center justify-between transition-all cursor-pointer ${
                 isSectionDropdownOpen
                   ? "border-[#1456f0] ring-2 ring-[#1456f0]/15"
                   : "border-slate-200 hover:border-slate-300"
@@ -517,37 +558,7 @@ export default function AddToSidebarModal({
             )}
           </div>
 
-          {/* Icon Grid */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-semibold text-slate-700">
-                Icon
-              </label>
-              <span className="text-xs font-medium text-slate-400">
-                {selectedIconMeta.label}
-              </span>
-            </div>
-            <div className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/40 grid grid-cols-6 gap-2.5">
-              {SIDEBAR_ICON_CHOICES.map(({ name, label, Icon }) => {
-                const isSelected = selectedIcon === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setSelectedIcon(name)}
-                    title={label}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer mx-auto ${
-                      isSelected
-                        ? "bg-blue-50 text-[#1456f0] ring-2 ring-[#1456f0] shadow-xs"
-                        : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <IconDropdown icons={SIDEBAR_ICON_CHOICES} value={selectedIcon} onChange={setSelectedIcon} />
 
           {/* Footer */}
           <div className="pt-2 flex items-center justify-end gap-3">
@@ -560,7 +571,7 @@ export default function AddToSidebarModal({
             </button>
             <button
               type="submit"
-              disabled={!itemName.trim() || !selectedPath}
+              disabled={!canSubmit}
               className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1456f0] hover:bg-[#1046c8] disabled:opacity-45 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />

@@ -54,6 +54,7 @@ import {
 } from "../../../lib/plansBillingStore";
 import { formatCategoryWithPrefix } from "../../../lib/planRecommendation";
 import { useOrganization } from "../../context/OrganizationContext";
+import PlanTrialPanel from "./PlanTrialPanel";
 
 interface WorkspaceBillingOverviewTabProps {
   subscription: WorkspaceSubscription | null;
@@ -131,7 +132,7 @@ export default function WorkspaceBillingOverviewTab({
       (sub?.planName && sub.planName !== "No Plan Assigned")
   );
   const planName = isFreePlan
-    ? "Free Trial"
+    ? "Free"
     : getSubscriptionDisplayPlanName(sub);
   const currencySymbol = sub?.currencySymbol || "$";
   const planRate = isFreePlan
@@ -295,6 +296,8 @@ export default function WorkspaceBillingOverviewTab({
           </div>
         </div>
       )}
+
+      <PlanTrialPanel workspaceId={activeOrganization?.id} />
 
       {/* ── Warning banner if no plan assigned ── */}
       {!hasPlan && (

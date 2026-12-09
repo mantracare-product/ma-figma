@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useOrganization, Organization } from "./OrganizationContext";
+import { getLinkType, normalizeSidebarItem, validateSidebarItem } from "../../lib/sidebarLinks";
 import {
   AdminSidebarTemplate,
   resolveSidebarTemplateForOrg,
@@ -17,6 +18,11 @@ export interface NavItemConfig {
   badge?: string;
   isWorkflow?: boolean;
   workflowId?: string;
+  /** Missing on older saved layouts: treated as "internal". */
+  linkType?: "internal" | "external";
+  /** External links only. Always opens in a new tab. */
+  url?: string;
+  openInNewTab?: boolean;
 }
 
 export interface NavSectionConfig {
@@ -116,7 +122,7 @@ interface SidebarMenuContextType {
   renameItem: (sectionId: string, itemId: string, newLabel: string) => void;
   reorderSections: (fromIndex: number, toIndex: number) => void;
   deleteSection: (sectionId: string) => void;
-  addToSidebar: (sectionId: string, item: { id: string; label: string; iconName: string; path: string }) => void;
+  addToSidebar: (sectionId: string, item: { id: string; label: string; iconName: string; path: string; linkType?: "internal" | "external"; url?: string }) => void;
   removeFromSidebar: (pathOrId: string) => void;
   isInSidebar: (pathOrId: string) => boolean;
   addToWorkspace: (item: { id: string; label: string; iconName: string; path: string }) => void;
@@ -895,21 +901,29 @@ export function SidebarMenuProvider({ children }: { children: React.ReactNode })
 
   const addToSidebar = (
     sectionId: string,
-    item: { id: string; label: string; iconName: string; path: string }
+    rawItem: { id: string; label: string; iconName: string; path: string; linkType?: "internal" | "external"; url?: string }
   ) => {
     const targetSection = config.sections.find((s) => s.id === sectionId) || config.sections[0];
     if (!targetSection) return;
 
+    const item = normalizeSidebarItem(rawItem);
+    const invalid = validateSidebarItem(item);
+    if (invalid) {
+      console.error("Rejected sidebar item:", invalid);
+      return;
+    }
+    const isExternal = getLinkType(item) === "external";
     const normPath = decodeURIComponent(item.path).toLowerCase();
     const itemIdLower = item.id.toLowerCase();
 
-    // Remove from other sections if present
+    // Remove from other sections if present. External items have no path, so they dedupe by id only.
     const cleanedSections = config.sections.map((sec) => ({
       ...sec,
       items: sec.items.filter((i) => {
         const iId = i.id.toLowerCase();
-        const iPath = decodeURIComponent(i.path).toLowerCase();
-        return iId !== itemIdLower && iPath !== normPath;
+        if (iId === itemIdLower) return false;
+        if (isExternal || getLinkType(i) === "external") return true;
+        return decodeURIComponent(i.path).toLowerCase() !== normPath;
       }),
     }));
 
@@ -918,6 +932,8 @@ export function SidebarMenuProvider({ children }: { children: React.ReactNode })
       label: item.label,
       iconName: item.iconName,
       path: item.path,
+      linkType: item.linkType,
+      ...(isExternal ? { url: item.url, openInNewTab: true } : {}),
       visible: true,
       isFeatured: true,
     };

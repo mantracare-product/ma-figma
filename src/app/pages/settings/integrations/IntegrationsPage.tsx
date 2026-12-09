@@ -14,7 +14,8 @@ import { useFeatureUpgradeCms } from "../../../../lib/featureUpgradeCmsStore";
 import IntegrationsFilterBar from "./components/IntegrationsFilterBar";
 import GettingStartedHero from "./components/GettingStartedHero";
 import PhoneNumbersStrip from "./components/PhoneNumbersStrip";
-import TestCallPanel, { type TestCallPhase } from "./components/TestCallPanel";
+import TestCallDialog from "./components/TestCallDialog";
+import IntegrationRequestDrawer from "./components/IntegrationRequestDrawer";
 import IntegrationCard from "./components/IntegrationCard";
 import CategoryTiles from "./components/CategoryTiles";
 import IntegrationDetailsDrawer from "./components/IntegrationDetailsDrawer";
@@ -132,14 +133,10 @@ export default function IntegrationsPage({
     }
   }, [openDetailsRequest]);
 
-  const [testCallPanelOpen, setTestCallPanelOpen] = useState(false);
-  const [testCallPhase, setTestCallPhase] = useState<TestCallPhase>("idle");
+  const [testCallNumber, setTestCallNumber] = useState<AccountPhoneNumber | null>(null);
   const [activeTestNumberId, setActiveTestNumberId] = useState<string | number>("test-line-1");
   const [copiedNumber, setCopiedNumber] = useState("");
-  const [requestSent, setRequestSent] = useState(false);
   const [showRequestModal, setShowRequestModal] = useState(false);
-  const [requestToolName, setRequestToolName] = useState("");
-  const [requestNotes, setRequestNotes] = useState("");
 
   const scrollToTop = () => {
     try {
@@ -165,7 +162,6 @@ export default function IntegrationsPage({
 
   const handleSwitchMode = (mode: "all" | "my") => {
     if (mode === "all") {
-      setTestCallPanelOpen(false);
       setSearchParams({}, { replace: false });
     } else {
       const next = new URLSearchParams();
@@ -184,9 +180,6 @@ export default function IntegrationsPage({
     next.set("view", "my");
     next.set("cat", cat);
     setSearchParams(next, { replace: false });
-    if (cat !== "telephony") {
-      setTestCallPanelOpen(false);
-    }
   };
 
   const handleSearchChange = (q: string) => {
@@ -235,26 +228,7 @@ export default function IntegrationsPage({
   };
 
   const handleStartTestCall = (num: AccountPhoneNumber) => {
-    setActiveTestNumberId(num.id);
-    setTestCallPhase("idle");
-    setTestCallPanelOpen(true);
-    if (activeCat !== "telephony") {
-      handleSelectCategory("telephony");
-    }
-    scrollToTop();
-  };
-
-  const handleSubmitRequest = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!requestToolName.trim()) {
-      toast.error("Please enter the tool or EHR name");
-      return;
-    }
-    setRequestSent(true);
-    setShowRequestModal(false);
-    setRequestToolName("");
-    setRequestNotes("");
-    toast.success("Request noted. Thank you — our integrations team will review it.");
+    setTestCallNumber(num);
   };
 
   const qNorm = searchQuery.trim().toLowerCase();
@@ -373,10 +347,8 @@ export default function IntegrationsPage({
       {isMyMode && (
         <IntegrationsFilterBar
           activeCat={activeCat}
-          searchQuery={searchQuery}
           hideAll={true}
           onSelectCategory={handleSelectCategory}
-          onSearchChange={handleSearchChange}
         />
       )}
 
@@ -463,19 +435,7 @@ export default function IntegrationsPage({
         />
       )}
 
-      {/* Test Call Panel (Telephony + open) */}
-      {showTelephony && testCallPanelOpen && (
-        <TestCallPanel
-          fromTestNumberId={activeTestNumberId}
-          phase={testCallPhase}
-          onPhaseChange={setTestCallPhase}
-          onTestCallComplete={() => {}}
-          onClose={() => {
-            setTestCallPanelOpen(false);
-            setTestCallPhase("idle");
-          }}
-        />
-      )}
+      <TestCallDialog number={testCallNumber} onClose={() => setTestCallNumber(null)} />
 
       {/* Telephony Numbers & Routing Table Section */}
       {showTelephony && (
@@ -716,7 +676,7 @@ export default function IntegrationsPage({
             onClick={() => setShowRequestModal(true)}
             className="h-9 px-4 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
           >
-            {requestSent ? "Request noted. Thank you" : "Request an integration"}
+            Request an integration
           </button>
         </div>
       )}
@@ -758,77 +718,7 @@ export default function IntegrationsPage({
         }}
       />
 
-      {/* Request Integration Modal */}
-      {showRequestModal && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4"
-          onClick={() => setShowRequestModal(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Request an integration"
-            className="bg-white border border-[#E2E8F0] rounded-2xl w-full max-w-md p-6 shadow-xl flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div>
-              <h3
-                className="m-0 text-base font-semibold text-[#1E293B]"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                Request an integration
-              </h3>
-              <p className="m-0 mt-1 text-xs text-[#475569]">
-                Tell us which EHR, CRM, or messaging tool your clinic uses.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmitRequest} className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                  Tool or platform name
-                </span>
-                <input
-                  type="text"
-                  value={requestToolName}
-                  onChange={(e) => setRequestToolName(e.target.value)}
-                  placeholder="e.g. Jane App, SimplePractice, Kareo"
-                  className="h-[38px] px-3 rounded-xl border border-[#E2E8F0] text-xs text-[#1E293B] outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/15"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                  What should it sync? (optional)
-                </span>
-                <textarea
-                  value={requestNotes}
-                  onChange={(e) => setRequestNotes(e.target.value)}
-                  rows={3}
-                  placeholder="Appointments, patient records, billing..."
-                  className="p-3 rounded-xl border border-[#E2E8F0] text-xs text-[#1E293B] outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/15 resize-none"
-                />
-              </label>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowRequestModal(false)}
-                  className="h-9 px-4 rounded-xl border border-[#CBD5E1] bg-white text-xs font-semibold text-[#1E293B] hover:bg-slate-50 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="h-9 px-4 rounded-xl border-0 bg-[#1E293B] text-white text-xs font-semibold hover:brightness-110 cursor-pointer"
-                >
-                  Submit request
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <IntegrationRequestDrawer isOpen={showRequestModal} onClose={() => setShowRequestModal(false)} />
     </div>
   );
 }

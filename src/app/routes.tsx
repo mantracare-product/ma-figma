@@ -94,6 +94,7 @@ const AdminProductsServices = withLazy(() => import("./pages/admin/AdminProducts
 const AdminKnowledgeBase = withLazy(() => import("./pages/admin/AdminKnowledgeBase"));
 const AdminHowItWorks = withLazy(() => import("./pages/admin/AdminHowItWorks"));
 const AdminFeatureUpgrades = withLazy(() => import("./pages/admin/AdminFeatureUpgrades"));
+const AdminIntegrationRequests = withLazy(() => import("./pages/admin/AdminIntegrationRequests"));
 const AdminSupportTickets = withLazy(() => import("./pages/admin/AdminSupportTickets"));
 const AdminSupportChats = withLazy(() => import("./pages/admin/AdminSupportChats"));
 const AdminRolesPermissions = withLazy(() => import("./pages/admin/AdminRolesPermissions"));
@@ -340,6 +341,7 @@ export const router = createBrowserRouter([
           { path: "feature-upgrades", Component: AdminFeatureUpgrades },
           { path: "support/tickets", Component: AdminSupportTickets },
           { path: "support/chats", Component: AdminSupportChats },
+          { path: "support/integration-requests", Component: AdminIntegrationRequests },
           { path: "roles", Component: AdminRolesPermissions },
           { path: "roles-permissions", Component: AdminRolesPermissions },
           { path: "roles-and-permissions", Component: AdminRolesPermissions },

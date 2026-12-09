@@ -49,6 +49,18 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
+import PlanModuleTreeEditor from "../../components/billing/PlanModuleTreeEditor";
+import { buildModuleTree, fromLegacy, type ModuleAccessMap } from "../../../lib/planModuleTree";
+import {
+  DEFAULT_TRIAL,
+  TRIAL_MAX_DAYS,
+  TRIAL_MIN_DAYS,
+  getPricingMode,
+  normalizeTier,
+  normalizeTrial,
+  tierSupportsTrial,
+  validatePlanRules,
+} from "../../../lib/planRules";
 import {
   IndustryPlan,
   CreditPackage,
@@ -73,8 +85,8 @@ import {
   CountryPackagePrice,
   getDefaultPackageCountryPricing,
   getStoredPlans,
-  clearAllStoredPlans,
   savePlan,
+  deriveLegacyModules,
   deletePlan,
   getStoredCreditPackages,
   saveCreditPackage,
@@ -208,6 +220,9 @@ export default function AdminPlans() {
   const [isPlanDrawerOpen, setIsPlanDrawerOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<IndustryPlan | null>(null);
   const [planDrawerTab, setPlanDrawerTab] = useState<"general" | "features" | "templates" | "pricing">("general");
+  const [maxVisitedStep, setMaxVisitedStep] = useState(0);
+  const [trialUnit, setTrialUnit] = useState<"days" | "weeks">("days");
+  const moduleTree = useMemo(() => buildModuleTree(AVAILABLE_PLAN_MODULES), []);
   const [expandedModuleIds, setExpandedModuleIds] = useState<string[]>([]);
 
   // Plan Form State (FR-1, FR-2, FR-3, FR-4)
@@ -234,6 +249,8 @@ export default function AdminPlans() {
     linkedTemplates: [],
     linkedProcessTemplates: [],
     countryPricing: [...DEFAULT_COUNTRY_PRICING],
+    trial: { ...DEFAULT_TRIAL },
+    moduleAccess: {},
   });
   const [rawFeaturesText, setRawFeaturesText] = useState("");
 
@@ -339,7 +356,7 @@ export default function AdminPlans() {
         Boolean(p.scopingRules && p.scopingRules.some((r) => r.industryCategory?.toLowerCase() === categoryFilter.toLowerCase())) ||
         p.targetCategory.toLowerCase() === categoryFilter.toLowerCase();
 
-      const matchTier = tierFilter === "All" || p.tier === tierFilter;
+      const matchTier = tierFilter === "All" || normalizeTier(p.tier) === tierFilter;
 
       let matchStatus = true;
       if (statusFilter === "Active") matchStatus = p.isActive && !p.isInternalStaffOnly;
@@ -519,8 +536,19 @@ export default function AdminPlans() {
       linkedTemplates: [PLAN_AVAILABLE_TEMPLATES[0], PLAN_AVAILABLE_TEMPLATES[1]],
       linkedProcessTemplates: ["proc-1", "proc-2"],
       countryPricing: JSON.parse(JSON.stringify(DEFAULT_COUNTRY_PRICING)),
+      trial: { ...DEFAULT_TRIAL },
+      moduleAccess: fromLegacy(
+        buildModuleTree(AVAILABLE_PLAN_MODULES),
+        ["telephony", "clients", "appointments"],
+        {
+          telephony: ["24/7 AI Voice Answering Agent", "Inbound & Outbound Calling"],
+          clients: ["Contact Management & History"],
+          appointments: ["Online Booking Widget"],
+        }
+      ),
     });
     setRawFeaturesText(initialFeats.join(", "));
+    setMaxVisitedStep(0);
     setPlanDrawerTab("general");
     setExpandedModuleIds([]);
     setIsPlanDrawerOpen(true);
@@ -531,13 +559,13 @@ export default function AdminPlans() {
     setPlanForm({
       name: plan.name,
       category: plan.category || "",
-      tier: plan.tier,
+      tier: normalizeTier(plan.tier) as PlanTier,
       industryCategory: plan.industryCategory || plan.targetCategory || "Healthcare",
       targetCategory: plan.targetCategory || plan.industryCategory || "Healthcare",
       trialDurationDays: plan.trialDurationDays || 14,
       organizationId: plan.organizationId || "",
       organizationName: plan.organizationName || "",
-      isHiddenFromPublicPricing: Boolean(plan.isHiddenFromPublicPricing || isFreeTrialTier(plan.tier)),
+      isHiddenFromPublicPricing: Boolean(plan.isHiddenFromPublicPricing),
       scopingRules: plan.scopingRules ? [...plan.scopingRules] : [],
       description: plan.description,
       includedSeats: plan.includedSeats || 2,
@@ -552,8 +580,12 @@ export default function AdminPlans() {
       linkedTemplates: plan.linkedTemplates ? [...plan.linkedTemplates] : [],
       linkedProcessTemplates: [...plan.linkedProcessTemplates],
       countryPricing: JSON.parse(JSON.stringify(plan.countryPricing)),
+      trial: normalizeTrial(plan.trial, plan.tier),
+      moduleAccess:
+        plan.moduleAccess || fromLegacy(buildModuleTree(AVAILABLE_PLAN_MODULES), plan.modules, plan.moduleFeatures),
     });
     setRawFeaturesText(plan.features.join(", "));
+    setMaxVisitedStep(3);
     setPlanDrawerTab("general");
     setExpandedModuleIds([]);
     setIsPlanDrawerOpen(true);
@@ -571,44 +603,123 @@ export default function AdminPlans() {
     toast.success(`Plan duplicated as "${duplicated.name}"`);
   };
 
+  const pricingMode = getPricingMode(planForm.tier);
+  const visibleTabs = useMemo(
+    () =>
+      [
+        { id: "general", label: "1. General & Quotas" },
+        { id: "features", label: "2. Modules & Features" },
+        { id: "templates", label: "3. Templates" },
+        ...(pricingMode === "fixed" ? [{ id: "pricing", label: "4. Country Pricing" }] : []),
+      ] as Array<{ id: "general" | "features" | "templates" | "pricing"; label: string }>,
+    [pricingMode]
+  );
+  const currentStepIndex = Math.max(0, visibleTabs.findIndex((t) => t.id === planDrawerTab));
+  const isLastStep = currentStepIndex === visibleTabs.length - 1;
+
+  // If the Tier changes and the active tab no longer applies, land on the last visible tab.
+  useEffect(() => {
+    if (!visibleTabs.some((t) => t.id === planDrawerTab)) {
+      setPlanDrawerTab(visibleTabs[visibleTabs.length - 1].id);
+    }
+  }, [visibleTabs, planDrawerTab]);
+
+  /** Returns the first validation error for a tab, or null. */
+  const validateTab = (tab: string): string | null => {
+    if (tab === "general") {
+      if (!planForm.name.trim()) return "Please enter a plan name";
+      if (isEnterpriseTier(planForm.tier) && !planForm.organizationId) {
+        return "Please select a target organization for the Enterprise plan";
+      }
+      const trialErrors = validatePlanRules({
+        tier: planForm.tier,
+        countryPricing: pricingMode === "fixed" ? [{ monthlyPrice: 1, yearlyPrice: 1 }] : [],
+        trial: normalizeTrial(planForm.trial, planForm.tier),
+      });
+      if (trialErrors.length) return trialErrors[0];
+    }
+    if (tab === "features") {
+      if (planForm.features.map((f) => f.trim()).filter(Boolean).length === 0) {
+        return "Please provide at least one feature item";
+      }
+    }
+    if (tab === "pricing" && pricingMode === "fixed") {
+      const errs = validatePlanRules({ tier: planForm.tier, countryPricing: planForm.countryPricing });
+      if (errs.length) return errs[0];
+    }
+    return null;
+  };
+
+  const handleGoNext = () => {
+    const err = validateTab(planDrawerTab);
+    if (err) {
+      toast.error(err);
+      return;
+    }
+    const nextIdx = Math.min(visibleTabs.length - 1, currentStepIndex + 1);
+    setMaxVisitedStep((m) => Math.max(m, nextIdx));
+    setPlanDrawerTab(visibleTabs[nextIdx].id);
+  };
+
+  const handleGoBack = () => {
+    setPlanDrawerTab(visibleTabs[Math.max(0, currentStepIndex - 1)].id);
+  };
+
   const handleSavePlanSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!planForm.name.trim()) {
-      toast.error("Please enter a plan name");
+    // Enter key on an early step behaves like "Next"; only the last step saves.
+    if (!isLastStep) {
+      handleGoNext();
       return;
+    }
+    for (const t of visibleTabs) {
+      const err = validateTab(t.id);
+      if (err) {
+        toast.error(err);
+        setPlanDrawerTab(t.id);
+        return;
+      }
     }
 
     const cleanedFeatures = planForm.features.map((f) => f.trim()).filter(Boolean);
-    if (cleanedFeatures.length === 0) {
-      toast.error("Please provide at least one feature item");
-      return;
-    }
-
-    const isFree = isFreeTrialTier(planForm.tier);
-    const isEnt = isEnterpriseTier(planForm.tier);
-    if (isEnt && !planForm.organizationId) {
-      toast.error("Please select a target organization for the Enterprise plan");
-      return;
-    }
+    const isFree = pricingMode === "free";
+    const isEnt = pricingMode === "custom";
     const indCat = isFree ? (planForm.industryCategory || "All") : (planForm.industryCategory || "Healthcare");
-    const zeroPricing = planForm.countryPricing.map((cp) => ({ ...cp, monthlyPrice: 0, yearlyPrice: 0 }));
+    const moduleAccess: ModuleAccessMap = planForm.moduleAccess || {};
+    const legacy = deriveLegacyModules(moduleAccess);
+    const countryPricing = isEnt
+      ? []
+      : isFree
+      ? planForm.countryPricing.map((cp) => ({ ...cp, monthlyPrice: 0, yearlyPrice: 0 }))
+      : planForm.countryPricing;
     const planToSave: IndustryPlan = {
       ...planForm,
+      pricingMode,
+      trial: normalizeTrial(planForm.trial, planForm.tier),
+      moduleAccess,
+      modules: legacy.modules,
+      moduleFeatures: legacy.moduleFeatures,
       category: isFree ? "" : (planForm.category || "AI Receptionist"),
       industryCategory: indCat,
       targetCategory: indCat === "All" ? "Global" : indCat,
       trialDurationDays: isFree ? Math.max(1, planForm.trialDurationDays || 14) : undefined,
       organizationId: isEnt ? planForm.organizationId : undefined,
       organizationName: isEnt ? planForm.organizationName : undefined,
-      isHiddenFromPublicPricing: isFree,
+      isHiddenFromPublicPricing: isEnt ? Boolean(planForm.isHiddenFromPublicPricing) : false,
       yearlyCredits: isFree ? 0 : planForm.yearlyCredits,
-      countryPricing: isFree ? zeroPricing : planForm.countryPricing,
+      countryPricing,
       scopingRules: [],
       features: cleanedFeatures,
       id: editingPlan ? editingPlan.id : `plan-${Date.now()}`,
       createdAt: editingPlan ? editingPlan.createdAt : new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+
+    const ruleErrors = validatePlanRules(planToSave);
+    if (ruleErrors.length) {
+      toast.error(ruleErrors[0]);
+      return;
+    }
 
     savePlan(planToSave);
     setIsPlanDrawerOpen(false);
@@ -1025,9 +1136,26 @@ export default function AdminPlans() {
         width: "10%",
         render: (plan) => (
           <span className="text-xs font-semibold text-slate-800">
-            {plan.tier || "Starter"}
+            {normalizeTier(plan.tier)}
           </span>
         ),
+      },
+      {
+        id: "pricing",
+        header: "PRICING",
+        align: "left",
+        width: "10%",
+        render: (plan) => {
+          const mode = getPricingMode(plan.tier);
+          if (mode === "free") return <span className="text-xs font-semibold text-emerald-700">Free</span>;
+          if (mode === "custom") return <span className="text-xs font-semibold text-amber-700">Custom</span>;
+          const cp = plan.countryPricing?.find((c) => c.currency === "INR") || plan.countryPricing?.[0];
+          return (
+            <span className="text-xs font-medium text-slate-800 tabular-nums">
+              {cp ? `${cp.currencySymbol}${cp.monthlyPrice.toLocaleString()} / mo` : "—"}
+            </span>
+          );
+        },
       },
       {
         id: "category",
@@ -1044,9 +1172,9 @@ export default function AdminPlans() {
                 Org: {plan.organizationName}
               </span>
             )}
-            {isFreeTrialTier(plan.tier) && (
+            {plan.trial?.enabled && (
               <span className="text-[11px] font-medium text-emerald-700">
-                {plan.trialDurationDays || 14}-day trial
+                {plan.trial.durationDays}-day trial
               </span>
             )}
           </div>
@@ -1090,11 +1218,9 @@ export default function AdminPlans() {
           isFreeTrialTier(plan.tier) ? (
             <div className="flex flex-col text-xs leading-snug">
               <span className="font-bold text-gray-900">
-                {(plan.monthlyCredits || 0).toLocaleString()} trial credits
+                {(plan.monthlyCredits || 0).toLocaleString()} credits
               </span>
-              <span className="text-[11px] text-gray-400">
-                {plan.trialDurationDays || 14} days · ₹0 / $0
-              </span>
+              <span className="text-[11px] text-gray-400">₹0 / $0</span>
             </div>
           ) : (
             <div className="flex flex-col text-xs leading-snug">
@@ -1633,10 +1759,10 @@ export default function AdminPlans() {
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <option value="All">All Tiers</option>
-                    <option value="Free">Free (Onboarding)</option>
+                    <option value="Free">Free</option>
                     <option value="Starter">Starter</option>
                     <option value="Growth">Growth</option>
-                    <option value="Professional">Professional</option>
+                    <option value="Enterprise">Enterprise</option>
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -1659,22 +1785,6 @@ export default function AdminPlans() {
                   <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
-                {plans.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (confirm("Are you sure you want to delete all plans?")) {
-                        clearAllStoredPlans();
-                        setPlans([]);
-                        toast.success("All plans deleted ✓");
-                      }
-                    }}
-                    className="px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors cursor-pointer shrink-0"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Delete All
-                  </button>
-                )}
               </div>
             ) : undefined
           }
@@ -2189,28 +2299,29 @@ export default function AdminPlans() {
                 </button>
               </div>
 
-              {/* 4 Tabs Navigation */}
+              {/* Stepper tabs (Country Pricing is removed for Free / Enterprise) */}
               <div className="flex gap-2 border-b border-gray-200 pb-1">
-                {[
-                  { id: "general", label: "1. General & Quotas" },
-                  { id: "features", label: "2. Modules & Features" },
-                  { id: "templates", label: "3. Templates" },
-                  { id: "pricing", label: "4. Country Pricing" },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setPlanDrawerTab(t.id as any)}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
-                      planDrawerTab === t.id
-                        ? "bg-blue-600 text-white shadow-2xs"
-                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-200/60"
-                    }`}
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+                {visibleTabs.map((t, idx) => {
+                  const reachable = idx <= Math.max(maxVisitedStep, currentStepIndex);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      disabled={!reachable}
+                      onClick={() => reachable && setPlanDrawerTab(t.id)}
+                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+                        planDrawerTab === t.id
+                          ? "bg-blue-600 text-white shadow-2xs cursor-pointer"
+                          : reachable
+                          ? "text-gray-600 hover:text-gray-900 hover:bg-gray-200/60 cursor-pointer"
+                          : "text-gray-300 cursor-not-allowed"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -2243,16 +2354,18 @@ export default function AdminPlans() {
                             setPlanForm((prev) => ({
                               ...prev,
                               tier: nextTier,
-                              isHiddenFromPublicPricing: isFree,
+                              // Entered data is kept; trial settings reset when the tier can't have a trial.
+                              trial: normalizeTrial(prev.trial, nextTier),
+                              isHiddenFromPublicPricing: false,
                               category: isFree ? "" : (prev.category || availablePlanCategories[0]?.name || "AI Receptionist"),
                             }));
                           }}
                           className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
                         >
-                          <option value="Free Trial">Free Trial (0-priced, custom days)</option>
+                          <option value="Free">Free</option>
                           <option value="Starter">Starter</option>
                           <option value="Growth">Growth</option>
-                          <option value="Enterprise">Enterprise (Custom pricing)</option>
+                          <option value="Enterprise">Enterprise</option>
                         </select>
                       </div>
 
@@ -2302,23 +2415,11 @@ export default function AdminPlans() {
                           </select>
                         </div>
                       ) : (
-                        <div className="sm:col-span-2 p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div>
-                            <div className="text-xs font-bold text-emerald-900">Free Trial Duration (Days) *</div>
-                            <div className="text-[11px] text-emerald-700">
-                              Allocated one-time on free-trial signup. Priced at 0 with no category, hidden from public plans.
-                            </div>
+                        <div className="sm:col-span-2 p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-xl">
+                          <div className="text-xs font-bold text-emerald-900">Free plan — priced at ₹0 / $0</div>
+                          <div className="text-[11px] text-emerald-700">
+                            Price is 0 in every country. No Country Pricing step and no free-trial settings apply.
                           </div>
-                          <input
-                            type="number"
-                            min={1}
-                            max={365}
-                            value={planForm.trialDurationDays || 14}
-                            onChange={(e) =>
-                              setPlanForm({ ...planForm, trialDurationDays: Math.max(1, parseInt(e.target.value) || 14) })
-                            }
-                            className="w-28 px-3 py-2 bg-white border border-emerald-300 rounded-xl text-sm font-bold text-emerald-900 shrink-0"
-                          />
                         </div>
                       )}
 
@@ -2462,6 +2563,106 @@ export default function AdminPlans() {
                       <span className="text-xs font-bold text-amber-900">Internal / Staff Only (Hidden from client apps)</span>
                     </label>
                   </div>
+
+                  {tierSupportsTrial(planForm.tier) && (
+                    <div className="p-4 bg-white border border-gray-200 rounded-xl space-y-3">
+                      <label className="flex items-center justify-between gap-3 cursor-pointer">
+                        <span>
+                          <span className="block text-xs font-bold text-gray-900">Free trial</span>
+                          <span className="block text-[11px] text-gray-500">Allow organizations to try this plan before paying.</span>
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(planForm.trial?.enabled)}
+                          onChange={(e) =>
+                            setPlanForm({
+                              ...planForm,
+                              trial: { ...(planForm.trial || DEFAULT_TRIAL), enabled: e.target.checked },
+                            })
+                          }
+                          className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                          aria-label="Allow free trial"
+                        />
+                      </label>
+
+                      {planForm.trial?.enabled && (
+                        <div className="space-y-3 pt-2 border-t border-gray-100">
+                          <div className="flex items-end gap-2">
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 mb-1">Trial duration *</label>
+                              <input
+                                type="number"
+                                min={TRIAL_MIN_DAYS}
+                                max={TRIAL_MAX_DAYS}
+                                value={trialUnit === "weeks" ? Math.round((planForm.trial.durationDays || 14) / 7) : planForm.trial.durationDays}
+                                onChange={(e) => {
+                                  const n = Math.max(1, parseInt(e.target.value) || 1);
+                                  setPlanForm({
+                                    ...planForm,
+                                    trial: { ...planForm.trial!, durationDays: Math.min(TRIAL_MAX_DAYS, trialUnit === "weeks" ? n * 7 : n) },
+                                  });
+                                }}
+                                className="w-24 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                              />
+                            </div>
+                            <select
+                              value={trialUnit}
+                              onChange={(e) => setTrialUnit(e.target.value as "days" | "weeks")}
+                              className="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                            >
+                              <option value="days">Days</option>
+                              <option value="weeks">Weeks</option>
+                            </select>
+                            <span className="text-[11px] text-gray-500 pb-2">
+                              = {planForm.trial.durationDays} days (max {TRIAL_MAX_DAYS})
+                            </span>
+                          </div>
+
+                          <label className="flex items-center justify-between gap-3 cursor-pointer">
+                            <span className="text-xs font-semibold text-gray-800">Ask for a payment method to start the trial</span>
+                            <input
+                              type="checkbox"
+                              checked={planForm.trial.requirePaymentMethod}
+                              onChange={(e) =>
+                                setPlanForm({
+                                  ...planForm,
+                                  trial: {
+                                    ...planForm.trial!,
+                                    requirePaymentMethod: e.target.checked,
+                                    autoChargeOnEnd: e.target.checked,
+                                  },
+                                })
+                              }
+                              className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                            />
+                          </label>
+
+                          {planForm.trial.requirePaymentMethod && (
+                            <div>
+                              <label className="flex items-center justify-between gap-3 cursor-pointer">
+                                <span className="text-xs font-semibold text-gray-800">Auto-charge when the trial ends</span>
+                                <input
+                                  type="checkbox"
+                                  checked={planForm.trial.autoChargeOnEnd}
+                                  onChange={(e) =>
+                                    setPlanForm({ ...planForm, trial: { ...planForm.trial!, autoChargeOnEnd: e.target.checked } })
+                                  }
+                                  className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                />
+                              </label>
+                              <p className="text-[11px] text-gray-500 mt-1">
+                                The saved payment method is charged the plan price when the trial ends, unless the user cancels first.
+                              </p>
+                            </div>
+                          )}
+
+                          <p className="text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
+                            Users can cancel their trial any time before it ends.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -2482,117 +2683,19 @@ export default function AdminPlans() {
                       </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      {AVAILABLE_PLAN_MODULES.map((mod) => {
-                        const isAssigned = (planForm.modules || []).includes(mod.id);
-                        const assignedFeats = planForm.moduleFeatures?.[mod.id] || [];
-                        const isModuleOpen = expandedModuleIds.includes(mod.id);
-
-                        return (
-                          <div
-                            key={mod.id}
-                            className={`rounded-xl border overflow-hidden transition-colors ${
-                              isAssigned
-                                ? "bg-white border-slate-200 shadow-2xs"
-                                : "bg-slate-50/70 border-slate-200/80"
-                            }`}
-                          >
-                            <div
-                              role="button"
-                              tabIndex={0}
-                              onClick={() =>
-                                setExpandedModuleIds((prev) =>
-                                  prev.includes(mod.id)
-                                    ? prev.filter((id) => id !== mod.id)
-                                    : [...prev, mod.id]
-                                )
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
-                                  setExpandedModuleIds((prev) =>
-                                    prev.includes(mod.id)
-                                      ? prev.filter((id) => id !== mod.id)
-                                      : [...prev, mod.id]
-                                  );
-                                }
-                              }}
-                              className={`w-full px-3 py-2.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                                isModuleOpen
-                                  ? "bg-slate-50 text-slate-900"
-                                  : "hover:bg-slate-50/70 text-slate-800"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <input
-                                  type="checkbox"
-                                  checked={isAssigned}
-                                  onClick={(e) => e.stopPropagation()}
-                                  onChange={() => handleToggleModule(mod.id)}
-                                  aria-label={`Enable ${mod.name}`}
-                                  className="w-4 h-4 text-blue-600 rounded border-gray-300 cursor-pointer shrink-0"
-                                />
-                                <span className="text-xs font-semibold text-slate-900 truncate">
-                                  {mod.name}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center gap-2.5 shrink-0">
-                                <span
-                                  className={`text-[11px] font-medium tabular-nums ${
-                                    isAssigned ? "text-slate-600" : "text-slate-400"
-                                  }`}
-                                >
-                                  {isAssigned
-                                    ? `${assignedFeats.length}/${mod.features.length} enabled`
-                                    : "Disabled"}
-                                </span>
-                                <ChevronDown
-                                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
-                                    isModuleOpen ? "rotate-180 text-[#1456f0]" : ""
-                                  }`}
-                                />
-                              </div>
-                            </div>
-
-                            {isModuleOpen && (
-                              <div className="p-3 border-t border-slate-100 bg-slate-50/30 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {mod.features.map((featName) => {
-                                  const isChecked = assignedFeats.includes(featName);
-                                  return (
-                                    <label
-                                      key={featName}
-                                      className={`flex items-center gap-2 text-xs ${
-                                        isAssigned
-                                          ? "cursor-pointer text-gray-700"
-                                          : "cursor-not-allowed text-gray-400 opacity-70"
-                                      }`}
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        checked={isChecked}
-                                        disabled={!isAssigned}
-                                        onChange={() => handleToggleModuleFeature(mod.id, featName)}
-                                        className="w-3.5 h-3.5 text-blue-600 rounded border-gray-300 disabled:cursor-not-allowed"
-                                      />
-                                      <span
-                                        className={
-                                          isAssigned && isChecked
-                                            ? "font-medium text-gray-900"
-                                            : "text-gray-500"
-                                        }
-                                      >
-                                        {featName}
-                                      </span>
-                                    </label>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <PlanModuleTreeEditor
+                      tree={moduleTree}
+                      access={planForm.moduleAccess || {}}
+                      onChange={(next) => {
+                        const legacy = deriveLegacyModules(next);
+                        setPlanForm((prev) => ({
+                          ...prev,
+                          moduleAccess: next,
+                          modules: legacy.modules,
+                          moduleFeatures: legacy.moduleFeatures,
+                        }));
+                      }}
+                    />
                   </div>
 
                   {/* FR-3: Plan Display Text */}
@@ -2871,14 +2974,36 @@ export default function AdminPlans() {
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  form="plan-form"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  {editingPlan ? "Save Plan Changes" : "Create Industry Plan"}
-                </button>
+                {currentStepIndex > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleGoBack}
+                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-100 cursor-pointer"
+                  >
+                    Back
+                  </button>
+                )}
+                {isLastStep ? (
+                  <button
+                    key="plan-submit"
+                    type="submit"
+                    form="plan-form"
+                    className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    {editingPlan ? "Save changes" : "Create Industry Plan"}
+                  </button>
+                ) : (
+                  <button
+                    key="plan-next"
+                    type="button"
+                    onClick={handleGoNext}
+                    className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Next →
+                  </button>
+                )}
               </div>
             </div>
           </div>

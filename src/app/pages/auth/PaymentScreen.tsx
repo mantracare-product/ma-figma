@@ -13,12 +13,14 @@ import {
   AlertCircle,
   Info,
   CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 import AuthShell from "./AuthShell";
 import { getMiraLine } from "./miraCopy";
 import {
   getStoredPlans,
   assignPlanToWorkspace,
+  startPlanTrial,
 } from "../../../lib/plansBillingStore";
 import {
   addWorkspacePaymentMethod,
@@ -127,6 +129,18 @@ export default function PaymentScreen() {
     return `${category} · ${tier}`;
   }, [selectedPlan]);
 
+  // Trial mode: card is only saved for later (no charge today)
+  const isTrialMode = Boolean(
+    pricingSelection?.trial && selectedPlan?.trial?.enabled && selectedPlan.trial.requirePaymentMethod
+  );
+  const trialDays = selectedPlan?.trial?.durationDays || 0;
+  const trialAutoCharge = Boolean(selectedPlan?.trial?.autoChargeOnEnd);
+  const trialEndDate = useMemo(
+    () => new Date(Date.now() + trialDays * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+    [trialDays]
+  );
+  const dueToday = isTrialMode ? 0 : amountDue;
+
   // Test mode detection for demo card link
   const isTestMode = useMemo(() => {
     try {
@@ -216,7 +230,19 @@ export default function PaymentScreen() {
           "demo";
 
         if (selectedPlan) {
-          assignPlanToWorkspace(currentOrgId, selectedPlan.id, billingCycle, "INR");
+          if (isTrialMode) {
+            // Save-method only: NO charge is made. (No gateway in this app; a real integration must use
+            // a setup-intent / mandate registration here, never a charge.)
+            const res = startPlanTrial(currentOrgId, selectedPlan.id, { paymentMethodOnFile: true, currency: "INR" });
+            if (!res.ok) {
+              setIsProcessing(false);
+              setPaymentPhase("idle");
+              setPaymentError(res.reason || "Could not start the free trial.");
+              return;
+            }
+          } else {
+            assignPlanToWorkspace(currentOrgId, selectedPlan.id, billingCycle, "INR");
+          }
           if (paymentMethod === "card") {
             const digits = cardNumber.replace(/\D/g, "");
             const last4 = digits.slice(-4) || "1234";
@@ -238,12 +264,14 @@ export default function PaymentScreen() {
             billingName: billingOrgName.trim(),
             billingEmail: userEmail,
           });
-          recordWorkspaceTransaction(currentOrgId, {
-            category: "Plan",
-            description: `${selectedPlan.name} (${billingCycle === "yearly" ? "Yearly" : "Monthly"})`,
-            amount: `₹${amountDue.toLocaleString("en-IN")}`,
-            status: "Paid",
-          });
+          if (!isTrialMode) {
+            recordWorkspaceTransaction(currentOrgId, {
+              category: "Plan",
+              description: `${selectedPlan.name} (${billingCycle === "yearly" ? "Yearly" : "Monthly"})`,
+              amount: `₹${amountDue.toLocaleString("en-IN")}`,
+              status: "Paid",
+            });
+          }
         }
 
         const isFromAdminInvite = Boolean(inviteSession);
@@ -303,7 +331,7 @@ export default function PaymentScreen() {
             if (isFromAdminInvite) {
               localStorage.removeItem("active_invite_session");
             }
-            toast.success("Payment successful! Welcome to MantraAssist.");
+            toast.success(isTrialMode ? "Your free trial has started. Welcome to MantraAssist." : "Payment successful! Welcome to MantraAssist.");
             navigate("/", { replace: true });
           }, 3600);
         }, 1400);
@@ -316,7 +344,9 @@ export default function PaymentScreen() {
     }, 1200);
   };
 
-  const paymentGuideLine = getMiraLine("payment", {
+  const paymentGuideLine = isTrialMode
+    ? `Add a payment method to start your ${trialDays}-day free trial.`
+    : getMiraLine("payment", {
     orgName: billingOrgName,
     errorMessage: paymentError || undefined,
   });
@@ -338,10 +368,17 @@ export default function PaymentScreen() {
           ) : (
             <>
               <Lock className="w-4 h-4 text-slate-300" />
-              <span>Pay ₹{amountDue.toLocaleString("en-IN")}</span>
+              <span>{isTrialMode ? "Start free trial" : `Pay ₹${amountDue.toLocaleString("en-IN")}`}</span>
             </>
           )}
         </button>
+        {isTrialMode && (
+          <p className="text-[12px] text-[#475569] text-center mt-2 px-2">
+            You won&apos;t be charged today.{" "}
+            {trialAutoCharge && `We'll charge ₹${amountDue.toLocaleString("en-IN")} on ${trialEndDate} unless you cancel before then. `}
+            You can cancel anytime.
+          </p>
+        )}
         <div className="ma-auth-back-wrap">
           <button
             type="button"
@@ -373,10 +410,12 @@ export default function PaymentScreen() {
           <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-[#0F172A] animate-spin" />
           <div className="space-y-1">
             <p className="text-[16px] font-semibold text-[#0F172A]">
-              Processing your payment...
+              {isTrialMode ? "Attaching your payment method..." : "Processing your payment..."}
             </p>
             <p className="text-[13px] text-[#475569]">
-              Please wait while we verify your transaction.
+              {isTrialMode
+                ? "Please wait while we securely save your card. You won't be charged."
+                : "Please wait while we verify your transaction."}
             </p>
           </div>
         </div>
@@ -387,10 +426,10 @@ export default function PaymentScreen() {
           </div>
           <div className="space-y-1">
             <p className="text-[17px] font-semibold text-[#0F172A]">
-              Payment verified
+              {isTrialMode ? "Payment method attached" : "Payment verified"}
             </p>
             <p className="text-[13px] text-[#475569]">
-              Launching your workspace...
+              {isTrialMode ? "Your free trial is starting. Launching your workspace..." : "Launching your workspace..."}
             </p>
           </div>
         </div>
@@ -409,10 +448,12 @@ export default function PaymentScreen() {
               </div>
               <div className="text-right">
                 <div className="text-[22px] font-bold text-[#0F172A] leading-tight">
-                  ₹{amountDue.toLocaleString("en-IN")}
+                  {isTrialMode ? "Due today ₹0" : `₹${amountDue.toLocaleString("en-IN")}`}
                 </div>
                 <div className="text-[11px] font-medium text-[#475569]">
-                  {billingCycle === "yearly" ? "Billed yearly (20% off)" : "Billed monthly"}
+                  {isTrialMode
+                    ? `${trialDays}-day free trial, then ₹${amountDue.toLocaleString("en-IN")} / ${billingCycle === "yearly" ? "year" : "month"} after the trial`
+                    : billingCycle === "yearly" ? "Billed yearly (20% off)" : "Billed monthly"}
                 </div>
               </div>
             </div>
@@ -460,34 +501,20 @@ export default function PaymentScreen() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setPaymentMethod("card");
+            <div className="relative">
+              <select
+                value={paymentMethod}
+                onChange={(e) => {
+                  setPaymentMethod(e.target.value as "card" | "upi");
                   setPaymentError(null);
                 }}
-                className={`h-12 px-3 rounded-[12px] text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${paymentMethod === "card"
-                    ? "bg-[#0F172A] text-white border-[#0F172A]"
-                    : "bg-white text-[#475569] border-[#D5DCE6] hover:bg-slate-50"
-                  }`}
+                aria-label="Payment method"
+                className="ma-auth-input w-full appearance-none pr-10 font-semibold cursor-pointer"
               >
-                <CreditCard className="w-4 h-4" />
-                <span>Credit / Debit Card</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPaymentMethod("upi");
-                  setPaymentError(null);
-                }}
-                className={`h-12 px-3 rounded-[12px] text-[13px] font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${paymentMethod === "upi"
-                    ? "bg-[#0F172A] text-white border-[#0F172A]"
-                    : "bg-white text-[#475569] border-[#D5DCE6] hover:bg-slate-50"
-                  }`}
-              >
-                <span>UPI / Net Banking</span>
-              </button>
+                <option value="card">Credit / Debit Card</option>
+                {!isTrialMode && <option value="upi">UPI / Net Banking</option>}
+              </select>
+              <ChevronDown className="w-4 h-4 text-[#475569] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {paymentMethod === "card" ? (

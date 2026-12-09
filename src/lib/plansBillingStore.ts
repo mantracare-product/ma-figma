@@ -10,6 +10,34 @@
 import type { ScopingRule } from "../app/context/FieldRegistryContext";
 import { formatCategoryWithPrefix } from "./planRecommendation";
 import { recordWorkspaceBillingFromPlan } from "./ordersBillingStore";
+import {
+  DEFAULT_TRIAL,
+  getPricingMode,
+  normalizeTier,
+  normalizeTrial,
+  type PlanTrial,
+  type PricingMode,
+} from "./planRules";
+import { buildModuleTree, fromLegacy, toLegacyOutput, type ModuleAccessMap } from "./planModuleTree";
+import {
+  cancelLifecycle,
+  decideLifecycleDue,
+  markProcessed,
+  pauseLifecycle,
+  reactivateLifecycle,
+  resumeLifecycle,
+  shouldSendResumeReminder,
+  type PlanLifecycle,
+} from "./planLifecycle";
+import { recordAuditLog } from "./auditLogsStore";
+import {
+  applyTrialEnd,
+  buildTrialState,
+  canStartTrial,
+  decideTrialEnd,
+  shouldSendReminder,
+  type TrialState,
+} from "./planTrialLifecycle";
 
 export type PlanTier =
   | "Free Trial"
@@ -22,7 +50,7 @@ export type PlanTier =
   | "Custom";
 
 export const PLAN_TIER_ORDER: PlanTier[] = [
-  "Free Trial",
+  "Free",
   "Starter",
   "Growth",
   "Enterprise",
@@ -234,7 +262,10 @@ export interface IndustryPlan {
   tier: PlanTier;
   industryCategory?: string; // Selected Admin Industry Category (e.g. "Healthcare", "Automobile", "All")
   targetCategory: string; // Kept for compatibility with existing callers
-  trialDurationDays?: number; // Custom duration in days for Free Trial plans
+  trialDurationDays?: number; // Legacy: duration in days for the old Free Trial tier
+  pricingMode?: PricingMode; // Derived from tier: fixed | free | custom
+  trial?: PlanTrial; // Free-trial configuration (Starter/Growth only)
+  moduleAccess?: ModuleAccessMap; // Raw tri-state (yes/no/inherit) per module-tree node
   organizationId?: string; // Assigned organization ID for Enterprise plans
   organizationName?: string; // Assigned organization name for Enterprise plans
   isHiddenFromPublicPricing?: boolean; // True for Free Trial (one-time allocation, hidden from public plans)
@@ -370,11 +401,14 @@ export interface WorkspaceSubscription {
   amount: number;
   currency: string;
   currencySymbol: string;
-  status: "Active" | "Past Due" | "Canceled" | "Trial" | "Inactive" | "Unassigned";
+  status: "Active" | "Past Due" | "Canceled" | "Trial" | "Inactive" | "Unassigned" | "Paused";
   nextRenewalDate: string;
   startDate: string;
   trialDurationDays?: number;
   trialEndsDate?: string;
+  lifecycle?: PlanLifecycle & { resumeReminderSentAt?: string }; // pause / cancel-at-period-end state
+  trialState?: TrialState; // Plan free-trial lifecycle (status stays "Trial" while trialing)
+  trialsUsed?: string[]; // Plan ids this org has already trialed (one trial per plan)
   userCount: number; // Total active users
   activePlans?: ActivePlanItem[]; // Multi-category subscription: 1 active plan per category (AI Receptionist, AI Scribe, EHR, RCM)
   includedSeats?: number; // FR-1, FR-11: Seats from plan
@@ -502,14 +536,14 @@ function buildInitialIndustryPlans(): IndustryPlan[] {
   const plans: IndustryPlan[] = [
     {
       id: "plan-free-trial",
-      name: "Free Trial Plan",
+      name: "Free Plan",
       category: "",
-      tier: "Free Trial",
+      tier: "Free",
       industryCategory: "All",
       targetCategory: "Global",
       trialDurationDays: 14,
-      isHiddenFromPublicPricing: true,
-      description: "Complimentary 14-day trial workspace allocated on new free-trial signup.",
+      isHiddenFromPublicPricing: false,
+      description: "Get started for free with core contacts and appointments.",
       includedSeats: 2,
       monthlyCredits: 500,
       yearlyCredits: 0,
@@ -1199,20 +1233,93 @@ function readStoredPlans(): IndustryPlan[] {
       if (typeof window !== "undefined") {
         localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(INITIAL_INDUSTRY_PLANS));
       }
-      return INITIAL_INDUSTRY_PLANS;
+      return INITIAL_INDUSTRY_PLANS.map(migratePlan);
     }
     const parsed: IndustryPlan[] = JSON.parse(raw);
     if (!Array.isArray(parsed) || parsed.length === 0) {
       if (typeof window !== "undefined") {
         localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(INITIAL_INDUSTRY_PLANS));
       }
-      return INITIAL_INDUSTRY_PLANS;
+      return INITIAL_INDUSTRY_PLANS.map(migratePlan);
     }
-    return parsed;
+    return seedSampleTrialPlan(parsed).map(migratePlan);
   } catch (err) {
     console.error("Error reading plans:", err);
     return INITIAL_INDUSTRY_PLANS;
   }
+}
+
+const SAMPLE_TRIAL_PLAN_ID = "plan-healthcare-sample-trial";
+const SAMPLE_TRIAL_SEEDED_KEY = "mantra_sample_trial_plan_seeded_v1";
+
+/** One-time seed of a Healthcare sample plan (14-day trial, card required, auto-charge) to test the journey. */
+function seedSampleTrialPlan(plans: IndustryPlan[]): IndustryPlan[] {
+  try {
+    if (typeof window === "undefined" || localStorage.getItem(SAMPLE_TRIAL_SEEDED_KEY)) return plans;
+    localStorage.setItem(SAMPLE_TRIAL_SEEDED_KEY, "1");
+    if (plans.some((p) => p.id === SAMPLE_TRIAL_PLAN_ID)) return plans;
+    const now = new Date().toISOString();
+    const sample: IndustryPlan = {
+      id: SAMPLE_TRIAL_PLAN_ID,
+      name: "Healthcare AI Receptionist Starter (Free Trial Sample)",
+      category: "AI Receptionist",
+      tier: "Starter",
+      industryCategory: "Healthcare",
+      targetCategory: "Healthcare",
+      description: "Sample plan: 14-day free trial, payment method required, auto-charged when the trial ends.",
+      includedSeats: 3,
+      monthlyCredits: 1200,
+      yearlyCredits: 14400,
+      isActive: true,
+      isPopular: false,
+      isInternalStaffOnly: false,
+      features: ["Up to 3 team members", "1,200 credits / mo", "24/7 AI Voice Answering Agent", "Appointment Booking & Triage"],
+      modules: ["clients", "appointments", "telephony"],
+      moduleFeatures: {},
+      linkedTemplates: [],
+      linkedProcessTemplates: [],
+      countryPricing: makeCountryPricing(49, 3999),
+      trial: { enabled: true, durationDays: 14, requirePaymentMethod: true, autoChargeOnEnd: true },
+      createdAt: now,
+      updatedAt: now,
+    };
+    const next = [sample, ...plans];
+    localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return plans;
+  }
+}
+
+/** Idempotent plan migration: canonical tier, pricingMode, trial defaults, module tri-state. */
+export function migratePlan(plan: IndustryPlan): IndustryPlan {
+  const tier = normalizeTier(plan.tier) as PlanTier;
+  const pricingMode = getPricingMode(tier);
+  let trial = plan.trial;
+  if (!trial) {
+    // Legacy Starter/Growth plans have no trial; legacy "Free Trial" tier duration lives in trialDurationDays.
+    trial = { ...DEFAULT_TRIAL };
+  }
+  trial = normalizeTrial(trial, tier);
+  let countryPricing = plan.countryPricing;
+  if (pricingMode === "custom") countryPricing = [];
+  else if (pricingMode === "free") {
+    countryPricing = (countryPricing && countryPricing.length ? countryPricing : DEFAULT_COUNTRY_PRICING).map((c) => ({
+      ...c,
+      monthlyPrice: 0,
+      yearlyPrice: 0,
+    }));
+  }
+  const tree = buildModuleTree(AVAILABLE_PLAN_MODULES);
+  const moduleAccess = plan.moduleAccess || fromLegacy(tree, plan.modules, plan.moduleFeatures);
+  const name = plan.name === "Free Trial Plan" ? "Free Plan" : plan.name;
+  const isHiddenFromPublicPricing = pricingMode === "free" ? false : plan.isHiddenFromPublicPricing;
+  return { ...plan, name, tier, pricingMode, trial, isHiddenFromPublicPricing, countryPricing: countryPricing || [], moduleAccess };
+}
+
+/** Recompute the legacy modules/moduleFeatures output from the tri-state access map. */
+export function deriveLegacyModules(access: ModuleAccessMap) {
+  return toLegacyOutput(buildModuleTree(AVAILABLE_PLAN_MODULES), access);
 }
 
 export function clearAllStoredPlans(): void {
@@ -2191,7 +2298,8 @@ export function assignPlanToWorkspace(
     targetPlan.countryPricing?.[0] ||
     DEFAULT_COUNTRY_PRICING[0];
 
-  const amount = billingCycle === "yearly" ? countryPricing.yearlyPrice : countryPricing.monthlyPrice;
+  const isCustomPriced = getPricingMode(targetPlan.tier) === "custom" && !(targetPlan.countryPricing?.length);
+  const amount = isCustomPriced ? 0 : billingCycle === "yearly" ? countryPricing.yearlyPrice : countryPricing.monthlyPrice;
   const planCredits = billingCycle === "yearly" ? targetPlan.yearlyCredits : targetPlan.monthlyCredits;
   const planSeats = targetPlan.includedSeats || (targetPlan.tier === "Starter" ? 2 : targetPlan.tier === "Professional" ? 5 : 20);
   const planCategory = targetPlan.category || "AI Receptionist";
@@ -2288,6 +2396,226 @@ export function assignPlanToWorkspace(
   } catch {}
 
   return updated;
+}
+
+// ── PLAN FREE-TRIAL LIFECYCLE ──
+// NOTE: there is no payment gateway in this app (localStorage only). "Payment method on file" is a
+// flag set by the trial-mode /payment screen, which performs a save-method/mandate step and never charges.
+
+export function startPlanTrial(
+  workspaceId: string,
+  planId: string,
+  opts: { paymentMethodOnFile: boolean; currency?: string } = { paymentMethodOnFile: false }
+): { ok: boolean; reason?: string; subscription?: WorkspaceSubscription } {
+  const plan = getStoredPlans().find((p) => p.id === planId);
+  if (!plan || !plan.trial?.enabled) return { ok: false, reason: "This plan does not offer a free trial." };
+  const existing = getWorkspaceSubscription(workspaceId);
+  if (!canStartTrial(existing.trialsUsed, plan.id)) {
+    return { ok: false, reason: "Your organization has already used the free trial for this plan." };
+  }
+  if (plan.trial.requirePaymentMethod && !opts.paymentMethodOnFile) {
+    return { ok: false, reason: "A payment method is required to start this trial." };
+  }
+  const assigned = assignPlanToWorkspace(workspaceId, plan.id, "monthly", opts.currency || "INR");
+  const trialState = buildTrialState(plan.id, plan.trial, opts.paymentMethodOnFile);
+  const updated: WorkspaceSubscription = {
+    ...assigned,
+    status: "Trial",
+    trialDurationDays: plan.trial.durationDays,
+    trialEndsDate: trialState.endsAt,
+    nextRenewalDate: trialState.endsAt.slice(0, 10),
+    trialState,
+    trialsUsed: [...(existing.trialsUsed || []), plan.id],
+  };
+  updateWorkspaceSubscription(workspaceId, updated);
+  return { ok: true, subscription: updated };
+}
+
+export function cancelPlanTrial(workspaceId: string): void {
+  const sub = getWorkspaceSubscription(workspaceId);
+  if (!sub.trialState || sub.trialState.processedAt) return;
+  updateWorkspaceSubscription(workspaceId, { trialState: { ...sub.trialState, cancelAtTrialEnd: true } });
+}
+
+export function resumePlanTrial(workspaceId: string): void {
+  const sub = getWorkspaceSubscription(workspaceId);
+  if (!sub.trialState || sub.trialState.processedAt) return;
+  if (new Date(sub.trialState.endsAt).getTime() <= Date.now()) return;
+  updateWorkspaceSubscription(workspaceId, { trialState: { ...sub.trialState, cancelAtTrialEnd: false } });
+}
+
+/**
+ * Idempotent trial processor: sends the 3-day reminder and applies end-of-trial transitions.
+ * `charge` simulates the gateway charge; replace with a real call when a gateway exists.
+ */
+export function processWorkspaceTrial(
+  workspaceId: string,
+  opts: { now?: number; charge?: (sub: WorkspaceSubscription) => boolean } = {}
+): void {
+  const now = opts.now ?? Date.now();
+  const sub = getStoredSubscriptions()[workspaceId];
+  const state = sub?.trialState;
+  if (!sub || !state) return;
+
+  if (shouldSendReminder(state, now)) {
+    try {
+      // lazy import avoids a circular dependency at module load
+      import("./notificationsStore").then(({ addNotification }) =>
+        addNotification({
+          type: "billing",
+          title: "Your free trial ends soon",
+          message: `Your ${sub.planName} trial ends on ${state.endsAt.slice(0, 10)}.`,
+          link: "/settings/billing/overview",
+          module: "billing",
+        })
+      );
+    } catch {}
+    updateWorkspaceSubscription(workspaceId, { trialState: { ...state, reminderSentAt: new Date(now).toISOString() } });
+    return;
+  }
+
+  const action = decideTrialEnd(state, now);
+  if (action === "none") return;
+  const ok = action === "charge" ? (opts.charge ? opts.charge(sub) : true) : false;
+  const nextState = applyTrialEnd(state, action, ok, now);
+  if (nextState === state) return;
+
+  if (nextState.outcome === "converted") {
+    updateWorkspaceSubscription(workspaceId, {
+      trialState: nextState,
+      status: "Active",
+      nextRenewalDate: new Date(now + 30 * 86400000).toISOString().slice(0, 10),
+    });
+  } else if (nextState.outcome === "past_due") {
+    updateWorkspaceSubscription(workspaceId, { trialState: nextState, status: "Past Due" });
+  } else {
+    // lapsed → fall back to Free tier limits / expired-plan behaviour
+    const freePlan = getStoredPlans().find((p) => getPricingMode(p.tier) === "free" && p.isActive);
+    updateWorkspaceSubscription(workspaceId, {
+      trialState: nextState,
+      status: "Inactive",
+      ...(freePlan ? { planId: freePlan.id, planName: freePlan.name, tier: freePlan.tier, amount: 0 } : {}),
+    });
+  }
+}
+
+// ── PLAN PAUSE / CANCEL LIFECYCLE ──
+// NOTE: no payment gateway exists (localStorage only). "Stop billing" = clearing nextRenewalDate and the
+// lifecycle flags that the renewal logic reads; a real gateway integration must also suspend the schedule.
+
+function notifyBilling(title: string, message: string) {
+  import("./notificationsStore")
+    .then(({ addNotification }) =>
+      addNotification({ type: "billing", title, message, link: "/settings/billing/plans", module: "billing" })
+    )
+    .catch(() => {});
+}
+
+function auditPlanAction(workspaceId: string, sub: WorkspaceSubscription, summary: string, after: Record<string, any>) {
+  try {
+    recordAuditLog({
+      actorId: "workspace-user",
+      actorName: (typeof window !== "undefined" && localStorage.getItem("login_email")) || "Workspace admin",
+      actorEmail: (typeof window !== "undefined" && localStorage.getItem("login_email")) || "",
+      actorRole: "OrgAdmin",
+      action: "updated",
+      module: "Subscriptions",
+      entityType: "WorkspaceSubscription",
+      entityId: workspaceId,
+      targetName: sub.planName,
+      summary,
+      before: { status: sub.status },
+      after,
+    });
+  } catch {}
+}
+
+export function pauseWorkspacePlan(workspaceId: string, months: 1 | 2 | 3): WorkspaceSubscription {
+  const sub = getWorkspaceSubscription(workspaceId);
+  const lifecycle = pauseLifecycle(sub.lifecycle, months);
+  const updated: WorkspaceSubscription = {
+    ...sub,
+    status: "Paused",
+    lifecycle,
+    nextRenewalDate: lifecycle.pause!.resumeAt.slice(0, 10),
+  };
+  updateWorkspaceSubscription(workspaceId, updated);
+  auditPlanAction(workspaceId, sub, `Paused plan "${sub.planName}" for ${months} month(s)`, { status: "Paused", resumeAt: lifecycle.pause!.resumeAt });
+  notifyBilling("Plan paused", `${sub.planName} is paused until ${lifecycle.pause!.resumeAt.slice(0, 10)}. Billing is stopped.`);
+  return updated;
+}
+
+export function resumeWorkspacePlan(workspaceId: string, auto = false): WorkspaceSubscription {
+  const sub = getWorkspaceSubscription(workspaceId);
+  resumeLifecycle(sub.lifecycle);
+  const updated: WorkspaceSubscription = {
+    ...sub,
+    status: "Active",
+    lifecycle: auto ? markProcessed(sub.lifecycle, "resumed") : {},
+    nextRenewalDate: new Date(Date.now() + (sub.billingCycle === "yearly" ? 365 : 30) * 86400000).toISOString().slice(0, 10),
+  };
+  updateWorkspaceSubscription(workspaceId, updated);
+  auditPlanAction(workspaceId, sub, `${auto ? "Auto-resumed" : "Resumed"} plan "${sub.planName}"`, { status: "Active" });
+  notifyBilling("Plan resumed", `${sub.planName} is active again and billing has restarted.`);
+  return updated;
+}
+
+export function cancelWorkspacePlanAtPeriodEnd(workspaceId: string, reason?: string, note?: string): WorkspaceSubscription {
+  const sub = getWorkspaceSubscription(workspaceId);
+  const endsAt =
+    sub.trialState && !sub.trialState.processedAt
+      ? sub.trialState.endsAt
+      : new Date(sub.nextRenewalDate && sub.nextRenewalDate !== "—" ? sub.nextRenewalDate : Date.now() + 30 * 86400000).toISOString();
+  const lifecycle = cancelLifecycle(sub.lifecycle, endsAt, reason, note);
+  const updated: WorkspaceSubscription = {
+    ...sub,
+    lifecycle,
+    ...(sub.trialState && !sub.trialState.processedAt ? { trialState: { ...sub.trialState, cancelAtTrialEnd: true } } : {}),
+  };
+  updateWorkspaceSubscription(workspaceId, updated);
+  auditPlanAction(workspaceId, sub, `Scheduled cancellation of "${sub.planName}" at period end`, { cancelReason: reason || null, endsAt });
+  notifyBilling("Cancellation scheduled", `${sub.planName} stays active until ${endsAt.slice(0, 10)}. You won't be charged again.`);
+  return updated;
+}
+
+export function reactivateWorkspacePlan(workspaceId: string): WorkspaceSubscription {
+  const sub = getWorkspaceSubscription(workspaceId);
+  const lifecycle = reactivateLifecycle(sub.lifecycle);
+  const updated: WorkspaceSubscription = {
+    ...sub,
+    lifecycle,
+    ...(sub.trialState && !sub.trialState.processedAt ? { trialState: { ...sub.trialState, cancelAtTrialEnd: false } } : {}),
+  };
+  updateWorkspaceSubscription(workspaceId, updated);
+  auditPlanAction(workspaceId, sub, `Reactivated plan "${sub.planName}"`, { status: sub.status });
+  notifyBilling("Plan reactivated", `${sub.planName} will renew as normal.`);
+  return updated;
+}
+
+/** Idempotent scheduler tick: auto-resume paused plans and end cancelled ones. Safe to call repeatedly. */
+export function processWorkspaceLifecycle(workspaceId: string, now = Date.now()): void {
+  const sub = getStoredSubscriptions()[workspaceId];
+  if (!sub?.lifecycle) return;
+  if (shouldSendResumeReminder(sub.lifecycle, now)) {
+    updateWorkspaceSubscription(workspaceId, {
+      lifecycle: { ...sub.lifecycle, resumeReminderSentAt: new Date(now).toISOString() },
+    });
+    notifyBilling("Your plan resumes soon", `${sub.planName} resumes on ${sub.lifecycle.pause!.resumeAt.slice(0, 10)}.`);
+    return;
+  }
+  const due = decideLifecycleDue(sub.lifecycle, now);
+  if (due === "auto_resume") {
+    resumeWorkspacePlan(workspaceId, true);
+  } else if (due === "end_plan") {
+    const freePlan = getStoredPlans().find((p) => getPricingMode(p.tier) === "free" && p.isActive);
+    updateWorkspaceSubscription(workspaceId, {
+      lifecycle: markProcessed(sub.lifecycle, "ended", now),
+      status: "Inactive",
+      amount: 0,
+      ...(freePlan ? { planId: freePlan.id, planName: freePlan.name, tier: freePlan.tier } : {}),
+    });
+    auditPlanAction(workspaceId, sub, `Plan "${sub.planName}" ended and moved to Free`, { status: "Inactive" });
+  }
 }
 
 // ── BILLING CART STORE & CHECKOUT ENGINE ──
@@ -2571,6 +2899,8 @@ export interface PublicPricingPlan {
   isPopular: boolean;
   features: string[];
   addedFeatures: string[];
+  pricingMode?: PricingMode;
+  trial?: PlanTrial;
 }
 
 export interface PublicPricingProduct {
@@ -2625,6 +2955,8 @@ function toPublicProductId(categoryName: string): string {
 }
 
 const TIER_ORDER: Record<string, number> = {
+  free: 0,
+  "free trial": 0,
   starter: 1,
   growth: 2,
   professional: 2,
@@ -2640,9 +2972,11 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
       p.isActive !== false &&
       !p.isInternalStaffOnly &&
       !p.isHiddenFromPublicPricing &&
-      !isFreeTrialTier(p.tier) &&
       !(isEnterpriseTier(p.tier) && p.organizationId) &&
-      (p.industryCategory || p.targetCategory || "").trim().toLowerCase() === normInd
+      (() => {
+        const ind = (p.industryCategory || p.targetCategory || "").trim().toLowerCase();
+        return ind === normInd || (isFreeTrialTier(p.tier) && (ind === "all" || ind === "global"));
+      })()
   );
 
   const industryPlanCats = getPlanCategoriesForIndustry(industryCategory);
@@ -2656,7 +2990,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
 
   const products: PublicPricingProduct[] = effectiveCats.map((cat) => {
     const prodId = toPublicProductId(cat.name);
-    const rawPlans = allPlans.filter((p) => isCategoryMatch(p.category, cat.name));
+    const rawPlans = allPlans.filter((p) => (isFreeTrialTier(p.tier) ? true : isCategoryMatch(p.category, cat.name)));
 
     rawPlans.sort((a, b) => {
       const rankA = TIER_ORDER[(a.tier || "").toLowerCase()] || 99;
@@ -2703,6 +3037,8 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         isPopular: Boolean(p.isPopular),
         features: p.features,
         addedFeatures,
+        pricingMode: getPricingMode(p.tier),
+        trial: p.trial,
       };
     });
 
@@ -2732,6 +3068,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         isPopular: false,
         features: [...growthFeatures, ...entFeatures],
         addedFeatures: entFeatures,
+        pricingMode: "custom",
       });
     }
 

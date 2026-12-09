@@ -136,7 +136,7 @@ const INITIAL_ADMIN_USERS: AdminUserItem[] = [
   },
 ];
 
-function getStoredAdminUsers(): AdminUserItem[] {
+export function getStoredAdminUsers(): AdminUserItem[] {
   try {
     if (typeof window === "undefined") return INITIAL_ADMIN_USERS;
     const raw = localStorage.getItem(ADMIN_USERS_STORAGE_KEY);

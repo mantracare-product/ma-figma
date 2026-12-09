@@ -34,7 +34,8 @@ export type AuditModule =
   | "Security"
   | "Roles"
   | "Templates"
-  | "Tasks";
+  | "Tasks"
+  | "Integration Requests";
 
 export interface AuditLogEntry {
   id: string;

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { ExternalUrlField, LinkTypeSelect } from "../../../components/layout/SidebarItemFields";
+import { normalizeExternalUrl, getLinkType, type SidebarLinkType } from "../../../../lib/sidebarLinks";
 import {
   X,
   SlidersHorizontal,
@@ -67,6 +69,7 @@ interface SidebarTemplateDrawerProps {
 }
 
 const AVAILABLE_ICONS = [
+  "ExternalLink",
   "LayoutDashboard",
   "Users",
   "Phone",
@@ -318,7 +321,8 @@ export default function SidebarTemplateDrawer({
   // Add Item to Section Modal State
   const [showAddItemModal, setShowAddItemModal] = useState(false);
   const [targetSectionForNewItem, setTargetSectionForNewItem] = useState<string>("workspace");
-  const [addItemCategory, setAddItemCategory] = useState<"workflows" | "pages">("workflows");
+  const [addItemCategory, setAddItemCategory] = useState<"workflows" | "pages" | "external">("workflows");
+  const [externalUrlInput, setExternalUrlInput] = useState("");
 
   // Add Item Step (Step 1: Item Selection, Step 2: Display Label & Icon)
   const [addItemStep, setAddItemStep] = useState<1 | 2>(1);
@@ -645,6 +649,7 @@ export default function SidebarTemplateDrawer({
     setWorkflowCustomIcon("RefreshCw");
     setWorkflowSearchQuery("");
     setIsCustomPathSelected(false);
+    setExternalUrlInput("");
 
     // Auto select first available page if any
     const firstAvail = allWorkspacePages.find(
@@ -751,6 +756,37 @@ export default function SidebarTemplateDrawer({
     toast.success(`Pinned workflow "${label}" to section ✓`);
   };
 
+  // Add external link item to section (validated again on save by the template store)
+  const handleConfirmAddExternal = () => {
+    const label = customItemLabel.trim();
+    const url = normalizeExternalUrl(externalUrlInput);
+    if (!label) {
+      toast.error("Please enter an item label");
+      return;
+    }
+    if (!url) {
+      toast.error("Enter a valid web address starting with http:// or https://");
+      return;
+    }
+    const newItem: NavItemConfig = {
+      id: `item-${Date.now().toString(36)}`,
+      label,
+      path: "",
+      iconName: customItemIcon || "ExternalLink",
+      linkType: "external",
+      url,
+      openInNewTab: true,
+      visible: true,
+      isFeatured: true,
+    };
+    setSections((prev) =>
+      prev.map((sec) => (sec.id === targetSectionForNewItem ? { ...sec, items: [...sec.items, newItem] } : sec))
+    );
+    setExpandedSectionIds((prev) => ({ ...prev, [targetSectionForNewItem]: true }));
+    setShowAddItemModal(false);
+    toast.success(`Added "${newItem.label}" to section ✓`);
+  };
+
   // Add custom page item to section
   const handleConfirmAddCustomItem = () => {
     const trimmedLabel = customItemLabel.trim();
@@ -801,10 +837,17 @@ export default function SidebarTemplateDrawer({
   // Save item edits
   const handleSaveItemEdit = () => {
     if (!editingItem) return;
+    const isExt = getLinkType(editingItem.item) === "external";
+    if (isExt && !normalizeExternalUrl(editingItem.item.url || "")) {
+      toast.error("Enter a valid web address starting with http:// or https://");
+      return;
+    }
     const trimmedPath = (editingItem.item.path || "").trim().toLowerCase();
-    const collision = sections.some((s) =>
-      s.items.some((i) => i.id !== editingItem.item.id && (i.path || "").trim().toLowerCase() === trimmedPath)
-    );
+    const collision =
+      !isExt &&
+      sections.some((s) =>
+        s.items.some((i) => i.id !== editingItem.item.id && (i.path || "").trim().toLowerCase() === trimmedPath)
+      );
     if (collision) {
       toast.error(`The path "${editingItem.item.path}" is already in use by another item in this template.`);
       return;
@@ -816,7 +859,11 @@ export default function SidebarTemplateDrawer({
         return {
           ...sec,
           items: sec.items.map((i) =>
-            i.id === editingItem.item.id ? editingItem.item : i
+            i.id === editingItem.item.id
+              ? isExt
+                ? { ...editingItem.item, path: "", linkType: "external", url: normalizeExternalUrl(editingItem.item.url || "")!, openInNewTab: true }
+                : { ...editingItem.item, linkType: "internal", url: undefined, openInNewTab: undefined }
+              : i
           ),
         };
       })
@@ -847,7 +894,12 @@ export default function SidebarTemplateDrawer({
       createdBy: template?.createdBy || "Admin User",
     };
 
-    saveSidebarTemplate(newTemplate);
+    try {
+      saveSidebarTemplate(newTemplate);
+    } catch (err: any) {
+      toast.error(err?.message || "Could not save the template");
+      return;
+    }
     toast.success(`Sidebar template "${newTemplate.name}" saved successfully ✓`);
     if (onSaveSuccess) onSaveSuccess();
     onClose();
@@ -858,7 +910,7 @@ export default function SidebarTemplateDrawer({
     const list: Array<{ label: string; path: string }> = [];
     sections.forEach((sec) => {
       sec.items.forEach((item) => {
-        if (item.visible && !list.some((l) => l.path === item.path)) {
+        if (item.visible && getLinkType(item) !== "external" && !list.some((l) => l.path === item.path)) {
           list.push({ label: `${item.label} (${item.path})`, path: item.path });
         }
       });
@@ -1210,7 +1262,7 @@ export default function SidebarTemplateDrawer({
                                           {item.label}
                                         </span>
                                         <span className="text-[11px] text-gray-400 truncate block">
-                                          {item.path}
+                                          {getLinkType(item) === "external" ? item.url : item.path}
                                         </span>
                                       </div>
                                     </div>
@@ -1383,7 +1435,7 @@ export default function SidebarTemplateDrawer({
                             </p>
                             {visibleItems.map((item) => {
                               const IconC = getSidebarIcon(item.iconName);
-                              const isStart = item.path === defaultStartPage;
+                              const isStart = getLinkType(item) !== "external" && item.path === defaultStartPage;
 
                               return (
                                 <div
@@ -1635,18 +1687,27 @@ export default function SidebarTemplateDrawer({
                 <select
                   value={addItemCategory}
                   onChange={(e) => {
-                    const newCat = e.target.value as "workflows" | "pages";
+                    const newCat = e.target.value as "workflows" | "pages" | "external";
                     setAddItemCategory(newCat);
                     setSelectedWorkflowProcess(null);
+                    // Switching type clears the other type's value.
+                    setExternalUrlInput("");
+                    if (newCat === "external") {
+                      setCustomItemPath("");
+                      setCustomItemIcon("ExternalLink");
+                    }
                   }}
                   className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                 >
                   <option value="workflows">Workflows</option>
                   <option value="pages">Pages</option>
+                  <option value="external">External link</option>
                 </select>
               </div>
 
-              {addItemCategory === "workflows" ? (
+              {addItemCategory === "external" ? (
+                <ExternalUrlField value={externalUrlInput} onChange={setExternalUrlInput} />
+              ) : addItemCategory === "workflows" ? (
                 <>
                   {/* Entity Dropdown (Strictly entity-wise, no All Entities filter) */}
                   <div className="space-y-1">
@@ -1819,7 +1880,9 @@ export default function SidebarTemplateDrawer({
                 <button
                   type="button"
                   disabled={
-                    addItemCategory === "workflows"
+                    addItemCategory === "external"
+                      ? !normalizeExternalUrl(externalUrlInput)
+                      : addItemCategory === "workflows"
                       ? !selectedWorkflowProcess
                       : !customItemPath || customItemPath.trim() === ""
                   }
@@ -1837,11 +1900,13 @@ export default function SidebarTemplateDrawer({
               <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-100 flex items-center justify-between">
                 <div className="min-w-0 flex-1 pr-2">
                   <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">
-                    Selected {addItemCategory === "workflows" ? "Workflow" : "Page Route"}
+                    Selected {addItemCategory === "workflows" ? "Workflow" : addItemCategory === "external" ? "External Link" : "Page Route"}
                   </span>
                   <p className="text-xs font-bold text-gray-900 truncate">
                     {addItemCategory === "workflows"
                       ? selectedWorkflowProcess?.name
+                      : addItemCategory === "external"
+                      ? normalizeExternalUrl(externalUrlInput) || externalUrlInput
                       : customItemPath}
                   </p>
                 </div>
@@ -1909,11 +1974,13 @@ export default function SidebarTemplateDrawer({
                     onClick={
                       addItemCategory === "workflows"
                         ? handleConfirmAddWorkflow
+                        : addItemCategory === "external"
+                        ? handleConfirmAddExternal
                         : handleConfirmAddCustomItem
                     }
                     className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer shadow-xs"
                   >
-                    {addItemCategory === "workflows" ? "Pin Workflow" : "Add Page"}
+                    {addItemCategory === "workflows" ? "Pin Workflow" : addItemCategory === "external" ? "Add Link" : "Add Page"}
                   </button>
                 </div>
               </div>
@@ -1946,20 +2013,41 @@ export default function SidebarTemplateDrawer({
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-gray-700">Navigation Path</label>
-              <input
-                type="text"
-                value={editingItem.item.path}
-                onChange={(e) =>
-                  setEditingItem({
-                    ...editingItem,
-                    item: { ...editingItem.item, path: e.target.value },
-                  })
-                }
-                className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            <LinkTypeSelect
+              value={getLinkType(editingItem.item)}
+              onChange={(t: SidebarLinkType) =>
+                setEditingItem({
+                  ...editingItem,
+                  // Switching type clears the other type's value.
+                  item:
+                    t === "external"
+                      ? { ...editingItem.item, linkType: "external", path: "", url: "", iconName: editingItem.item.iconName }
+                      : { ...editingItem.item, linkType: "internal", url: undefined, path: "/" },
+                })
+              }
+            />
+
+            {getLinkType(editingItem.item) === "external" ? (
+              <ExternalUrlField
+                value={editingItem.item.url || ""}
+                onChange={(url) => setEditingItem({ ...editingItem, item: { ...editingItem.item, url } })}
               />
-            </div>
+            ) : (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-gray-700">Navigation Path</label>
+                <input
+                  type="text"
+                  value={editingItem.item.path}
+                  onChange={(e) =>
+                    setEditingItem({
+                      ...editingItem,
+                      item: { ...editingItem.item, path: e.target.value },
+                    })
+                  }
+                  className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                />
+              </div>
+            )}
 
             <CommonLargeIconPicker
               selectedIcon={editingItem.item.iconName}

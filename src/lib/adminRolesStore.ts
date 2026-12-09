@@ -61,6 +61,7 @@ export const ADMIN_MODULES: AdminModuleDefinition[] = [
   // Support
   { id: "supportTickets", label: "Support Tickets", group: "Support", path: "/admin/support/tickets" },
   { id: "supportChats", label: "Support Chats", group: "Support", path: "/admin/support/chats" },
+  { id: "supportIntegrationRequests", label: "Integration Requests", group: "Support", path: "/admin/support/integration-requests" },
   { id: "customFields", label: "Sections/Fields", group: "Templates", path: "/admin/custom-fields" },
   { id: "sidebarNavigation", label: "Sidebar Navigation", group: "Templates", path: "/admin/sidebar-config" },
   // Integrations

@@ -53,6 +53,7 @@ import {
   RotateCcw,
   GripVertical,
   Settings,
+  ExternalLink,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useOrganization } from "../../context/OrganizationContext";
@@ -74,6 +75,8 @@ interface NavItem {
   path: string;
   badge?: string;
   isFeatured?: boolean;
+  linkType?: "internal" | "external";
+  url?: string;
 }
 
 interface NavSection {
@@ -503,6 +506,8 @@ export default function Sidebar() {
             path: item.path,
             badge: item.badge,
             isFeatured: item.isFeatured,
+            linkType: item.linkType,
+            url: item.url,
           })),
         };
       })
@@ -526,6 +531,8 @@ export default function Sidebar() {
             path: item.path,
             badge: item.badge,
             isFeatured: item.isFeatured,
+            linkType: item.linkType,
+            url: item.url,
           });
         }
       });
@@ -728,7 +735,7 @@ export default function Sidebar() {
   // Auto-expand section containing current active path
   useEffect(() => {
     sections.forEach((sec) => {
-      const hasActive = sec.items.some((it) => isPathActive(it.path, it.id));
+      const hasActive = sec.items.some((it) => it.linkType !== "external" && isPathActive(it.path, it.id));
       if (hasActive) {
         setExpandedSections((prev) => ({
           ...prev,
@@ -1164,8 +1171,23 @@ export default function Sidebar() {
           /* Collapsed Icon-Only Navigation: Workspace items + Featured items + "v" Expand button */
           <div className="flex-1 overflow-y-auto scrollbar-thin-clean py-3 px-2 flex flex-col items-center gap-1.5 min-h-0">
             {collapsedItems.map((item) => {
-              const active = isPathActive(item.path, item.id);
               const Icon = item.icon;
+              if (item.linkType === "external") {
+                return (
+                  <SidebarPortalTooltip key={item.id} text={`${item.label} (opens in a new tab)`} badge={item.badge}>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.label} (opens in a new tab)`}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                    >
+                      <Icon className="w-4.5 h-4.5 shrink-0 text-[#64748B]" />
+                    </a>
+                  </SidebarPortalTooltip>
+                );
+              }
+              const active = isPathActive(item.path, item.id);
               const gate = getWorkspaceFeatureGate(
                 activeOrganization?.id,
                 item.path,
@@ -1231,8 +1253,24 @@ export default function Sidebar() {
                   {isExpanded && (
                     <div className="pt-1 pb-2 space-y-1 pl-1">
                       {section.items.map((item) => {
-                        const active = isPathActive(item.path, item.id);
                         const Icon = item.icon;
+                        if (item.linkType === "external") {
+                          return (
+                            <a
+                              key={item.id}
+                              href={item.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
+                            >
+                              <Icon className="w-4 h-4 shrink-0 text-[#64748B]" />
+                              <span className="truncate flex-1">{item.label}</span>
+                              <ExternalLink className="w-3 h-3 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                              <span className="sr-only">(opens in a new tab)</span>
+                            </a>
+                          );
+                        }
+                        const active = isPathActive(item.path, item.id);
                         const gate = getWorkspaceFeatureGate(
                           activeOrganization?.id,
                           item.path,

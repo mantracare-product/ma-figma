@@ -44,11 +44,13 @@ import {
   DollarSign,
   PlayCircle,
   MessageSquare,
+  Plug,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { toast } from "sonner";
 import { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
 import { canAdminRoleView } from "../../../lib/adminRolesStore";
+import { INTEGRATION_REQUESTS_EVENT, countNewIntegrationRequests } from "../../../lib/integrationRequestsStore";
 
 interface AdminSidebarProps {
   isOpen?: boolean;
@@ -171,6 +173,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       items: [
         { id: "support-tickets", label: "Tickets", icon: Ticket, path: "/admin/support/tickets", moduleId: "supportTickets" },
         { id: "support-chats", label: "Chats", icon: MessageSquare, path: "/admin/support/chats", moduleId: "supportChats" },
+        { id: "support-int-requests", label: "Int. Requests", icon: Plug, path: "/admin/support/integration-requests", moduleId: "supportIntegrationRequests" },
       ],
     },
     {
@@ -192,6 +195,17 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
   ];
 
   const roleName = user?.role || "SystemAdmin";
+  const [newRequestCount, setNewRequestCount] = useState(() => countNewIntegrationRequests());
+  useEffect(() => {
+    const update = () => setNewRequestCount(countNewIntegrationRequests());
+    update();
+    window.addEventListener(INTEGRATION_REQUESTS_EVENT, update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener(INTEGRATION_REQUESTS_EVENT, update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
   const visibleSections = useMemo(() => {
     return sections
       .map((sec) => ({
@@ -210,7 +224,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
               canAdminRoleView(roleName, "howItWorks")
             );
           }
-          if (item.id === "support-tickets" || item.id === "support-chats") {
+          if (item.id === "support-tickets" || item.id === "support-chats" || item.id === "support-int-requests") {
             return (
               canAdminRoleView(roleName, item.moduleId) ||
               canAdminRoleView(roleName, "organizations")
@@ -387,6 +401,11 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                             }`}
                           />
                           <span className="truncate flex-1">{item.label}</span>
+                          {item.id === "support-int-requests" && newRequestCount > 0 && (
+                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                              {newRequestCount}
+                            </span>
+                          )}
                         </Link>
                       );
                     })}

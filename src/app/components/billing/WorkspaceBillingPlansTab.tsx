@@ -36,6 +36,12 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
+import PlanCancelModal from "./PlanCancelModal";
+import { useAuth } from "../../context/AuthContext";
+import {
+  getLifecycleStatus,
+  canCancel as canCancelLifecycle,
+} from "../../../lib/planLifecycle";
 import {
   IndustryPlan,
   CreditPackage,
@@ -57,6 +63,10 @@ import {
   purchaseCustomCreditsForWorkspace,
   purchaseCustomTeamMembersForWorkspace,
   getAvailablePlansForWorkspace,
+  resumeWorkspacePlan,
+  reactivateWorkspacePlan,
+  processWorkspaceLifecycle,
+  isFreeTrialTier as isFreeTierFn,
   getAvailableCreditPackagesForWorkspace,
   getStoredCart,
   addToCart,
@@ -85,6 +95,9 @@ import { useOrganization } from "../../context/OrganizationContext";
 
 export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHeader?: boolean } = {}) {
   const { activeOrganization, organizations, setActiveOrganization } = useOrganization();
+  const { role: authRole } = useAuth();
+  const canManageBilling = ["SystemAdmin", "Admin", "Manager"].includes(String(authRole));
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [searchParams] = useSearchParams();
 
   const [plans, setPlans] = useState<IndustryPlan[]>([]);
@@ -165,6 +178,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
     setTeamPacks(getStoredTeamMemberPacks());
     setGlobalSettings(getStoredGlobalBillingSettings());
     if (activeOrganization?.id) {
+      processWorkspaceLifecycle(activeOrganization.id); // idempotent: auto-resume / end cancelled plans
       setSubscription(getWorkspaceSubscription(activeOrganization.id));
       setCartItems(getStoredCart(activeOrganization.id));
     }
@@ -585,7 +599,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
         {scopedPlanItems.map(({ plan, pricing }) => {
           const isYearly = billingCycle === "yearly";
           const isCurrentPlan =
-            subscription?.status === "Active" &&
+            (subscription?.status === "Active" || subscription?.status === "Trial" || subscription?.status === "Paused") &&
             (subscription?.planId === plan.id ||
               (subscription?.planName && subscription.planName.toLowerCase() === plan.name.toLowerCase()));
           const inCartItem = cartItems.find((ci) => ci.type === "plan" && ci.planId === plan.id);
@@ -713,15 +727,87 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               {/* Bottom CTA Button */}
               <div className="pt-6 mt-6 border-t border-slate-100">
                 {isCurrentPlan ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-3.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default text-center flex items-center justify-center gap-1.5 shadow-2xs"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    <Check className="w-4 h-4 stroke-[3]" />
-                    <span>Active Plan</span>
-                  </button>
+                  (() => {
+                    const lc = subscription ? getLifecycleStatus(subscription) : "active";
+                    const fmtD = (iso?: string) =>
+                      iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+                    const pill = (cls: string, label: string) => (
+                      <span
+                        className={`flex-1 py-3 rounded-full text-xs font-bold border cursor-default text-center flex items-center justify-center gap-1.5 shadow-2xs ${cls}`}
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        {label}
+                      </span>
+                    );
+                    const act = "flex-1 py-3 rounded-full text-xs font-bold cursor-pointer transition-all text-center";
+                    if (lc === "paused") {
+                      return (
+                        <div className="flex items-center gap-2">
+                          {pill("bg-amber-50 text-amber-800 border-amber-200", `Paused until ${fmtD(subscription?.lifecycle?.pause?.resumeAt)}`)}
+                          {canManageBilling && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!activeOrganization?.id) return;
+                                try {
+                                  resumeWorkspacePlan(activeOrganization.id);
+                                  toast.success("Plan resumed");
+                                } catch (e: any) {
+                                  toast.error(e?.message || "Could not resume the plan");
+                                }
+                              }}
+                              className={`${act} bg-[#1E293B] hover:bg-slate-900 text-white`}
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                            >
+                              Resume plan
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
+                    if (lc === "cancel_at_period_end") {
+                      return (
+                        <div className="flex items-center gap-2">
+                          {pill("bg-slate-50 text-slate-700 border-slate-200", `Ends on ${fmtD(subscription?.lifecycle?.cancel?.endsAt)}`)}
+                          {canManageBilling && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (!activeOrganization?.id) return;
+                                try {
+                                  reactivateWorkspacePlan(activeOrganization.id);
+                                  toast.success("Plan reactivated");
+                                } catch (e: any) {
+                                  toast.error(e?.message || "Could not reactivate the plan");
+                                }
+                              }}
+                              className={`${act} bg-[#1E293B] hover:bg-slate-900 text-white`}
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                            >
+                              Reactivate plan
+                            </button>
+                          )}
+                        </div>
+                      );
+                    }
+                    const showCancel =
+                      canManageBilling && subscription && !isFreeTierFn(subscription.tier) && canCancelLifecycle(subscription);
+                    return (
+                      <div className="flex items-center gap-2">
+                        {pill("bg-emerald-50 text-emerald-700 border-emerald-200", "✓ Active Plan")}
+                        {showCancel && (
+                          <button
+                            type="button"
+                            onClick={() => setCancelModalOpen(true)}
+                            className={`${act} bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-[#b91c1c] hover:bg-red-50/40`}
+                            style={{ fontFamily: "Outfit, sans-serif" }}
+                          >
+                            {lc === "trialing" ? "Cancel trial" : "Cancel plan"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()
                 ) : inCartItem ? (
                   <button
                     type="button"
@@ -1312,6 +1398,18 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             )}
           </div>
         </div>
+      )}
+
+      {cancelModalOpen && activeOrganization?.id && subscription && (
+        <PlanCancelModal
+          workspaceId={activeOrganization.id}
+          subscription={subscription}
+          isTrial={getLifecycleStatus(subscription) === "trialing"}
+          onClose={() => {
+            setCancelModalOpen(false);
+            setSubscription(getWorkspaceSubscription(activeOrganization.id));
+          }}
+        />
       )}
 
       {/* ── Subscribe & Payment Drawer ── */}

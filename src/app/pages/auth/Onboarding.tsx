@@ -59,6 +59,7 @@ import {
 import {
   assignFreePlanForCategory,
   assignPlanToWorkspace,
+  startPlanTrial,
   getStoredPlans,
   IndustryPlan,
 } from "../../../lib/plansBillingStore";
@@ -612,6 +613,7 @@ export interface PricingFlowSelection {
   cycle: "monthly" | "yearly";
   planId: string;
   planName?: string;
+  trial?: boolean; // user chose "Start free trial" on /pricing
 }
 
 export function getPreselectedTeamSize(includedSeats: number): string {
@@ -702,6 +704,11 @@ export default function Onboarding() {
   }, []);
 
   const isPricingFlow = Boolean(pricingSelection);
+  const trialWithoutCard = useMemo(() => {
+    if (!pricingSelection?.trial) return false;
+    const plan = getStoredPlans().find((p) => p.id === pricingSelection.planId);
+    return Boolean(plan?.trial?.enabled && !plan.trial.requirePaymentMethod);
+  }, [pricingSelection]);
   const totalSteps = isPricingFlow ? 6 : 5;
 
   // Step state: 1 to 5
@@ -1237,7 +1244,16 @@ export default function Onboarding() {
       } else if (!isPricingFlow) {
         assignFreePlanForCategory(currentOrgId, matchedCategory);
       } else if (pricingSelection && livePlan) {
-        assignPlanToWorkspace(currentOrgId, livePlan.id, pricingSelection.cycle, "INR");
+        if (pricingSelection.trial && livePlan.trial?.enabled && !livePlan.trial.requirePaymentMethod) {
+          // No payment method needed: create the trial subscription directly.
+          const res = startPlanTrial(currentOrgId, livePlan.id, { paymentMethodOnFile: false, currency: "INR" });
+          if (!res.ok) {
+            toast.error(res.reason || "Could not start the free trial.");
+            assignFreePlanForCategory(currentOrgId, matchedCategory);
+          }
+        } else {
+          assignPlanToWorkspace(currentOrgId, livePlan.id, pricingSelection.cycle, "INR");
+        }
       }
     } catch (err) {
       console.warn("Could not initialize fresh workspace directly", err);
@@ -1400,9 +1416,13 @@ export default function Onboarding() {
       </>
     ) : step === 5 ? (
       <>
-        {isPricingFlow ? (
+        {isPricingFlow && trialWithoutCard ? (
+          <button type="button" onClick={handleLaunchPracticeBuilding} className="ma-auth-btn-primary">
+            <span>Start free trial</span>
+          </button>
+        ) : isPricingFlow ? (
           <button type="button" onClick={handleContinueToPayment} className="ma-auth-btn-primary">
-            <span>Continue to payment</span>
+            <span>{pricingSelection?.trial ? "Continue" : "Continue to payment"}</span>
           </button>
         ) : (
           <button type="button" onClick={handleLaunchPracticeBuilding} className="ma-auth-btn-primary">

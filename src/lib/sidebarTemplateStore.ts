@@ -1,4 +1,5 @@
 import type { ScopingRule } from "./useProcessStore";
+import { normalizeSidebarItem, validateSidebarItem } from "./sidebarLinks";
 
 export interface NavItemConfig {
   id: string;
@@ -10,6 +11,11 @@ export interface NavItemConfig {
   badge?: string;
   isWorkflow?: boolean;
   workflowId?: string;
+  /** Missing on older saved layouts: treated as "internal". */
+  linkType?: "internal" | "external";
+  /** External links only. Always opens in a new tab. */
+  url?: string;
+  openInNewTab?: boolean;
 }
 
 export interface NavSectionConfig {
@@ -196,7 +202,21 @@ export function getStoredSidebarTemplates(): AdminSidebarTemplate[] {
   return DEFAULT_INITIAL_SIDEBAR_TEMPLATES;
 }
 
+/** Server-side style validation: normalises every item and rejects bad external/internal items. */
+export function sanitizeTemplateSections(sections: NavSectionConfig[]): NavSectionConfig[] {
+  return sections.map((sec) => ({
+    ...sec,
+    items: sec.items.map((raw) => {
+      const item = normalizeSidebarItem(raw);
+      const err = validateSidebarItem(item);
+      if (err) throw new Error(`Invalid sidebar item "${raw.label || raw.id}": ${err}`);
+      return item;
+    }),
+  }));
+}
+
 export function saveSidebarTemplate(template: AdminSidebarTemplate): void {
+  template = { ...template, sections: sanitizeTemplateSections(template.sections) };
   const current = getStoredSidebarTemplates();
   const index = current.findIndex((t) => t.id === template.id);
   const now = new Date().toISOString().replace("T", " ").substring(0, 16);

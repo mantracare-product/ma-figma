@@ -144,6 +144,23 @@ export default function Pricing() {
     loadData(selectedIndustry);
   }, [selectedIndustry]);
 
+  // Keep plan cards (e.g. "Start free trial" CTA) in sync when admins edit plans in another tab/window.
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        setPricingData(getPublicPricingData(selectedIndustry));
+      } catch {}
+    };
+    window.addEventListener("storage", refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("mantra_plans_billing_changed", refresh);
+    return () => {
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("mantra_plans_billing_changed", refresh);
+    };
+  }, [selectedIndustry]);
+
   const handleScrollToPlans = () => {
     if (plansSectionRef.current) {
       plansSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -153,8 +170,9 @@ export default function Pricing() {
   const handleGetStarted = (plan: PublicPricingPlan, product: PublicPricingProduct) => {
     const catSlug = product.name || product.id;
     const tierSlug = plan.tier.toLowerCase(); // "starter", "growth", "scale", "custom", "enterprise"
+    const wantsTrial = Boolean(plan.trial?.enabled) && plan.pricingMode !== "free" && plan.pricingMode !== "custom";
     navigate(
-      `/signup?category=${encodeURIComponent(catSlug)}&tier=${encodeURIComponent(tierSlug)}&cycle=${billingCycle}&planId=${encodeURIComponent(plan.id)}&industry=${encodeURIComponent(selectedIndustry)}`
+      `/signup?category=${encodeURIComponent(catSlug)}&tier=${encodeURIComponent(tierSlug)}&cycle=${billingCycle}&planId=${encodeURIComponent(plan.id)}&industry=${encodeURIComponent(selectedIndustry)}${wantsTrial ? "&trial=1" : ""}`
     );
   };
 
@@ -388,7 +406,7 @@ export default function Pricing() {
                                 className="text-4xl font-extrabold text-slate-900 tracking-tight"
                                 style={{ fontFamily: "'Outfit', sans-serif" }}
                               >
-                                Custom
+                                Custom pricing
                               </span>
                             </div>
                           ) : (
@@ -458,7 +476,7 @@ export default function Pricing() {
                             href="mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry"
                             className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 hover:border-slate-800 text-slate-800 hover:bg-slate-50 text-center block transition-all"
                           >
-                            Talk to Sales
+                            Contact sales
                           </a>
                         ) : (
                           <button
@@ -470,9 +488,14 @@ export default function Pricing() {
                                 : "border border-slate-300 hover:border-slate-800 text-slate-800 hover:bg-slate-50 active:scale-[0.99]"
                             }`}
                           >
-                            <span>Get started</span>
+                            <span>{plan.trial?.enabled && plan.pricingMode === "fixed" ? "Start free trial" : "Get started"}</span>
                             <ArrowRight className="w-4 h-4" />
                           </button>
+                        )}
+                        {plan.trial?.enabled && plan.pricingMode === "fixed" && (
+                          <p className="text-center text-[11px] font-semibold text-emerald-700 mt-2">
+                            {plan.trial.durationDays}-day free trial
+                          </p>
                         )}
                       </div>
                     </div>

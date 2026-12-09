@@ -178,7 +178,7 @@ const SEEDED_TEST_NUMBERS: AccountPhoneNumber[] = [
     countriesServed: ["United States"],
     processes: ["Inbound Receptionist"],
     provider: "MantraAssist",
-    inboundOutbound: "Both",
+    inboundOutbound: "Outbound", // test line 1 is outbound-only
     status: true,
     isTest: true,
   },
@@ -192,7 +192,7 @@ const SEEDED_TEST_NUMBERS: AccountPhoneNumber[] = [
     countriesServed: ["India"],
     processes: ["Follow-up Calls"],
     provider: "MantraAssist",
-    inboundOutbound: "Both",
+    inboundOutbound: "Inbound", // test line 2 is inbound-only
     status: true,
     isTest: true,
   },
@@ -230,7 +230,11 @@ export function getAccountPhoneNumbers<
     countriesServed: row.countriesServed || [],
     processes: row.processes || [],
     provider: row.isTest ? "MantraAssist" : row.provider,
-    inboundOutbound: row.inboundOutbound || "Both",
+    // Test numbers are single-direction; older saved rows say "Both", so take the seeded direction.
+    inboundOutbound:
+      row.isTest && (!row.inboundOutbound || row.inboundOutbound === "Both")
+        ? SEEDED_TEST_NUMBERS.find((t) => t.phoneNumber === row.phoneNumber)?.inboundOutbound || "Both"
+        : row.inboundOutbound || "Both",
     status: row.status,
     isTest: Boolean(row.isTest),
   }));

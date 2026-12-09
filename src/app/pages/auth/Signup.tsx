@@ -134,6 +134,7 @@ export default function Signup() {
         planId: finalPlan.id,
         planName: finalPlan.name,
         industryCategory: industryParam || finalPlan.industryCategory || finalPlan.targetCategory || "Healthcare",
+        trial: searchParams.get("trial") === "1" && Boolean(finalPlan.trial?.enabled),
       };
       localStorage.setItem("pricing_flow_selection", JSON.stringify(selection));
     } else {
