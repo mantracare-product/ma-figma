@@ -49,6 +49,11 @@ import {
 } from "../../lib/integrationsRegistry";
 import IntegrationConfigDrawer from "../components/settings/IntegrationConfigDrawer";
 import IntegrationsPage from "./settings/integrations/IntegrationsPage";
+import AddOrBuyNumberDrawer, {
+  type AddOrBuyMode,
+  type TelephonyProviderName,
+} from "./settings/integrations/components/AddOrBuyNumberDrawer";
+import TelephonySipCredentialsPanel from "./settings/integrations/components/TelephonySipCredentialsPanel";
 import { getStoredTeamMembers, saveStoredTeamMembers, cleanLegacyMembers, TEAM_STORE_EVENT, INITIAL_TEAM_MEMBERS } from "../../lib/teamStore";
 import { getStoredServices, updateService, onServicesChanged, Service } from "../../lib/servicesStore";
 import { getStoredVoices, saveStoredVoices, toggleClientVoiceStatus, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
@@ -2024,6 +2029,8 @@ export default function Settings() {
     { id: 3, number: "+44 20 7123 4567", country: "United Kingdom", provider: "VAPI", status: "inactive" },
   ]);
   const [showBuyNumberModal, setShowBuyNumberModal] = useState(false);
+  const [addOrBuyMode, setAddOrBuyMode] = useState<AddOrBuyMode>("add");
+  const [addOrBuyProvider, setAddOrBuyProvider] = useState<TelephonyProviderName>("Twilio");
   const [numbersDirectionTab, setNumbersDirectionTab] = useState<"outbound" | "inbound">("outbound");
   const [numbersSearchQuery, setNumbersSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string>("");
@@ -2593,6 +2600,8 @@ export default function Settings() {
     }
     toast.success("WhatsApp number disconnected");
   };
+
+  const [providerDetailsRequest, setProviderDetailsRequest] = useState<{ id: string; n: number } | undefined>(undefined);
 
   const handleConnectIntegration = (integration: Integration) => {
     if (integration.id === "whatsapp-business") {
@@ -3294,8 +3303,18 @@ export default function Settings() {
       ],
       twilio: [
         { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal label to identify this connection" },
-        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console Ã¢â€ â€™ Account Info", type: "password" },
+        { name: "accountSid", label: "Account SID *", placeholder: "Enter account SID", tooltip: "Found in Twilio Console → Account Info", type: "password" },
         { name: "authToken", label: "Auth Token *", type: "password", placeholder: "Enter auth token", tooltip: "Secret key used to authenticate API requests" },
+      ],
+      plivo: [
+        { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal label to identify this Plivo connection" },
+        { name: "authId", label: "Auth ID *", placeholder: "Enter Plivo Auth ID", tooltip: "Found in Plivo Console → Overview", type: "password" },
+        { name: "authToken", label: "Auth Token *", type: "password", placeholder: "Enter Plivo Auth Token", tooltip: "Secret token used to authenticate Plivo API requests" },
+      ],
+      voicelink: [
+        { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal label for VoiceLink" },
+        { name: "apiKey", label: "API Key *", placeholder: "Enter VoiceLink API key", tooltip: "Workspace API key for VoiceLink number provisioning", type: "password" },
+        { name: "workspaceId", label: "Voice Workspace ID *", placeholder: "Enter workspace ID", tooltip: "VoiceLink workspace identifier" },
       ],
       "tata-tele": [
         { name: "name", label: "Name *", placeholder: "Enter connection name", tooltip: "Internal reference name" },
@@ -3425,6 +3444,8 @@ export default function Settings() {
 
     // Telephony
     { id: "twilio", name: "Twilio", description: "Cloud communications platform", category: "telephony", connected: true },
+    { id: "plivo", name: "Plivo", description: "Cloud voice & SIP trunking with number provisioning", category: "telephony", connected: false },
+    { id: "voicelink", name: "VoiceLink", description: "MantraAssist managed voice & instant number provisioning", category: "telephony", connected: false },
     { id: "tata-tele", name: "Tata Tele", description: "Enterprise telephony services", category: "telephony", connected: false },
     { id: "exotel", name: "Exotel", description: "Cloud telephony and communication API", category: "telephony", connected: false },
     { id: "zadarma", name: "Zadarma", description: "SIP trunk and VoIP provider", category: "telephony", connected: false },
@@ -4802,28 +4823,14 @@ export default function Settings() {
                 type="button"
                 onClick={() => {
                   setSipTrunkProvider("Twilio");
-                  setSipTrunkDirection(numbersDirectionTab === "inbound" ? "inbound" : "outbound");
-                  setSipTrunkLabel("");
-                  setSipTrunkPriority(1);
-                  setSipTrunkCountryCode("US");
-                  setSipTrunkPhoneNumber("");
-                  setSipTrunkUsername("");
-                  setSipTrunkPassword("");
-                  setSipTrunkShowPassword(false);
+                  setAddOrBuyMode("add");
+                  setAddOrBuyProvider("Twilio");
                   setShowAddCountryModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Number
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowBuyNumberModal(true)}
-                className="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Buy Number
               </button>
             </div>
           }
@@ -7922,6 +7929,7 @@ export default function Settings() {
           <IntegrationsPage
             integrations={integrations}
             selectedIntegrationId={urlTab === "integrations" ? urlSubtab : undefined}
+            openDetailsRequest={providerDetailsRequest}
             phoneRows={countryRoutings}
             phoneNumbersTableNode={renderPhoneNumbersSection()}
             onOpenExistingConfig={(integrationId) => {
@@ -7947,17 +7955,14 @@ export default function Settings() {
                 }
               }
             }}
-            onBuyNumber={() => setShowBuyNumberModal(true)}
+            onBuyNumber={() => {
+              setAddOrBuyMode("buy");
+              setAddOrBuyProvider("VoiceLink");
+              setShowAddCountryModal(true);
+            }}
             onAddNumber={() => {
-              setSipTrunkProvider("Twilio");
-              setSipTrunkDirection(numbersDirectionTab === "inbound" ? "inbound" : "outbound");
-              setSipTrunkLabel("");
-              setSipTrunkPriority(1);
-              setSipTrunkCountryCode("US");
-              setSipTrunkPhoneNumber("");
-              setSipTrunkUsername("");
-              setSipTrunkPassword("");
-              setSipTrunkShowPassword(false);
+              setAddOrBuyMode("add");
+              setAddOrBuyProvider("Twilio");
               setShowAddCountryModal(true);
             }}
           />
@@ -9596,246 +9601,36 @@ export default function Settings() {
           </div>
         </Modal>
 
-        {/* Add Number / SIP Trunk Side Drawer */}
-        <Drawer
+        {/* Unified Add / Buy Number Drawer */}
+        <AddOrBuyNumberDrawer
           isOpen={showAddCountryModal}
+          initialMode={addOrBuyMode}
+          initialProvider={addOrBuyProvider}
+          defaultDirection={numbersDirectionTab === "inbound" ? "inbound" : "outbound"}
           onClose={() => setShowAddCountryModal(false)}
-          title={
-            <div className="flex items-center justify-between w-full pr-2">
-              <span>Add Number / SIP Trunk</span>
-              <button
-                type="button"
-                onClick={() => openHowItWorks("add-number")}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-              >
-                <Play className="w-3 h-3 fill-current" />
-                How it works
-              </button>
-            </div>
-          }
-          maxWidth="sm:max-w-lg"
-          footer={
-            <div className="flex items-center justify-end gap-2.5 w-full">
-              <button
-                type="button"
-                onClick={() => setShowAddCountryModal(false)}
-                className="px-4 py-2 border border-[#E5E7EB] rounded-lg text-sm font-medium text-[#374151] hover:bg-gray-50 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!sipTrunkLabel.trim()) {
-                    toast.error(sipTrunkDirection === "inbound" ? "Trunk Name is required" : "Label is required");
-                    return;
-                  }
-                  if (!sipTrunkPhoneNumber.trim()) {
-                    toast.error("Phone number is required");
-                    return;
-                  }
-                  const newRouting: CountryRouting = {
-                    id: Date.now(),
-                    label: sipTrunkLabel.trim(),
-                    phoneNumber: sipTrunkPhoneNumber.trim(),
-                    country: sipTrunkCountryCode,
-                    priority: sipTrunkDirection === "outbound" ? sipTrunkPriority : 1,
-                    countriesServed: [],
-                    processes: [],
-                    provider: sipTrunkProvider,
-                    costIncoming: 0.015,
-                    costOutgoing: 0.02,
-                    inboundOutbound: sipTrunkDirection === "inbound" ? "Inbound" : "Outbound",
-                    status: true,
-                    verified: sipTrunkCountryCode === "US",
-                  };
-                  setCountryRoutings((prev) => [...prev, newRouting]);
-                  setNumbersDirectionTab(sipTrunkDirection);
-                  setShowAddCountryModal(false);
-                  toast.success(
-                    sipTrunkDirection === "inbound"
-                      ? "Inbound trunk added successfully"
-                      : "SIP trunk added successfully"
-                  );
-                }}
-                className="px-5 py-2 bg-[#111827] hover:bg-[#1f2937] text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
-              >
-                Create
-              </button>
-            </div>
-          }
-        >
-          <div className="space-y-4">
-            {/* 1. Direction */}
-            <div>
-              <label className="block text-sm font-medium text-[#374151] mb-1.5">
-                Direction
-              </label>
-              <select
-                value={sipTrunkDirection}
-                onChange={(e) => setSipTrunkDirection(e.target.value as "inbound" | "outbound")}
-                className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] focus:outline-none focus:border-slate-400 transition-colors cursor-pointer"
-              >
-                <option value="outbound">Outbound</option>
-                <option value="inbound">Inbound</option>
-              </select>
-            </div>
-
-            {/* 2. Phone Number Options (Provider) */}
-            <div>
-              <label className="block text-sm font-medium text-[#374151] mb-1.5">
-                Phone Number Options
-              </label>
-              <select
-                value={sipTrunkProvider}
-                onChange={(e) => setSipTrunkProvider(e.target.value as "Twilio" | "Zadarma" | "Plivo")}
-                className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm text-[#111827] focus:outline-none focus:border-slate-400 transition-colors cursor-pointer"
-              >
-                <option value="Twilio">Twilio</option>
-                <option value="Zadarma">Zadarma</option>
-                <option value="Plivo">Plivo</option>
-              </select>
-            </div>
-
-            {/* 3. Direction-specific settings vertically stacked */}
-            {sipTrunkDirection === "inbound" ? (
-              <>
-                {/* Trunk Name */}
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-sm font-medium text-[#374151]">Trunk Name</label>
-                    <Tooltip text="A friendly internal name to identify this inbound trunk.">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
-                    </Tooltip>
-                  </div>
-                  <input
-                    type="text"
-                    value={sipTrunkLabel}
-                    onChange={(e) => setSipTrunkLabel(e.target.value)}
-                    placeholder="e.g. Primary Support Line"
-                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                  />
-                </div>
-
-                {/* Number */}
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-sm font-medium text-[#374151]">Number</label>
-                    <Tooltip text="The phone number that will receive inbound calls on this trunk.">
-                      <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
-                    </Tooltip>
-                  </div>
-                  <div className="flex gap-2 items-center">
-                    <div className="flex items-center gap-1.5 px-2.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg">
-                      <CountryFlagIcon country={sipTrunkCountryCode} />
-                      <select
-                        value={sipTrunkCountryCode}
-                        onChange={(e) => setSipTrunkCountryCode(e.target.value)}
-                        className="bg-transparent text-sm focus:outline-none cursor-pointer"
-                      >
-                        {["US", "IN", "SE", "GB", "SG", "ZA", "AU", "CA", "DE", "FR", "JP", "BR", "MX", "AE", "SA"].map((code) => (
-                          <option key={code} value={code}>{code}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <input
-                      type="tel"
-                      value={sipTrunkPhoneNumber}
-                      onChange={(e) => setSipTrunkPhoneNumber(e.target.value)}
-                      placeholder="+1 (555) 000-0000"
-                      className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Label */}
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Label</label>
-                  <input
-                    type="text"
-                    value={sipTrunkLabel}
-                    onChange={(e) => setSipTrunkLabel(e.target.value)}
-                    placeholder="e.g. Primary US Number"
-                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                  />
-                </div>
-
-                {/* Priority */}
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Priority</label>
-                  <input
-                    type="number"
-                    value={sipTrunkPriority}
-                    onChange={(e) => setSipTrunkPriority(Math.max(1, Number(e.target.value) || 1))}
-                    min={1}
-                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                  />
-                </div>
-
-                {/* Phone Number */}
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Phone Number</label>
-                  <div className="flex gap-2 items-center">
-                    <div className="flex items-center gap-1.5 px-2.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg">
-                      <CountryFlagIcon country={sipTrunkCountryCode} />
-                      <select
-                        value={sipTrunkCountryCode}
-                        onChange={(e) => setSipTrunkCountryCode(e.target.value)}
-                        className="bg-transparent text-sm focus:outline-none cursor-pointer"
-                      >
-                        {["US", "IN", "SE", "GB", "SG", "ZA", "AU", "CA", "DE", "FR", "JP", "BR", "MX", "AE", "SA"].map((code) => (
-                          <option key={code} value={code}>{code}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <input
-                      type="tel"
-                      value={sipTrunkPhoneNumber}
-                      onChange={(e) => setSipTrunkPhoneNumber(e.target.value)}
-                      placeholder="+1 (555) 000-0000"
-                      className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {/* Username / API Key */}
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Username / API Key</label>
-                  <input
-                    type="text"
-                    value={sipTrunkUsername}
-                    onChange={(e) => setSipTrunkUsername(e.target.value)}
-                    placeholder="Enter Username or API Key"
-                    className="w-full px-3.5 py-2 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                  />
-                </div>
-
-                {/* Password / API Secret */}
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1.5">Password / API Secret</label>
-                  <div className="relative">
-                    <input
-                      type={sipTrunkShowPassword ? "text" : "password"}
-                      value={sipTrunkPassword}
-                      onChange={(e) => setSipTrunkPassword(e.target.value)}
-                      placeholder="Enter Password or API Secret"
-                      className="w-full px-3.5 py-2 pr-10 bg-gray-50 border border-[#E5E7EB] rounded-lg text-sm focus:outline-none focus:border-slate-400 transition-colors"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setSipTrunkShowPassword((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                    >
-                      {sipTrunkShowPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </Drawer>
+          onCreateNumber={(payload) => {
+            const newRouting: CountryRouting = {
+              id: Date.now(),
+              label: payload.label,
+              phoneNumber: payload.phoneNumber,
+              country: payload.country,
+              priority: payload.priority,
+              countriesServed: [],
+              processes: [],
+              provider: payload.provider,
+              costIncoming: 0.015,
+              costOutgoing: 0.02,
+              inboundOutbound: payload.inboundOutbound,
+              status: true,
+              verified: payload.verified,
+            };
+            setCountryRoutings((prev) => [...prev, newRouting]);
+            setNumbersDirectionTab(payload.inboundOutbound === "Inbound" ? "inbound" : "outbound");
+          }}
+          onOpenProviderConfig={(providerId) => {
+            setProviderDetailsRequest({ id: providerId, n: Date.now() });
+          }}
+        />
 
         {/* Add/Edit Number Modal */}
         <Modal
@@ -10113,33 +9908,6 @@ export default function Settings() {
         >
           {selectedIntegration && (
             <div className="space-y-6">
-              {/* Tabs for Telephony Integrations */}
-              {selectedIntegration.category === "telephony" && selectedIntegration.connected && (
-                <div className="border-b border-border">
-                  <div className="flex gap-6">
-                    <button
-                      onClick={() => setIntegrationConfigTab("api")}
-                      className={`pb-3 px-1 border-b-2 transition-colors text-sm ${integrationConfigTab === "api"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      API Details
-                    </button>
-                    <button
-                      onClick={() => setIntegrationConfigTab("numbers")}
-                      className={`pb-3 px-1 border-b-2 transition-colors text-sm ${integrationConfigTab === "numbers"
-                        ? "border-primary text-primary font-medium"
-                        : "border-transparent text-muted-foreground hover:text-foreground"
-                        }`}
-                    >
-                      Numbers & Routing
-                    </button>
-                  </div>
-                </div>
-              )}
-
-
               {/* API Details Tab */}
               {integrationConfigTab === "api" && (
                 <div className="space-y-6">
@@ -10428,6 +10196,41 @@ export default function Settings() {
                           })()}
                         </div>
                       </div>
+                    </div>
+                  ) : selectedIntegration.category === "telephony" ? (
+                    <div className="space-y-5">
+                      {(selectedIntegration.id === "plivo" || selectedIntegration.id === "voicelink") && (
+                        <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70 flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <h4 className="m-0 text-sm font-semibold text-slate-900">
+                              Buy &amp; Provision Numbers
+                            </h4>
+                            <p className="m-0 text-xs text-slate-500 mt-0.5">
+                              Purchase a new phone number directly via {selectedIntegration.name} or add an existing number.
+                            </p>
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="whitespace-nowrap shrink-0"
+                            onClick={() => {
+                              setAddOrBuyMode("buy");
+                              setAddOrBuyProvider(
+                                selectedIntegration.id === "plivo" ? "Plivo" : "VoiceLink"
+                              );
+                              setShowAddCountryModal(true);
+                            }}
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Buy Number
+                          </Button>
+                        </div>
+                      )}
+
+                      <TelephonySipCredentialsPanel
+                        providerId={selectedIntegration.id}
+                        providerName={selectedIntegration.name}
+                      />
                     </div>
                   ) : (
                     <div>
@@ -11145,23 +10948,26 @@ export default function Settings() {
                   )}
 
                   {/* Actions */}
+                  {selectedIntegration.category !== "telephony" && (
                   <div className="flex gap-3 pt-4 border-t border-border">
-                    <Tooltip text="Discard changes and close setup.">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowIntegrationModal(false);
-                          setSelectedIntegration(null);
-                          setIntegrationCredentials({});
-                          setVisibleFields({});
-                          setTestConnectionStatus("idle");
-                        }}
-                        className="flex-1"
-                      >
-                        Cancel
-                      </Button>
-                    </Tooltip>
-                    {selectedIntegration.id !== "whatsapp-business" && (
+                    {selectedIntegration.category !== "telephony" && (
+                      <Tooltip text="Discard changes and close setup.">
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setShowIntegrationModal(false);
+                            setSelectedIntegration(null);
+                            setIntegrationCredentials({});
+                            setVisibleFields({});
+                            setTestConnectionStatus("idle");
+                          }}
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                      </Tooltip>
+                    )}
+                    {selectedIntegration.category !== "telephony" && selectedIntegration.id !== "whatsapp-business" && (
                       <Tooltip
                         text={
                           selectedIntegration.id === "bitrix24"
@@ -11215,183 +11021,6 @@ export default function Settings() {
                       </Button>
                     </Tooltip>
                   </div>
-                </div>
-              )}
-
-              {/* Numbers & Routing Tab */}
-              {integrationConfigTab === "numbers" && (
-                <div className="space-y-6">
-                  {/* Numbers Table Header */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-base font-semibold" style={TEXT_STYLES.heading}>Manage Numbers</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Configure phone numbers for this provider
-                      </p>
-                    </div>
-                    <Button variant="primary" onClick={handleAddNumber} size="sm">
-                      <Plus className="w-4 h-4" />
-                      Add Number
-                    </Button>
-                  </div>
-
-                  {/* Numbers Table */}
-                  {(() => {
-                    const integrationNumbers = telephonyNumbers.filter((n) => n.provider === selectedIntegration.id);
-
-                    if (integrationNumbers.length === 0) {
-                      return (
-                        <div className="border-2 border-dashed border-border rounded-xl p-8 text-center">
-                          <Phone className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                          <h4 className="font-semibold mb-1" style={TEXT_STYLES.heading}>No numbers configured</h4>
-                          <p className="text-sm text-muted-foreground mb-4">
-                            Add a phone number to start routing calls through this provider
-                          </p>
-                          <Button variant="outline" onClick={handleAddNumber} size="sm">
-                            <Plus className="w-4 h-4" />
-                            Add Your First Number
-                          </Button>
-                        </div>
-                      );
-                    }
-
-                    const numberColumns: TableColumn<any>[] = [
-                      {
-                        header: "Number",
-                        accessorKey: "number",
-                        align: "left",
-                        render: (number) => (
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-sm">{number.number}</span>
-                            {number.isDefault && (
-                              <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full font-medium">
-                                Default
-                              </span>
-                            )}
-                          </div>
-                        ),
-                      },
-                      {
-                        header: "Country",
-                        accessorKey: "country",
-                        align: "left",
-                        render: (number) => (
-                          <span className="text-sm">{number.country}</span>
-                        ),
-                      },
-                      {
-                        header: "Provider",
-                        align: "left",
-                        render: () => (
-                          <span className="text-sm text-muted-foreground capitalize">
-                            {selectedIntegration.name}
-                          </span>
-                        ),
-                      },
-                      {
-                        header: "Status",
-                        accessorKey: "status",
-                        align: "center",
-                        render: (number) => (
-                          <label className="flex items-center justify-center gap-2 cursor-pointer w-fit mx-auto" onClick={(e) => e.stopPropagation()}>
-                            <div className="relative">
-                              <input
-                                type="checkbox"
-                                checked={number.status === "active"}
-                                onChange={() => handleToggleNumberStatus(number.id)}
-                                className="sr-only peer"
-                              />
-                              <div className="w-11 h-6 bg-muted rounded-full peer-checked:bg-primary transition-colors"></div>
-                              <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5"></div>
-                            </div>
-                            <span className="text-xs" style={TEXT_STYLES.subtext}>
-                              {number.status === "active" ? "Active" : "Inactive"}
-                            </span>
-                          </label>
-                        ),
-                      },
-                    ];
-
-                    return (
-                      <TableComponent
-                        columns={numberColumns}
-                        data={integrationNumbers}
-                        getRowId={(n) => n.id}
-                        rowActions={[
-                          {
-                            label: "Edit Number",
-                            icon: <Edit className="w-4 h-4 text-muted-foreground" />,
-                            onClick: (number) => handleEditNumber(number),
-                          },
-                          {
-                            label: "Delete Number",
-                            icon: <Trash2 className="w-4 h-4 text-destructive" />,
-                            isDanger: true,
-                            onClick: (number) => handleDeleteNumber(number.id),
-                          },
-                        ]}
-                        emptyMessage="No numbers configured for this provider."
-                      />
-                    );
-                  })()}
-
-                  {/* Routing Settings */}
-                  {telephonyNumbers.filter((n) => n.provider === selectedIntegration.id).length > 0 && (
-                    <div className="border border-border rounded-xl p-4">
-                      <h4 className="font-semibold mb-4 flex items-center gap-2" style={TEXT_STYLES.heading}>
-                        <SettingsIcon className="w-4 h-4" />
-                        Routing Configuration
-                      </h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Default Number</label>
-                          <select
-                            value={defaultNumber}
-                            onChange={(e) => setDefaultNumber(e.target.value)}
-                            className="w-full px-4 py-2 bg-input-background border border-input rounded-xl"
-                          >
-                            <option value="">Select default number</option>
-                            {telephonyNumbers
-                              .filter(
-                                (n) => n.provider === selectedIntegration.id && n.status === "active"
-                              )
-                              .map((number) => (
-                                <option key={number.id} value={number.id}>
-                                  {number.number} ({number.country})
-                                </option>
-                              ))}
-                          </select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Primary number for outbound calls
-                          </p>
-                        </div>
-                        <div>
-                          <label className="block text-sm font-medium mb-2">Fallback Number</label>
-                          <select
-                            value={fallbackNumber}
-                            onChange={(e) => setFallbackNumber(e.target.value)}
-                            className="w-full px-4 py-2 bg-input-background border border-input rounded-xl"
-                          >
-                            <option value="">Select fallback number</option>
-                            {telephonyNumbers
-                              .filter(
-                                (n) =>
-                                  n.provider === selectedIntegration.id &&
-                                  n.status === "active" &&
-                                  n.id !== defaultNumber
-                              )
-                              .map((number) => (
-                                <option key={number.id} value={number.id}>
-                                  {number.number} ({number.country})
-                                </option>
-                              ))}
-                          </select>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Backup when default is unavailable
-                          </p>
-                        </div>
-                      </div>
-                    </div>
                   )}
                 </div>
               )}

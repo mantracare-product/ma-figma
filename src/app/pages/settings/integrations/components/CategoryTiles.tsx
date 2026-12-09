@@ -17,7 +17,7 @@ export default function CategoryTiles({
       aria-label="Browse by category"
       className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
     >
-      <div className="pb-3 border-b border-[#f1f5f9]">
+      <div>
         <h3
           className="m-0 text-[16px] font-semibold text-[#1E293B]"
           style={{ fontFamily: "Outfit, sans-serif" }}

@@ -66,6 +66,8 @@ export const SYNC_LABELS: Record<IntegrationPresentationalMeta["syncKind"], stri
 export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
   // Telephony
   twilio: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "T", color: "#E11D48" },
+  plivo: { setup: "~5 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "P", color: "#16A34A" },
+  voicelink: { setup: "~2 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "V", color: "#1456F0" },
   "tata-tele": { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "T", color: "#1D4ED8" },
   exotel: { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "E", color: "#0F766E" },
   zadarma: { setup: "~10 min", auth: "key", authLabel: AUTH_LABELS.key, syncKind: "live", letter: "Z", color: "#B45309" },

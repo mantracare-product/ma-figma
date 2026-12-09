@@ -11,6 +11,8 @@ export interface DrawerShellProps {
   width?: string; // e.g. "max-w-2xl" | "max-w-3xl"
   zIndex?: number; // e.g. 600, 650, 700, 1000
   headerRight?: React.ReactNode;
+  customHeader?: React.ReactNode;
+  outsideLeftActions?: React.ReactNode;
   tabs?: React.ReactNode;
   bodyClassName?: string;
   footer?: React.ReactNode;
@@ -28,6 +30,8 @@ export default function DrawerShell({
   width = "max-w-[70vw]",
   zIndex = 600,
   headerRight,
+  customHeader,
+  outsideLeftActions,
   tabs,
   bodyClassName,
   footer,
@@ -39,10 +43,15 @@ export default function DrawerShell({
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -146,47 +155,54 @@ export default function DrawerShell({
         className={`relative w-full ${width} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
-        {/* Floating Outside-Left Close Button */}
-        <button
-          type="button"
-          onClick={handleAttemptClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
-          title="Close (Esc)"
-          aria-label="Close drawer"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        {/* Pearl-White Drawer Header */}
-        <div className={`flex items-center justify-between px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
-          <div className="flex items-center gap-3 min-w-0">
-            {icon && (
-              <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold flex-shrink-0">
-                {icon}
-              </div>
-            )}
-            <div className="min-w-0">
-              <h2
-                className="text-base font-bold text-slate-900 truncate"
-                style={{ fontFamily: "DM Sans, sans-serif" }}
-              >
-                {title}
-              </h2>
-              {subtitle && (
-                <p
-                  className="text-xs text-slate-400 truncate mt-0.5"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  {subtitle}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {headerRight && (
-            <div className="flex items-center gap-2">{headerRight}</div>
-          )}
+        {/* Floating Outside-Left Close Button & Optional Stacked Actions */}
+        <div className="absolute top-4 -left-10 z-50 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={handleAttemptClose}
+            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            title="Close (Esc)"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+          {outsideLeftActions}
         </div>
+
+        {/* Pearl-White Drawer Header or Custom Header */}
+        {customHeader !== undefined ? (
+          customHeader
+        ) : (
+          <div className={`flex items-center justify-between px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
+            <div className="flex items-center gap-3 min-w-0">
+              {icon && (
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold flex-shrink-0">
+                  {icon}
+                </div>
+              )}
+              <div className="min-w-0">
+                <h2
+                  className="text-base font-bold text-slate-900 truncate"
+                  style={{ fontFamily: "DM Sans, sans-serif" }}
+                >
+                  {title}
+                </h2>
+                {subtitle && (
+                  <p
+                    className="text-xs text-slate-400 truncate mt-0.5"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {headerRight && (
+              <div className="flex items-center gap-2">{headerRight}</div>
+            )}
+          </div>
+        )}
 
         {/* Optional Tabs Bar */}
         {tabs && (

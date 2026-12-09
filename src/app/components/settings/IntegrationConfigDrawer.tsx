@@ -535,7 +535,7 @@ export default function IntegrationConfigDrawer({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[1100] overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
       <div className="relative w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
         {/* Floating Outside-Left Action Rail */}
         <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">

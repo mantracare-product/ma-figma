@@ -57,7 +57,7 @@ export const ADMIN_MODULES: AdminModuleDefinition[] = [
   { id: "services", label: "Product / Services", group: "Templates", path: "/admin/services" },
   { id: "knowledgeBase", label: "Knowledge Base", group: "Templates", path: "/admin/knowledge-base" },
   { id: "howItWorks", label: "How It Works", group: "CMS", path: "/admin/how-it-works" },
-  { id: "featureUpgrades", label: "Feature Upgrades", group: "CMS", path: "/admin/feature-upgrades" },
+  { id: "featureUpgrades", label: "Feature Details", group: "CMS", path: "/admin/feature-upgrades" },
   // Support
   { id: "supportTickets", label: "Support Tickets", group: "Support", path: "/admin/support/tickets" },
   { id: "supportChats", label: "Support Chats", group: "Support", path: "/admin/support/chats" },

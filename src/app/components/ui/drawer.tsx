@@ -99,7 +99,7 @@ function CustomSideDrawer({
     >
       {/* Backdrop overlay */}
       <div
-        className={`fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity duration-300 ease-out ${
+        className={`fixed inset-0 bg-slate-900/40 transition-opacity duration-300 ease-out ${
           animate ? "opacity-100" : "opacity-0"
         }`}
         onClick={onClose}

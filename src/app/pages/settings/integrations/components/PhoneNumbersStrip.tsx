@@ -34,7 +34,7 @@ export default function PhoneNumbersStrip({
       aria-label="Your phone numbers"
       className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
     >
-      <div className="flex justify-between items-center gap-3 flex-wrap pb-3 border-b border-[#f1f5f9]">
+      <div className="flex justify-between items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
           <h3
             className="m-0 text-[16px] font-semibold text-[#1E293B]"
@@ -79,17 +79,14 @@ export default function PhoneNumbersStrip({
               className="bg-[#f8fafc]/70 border border-[#E2E8F0] rounded-xl p-4 flex flex-col justify-between gap-3.5"
             >
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={`https://flagcdn.com/w40/${iso}.png`}
-                      alt={num.country}
-                      className="w-5 h-3.5 object-cover rounded-[2px] border border-black/10 shrink-0"
-                      loading="lazy"
-                    />
-                    <span className="text-xs font-semibold text-[#475569]">{num.label}</span>
-                  </div>
-                  <span className="text-[11px] font-semibold text-[#64748b]">Test line</span>
+                <div className="flex items-center gap-2">
+                  <img
+                    src={`https://flagcdn.com/w40/${iso}.png`}
+                    alt={num.country}
+                    className="w-5 h-3.5 object-cover rounded-[2px] border border-black/10 shrink-0"
+                    loading="lazy"
+                  />
+                  <span className="text-xs font-semibold text-[#475569]">{num.label}</span>
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
@@ -140,27 +137,20 @@ export default function PhoneNumbersStrip({
               className="text-[15px] font-semibold text-[#1E293B]"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              Ready for your own number?
+              Don't have a number yet? Get one today.
             </span>
             <span className="text-xs text-[#475569] leading-[1.5]">
-              Buy a new number, bring an existing one, or connect your telephony provider.
+              Buy a new number in minutes and let your AI agents start taking and making calls right away.
             </span>
           </div>
 
           <div className="flex gap-2 flex-wrap">
             <button
               type="button"
-              onClick={onBuyNumber}
-              className="h-8 px-3.5 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
-            >
-              Buy number
-            </button>
-            <button
-              type="button"
               onClick={onAddNumber}
-              className="h-8 px-3.5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-slate-50 text-[#1E293B] text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+              className="h-8 px-4 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
             >
-              Add number
+              Add your number
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo } from "react";
-import { createPortal } from "react-dom";
-import { Check, Download, ExternalLink, FileText, X } from "lucide-react";
+import React, { useMemo } from "react";
+import { Check, Download, ExternalLink, FileText, Star } from "lucide-react";
+import DrawerShell from "../ui/DrawerShell";
 import type { FeatureGateResult } from "../../../lib/featureGating";
 import {
   useFeatureUpgradeCms,
@@ -12,6 +12,7 @@ import { getEmbedVideoUrl } from "../../../lib/taskNurtureStore";
 export interface UpgradeFeatureDrawerProps {
   gate: FeatureGateResult | null;
   featureLabel?: string;
+  showUpgradeBanner?: boolean;
   onClose: () => void;
   onExplorePlans: (category: string, tier: string) => void;
 }
@@ -19,19 +20,11 @@ export interface UpgradeFeatureDrawerProps {
 export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   gate,
   featureLabel,
+  showUpgradeBanner = true,
   onClose,
   onExplorePlans,
 }) => {
   const { entries } = useFeatureUpgradeCms();
-
-  useEffect(() => {
-    if (!gate || gate.allowed) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [gate, onClose]);
 
   const cmsContent = useMemo(() => {
     if (!gate || gate.allowed) return null;
@@ -52,6 +45,12 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   const targetCategory = gate.targetCategory || "AI Receptionist";
   const targetTier = gate.targetTier || "Starter";
   const displayFeature = featureLabel || cmsContent?.featureName || gate.moduleName || "This feature";
+  const headerTitle = cmsContent?.headerTitle?.trim() || displayFeature;
+  const headerDescription =
+    cmsContent?.headerDescription?.trim() || cmsContent?.summary || "";
+  const rating = cmsContent?.rating?.trim();
+  const isRecommended = Boolean(cmsContent?.isRecommended);
+  const includedInPlan = Boolean(cmsContent?.includedInPlan);
 
   const fallbackPoints: FeatureUpgradeBenefitItem[] =
     cmsContent?.benefitItems && cmsContent.benefitItems.length > 0
@@ -84,58 +83,114 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
           },
         ];
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[99999] bg-slate-900/25 backdrop-blur-[1px] animate-in fade-in duration-200 motion-reduce:animate-none"
-      onClick={onClose}
-    >
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="upgrade-drawer-title"
-        style={{ fontFamily: "DM Sans, sans-serif" }}
-        className="fixed inset-y-0 right-0 z-50 w-full sm:w-[540px] max-w-[580px] bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 ease-out motion-reduce:animate-none"
-        onClick={(e) => e.stopPropagation()}
+  const customHeader = showUpgradeBanner ? (
+    <section className="relative p-5 bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white border-b border-white/10 flex flex-col items-center text-center gap-3 shrink-0">
+      <span className="inline-flex items-center bg-white/10 border border-white/15 text-white text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+        {targetCategory} · {targetTier}
+      </span>
+
+      <h2
+        id="upgrade-drawer-title"
+        style={{ fontFamily: "Outfit, sans-serif" }}
+        className="text-lg font-semibold text-white leading-snug px-8"
       >
-        {/* ── Header / Hero Section (DESIGN.md §7 + §1.1 Dark Slate Navy) ── */}
-        <section className="relative p-5 bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white border-b border-white/10 flex flex-col items-center text-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181e25]"
-          >
-            <X className="w-4 h-4" />
-          </button>
+        Upgrade your plan to use {displayFeature}
+      </h2>
 
-          <span className="inline-flex items-center bg-white/10 border border-white/15 text-white text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
-            {targetCategory} · {targetTier}
-          </span>
+      <p className="text-xs text-slate-300 leading-relaxed max-w-md">
+        {displayFeature} is included in {targetCategory} · {targetTier} and above.
+      </p>
 
-          <h2
-            id="upgrade-drawer-title"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-            className="text-lg font-semibold text-white leading-snug px-8"
-          >
-            Upgrade your plan to use {displayFeature}
-          </h2>
+      <button
+        type="button"
+        onClick={() => onExplorePlans(targetCategory, targetTier)}
+        className="px-4 py-1.5 !rounded-lg bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181e25]"
+      >
+        Upgrade now
+      </button>
+    </section>
+  ) : (
+    <section className="relative px-6 py-4 bg-white border-b border-[#E2E8F0] flex flex-col gap-1.5 shrink-0">
+      {/* Row 1: Heading + Star Rating */}
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="upgrade-drawer-title"
+          style={{ fontFamily: "Outfit, sans-serif" }}
+          className="m-0 text-lg font-semibold text-[#1E293B] leading-snug truncate"
+        >
+          {headerTitle}
+        </h2>
+        {(() => {
+          const num = Number.parseFloat(rating || "");
+          const filled = Number.isFinite(num) && num > 0 ? Math.max(1, Math.min(5, Math.round(num))) : 0;
+          if (!filled) return null;
+          return (
+            <div className="inline-flex items-center gap-1.5 shrink-0 tabular-nums" aria-label={`${rating} out of 5 stars`}>
+              <div className="inline-flex items-center gap-0.5">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <Star
+                    key={idx}
+                    className={`w-3.5 h-3.5 ${
+                      idx < filled ? "fill-amber-400 text-amber-500" : "fill-slate-200 text-slate-200"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-semibold text-[#1E293B]">{rating}</span>
+            </div>
+          );
+        })()}
+      </div>
 
-          <p className="text-xs text-slate-300 leading-relaxed max-w-md">
-            {displayFeature} is included in {targetCategory} · {targetTier} and above.
-          </p>
+      {/* Row 2: Description */}
+      {headerDescription && (
+        <p className="m-0 text-xs text-[#475569] leading-[1.45]">
+          {headerDescription}
+        </p>
+      )}
 
-          <button
-            type="button"
-            onClick={() => onExplorePlans(targetCategory, targetTier)}
-            className="px-4 py-1.5 !rounded-lg bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181e25]"
-          >
-            Upgrade now
-          </button>
-        </section>
+      {/* Row 3: Tags */}
+      {(isRecommended || includedInPlan) && (
+        <div className="flex items-center gap-2 flex-wrap pt-0.5">
+          {isRecommended && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+              Recommended
+            </span>
+          )}
+          {includedInPlan && (
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857]">
+              Included in your plan
+            </span>
+          )}
+        </div>
+      )}
+    </section>
+  );
 
-        {/* ── Body (DESIGN.md §7.3 & §4 Cards) ── */}
-        <section className="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50">
-          {sections.map((section) => (
+  const footer = showUpgradeBanner ? (
+    <div className="w-full flex items-center justify-end">
+      <button
+        type="button"
+        onClick={() => onExplorePlans(targetCategory, targetTier)}
+        className="h-9 px-5 rounded-xl bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] focus-visible:ring-offset-2"
+      >
+        Upgrade now
+      </button>
+    </div>
+  ) : undefined;
+
+  return (
+    <DrawerShell
+      isOpen={Boolean(gate && !gate.allowed)}
+      onClose={onClose}
+      title={headerTitle}
+      width="max-w-[540px]"
+      zIndex={99999}
+      customHeader={customHeader}
+      bodyClassName="p-5 space-y-5 bg-slate-50/50"
+      footer={footer}
+    >
+      {sections.map((section) => (
             <div
               key={section.id}
               className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4"
@@ -258,26 +313,9 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                   })}
                 </ul>
               )}
-            </div>
-          ))}
-        </section>
-
-        {/* ── Sticky Bottom Footer ── */}
-        <footer className="sticky bottom-0 px-5 py-3.5 bg-white border-t border-[#E2E8F0] flex items-center justify-between gap-3 shrink-0">
-          <span className="text-xs text-[#64748B]">
-            Included in <span className="font-semibold text-[#1E293B]">{targetCategory} · {targetTier}</span> &amp; above
-          </span>
-          <button
-            type="button"
-            onClick={() => onExplorePlans(targetCategory, targetTier)}
-            className="px-4 py-1.5 !rounded-lg bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] focus-visible:ring-offset-2 shrink-0"
-          >
-            Upgrade now
-          </button>
-        </footer>
-      </aside>
-    </div>,
-    document.body
+        </div>
+      ))}
+    </DrawerShell>
   );
 };
 

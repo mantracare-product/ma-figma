@@ -162,7 +162,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       title: "CMS",
       items: [
         { id: "how-it-works", label: "How It Works", icon: PlayCircle, path: "/admin/how-it-works", moduleId: "howItWorks" },
-        { id: "feature-upgrades", label: "Feature Upgrades", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
+        { id: "feature-upgrades", label: "Feature Details", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
       ],
     },
     {

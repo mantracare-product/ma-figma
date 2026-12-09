@@ -25,12 +25,21 @@ import {
   FeatureUpgradeBenefitItem,
   FeatureUpgradeSection,
   FeatureUpgradeResourceType,
+  FeatureDetailCategory,
   FEATURE_UPGRADE_MODULES,
+  FEATURE_UPGRADE_INTEGRATIONS,
   SAMPLE_SECTIONS_CSV,
   SAMPLE_FEATURE_UPGRADES_CSV,
   parseSectionsFromCsv,
   parseFeatureUpgradesFromCsv,
 } from "../../../lib/featureUpgradeCmsStore";
+
+const CATEGORY_DISPLAY_LABELS: Record<FeatureDetailCategory, string> = {
+  module: "Module",
+  feature: "Feature",
+  subfeature: "Sub-feature",
+  integration: "Integration",
+};
 import { getEmbedVideoUrl } from "../../../lib/taskNurtureStore";
 
 function downloadCsvFile(filename: string, content: string) {
@@ -119,6 +128,7 @@ export default function AdminFeatureUpgrades() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | FeatureDetailCategory>("all");
 
   // Editor Drawer state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -126,8 +136,14 @@ export default function AdminFeatureUpgrades() {
   const [openKeyPointId, setOpenKeyPointId] = useState<string | null>(null);
 
   // Form fields
+  const [targetType, setTargetType] = useState<FeatureDetailCategory>("module");
   const [moduleId, setModuleId] = useState<string>("scribe");
   const [featureName, setFeatureName] = useState<string>("");
+  const [headerTitle, setHeaderTitle] = useState<string>("");
+  const [headerDescription, setHeaderDescription] = useState<string>("");
+  const [rating, setRating] = useState<string>("4.8");
+  const [isRecommended, setIsRecommended] = useState<boolean>(false);
+  const [includedInPlan, setIncludedInPlan] = useState<boolean>(false);
   const [sections, setSections] = useState<SectionDraft[]>([createEmptySection()]);
   const [isActive, setIsActive] = useState<boolean>(true);
 
@@ -148,6 +164,10 @@ export default function AdminFeatureUpgrades() {
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return entries.filter((item) => {
+      const itemType =
+        item.targetType ||
+        (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId) ? "integration" : "module");
+      if (typeFilter !== "all" && itemType !== typeFilter) return false;
       if (statusFilter === "active" && !item.isActive) return false;
       if (statusFilter === "inactive" && item.isActive) return false;
       if (!q) return true;
@@ -158,13 +178,19 @@ export default function AdminFeatureUpgrades() {
         item.summary.toLowerCase().includes(q)
       );
     });
-  }, [entries, statusFilter, searchQuery]);
+  }, [entries, typeFilter, statusFilter, searchQuery]);
 
   const handleOpenAdd = () => {
     setEditingItem(null);
     setOpenKeyPointId(null);
+    setTargetType("module");
     setModuleId("scribe");
     setFeatureName("AI Scribe");
+    setHeaderTitle("AI Scribe");
+    setHeaderDescription("");
+    setRating("4.8");
+    setIsRecommended(false);
+    setIncludedInPlan(false);
     setSections([createEmptySection()]);
     setIsActive(true);
     setIsDrawerOpen(true);
@@ -173,8 +199,17 @@ export default function AdminFeatureUpgrades() {
   const handleOpenEdit = (item: FeatureUpgradeCmsEntry) => {
     setEditingItem(item);
     setOpenKeyPointId(null);
+    const resolvedType =
+      item.targetType ||
+      (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId) ? "integration" : "module");
+    setTargetType(resolvedType);
     setModuleId(item.moduleId);
     setFeatureName(item.featureName);
+    setHeaderTitle(item.headerTitle || item.featureName);
+    setHeaderDescription(item.headerDescription || item.summary || "");
+    setRating(item.rating || "4.8");
+    setIsRecommended(Boolean(item.isRecommended));
+    setIncludedInPlan(Boolean(item.includedInPlan));
     setIsActive(item.isActive);
 
     const toKeyPointDraft = (b: FeatureUpgradeBenefitItem): KeyPointDraft => ({
@@ -311,8 +346,14 @@ export default function AdminFeatureUpgrades() {
     const allPoints = cleanSections.flatMap((s) => s.keyPoints);
 
     const payload = {
+      targetType,
       moduleId,
       featureName: featureName.trim(),
+      headerTitle: headerTitle.trim() || featureName.trim(),
+      headerDescription: headerDescription.trim() || cleanSections[0]?.description || "",
+      rating: rating.trim() || undefined,
+      isRecommended,
+      includedInPlan,
       sectionHeading: cleanSections[0]?.heading || "",
       summary: cleanSections[0]?.description || "",
       bullets: allPoints.map((p) => p.title),
@@ -416,28 +457,43 @@ export default function AdminFeatureUpgrades() {
       id: "featureName",
       header: "FEATURE",
       align: "left",
-      width: "22%",
+      width: "16%",
       render: (item) => (
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-900">{item.featureName}</span>
-          <span className="text-[11px] font-mono text-slate-400">{item.moduleId}</span>
-        </div>
+        <span className="font-semibold text-slate-900">{item.featureName}</span>
       ),
     },
     {
-      id: "sectionHeading",
-      header: "NURTURING HEADING",
+      id: "category",
+      header: "CATEGORY",
       align: "left",
-      width: "38%",
+      width: "11%",
+      render: (item) => {
+        const resolved: FeatureDetailCategory =
+          item.targetType ||
+          (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId)
+            ? "integration"
+            : "module");
+        return (
+          <span className="text-slate-700 font-medium">
+            {CATEGORY_DISPLAY_LABELS[resolved]}
+          </span>
+        );
+      },
+    },
+    {
+      id: "sectionHeading",
+      header: "HEADING",
+      align: "left",
+      width: "26%",
       render: (item) => (
-        <span className="text-slate-700 truncate block max-w-[360px]">{item.sectionHeading}</span>
+        <span className="text-slate-700 truncate block max-w-[280px]">{item.sectionHeading}</span>
       ),
     },
     {
       id: "bullets",
       header: "KEY POINTS",
       align: "left",
-      width: "12%",
+      width: "9%",
       render: (item) => {
         const count =
           item.sections && item.sections.length > 0
@@ -453,16 +509,34 @@ export default function AdminFeatureUpgrades() {
       },
     },
     {
-      id: "status",
-      header: "STATUS",
+      id: "isRecommended",
+      header: "RECOMMENDED",
+      align: "left",
+      width: "10%",
+      render: (item) => (
+        <span className={item.isRecommended ? "font-semibold text-slate-900" : "text-slate-500"}>
+          {item.isRecommended ? "Yes" : "No"}
+        </span>
+      ),
+    },
+    {
+      id: "includedInPlan",
+      header: "INCLUDED IN PLAN",
       align: "left",
       width: "12%",
       render: (item) => (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold ${
-            item.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
-          }`}
-        >
+        <span className={item.includedInPlan ? "font-semibold text-slate-900" : "text-slate-500"}>
+          {item.includedInPlan ? "Yes" : "No"}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      header: "STATUS",
+      align: "left",
+      width: "8%",
+      render: (item) => (
+        <span className={item.isActive ? "font-semibold text-emerald-700" : "text-slate-500"}>
           {item.isActive ? "Active" : "Inactive"}
         </span>
       ),
@@ -471,7 +545,7 @@ export default function AdminFeatureUpgrades() {
       id: "updatedAt",
       header: "UPDATED",
       align: "right",
-      width: "16%",
+      width: "8%",
       render: (item) => (
         <span className="text-slate-500 font-mono tabular-nums">{item.updatedAt}</span>
       ),
@@ -503,33 +577,48 @@ export default function AdminFeatureUpgrades() {
     <div className="min-h-screen bg-[#fafafa] pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
-          title="Feature Upgrades"
-          subtitle="Configure sections, key points, and per-point photo, video, URL, or HTML resources for gated feature drawers."
+          title="Feature Details"
+          subtitle="Configure sections, key points, and per-point photo, video, URL, or HTML resources for modules and integrations."
         />
 
         <PageTopBar
           leftElement={
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
-              className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              <option value="all">All Status</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as "all" | FeatureDetailCategory)}
+                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                <option value="all">All Categories</option>
+                <option value="module">Module</option>
+                <option value="feature">Feature</option>
+                <option value="subfeature">Sub-feature</option>
+                <option value="integration">Integration</option>
+              </select>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
           }
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search feature upgrade content..."
+          searchPlaceholder="Search feature details..."
           onClearAllFilters={() => {
+            setTypeFilter("all");
             setStatusFilter("all");
             setSearchQuery("");
           }}
           onImport={() => setIsImportOpen(true)}
           primaryAction={{
-            label: "Add Feature Content",
+            label: "Add Feature Detail",
             icon: <Plus className="w-3.5 h-3.5" />,
             onClick: handleOpenAdd,
           }}
@@ -542,8 +631,8 @@ export default function AdminFeatureUpgrades() {
           onRowClick={(item) => handleOpenEdit(item)}
           getRowId={(item) => item.id}
           enableSelection={false}
-          defaultRowsPerPage={10}
-          emptyMessage="No feature upgrade entries found."
+          defaultRowsPerPage={20}
+          emptyMessage="No feature detail entries found."
           tableId="admin-feature-upgrades-cms-table"
         />
       </div>
@@ -552,7 +641,7 @@ export default function AdminFeatureUpgrades() {
       <DrawerShell
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
-        title={editingItem ? `Edit ${editingItem.featureName}` : "Add Feature Upgrade Content"}
+        title={editingItem ? `Edit ${editingItem.featureName}` : "Add Feature Detail"}
         subtitle="Configure sections, headings, descriptions, and key points with resources"
         icon={<Sparkles className="w-4 h-4 text-[#1456f0]" />}
         width="max-w-2xl"
@@ -578,22 +667,59 @@ export default function AdminFeatureUpgrades() {
         <div className="space-y-4">
           {/* Target Feature Card */}
           <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">Module</label>
+                <label className="block text-xs font-semibold text-slate-800">Category</label>
+                <select
+                  value={targetType}
+                  onChange={(e) => {
+                    const nextType = e.target.value as FeatureDetailCategory;
+                    setTargetType(nextType);
+                    const list =
+                      nextType === "integration"
+                        ? FEATURE_UPGRADE_INTEGRATIONS
+                        : FEATURE_UPGRADE_MODULES;
+                    const first = list[0];
+                    if (first) {
+                      setModuleId(first.id);
+                      if (!editingItem) {
+                        setFeatureName(first.label.split(" (")[0]);
+                      }
+                    }
+                  }}
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                >
+                  <option value="module">Module</option>
+                  <option value="feature">Feature</option>
+                  <option value="subfeature">Sub-feature</option>
+                  <option value="integration">Integration</option>
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  {targetType === "integration" ? "Integration" : "Module"}
+                </label>
                 <select
                   value={moduleId}
                   onChange={(e) => {
                     const nextId = e.target.value;
                     setModuleId(nextId);
                     if (!editingItem) {
-                      const found = FEATURE_UPGRADE_MODULES.find((m) => m.id === nextId);
+                      const list =
+                        targetType === "integration"
+                          ? FEATURE_UPGRADE_INTEGRATIONS
+                          : FEATURE_UPGRADE_MODULES;
+                      const found = list.find((m) => m.id === nextId);
                       if (found) setFeatureName(found.label.split(" (")[0]);
                     }
                   }}
                   className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
                 >
-                  {FEATURE_UPGRADE_MODULES.map((m) => (
+                  {(targetType === "integration"
+                    ? FEATURE_UPGRADE_INTEGRATIONS
+                    : FEATURE_UPGRADE_MODULES
+                  ).map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label} ({m.id})
                     </option>
@@ -609,14 +735,14 @@ export default function AdminFeatureUpgrades() {
                   type="text"
                   value={featureName}
                   onChange={(e) => setFeatureName(e.target.value)}
-                  placeholder="e.g., AI Scribe"
+                  placeholder={targetType === "integration" ? "e.g., Cliniko" : "e.g., AI Scribe"}
                   className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
                 />
               </div>
             </div>
 
             <label className="flex items-center justify-between pt-1 cursor-pointer">
-              <span className="text-xs font-medium text-slate-700">Active in Upgrade Drawer</span>
+              <span className="text-xs font-medium text-slate-700">Active in Feature Details Drawer</span>
               <input
                 type="checkbox"
                 checked={isActive}
@@ -624,6 +750,78 @@ export default function AdminFeatureUpgrades() {
                 className="w-4 h-4 accent-[#1456f0] cursor-pointer"
               />
             </label>
+          </div>
+
+          {/* ── Drawer Header & Marketplace Tags Configuration ── */}
+          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Drawer Header & Marketplace Tags
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2 space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Header Title
+                </label>
+                <input
+                  type="text"
+                  value={headerTitle}
+                  onChange={(e) => setHeaderTitle(e.target.value)}
+                  placeholder="e.g., Cliniko"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-semibold text-slate-800">
+                  Rating
+                </label>
+                <input
+                  type="text"
+                  value={rating}
+                  onChange={(e) => setRating(e.target.value)}
+                  placeholder="e.g., 4.9"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-800">
+                Header Description
+              </label>
+              <textarea
+                rows={2}
+                value={headerDescription}
+                onChange={(e) => setHeaderDescription(e.target.value)}
+                placeholder="Short description shown in the drawer header..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <span className="text-xs font-medium text-slate-700">Mark as Recommended</span>
+                <input
+                  type="checkbox"
+                  checked={isRecommended}
+                  onChange={(e) => setIsRecommended(e.target.checked)}
+                  className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                <span className="text-xs font-medium text-slate-700">Show &quot;Included in your plan&quot;</span>
+                <input
+                  type="checkbox"
+                  checked={includedInPlan}
+                  onChange={(e) => setIncludedInPlan(e.target.checked)}
+                  className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+                />
+              </label>
+            </div>
           </div>
 
           {/* ── Import Sections Bar (Above Section 1) ── */}
@@ -1189,6 +1387,12 @@ export default function AdminFeatureUpgrades() {
             : null
         }
         featureLabel={previewItem?.featureName}
+        showUpgradeBanner={
+          previewItem
+            ? previewItem.targetType !== "integration" &&
+              !FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === previewItem.moduleId)
+            : true
+        }
         onClose={() => setPreviewItem(null)}
         onExplorePlans={() => {
           toast.info("Explore plans clicked (Admin Preview)");

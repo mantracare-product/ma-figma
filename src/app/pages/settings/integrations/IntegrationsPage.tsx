@@ -10,6 +10,7 @@ import {
   type MarketplaceCategoryId,
 } from "./integrationsMeta";
 import { useIntegrationStatus, type IntegrationListItem } from "./useIntegrationStatus";
+import { useFeatureUpgradeCms } from "../../../../lib/featureUpgradeCmsStore";
 import IntegrationsFilterBar from "./components/IntegrationsFilterBar";
 import GettingStartedHero from "./components/GettingStartedHero";
 import PhoneNumbersStrip from "./components/PhoneNumbersStrip";
@@ -41,6 +42,7 @@ interface IntegrationsPageProps {
   onOpenExistingConfig: (integrationId: string) => void;
   onBuyNumber: () => void;
   onAddNumber: () => void;
+  openDetailsRequest?: { id: string; n: number };
 }
 
 const VALID_CATS = new Set<MarketplaceCategoryId>([
@@ -61,6 +63,7 @@ export default function IntegrationsPage({
   onOpenExistingConfig,
   onBuyNumber,
   onAddNumber,
+  openDetailsRequest,
 }: IntegrationsPageProps) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -80,6 +83,31 @@ export default function IntegrationsPage({
     : "all";
 
   const { statusMap } = useIntegrationStatus(integrations);
+  const { entries: cmsEntries } = useFeatureUpgradeCms();
+
+  const cmsMetaMap = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        headerTitle?: string;
+        headerDescription?: string;
+        rating?: string;
+        isRecommended: boolean;
+        includedInPlan: boolean;
+      }
+    > = {};
+    for (const entry of cmsEntries) {
+      if (!entry.isActive) continue;
+      map[entry.moduleId] = {
+        headerTitle: entry.headerTitle,
+        headerDescription: entry.headerDescription,
+        rating: entry.rating,
+        isRecommended: Boolean(entry.isRecommended),
+        includedInPlan: Boolean(entry.includedInPlan),
+      };
+    }
+    return map;
+  }, [cmsEntries]);
 
   const [detailsDrawerIntegrationId, setDetailsDrawerIntegrationId] = useState<string | null>(
     selectedIntegrationId || null
@@ -96,6 +124,13 @@ export default function IntegrationsPage({
       setDetailsDrawerIntegrationId(selectedIntegrationId);
     }
   }, [selectedIntegrationId]);
+
+  useEffect(() => {
+    if (openDetailsRequest) {
+      setDetailsSourceCategory(null);
+      setDetailsDrawerIntegrationId(openDetailsRequest.id);
+    }
+  }, [openDetailsRequest]);
 
   const [testCallPanelOpen, setTestCallPanelOpen] = useState(false);
   const [testCallPhase, setTestCallPhase] = useState<TestCallPhase>("idle");
@@ -244,9 +279,17 @@ export default function IntegrationsPage({
     });
   }, [hasQuery, integrations, qNorm]);
 
-  const recommendedItems = useMemo(
-    () => integrations.filter((item) => RECOMMENDED_INTEGRATION_IDS.includes(item.id)),
-    [integrations]
+  const recommendedItems = useMemo(() => {
+    const cmsRecommended = integrations.filter(
+      (item) => cmsMetaMap[item.id]?.isRecommended
+    );
+    if (cmsRecommended.length > 0) return cmsRecommended;
+    return integrations.filter((item) => RECOMMENDED_INTEGRATION_IDS.includes(item.id));
+  }, [integrations, cmsMetaMap]);
+
+  const includedInPlanItems = useMemo(
+    () => integrations.filter((item) => cmsMetaMap[item.id]?.includedInPlan),
+    [integrations, cmsMetaMap]
   );
 
   const categoryItems = useMemo(() => {
@@ -307,7 +350,7 @@ export default function IntegrationsPage({
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            Explore
+            All integrations
           </button>
           <button
             type="button"
@@ -321,7 +364,7 @@ export default function IntegrationsPage({
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            {connectedTotalCount > 0 ? `Your stack (${connectedTotalCount})` : "Your stack"}
+            {connectedTotalCount > 0 ? `My integrations (${connectedTotalCount})` : "My integrations"}
           </button>
         </div>
       </div>
@@ -351,7 +394,7 @@ export default function IntegrationsPage({
           aria-label="Search results"
           className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
         >
-          <div className="flex justify-between items-center gap-3 flex-wrap pb-3 border-b border-[#f1f5f9]">
+          <div className="flex justify-between items-center gap-3 flex-wrap">
             <h3
               className="m-0 text-[16px] font-semibold text-[#1E293B]"
               style={{ fontFamily: "Outfit, sans-serif" }}
@@ -393,6 +436,11 @@ export default function IntegrationsPage({
                   key={item.id}
                   integration={item}
                   connected={statusMap[item.id]?.connected ?? item.connected}
+                  headerTitle={cmsMetaMap[item.id]?.headerTitle}
+                  headerDescription={cmsMetaMap[item.id]?.headerDescription}
+                  rating={cmsMetaMap[item.id]?.rating}
+                  isRecommended={cmsMetaMap[item.id]?.isRecommended}
+                  includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                   onOpenDetails={handleOpenDetails}
                   onManage={onOpenExistingConfig}
                 />
@@ -448,7 +496,7 @@ export default function IntegrationsPage({
           aria-label="Recommended to get started"
           className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
         >
-          <div className="pb-3 border-b border-[#f1f5f9]">
+          <div>
             <h3
               className="m-0 text-[16px] font-semibold text-[#1E293B]"
               style={{ fontFamily: "Outfit, sans-serif" }}
@@ -466,6 +514,55 @@ export default function IntegrationsPage({
                 key={item.id}
                 integration={item}
                 connected={statusMap[item.id]?.connected ?? item.connected}
+                headerTitle={cmsMetaMap[item.id]?.headerTitle}
+                headerDescription={cmsMetaMap[item.id]?.headerDescription}
+                rating={cmsMetaMap[item.id]?.rating}
+                isRecommended={cmsMetaMap[item.id]?.isRecommended}
+                includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
+                hideRecommendedTag={true}
+                onOpenDetails={handleOpenDetails}
+                onManage={onOpenExistingConfig}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6b. Included in Your Plan (All + no search) */}
+      {showAll && includedInPlanItems.length > 0 && (
+        <section
+          aria-label="Included in your plan"
+          className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
+        >
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h3
+                className="m-0 text-[16px] font-semibold text-[#1E293B]"
+                style={{ fontFamily: "Outfit, sans-serif" }}
+              >
+                Included in your plan
+              </h3>
+              <p className="m-0 mt-0.5 text-xs text-[#64748b]">
+                Ready to connect at no extra charge with your current subscription.
+              </p>
+            </div>
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857] tabular-nums">
+              {includedInPlanItems.length} included
+            </span>
+          </div>
+
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
+            {includedInPlanItems.map((item) => (
+              <IntegrationCard
+                key={item.id}
+                integration={item}
+                connected={statusMap[item.id]?.connected ?? item.connected}
+                headerTitle={cmsMetaMap[item.id]?.headerTitle}
+                headerDescription={cmsMetaMap[item.id]?.headerDescription}
+                rating={cmsMetaMap[item.id]?.rating}
+                isRecommended={cmsMetaMap[item.id]?.isRecommended}
+                includedInPlan={true}
+                hideIncludedInPlanTag={true}
                 onOpenDetails={handleOpenDetails}
                 onManage={onOpenExistingConfig}
               />
@@ -499,6 +596,11 @@ export default function IntegrationsPage({
                       key={item.id}
                       integration={item}
                       connected={true}
+                      headerTitle={cmsMetaMap[item.id]?.headerTitle}
+                      headerDescription={cmsMetaMap[item.id]?.headerDescription}
+                      rating={cmsMetaMap[item.id]?.rating}
+                      isRecommended={cmsMetaMap[item.id]?.isRecommended}
+                      includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                       onOpenDetails={handleOpenDetails}
                       onManage={onOpenExistingConfig}
                     />
@@ -517,7 +619,7 @@ export default function IntegrationsPage({
             }
             className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col gap-4"
           >
-            <div className="pb-3 border-b border-[#f1f5f9]">
+            <div>
               <h3
                 className="m-0 text-[16px] font-semibold text-[#1E293B]"
                 style={{ fontFamily: "Outfit, sans-serif" }}
@@ -534,11 +636,48 @@ export default function IntegrationsPage({
             </div>
 
             <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-              {categoryItems.map((item) => (
+              {showTelephony && (
+                <div className="border-[1.5px] border-dashed border-[#CBD5E1] rounded-xl p-4 flex flex-col gap-3 justify-between bg-[#f8fafc] h-full">
+                  <div className="flex flex-col gap-1">
+                    <span
+                      className="text-[15px] font-semibold text-[#1E293B]"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Don't have a number yet? Get one today.
+                    </span>
+                    <span className="text-xs text-[#475569] leading-[1.5]">
+                      Buy a new number in minutes and let your AI agents start taking and making calls right away.
+                    </span>
+                  </div>
+
+                  <div className="flex gap-2 flex-wrap mt-auto">
+                    <button
+                      type="button"
+                      onClick={onBuyNumber}
+                      className="h-8 px-4 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+                    >
+                      Buy number
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {(showTelephony
+                ? [
+                    ...connectedInCategory,
+                    ...categoryItems.filter((item) => !connectedInCategory.some((c) => c.id === item.id)),
+                  ]
+                : categoryItems.filter((item) => !connectedInCategory.some((c) => c.id === item.id))
+              ).map((item) => (
                 <IntegrationCard
                   key={item.id}
                   integration={item}
                   connected={statusMap[item.id]?.connected ?? item.connected}
+                  headerTitle={cmsMetaMap[item.id]?.headerTitle}
+                  headerDescription={cmsMetaMap[item.id]?.headerDescription}
+                  rating={cmsMetaMap[item.id]?.rating}
+                  isRecommended={cmsMetaMap[item.id]?.isRecommended}
+                  includedInPlan={cmsMetaMap[item.id]?.includedInPlan}
                   onOpenDetails={handleOpenDetails}
                   onManage={onOpenExistingConfig}
                 />
@@ -611,7 +750,12 @@ export default function IntegrationsPage({
               }
             : undefined
         }
-        onContinueOrManage={onOpenExistingConfig}
+        onContinueOrManage={(id) => {
+          // Close the details drawer first so the config drawer isn't hidden behind it
+          setDetailsDrawerIntegrationId(null);
+          setDetailsSourceCategory(null);
+          onOpenExistingConfig(id);
+        }}
       />
 
       {/* Request Integration Modal */}
