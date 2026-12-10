@@ -11,6 +11,7 @@ import {
 } from "./integrationsMeta";
 import { useIntegrationStatus, type IntegrationListItem } from "./useIntegrationStatus";
 import { useFeatureUpgradeCms } from "../../../../lib/featureUpgradeCmsStore";
+import { useAdminIntegrations } from "../../../../lib/adminIntegrationsStore";
 import IntegrationsFilterBar from "./components/IntegrationsFilterBar";
 import GettingStartedHero from "./components/GettingStartedHero";
 import PhoneNumbersStrip from "./components/PhoneNumbersStrip";
@@ -72,19 +73,11 @@ export default function IntegrationsPage({
 
   const rawCat = (searchParams.get("cat") || "all").toLowerCase() as MarketplaceCategoryId;
   const searchQuery = searchParams.get("q") || "";
-  const isMyMode =
-    searchParams.get("view") === "my" ||
-    searchQuery.trim().length > 0 ||
-    (rawCat !== "all" && VALID_CATS.has(rawCat));
-
-  const activeCat: MarketplaceCategoryId = isMyMode
-    ? rawCat !== "all" && VALID_CATS.has(rawCat)
-      ? rawCat
-      : "telephony"
-    : "all";
+  const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "all";
 
   const { statusMap } = useIntegrationStatus(integrations);
   const { entries: cmsEntries } = useFeatureUpgradeCms();
+  const { states: adminIntegrationStates } = useAdminIntegrations();
 
   const cmsMetaMap = useMemo(() => {
     const map: Record<
@@ -154,31 +147,28 @@ export default function IntegrationsPage({
   );
   const freeMinutesUsage = useMemo(() => getFreeTestMinuteUsage(), []);
 
-  const connectedTotalCount = useMemo(
-    () =>
-      integrations.filter((item) => statusMap[item.id]?.connected ?? item.connected).length,
-    [integrations, statusMap]
-  );
-
-  const handleSwitchMode = (mode: "all" | "my") => {
-    if (mode === "all") {
-      setSearchParams({}, { replace: false });
-    } else {
-      const next = new URLSearchParams();
-      next.set("view", "my");
-      next.set("cat", rawCat !== "all" && VALID_CATS.has(rawCat) ? rawCat : "telephony");
-      setSearchParams(next, { replace: false });
+  const categoryCounts = useMemo(() => {
+    const counts: Record<Exclude<MarketplaceCategoryId, "all">, number> = {
+      telephony: 0,
+      ehr: 0,
+      crm: 0,
+      mailbox: 0,
+      sms: 0,
+      marketing: 0,
+    };
+    for (const item of integrations) {
+      if (item.category in counts) {
+        counts[item.category] += 1;
+      }
     }
-  };
+    return counts;
+  }, [integrations]);
 
   const handleSelectCategory = (cat: MarketplaceCategoryId) => {
-    if (cat === "all") {
-      handleSwitchMode("all");
-      return;
-    }
     const next = new URLSearchParams();
-    next.set("view", "my");
-    next.set("cat", cat);
+    if (cat !== "all") {
+      next.set("cat", cat);
+    }
     setSearchParams(next, { replace: false });
   };
 
@@ -232,11 +222,11 @@ export default function IntegrationsPage({
   };
 
   const qNorm = searchQuery.trim().toLowerCase();
-  const hasQuery = isMyMode && qNorm.length > 0;
-  const showAll = !isMyMode;
-  const showTelephony = isMyMode && !hasQuery && activeCat === "telephony";
+  const hasQuery = qNorm.length > 0;
+  const showAll = !hasQuery && activeCat === "all";
+  const showTelephony = !hasQuery && activeCat === "telephony";
   const showNumbersStrip = showAll;
-  const inSpecificCategory = isMyMode && !hasQuery && activeCat !== "all";
+  const inSpecificCategory = !hasQuery && activeCat !== "all";
 
   const activeCategoryKey = inSpecificCategory
     ? (activeCat as Exclude<MarketplaceCategoryId, "all">)
@@ -293,70 +283,34 @@ export default function IntegrationsPage({
       ref={topAnchorRef}
       className="w-full space-y-6"
     >
-      {/* 1. Header + All / My Integrations Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1
-            className="m-0 text-[28px] font-semibold text-[#1E293B]"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            Connect your business stack
-          </h1>
-          <p className="m-0 text-sm text-[#475569] max-w-[680px] leading-[1.5]">
-            Integrate the tools you use daily with Mantra assist
-          </p>
-        </div>
-
-        <div
-          className="inline-flex p-1 bg-slate-100/90 rounded-full border border-slate-200/70 self-start sm:self-auto shrink-0 gap-1"
-          role="tablist"
-          aria-label="Integrations view"
+      {/* 1. Header */}
+      <div className="flex flex-col gap-1">
+        <h1
+          className="m-0 text-[28px] font-semibold text-[#1E293B]"
+          style={{ fontFamily: "Outfit, sans-serif" }}
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isMyMode}
-            onClick={() => handleSwitchMode("all")}
-            className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] ${
-              !isMyMode
-                ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
-            }`}
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            All integrations
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isMyMode}
-            onClick={() => handleSwitchMode("my")}
-            className={`px-4 py-1.5 rounded-full text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] ${
-              isMyMode
-                ? "bg-white text-slate-900 font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]"
-                : "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 font-medium"
-            }`}
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            {connectedTotalCount > 0 ? `My integrations (${connectedTotalCount})` : "My integrations"}
-          </button>
-        </div>
+          Connect your business stack
+        </h1>
+        <p className="m-0 text-sm text-[#475569] max-w-[680px] leading-[1.5]">
+          Integrate the tools you use daily with Mantra assist
+        </p>
       </div>
 
-      {/* 2. Filter Bar Card (only in My integrations mode, without All chip) */}
-      {isMyMode && (
-        <IntegrationsFilterBar
-          activeCat={activeCat}
-          hideAll={true}
-          onSelectCategory={handleSelectCategory}
-        />
-      )}
+      {/* 2. Single Toolbar Row: Category Dropdown, Search, Request Integration */}
+      <IntegrationsFilterBar
+        activeCat={activeCat}
+        searchQuery={searchQuery}
+        categoryCounts={categoryCounts}
+        onSelectCategory={handleSelectCategory}
+        onSearchChange={handleSearchChange}
+        onRequestIntegration={() => setShowRequestModal(true)}
+      />
 
-      {/* 3. Integrations Category Explainer Banner (Explore + no search) */}
+      {/* 3. Integrations Category Explainer Banner (All categories + no search) */}
       {showAll && (
         <GettingStartedHero
           integrations={integrations}
-          onViewCategory={(cat) => setCategoryDrawerId(cat)}
+          onViewCategory={(cat) => handleSelectCategory(cat)}
         />
       )}
 
@@ -408,6 +362,7 @@ export default function IntegrationsPage({
                   key={item.id}
                   integration={item}
                   connected={statusMap[item.id]?.connected ?? item.connected}
+                  unavailable={adminIntegrationStates[item.id]?.active === false}
                   headerTitle={cmsMetaMap[item.id]?.headerTitle}
                   headerDescription={cmsMetaMap[item.id]?.headerDescription}
                   rating={cmsMetaMap[item.id]?.rating}
@@ -633,6 +588,7 @@ export default function IntegrationsPage({
                   key={item.id}
                   integration={item}
                   connected={statusMap[item.id]?.connected ?? item.connected}
+                  unavailable={adminIntegrationStates[item.id]?.active === false}
                   headerTitle={cmsMetaMap[item.id]?.headerTitle}
                   headerDescription={cmsMetaMap[item.id]?.headerDescription}
                   rating={cmsMetaMap[item.id]?.rating}
@@ -652,33 +608,9 @@ export default function IntegrationsPage({
         <CategoryTiles
           integrations={integrations}
           onSelectCategory={(cat) => {
-            setCategoryDrawerId(cat);
+            handleSelectCategory(cat);
           }}
         />
-      )}
-
-      {/* 9. Can't find your tool? CTA */}
-      {showAll && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-2xs flex justify-between items-center gap-4 flex-wrap">
-          <div className="flex flex-col gap-1">
-            <span
-              className="text-base font-semibold text-[#1E293B]"
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              Can&apos;t find your tool?
-            </span>
-            <span className="text-xs text-[#475569]">
-              Tell us what you use. We prioritise requests that come from live clinics, or you can connect any system with a Custom API or Webhook.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowRequestModal(true)}
-            className="h-9 px-4 rounded-xl border-0 bg-[#1E293B] hover:brightness-110 text-white text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
-          >
-            Request an integration
-          </button>
-        </div>
       )}
 
       {/* Category Detail Slide-Over Drawer (vertical list with connected first) */}

@@ -360,7 +360,7 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
       {/* ── KPIs: Total Credits, Plan Credits, Add-on Credits ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* KPI 1: Total Credits */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+        <div className="bg-white border border-[#E8ECF1] rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
           <div className="space-y-1">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               TOTAL CREDITS
@@ -386,11 +386,11 @@ export default function WorkspaceBillingCreditUsageTab({ hideHeader = true }: { 
           </div>
         </div>
 
-        {/* KPI 2: Plan Credits */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
+        {/* KPI 2: Plan / Trial Credits */}
+        <div className="bg-white border border-[#E8ECF1] rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-3">
           <div className="space-y-1">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              PLAN CREDITS
+              {sub.trial?.status === "active" || sub.isFreeTrial ? "TRIAL CREDITS" : "PLAN CREDITS"}
             </span>
             <div className="flex items-baseline gap-2">
               <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums" style={{ fontFamily: "Outfit, sans-serif" }}>

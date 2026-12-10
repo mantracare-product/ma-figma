@@ -4,6 +4,7 @@ import { useLocation } from "react-router";
 import { InfoTooltip } from "../help/InfoTooltip";
 import { HowItWorksButton } from "../help/HowItWorksModal";
 import TopBarGlobalSearch from "./TopBarGlobalSearch";
+import { getPublishedPageFeatureDetail } from "../../../lib/featureUpgradeCmsStore";
 
 export const OPEN_HOW_IT_WORKS_EVENT = "open-how-it-works";
 
@@ -46,7 +47,11 @@ export default function PageHeader({
 
   const isAdmin = location.pathname.startsWith("/admin");
   const hasCustomActions = Boolean(actions || children);
-  const showDefaultHowItWorks = !hasCustomActions && !hideHowItWorks && !isAdmin;
+  const hasPublishedFeatureDetail = Boolean(
+    getPublishedPageFeatureDetail(location.pathname, title)
+  );
+  const showDefaultHowItWorks =
+    !hasCustomActions && !hideHowItWorks && !isAdmin && (Boolean(onHowItWorks) || hasPublishedFeatureDetail);
 
   const handleHowItWorksClick = () => {
     if (onHowItWorks) {

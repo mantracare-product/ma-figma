@@ -17,6 +17,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router";
+import UpgradeFeatureDrawer from "../components/billing/UpgradeFeatureDrawer";
+import { getFeatureUpgradeContent } from "../../lib/featureUpgradeCmsStore";
 import {
   Check,
   Minus,
@@ -118,6 +120,10 @@ export default function Pricing() {
 
   // Expanded FAQ items
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(null);
+  const [featureDetailDrawer, setFeatureDetailDrawer] = useState<{
+    moduleId: string;
+    label: string;
+  } | null>(null);
 
   // Data fetching state
   const [pricingData, setPricingData] = useState<PublicPricingData | null>(null);
@@ -401,13 +407,20 @@ export default function Pricing() {
                         {/* Price Block */}
                         <div className="pt-1">
                           {isCustom ? (
-                            <div className="flex items-baseline gap-1">
-                              <span
-                                className="text-4xl font-extrabold text-slate-900 tracking-tight"
-                                style={{ fontFamily: "'Outfit', sans-serif" }}
-                              >
-                                Custom pricing
-                              </span>
+                            <div>
+                              <div className="flex items-baseline gap-1">
+                                <span
+                                  className="text-4xl font-extrabold text-slate-900 tracking-tight"
+                                  style={{ fontFamily: "'Outfit', sans-serif" }}
+                                >
+                                  {plan.customPricing?.displayText || "Custom pricing"}
+                                </span>
+                              </div>
+                              {plan.customPricing?.startingFromNote && (
+                                <p className="text-xs text-slate-500 mt-1 font-medium">
+                                  {plan.customPricing.startingFromNote}
+                                </p>
+                              )}
                             </div>
                           ) : (
                             <div>
@@ -459,12 +472,30 @@ export default function Pricing() {
                             </p>
                           )}
                           <ul className="space-y-2.5">
-                            {plan.addedFeatures.map((feat, idx) => (
-                              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-slate-700 leading-normal">
-                                <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                                <span>{feat}</span>
-                              </li>
-                            ))}
+                            {plan.addedFeatures.map((feat, idx) => {
+                              const linkedCms = getFeatureUpgradeContent(undefined, feat);
+                              return (
+                                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-[13px] text-slate-700 leading-normal">
+                                  <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                  {linkedCms ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setFeatureDetailDrawer({
+                                          moduleId: linkedCms.moduleId,
+                                          label: linkedCms.featureName,
+                                        })
+                                      }
+                                      className="text-left text-slate-800 hover:text-[#1456f0] underline decoration-slate-300 hover:decoration-[#1456f0] underline-offset-2 cursor-pointer bg-transparent border-0 p-0 font-medium"
+                                    >
+                                      {feat}
+                                    </button>
+                                  ) : (
+                                    <span>{feat}</span>
+                                  )}
+                                </li>
+                              );
+                            })}
                           </ul>
                         </div>
                       </div>
@@ -473,10 +504,13 @@ export default function Pricing() {
                       <div className="pt-8 mt-6 border-t border-slate-100">
                         {isCustom ? (
                           <a
-                            href="mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry"
+                            href={
+                              plan.customPricing?.ctaDestination ||
+                              "mailto:sales@mantraassist.com?subject=Enterprise%20Plan%20Inquiry"
+                            }
                             className="w-full py-3 px-4 rounded-full text-xs sm:text-sm font-semibold border border-slate-300 hover:border-slate-800 text-slate-800 hover:bg-slate-50 text-center block transition-all"
                           >
-                            Contact sales
+                            {plan.customPricing?.ctaLabel || "Contact sales"}
                           </a>
                         ) : (
                           <button
@@ -808,6 +842,22 @@ export default function Pricing() {
           </div>
         </div>
       </footer>
+
+      <UpgradeFeatureDrawer
+        gate={
+          featureDetailDrawer
+            ? {
+                allowed: false,
+                moduleId: featureDetailDrawer.moduleId,
+                moduleName: featureDetailDrawer.label,
+              }
+            : null
+        }
+        featureLabel={featureDetailDrawer?.label}
+        showUpgradeBanner={false}
+        onClose={() => setFeatureDetailDrawer(null)}
+        onExplorePlans={() => {}}
+      />
     </div>
   );
 }

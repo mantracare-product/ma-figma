@@ -7,6 +7,7 @@ import IntegrationLogo from "./IntegrationLogo";
 interface IntegrationCardProps {
   integration: IntegrationListItem;
   connected: boolean;
+  unavailable?: boolean;
   headerTitle?: string;
   headerDescription?: string;
   rating?: string;
@@ -44,6 +45,7 @@ function renderCardStars(ratingStr?: string) {
 export default function IntegrationCard({
   integration,
   connected,
+  unavailable = false,
   headerTitle,
   headerDescription,
   rating,
@@ -85,12 +87,18 @@ export default function IntegrationCard({
 
           <span
             className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
-              connected
-                ? "bg-[#ecfdf5] text-[#047857]"
-                : "bg-[#f1f5f9] text-[#64748b]"
+              unavailable && !connected
+                ? "bg-amber-50 text-amber-700"
+                : connected
+                  ? "bg-[#ecfdf5] text-[#047857]"
+                  : "bg-[#f1f5f9] text-[#64748b]"
             }`}
           >
-            {connected ? "Connected" : "Not connected"}
+            {unavailable && !connected
+              ? "Unavailable"
+              : connected
+                ? "Connected"
+                : "Not connected"}
           </span>
         </div>
 
@@ -126,8 +134,14 @@ export default function IntegrationCard({
         ) : (
           <button
             type="button"
-            onClick={() => onOpenDetails(integration.id)}
-            className="h-8 px-4 rounded-lg text-xs font-semibold border border-[#1E293B] bg-[#1E293B] text-white hover:brightness-110 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+            disabled={unavailable}
+            title={unavailable ? "Temporarily unavailable" : undefined}
+            onClick={() => !unavailable && onOpenDetails(integration.id)}
+            className={`h-8 px-4 rounded-lg text-xs font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] ${
+              unavailable
+                ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                : "border-[#1E293B] bg-[#1E293B] text-white hover:brightness-110 cursor-pointer"
+            }`}
           >
             View
           </button>

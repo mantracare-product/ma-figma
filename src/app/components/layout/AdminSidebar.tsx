@@ -163,7 +163,6 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       id: "cms",
       title: "CMS",
       items: [
-        { id: "how-it-works", label: "How It Works", icon: PlayCircle, path: "/admin/how-it-works", moduleId: "howItWorks" },
         { id: "feature-upgrades", label: "Feature Details", icon: Sparkles, path: "/admin/feature-upgrades", moduleId: "featureUpgrades" },
       ],
     },
@@ -180,6 +179,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       id: "integrations",
       title: "INTEGRATIONS",
       items: [
+        { id: "admin-integrations", label: "Integrations", icon: Plug, path: "/admin/integrations", moduleId: "integrationsMonitor" },
         { id: "ai-voices-models", label: "AI Voices & Models", icon: Sparkles, path: "/admin/ai-voices-models", moduleId: "aiVoicesModels" },
         { id: "telephony", label: "Telephony", icon: Radio, path: "/admin/integrations/telephony", moduleId: "telephonyProviders" },
       ],

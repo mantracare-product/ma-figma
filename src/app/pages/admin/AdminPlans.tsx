@@ -127,6 +127,10 @@ import {
 import { TableComponent, TableColumn, TableRowAction } from "../../components/ui/TableComponent";
 import PageHeader from "../../components/layout/PageHeader";
 import PageTopBar from "../../components/layout/PageTopBar";
+import DrawerShell from "../../components/ui/DrawerShell";
+import PremiumSelect from "../../components/ui/PremiumSelect";
+import { InfoTooltip } from "../../components/help/InfoTooltip";
+import type { PlanTemplateType } from "../../../lib/plansBillingStore";
 import { AdminControlAccordion } from "./components/AdminControlAccordion";
 import { AdminScopingRulesEditor } from "./components/AdminScopingRulesEditor";
 import type { ScopingRule } from "../../context/FieldRegistryContext";
@@ -214,7 +218,7 @@ export default function AdminPlans() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [tierFilter, setTierFilter] = useState("All");
-  const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Inactive" | "Internal">("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Inactive">("All");
 
   // Plan Drawer State
   const [isPlanDrawerOpen, setIsPlanDrawerOpen] = useState(false);
@@ -255,9 +259,14 @@ export default function AdminPlans() {
   const [rawFeaturesText, setRawFeaturesText] = useState("");
 
   // Template Tab Filter state inside Plan Drawer
-  const [templateTypeFilter, setTemplateTypeFilter] = useState<"all" | "process" | "workflow" | "document" | "webform">("all");
+  const [templateTypeFilter, setTemplateTypeFilter] = useState<"all" | PlanTemplateType>("all");
   const [templateIndustryFilter, setTemplateIndustryFilter] = useState<string>("all");
   const [templateSearchQuery, setTemplateSearchQuery] = useState("");
+  const [selectedTemplateIds, setSelectedTemplateIds] = useState<Set<any>>(new Set());
+
+  // Inline Plan Category creation inside Plan Drawer
+  const [showInlineCategoryInput, setShowInlineCategoryInput] = useState(false);
+  const [newInlineCategoryName, setNewInlineCategoryName] = useState("");
 
   // Credit Package Drawer State
   const [isCreditDrawerOpen, setIsCreditDrawerOpen] = useState(false);
@@ -359,9 +368,8 @@ export default function AdminPlans() {
       const matchTier = tierFilter === "All" || normalizeTier(p.tier) === tierFilter;
 
       let matchStatus = true;
-      if (statusFilter === "Active") matchStatus = p.isActive && !p.isInternalStaffOnly;
+      if (statusFilter === "Active") matchStatus = p.isActive;
       if (statusFilter === "Inactive") matchStatus = !p.isActive;
-      if (statusFilter === "Internal") matchStatus = p.isInternalStaffOnly;
 
       return matchQuery && matchCategory && matchTier && matchStatus;
     });
@@ -376,9 +384,8 @@ export default function AdminPlans() {
         pkg.currency.toLowerCase().includes(searchQuery.toLowerCase());
 
       let matchStatus = true;
-      if (statusFilter === "Active") matchStatus = pkg.isActive && !pkg.isInternalStaffOnly;
+      if (statusFilter === "Active") matchStatus = pkg.isActive;
       if (statusFilter === "Inactive") matchStatus = !pkg.isActive;
-      if (statusFilter === "Internal") matchStatus = pkg.isInternalStaffOnly;
 
       return matchQuery && matchStatus;
     });
@@ -404,6 +411,11 @@ export default function AdminPlans() {
   }, [creditActions, searchQuery]);
 
   // Filtered Templates in Plan Drawer
+  const drawerIndustryOptions = useMemo(() => {
+    const indCat = planForm.industryCategory || "Healthcare";
+    return getIndustriesForCategory(indCat === "All" ? "" : indCat);
+  }, [planForm.industryCategory]);
+
   const filteredDrawerTemplates = useMemo(() => {
     return PLAN_AVAILABLE_TEMPLATES.filter((tpl) => {
       const matchType = templateTypeFilter === "all" || tpl.type === templateTypeFilter;
@@ -610,7 +622,11 @@ export default function AdminPlans() {
         { id: "general", label: "1. General & Quotas" },
         { id: "features", label: "2. Modules & Features" },
         { id: "templates", label: "3. Templates" },
-        ...(pricingMode === "fixed" ? [{ id: "pricing", label: "4. Country Pricing" }] : []),
+        ...(pricingMode === "fixed"
+          ? [{ id: "pricing", label: "4. Country Pricing" }]
+          : pricingMode === "custom"
+            ? [{ id: "pricing", label: "4. Custom pricing" }]
+            : []),
       ] as Array<{ id: "general" | "features" | "templates" | "pricing"; label: string }>,
     [pricingMode]
   );
@@ -633,7 +649,10 @@ export default function AdminPlans() {
       }
       const trialErrors = validatePlanRules({
         tier: planForm.tier,
-        countryPricing: pricingMode === "fixed" ? [{ monthlyPrice: 1, yearlyPrice: 1 }] : [],
+        countryPricing:
+          pricingMode === "fixed"
+            ? [{ monthlyPrice: 1, yearlyPrice: 1, isDefault: true }]
+            : [],
         trial: normalizeTrial(planForm.trial, planForm.tier),
       });
       if (trialErrors.length) return trialErrors[0];
@@ -840,6 +859,7 @@ export default function AdminPlans() {
       currencySymbol: found.symbol,
       monthlyPrice: 99,
       yearlyPrice: 950,
+      isDefault: planForm.countryPricing.length === 0,
     };
     setPlanForm((prev) => ({
       ...prev,
@@ -847,9 +867,24 @@ export default function AdminPlans() {
     }));
   };
 
+  const handleSetDefaultCountryPrice = (countryName: string) => {
+    setPlanForm((prev) => ({
+      ...prev,
+      countryPricing: prev.countryPricing.map((cp) => ({
+        ...cp,
+        isDefault: cp.country === countryName,
+      })),
+    }));
+  };
+
   const handleRemoveCountryPrice = (countryName: string) => {
     if (planForm.countryPricing.length <= 1) {
       toast.error("Must maintain at least one country price");
+      return;
+    }
+    const target = planForm.countryPricing.find((cp) => cp.country === countryName);
+    if (target?.isDefault) {
+      toast.error("Cannot delete the Default fallback row. Mark another country as Default first.");
       return;
     }
     setPlanForm((prev) => ({
@@ -1161,7 +1196,7 @@ export default function AdminPlans() {
         id: "category",
         header: "INDUSTRY CATEGORY",
         align: "left",
-        width: "16%",
+        width: "14%",
         render: (plan) => (
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-medium text-slate-700">
@@ -1172,13 +1207,22 @@ export default function AdminPlans() {
                 Org: {plan.organizationName}
               </span>
             )}
-            {plan.trial?.enabled && (
-              <span className="text-[11px] font-medium text-emerald-700">
-                {plan.trial.durationDays}-day trial
-              </span>
-            )}
           </div>
         ),
+      },
+      {
+        id: "trial",
+        header: "FREE TRIAL",
+        align: "left",
+        width: "10%",
+        render: (plan) =>
+          plan.trial?.enabled ? (
+            <span className="text-xs font-medium text-emerald-700">
+              {plan.trial.durationDays}-day trial
+            </span>
+          ) : (
+            <span className="text-xs text-slate-400">—</span>
+          ),
       },
       {
         id: "popular",
@@ -1237,31 +1281,28 @@ export default function AdminPlans() {
         id: "status",
         header: "STATUS",
         align: "left",
-        width: "10%",
-        render: (plan) => {
-          if (plan.isInternalStaffOnly) {
-            return (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
-                <Shield className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>Staff Only</span>
-              </span>
-            );
-          }
-          if (plan.isActive) {
-            return (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Active</span>
-              </span>
-            );
-          }
-          return (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-              <EyeOff className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>Inactive</span>
-            </span>
-          );
-        },
+        width: "8%",
+        render: (plan) => (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={plan.isActive}
+            aria-label={`Toggle ${plan.name} status`}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleTogglePlanActive(plan);
+            }}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+              plan.isActive ? "bg-[#1E293B]" : "bg-slate-200"
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                plan.isActive ? "translate-x-4" : "translate-x-0"
+              }`}
+            />
+          </button>
+        ),
       },
     ],
     []
@@ -1671,7 +1712,6 @@ export default function AdminPlans() {
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="plans">Industry Plans</option>
-                  <option value="plan-categories">Plan Categories</option>
                   <option value="packed-pricing">Packed Pricing</option>
                   <option value="credit-actions">Credit Actions</option>
                 </select>
@@ -2275,210 +2315,271 @@ export default function AdminPlans() {
         )}
       </div>
 
-      {/* ── CREATE / EDIT PLAN DRAWER (4 TABS) ── */}
-      {isPlanDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
-            {/* Drawer Header */}
-            <div className="p-5 border-b border-gray-200 shrink-0 bg-gray-50/70">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {editingPlan ? `Edit Plan: ${editingPlan.name}` : "Create Industry Plan"}
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    Configure seats, admin scope, modules, templates, features text, and country pricing matrix.
-                  </p>
-                </div>
+      {/* ── CREATE / EDIT PLAN DRAWER (DrawerShell matching Task / Client Detail Drawers) ── */}
+      <DrawerShell
+        isOpen={isPlanDrawerOpen}
+        onClose={() => setIsPlanDrawerOpen(false)}
+        title={editingPlan ? `Edit Plan: ${editingPlan.name}` : "Create Industry Plan"}
+        icon={<CreditCard className="w-4 h-4" />}
+        width="max-w-3xl"
+        bodyClassName="pt-4 px-6 pb-6 overflow-y-auto overflow-x-hidden"
+        tabs={
+          <div className="flex items-center gap-6 overflow-x-auto no-scrollbar">
+            {visibleTabs.map((t, idx) => {
+              const reachable = idx <= Math.max(maxVisitedStep, currentStepIndex);
+              const isActive = planDrawerTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  disabled={!reachable}
+                  onClick={() => reachable && setPlanDrawerTab(t.id)}
+                  className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                    isActive
+                      ? "border-[#1456f0] text-[#1456f0] cursor-pointer"
+                      : reachable
+                      ? "border-transparent text-slate-500 hover:text-slate-900 cursor-pointer"
+                      : "border-transparent text-slate-300 cursor-not-allowed"
+                  }`}
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        }
+        footer={
+          <div className="flex items-center justify-between gap-3 w-full">
+            <span className="text-[11px] text-slate-500 font-medium">
+              Included Seats: <strong className="text-slate-900">{planForm.includedSeats || 2}</strong> · Credits:{" "}
+              <strong className="text-slate-900">{(planForm.monthlyCredits || 0).toLocaleString()}</strong>
+            </span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPlanDrawerOpen(false)}
+                className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-100 cursor-pointer"
+              >
+                Cancel
+              </button>
+              {currentStepIndex > 0 && (
                 <button
                   type="button"
-                  onClick={() => setIsPlanDrawerOpen(false)}
-                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl cursor-pointer"
+                  onClick={handleGoBack}
+                  className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-100 cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  Back
                 </button>
-              </div>
-
-              {/* Stepper tabs (Country Pricing is removed for Free / Enterprise) */}
-              <div className="flex gap-2 border-b border-gray-200 pb-1">
-                {visibleTabs.map((t, idx) => {
-                  const reachable = idx <= Math.max(maxVisitedStep, currentStepIndex);
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      disabled={!reachable}
-                      onClick={() => reachable && setPlanDrawerTab(t.id)}
-                      className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                        planDrawerTab === t.id
-                          ? "bg-blue-600 text-white shadow-2xs cursor-pointer"
-                          : reachable
-                          ? "text-gray-600 hover:text-gray-900 hover:bg-gray-200/60 cursor-pointer"
-                          : "text-gray-300 cursor-not-allowed"
-                      }`}
-                      style={{ fontFamily: "Outfit, sans-serif" }}
-                    >
-                      {t.label}
-                    </button>
-                  );
-                })}
-              </div>
+              )}
+              {isLastStep ? (
+                <button
+                  key="plan-submit"
+                  type="submit"
+                  form="plan-form"
+                  className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  {editingPlan ? "Save changes" : "Create Industry Plan"}
+                </button>
+              ) : (
+                <button
+                  key="plan-next"
+                  type="button"
+                  onClick={handleGoNext}
+                  className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Next →
+                </button>
+              )}
             </div>
-
-            {/* Scrollable Form Body */}
-            <form id="plan-form" onSubmit={handleSavePlanSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          </div>
+        }
+      >
+        <form id="plan-form" onSubmit={handleSavePlanSubmit} className="space-y-4">
               {/* TAB 1: General & Quotas */}
               {planDrawerTab === "general" && (
-                <div className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-gray-700 mb-1">Plan Name *</label>
+                <div className="space-y-4">
+                  {/* Plan Identity & Category (Vertically Stacked) */}
+                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Plan Name *</label>
                       <input
                         type="text"
                         required
                         value={planForm.name}
                         onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })}
                         placeholder="e.g. Starter Health Suite"
-                        className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                        className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-lg text-sm"
                       />
                     </div>
 
-                    <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">Tier *</label>
-                        <select
-                          value={planForm.tier}
-                          onChange={(e) => {
-                            const nextTier = e.target.value as PlanTier;
-                            const isFree = isFreeTrialTier(nextTier);
-                            setPlanForm((prev) => ({
-                              ...prev,
-                              tier: nextTier,
-                              // Entered data is kept; trial settings reset when the tier can't have a trial.
-                              trial: normalizeTrial(prev.trial, nextTier),
-                              isHiddenFromPublicPricing: false,
-                              category: isFree ? "" : (prev.category || availablePlanCategories[0]?.name || "AI Receptionist"),
-                            }));
-                          }}
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                        >
-                          <option value="Free">Free</option>
-                          <option value="Starter">Starter</option>
-                          <option value="Growth">Growth</option>
-                          <option value="Enterprise">Enterprise</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">Industry Category *</label>
-                        <select
-                          value={planForm.industryCategory || "Healthcare"}
-                          onChange={(e) => {
-                            const nextInd = e.target.value;
-                            const nextCats = getPlanCategoriesForIndustry(nextInd);
-                            setPlanForm((prev) => ({
-                              ...prev,
-                              industryCategory: nextInd,
-                              targetCategory: nextInd === "All" ? "Global" : nextInd,
-                              category: isFreeTrialTier(prev.tier) ? "" : (nextCats[0]?.name || prev.category || "AI Receptionist"),
-                            }));
-                          }}
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                        >
-                          {isFreeTrialTier(planForm.tier) && <option value="All">All Industries</option>}
-                          {INITIAL_CATEGORIES.map((ind) => (
-                            <option key={ind.id} value={ind.name}>
-                              {ind.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {!isFreeTrialTier(planForm.tier) ? (
-                        <div className="sm:col-span-2">
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="block text-xs font-bold text-gray-700">Plan Category *</label>
-                            <span className="text-[10px] text-blue-600 font-semibold">
-                              {availablePlanCategories.length} {availablePlanCategories.length === 1 ? "category" : "categories"} in {planForm.industryCategory || "Healthcare"}
-                            </span>
-                          </div>
-                          <select
-                            value={planForm.category || (availablePlanCategories[0]?.name ?? "")}
-                            onChange={(e) => setPlanForm({ ...planForm, category: e.target.value })}
-                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                          >
-                            {availablePlanCategories.map((cat) => (
-                              <option key={cat.id} value={cat.name}>
-                                {cat.name}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      ) : (
-                        <div className="sm:col-span-2 p-3.5 bg-emerald-50/60 border border-emerald-200 rounded-xl">
-                          <div className="text-xs font-bold text-emerald-900">Free plan — priced at ₹0 / $0</div>
-                          <div className="text-[11px] text-emerald-700">
-                            Price is 0 in every country. No Country Pricing step and no free-trial settings apply.
-                          </div>
-                        </div>
-                      )}
-
-                      {isEnterpriseTier(planForm.tier) && (
-                        <div className="sm:col-span-2 p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
-                          <label className="block text-xs font-bold text-amber-900">
-                            Target Organization (Enterprise Custom Plan) *
-                          </label>
-                          <select
-                            value={planForm.organizationId || ""}
-                            onChange={(e) => {
-                              const orgId = e.target.value;
-                              const found = orgOptions.find((o) => o.id === orgId);
-                              setPlanForm((prev) => ({
-                                ...prev,
-                                organizationId: orgId,
-                                organizationName: found?.name || "",
-                              }));
-                            }}
-                            className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-sm font-semibold"
-                          >
-                            <option value="">Select organization...</option>
-                            {orgOptions.map((org) => (
-                              <option key={org.id} value={org.id}>
-                                {org.name}
-                              </option>
-                            ))}
-                          </select>
-                          <p className="text-[11px] text-amber-800">
-                            Custom pricing and features on this Enterprise plan apply only to the selected organization.
-                          </p>
-                        </div>
-                      )}
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Tier *</label>
+                      <PremiumSelect
+                        ariaLabel="Tier"
+                        value={planForm.tier}
+                        options={[
+                          { value: "Free", label: "Free" },
+                          { value: "Starter", label: "Starter" },
+                          { value: "Growth", label: "Growth" },
+                          { value: "Enterprise", label: "Enterprise" },
+                        ]}
+                        onChange={(val) => {
+                          const nextTier = val as PlanTier;
+                          const isFree = isFreeTrialTier(nextTier);
+                          setPlanForm((prev) => ({
+                            ...prev,
+                            tier: nextTier,
+                            trial: normalizeTrial(prev.trial, nextTier),
+                            isHiddenFromPublicPricing: false,
+                            category: isFree ? "" : (prev.category || availablePlanCategories[0]?.name || "AI Receptionist"),
+                          }));
+                        }}
+                      />
                     </div>
 
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-gray-700 mb-1">Description</label>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Industry Category *</label>
+                      <PremiumSelect
+                        ariaLabel="Industry Category"
+                        value={planForm.industryCategory || "Healthcare"}
+                        options={[
+                          ...(isFreeTrialTier(planForm.tier) ? [{ value: "All", label: "All Industries" }] : []),
+                          ...INITIAL_CATEGORIES.map((ind) => ({ value: ind.name, label: ind.name })),
+                        ]}
+                        onChange={(nextInd) => {
+                          const nextCats = getPlanCategoriesForIndustry(nextInd);
+                          setPlanForm((prev) => ({
+                            ...prev,
+                            industryCategory: nextInd,
+                            targetCategory: nextInd === "All" ? "Global" : nextInd,
+                            category: isFreeTrialTier(prev.tier) ? "" : (nextCats[0]?.name || prev.category || "AI Receptionist"),
+                          }));
+                        }}
+                      />
+                    </div>
+
+                    {!isFreeTrialTier(planForm.tier) ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-bold text-gray-700">Plan Category *</label>
+                          <button
+                            type="button"
+                            onClick={() => setShowInlineCategoryInput((v) => !v)}
+                            className="text-[11px] font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
+                          >
+                            {showInlineCategoryInput ? "Cancel" : "+ Add category"}
+                          </button>
+                        </div>
+
+                        {showInlineCategoryInput && (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={newInlineCategoryName}
+                              onChange={(e) => setNewInlineCategoryName(e.target.value)}
+                              placeholder={`New category for ${planForm.industryCategory || "Healthcare"}...`}
+                              className="flex-1 h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const trimmed = newInlineCategoryName.trim();
+                                if (!trimmed) return;
+                                const indCat = planForm.industryCategory || "Healthcare";
+                                savePlanCategory({
+                                  id: `cat-${Date.now()}`,
+                                  name: trimmed,
+                                  description: `${trimmed} plans for ${indCat}`,
+                                  industryCategory: indCat,
+                                  isActive: true,
+                                  createdAt: new Date().toISOString(),
+                                });
+                                setPlanCategories(getStoredPlanCategories());
+                                setPlanForm((prev) => ({ ...prev, category: trimmed }));
+                                setNewInlineCategoryName("");
+                                setShowInlineCategoryInput(false);
+                                toast.success(`Added "${trimmed}" to ${indCat}`);
+                              }}
+                              className="h-9 px-3 bg-[#1E293B] hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        )}
+
+                        <PremiumSelect
+                          ariaLabel="Plan Category"
+                          value={planForm.category || (availablePlanCategories[0]?.name ?? "")}
+                          options={availablePlanCategories.map((cat) => ({
+                            value: cat.name,
+                            label: cat.name,
+                          }))}
+                          onChange={(val) => setPlanForm({ ...planForm, category: val })}
+                        />
+                      </div>
+                    ) : (
+                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div className="text-xs font-bold text-slate-900">Free plan — priced at ₹0 / $0</div>
+                        <div className="text-[11px] text-slate-600">
+                          Price is 0 in every country. No Country Pricing step and no free-trial settings apply.
+                        </div>
+                      </div>
+                    )}
+
+                    {isEnterpriseTier(planForm.tier) && (
+                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                        <label className="block text-xs font-bold text-slate-800">
+                          Target Organization (Enterprise Custom Plan) *
+                        </label>
+                        <PremiumSelect
+                          ariaLabel="Target Organization"
+                          value={planForm.organizationId || ""}
+                          placeholder="Select organization..."
+                          options={[
+                            { value: "", label: "Select organization..." },
+                            ...orgOptions.map((org) => ({ value: org.id, label: org.name })),
+                          ]}
+                          onChange={(orgId) => {
+                            const found = orgOptions.find((o) => o.id === orgId);
+                            setPlanForm((prev) => ({
+                              ...prev,
+                              organizationId: orgId,
+                              organizationName: found?.name || "",
+                            }));
+                          }}
+                        />
+                        <p className="text-[11px] text-slate-500">
+                          Custom pricing and features on this Enterprise plan apply only to the selected organization.
+                        </p>
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Description</label>
                       <textarea
                         rows={2}
                         value={planForm.description}
                         onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
                         placeholder="Short summary of this tier's target audience and benefits..."
-                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm"
                       />
                     </div>
-
                   </div>
 
-                  {/* Quotas Section: Included Seats + Credits (FR-1) */}
-                  <div className="p-4 bg-blue-50/40 rounded-2xl border border-blue-200/80 space-y-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-blue-600" />
+                  {/* Quotas Section: Included Seats + Credits (White Rectangular Card) */}
+                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-slate-700" />
                       <span>Included Quotas &amp; Capacity</span>
                     </h4>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      {/* FR-1: Number of Seats */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
                           Included Seats (Team Members) *
                         </label>
                         <input
@@ -2489,175 +2590,229 @@ export default function AdminPlans() {
                           onChange={(e) =>
                             setPlanForm({ ...planForm, includedSeats: parseInt(e.target.value) || 1 })
                           }
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-blue-600"
+                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
                         />
-                        <p className="text-[11px] text-gray-500 mt-1">Allowed with plan at no extra charge</p>
+                        <p className="text-[11px] text-slate-500 mt-1">Allowed with plan at no extra charge</p>
                       </div>
 
-                      {/* Monthly Credits */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">Monthly Credits *</label>
+                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Monthly Credits *</label>
                         <input
                           type="number"
                           min={0}
                           value={planForm.monthlyCredits}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const m = parseInt(e.target.value) || 0;
                             setPlanForm({
                               ...planForm,
-                              monthlyCredits: parseInt(e.target.value) || 0,
-                              yearlyCredits: (parseInt(e.target.value) || 0) * 12,
-                            })
-                          }
-                          className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                              monthlyCredits: m,
+                              yearlyCredits: m * 12,
+                            });
+                          }}
+                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
                         />
-                        <p className="text-[11px] text-gray-500 mt-1">Renewed every month</p>
+                        {!isFreeTrialTier(planForm.tier) ? (
+                          <p className="text-[11px] text-[#64748b] mt-1 tabular-nums">
+                            {((planForm.monthlyCredits || 0) * 12).toLocaleString()} credits / year, calculated automatically
+                          </p>
+                        ) : (
+                          <p className="text-[11px] text-[#64748b] mt-1">Renewed every month</p>
+                        )}
                       </div>
-
-                      {/* Yearly Credits (hidden for Free Trial) */}
-                      {!isFreeTrialTier(planForm.tier) && (
-                        <div>
-                          <label className="block text-xs font-bold text-gray-700 mb-1">Yearly Credits *</label>
-                          <input
-                            type="number"
-                            min={0}
-                            value={planForm.yearlyCredits}
-                            onChange={(e) =>
-                              setPlanForm({ ...planForm, yearlyCredits: parseInt(e.target.value) || 0 })
-                            }
-                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                          />
-                          <p className="text-[11px] text-gray-500 mt-1">Annual included block</p>
-                        </div>
-                      )}
                     </div>
                   </div>
 
                   {/* Visibility & Status Flags */}
-                  <div className="p-4 bg-white rounded-2xl border border-gray-200 space-y-2.5">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">Flags</h4>
+                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Visibility &amp; Highlight</h4>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={planForm.isActive}
                         onChange={(e) => setPlanForm({ ...planForm, isActive: e.target.checked })}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                        className="w-4 h-4 accent-[#1E293B] rounded border-slate-300"
                       />
-                      <span className="text-xs font-bold text-gray-900">Active (Visible to organizations)</span>
+                      <span className="text-xs font-semibold text-slate-900">Active (Visible to organizations)</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={planForm.isPopular}
                         onChange={(e) => setPlanForm({ ...planForm, isPopular: e.target.checked })}
-                        className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                        className="w-4 h-4 accent-[#1E293B] rounded border-slate-300"
                       />
-                      <span className="text-xs font-bold text-gray-900">Highlight as Popular (Ribbon on pricing card)</span>
-                    </label>
-                    <label className="flex items-center gap-3 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={planForm.isInternalStaffOnly}
-                        onChange={(e) => setPlanForm({ ...planForm, isInternalStaffOnly: e.target.checked })}
-                        className="w-4 h-4 text-amber-600 rounded border-gray-300"
-                      />
-                      <span className="text-xs font-bold text-amber-900">Internal / Staff Only (Hidden from client apps)</span>
+                      <span className="text-xs font-semibold text-slate-900">Highlight as Popular (Ribbon on pricing card)</span>
                     </label>
                   </div>
 
                   {tierSupportsTrial(planForm.tier) && (
-                    <div className="p-4 bg-white border border-gray-200 rounded-xl space-y-3">
-                      <label className="flex items-center justify-between gap-3 cursor-pointer">
-                        <span>
-                          <span className="block text-xs font-bold text-gray-900">Free trial</span>
-                          <span className="block text-[11px] text-gray-500">Allow organizations to try this plan before paying.</span>
-                        </span>
-                        <input
-                          type="checkbox"
-                          checked={Boolean(planForm.trial?.enabled)}
-                          onChange={(e) =>
+                    <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <span className="block text-xs font-bold text-slate-900">Free trial</span>
+                          <span className="block text-[11px] text-slate-500">Allow organizations to try this plan before paying.</span>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={Boolean(planForm.trial?.enabled)}
+                          aria-label="Allow free trial"
+                          onClick={() =>
                             setPlanForm({
                               ...planForm,
-                              trial: { ...(planForm.trial || DEFAULT_TRIAL), enabled: e.target.checked },
+                              trial: { ...(planForm.trial || DEFAULT_TRIAL), enabled: !planForm.trial?.enabled },
                             })
                           }
-                          className="w-4 h-4 text-blue-600 rounded border-gray-300"
-                          aria-label="Allow free trial"
-                        />
-                      </label>
+                          className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                            planForm.trial?.enabled ? "bg-[#1E293B]" : "bg-slate-200"
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                              planForm.trial?.enabled ? "translate-x-4" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </div>
 
                       {planForm.trial?.enabled && (
-                        <div className="space-y-3 pt-2 border-t border-gray-100">
-                          <div className="flex items-end gap-2">
+                        <div className="space-y-4 pt-3 border-t border-slate-100">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                             <div>
-                              <label className="block text-xs font-bold text-gray-700 mb-1">Trial duration *</label>
-                              <input
-                                type="number"
-                                min={TRIAL_MIN_DAYS}
-                                max={TRIAL_MAX_DAYS}
-                                value={trialUnit === "weeks" ? Math.round((planForm.trial.durationDays || 14) / 7) : planForm.trial.durationDays}
-                                onChange={(e) => {
-                                  const n = Math.max(1, parseInt(e.target.value) || 1);
-                                  setPlanForm({
-                                    ...planForm,
-                                    trial: { ...planForm.trial!, durationDays: Math.min(TRIAL_MAX_DAYS, trialUnit === "weeks" ? n * 7 : n) },
-                                  });
-                                }}
-                                className="w-24 px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
-                              />
-                            </div>
-                            <select
-                              value={trialUnit}
-                              onChange={(e) => setTrialUnit(e.target.value as "days" | "weeks")}
-                              className="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
-                            >
-                              <option value="days">Days</option>
-                              <option value="weeks">Weeks</option>
-                            </select>
-                            <span className="text-[11px] text-gray-500 pb-2">
-                              = {planForm.trial.durationDays} days (max {TRIAL_MAX_DAYS})
-                            </span>
-                          </div>
-
-                          <label className="flex items-center justify-between gap-3 cursor-pointer">
-                            <span className="text-xs font-semibold text-gray-800">Ask for a payment method to start the trial</span>
-                            <input
-                              type="checkbox"
-                              checked={planForm.trial.requirePaymentMethod}
-                              onChange={(e) =>
-                                setPlanForm({
-                                  ...planForm,
-                                  trial: {
-                                    ...planForm.trial!,
-                                    requirePaymentMethod: e.target.checked,
-                                    autoChargeOnEnd: e.target.checked,
-                                  },
-                                })
-                              }
-                              className="w-4 h-4 text-blue-600 rounded border-gray-300"
-                            />
-                          </label>
-
-                          {planForm.trial.requirePaymentMethod && (
-                            <div>
-                              <label className="flex items-center justify-between gap-3 cursor-pointer">
-                                <span className="text-xs font-semibold text-gray-800">Auto-charge when the trial ends</span>
+                              <label className="block text-xs font-bold text-gray-700 mb-1.5">Trial duration *</label>
+                              <div className="flex items-center h-10 bg-white border border-slate-200 rounded-lg overflow-hidden">
                                 <input
-                                  type="checkbox"
-                                  checked={planForm.trial.autoChargeOnEnd}
-                                  onChange={(e) =>
-                                    setPlanForm({ ...planForm, trial: { ...planForm.trial!, autoChargeOnEnd: e.target.checked } })
-                                  }
-                                  className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                                  type="number"
+                                  min={TRIAL_MIN_DAYS}
+                                  max={TRIAL_MAX_DAYS}
+                                  value={planForm.trial.durationDays}
+                                  onChange={(e) => {
+                                    const n = Math.max(1, parseInt(e.target.value) || 1);
+                                    setPlanForm({
+                                      ...planForm,
+                                      trial: { ...planForm.trial!, durationDays: Math.min(TRIAL_MAX_DAYS, n) },
+                                    });
+                                  }}
+                                  className="flex-1 min-w-0 h-full px-3 text-sm font-semibold text-slate-900 outline-none"
+                                />
+                                <span className="px-3 h-full flex items-center bg-slate-50 border-l border-slate-200 text-xs font-semibold text-slate-600 shrink-0">
+                                  Days
+                                </span>
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="flex items-center gap-1 text-xs font-bold text-gray-700 mb-1.5">
+                                <span>Trial credits *</span>
+                                <InfoTooltip
+                                  text="Credits granted for the duration of the trial"
+                                  placement="top"
+                                  size="sm"
                                 />
                               </label>
-                              <p className="text-[11px] text-gray-500 mt-1">
-                                The saved payment method is charged the plan price when the trial ends, unless the user cancels first.
-                              </p>
+                              <input
+                                type="number"
+                                min={1}
+                                value={planForm.trial.trialCredits ?? 500}
+                                onChange={(e) =>
+                                  setPlanForm({
+                                    ...planForm,
+                                    trial: {
+                                      ...planForm.trial!,
+                                      trialCredits: Math.max(0, parseInt(e.target.value) || 0),
+                                    },
+                                  })
+                                }
+                                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                              />
                             </div>
-                          )}
 
-                          <p className="text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2">
-                            Users can cancel their trial any time before it ends.
+                            <div>
+                              <label className="block text-xs font-bold text-gray-700 mb-1.5">Trial seats *</label>
+                              <input
+                                type="number"
+                                min={1}
+                                value={planForm.trial.trialSeats ?? planForm.includedSeats ?? 2}
+                                onChange={(e) =>
+                                  setPlanForm({
+                                    ...planForm,
+                                    trial: {
+                                      ...planForm.trial!,
+                                      trialSeats: Math.max(1, parseInt(e.target.value) || 1),
+                                    },
+                                  })
+                                }
+                                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="border border-slate-200 rounded-lg bg-slate-50/40 p-3 space-y-3">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-xs font-semibold text-slate-800">
+                                Ask for a payment method to start the trial
+                              </span>
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={Boolean(planForm.trial.requirePaymentMethod)}
+                                onClick={() => {
+                                  const next = !planForm.trial?.requirePaymentMethod;
+                                  setPlanForm({
+                                    ...planForm,
+                                    trial: {
+                                      ...planForm.trial!,
+                                      requirePaymentMethod: next,
+                                      autoChargeOnEnd: next,
+                                    },
+                                  });
+                                }}
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                                  planForm.trial.requirePaymentMethod ? "bg-[#1E293B]" : "bg-slate-200"
+                                }`}
+                              >
+                                <span
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                    planForm.trial.requirePaymentMethod ? "translate-x-4" : "translate-x-0"
+                                  }`}
+                                />
+                              </button>
+                            </div>
+
+                            {planForm.trial.requirePaymentMethod && (
+                              <div className="pt-3 border-t border-slate-200/80 space-y-1">
+                                <div className="flex items-center justify-between gap-3">
+                                  <span className="text-xs font-semibold text-slate-800">Auto-charge when the trial ends</span>
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={Boolean(planForm.trial.autoChargeOnEnd)}
+                                    onClick={() =>
+                                      setPlanForm({
+                                        ...planForm,
+                                        trial: { ...planForm.trial!, autoChargeOnEnd: !planForm.trial?.autoChargeOnEnd },
+                                      })
+                                    }
+                                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                                      planForm.trial.autoChargeOnEnd ? "bg-[#1E293B]" : "bg-slate-200"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                        planForm.trial.autoChargeOnEnd ? "translate-x-4" : "translate-x-0"
+                                      }`}
+                                    />
+                                  </button>
+                                </div>
+                                <p className="text-[11px] text-slate-500">
+                                  The saved payment method is charged the plan price when the trial ends, unless the user cancels first.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          <p className="text-[11px] text-slate-500 italic">
+                            Note: Users can cancel their trial any time before it ends.
                           </p>
                         </div>
                       )}
@@ -2668,24 +2823,22 @@ export default function AdminPlans() {
 
               {/* TAB 2: Modules & Features (FR-2 & FR-3) */}
               {planDrawerTab === "features" && (
-                <div className="space-y-6">
-                  {/* FR-2: Modules and features assignment */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                          <Layers className="w-4 h-4 text-blue-600" />
-                          <span>Assign Modules &amp; Module Features</span>
-                        </h4>
-                        <p className="text-[11px] text-gray-500">
-                          Controls functional system access. An organisation with this plan only gets access to checked modules and features.
-                        </p>
-                      </div>
+                <div className="space-y-4">
+                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-slate-700" />
+                        <span>Assign Modules &amp; Module Features</span>
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Controls functional system access. An organisation with this plan only gets access to enabled modules and features.
+                      </p>
                     </div>
 
                     <PlanModuleTreeEditor
                       tree={moduleTree}
                       access={planForm.moduleAccess || {}}
+                      industryCategory={planForm.industryCategory || planForm.targetCategory || "All"}
                       onChange={(next) => {
                         const legacy = deriveLegacyModules(next);
                         setPlanForm((prev) => ({
@@ -2699,44 +2852,30 @@ export default function AdminPlans() {
                   </div>
 
                   {/* FR-3: Plan Display Text */}
-                  <div className="space-y-3 pt-3 border-t border-gray-200">
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                        <FileText className="w-4 h-4 text-purple-600" />
-                        <span>Plan Display Content</span>
+                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+                    <div className="flex items-center gap-1.5">
+                      <FileText className="w-4 h-4 text-slate-700" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                        Plan Display Content
                       </h4>
-                      <p className="text-[11px] text-gray-500">
-                        The readable marketing text shown on the client card. Adding one-by-one and editing the raw comma-separated list stay in sync.
-                      </p>
+                      <InfoTooltip
+                        text="Comma-separated marketing highlights shown on the client pricing card. Editing the comma-separated list updates the checklist items automatically."
+                        placement="top"
+                        size="sm"
+                      />
                     </div>
 
-                    {/* Raw comma separated list */}
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
-                        Raw Comma-Separated List (Syncs automatically)
-                      </label>
                       <textarea
                         rows={2}
                         value={rawFeaturesText}
                         onChange={(e) => handleRawFeaturesChange(e.target.value)}
                         placeholder="e.g. 2 team members, 1,000 credits/mo, 24/7 AI Receptionist"
-                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
                       />
                     </div>
 
-                    {/* One-by-one feature adder */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-gray-700">Feature Items Checklist</span>
-                        <button
-                          type="button"
-                          onClick={handleAddFeatureItem}
-                          className="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
-                        >
-                          + Add Line Item
-                        </button>
-                      </div>
-
+                    {planForm.features.length > 0 && (
                       <div className="space-y-1.5">
                         {planForm.features.map((feat, idx) => (
                           <div key={idx} className="flex items-center gap-2">
@@ -2745,118 +2884,176 @@ export default function AdminPlans() {
                               value={feat}
                               onChange={(e) => handleFeatureItemChange(idx, e.target.value)}
                               placeholder={`Feature #${idx + 1}`}
-                              className="flex-1 px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs"
+                              className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => handleRemoveFeatureItem(idx)}
-                              className="p-1 text-gray-400 hover:text-rose-600 cursor-pointer"
+                              className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>
                           </div>
                         ))}
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               )}
 
               {/* TAB 3: Templates (FR-4) */}
               {planDrawerTab === "templates" && (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                        <Workflow className="w-4 h-4 text-indigo-600" />
-                        <span>Provisioned Industry Templates</span>
-                      </h4>
-                      <p className="text-[11px] text-gray-500">
-                        Attach process, workflow, document, and web form templates provisioned automatically with this plan.
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleSelectAllMatchingTemplates}
-                      className="text-xs font-bold text-blue-600 hover:underline cursor-pointer self-start sm:self-auto"
-                    >
-                      Select All Matching ({filteredDrawerTemplates.length})
-                    </button>
+                <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                      <Workflow className="w-4 h-4 text-slate-700" />
+                      <span>Provisioned Industry Templates</span>
+                    </h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Attach templates across all categories provisioned automatically with this plan.
+                    </p>
                   </div>
 
-                  {/* Filter by Type & Industry */}
-                  <div className="flex items-center gap-2 flex-wrap bg-gray-50 p-2.5 rounded-xl border border-gray-200">
-                    <select
-                      value={templateTypeFilter}
-                      onChange={(e) => setTemplateTypeFilter(e.target.value as any)}
-                      className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg outline-none"
-                    >
-                      <option value="all">All Types</option>
-                      <option value="process">Processes</option>
-                      <option value="workflow">Workflows</option>
-                      <option value="document">Documents</option>
-                      <option value="webform">Web Forms</option>
-                    </select>
-
-                    <select
-                      value={templateIndustryFilter}
-                      onChange={(e) => setTemplateIndustryFilter(e.target.value)}
-                      className="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 rounded-lg outline-none"
-                    >
-                      <option value="all">All Industries</option>
-                      <option value="Healthcare">Healthcare</option>
-                      <option value="Real Estate">Real Estate</option>
-                      <option value="IT/Tech">IT/Tech</option>
-                      <option value="Wellness & Lifestyle">Wellness &amp; Lifestyle</option>
-                    </select>
-
-                    <input
-                      type="text"
-                      placeholder="Search template name..."
-                      value={templateSearchQuery}
-                      onChange={(e) => setTemplateSearchQuery(e.target.value)}
-                      className="flex-1 text-xs px-2.5 py-1 bg-white border border-gray-200 rounded-lg outline-none"
-                    />
-                  </div>
-
-                  {/* Templates List */}
-                  <div className="border border-gray-200 rounded-xl overflow-hidden divide-y divide-gray-100 max-h-72 overflow-y-auto">
-                    {filteredDrawerTemplates.map((tpl) => {
-                      const isSelected = (planForm.linkedTemplates || []).some((t) => t.id === tpl.id);
-                      return (
-                        <div
-                          key={tpl.id}
-                          onClick={() => handleToggleTemplate(tpl)}
-                          className={`p-2.5 flex items-center justify-between cursor-pointer hover:bg-gray-50 transition-colors ${
-                            isSelected ? "bg-blue-50/50" : ""
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => {}}
-                              className="w-4 h-4 text-blue-600 rounded border-gray-300"
-                            />
-                            <div>
-                              <p className="text-xs font-bold text-gray-900">{tpl.name}</p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">
-                                  {tpl.type}
-                                </span>
-                                <span className="text-[10px] text-gray-400">Industry: {tpl.industry}</span>
-                              </div>
-                            </div>
-                          </div>
+                  <PageTopBar
+                    leftElement={
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <div className="w-[170px]">
+                          <PremiumSelect
+                            ariaLabel="Template Category"
+                            value={templateTypeFilter}
+                            options={[
+                              { value: "all", label: "All Categories" },
+                              { value: "process", label: "Processes" },
+                              { value: "workflow", label: "Workflows" },
+                              { value: "automation", label: "Automations" },
+                              { value: "chat_agent", label: "Chat Agents" },
+                              { value: "webform", label: "Forms" },
+                              { value: "document", label: "Document Templates" },
+                              { value: "product_service", label: "Product / Services" },
+                              { value: "task", label: "Task Templates" },
+                              { value: "resource", label: "Resources" },
+                              { value: "knowledge_base", label: "Knowledge Base" },
+                              { value: "sections_fields", label: "Sections/Fields" },
+                              { value: "roles_permissions", label: "Roles & Permissions" },
+                            ]}
+                            onChange={(val) => setTemplateTypeFilter(val as any)}
+                          />
                         </div>
-                      );
-                    })}
+
+                        <div className="w-[180px]">
+                          <PremiumSelect
+                            ariaLabel="Template Industry"
+                            value={templateIndustryFilter}
+                            options={[
+                              { value: "all", label: "All Industries" },
+                              ...drawerIndustryOptions.map((indName) => ({
+                                value: indName,
+                                label: indName,
+                              })),
+                            ]}
+                            onChange={(val) => setTemplateIndustryFilter(val)}
+                          />
+                        </div>
+                      </div>
+                    }
+                      showSearch={true}
+                      searchQuery={templateSearchQuery}
+                      onSearchChange={setTemplateSearchQuery}
+                      searchPlaceholder="Search template name..."
+                    />
+
+                  <div className="border border-slate-200 rounded-none overflow-hidden">
+                    <TableComponent
+                      data={filteredDrawerTemplates}
+                      getRowId={(row) => row.id}
+                      enableSelection={true}
+                      selectedIds={selectedTemplateIds}
+                      onSelectionChange={setSelectedTemplateIds}
+                      bulkActions={[
+                        {
+                          label: "Add all",
+                          icon: <Plus className="w-3.5 h-3.5" />,
+                          onClick: (ids) => {
+                            const toAdd = filteredDrawerTemplates.filter((t) => ids.has(t.id));
+                            setPlanForm((prev) => {
+                              const current = prev.linkedTemplates || [];
+                              const next = [
+                                ...current,
+                                ...toAdd.filter((t) => !current.some((c) => c.id === t.id)),
+                              ];
+                              return { ...prev, linkedTemplates: next };
+                            });
+                            setSelectedTemplateIds(new Set());
+                            toast.success(`Added ${toAdd.length} template(s) to plan`);
+                          },
+                        },
+                      ]}
+                      enableColumnCustomization={false}
+                      pagination={false}
+                      emptyMessage="No templates match your filter."
+                      columns={[
+                        {
+                          key: "name",
+                          header: "Template Name",
+                          render: (tpl) => (
+                            <span className="text-xs font-semibold text-slate-900">{tpl.name}</span>
+                          ),
+                        },
+                        {
+                          key: "type",
+                          header: "Category",
+                          width: "150px",
+                          render: (tpl) => (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-slate-100 text-slate-700">
+                              {tpl.type.replace("_", " ")}
+                            </span>
+                          ),
+                        },
+                        {
+                          key: "industry",
+                          header: "Industry",
+                          width: "150px",
+                          render: (tpl) => (
+                            <span className="text-xs text-slate-600">{tpl.industry}</span>
+                          ),
+                        },
+                        {
+                          key: "include",
+                          header: "Include",
+                          width: "84px",
+                          align: "center",
+                          render: (tpl) => {
+                            const isSelected = (planForm.linkedTemplates || []).some((t) => t.id === tpl.id);
+                            return (
+                              <button
+                                type="button"
+                                role="switch"
+                                aria-checked={isSelected}
+                                aria-label={`Include ${tpl.name}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleTemplate(tpl);
+                                }}
+                                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                                  isSelected ? "bg-[#1E293B]" : "bg-slate-200"
+                                }`}
+                              >
+                                <span
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                    isSelected ? "translate-x-4" : "translate-x-0"
+                                  }`}
+                                />
+                              </button>
+                            );
+                          },
+                        },
+                      ]}
+                    />
                   </div>
                 </div>
               )}
 
-              {/* TAB 4: Country Pricing */}
+              {/* TAB 4: Country Pricing or Enterprise Custom Pricing */}
               {planDrawerTab === "pricing" && (
                 isFreeTrialTier(planForm.tier) ? (
                   <div className="p-6 bg-emerald-50/60 border border-emerald-200 rounded-2xl text-center space-y-1.5">
@@ -2865,150 +3062,269 @@ export default function AdminPlans() {
                       Free Trial plans have no monthly or yearly quotes and are allocated one-time for {planForm.trialDurationDays || 14} days on signup.
                     </p>
                   </div>
-                ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
-                        <Globe className="w-4 h-4 text-blue-600" />
-                        <span>Country Pricing Matrix</span>
-                      </h4>
-                      <p className="text-[11px] text-gray-500">
-                        Configure pricing in each supported country. Workspaces automatically see pricing matching their localized currency.
-                      </p>
-                    </div>
+                ) : pricingMode === "custom" ? (
+                  (() => {
+                    const selectedOrg = orgOptions.find((o) => o.id === planForm.organizationId);
+                    const activeCountryCode = planForm.customPricing?.country || planForm.countryPricing?.[0]?.country || "United States";
+                    const countryMeta =
+                      SUPPORTED_COUNTRIES.find((c) => c.country === activeCountryCode) || SUPPORTED_COUNTRIES[0];
+                    const currentMonthly =
+                      planForm.customPricing?.monthlyPrice ?? planForm.countryPricing?.[0]?.monthlyPrice ?? 0;
+                    const currentYearly =
+                      planForm.customPricing?.yearlyPrice ?? planForm.countryPricing?.[0]?.yearlyPrice ?? 0;
 
-                    <select
-                      onChange={(e) => {
-                        if (e.target.value) {
-                          handleAddCountryPrice(e.target.value);
-                          e.target.value = "";
-                        }
-                      }}
-                      className="px-2.5 py-1 text-xs font-bold border border-blue-300 text-blue-700 rounded-lg bg-blue-50"
-                    >
-                      <option value="">+ Add Country Rate</option>
-                      {SUPPORTED_COUNTRIES.map((c) => (
-                        <option key={c.country} value={c.country}>
-                          {c.country} ({c.currency})
-                        </option>
-                      ))}
-                    </select>
+                    const updateEnterprisePrice = (patch: {
+                      country?: string;
+                      monthlyPrice?: number;
+                      yearlyPrice?: number;
+                    }) => {
+                      const nextCountryName = patch.country ?? activeCountryCode;
+                      const nextMeta =
+                        SUPPORTED_COUNTRIES.find((c) => c.country === nextCountryName) || SUPPORTED_COUNTRIES[0];
+                      const nextMonthly = patch.monthlyPrice ?? currentMonthly;
+                      const nextYearly = patch.yearlyPrice ?? currentYearly;
+
+                      setPlanForm((prev) => ({
+                        ...prev,
+                        customPricing: {
+                          displayText: prev.customPricing?.displayText || "Custom pricing",
+                          startingFromNote: prev.customPricing?.startingFromNote || "",
+                          ctaLabel: prev.customPricing?.ctaLabel || "Contact sales",
+                          ctaDestination: prev.customPricing?.ctaDestination || "/contact",
+                          whatsIncludedBlurb: prev.customPricing?.whatsIncludedBlurb || "",
+                          country: nextMeta.country,
+                          currency: nextMeta.currency,
+                          currencySymbol: nextMeta.symbol,
+                          monthlyPrice: nextMonthly,
+                          yearlyPrice: nextYearly,
+                        },
+                        countryPricing: [
+                          {
+                            country: nextMeta.country,
+                            currency: nextMeta.currency,
+                            currencySymbol: nextMeta.symbol,
+                            monthlyPrice: nextMonthly,
+                            yearlyPrice: nextYearly,
+                            isDefault: true,
+                          },
+                        ],
+                      }));
+                    };
+
+                    return (
+                      <div className="p-5 bg-white border border-[#E8ECF1] rounded-2xl space-y-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+                              Custom Organization Pricing
+                            </h4>
+                            <p className="text-xs text-[#64748b] mt-0.5">
+                              Set the custom country and billing price for{" "}
+                              <strong className="text-slate-900">
+                                {selectedOrg ? selectedOrg.name : "this organization"}
+                              </strong>
+                              .
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                              Country / Currency
+                            </label>
+                            <PremiumSelect
+                              ariaLabel="Enterprise Country"
+                              value={countryMeta.country}
+                              options={SUPPORTED_COUNTRIES.map((c) => ({
+                                value: c.country,
+                                label: `${c.country} (${c.currency})`,
+                              }))}
+                              onChange={(val) => updateEnterprisePrice({ country: val })}
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                              Monthly Price ({countryMeta.symbol})
+                            </label>
+                            <div className="relative flex items-center">
+                              <span className="absolute left-3 text-xs font-bold text-slate-500">
+                                {countryMeta.symbol}
+                              </span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={currentMonthly}
+                                onChange={(e) =>
+                                  updateEnterprisePrice({
+                                    monthlyPrice: parseFloat(e.target.value) || 0,
+                                  })
+                                }
+                                className="w-full h-11 pl-8 pr-3 bg-white border border-[#E8ECF1] rounded-md text-xs font-semibold text-slate-900 outline-none focus:border-[#1456f0]"
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                              Yearly Price ({countryMeta.symbol})
+                            </label>
+                            <div className="relative flex items-center">
+                              <span className="absolute left-3 text-xs font-bold text-slate-500">
+                                {countryMeta.symbol}
+                              </span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={currentYearly}
+                                onChange={(e) =>
+                                  updateEnterprisePrice({
+                                    yearlyPrice: parseFloat(e.target.value) || 0,
+                                  })
+                                }
+                                className="w-full h-11 pl-8 pr-3 bg-white border border-[#E8ECF1] rounded-md text-xs font-semibold text-slate-900 outline-none focus:border-[#1456f0]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                      <Globe className="w-4 h-4 text-slate-700" />
+                      <span>Country Pricing Matrix</span>
+                    </h4>
+                    <p className="text-xs text-[#64748b] mt-0.5">
+                      Configure pricing in each supported country. Mark one row as Default (fallback) for unlisted regions.
+                    </p>
                   </div>
 
-                  <div className="border border-gray-200 rounded-xl overflow-hidden">
-                    <table className="w-full text-xs text-left">
-                      <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
-                        <tr>
-                          <th className="p-2.5">Country / Currency</th>
-                          <th className="p-2.5">Monthly Price</th>
-                          <th className="p-2.5">Yearly Price</th>
-                          <th className="p-2.5 w-8"></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {planForm.countryPricing.map((cp, idx) => (
-                          <tr key={cp.country}>
-                            <td className="p-2.5 font-semibold text-gray-800">
-                              {cp.country} ({cp.currency} {cp.currencySymbol})
-                            </td>
-                            <td className="p-2.5">
-                              <div className="flex items-center gap-1">
-                                <span className="text-gray-500 font-bold">{cp.currencySymbol}</span>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={cp.monthlyPrice}
-                                  onChange={(e) =>
-                                    handleUpdateCountryPrice(idx, "monthlyPrice", parseFloat(e.target.value) || 0)
-                                  }
-                                  className="w-24 px-2 py-1 bg-white border border-gray-200 rounded text-xs font-semibold"
-                                />
-                              </div>
-                            </td>
-                            <td className="p-2.5">
-                              <div className="flex items-center gap-1">
-                                <span className="text-gray-500 font-bold">{cp.currencySymbol}</span>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  value={cp.yearlyPrice}
-                                  onChange={(e) =>
-                                    handleUpdateCountryPrice(idx, "yearlyPrice", parseFloat(e.target.value) || 0)
-                                  }
-                                  className="w-24 px-2 py-1 bg-white border border-gray-200 rounded text-xs font-semibold"
-                                />
-                              </div>
-                            </td>
-                            <td className="p-2.5 text-center">
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveCountryPrice(cp.country)}
-                                className="text-gray-400 hover:text-rose-600 cursor-pointer"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <PageTopBar
+                    secondaryActions={
+                      <div className="w-[180px]">
+                        <PremiumSelect
+                          variant="dark"
+                          ariaLabel="Add Country Rate"
+                          value=""
+                          placeholder="+ Add Country Rate"
+                          menuMinWidth={210}
+                          options={SUPPORTED_COUNTRIES.map((c) => ({
+                            value: c.country,
+                            label: `${c.country} (${c.currency})`,
+                          }))}
+                          onChange={(val) => {
+                            if (val) handleAddCountryPrice(val);
+                          }}
+                        />
+                      </div>
+                    }
+                  />
+
+                  <div className="border border-slate-200 rounded-none overflow-hidden">
+                    <TableComponent
+                      data={planForm.countryPricing}
+                      getRowId={(row) => row.country}
+                      enableSelection={false}
+                      enableColumnCustomization={false}
+                      pagination={false}
+                      emptyMessage="No country rates configured."
+                      columns={[
+                        {
+                          key: "country",
+                          header: "Country",
+                          render: (cp) => (
+                            <span className="text-xs font-semibold text-slate-800">{cp.country}</span>
+                          ),
+                        },
+                        {
+                          key: "currency",
+                          header: "Currency",
+                          width: "96px",
+                          render: (cp) => (
+                            <span className="text-xs font-medium text-slate-600">
+                              {cp.currency} ({cp.currencySymbol})
+                            </span>
+                          ),
+                        },
+                        {
+                          key: "monthly",
+                          header: "Monthly",
+                          width: "105px",
+                          render: (cp, idx) => (
+                            <input
+                              type="number"
+                              min={0}
+                              value={cp.monthlyPrice}
+                              onChange={(e) =>
+                                handleUpdateCountryPrice(idx, "monthlyPrice", parseFloat(e.target.value) || 0)
+                              }
+                              className="w-20 h-8 px-2 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                            />
+                          ),
+                        },
+                        {
+                          key: "yearly",
+                          header: "Yearly",
+                          width: "105px",
+                          render: (cp, idx) => (
+                            <input
+                              type="number"
+                              min={0}
+                              value={cp.yearlyPrice}
+                              onChange={(e) =>
+                                handleUpdateCountryPrice(idx, "yearlyPrice", parseFloat(e.target.value) || 0)
+                              }
+                              className="w-20 h-8 px-2 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                            />
+                          ),
+                        },
+                        {
+                          key: "default",
+                          header: "Default",
+                          width: "105px",
+                          render: (cp) => (
+                            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                              <input
+                                type="radio"
+                                name="defaultCountryPricing"
+                                checked={Boolean(cp.isDefault)}
+                                onChange={() => handleSetDefaultCountryPrice(cp.country)}
+                                className="accent-[#1E293B] cursor-pointer"
+                              />
+                              <span className="text-[11px] font-medium text-slate-700">
+                                {cp.isDefault ? "Default" : "Set default"}
+                              </span>
+                            </label>
+                          ),
+                        },
+                        {
+                          key: "remove",
+                          header: "",
+                          width: "44px",
+                          align: "center",
+                          render: (cp) => (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCountryPrice(cp.country)}
+                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                              title="Delete country rate"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          ),
+                        },
+                      ]}
+                    />
                   </div>
                 </div>
                 )
               )}
-            </form>
-
-            {/* Drawer Footer */}
-            <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-3 shrink-0">
-              <span className="text-[11px] text-gray-500 font-medium">
-                Included Seats: <strong className="text-gray-900">{planForm.includedSeats || 2}</strong> · Credits:{" "}
-                <strong className="text-gray-900">{(planForm.monthlyCredits || 0).toLocaleString()}</strong>
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsPlanDrawerOpen(false)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-100 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                {currentStepIndex > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleGoBack}
-                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-100 cursor-pointer"
-                  >
-                    Back
-                  </button>
-                )}
-                {isLastStep ? (
-                  <button
-                    key="plan-submit"
-                    type="submit"
-                    form="plan-form"
-                    className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    {editingPlan ? "Save changes" : "Create Industry Plan"}
-                  </button>
-                ) : (
-                  <button
-                    key="plan-next"
-                    type="button"
-                    onClick={handleGoNext}
-                    className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                  >
-                    Next →
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+        </form>
+      </DrawerShell>
 
       {/* ── CREATE / EDIT CREDIT PACKAGE DRAWER ── */}
       {isCreditDrawerOpen && (

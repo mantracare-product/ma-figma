@@ -3,10 +3,12 @@ import {
   getStoredPlans,
   getWorkspaceSubscription,
   isFreeTrialTier,
+  isModuleOfferedForIndustry,
 } from "./plansBillingStore";
 
 export interface FeatureGateResult {
   allowed: boolean;
+  hidden?: boolean;
   moduleId?: string;
   moduleName?: string;
   targetCategory?: string;
@@ -43,6 +45,10 @@ export function getWorkspaceFeatureGate(
 ): FeatureGateResult {
   const moduleId = getRequiredModuleForPath(path);
   if (!moduleId) return { allowed: true };
+
+  if (!isModuleOfferedForIndustry(moduleId, industryCategory)) {
+    return { allowed: false, hidden: true, moduleId };
+  }
 
   const effectiveWorkspaceId = workspaceId || "demo";
   const sub = getWorkspaceSubscription(effectiveWorkspaceId);

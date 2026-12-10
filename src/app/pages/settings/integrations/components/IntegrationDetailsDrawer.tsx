@@ -3,11 +3,8 @@ import { useNavigate } from "react-router";
 import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Star } from "lucide-react";
 import DrawerShell from "../../../../components/ui/DrawerShell";
 import { CATEGORY_LABEL_MAP } from "../integrationsMeta";
-import {
-  useFeatureUpgradeCms,
-  type FeatureUpgradeBenefitItem,
-  type FeatureUpgradeSection,
-} from "../../../../../lib/featureUpgradeCmsStore";
+import { useFeatureUpgradeCms, type FeatureUpgradeBenefitItem, type FeatureUpgradeSection } from "../../../../../lib/featureUpgradeCmsStore";
+import { useAdminIntegrations } from "../../../../../lib/adminIntegrationsStore";
 import { getEmbedVideoUrl } from "../../../../../lib/taskNurtureStore";
 import type { IntegrationListItem } from "../useIntegrationStatus";
 import IntegrationLogo from "./IntegrationLogo";
@@ -31,6 +28,11 @@ export default function IntegrationDetailsDrawer({
 }: IntegrationDetailsDrawerProps) {
   const navigate = useNavigate();
   const { entries: cmsEntries } = useFeatureUpgradeCms();
+  const { states: adminStates } = useAdminIntegrations();
+  const platformState = integration ? adminStates[integration.id] : undefined;
+  const isPausedByAdmin = Boolean(
+    connected && platformState && !platformState.active && platformState.pauseExisting
+  );
 
   const cmsEntry = useMemo(() => {
     if (!integration) return null;
@@ -233,6 +235,11 @@ export default function IntegrationDetailsDrawer({
       bodyClassName="p-5 space-y-5 bg-slate-50/50"
       footer={footer}
     >
+      {isPausedByAdmin && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          This integration is temporarily paused by platform administration. Existing syncs are currently skipped.
+        </div>
+      )}
       {cmsSections.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 text-center text-xs text-[#64748b]">
           No feature details configured for {integration.name} yet.

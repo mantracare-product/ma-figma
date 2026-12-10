@@ -1,0 +1,162 @@
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Check, ChevronDown } from "lucide-react";
+
+export interface PremiumSelectOption {
+  value: string;
+  label: string;
+}
+
+interface PremiumSelectProps {
+  value: string;
+  options: PremiumSelectOption[];
+  onChange: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  className?: string;
+  menuMinWidth?: number;
+  variant?: "default" | "dark";
+  size?: "sm" | "md";
+}
+
+export default function PremiumSelect({
+  value,
+  options,
+  onChange,
+  placeholder = "Select...",
+  disabled = false,
+  ariaLabel,
+  className = "",
+  menuMinWidth,
+  variant = "default",
+  size = "md",
+}: PremiumSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const selected = options.find((o) => o.value === value);
+  const displayLabel = selected ? selected.label : placeholder;
+
+  useEffect(() => {
+    if (!open || !triggerRef.current) return;
+    const updatePos = () => {
+      if (!triggerRef.current) return;
+      const rect = triggerRef.current.getBoundingClientRect();
+      const estimatedHeight = Math.min(options.length * 34 + 12, 250);
+      const openUp = window.innerHeight - rect.bottom < estimatedHeight && rect.top > estimatedHeight;
+      setPos({
+        top: openUp ? rect.top - estimatedHeight - 4 : rect.bottom + 4,
+        left: rect.left,
+        width: Math.max(rect.width, menuMinWidth || 0),
+      });
+    };
+    updatePos();
+    window.addEventListener("scroll", updatePos, true);
+    window.addEventListener("resize", updatePos);
+    return () => {
+      window.removeEventListener("scroll", updatePos, true);
+      window.removeEventListener("resize", updatePos);
+    };
+  }, [open, options.length, menuMinWidth]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (
+        triggerRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [open]);
+
+  const heightClass = size === "sm" ? "h-8 text-[11px] px-2.5 rounded-md" : "h-10 text-xs px-3 rounded-lg";
+  const triggerStyle =
+    variant === "dark"
+      ? "bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white border border-transparent hover:opacity-95 shadow-xs"
+      : disabled
+      ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+      : "bg-white text-slate-800 border border-slate-200 hover:border-slate-300";
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        onClick={() => !disabled && setOpen((v) => !v)}
+        className={`w-full flex items-center justify-between gap-2 font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] transition-colors ${
+          disabled ? "" : "cursor-pointer"
+        } ${heightClass} ${triggerStyle} ${className}`}
+      >
+        <span className="truncate">{displayLabel}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+            variant === "dark" ? "text-white/80" : "text-slate-400"
+          } ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open &&
+        pos &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="listbox"
+            style={{
+              position: "fixed",
+              top: pos.top,
+              left: pos.left,
+              minWidth: pos.width,
+              zIndex: 99999,
+            }}
+            className="bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-1.5 max-h-[248px] overflow-y-auto space-y-0.5"
+          >
+            {options.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    isSelected
+                      ? "bg-slate-100 text-[#1E293B] font-semibold"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B] font-medium"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-[#1E293B] shrink-0" />}
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}

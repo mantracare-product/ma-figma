@@ -18,7 +18,9 @@ import PageHeader from "../../components/layout/PageHeader";
 import PageTopBar from "../../components/layout/PageTopBar";
 import TableComponent, { TableColumn, TableRowAction } from "../../components/ui/TableComponent";
 import DrawerShell from "../../components/ui/DrawerShell";
+import { Modal } from "../../components/ui/Modal";
 import UpgradeFeatureDrawer from "../../components/billing/UpgradeFeatureDrawer";
+import { getStoredPlans, type IndustryPlan } from "../../../lib/plansBillingStore";
 import {
   useFeatureUpgradeCms,
   FeatureUpgradeCmsEntry,
@@ -26,8 +28,11 @@ import {
   FeatureUpgradeSection,
   FeatureUpgradeResourceType,
   FeatureDetailCategory,
+  FEATURE_UPGRADE_PAGES,
+  FEATURE_KEY_TARGETS,
   FEATURE_UPGRADE_MODULES,
   FEATURE_UPGRADE_INTEGRATIONS,
+  getFeatureDetailStatus,
   SAMPLE_SECTIONS_CSV,
   SAMPLE_FEATURE_UPGRADES_CSV,
   parseSectionsFromCsv,
@@ -35,6 +40,7 @@ import {
 } from "../../../lib/featureUpgradeCmsStore";
 
 const CATEGORY_DISPLAY_LABELS: Record<FeatureDetailCategory, string> = {
+  page: "Page",
   module: "Module",
   feature: "Feature",
   subfeature: "Sub-feature",
@@ -127,8 +133,28 @@ export default function AdminFeatureUpgrades() {
   const { entries, addEntry, updateEntry, deleteEntry, importEntries } = useFeatureUpgradeCms();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "empty">("all");
   const [typeFilter, setTypeFilter] = useState<"all" | FeatureDetailCategory>("all");
+  const [linkedPlansModalItem, setLinkedPlansModalItem] = useState<{
+    item: FeatureUpgradeCmsEntry;
+    plans: IndustryPlan[];
+  } | null>(null);
+
+  const allPlans = useMemo(() => getStoredPlans(), []);
+
+  const getLinkedPlansForItem = (item: FeatureUpgradeCmsEntry): IndustryPlan[] => {
+    const key = item.featureKey || item.moduleId || "";
+    const [modPrefix, featLabel] = key.includes(".") ? key.split(".", 2) : [key, item.featureName];
+    return allPlans.filter((p) => {
+      if (p.modules?.includes(item.moduleId) || p.modules?.includes(modPrefix)) return true;
+      if (p.moduleFeatures) {
+        const vals = Object.values(p.moduleFeatures).flat();
+        if (vals.includes(item.featureName) || (featLabel && vals.includes(featLabel))) return true;
+      }
+      if (p.features?.includes(item.featureName)) return true;
+      return false;
+    });
+  };
 
   // Editor Drawer state
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -168,12 +194,14 @@ export default function AdminFeatureUpgrades() {
         item.targetType ||
         (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId) ? "integration" : "module");
       if (typeFilter !== "all" && itemType !== typeFilter) return false;
-      if (statusFilter === "active" && !item.isActive) return false;
-      if (statusFilter === "inactive" && item.isActive) return false;
+      const computedStatus = getFeatureDetailStatus(item);
+      if (statusFilter !== "all" && computedStatus !== statusFilter) return false;
       if (!q) return true;
       return (
         item.featureName.toLowerCase().includes(q) ||
         item.moduleId.toLowerCase().includes(q) ||
+        (item.routeKey || "").toLowerCase().includes(q) ||
+        (item.featureKey || "").toLowerCase().includes(q) ||
         item.sectionHeading.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q)
       );
@@ -455,18 +483,18 @@ export default function AdminFeatureUpgrades() {
   const columns: TableColumn<FeatureUpgradeCmsEntry>[] = [
     {
       id: "featureName",
-      header: "FEATURE",
+      header: "NAME",
       align: "left",
-      width: "16%",
+      width: "22%",
       render: (item) => (
         <span className="font-semibold text-slate-900">{item.featureName}</span>
       ),
     },
     {
       id: "category",
-      header: "CATEGORY",
+      header: "TYPE",
       align: "left",
-      width: "11%",
+      width: "12%",
       render: (item) => {
         const resolved: FeatureDetailCategory =
           item.targetType ||
@@ -481,71 +509,64 @@ export default function AdminFeatureUpgrades() {
       },
     },
     {
-      id: "sectionHeading",
-      header: "HEADING",
+      id: "routeOrFeatureKey",
+      header: "ROUTE OR FEATURE KEY",
       align: "left",
       width: "26%",
       render: (item) => (
-        <span className="text-slate-700 truncate block max-w-[280px]">{item.sectionHeading}</span>
+        <span className="text-xs font-mono text-slate-600 truncate block max-w-[280px]">
+          {item.routeKey || item.featureKey || item.moduleId}
+        </span>
       ),
     },
     {
-      id: "bullets",
-      header: "KEY POINTS",
+      id: "linkedPlans",
+      header: "LINKED PLANS",
       align: "left",
-      width: "9%",
+      width: "14%",
       render: (item) => {
-        const count =
-          item.sections && item.sections.length > 0
-            ? item.sections.reduce((acc, s) => acc + s.keyPoints.length, 0)
-            : item.benefitItems && item.benefitItems.length > 0
-              ? item.benefitItems.length
-              : item.bullets.length;
+        const linked = getLinkedPlansForItem(item);
         return (
-          <span className="text-slate-600 tabular-nums">
-            {count} {count === 1 ? "point" : "points"}
-          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLinkedPlansModalItem({ item, plans: linked });
+            }}
+            className="text-xs font-semibold text-[#1456f0] hover:underline tabular-nums bg-transparent border-0 p-0 cursor-pointer"
+          >
+            {linked.length} {linked.length === 1 ? "plan" : "plans"}
+          </button>
         );
       },
-    },
-    {
-      id: "isRecommended",
-      header: "RECOMMENDED",
-      align: "left",
-      width: "10%",
-      render: (item) => (
-        <span className={item.isRecommended ? "font-semibold text-slate-900" : "text-slate-500"}>
-          {item.isRecommended ? "Yes" : "No"}
-        </span>
-      ),
-    },
-    {
-      id: "includedInPlan",
-      header: "INCLUDED IN PLAN",
-      align: "left",
-      width: "12%",
-      render: (item) => (
-        <span className={item.includedInPlan ? "font-semibold text-slate-900" : "text-slate-500"}>
-          {item.includedInPlan ? "Yes" : "No"}
-        </span>
-      ),
     },
     {
       id: "status",
       header: "STATUS",
       align: "left",
-      width: "8%",
-      render: (item) => (
-        <span className={item.isActive ? "font-semibold text-emerald-700" : "text-slate-500"}>
-          {item.isActive ? "Active" : "Inactive"}
-        </span>
-      ),
+      width: "13%",
+      render: (item) => {
+        const status = getFeatureDetailStatus(item);
+        const cls =
+          status === "published"
+            ? "bg-emerald-50 text-emerald-700"
+            : status === "empty"
+              ? "bg-amber-50 text-amber-700"
+              : "bg-slate-100 text-slate-600";
+        const label =
+          status === "published" ? "Published" : status === "empty" ? "Empty" : "Draft";
+        return (
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}`}>
+            {label}
+          </span>
+        );
+      },
     },
     {
       id: "updatedAt",
       header: "UPDATED",
       align: "right",
-      width: "8%",
+      width: "13%",
       render: (item) => (
         <span className="text-slate-500 font-mono tabular-nums">{item.updatedAt}</span>
       ),
@@ -590,21 +611,23 @@ export default function AdminFeatureUpgrades() {
                 className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <option value="all">All Categories</option>
-                <option value="module">Module</option>
+                <option value="all">All Types</option>
+                <option value="page">Page</option>
                 <option value="feature">Feature</option>
+                <option value="module">Module</option>
                 <option value="subfeature">Sub-feature</option>
                 <option value="integration">Integration</option>
               </select>
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+                onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft" | "empty")}
                 className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="empty">Empty</option>
               </select>
             </div>
           }
@@ -645,6 +668,31 @@ export default function AdminFeatureUpgrades() {
         subtitle="Configure sections, headings, descriptions, and key points with resources"
         icon={<Sparkles className="w-4 h-4 text-[#1456f0]" />}
         width="max-w-2xl"
+        headerRight={
+          <button
+            type="button"
+            onClick={() =>
+              setPreviewItem({
+                id: editingItem?.id || "draft-preview",
+                targetType,
+                moduleId,
+                featureName: featureName.trim() || "Feature Preview",
+                rating,
+                summary: summary.trim(),
+                badgeText: badgeText.trim(),
+                isRecommended,
+                includedInPlan,
+                sections,
+                status,
+                updatedAt: new Date().toISOString(),
+              })
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer shadow-2xs"
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview
+          </button>
+        }
         footer={
           <div className="flex items-center justify-between w-full">
             <button
@@ -669,7 +717,7 @@ export default function AdminFeatureUpgrades() {
           <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">Category</label>
+                <label className="block text-xs font-semibold text-slate-800">Type</label>
                 <select
                   value={targetType}
                   onChange={(e) => {
@@ -678,7 +726,11 @@ export default function AdminFeatureUpgrades() {
                     const list =
                       nextType === "integration"
                         ? FEATURE_UPGRADE_INTEGRATIONS
-                        : FEATURE_UPGRADE_MODULES;
+                        : nextType === "page"
+                          ? FEATURE_UPGRADE_PAGES
+                          : nextType === "feature"
+                            ? FEATURE_KEY_TARGETS
+                            : FEATURE_UPGRADE_MODULES;
                     const first = list[0];
                     if (first) {
                       setModuleId(first.id);
@@ -689,8 +741,9 @@ export default function AdminFeatureUpgrades() {
                   }}
                   className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
                 >
-                  <option value="module">Module</option>
+                  <option value="page">Page</option>
                   <option value="feature">Feature</option>
+                  <option value="module">Module</option>
                   <option value="subfeature">Sub-feature</option>
                   <option value="integration">Integration</option>
                 </select>
@@ -698,7 +751,13 @@ export default function AdminFeatureUpgrades() {
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-800">
-                  {targetType === "integration" ? "Integration" : "Module"}
+                  {targetType === "integration"
+                    ? "Integration"
+                    : targetType === "page"
+                      ? "Page"
+                      : targetType === "feature"
+                        ? "Feature Key"
+                        : "Module"}
                 </label>
                 <select
                   value={moduleId}
@@ -709,7 +768,11 @@ export default function AdminFeatureUpgrades() {
                       const list =
                         targetType === "integration"
                           ? FEATURE_UPGRADE_INTEGRATIONS
-                          : FEATURE_UPGRADE_MODULES;
+                          : targetType === "page"
+                            ? FEATURE_UPGRADE_PAGES
+                            : targetType === "feature"
+                              ? FEATURE_KEY_TARGETS
+                              : FEATURE_UPGRADE_MODULES;
                       const found = list.find((m) => m.id === nextId);
                       if (found) setFeatureName(found.label.split(" (")[0]);
                     }
@@ -718,7 +781,11 @@ export default function AdminFeatureUpgrades() {
                 >
                   {(targetType === "integration"
                     ? FEATURE_UPGRADE_INTEGRATIONS
-                    : FEATURE_UPGRADE_MODULES
+                    : targetType === "page"
+                      ? FEATURE_UPGRADE_PAGES
+                      : targetType === "feature"
+                        ? FEATURE_KEY_TARGETS
+                        : FEATURE_UPGRADE_MODULES
                   ).map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label} ({m.id})
@@ -1372,6 +1439,60 @@ export default function AdminFeatureUpgrades() {
           </div>
         </div>
       </DrawerShell>
+
+      {/* Linked Plans Modal */}
+      <Modal
+        isOpen={Boolean(linkedPlansModalItem)}
+        onClose={() => setLinkedPlansModalItem(null)}
+        title={
+          linkedPlansModalItem
+            ? `Linked Plans · ${linkedPlansModalItem.item.featureName}`
+            : "Linked Plans"
+        }
+        maxWidth="md"
+        footer={
+          <div className="flex justify-end w-full">
+            <button
+              type="button"
+              onClick={() => setLinkedPlansModalItem(null)}
+              className="h-9 px-4 rounded-xl bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
+        }
+      >
+        {linkedPlansModalItem && (
+          <div className="space-y-2.5">
+            {linkedPlansModalItem.plans.length === 0 ? (
+              <p className="text-xs text-slate-500 m-0">
+                No plans currently include this entry.
+              </p>
+            ) : (
+              linkedPlansModalItem.plans.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70"
+                >
+                  <div>
+                    <div className="text-xs font-semibold text-slate-900">{p.name}</div>
+                    <div className="text-[11px] text-slate-500">
+                      {p.industry} · {p.category} · {p.tier}
+                    </div>
+                  </div>
+                  <span
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                      p.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"
+                    }`}
+                  >
+                    {p.active ? "Active" : "Inactive"}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+      </Modal>
 
       {/* Live Preview using actual UpgradeFeatureDrawer */}
       <UpgradeFeatureDrawer

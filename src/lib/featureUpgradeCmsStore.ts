@@ -23,12 +23,21 @@ export interface FeatureUpgradeSection {
   keyPoints: FeatureUpgradeBenefitItem[];
 }
 
-export type FeatureDetailCategory = "module" | "feature" | "subfeature" | "integration";
+export type FeatureDetailCategory =
+  | "page"
+  | "module"
+  | "feature"
+  | "subfeature"
+  | "integration";
+
+export type FeatureDetailStatus = "published" | "draft" | "empty";
 
 export interface FeatureUpgradeCmsEntry {
   id: string;
   moduleId: string;
   targetType?: FeatureDetailCategory;
+  routeKey?: string;
+  featureKey?: string;
   featureName: string;
   headerTitle?: string;
   headerDescription?: string;
@@ -93,8 +102,64 @@ export const FEATURE_UPGRADE_INTEGRATIONS = [
   { id: "whatsapp-business", label: "WhatsApp Business", category: "Marketing" },
 ] as const;
 
+export const FEATURE_UPGRADE_PAGES = [
+  { id: "page-overview", label: "Overview", routeKey: "/overview" },
+  { id: "page-contacts", label: "Contacts", routeKey: "/contacts" },
+  { id: "page-call-logs", label: "Call Logs", routeKey: "/call-logs" },
+  { id: "page-chats", label: "Chats", routeKey: "/chats" },
+  { id: "page-process", label: "Process", routeKey: "/process" },
+  { id: "page-tasks", label: "Tasks", routeKey: "/tasks" },
+  { id: "page-appointments", label: "Appointments", routeKey: "/appointments" },
+  { id: "page-scribe", label: "AI Scribe", routeKey: "/ai-scribe" },
+  { id: "page-invoices", label: "Invoices", routeKey: "/invoices" },
+  { id: "page-payments", label: "Payments", routeKey: "/payments" },
+  { id: "page-claims", label: "Claims", routeKey: "/claims" },
+  { id: "page-reports", label: "Reports", routeKey: "/reports" },
+  { id: "page-web-forms", label: "Web Forms", routeKey: "/web-forms" },
+  { id: "page-knowledge-base", label: "Knowledge Base", routeKey: "/knowledge-base" },
+  { id: "page-integrations", label: "Integrations", routeKey: "/settings/integrations" },
+  { id: "page-billing", label: "Billing", routeKey: "/settings/billing" },
+] as const;
+
+export const FEATURE_KEY_TARGETS = [
+  { id: "clients.Contact Management & History", label: "Contact Management & History", moduleId: "clients" },
+  { id: "clients.Custom Profile Sections & Fields", label: "Custom Profile Sections & Fields", moduleId: "clients" },
+  { id: "clients.Tagging & Smart Lists", label: "Tagging & Smart Lists", moduleId: "clients" },
+  { id: "clients.Patient Intake & Questionnaire Bindings", label: "Patient Intake & Questionnaire Bindings", moduleId: "clients" },
+  { id: "telephony.24/7 AI Voice Answering Agent", label: "24/7 AI Voice Answering Agent", moduleId: "telephony" },
+  { id: "telephony.Inbound & Outbound Calling", label: "Inbound & Outbound Calling", moduleId: "telephony" },
+  { id: "telephony.Live Call Transfer & Escalation", label: "Live Call Transfer & Escalation", moduleId: "telephony" },
+  { id: "telephony.Missed Call Instant Callback", label: "Missed Call Instant Callback", moduleId: "telephony" },
+  { id: "telephony.Voicemail Transcription", label: "Voicemail Transcription", moduleId: "telephony" },
+  { id: "appointments.Online Booking Widget", label: "Online Booking Widget", moduleId: "appointments" },
+  { id: "appointments.Google & Outlook Calendar 2-Way Sync", label: "Google & Outlook Calendar 2-Way Sync", moduleId: "appointments" },
+  { id: "appointments.Automated SMS/Email Reminders", label: "Automated SMS/Email Reminders", moduleId: "appointments" },
+  { id: "appointments.Doctor / Provider Rota Scheduling", label: "Doctor / Provider Rota Scheduling", moduleId: "appointments" },
+  { id: "messaging.sms.Two-Way SMS Messaging", label: "Two-Way SMS Messaging", moduleId: "messaging" },
+  { id: "messaging.whatsapp.WhatsApp Business API Integration", label: "WhatsApp Business API Integration", moduleId: "messaging" },
+  { id: "messaging.email.Email Marketing & Notification Hub", label: "Email Marketing & Notification Hub", moduleId: "messaging" },
+  { id: "messaging.Shared Team Inbox", label: "Shared Team Inbox", moduleId: "messaging" },
+  { id: "workflows.Visual Flow Builder", label: "Visual Flow Builder", moduleId: "workflows" },
+  { id: "workflows.Stage Entry Automated Triggers", label: "Stage Entry Automated Triggers", moduleId: "workflows" },
+  { id: "workflows.Cross-Entity Lifecycle Movement", label: "Cross-Entity Lifecycle Movement", moduleId: "workflows" },
+  { id: "workflows.Webhooks & External Integrations", label: "Webhooks & External Integrations", moduleId: "workflows" },
+  { id: "documents.Fillable Docx / PDF Generation", label: "Fillable Docx / PDF Generation", moduleId: "documents" },
+  { id: "documents.Patient Registration Web Forms", label: "Patient Registration Web Forms", moduleId: "documents" },
+  { id: "documents.E-Signature Capture", label: "E-Signature Capture", moduleId: "documents" },
+  { id: "documents.EHR Document Vault", label: "EHR Document Vault", moduleId: "documents" },
+  { id: "billing.Digital Invoicing & Receipts", label: "Digital Invoicing & Receipts", moduleId: "billing" },
+  { id: "billing.Stripe / Razorpay Payment Links", label: "Stripe / Razorpay Payment Links", moduleId: "billing" },
+  { id: "billing.Insurance Claim Filing (CMS 1500)", label: "Insurance Claim Filing (CMS 1500)", moduleId: "billing" },
+  { id: "billing.Financial Transaction Logs", label: "Financial Transaction Logs", moduleId: "billing" },
+  { id: "scribe.Real-time Clinical Audio Transcription", label: "Real-time Clinical Audio Transcription", moduleId: "scribe" },
+  { id: "scribe.SOAP Note Auto-Generation", label: "SOAP Note Auto-Generation", moduleId: "scribe" },
+  { id: "scribe.Diagnostic Code Suggestions (ICD-10)", label: "Diagnostic Code Suggestions (ICD-10)", moduleId: "scribe" },
+] as const;
+
 export const ALL_FEATURE_DETAIL_TARGETS = [
+  ...FEATURE_UPGRADE_PAGES.map((p) => ({ id: p.id, label: p.label, targetType: "page" as const })),
   ...FEATURE_UPGRADE_MODULES.map((m) => ({ id: m.id, label: m.label, targetType: "module" as const })),
+  ...FEATURE_KEY_TARGETS.map((f) => ({ id: f.id, label: f.label, targetType: "feature" as const })),
   ...FEATURE_UPGRADE_INTEGRATIONS.map((i) => ({ id: i.id, label: i.label, targetType: "integration" as const })),
 ];
 
@@ -535,7 +600,212 @@ const DEFAULT_INTEGRATION_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
   ),
 ];
 
+function createMigratedPageEntry(
+  id: string,
+  name: string,
+  routeKey: string,
+  title: string,
+  description: string,
+  bullets: string[],
+  videoUrl?: string
+): FeatureUpgradeCmsEntry {
+  const hasContent = Boolean(description.trim() || bullets.length > 0 || videoUrl);
+  const keyPoints: FeatureUpgradeBenefitItem[] = [
+    ...bullets.map((b, idx) => ({
+      id: `pt-${id}-${idx}`,
+      title: b,
+      resourceType: "none" as const,
+    })),
+    ...(videoUrl
+      ? [
+          {
+            id: `pt-${id}-video`,
+            title: `${name} walkthrough`,
+            description: `Watch how ${name} works in MantraAssist.`,
+            resourceType: "video" as const,
+            resourceName: `${name} Overview`,
+            resourceValue: videoUrl,
+          },
+        ]
+      : []),
+  ];
+
+  return {
+    id: `upg-${id}`,
+    targetType: "page",
+    moduleId: id,
+    routeKey,
+    featureName: name,
+    headerTitle: title || name,
+    headerDescription: description,
+    sectionHeading: hasContent ? `How ${name} works` : "",
+    summary: description,
+    bullets,
+    benefitItems: keyPoints,
+    sections: hasContent
+      ? [
+          {
+            id: `sec-${id}-main`,
+            heading: `How ${name} works`,
+            description,
+            keyPoints,
+          },
+        ]
+      : [],
+    isActive: true,
+    updatedAt: "2026-03-01",
+  };
+}
+
+const DEFAULT_PAGE_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
+  createMigratedPageEntry(
+    "page-tasks",
+    "Tasks",
+    "/tasks",
+    "How Tasks Works",
+    "Tasks help you delegate operational assignments, track clinical checklists, and coordinate with team members across workflow stages.",
+    [
+      "Track personal assignments in 'My Tasks' and delegated assignments in 'Tasks by me'",
+      "Move tasks through customizable pipeline stages with visual progress tracking",
+      "Attach interactive checklists and assign items to specific team members",
+      "Filter and search tasks by workflow, urgency, priority, and assignees",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-contacts",
+    "Contacts",
+    "/contacts",
+    "How Contacts Works",
+    "Manage patients, leads, and external partners with complete clinical history, communication logs, and custom intake fields.",
+    [
+      "View unified contact profiles with timeline activity and documents",
+      "Segment contacts by stage, tags, or care team assignment",
+      "Launch calls, messages, or tasks directly from any contact record",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-appointments",
+    "Appointments",
+    "/appointments",
+    "How Appointments Works",
+    "Schedule consultations, manage provider availability, and automate reminders across in-person and telehealth visits.",
+    [
+      "Book and reschedule visits across calendar, day, and list views",
+      "Track confirmation status, check-ins, and no-show follow-ups",
+      "Sync intake forms and pre-visit checklists automatically",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-process",
+    "Process",
+    "/process",
+    "How Process Works",
+    "Track every client and operational workflow across customizable stages with automated triggers and stage-level SLAs.",
+    [
+      "Visualize pipeline progress across Kanban and list layouts",
+      "Automate stage transitions, notifications, and follow-up tasks",
+      "Monitor bottlenecks and stage conversion metrics in real time",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-chats",
+    "Chats",
+    "/chats",
+    "How Chats Works",
+    "Collaborate across SMS, WhatsApp, email, and web chat from a single unified inbox with AI-assisted replies.",
+    [
+      "Respond across channels without switching tools",
+      "Assign conversations to team members and track SLA status",
+      "Insert templates, forms, and task links directly in thread",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-call-logs",
+    "Call Logs",
+    "/call-logs",
+    "How Call Logs Works",
+    "Review inbound and outbound call recordings, AI transcripts, call outcomes, and automated follow-up actions.",
+    [
+      "Listen to call recordings and inspect AI-generated summaries",
+      "Filter by call outcome, duration, direction, and agent",
+      "Create follow-up tasks or update contact stages from any call",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-overview",
+    "Overview",
+    "/overview",
+    "How Overview Works",
+    "Monitor clinic performance, active tasks, call volume, and conversion funnels from a real-time workspace dashboard.",
+    [
+      "Track daily inbound calls, completed sessions, and missed-call trends",
+      "Jump straight into pending onboarding or operational tasks",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  createMigratedPageEntry(
+    "page-integrations",
+    "Integrations",
+    "/settings/integrations",
+    "How Integrations Works",
+    "Connect your phone numbers, EHR, CRM, email, and messaging channels with built-in adapters.",
+    [
+      "Manage test lines, purchased numbers, and SIP credentials",
+      "Configure two-way sync and field mappings per integration",
+    ],
+    "https://youtu.be/211UG5b9swI"
+  ),
+  // Pages intentionally seeded as Empty so admins can spot gaps and fill them
+  createMigratedPageEntry("page-reports", "Reports", "/reports", "Reports", "", []),
+  createMigratedPageEntry("page-web-forms", "Web Forms", "/web-forms", "Web Forms", "", []),
+  createMigratedPageEntry("page-knowledge-base", "Knowledge Base", "/knowledge-base", "Knowledge Base", "", []),
+];
+
+const DEFAULT_FEATURE_KEY_DETAILS: FeatureUpgradeCmsEntry[] = FEATURE_KEY_TARGETS.map((f) => ({
+  id: `upg-feat-${f.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`,
+  targetType: "feature",
+  moduleId: f.id,
+  featureKey: f.id,
+  featureName: f.label,
+  headerTitle: f.label,
+  headerDescription: `${f.label} capabilities and automated clinical workflows in MantraAssist.`,
+  sectionHeading: `About ${f.label}`,
+  summary: `${f.label} helps your team streamline operations and reduce manual work.`,
+  bullets: [`Enable ${f.label} across your active workspace workflows`],
+  benefitItems: [
+    {
+      id: `pt-feat-${f.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-0`,
+      title: `Enable ${f.label} across your active workspace workflows`,
+      resourceType: "none",
+    },
+  ],
+  sections: [
+    {
+      id: `sec-feat-${f.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`,
+      heading: `About ${f.label}`,
+      description: `${f.label} helps your team streamline operations and reduce manual work.`,
+      keyPoints: [
+        {
+          id: `pt-feat-${f.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-0`,
+          title: `Enable ${f.label} across your active workspace workflows`,
+          resourceType: "none",
+        },
+      ],
+    },
+  ],
+  isActive: true,
+  updatedAt: "2026-03-01",
+}));
+
 export const DEFAULT_FEATURE_UPGRADE_CMS: FeatureUpgradeCmsEntry[] = [
+  ...DEFAULT_PAGE_FEATURE_DETAILS,
+  ...DEFAULT_FEATURE_KEY_DETAILS,
   ...DEFAULT_INTEGRATION_FEATURE_DETAILS,
   {
     id: "upg-scribe",
@@ -746,6 +1016,52 @@ export function saveStoredFeatureUpgradeCms(items: FeatureUpgradeCmsEntry[]): vo
   } catch {
     // ignore storage errors
   }
+}
+
+export function getFeatureDetailStatus(entry: FeatureUpgradeCmsEntry): FeatureDetailStatus {
+  const hasSections = Boolean(
+    entry.sections &&
+      entry.sections.some(
+        (s) => s.heading?.trim() || s.description?.trim() || (s.keyPoints && s.keyPoints.length > 0)
+      )
+  );
+  const hasLegacyContent = Boolean(
+    entry.summary?.trim() ||
+      entry.sectionHeading?.trim() ||
+      (entry.bullets && entry.bullets.length > 0) ||
+      (entry.benefitItems && entry.benefitItems.length > 0)
+  );
+  if (!hasSections && !hasLegacyContent) return "empty";
+  return entry.isActive ? "published" : "draft";
+}
+
+export function getPublishedPageFeatureDetail(
+  pathname?: string,
+  title?: string
+): FeatureUpgradeCmsEntry | null {
+  const entries = getStoredFeatureUpgradeCms().filter(
+    (e) => getFeatureDetailStatus(e) === "published"
+  );
+  const normPath = (pathname || "").toLowerCase().replace(/\/+$/, "") || "/";
+  if (normPath) {
+    const byRoute = entries.find((e) => {
+      if (!e.routeKey) return false;
+      const rk = e.routeKey.toLowerCase().replace(/\/+$/, "");
+      return normPath === rk || normPath.startsWith(`${rk}/`);
+    });
+    if (byRoute) return byRoute;
+  }
+  if (title) {
+    const tNorm = title.trim().toLowerCase();
+    const byName = entries.find(
+      (e) =>
+        e.targetType === "page" &&
+        (e.featureName.trim().toLowerCase() === tNorm ||
+          (e.headerTitle || "").trim().toLowerCase() === tNorm)
+    );
+    if (byName) return byName;
+  }
+  return null;
 }
 
 export function getFeatureUpgradeContent(

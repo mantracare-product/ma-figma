@@ -12,6 +12,7 @@ import { formatCategoryWithPrefix } from "./planRecommendation";
 import { recordWorkspaceBillingFromPlan } from "./ordersBillingStore";
 import {
   DEFAULT_TRIAL,
+  computeYearlyCredits,
   getPricingMode,
   normalizeTier,
   normalizeTrial,
@@ -72,11 +73,78 @@ export interface CountryPricing {
   currencySymbol: string;
   monthlyPrice: number;
   yearlyPrice: number;
+  isDefault?: boolean;
 }
+
+export interface EnterpriseCustomPricing {
+  displayText: string;
+  startingFromNote?: string;
+  ctaLabel: string;
+  ctaDestination: string;
+  whatsIncludedBlurb?: string;
+  country?: string;
+  currency?: string;
+  currencySymbol?: string;
+  monthlyPrice?: number;
+  yearlyPrice?: number;
+}
+
+export function ensureDefaultCountryRow(rows: CountryPricing[]): {
+  rows: CountryPricing[];
+  chosenCountry?: string;
+} {
+  if (!rows || rows.length === 0) return { rows: [] };
+  const existingDefaultIdx = rows.findIndex((r) => Boolean(r.isDefault));
+  if (existingDefaultIdx >= 0) {
+    return {
+      rows: rows.map((r, i) => ({ ...r, isDefault: i === existingDefaultIdx })),
+    };
+  }
+  const usIdx = rows.findIndex((r) => r.country.toLowerCase().includes("united states") || r.currency === "USD");
+  const inIdx = rows.findIndex((r) => r.country.toLowerCase().includes("india") || r.currency === "INR");
+  const chosenIdx = usIdx >= 0 ? usIdx : inIdx >= 0 ? inIdx : 0;
+  return {
+    rows: rows.map((r, i) => ({ ...r, isDefault: i === chosenIdx })),
+    chosenCountry: rows[chosenIdx]?.country,
+  };
+}
+
+export function resolveCountryPricing(
+  countryPricing: CountryPricing[] | undefined,
+  targetCountry?: string,
+  targetCurrency?: string
+): CountryPricing {
+  const rows = countryPricing && countryPricing.length > 0 ? countryPricing : DEFAULT_COUNTRY_PRICING;
+  if (targetCountry) {
+    const normCountry = targetCountry.trim().toLowerCase();
+    const byCountry = rows.find((cp) => cp.country.trim().toLowerCase() === normCountry);
+    if (byCountry) return byCountry;
+  }
+  if (targetCurrency) {
+    const normCurr = targetCurrency.trim().toUpperCase();
+    const byCurr = rows.find((cp) => cp.currency.trim().toUpperCase() === normCurr);
+    if (byCurr) return byCurr;
+  }
+  return rows.find((cp) => Boolean(cp.isDefault)) || rows[0] || DEFAULT_COUNTRY_PRICING[0];
+}
+
+export type PlanTemplateType =
+  | "process"
+  | "workflow"
+  | "automation"
+  | "chat_agent"
+  | "webform"
+  | "document"
+  | "product_service"
+  | "task"
+  | "resource"
+  | "knowledge_base"
+  | "sections_fields"
+  | "roles_permissions";
 
 export interface PlanLinkedTemplate {
   id: string;
-  type: "process" | "workflow" | "document" | "webform";
+  type: PlanTemplateType;
   name: string;
   industry: string;
   category?: string;
@@ -283,6 +351,7 @@ export interface IndustryPlan {
   linkedTemplates?: PlanLinkedTemplate[];
   linkedProcessTemplates: string[];
   countryPricing: CountryPricing[];
+  customPricing?: EnterpriseCustomPricing;
   createdAt: string;
   updatedAt: string;
 }
@@ -477,7 +546,7 @@ export const SUPPORTED_COUNTRIES = [
 ];
 
 export const DEFAULT_COUNTRY_PRICING: CountryPricing[] = [
-  { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 49, yearlyPrice: 470 },
+  { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: 49, yearlyPrice: 470, isDefault: true },
   { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: 3999, yearlyPrice: 38390 },
   { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: 39, yearlyPrice: 375 },
   { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: 65, yearlyPrice: 624 },
@@ -523,7 +592,7 @@ export function getPackageLocalizedPrice(
 
 function makeCountryPricing(usdMonthly: number, inrMonthly: number): CountryPricing[] {
   return [
-    { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: usdMonthly, yearlyPrice: Math.round(usdMonthly * 12 * 0.8) },
+    { country: "United States", currency: "USD", currencySymbol: "$", monthlyPrice: usdMonthly, yearlyPrice: Math.round(usdMonthly * 12 * 0.8), isDefault: true },
     { country: "India", currency: "INR", currencySymbol: "₹", monthlyPrice: inrMonthly, yearlyPrice: Math.round(inrMonthly * 12 * 0.8) },
     { country: "United Kingdom", currency: "GBP", currencySymbol: "£", monthlyPrice: Math.round(usdMonthly * 0.8), yearlyPrice: Math.round(usdMonthly * 0.8 * 12 * 0.8) },
     { country: "Canada", currency: "CAD", currencySymbol: "C$", monthlyPrice: Math.round(usdMonthly * 1.35), yearlyPrice: Math.round(usdMonthly * 1.35 * 12 * 0.8) },
@@ -767,10 +836,29 @@ export const INITIAL_CREDIT_PACKAGES: CreditPackage[] = [
   },
 ];
 
-export const AVAILABLE_PLAN_MODULES = [
+export interface PlanModuleDefinition {
+  id: string;
+  name: string;
+  industries: string[] | "all";
+  features: string[];
+}
+
+export function isModuleOfferedForIndustry(
+  moduleId: string,
+  industry?: string | null
+): boolean {
+  const mod = AVAILABLE_PLAN_MODULES.find((m) => m.id === moduleId);
+  if (!mod || mod.industries === "all") return true;
+  if (!industry || industry.trim().toLowerCase() === "all") return true;
+  const norm = industry.trim().toLowerCase();
+  return mod.industries.some((ind) => ind.toLowerCase() === norm);
+}
+
+export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
   {
     id: "clients",
     name: "Clients & Contacts (CRM)",
+    industries: "all",
     features: [
       "Contact Management & History",
       "Custom Profile Sections & Fields",
@@ -781,6 +869,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "telephony",
     name: "AI Receptionist & Telephony",
+    industries: "all",
     features: [
       "24/7 AI Voice Answering Agent",
       "Inbound & Outbound Calling",
@@ -792,6 +881,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "appointments",
     name: "Appointments & Calendar",
+    industries: "all",
     features: [
       "Online Booking Widget",
       "Google & Outlook Calendar 2-Way Sync",
@@ -802,6 +892,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "messaging",
     name: "Multi-Channel Messaging",
+    industries: "all",
     features: [
       "Two-Way SMS Messaging",
       "WhatsApp Business API Integration",
@@ -812,6 +903,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "workflows",
     name: "Workflows & Automations",
+    industries: "all",
     features: [
       "Visual Flow Builder",
       "Stage Entry Automated Triggers",
@@ -822,6 +914,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "documents",
     name: "Documents & Web Forms",
+    industries: "all",
     features: [
       "Fillable Docx / PDF Generation",
       "Patient Registration Web Forms",
@@ -832,6 +925,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "billing",
     name: "Invoicing & Revenue",
+    industries: "all",
     features: [
       "Digital Invoicing & Receipts",
       "Stripe / Razorpay Payment Links",
@@ -842,6 +936,7 @@ export const AVAILABLE_PLAN_MODULES = [
   {
     id: "scribe",
     name: "AI Scribe & Clinical Notes",
+    industries: ["Healthcare", "Wellness & Lifestyle"],
     features: [
       "Real-time Clinical Audio Transcription",
       "SOAP Note Auto-Generation",
@@ -854,7 +949,7 @@ export const PLAN_AVAILABLE_TEMPLATES: PlanLinkedTemplate[] = [
   // Process Templates
   { id: "proc-1", type: "process", name: "New Leads & Intake Pipeline", industry: "All", category: "Global" },
   { id: "proc-2", type: "process", name: "Standard Client Onboarding", industry: "All", category: "Global" },
-  { id: "proc-hc-claims", type: "process", name: "Treatment & Insurance Claim Journey", industry: "Healthcare", category: "Healthcare" },
+  { id: "proc-hc-claims", type: "process", name: "Treatment & Insurance Claim Journey", industry: "Ophthalmologist", category: "Healthcare" },
   { id: "proc-re-1", type: "process", name: "Property Tour & Offer Pipeline", industry: "Real Estate", category: "Real Estate" },
   { id: "proc-it-1", type: "process", name: "Incident Triage & Engineer Dispatch", industry: "IT/Tech", category: "IT/Tech" },
   { id: "proc-wellness-1", type: "process", name: "Class Booking & Nutrition Check-in", industry: "Wellness & Lifestyle", category: "Wellness & Lifestyle" },
@@ -862,21 +957,53 @@ export const PLAN_AVAILABLE_TEMPLATES: PlanLinkedTemplate[] = [
   // Workflow Templates
   { id: "wf-callback", type: "workflow", name: "Instant Missed Call Auto-Callback", industry: "All", category: "Global" },
   { id: "wf-reminder", type: "workflow", name: "24-Hour Appointment SMS Reminder", industry: "All", category: "Global" },
-  { id: "wf-hc-triage", type: "workflow", name: "Emergency Patient Triage & Doctor Escalation", industry: "Healthcare", category: "Healthcare" },
+  { id: "wf-hc-triage", type: "workflow", name: "Emergency Patient Triage & Doctor Escalation", industry: "Cardiologist", category: "Healthcare" },
   { id: "wf-re-lead", type: "workflow", name: "MLS Buyer Pre-Qualification Alert", industry: "Real Estate", category: "Real Estate" },
   { id: "wf-dunning", type: "workflow", name: "Overdue Invoice Dunning Escalation", industry: "All", category: "Global" },
 
   // Document Templates
-  { id: "doc-rx", type: "document", name: "Prescription & Medication Order", industry: "Healthcare", category: "Healthcare" },
-  { id: "doc-hipaa", type: "document", name: "HIPAA Patient Intake & Consent Form", industry: "Healthcare", category: "Healthcare" },
+  { id: "doc-rx", type: "document", name: "Prescription & Medication Order", industry: "Ophthalmologist", category: "Healthcare" },
+  { id: "doc-hipaa", type: "document", name: "HIPAA Patient Intake & Consent Form", industry: "Dental", category: "Healthcare" },
   { id: "doc-broker", type: "document", name: "Residential Buyer Broker Agreement", industry: "Real Estate", category: "Real Estate" },
   { id: "doc-nda", type: "document", name: "General Services Agreement & Mutual NDA", industry: "All", category: "Global" },
 
   // Web Form Templates
-  { id: "form-patient-reg", type: "webform", name: "New Patient Online Registration Form", industry: "Healthcare", category: "Healthcare" },
+  { id: "form-patient-reg", type: "webform", name: "New Patient Online Registration Form", industry: "Mental Health & Therapy", category: "Healthcare" },
   { id: "form-showing", type: "webform", name: "Property Showing Schedule Request", industry: "Real Estate", category: "Real Estate" },
   { id: "form-intake", type: "webform", name: "General Client Intake Questionnaire", industry: "All", category: "Global" },
   { id: "form-it-ticket", type: "webform", name: "IT Support Incident Ticket Form", industry: "IT/Tech", category: "IT/Tech" },
+
+  // Automation Templates
+  { id: "auto-followup", type: "automation", name: "No-Show Appointment Follow-up Sequence", industry: "Dental", category: "Healthcare" },
+  { id: "auto-welcome", type: "automation", name: "New Client Welcome & Onboarding Drip", industry: "All", category: "Global" },
+
+  // Chat Agent Templates
+  { id: "chat-receptionist", type: "chat_agent", name: "24/7 AI Front Desk & Booking Concierge", industry: "All", category: "Global" },
+  { id: "chat-triage", type: "chat_agent", name: "Patient Symptom Intake & Triage Assistant", industry: "Mental Health & Therapy", category: "Healthcare" },
+
+  // Product / Services Templates
+  { id: "prod-consult", type: "product_service", name: "Initial Consultation & Follow-up Catalog", industry: "Ophthalmologist", category: "Healthcare" },
+  { id: "prod-packages", type: "product_service", name: "Standard Service Packages & Retainers", industry: "All", category: "Global" },
+
+  // Task Templates
+  { id: "task-intake", type: "task", name: "New Client Verification Checklist", industry: "All", category: "Global" },
+  { id: "task-discharge", type: "task", name: "Post-Visit Discharge & Billing Review", industry: "Cardiologist", category: "Healthcare" },
+
+  // Resource Templates
+  { id: "res-rooms", type: "resource", name: "Consultation Rooms & Practitioner Schedules", industry: "Dental", category: "Healthcare" },
+  { id: "res-equipment", type: "resource", name: "Shared Equipment & Facility Calendar", industry: "All", category: "Global" },
+
+  // Knowledge Base Templates
+  { id: "kb-faq", type: "knowledge_base", name: "Clinic Hours, Insurance & Policy FAQs", industry: "Ophthalmologist", category: "Healthcare" },
+  { id: "kb-sop", type: "knowledge_base", name: "Standard Operating Procedures Handbook", industry: "All", category: "Global" },
+
+  // Sections/Fields Templates
+  { id: "sf-clinical", type: "sections_fields", name: "Patient Demographics & Insurance Fields", industry: "Mental Health & Therapy", category: "Healthcare" },
+  { id: "sf-crm", type: "sections_fields", name: "Lead Source & Deal Qualification Fields", industry: "All", category: "Global" },
+
+  // Roles & Permissions Templates
+  { id: "rp-clinic", type: "roles_permissions", name: "Clinic Admin, Practitioner & Front Desk Roles", industry: "Dental", category: "Healthcare" },
+  { id: "rp-standard", type: "roles_permissions", name: "Owner, Manager & Staff Permission Matrix", industry: "All", category: "Global" },
 ];
 
 export const INITIAL_TEAM_MEMBER_PACKS: TeamMemberPack[] = [
@@ -1291,7 +1418,7 @@ function seedSampleTrialPlan(plans: IndustryPlan[]): IndustryPlan[] {
   }
 }
 
-/** Idempotent plan migration: canonical tier, pricingMode, trial defaults, module tri-state. */
+/** Idempotent plan migration: canonical tier, pricingMode, trial defaults, module tri-state, internal-flag retirement, default country fallback, yearlyCredits auto-calc. */
 export function migratePlan(plan: IndustryPlan): IndustryPlan {
   const tier = normalizeTier(plan.tier) as PlanTier;
   const pricingMode = getPricingMode(tier);
@@ -1302,19 +1429,48 @@ export function migratePlan(plan: IndustryPlan): IndustryPlan {
   }
   trial = normalizeTrial(trial, tier);
   let countryPricing = plan.countryPricing;
-  if (pricingMode === "custom") countryPricing = [];
-  else if (pricingMode === "free") {
-    countryPricing = (countryPricing && countryPricing.length ? countryPricing : DEFAULT_COUNTRY_PRICING).map((c) => ({
+  if (pricingMode === "custom") {
+    countryPricing = [];
+  } else if (pricingMode === "free") {
+    const base = (countryPricing && countryPricing.length ? countryPricing : DEFAULT_COUNTRY_PRICING).map((c) => ({
       ...c,
       monthlyPrice: 0,
       yearlyPrice: 0,
     }));
+    countryPricing = ensureDefaultCountryRow(base).rows;
+  } else {
+    const base = countryPricing && countryPricing.length ? countryPricing : DEFAULT_COUNTRY_PRICING;
+    countryPricing = ensureDefaultCountryRow(base).rows;
   }
   const tree = buildModuleTree(AVAILABLE_PLAN_MODULES);
   const moduleAccess = plan.moduleAccess || fromLegacy(tree, plan.modules, plan.moduleFeatures);
   const name = plan.name === "Free Trial Plan" ? "Free Plan" : plan.name;
   const isHiddenFromPublicPricing = pricingMode === "free" ? false : plan.isHiddenFromPublicPricing;
-  return { ...plan, name, tier, pricingMode, trial, isHiddenFromPublicPricing, countryPricing: countryPricing || [], moduleAccess };
+  const isActive = plan.isInternalStaffOnly ? false : plan.isActive;
+  const yearlyCredits = computeYearlyCredits(plan.monthlyCredits);
+  const customPricing =
+    pricingMode === "custom"
+      ? plan.customPricing || {
+          displayText: "Custom pricing",
+          ctaLabel: "Contact sales",
+          ctaDestination: "/contact",
+          whatsIncludedBlurb: plan.description || "",
+        }
+      : plan.customPricing;
+  return {
+    ...plan,
+    name,
+    tier,
+    pricingMode,
+    trial,
+    isActive,
+    isInternalStaffOnly: false,
+    yearlyCredits,
+    isHiddenFromPublicPricing,
+    countryPricing: countryPricing || [],
+    customPricing,
+    moduleAccess,
+  };
 }
 
 /** Recompute the legacy modules/moduleFeatures output from the tri-state access map. */
@@ -1333,17 +1489,26 @@ export function clearAllStoredPlans(): void {
 
 export function savePlan(plan: IndustryPlan): void {
   try {
+    const normalizedPlan: IndustryPlan = {
+      ...plan,
+      isInternalStaffOnly: false,
+      yearlyCredits: computeYearlyCredits(plan.monthlyCredits),
+      countryPricing:
+        getPricingMode(plan.tier) === "custom"
+          ? []
+          : ensureDefaultCountryRow(plan.countryPricing || []).rows,
+    };
     const plans = getStoredPlans();
-    const idx = plans.findIndex((p) => p.id === plan.id);
+    const idx = plans.findIndex((p) => p.id === normalizedPlan.id);
     let next: IndustryPlan[];
     if (idx >= 0) {
       next = [...plans];
-      next[idx] = { ...plan, updatedAt: new Date().toISOString() };
+      next[idx] = { ...normalizedPlan, updatedAt: new Date().toISOString() };
     } else {
-      next = [plan, ...plans];
+      next = [normalizedPlan, ...plans];
     }
     localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new CustomEvent(PLANS_BILLING_CHANGED_EVENT, { detail: { type: "plan_saved", plan } }));
+    window.dispatchEvent(new CustomEvent(PLANS_BILLING_CHANGED_EVENT, { detail: { type: "plan_saved", plan: normalizedPlan } }));
   } catch (err) {
     console.error("Error saving plan:", err);
   }
@@ -2293,14 +2458,17 @@ export function assignPlanToWorkspace(
   if (!targetPlan) {
     return existing;
   }
-  const countryPricing =
-    targetPlan.countryPricing?.find((cp) => cp.currency === currency) ||
-    targetPlan.countryPricing?.[0] ||
-    DEFAULT_COUNTRY_PRICING[0];
+  const countryPricing = resolveCountryPricing(targetPlan.countryPricing, undefined, currency);
 
   const isCustomPriced = getPricingMode(targetPlan.tier) === "custom" && !(targetPlan.countryPricing?.length);
   const amount = isCustomPriced ? 0 : billingCycle === "yearly" ? countryPricing.yearlyPrice : countryPricing.monthlyPrice;
-  const planCredits = billingCycle === "yearly" ? targetPlan.yearlyCredits : targetPlan.monthlyCredits;
+  const computedYearlyCredits = computeYearlyCredits(targetPlan.monthlyCredits);
+  const hasActiveTrial = Boolean(targetPlan.trial?.enabled && targetPlan.trial?.trialCredits);
+  const planCredits = hasActiveTrial
+    ? targetPlan.trial!.trialCredits!
+    : billingCycle === "yearly"
+      ? computedYearlyCredits
+      : targetPlan.monthlyCredits;
   const planSeats = targetPlan.includedSeats || (targetPlan.tier === "Starter" ? 2 : targetPlan.tier === "Professional" ? 5 : 20);
   const planCategory = targetPlan.category || "AI Receptionist";
 
@@ -2901,6 +3069,7 @@ export interface PublicPricingPlan {
   addedFeatures: string[];
   pricingMode?: PricingMode;
   trial?: PlanTrial;
+  customPricing?: EnterpriseCustomPricing;
 }
 
 export interface PublicPricingProduct {
@@ -3005,7 +3174,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
     const growthFeatures = growthObj?.features || [];
 
     const plans: PublicPricingPlan[] = rawPlans.map((p) => {
-      const inrPricing = p.countryPricing?.find((cp) => cp.currency === "INR") || p.countryPricing?.[0];
+      const inrPricing = resolveCountryPricing(p.countryPricing, undefined, "INR");
       const monthlyPrice = inrPricing?.monthlyPrice ?? 0;
       const yearlyPrice = inrPricing?.yearlyPrice ?? Math.round(monthlyPrice * 12 * 0.8);
       const discountedMonthlyPrice = Math.round(monthlyPrice * 0.8);
@@ -3039,6 +3208,7 @@ export function getPublicPricingData(industryCategory: string = "Healthcare"): P
         addedFeatures,
         pricingMode: getPricingMode(p.tier),
         trial: p.trial,
+        customPricing: p.customPricing,
       };
     });
 

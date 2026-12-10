@@ -12,6 +12,8 @@ import TaskNurturePopup from "../tasks/TaskNurturePopup";
 import { useAuth } from "../../context/AuthContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { HowItWorksModal } from "../help/HowItWorksModal";
+import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
+import { getPublishedPageFeatureDetail } from "../../../lib/featureUpgradeCmsStore";
 import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
 
 export default function MainLayout() {
@@ -20,7 +22,12 @@ export default function MainLayout() {
   const isCollapsed = collapsed && !isConfiguring;
   const { user } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [globalHelpInfo, setGlobalHelpInfo] = useState<{ isOpen: boolean; title: string; subtitle?: string }>({
+  const [globalHelpInfo, setGlobalHelpInfo] = useState<{
+    isOpen: boolean;
+    moduleId?: string;
+    title: string;
+    subtitle?: string;
+  }>({
     isOpen: false,
     title: "",
     subtitle: "",
@@ -35,10 +42,16 @@ export default function MainLayout() {
   useEffect(() => {
     const handleGlobalHelp = (e: any) => {
       const detail = e.detail || {};
+      const matched = getPublishedPageFeatureDetail(
+        typeof window !== "undefined" ? window.location.pathname : "",
+        detail.title
+      );
+      if (!matched) return;
       setGlobalHelpInfo({
         isOpen: true,
-        title: detail.title ? `How ${detail.title} Works` : "How It Works",
-        subtitle: detail.subtitle || "Learn how this section of MantraAssist works and how to get the most out of your clinical automation workflow.",
+        moduleId: matched.moduleId,
+        title: matched.headerTitle || matched.featureName || detail.title || "Feature Details",
+        subtitle: matched.headerDescription || matched.summary || detail.subtitle,
       });
     };
     window.addEventListener(OPEN_HOW_IT_WORKS_EVENT, handleGlobalHelp);
@@ -137,18 +150,21 @@ export default function MainLayout() {
         baseRoute="/tasks"
       />
 
-      {/* Global How It Works Modal Fallback */}
-      <HowItWorksModal
-        isOpen={globalHelpInfo.isOpen}
+      {/* Feature Details Drawer for Client Topbar "How it works" */}
+      <UpgradeFeatureDrawer
+        gate={
+          globalHelpInfo.isOpen
+            ? {
+                allowed: false,
+                moduleId: globalHelpInfo.moduleId,
+                moduleName: globalHelpInfo.title,
+              }
+            : null
+        }
+        featureLabel={globalHelpInfo.title}
+        showUpgradeBanner={false}
         onClose={() => setGlobalHelpInfo((prev) => ({ ...prev, isOpen: false }))}
-        title={globalHelpInfo.title}
-        summary={globalHelpInfo.subtitle || "Learn how this section of MantraAssist works and how to get the most out of your clinical automation workflow."}
-        bullets={[
-          "View real-time clinical and administrative data synchronized across all devices",
-          "Automate recurring communications, appointments, and pipeline handoffs",
-          "Collaborate with your team using AI-assisted clinical documentation and note generation",
-          "Customize visibility, field requirements, and departmental workflows in settings",
-        ]}
+        onExplorePlans={() => {}}
       />
     </div>
   );

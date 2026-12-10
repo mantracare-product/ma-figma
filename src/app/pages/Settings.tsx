@@ -54,6 +54,8 @@ import AddOrBuyNumberDrawer, {
   type TelephonyProviderName,
 } from "./settings/integrations/components/AddOrBuyNumberDrawer";
 import TelephonySipCredentialsPanel from "./settings/integrations/components/TelephonySipCredentialsPanel";
+import { placeTestCall } from "./settings/integrations/integrationsMeta";
+import TestCallDialog from "./settings/integrations/components/TestCallDialog";
 import { getStoredTeamMembers, saveStoredTeamMembers, cleanLegacyMembers, TEAM_STORE_EVENT, INITIAL_TEAM_MEMBERS } from "../../lib/teamStore";
 import { getStoredServices, updateService, onServicesChanged, Service } from "../../lib/servicesStore";
 import { getStoredVoices, saveStoredVoices, toggleClientVoiceStatus, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
@@ -2038,6 +2040,13 @@ export default function Settings() {
   const [selectedBusinessProfile, setSelectedBusinessProfile] = useState<CountryRouting | null>(null);
   const [showVerifyNumberModal, setShowVerifyNumberModal] = useState(false);
   const [selectedVerifyNumber, setSelectedVerifyNumber] = useState<CountryRouting | null>(null);
+  const [rowTestCallModal, setRowTestCallModal] = useState<{
+    routing: CountryRouting;
+    direction: "outbound" | "inbound";
+  } | null>(null);
+  const [rowTestCallPhone, setRowTestCallPhone] = useState("");
+  const [rowTestCallPhase, setRowTestCallPhase] = useState<"idle" | "ringing" | "done" | "error">("idle");
+  const [rowTestCallError, setRowTestCallError] = useState("");
 
   // Buy Number Modal states
   const [buyNumberOption, setBuyNumberOption] = useState<string>("free-vapi-number");
@@ -4439,13 +4448,8 @@ export default function Settings() {
         render: (routing) => (
           <div className="flex items-center gap-1.5 whitespace-nowrap">
             <span className="text-xs font-medium text-slate-800">
-              {routing.label || "â€”"}
+              {routing.label || "—"}
             </span>
-            {routing.isTest && (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
-                TEST
-              </span>
-            )}
           </div>
         ),
       },
@@ -4746,6 +4750,20 @@ export default function Settings() {
       }
       return [
         {
+          label: "Test call",
+          icon: <Phone className="w-3.5 h-3.5" />,
+          onClick: (row) => {
+            const dir: "outbound" | "inbound" =
+              row.inboundOutbound === "Inbound" || numbersDirectionTab === "inbound"
+                ? "inbound"
+                : "outbound";
+            setRowTestCallPhone("");
+            setRowTestCallPhase("idle");
+            setRowTestCallError("");
+            setRowTestCallModal({ routing: row, direction: dir });
+          },
+        },
+        {
           label: "Verify",
           icon: <ShieldCheck className="w-3.5 h-3.5" />,
           disabled: routing.country !== "United States",
@@ -4974,9 +4992,7 @@ export default function Settings() {
               System Admin
             </span>
           }
-        >
-          <HowItWorksButton label="How it works" onClick={() => openHowItWorks(activeTab)} />
-        </PageHeader>
+        />
 
         {/* Organization Tab: Inline Organization Details & Tabs (no drawer) */}
         {activeTab === "organization" && (
@@ -9600,6 +9616,27 @@ export default function Settings() {
             </div>
           </div>
         </Modal>
+
+        {/* Row Test Call Dialog (uses original TestCallDialog UI) */}
+        <TestCallDialog
+          number={
+            rowTestCallModal
+              ? {
+                  id: rowTestCallModal.routing.id,
+                  label: rowTestCallModal.routing.label,
+                  phoneNumber: rowTestCallModal.routing.phoneNumber,
+                  country: rowTestCallModal.routing.country,
+                  provider: rowTestCallModal.routing.provider,
+                  inboundOutbound: rowTestCallModal.direction === "outbound" ? "Outbound" : "Inbound",
+                  priority: rowTestCallModal.routing.priority,
+                  processes: rowTestCallModal.routing.processes,
+                  isTest: Boolean(rowTestCallModal.routing.isTest),
+                  status: rowTestCallModal.routing.status,
+                }
+              : null
+          }
+          onClose={() => setRowTestCallModal(null)}
+        />
 
         {/* Unified Add / Buy Number Drawer */}
         <AddOrBuyNumberDrawer

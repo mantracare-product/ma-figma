@@ -92,7 +92,7 @@ const AdminPlans = withLazy(() => import("./pages/admin/AdminPlans"));
 const AdminBilling = withLazy(() => import("./pages/admin/AdminBilling"));
 const AdminProductsServices = withLazy(() => import("./pages/admin/AdminProductsServices"));
 const AdminKnowledgeBase = withLazy(() => import("./pages/admin/AdminKnowledgeBase"));
-const AdminHowItWorks = withLazy(() => import("./pages/admin/AdminHowItWorks"));
+const AdminIntegrations = withLazy(() => import("./pages/admin/AdminIntegrations"));
 const AdminFeatureUpgrades = withLazy(() => import("./pages/admin/AdminFeatureUpgrades"));
 const AdminIntegrationRequests = withLazy(() => import("./pages/admin/AdminIntegrationRequests"));
 const AdminSupportTickets = withLazy(() => import("./pages/admin/AdminSupportTickets"));
@@ -337,7 +337,7 @@ export const router = createBrowserRouter([
           { path: "industry-services", Component: AdminProductsServices },
           { path: "knowledge-base", Component: AdminKnowledgeBase },
           { path: "knowledge", Component: AdminKnowledgeBase },
-          { path: "how-it-works", Component: AdminHowItWorks },
+          { path: "how-it-works", element: <Navigate to="/admin/feature-upgrades" replace /> },
           { path: "feature-upgrades", Component: AdminFeatureUpgrades },
           { path: "support/tickets", Component: AdminSupportTickets },
           { path: "support/chats", Component: AdminSupportChats },
@@ -359,6 +359,7 @@ export const router = createBrowserRouter([
           { path: "telephony/calls", element: <Navigate to="/admin/integrations/telephony?tab=providers" replace /> },
           { path: "telephony", element: <Navigate to="/admin/integrations/telephony" replace /> },
           { path: "integrations/telephony-providers", element: <Navigate to="/admin/integrations/telephony?tab=providers" replace /> },
+          { path: "integrations", Component: AdminIntegrations },
           { path: "integrations/telephony", Component: AdminTelephony },
           { path: "product-analytics/overview", Component: AdminAnalyticsOverview },
           { path: "product-analytics/calls", Component: AdminAnalyticsCalls },

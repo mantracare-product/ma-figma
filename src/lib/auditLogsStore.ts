@@ -35,6 +35,7 @@ export type AuditModule =
   | "Roles"
   | "Templates"
   | "Tasks"
+  | "Integrations"
   | "Integration Requests";
 
 export interface AuditLogEntry {
