@@ -28,7 +28,11 @@ import {
   PanelRightOpen,
   ChevronRight,
   ChevronLeft,
+  FileDown,
 } from "lucide-react";
+import { exportCms1500Pdf } from "../../../lib/cms1500Pdf";
+import { exportIndiaClaimPdf } from "../../../lib/indiaClaimPdf";
+import { useClaimAccess } from "../../../lib/claimAccess";
 import {
   Claim,
   ClaimStatus,
@@ -40,6 +44,7 @@ import {
   moveClaimToStage,
   submitClaimElectronically,
   CLAIMS_CHANGED_EVENT,
+  claimMoney,
 } from "../../../lib/claimsStore";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
@@ -71,6 +76,9 @@ import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
 import { withRaisedStage } from "../../../lib/claimRaise";
 import ClaimTeamPanel from "./ClaimTeamPanel";
+import ClaimCodingCard from "./ClaimCodingCard";
+import ClaimSelfPanel from "./ClaimSelfPanel";
+import { workflowOfClaim, isMantraWorkflow } from "../../../lib/claimWorkflows";
 
 
 export interface ClaimDetailDrawerProps {
@@ -118,14 +126,12 @@ const DEFAULT_CLAIM_SECTIONS: OverviewSection[] = [
   },
   {
     id: "sec-clm-billing",
-    title: "Billing & Diagnosis (ICD-10 / CPT)",
+    title: "Billing & Diagnosis",
     description: "Diagnosis codes, procedure codes, prior auth, and billing provider",
     iconName: "table",
     source: "system",
     module: "claim",
     fieldKeys: [
-      "diagnosis_codes",
-      "procedure_codes",
       "provider_npi",
       "prior_auth_number",
       "allowed_amount",
@@ -196,7 +202,7 @@ export default function ClaimDetailDrawer({
   });
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"overview" | "documents" | "billing">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "documents">("overview");
   const [copiedId, setCopiedId] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
@@ -241,11 +247,14 @@ export default function ClaimDetailDrawer({
   }, [claim?.id]);
 
   // Insurance Process & Stages
-  const insuranceProcess: Process = useMemo(() => {
-    const procs = getStoredProcesses();
-    const insProcs = procs.filter((p) => p.entityType === "insurance");
-    return withRaisedStage(insProcs[0] || DEFAULT_ENTITY_PROCESSES.insurance);
-  }, []);
+  // The workflow this claim follows (clinic-managed or Mantra-managed) decides its stages
+  const insuranceProcess: Process = useMemo(
+    () => workflowOfClaim({ workflowId: liveClaim?.workflowId }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [liveClaim?.workflowId],
+  );
+  const mantraManaged = isMantraWorkflow(insuranceProcess);
+  const claimAccess = useClaimAccess();
 
   const claimStages: Stage[] = useMemo(() => {
     return insuranceProcess.stages || DEFAULT_ENTITY_PROCESSES.insurance.stages;
@@ -454,6 +463,10 @@ export default function ClaimDetailDrawer({
   // Stage Progression Handler with Required Fields Validation
   const handleStageSelect = (targetStage: Stage) => {
     if (!liveClaim || targetStage.id === currentClaimStage?.id) return;
+    if (mantraManaged) {
+      toast.info("Mantra moves this claim.");
+      return;
+    }
 
     const allClaimFields = getAllFields("claim");
     const mergedValues = {
@@ -506,10 +519,12 @@ export default function ClaimDetailDrawer({
         return;
       }
 
-      let list = getActivity(candidateIds, undefined, {
+      // The patient id is shared by all of a patient's claims, so keep only this claim's own entries
+      const mine = (l: any[]) => l.filter((x) => !x.claimId || x.claimId === liveClaim.id);
+      let list: any[] = mine(getActivity(candidateIds, undefined, {
         claimId: liveClaim.id,
         appointmentId: liveClaim.appointmentId ? String(liveClaim.appointmentId) : undefined,
-      });
+      }) as any[]);
 
       // If empty, populate baseline clinical and submission logs
       if (list.length === 0) {
@@ -529,23 +544,6 @@ export default function ClaimDetailDrawer({
           details: {
             primary: `Claim ${liveClaim.claimNumber} prepared for ${liveClaim.patientName}`,
             secondary: `Payer: ${liveClaim.payer?.name} · Total Billed: $${(liveClaim.totalCharge || 0).toFixed(2)}`,
-          },
-        });
-
-        // 2. Coverage Verified
-        appendActivity({
-          clientId: liveClaim.patientId || effectiveClientId,
-          claimId: liveClaim.id,
-          processId: insuranceProcess.id,
-          processName: insuranceProcess.name,
-          type: "document_generated" as any,
-          refId: liveClaim.id,
-          status: "completed",
-          createdBy: "system",
-          timestamp: new Date(baseTime + 180000).toISOString(),
-          details: {
-            primary: "Real-time 270/271 Eligibility Verified",
-            secondary: `Policy #${liveClaim.insuredId} verified active with ${liveClaim.payer?.name}`,
           },
         });
 
@@ -569,10 +567,10 @@ export default function ClaimDetailDrawer({
           },
         });
 
-        list = getActivity(candidateIds, undefined, {
+        list = mine(getActivity(candidateIds, undefined, {
           claimId: liveClaim.id,
           appointmentId: liveClaim.appointmentId ? String(liveClaim.appointmentId) : undefined,
-        });
+        }) as any[]);
       }
 
       setActivities(list as any);
@@ -758,6 +756,28 @@ export default function ClaimDetailDrawer({
               #{liveClaim.claimNumber.replace(/^#/, "")} · Insurance &amp; Claims
             </p>
           </div>
+          {!isCreateMode && liveClaim.region !== "IN" && claimAccess.canExport && (
+            <button
+              type="button"
+              onClick={() => exportCms1500Pdf(liveClaim)}
+              title="Download the CMS-1500 form as a PDF"
+              data-testid="export-cms1500"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <FileDown className="h-3.5 w-3.5" /> CMS-1500
+            </button>
+          )}
+          {!isCreateMode && liveClaim.region === "IN" && claimAccess.canExport && (
+            <button
+              type="button"
+              onClick={() => exportIndiaClaimPdf(liveClaim)}
+              title="Download a claim summary PDF for the insurer or TPA"
+              data-testid="export-india-claim"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <FileDown className="h-3.5 w-3.5" /> Claim form
+            </button>
+          )}
         </div>
 
         {/* ── Stage Progression Ribbon (Interactive Chevron) ── */}
@@ -802,19 +822,6 @@ export default function ClaimDetailDrawer({
             >
               Documents
               {activeTab === "documents" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("billing")}
-              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "billing"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
-                }`}
-              style={{ fontFamily: "Outfit, sans-serif" }}
-            >
-              CPT &amp; Diagnoses
-              {activeTab === "billing" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
             </button>
           </div>
 
@@ -882,7 +889,9 @@ export default function ClaimDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
-                  {!isCreateMode && liveClaim && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
+                  {!isCreateMode && liveClaim && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
+                  {!isCreateMode && liveClaim && !mantraManaged && !liveClaim.raisedAt && <ClaimSelfPanel claim={liveClaim} stages={claimStages} currentStage={currentClaimStage} />}
+                  {!isCreateMode && liveClaim && <ClaimCodingCard claim={liveClaim} readOnly={mantraManaged} onSaved={setLiveClaim} />}
                   <DraggableOverviewSections
                     mode="claim"
                     customFieldsModule="claim"
@@ -956,146 +965,6 @@ export default function ClaimDetailDrawer({
             </div>
           )}
 
-          {/* ─────────────────────────────────────────────────────────────
-              TAB 3: CPT & DIAGNOSES (Medical Coding & Charges Breakdown)
-             ───────────────────────────────────────────────────────────── */}
-          {activeTab === "billing" && (
-            <div className="p-6 space-y-6">
-              {/* Financials & Payer Summary Card */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Total Billed Charge
-                  </span>
-                  <span className="text-xl font-bold text-slate-900 mt-1 block" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    ${(liveClaim.totalCharge || 0).toFixed(2)}
-                  </span>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Allowed Amount
-                  </span>
-                  <span className="text-xl font-bold text-blue-600 mt-1 block" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    ${(liveClaim.totalCharge * 0.85).toFixed(2)}
-                  </span>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Amount Paid by Payer
-                  </span>
-                  <span className="text-xl font-bold text-emerald-600 mt-1 block" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    ${(liveClaim.amountPaid || 0).toFixed(2)}
-                  </span>
-                </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Patient Responsibility
-                  </span>
-                  <span className="text-xl font-bold text-amber-600 mt-1 block" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                    ${Math.max(0, (liveClaim.totalCharge * 0.85) - (liveClaim.amountPaid || 0)).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-
-              {/* Itemized CPT Procedure Codes Table */}
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-                <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
-                  <h3 className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    Itemized Service Lines (CMS-1500 Box 24)
-                  </h3>
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    {(liveClaim.lines || []).length} Service Codes
-                  </span>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/80 text-slate-500 font-semibold border-b border-slate-100">
-                      <tr>
-                        <th className="py-2.5 px-4">Date</th>
-                        <th className="py-2.5 px-4">CPT / HCPCS</th>
-                        <th className="py-2.5 px-4">Description</th>
-                        <th className="py-2.5 px-4 text-center">Diag Ptr</th>
-                        <th className="py-2.5 px-4 text-center">Units</th>
-                        <th className="py-2.5 px-4 text-right">Charge Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {(liveClaim.lines || []).length === 0 ? (
-                        <tr>
-                          <td colSpan={6} className="py-8 text-center text-slate-400 text-xs">
-                            No service lines added yet. Enter procedure codes in Overview or CMS-1500 form.
-                          </td>
-                        </tr>
-                      ) : (
-                        (liveClaim.lines || []).map((line, idx) => (
-                          <tr key={line.id || idx} className="hover:bg-slate-50/50">
-                            <td className="py-3 px-4 font-medium text-slate-600">{line.serviceDate}</td>
-                            <td className="py-3 px-4 font-mono font-bold text-blue-600">{line.cptCode}</td>
-                            <td className="py-3 px-4 text-slate-700 max-w-xs truncate">{line.description}</td>
-                            <td className="py-3 px-4 text-center font-mono font-semibold text-slate-500">{line.diagnosisPointer}</td>
-                            <td className="py-3 px-4 text-center font-medium text-slate-600">{line.units}</td>
-                            <td className="py-3 px-4 text-right font-mono font-semibold text-slate-900">${(line.chargeAmount || 0).toFixed(2)}</td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Diagnosis Codes List */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                <h3 className="text-xs font-bold text-slate-800 mb-3" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Primary & Secondary Diagnoses (ICD-10)
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {(liveClaim.diagnosisCodes || []).length === 0 ? (
-                    <div className="col-span-2 py-6 text-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-lg">
-                      No diagnosis codes added yet. Enter ICD-10 codes in the Overview tab.
-                    </div>
-                  ) : (
-                    (liveClaim.diagnosisCodes || []).map((diag, i) => (
-                      <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-slate-100 bg-slate-50/50">
-                        <span className="w-6 h-6 rounded-md bg-blue-100 text-blue-700 font-bold font-mono text-xs flex items-center justify-center shrink-0">
-                          {diag.pointer}
-                        </span>
-                        <div className="min-w-0">
-                          <span className="font-mono text-xs font-bold text-slate-900 block">{diag.code}</span>
-                          <span className="text-[11px] text-slate-500 truncate block">{diag.description}</span>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              {/* Clearinghouse & EDI 837P Transmission Information */}
-              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-                <h3 className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  Clearinghouse EDI 837P Electronic Gateway
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">Submission Method</span>
-                    <span className="font-semibold text-slate-700 mt-0.5 block">{liveClaim.submissionMethod === "clearinghouse" ? "Electronic EDI 837P" : "Manual CMS-1500"}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">Tracking ID</span>
-                    <span className="font-mono font-semibold text-slate-800 mt-0.5 block">{liveClaim.clearinghouseTrackingId || "Pending Transmission"}</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">EDI Control #</span>
-                    <span className="font-mono font-semibold text-slate-800 mt-0.5 block">{liveClaim.ediControlNumber || "000049219"}</span>
-                  </div>
-                </div>
-                {liveClaim.clearinghouseNotes && (
-                  <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-                    {liveClaim.clearinghouseNotes}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
         </div>
 
         {isCreateMode && (

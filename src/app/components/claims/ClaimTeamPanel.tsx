@@ -27,13 +27,13 @@ const DEMO_ASKS = [
 
 /** Where the claim is, in one sentence a clinic person would say. */
 function headline(c: Claim, open: number): { title: string; sub: string; tone: string } {
-  if (open > 0) return { title: "The claims team needs something from you", sub: "Answer below and they carry on.", tone: "amber" };
-  if (c.status === "Paid") return { title: "Insurer has paid", sub: `${claimMoney(c, c.amountPaid || c.totalCharge)} received.`, tone: "emerald" };
-  if (c.status === "Rejected" || c.status === "Denied") return { title: "Insurer rejected this claim", sub: "The claims team is deciding whether to appeal.", tone: "red" };
-  if (c.status === "Submitted") return { title: "With the insurer", sub: "The claims team submitted it and is tracking the reply.", tone: "blue" };
-  if (c.status === "Under Review") return { title: "Insurer is reviewing", sub: "The claims team will chase if it goes quiet.", tone: "blue" };
-  if (c.status === "Accepted") return { title: "Cover verified", sub: "The claims team is preparing to submit.", tone: "violet" };
-  return { title: "With the claims team", sub: "They are checking the file. Nothing is needed from you right now.", tone: "violet" };
+  if (open > 0) return { title: "Mantra needs your input", sub: "", tone: "amber" };
+  if (c.status === "Paid") return { title: "Paid", sub: `${claimMoney(c, c.amountPaid || c.totalCharge)} received`, tone: "emerald" };
+  if (c.status === "Rejected" || c.status === "Denied") return { title: "Rejected", sub: "Mantra is reviewing an appeal", tone: "red" };
+  if (c.status === "Submitted") return { title: "With the insurer", sub: "", tone: "blue" };
+  if (c.status === "Under Review") return { title: "Insurer reviewing", sub: "", tone: "blue" };
+  if (c.status === "Accepted") return { title: "Cover verified", sub: "", tone: "violet" };
+  return { title: "With Mantra", sub: "Nothing needed from you", tone: "violet" };
 }
 
 const TONES: Record<string, string> = {
@@ -65,11 +65,9 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
         <div className="flex items-center justify-between gap-6">
           <div>
             <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Users className="h-4 w-4 text-[#1456f0]" /> Not with the claims team yet
+              <Users className="h-4 w-4 text-[#1456f0]" /> Not raised yet
             </p>
-            <p className="mt-1 text-sm text-slate-500">
-              {readiness.done} of {readiness.total} details complete. Raise it and the team takes over; they ask for anything missing.
-            </p>
+            <p className="mt-0.5 text-xs text-slate-500">{readiness.done}/{readiness.total} details</p>
           </div>
           <button
             type="button"
@@ -79,7 +77,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
             }}
             className="h-10 shrink-0 rounded-lg bg-[#1456f0] px-4 text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
           >
-            Raise to Claims Team
+            Raise to Mantra
           </button>
         </div>
       </div>
@@ -94,7 +92,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
       <div className={"flex items-center justify-between gap-4 rounded-2xl border p-5 " + TONES[h.tone]}>
         <div>
           <p className="text-base font-semibold">{h.title}</p>
-          <p className="mt-0.5 text-sm opacity-80">{h.sub}</p>
+          {h.sub && <p className="mt-0.5 text-sm opacity-80">{h.sub}</p>}
           <p className="mt-2 text-xs opacity-70">
             {claimMoney(claim, claim.totalCharge)} · {claim.payer?.name} · raised {fmt(claim.raisedAt!)}
           </p>
@@ -124,7 +122,7 @@ export default function ClaimTeamPanel({ claim, stages }: { claim: Claim; stages
                 className="mt-2 text-xs text-slate-400 underline hover:text-slate-600 cursor-pointer"
                 onClick={() => respondToRequest(claim.id, r.id, undefined, "Done")}
               >
-                Mark as done without a file
+                Mark done
               </button>
             </div>
           </div>

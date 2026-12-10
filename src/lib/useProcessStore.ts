@@ -182,6 +182,11 @@ export interface Process {
   permissions?: ProcessPermissions;
   source?: "system" | "template" | "custom";
   draft?: boolean;
+  /**
+   * Insurance/claim workflows only. "self": the clinic works every stage itself (paid integrations optional).
+   * "mantra": Mantra's claims team works it; the clinic sees every stage but cannot move it. Default "self".
+   */
+  mode?: "self" | "mantra";
 }
 
 export function isProcessMatchingScope(

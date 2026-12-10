@@ -10,6 +10,9 @@ import {
   Eye,
   Settings as SettingsIcon,
   Download,
+  ChevronDown,
+  Check,
+  Coins,
 } from "lucide-react";
 import { toast } from "sonner";
 import Button from "../components/ui/Button";
@@ -28,8 +31,11 @@ import {
   claimMoney,
 } from "../../lib/claimsStore";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
-import { withRaisedStage, needsYou } from "../../lib/claimRaise";
+import { needsYou } from "../../lib/claimRaise";
+import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim, migrateLegacyRaisedClaims } from "../../lib/claimWorkflows";
+import { getCredits, CREDITS_CHANGED_EVENT } from "../../lib/claimCredits";
 import CreateClaimDrawer from "../components/claims/CreateClaimDrawer";
+import ClaimCreditsDrawer from "../components/claims/ClaimCreditsDrawer";
 import ClaimSubmissionModal from "../components/claims/ClaimSubmissionModal";
 import ClaimStatusModal from "../components/claims/ClaimStatusModal";
 import CMS1500Modal from "../components/claims/CMS1500Modal";
@@ -42,7 +48,7 @@ import { useFieldRegistry } from "../context/FieldRegistryContext";
 
 export default function Claims() {
   const navigate = useNavigate();
-  const [claims, setClaims] = useState<Claim[]>([]);
+  const [allClaims, setClaims] = useState<Claim[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatusTab, setSelectedStatusTab] = useState<string>("all");
   const [selectedPayerFilter, setSelectedPayerFilter] = useState<string>("all");
@@ -107,11 +113,16 @@ export default function Claims() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search]);
 
-  const insuranceProcesses = useMemo(() => {
-    const procs = getStoredProcesses();
-    const list = procs.filter((p) => p.entityType === "insurance");
-    return (list.length > 0 ? list : [DEFAULT_ENTITY_PROCESSES.insurance]).map(withRaisedStage);
-  }, [storeTick]);
+  // The clinic's own workflows (self-managed) plus Mantra's system workflows (Mantra-managed)
+  const insuranceProcesses = useMemo(() => getClaimWorkflows(), [storeTick]);
+  const [showWorkflowMenu, setShowWorkflowMenu] = useState(false);
+  const [showCredits, setShowCredits] = useState(false);
+  const [credits, setCredits] = useState(getCredits());
+  useEffect(() => {
+    const sync = () => setCredits(getCredits());
+    window.addEventListener(CREDITS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(CREDITS_CHANGED_EVENT, sync);
+  }, []);
 
   const [selectedProcessFilter, setSelectedProcessFilter] = useState<string>("");
 
@@ -127,7 +138,8 @@ export default function Claims() {
       );
       if (found) setSelectedProcessFilter(found.id);
     } else if (!procId && !procName && insuranceProcesses.length > 0) {
-      setSelectedProcessFilter(insuranceProcesses[0].id);
+      // Keep the user's pick; only fall back to the first workflow when nothing valid is selected
+      setSelectedProcessFilter((cur) => (cur && insuranceProcesses.some((p) => p.id === cur) ? cur : insuranceProcesses[0].id));
     }
   }, [location.search, insuranceProcesses]);
 
@@ -138,6 +150,13 @@ export default function Claims() {
     }
     return insuranceProcesses[0] || DEFAULT_ENTITY_PROCESSES.insurance;
   }, [insuranceProcesses, selectedProcessFilter]);
+
+  const mantraManaged = isMantraWorkflow(insuranceProcess);
+  // Each workflow shows only the claims that follow it
+  const claims = useMemo(
+    () => allClaims.filter((c) => workflowOfClaim(c, insuranceProcesses).id === insuranceProcess.id),
+    [allClaims, insuranceProcesses, insuranceProcess.id],
+  );
 
   // Modals state
   const [isCreateMode, setIsCreateMode] = useState(false);
@@ -156,6 +175,7 @@ export default function Claims() {
   };
 
   useEffect(() => {
+    migrateLegacyRaisedClaims();
     refreshClaims();
     const handleClaimsChanged = () => refreshClaims();
     window.addEventListener(CLAIMS_CHANGED_EVENT, handleClaimsChanged);
@@ -195,7 +215,13 @@ export default function Claims() {
 
     let newStatus: ClaimStatus = target.status;
     const lower = name.toLowerCase();
-    if (lower.includes("paid")) newStatus = "Paid";
+    const BY_CATEGORY: Record<string, ClaimStatus> = {
+      draft: "Draft", verified_coverage: "Accepted", preauth: "Ready to Submit", ready: "Ready to Submit",
+      submitted: "Submitted", in_review: "Under Review", paid: "Paid", denied: "Rejected", failed: "Rejected",
+    };
+    const byCat = stageObj?.systemCategory ? BY_CATEGORY[stageObj.systemCategory] : undefined;
+    if (byCat) newStatus = byCat;
+    else if (lower.includes("paid")) newStatus = "Paid";
     else if (lower.includes("accept") || lower.includes("verified")) newStatus = "Accepted";
     else if (lower.includes("submit")) newStatus = "Submitted";
     else if (lower.includes("review")) newStatus = "Under Review";
@@ -218,6 +244,10 @@ export default function Claims() {
   const handleStageChange = (claimId: string, stageId: string, stageName?: string) => {
     const target = claims.find((c) => c.id === claimId);
     if (!target) return;
+    if (mantraManaged) {
+      toast.info("Mantra moves this claim.");
+      return;
+    }
     const stageObj = insuranceProcess.stages.find((s) => s.id === stageId);
     const name = stageName || stageObj?.name || stageId;
 
@@ -262,16 +292,26 @@ export default function Claims() {
     executeStageChange(target, stageId, name);
   };
 
+  // The stage of this workflow a claim is in
+  const stageOf = (claim: Claim): Stage | undefined => {
+    const stages = insuranceProcess.stages;
+    const key = (claim.currentStageId || "").trim().toLowerCase();
+    if (key) {
+      const hit = stages.find(
+        (s) => s.id.toLowerCase() === key || s.name.toLowerCase() === key || (claim.statusLabel && s.name.toLowerCase() === claim.statusLabel.toLowerCase()),
+      );
+      if (hit) return hit;
+    }
+    return stages.find((s) => s.systemCategory === claim.status || s.name.toLowerCase() === (claim.status || "").toLowerCase()) || stages[0];
+  };
+
   // Filtered claims
   const filteredClaims = useMemo(() => {
     return claims.filter((claim) => {
       // Tab filter
       if (selectedStatusTab === "needs_you" && !needsYou(claim)) return false;
-      if (selectedStatusTab === "ready" && claim.status !== "Ready to Submit") return false;
-      if (selectedStatusTab === "submitted" && !["Submitted", "Under Review"].includes(claim.status)) return false;
-      if (selectedStatusTab === "accepted" && claim.status !== "Accepted") return false;
-      if (selectedStatusTab === "paid" && claim.status !== "Paid") return false;
-      if (selectedStatusTab === "draft" && claim.status !== "Draft") return false;
+      if (selectedStatusTab.startsWith("cat:") && (stageOf(claim)?.stageCategory || "in_progress") !== selectedStatusTab.slice(4)) return false;
+      if (selectedStatusTab.startsWith("stage:") && stageOf(claim)?.id !== selectedStatusTab.slice(6)) return false;
 
       // Payer filter
       if (selectedPayerFilter !== "all" && claim.payer.name !== selectedPayerFilter) return false;
@@ -295,24 +335,19 @@ export default function Claims() {
 
       return true;
     });
-  }, [claims, selectedStatusTab, selectedPayerFilter, searchQuery]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claims, selectedStatusTab, selectedPayerFilter, searchQuery, insuranceProcess]);
 
-  // Statistics for tab counts
-  const stats = useMemo(() => {
-    const totalCount = claims.length;
-    const paidCount = claims.filter((c) => c.status === "Paid").length;
-    const readyCount = claims.filter((c) => c.status === "Ready to Submit").length;
-    const submittedCount = claims.filter((c) => ["Submitted", "Under Review", "Accepted"].includes(c.status)).length;
-    const draftCount = claims.filter((c) => c.status === "Draft").length;
-
-    return {
-      totalCount,
-      paidCount,
-      readyCount,
-      submittedCount,
-      draftCount,
-    };
-  }, [claims]);
+  // Tab counts come from the selected workflow's own stages
+  const catCount = (cat: string) => claims.filter((c) => (stageOf(c)?.stageCategory || "in_progress") === cat).length;
+  const statusOptions = [
+    { label: `All claims (${claims.length})`, value: "all" },
+    { label: `Needs you (${claims.filter(needsYou).length})`, value: "needs_you" },
+    ...insuranceProcess.stages.map((st) => ({
+      label: `${st.name} (${claims.filter((c) => stageOf(c)?.id === st.id).length})`,
+      value: `stage:${st.id}`,
+    })),
+  ];
 
   // Unique payers for filter dropdown
   const uniquePayers = useMemo(() => {
@@ -357,7 +392,7 @@ export default function Claims() {
         {/* Top Header */}
         <PageHeader
           title={isProcessFixed && insuranceProcess.name ? insuranceProcess.name : "Insurance & Claims"}
-          subtitle={isProcessFixed && insuranceProcess.name ? `Manage ${insuranceProcess.name} lifecycle` : "Create a claim from a visit, raise it to the claims team, and follow it through the stages below. Open any claim to see what the team needs from you."}
+          subtitle={isProcessFixed && insuranceProcess.name ? `Manage ${insuranceProcess.name} lifecycle` : "Track every claim from visit to payment."}
         />
 
         {/* Filter and Search Bar powered by PageTopBar */}
@@ -372,7 +407,7 @@ export default function Claims() {
           filterPresets={[
             {
               id: "all",
-              label: "All Claims",
+              label: "All claims",
               count: claims.length,
               isActive: selectedStatusTab === "all",
               onClick: () => {
@@ -391,42 +426,32 @@ export default function Claims() {
               },
             },
             {
-              id: "ready",
-              label: "Ready to Submit",
-              count: stats.readyCount,
-              isActive: selectedStatusTab === "ready",
+              id: "cat:in_progress",
+              label: "In progress",
+              count: catCount("in_progress"),
+              isActive: selectedStatusTab === "cat:in_progress",
               onClick: () => {
-                setSelectedStatusTab("ready");
+                setSelectedStatusTab("cat:in_progress");
                 setCurrentPage(1);
               },
             },
             {
-              id: "submitted",
-              label: "Submitted & Review",
-              count: stats.submittedCount,
-              isActive: selectedStatusTab === "submitted",
+              id: "cat:success",
+              label: "Completed",
+              count: catCount("success"),
+              isActive: selectedStatusTab === "cat:success",
               onClick: () => {
-                setSelectedStatusTab("submitted");
+                setSelectedStatusTab("cat:success");
                 setCurrentPage(1);
               },
             },
             {
-              id: "paid",
-              label: "Paid Claims",
-              count: stats.paidCount,
-              isActive: selectedStatusTab === "paid",
+              id: "cat:lost",
+              label: "Rejected",
+              count: catCount("lost"),
+              isActive: selectedStatusTab === "cat:lost",
               onClick: () => {
-                setSelectedStatusTab("paid");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "draft",
-              label: "Drafts",
-              count: stats.draftCount,
-              isActive: selectedStatusTab === "draft",
-              onClick: () => {
-                setSelectedStatusTab("draft");
+                setSelectedStatusTab("cat:lost");
                 setCurrentPage(1);
               },
             },
@@ -452,14 +477,7 @@ export default function Claims() {
                 setSelectedStatusTab(val || "all");
                 setCurrentPage(1);
               },
-              options: [
-                { label: `All Claims (${claims.length})`, value: "all" },
-                { label: `Needs you (${claims.filter(needsYou).length})`, value: "needs_you" },
-                { label: `Ready to Submit (${stats.readyCount})`, value: "ready" },
-                { label: `Submitted & Review (${stats.submittedCount})`, value: "submitted" },
-                { label: `Paid (${stats.paidCount})`, value: "paid" },
-                { label: `Drafts (${stats.draftCount})`, value: "draft" },
-              ],
+              options: statusOptions,
             },
             {
               id: "payer",
@@ -487,11 +505,9 @@ export default function Claims() {
                 className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                <option value="all">All Claims ({claims.length})</option>
-                <option value="ready">Ready to Submit ({stats.readyCount})</option>
-                <option value="submitted">Submitted & Review ({stats.submittedCount})</option>
-                <option value="paid">Paid ({stats.paidCount})</option>
-                <option value="draft">Drafts ({stats.draftCount})</option>
+                {statusOptions.map((o) => (
+                  <option key={o.value} value={o.value}>{o.label}</option>
+                ))}
               </select>
 
               <select
@@ -510,33 +526,63 @@ export default function Claims() {
                   </option>
                 ))}
               </select>
+            </div>
+          }
+          leftElement={
+            <div className="relative shrink-0">
               {isProcessFixed ? (
                 <div
-                  className="h-[36px] flex items-center px-3 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 select-none shadow-2xs cursor-default"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 select-none cursor-default"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Fixed workflow: ${insuranceProcess.name}`}
                 >
-                  <span className="truncate max-w-[160px]">{insuranceProcess.name}</span>
+                  <span className="truncate max-w-[220px]">{insuranceProcess.name}</span>
                 </div>
               ) : (
-                insuranceProcesses.length > 1 && (
-                  <select
-                    value={selectedProcessFilter || insuranceProcesses[0].id}
-                    onChange={(e) => {
-                      const newId = e.target.value;
-                      setSelectedProcessFilter(newId);
-                      setCurrentPage(1);
-                    }}
-                    className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowWorkflowMenu((v) => !v)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
+                    title="Select claim workflow"
+                    data-testid="claim-workflow-select"
                   >
-                    {insuranceProcesses.map((proc) => (
-                      <option key={proc.id} value={proc.id}>
-                        {proc.name}
-                      </option>
-                    ))}
-                  </select>
-                )
+                    <span className="truncate max-w-[220px] font-semibold text-gray-800">{insuranceProcess.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                  </button>
+                  {showWorkflowMenu && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setShowWorkflowMenu(false)} />
+                      <div className="absolute top-full left-0 mt-1.5 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                        {insuranceProcesses.map((proc) => {
+                          const active = proc.id === insuranceProcess.id;
+                          const mantra = isMantraWorkflow(proc);
+                          return (
+                            <button
+                              key={proc.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedProcessFilter(proc.id);
+                                setSelectedStatusTab("all");
+                                setCurrentPage(1);
+                                setShowWorkflowMenu(false);
+                              }}
+                              className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${active ? "bg-blue-50/80 text-blue-600 font-semibold" : "text-gray-700 hover:bg-gray-50"}`}
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                            >
+                              <span className="truncate">{proc.name}</span>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${mantra ? "bg-violet-50 text-violet-700" : "bg-slate-100 text-slate-600"}`}>
+                                {mantra ? "Mantra managed" : "You manage"}
+                              </span>
+                              {active && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                </>
               )}
             </div>
           }
@@ -550,6 +596,19 @@ export default function Claims() {
           }}
           afterPrimaryAction={
             <div className="flex items-center gap-2">
+              {!mantraManaged && (
+                <Tooltip text="Credits pay for one-click steps like eligibility checks and claim submission">
+                  <button
+                    type="button"
+                    onClick={() => setShowCredits(true)}
+                    className="h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                    data-testid="credits-chip"
+                  >
+                    <Coins className="w-3.5 h-3.5 text-amber-500" /> {credits} credits
+                  </button>
+                </Tooltip>
+              )}
               <Tooltip text="Export Claims">
                 <button
                   type="button"
@@ -565,11 +624,14 @@ export default function Claims() {
                 entityType="insurance"
                 processId={insuranceProcess.id}
                 processName={insuranceProcess.name}
+                readOnly={insuranceProcess.source === "system"}
                 buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
               />
             </div>
           }
         />
+
+        <ClaimCreditsDrawer isOpen={showCredits} onClose={() => setShowCredits(false)} />
 
         {/* Unified DataExportModal */}
         <DataExportModal
@@ -665,7 +727,7 @@ export default function Claims() {
                       currentStageId={claim.currentStageId || matchedStage?.id}
                       stages={insuranceProcess.stages}
                       onStatusChange={(stageId, stageName) => handleStageChange(claim.id, stageId, stageName)}
-                      interactive={true}
+                      interactive={!mantraManaged}
                       claimId={claim.id}
                     />
                   </div>
@@ -725,17 +787,13 @@ export default function Claims() {
               icon: <Pencil className="w-3.5 h-3.5" />,
               onClick: (claim) => handleEditClaim(claim),
             },
-            {
-              label: "Submit / View Status",
+            // Already-sent claims keep their transmission status; unsent ones go straight to the form below
+            ...(mantraManaged ? [] : [{
+              label: "View Status",
               icon: <Send className="w-3.5 h-3.5" />,
-              onClick: (claim) => {
-                if (["Ready to Submit", "Draft"].includes(claim.status)) {
-                  setActiveSubmissionClaim(claim);
-                } else {
-                  setActiveStatusClaim(claim);
-                }
-              },
-            },
+              onClick: (claim: Claim) => setActiveStatusClaim(claim),
+              hidden: (claim: Claim) => ["Ready to Submit", "Draft"].includes(claim.status),
+            }]),
             {
               label: "View CMS-1500 Form",
               icon: <Eye className="w-3.5 h-3.5" />,
@@ -788,10 +846,15 @@ export default function Claims() {
           initialAppointmentId={createSeed.appointmentId}
           initialClientId={createSeed.clientId}
           initialInvoiceId={createSeed.invoiceId}
+          initialWorkflowId={insuranceProcess.id}
           onClaimCreated={(c, autoOpenSubmit) => {
             refreshClaims();
+            // Follow the claim into its workflow so it is visible
+            const wf = workflowOfClaim(c, insuranceProcesses);
+            if (wf.id !== insuranceProcess.id) setSelectedProcessFilter(wf.id);
             if (autoOpenSubmit) {
-              setActiveSubmissionClaim(c);
+              // "Submit it yourself" goes straight to the CMS-1500 form (preview only, nothing is marked submitted)
+              setActiveCMS1500Claim(c);
             } else {
               // Show the new claim in its pipeline stage via the detail drawer
               setSelectedClaimForDetail(c);

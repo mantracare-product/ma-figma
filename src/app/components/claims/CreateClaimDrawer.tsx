@@ -34,9 +34,11 @@ import { loadServices, Service } from "../../../lib/servicesStore";
 import { getScribeSessions, ScribeSession } from "../../../lib/scribeSessionStore";
 import { getICDCodeItem } from "../../../lib/icdCodes";
 import { getCPTCodeOption } from "../../../lib/cptCodes";
+import { INDIA_PROCEDURES } from "../../../lib/indiaProcedures";
 import { useClients } from "../../../lib/clientsStore";
 import { useInvoices } from "../../context/InvoiceContext";
 import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
+import { defaultWorkflowFor, getClaimWorkflows, isMantraWorkflow, workflowOfClaim } from "../../../lib/claimWorkflows";
 import { toast } from "sonner";
 import ClaimDocSlots from "./ClaimDocSlots";
 import { claimServiceText } from "../../../lib/claimDocs";
@@ -51,12 +53,15 @@ interface CreateClaimDrawerProps {
   initialPatientName?: string;
   initialInsurance?: { payerId: string; policyNo: string; region: "IN" | "US" };
   claimToEdit?: Claim | null;
+  /** The workflow selected on the Claims page; decides the default "who works it" choice. */
+  initialWorkflowId?: string;
 }
 
 export default function CreateClaimDrawer({
   isOpen,
   onClose,
   onClaimCreated,
+  initialWorkflowId,
   initialAppointmentId,
   initialClientId,
   initialInvoiceId,
@@ -87,6 +92,20 @@ export default function CreateClaimDrawer({
   // Payer
   const [region, setRegion] = useState<"IN" | "US">(() => (localStorage.getItem("mantra_claim_region") as "IN" | "US") || "IN");
   const [claimType, setClaimType] = useState<"Cashless" | "Reimbursement">("Cashless");
+  // Who works the claim: Mantra's claims team, or the clinic itself. Decides the workflow (stages).
+  const allWorkflows = useMemo(() => getClaimWorkflows(), [isOpen]);
+  const [handledBy, setHandledBy] = useState<"mantra" | "self">("mantra");
+  useEffect(() => {
+    if (!isOpen) return;
+    const existing = claimToEdit ? workflowOfClaim(claimToEdit, allWorkflows) : allWorkflows.find((p) => p.id === initialWorkflowId);
+    setHandledBy(existing ? (isMantraWorkflow(existing) ? "mantra" : "self") : "mantra");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialWorkflowId, claimToEdit?.id]);
+  const chosenWorkflow = handledBy === "mantra"
+    ? defaultWorkflowFor(region === "IN" ? claimType : undefined, allWorkflows)
+    : defaultWorkflowFor(region === "IN" ? claimType : undefined, allWorkflows, "self");
+  // Once a claim is raised the workflow is fixed (switching mid-claim comes later)
+  const workflowLocked = !!claimToEdit?.raisedAt;
   const [preauthRef, setPreauthRef] = useState("");
   const [packageName, setPackageName] = useState("");
   const [selectedPayerId, setSelectedPayerId] = useState(() => (region === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0].id);
@@ -94,6 +113,9 @@ export default function CreateClaimDrawer({
     setRegion(r);
     localStorage.setItem("mantra_claim_region", r);
     setSelectedPayerId((r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0].id);
+    // CPT is a US code set and the two ICD editions differ, so clear codes carried over from the other region
+    setLines((ls) => ls.map((l) => (r === "IN" && /^\d{5}$/.test(l.cptCode) ? { ...l, cptCode: "" } : l)));
+    setDiagnoses((ds) => ds.map((d) => (r === "IN" && d.code && !getICDCodeItem(d.code, "IN") ? { ...d, code: "" } : d)));
   };
   const [insuredId, setInsuredId] = useState("");
   const [groupNumber, setGroupNumber] = useState("");
@@ -253,6 +275,12 @@ export default function CreateClaimDrawer({
     const appt = directApptObj || appointmentsList.find((a) => String(a.id) === String(aptId));
     if (!appt) return;
 
+    // A workflow can be assigned to services (in the workflow editor). If this visit's service is one, follow it.
+    if (!workflowLocked && appt.serviceId != null) {
+      const routed = allWorkflows.find((p) => p.assignedServiceIds?.some((id) => String(id) === String(appt.serviceId)));
+      if (routed) setHandledBy(isMantraWorkflow(routed) ? "mantra" : "self");
+    }
+
     if (appt.clientName) setPatientName(appt.clientName);
     if (appt.clientPhone) setPatientPhone(appt.clientPhone);
     if (appt.clientId) {
@@ -326,8 +354,8 @@ export default function CreateClaimDrawer({
       const allServices = loadServices();
       const matchedService = allServices.find((s) => s.id === Number(appt.serviceId) || s.name.toLowerCase() === (appt.serviceName || "").toLowerCase());
       if (matchedService) {
-        const cpt = matchedService.cptCode || "99213";
-        const cptOpt = getCPTCodeOption(cpt);
+        const cpt = isIN ? "" : matchedService.cptCode || "99213";
+        const cptOpt = cpt ? getCPTCodeOption(cpt) : undefined;
         setLines([
           {
             id: "line-" + Date.now(),
@@ -368,8 +396,8 @@ export default function CreateClaimDrawer({
         const matchedService = allServices.find(
           (s) => s.name.toLowerCase() === (li.name || "").toLowerCase()
         );
-        const cpt = matchedService?.cptCode || (li.name?.toLowerCase().includes("therapy") ? "90834" : li.name?.toLowerCase().includes("consult") ? "99213" : "99214");
-        const cptOpt = getCPTCodeOption(cpt);
+        const cpt = isIN ? "" : matchedService?.cptCode || (li.name?.toLowerCase().includes("therapy") ? "90834" : li.name?.toLowerCase().includes("consult") ? "99213" : "99214");
+        const cptOpt = cpt ? getCPTCodeOption(cpt) : undefined;
         return {
           id: "line-" + Date.now() + "-" + idx,
           serviceDate: sDate,
@@ -388,7 +416,7 @@ export default function CreateClaimDrawer({
   // Diagnosis handlers
   const handleDiagnosisCodeChange = (index: number, code: string) => {
     const updated = [...diagnoses];
-    const icdOpt = getICDCodeItem(code);
+    const icdOpt = getICDCodeItem(code, region);
     updated[index] = {
       ...updated[index],
       code,
@@ -528,6 +556,11 @@ export default function CreateClaimDrawer({
         payer: selectedPayer,
         region,
         claimType: region === "IN" ? claimType : undefined,
+        workflowId: workflowLocked ? claimToEdit.workflowId : chosenWorkflow.id,
+        // Moved to another workflow before raising: start at that workflow's first stage
+        ...(!workflowLocked && claimToEdit.workflowId !== chosenWorkflow.id
+          ? { currentStageId: isMantraWorkflow(chosenWorkflow) ? "draft" : undefined, statusLabel: isMantraWorkflow(chosenWorkflow) ? "Draft" : undefined }
+          : {}),
         preauthRef: preauthRef.trim() || undefined,
         packageName: packageName.trim() || undefined,
         appointmentId: selectedAppointmentId || claimToEdit.appointmentId,
@@ -577,6 +610,8 @@ export default function CreateClaimDrawer({
       payer: selectedPayer,
       region,
       claimType: region === "IN" ? claimType : undefined,
+      workflowId: chosenWorkflow.id,
+      ...(isMantraWorkflow(chosenWorkflow) ? { currentStageId: "draft", statusLabel: "Draft" } : {}),
       preauthRef: preauthRef.trim() || undefined,
       packageName: packageName.trim() || undefined,
       appointmentId: selectedAppointmentId || undefined,
@@ -656,7 +691,7 @@ export default function CreateClaimDrawer({
             <h3 className="text-lg font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
               {claimToEdit ? `Edit claim ${claimToEdit.claimNumber}` : "New insurance claim"}
             </h3>
-            <p className="text-sm text-slate-500">Pick the visit and we fill in the rest. Check it, then raise it to the claims team.</p>
+            <p className="text-sm text-slate-500">Pick a visit to auto-fill.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="tablist" aria-label="Region">
@@ -683,7 +718,7 @@ export default function CreateClaimDrawer({
           {/* Form */}
           <div className="flex-1 overflow-y-auto px-8 py-7">
             <div className="mx-auto max-w-3xl space-y-9">
-              <Section n={1} title="Visit" hint="Choosing the visit fills in the patient, codes and charges.">
+              <Section n={1} title="Visit">
                 <div className="grid grid-cols-3 gap-4">
                   <Field label="Client">
                     <select value={selectedClientId} onChange={(e) => handleSelectClient(e.target.value)} className={input}>
@@ -741,19 +776,41 @@ export default function CreateClaimDrawer({
                   ) : (
                     <Field label="Group number"><input value={groupNumber} onChange={(e) => setGroupNumber(e.target.value)} placeholder="Optional" className={input} /></Field>
                   )}
+                  <div className="col-span-3">
+                    <p className="mb-1.5 text-xs font-medium text-slate-600">Handled by</p>
+                    <div className="grid grid-cols-2 gap-3" data-testid="handled-by">
+                      {([
+                        { id: "mantra", title: "Mantra", sub: "We handle it end to end" },
+                        { id: "self", title: "Me", sub: "I handle it, with paid shortcuts" },
+                      ] as const).map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          disabled={workflowLocked}
+                          onClick={() => setHandledBy(o.id)}
+                          aria-pressed={handledBy === o.id}
+                          className={"rounded-xl border p-3 text-left transition-colors " + (handledBy === o.id ? "border-[#1456f0] bg-blue-50/50" : "border-slate-200 bg-white hover:bg-slate-50") + (workflowLocked ? " opacity-60 cursor-not-allowed" : " cursor-pointer")}
+                        >
+                          <span className="block text-sm font-semibold text-slate-900">{o.title}</span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{o.sub}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {workflowLocked && <p className="mt-1.5 text-xs text-slate-400">Locked once raised.</p>}
+                  </div>
                   {isIN && claimType === "Cashless" && (
                     <Field label="Pre-auth reference"><input value={preauthRef} onChange={(e) => setPreauthRef(e.target.value)} placeholder="If the insurer has approved one" className={input} /></Field>
                   )}
                 </div>
               </Section>
 
-              <Section n={3} title="Diagnosis" hint="ICD-10. Filled from the AI scribe note when there is one.">
+              <Section n={3} title={isIN ? "Diagnosis (ICD-10)" : "Diagnosis (ICD-10-CM)"}>
                 <div className="space-y-2">
                   {diagnoses.map((diag, index) => (
                     <div key={diag.pointer} className="flex items-center gap-3">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-semibold text-slate-600">{diag.pointer}</span>
                       <div className="w-48 shrink-0">
-                        <ICDCodeInput value={diag.code} onChange={(code) => handleDiagnosisCodeChange(index, code)} placeholder="e.g. H25.11" />
+                        <ICDCodeInput region={region} value={diag.code} onChange={(code) => handleDiagnosisCodeChange(index, code)} placeholder={isIN ? "e.g. H25.1" : "e.g. H25.11"} />
                       </div>
                       <input
                         value={diag.description}
@@ -772,19 +829,24 @@ export default function CreateClaimDrawer({
                 </div>
               </Section>
 
-              <Section n={4} title={isIN ? "Treatment and charges" : "Services and charges"} hint={isIN ? "The procedure or package and what is being claimed." : "CPT codes and charges for this visit."}>
+              <Section n={4} title={isIN ? "Treatment and charges" : "Services and charges"}>
                 {isIN && (
                   <div className="mb-4 max-w-md">
                     <Field label="Package / procedure">
-                      <input value={packageName} onChange={(e) => setPackageName(e.target.value)} placeholder="e.g. Cataract surgery (phaco + IOL)" className={input} />
+                      <input list="in-procedures" value={packageName} onChange={(e) => setPackageName(e.target.value)} placeholder="e.g. Cataract surgery (phaco + IOL)" className={input} />
                     </Field>
                   </div>
+                )}
+                {isIN && (
+                  <datalist id="in-procedures">
+                    {INDIA_PROCEDURES.map((p) => <option key={p.name} value={p.name}>{p.category}</option>)}
+                  </datalist>
                 )}
                 <div className="overflow-hidden rounded-xl border border-slate-200">
                   <table className="w-full text-sm">
                     <thead className="bg-slate-50 text-left text-xs text-slate-500">
                       <tr>
-                        <th className="px-3 py-2 font-medium">{isIN ? "Item" : "CPT code"}</th>
+                        <th className="px-3 py-2 font-medium">{isIN ? "Package code" : "CPT code"}</th>
                         <th className="px-3 py-2 font-medium">Description</th>
                         <th className="w-20 px-3 py-2 font-medium">Qty</th>
                         <th className="w-32 px-3 py-2 text-right font-medium">{isIN ? "Rate (₹)" : "Charge ($)"}</th>
@@ -796,12 +858,12 @@ export default function CreateClaimDrawer({
                         <tr key={line.id} className="border-t border-slate-100 align-middle">
                           <td className="w-44 px-3 py-2">
                             {isIN ? (
-                              <input value={line.cptCode} onChange={(e) => handleLineChange(line.id, "cptCode", e.target.value)} placeholder="Code (optional)" className={input} />
+                              <input value={line.cptCode} onChange={(e) => handleLineChange(line.id, "cptCode", e.target.value)} placeholder="Insurer code (optional)" className={input} />
                             ) : (
                               <CPTCodeInput value={line.cptCode} onChange={(code) => handleLineChange(line.id, "cptCode", code)} placeholder="e.g. 99213" />
                             )}
                           </td>
-                          <td className="px-3 py-2"><input value={line.description} onChange={(e) => handleLineChange(line.id, "description", e.target.value)} placeholder="Service" className={input} /></td>
+                          <td className="px-3 py-2"><input list={isIN ? "in-procedures" : undefined} value={line.description} onChange={(e) => handleLineChange(line.id, "description", e.target.value)} placeholder={isIN ? "Procedure or item" : "Service"} className={input} /></td>
                           <td className="px-3 py-2"><input type="number" min="1" value={line.units} onChange={(e) => handleLineChange(line.id, "units", parseInt(e.target.value) || 1)} className={input} /></td>
                           <td className="px-3 py-2"><input type="number" value={line.chargeAmount} onChange={(e) => handleLineChange(line.id, "chargeAmount", parseFloat(e.target.value) || 0)} className={input + " text-right"} /></td>
                           <td className="px-2">
@@ -818,7 +880,7 @@ export default function CreateClaimDrawer({
                 </div>
               </Section>
 
-              <Section n={5} title="Doctor and hospital" hint="Filled from clinic settings.">
+              <Section n={5} title="Doctor and hospital">
                 <div className="grid grid-cols-3 gap-4">
                   <Field label="Treating doctor"><input value={renderingProviderName} onChange={(e) => setRenderingProviderName(e.target.value)} className={input} /></Field>
                   <Field label={isIN ? "Hospital" : "Billing provider"}><input value={billingProviderName} onChange={(e) => setBillingProviderName(e.target.value)} className={input} /></Field>
@@ -838,7 +900,7 @@ export default function CreateClaimDrawer({
                 </div>
               </Section>
 
-              <Section n={6} title="Documents" hint="What the claims team sends to the insurer with the claim.">
+              <Section n={6} title="Documents">
                 <ClaimDocSlots docs={documents} onChange={setDocuments} region={region} claimType={claimType} inPatient={inPatient} serviceText={claimServiceText({ packageName, lines, appointmentTitle: selectedAppointment?.title || selectedAppointment?.serviceName || claimToEdit?.appointmentTitle })} invoiceId={selectedInvoiceId || claimToEdit?.invoiceId} scribeSessionId={scribeSessionMatch?.id || claimToEdit?.scribeSessionId} />
               </Section>
             </div>
@@ -853,7 +915,7 @@ export default function CreateClaimDrawer({
               <p className="text-xs text-slate-500">{payer.name}{insuredId ? ` · ${insuredId}` : ""}</p>
 
               <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-900">Ready to raise</p>
+                <p className="text-sm font-semibold text-slate-900">Checklist</p>
                 <p className="text-sm text-slate-500">{readiness.done} of {readiness.total}</p>
               </div>
               <div className="mt-2 h-1.5 rounded-full bg-slate-200">
@@ -865,22 +927,32 @@ export default function CreateClaimDrawer({
                     {i.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-amber-400" />}
                     <span className={i.ok ? "text-slate-700" : "text-slate-900"}>
                       {i.label}
-                      {!i.ok && <span className="block text-xs text-slate-500">{i.hint}</span>}
+                      {!i.ok && i.hint && <span className="block text-xs text-slate-500">{i.hint}</span>}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-xs leading-relaxed text-slate-500">You can raise with items missing. The claims team will ask you for them, and you'll see it under Needs you.</p>
+              <p className="mt-5 text-xs text-slate-400">Missing items? Mantra will ask.</p>
             </div>
 
             <div className="space-y-2 border-t border-slate-200 bg-white p-5">
-              <button
-                type="button"
-                onClick={() => handleSave("Ready to Submit", false, true)}
-                className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
-              >
-                Raise to Claims Team
-              </button>
+              {handledBy === "mantra" ? (
+                <button
+                  type="button"
+                  onClick={() => handleSave("Ready to Submit", false, true)}
+                  className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+                >
+                  Raise to Mantra
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSave("Draft", false)}
+                  className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+                >
+                  Create claim
+                </button>
+              )}
               <div className="flex gap-2">
                 <button type="button" onClick={() => handleSave("Draft", false)} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Save draft</button>
                 <button type="button" onClick={onClose} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>

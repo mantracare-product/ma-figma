@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Activity, X, Sparkles } from "lucide-react";
-import { searchICDCodes, ICDCodeItem } from "../../../lib/icdCodes";
+import { searchICDCodes, ICDCodeItem, ICD_SYSTEM_LABEL, type IcdRegion } from "../../../lib/icdCodes";
 
 interface ICDCodeInputProps {
   value: string;
@@ -8,6 +8,8 @@ interface ICDCodeInputProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /** IN: WHO ICD-10. US: ICD-10-CM. Decides which list is searched. */
+  region?: IcdRegion;
 }
 
 export default function ICDCodeInput({
@@ -16,6 +18,7 @@ export default function ICDCodeInput({
   placeholder = "e.g. F41.1, H25.11, J20.9",
   className = "",
   disabled = false,
+  region = "US",
 }: ICDCodeInputProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -34,7 +37,7 @@ export default function ICDCodeInput({
   }, []);
 
   const effectiveQuery = searchQuery || value || "";
-  const suggestions = searchICDCodes(effectiveQuery);
+  const suggestions = searchICDCodes(effectiveQuery, 25, region);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const nextVal = e.target.value.toUpperCase();
@@ -95,7 +98,7 @@ export default function ICDCodeInput({
           <div className="px-3 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-xs">
             <span className="font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
               <Sparkles className="w-3 h-3 text-emerald-600" />
-              Standard ICD-10 Diagnosis Codes
+              {ICD_SYSTEM_LABEL[region]} diagnosis codes
             </span>
             <span className="text-[10px] text-slate-400 font-sans">
               {suggestions.length} matched
@@ -145,7 +148,7 @@ export default function ICDCodeInput({
               })
             ) : (
               <div className="p-4 text-center text-xs text-slate-400">
-                No matching ICD-10 codes found for &ldquo;{effectiveQuery}&rdquo;. You can still type and submit any custom ICD-10 code.
+                No match for &ldquo;{effectiveQuery}&rdquo;. You can type any {ICD_SYSTEM_LABEL[region]} code.
               </div>
             )}
           </div>

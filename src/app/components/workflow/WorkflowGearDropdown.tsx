@@ -47,6 +47,8 @@ export interface WorkflowGearDropdownProps {
   className?: string;
   buttonClassName?: string;
   align?: "start" | "end" | "center";
+  /** System workflows (managed by Mantra) cannot be edited by a clinic. */
+  readOnly?: boolean;
 }
 
 export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
@@ -56,6 +58,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
   className = "",
   buttonClassName,
   align = "end",
+  readOnly = false,
 }) => {
   const navigate = useNavigate();
   const {
@@ -309,6 +312,15 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
             className="w-52 p-1 rounded-xl shadow-lg border border-slate-200/90 bg-white z-[99999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
           >
             {/* 1. Edit workflow */}
+            {readOnly ? (
+              <DropdownMenuItem
+                disabled
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-400 rounded-lg outline-none"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                <span className="whitespace-nowrap">Managed by Mantra</span>
+              </DropdownMenuItem>
+            ) : (
             <DropdownMenuItem
               onClick={handleEditWorkflow}
               className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 hover:bg-slate-100 hover:text-slate-900 data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-900 rounded-lg cursor-pointer transition-colors outline-none"
@@ -316,6 +328,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="whitespace-nowrap">Edit workflow</span>
             </DropdownMenuItem>
+            )}
 
             {/* 2. Add to sidebar / Remove from sidebar */}
             {inSidebar ? (

@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { X, Printer, Download, ShieldCheck, FileText, CheckCircle2 } from "lucide-react";
 import { Claim } from "../../../lib/claimsStore";
 import Button from "../ui/Button";
+import { exportCms1500Pdf } from "../../../lib/cms1500Pdf";
 
 interface CMS1500ModalProps {
   claim: Claim | null;
@@ -81,13 +82,22 @@ export default function CMS1500Modal({ claim, isOpen, onClose }: CMS1500ModalPro
               Export JSON
             </Button>
             <Button
-              variant="primary"
+              variant="outline"
               size="sm"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 text-xs bg-red-600 hover:bg-red-700 text-white"
+              className="inline-flex items-center gap-1.5 text-xs text-slate-700"
             >
               <Printer className="w-3.5 h-3.5" />
-              Print CMS-1500
+              Print
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => exportCms1500Pdf(claim)}
+              className="inline-flex items-center gap-1.5 text-xs bg-red-600 hover:bg-red-700 text-white"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download PDF
             </Button>
             <button
               type="button"

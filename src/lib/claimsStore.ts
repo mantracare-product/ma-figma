@@ -96,6 +96,10 @@ export interface Claim {
   preauthRef?: string;
   packageName?: string;
   claimType?: "Cashless" | "Reimbursement";
+  /** The claim workflow this claim follows (decides stages and who works it). See claimWorkflows.ts. */
+  workflowId?: string;
+  /** When the insurer's payment was posted to the linked invoice. */
+  settledAt?: string;
 
   // Raised to Mantra's claims team (RCM.MA)
   raisedAt?: string;

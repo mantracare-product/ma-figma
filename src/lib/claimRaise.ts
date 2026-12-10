@@ -8,6 +8,7 @@ import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, type Process, type Stage 
 import { sendToRcm } from "./mantraBridge";
 import { fileToDoc, inferDocKind, toBridgeDocs, docProfile, slotSatisfied, claimServiceText } from "./claimDocs";
 import type { BridgeDoc, DocKind } from "./claimsStore";
+import { defaultWorkflowFor, getClaimWorkflows, isMantraWorkflow, workflowOfClaim } from "./claimWorkflows";
 
 /**
  * "Raise claim" hands a claim over to Mantra's claims team (RCM.MA).
@@ -61,34 +62,34 @@ export function claimDocSlots(c: Partial<Claim>) {
 function docReadiness(c: Partial<Claim>): ReadinessItem[] {
   return claimDocSlots(c)
     .filter((s) => s.required)
-    .map((s) => ({ key: `doc-${s.kind}`, label: s.label, ok: s.ok, hint: `Upload in Documents. ${s.hint}` }));
+    .map((s) => ({ key: `doc-${s.kind}`, label: s.label, ok: s.ok, hint: "" }));
 }
 
 export function claimReadiness(c: Partial<Claim>): { items: ReadinessItem[]; done: number; total: number } {
   const us = c.region === "US";
   const cashless = !us && c.claimType !== "Reimbursement";
-  const hasDx = (c.diagnosisCodes || []).some((d) => d.code?.trim());
+  const hasDx = (c.diagnosisCodes || []).some((d) => d.code?.trim() || (!us && d.description?.trim() && d.description !== "Diagnosis specified"));
   const hasLine = (c.lines || []).some((l) => (l.cptCode?.trim() || l.description?.trim()) && Number(l.chargeAmount) > 0);
   const memberOk = !!c.insuredId && !/^INS-0+$/.test(c.insuredId);
   const items: ReadinessItem[] = us
     ? [
-        { key: "patient", label: "Patient demographics", ok: !!(c.patientName && c.patientDob && c.patientGender && c.patientAddress?.trim()), hint: "Name, date of birth, sex and address" },
-        { key: "member", label: "Member ID and group number", ok: memberOk && (c.payer?.type !== "Commercial" || !!c.groupNumber?.trim()), hint: "From the insurance card" },
-        { key: "eligibility", label: "Eligibility ready to verify", ok: !!c.payer?.name && memberOk, hint: "Payer and member ID so the claims team can check coverage" },
-        { key: "visit", label: "Visit linked", ok: !!c.appointmentId, hint: "Pick the appointment" },
-        { key: "dx", label: "ICD-10 diagnosis codes", ok: hasDx, hint: "At least one ICD-10 code" },
-        { key: "lines", label: "CPT procedure codes and charges", ok: (c.lines || []).some((l) => l.cptCode?.trim() && Number(l.chargeAmount) > 0), hint: "At least one CPT code with a charge" },
-        { key: "provider", label: "Rendering provider", ok: !!c.renderingProviderName?.trim(), hint: "Who treated the patient" },
+        { key: "patient", label: "Patient details", ok: !!(c.patientName && c.patientDob && c.patientGender && c.patientAddress?.trim()), hint: "" },
+        { key: "member", label: "Member ID", ok: memberOk && (c.payer?.type !== "Commercial" || !!c.groupNumber?.trim()), hint: "" },
+        { key: "eligibility", label: "Eligibility", ok: !!c.payer?.name && memberOk, hint: "" },
+        { key: "visit", label: "Visit", ok: !!c.appointmentId, hint: "" },
+        { key: "dx", label: "ICD-10-CM", ok: hasDx, hint: "" },
+        { key: "lines", label: "CPT and charges", ok: (c.lines || []).some((l) => l.cptCode?.trim() && Number(l.chargeAmount) > 0), hint: "" },
+        { key: "provider", label: "Provider", ok: !!c.renderingProviderName?.trim(), hint: "" },
       ]
     : [
-        { key: "patient", label: "Patient details", ok: !!(c.patientName && c.patientDob), hint: "Name and date of birth" },
-        { key: "member", label: "Policy number", ok: memberOk, hint: "From the health card or policy" },
-        { key: "eligibility", label: "Insurer / TPA and eligibility", ok: !!c.payer?.name && memberOk, hint: "Insurer and policy number so the claims team can verify cover" },
-        { key: "visit", label: "Visit linked", ok: !!c.appointmentId, hint: "Pick the appointment" },
-        { key: "dx", label: "Diagnosis added", ok: hasDx, hint: "At least one diagnosis" },
-        { key: "lines", label: "Package / procedure and charges", ok: hasLine, hint: "At least one package or procedure with an amount" },
-        { key: "provider", label: "Treating doctor", ok: !!c.renderingProviderName?.trim(), hint: "Who treated the patient" },
-        ...(cashless ? [{ key: "preauth", label: "Pre-auth reference (insurer approval)", ok: !!c.preauthRef?.trim(), hint: "Once the insurer approves the pre-auth request" }] : []),
+        { key: "patient", label: "Patient details", ok: !!(c.patientName && c.patientDob), hint: "" },
+        { key: "member", label: "Policy number", ok: memberOk, hint: "" },
+        { key: "eligibility", label: "Insurer / TPA", ok: !!c.payer?.name && memberOk, hint: "" },
+        { key: "visit", label: "Visit", ok: !!c.appointmentId, hint: "" },
+        { key: "dx", label: "Diagnosis", ok: hasDx, hint: "" },
+        { key: "lines", label: "Package and charges", ok: hasLine, hint: "" },
+        { key: "provider", label: "Doctor", ok: !!c.renderingProviderName?.trim(), hint: "" },
+        ...(cashless ? [{ key: "preauth", label: "Pre-auth reference", ok: !!c.preauthRef?.trim(), hint: "" }] : []),
       ];
   items.push(...docReadiness(c));
   return { items, done: items.filter((i) => i.ok).length, total: items.length };
@@ -104,11 +105,17 @@ function addActivity(c: Claim, text: string): ClaimActivityItem[] {
 /** Clinic hands the claim to the claims team. */
 export function raiseClaim(c: Claim): Claim {
   const missing = claimReadiness(c).items.filter((i) => !i.ok).length;
+  // Raising hands the claim to Mantra, so it must follow a Mantra-managed workflow.
+  const all = getClaimWorkflows();
+  const current = workflowOfClaim(c, all);
+  const wf = isMantraWorkflow(current) ? current : defaultWorkflowFor(c.claimType, all);
+  const first = wf.stages.find((s) => s.id === "new") || { id: RAISED_STAGE_ID, name: RAISED_STAGE.name };
   const updated: Claim = {
     ...c,
+    workflowId: wf.id,
     status: "Ready to Submit",
-    currentStageId: RAISED_STAGE_ID,
-    statusLabel: RAISED_STAGE.name,
+    currentStageId: first.id,
+    statusLabel: first.name,
     raisedAt: now(),
     claimActivity: addActivity(
       c,
@@ -194,13 +201,27 @@ export interface TeamSync {
 export function applyTeamSync(m: TeamSync) {
   const c = getStoredClaims().find((x) => x.id === m.externalId);
   if (!c) return null;
-  const stages = insuranceStages();
+  const wf = workflowOfClaim(c);
+  const mantra = isMantraWorkflow(wf);
+  const stages = mantra ? wf.stages : insuranceStages();
   const find = (cats: string[], name: string) =>
     stages.find((s) => cats.includes(s.systemCategory || "")) || stages.find((s) => s.name.toLowerCase().includes(name));
 
   const early = ["new", "to_verify", "preauth", "waiting_clinic", "ready_to_submit"];
   let target: { stage?: Stage; status: Claim["status"] };
-  if (early.includes(m.stage)) {
+  const direct = mantra ? stages.find((s) => s.id === m.stage) : undefined;
+  if (direct) {
+    // Mantra-managed: the clinic sees RCM.MA's own stages, one to one.
+    const status: Claim["status"] =
+      m.stage === "closed" ? (m.approved > 0 ? "Paid" : "Rejected")
+      : m.stage === "rejected" ? "Rejected"
+      : m.stage === "with_payer" ? "Submitted"
+      : m.stage === "payer_query" ? "Under Review"
+      : m.stage === "settlement" || m.stage === "patient_balance" ? "Accepted"
+      : m.verified && m.stage !== "to_verify" && m.stage !== "new" ? "Accepted"
+      : "Ready to Submit";
+    target = { stage: direct, status };
+  } else if (early.includes(m.stage)) {
     const verified = m.verified && m.stage !== "to_verify";
     target = verified
       ? { stage: find(["verified_coverage"], "verified"), status: "Accepted" }

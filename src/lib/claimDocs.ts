@@ -57,39 +57,39 @@ export function docProfile(c: DocProfileInput): DocSlot[] {
   const s = (kind: DocKind, label: string, hint: string, required = true): DocSlot => ({ kind, label, hint, required });
   if (c.region === "US") {
     return [
-      s("card", "Insurance card, front and back", "Lets the claims team verify the member ID and group with the payer."),
-      s("kyc", "Photo ID", "The payer matches the patient's identity to the card."),
-      s("consent", "Signed assignment of benefits and HIPAA consent", "Lets the practice bill the payer and share records with it."),
-      s("prescription", "Signed clinical / encounter note", "The visit note that supports the codes. Counts as attached when a scribe note is linked."),
-      s("referral", "Referral or prior authorization (if the payer requires it)", "Only if the payer requires one for this service.", false),
-      s("eob", "Primary payer EOB (secondary claims only)", "Explanation of benefits from the primary payer, if this payer is secondary.", false),
-      s("reports", "Supporting reports", "Labs, imaging or other results that back the diagnosis.", false),
-      ...(c.inPatient ? [s("discharge", "Discharge summary", "Required for an in-patient place of service.")] : []),
+      s("card", "Insurance card", "Front and back"),
+      s("kyc", "Photo ID", "Matches the card"),
+      s("consent", "Consent forms", "Benefits assignment and HIPAA"),
+      s("prescription", "Clinical note", "Counts as attached when a scribe note is linked"),
+      s("referral", "Referral or prior auth", "If the payer requires it", false),
+      s("eob", "Primary payer EOB", "Secondary claims only", false),
+      s("reports", "Reports", "Labs, imaging, results", false),
+      ...(c.inPatient ? [s("discharge", "Discharge summary", "Required for in-patient")] : []),
     ];
   }
   const common = [
-    s("card", "Health e-card / TPA card", "Lets the claims team verify the policy with the insurer or TPA."),
-    s("kyc", "Photo ID: Aadhaar, PAN or passport", "The insurer matches the patient's identity before it pays."),
+    s("card", "Health e-card", "Insurer or TPA card"),
+    s("kyc", "Photo ID", "Aadhaar, PAN or passport"),
   ];
   if (c.claimType === "Reimbursement") {
     return [
       ...common,
-      s("claim_form", "Signed claim form", "The insurer's reimbursement claim form, signed by the patient."),
-      s("prescription", "Doctor's admission advice or treatment note", "Shows the treatment was medically needed."),
-      s("reports", "Investigation reports (OCT, labs, scans)", "The evidence behind the diagnosis."),
-      s("discharge", "Discharge summary", "Summary of the stay and treatment given."),
-      s("bill", "Original bills and payment receipts", "Every bill and receipt the patient paid."),
-      s("cheque", "Cancelled cheque or bank details for payout", "Where the insurer sends the reimbursement."),
+      s("claim_form", "Claim form", "Signed by the patient"),
+      s("prescription", "Doctor's note", "Admission advice or treatment note"),
+      s("reports", "Investigation reports", "OCT, labs, scans"),
+      s("discharge", "Discharge summary", "Stay and treatment"),
+      s("bill", "Bills and receipts", "Originals the patient paid"),
+      s("cheque", "Bank details", "Cancelled cheque for payout"),
     ];
   }
   return [
     ...common,
-    s("prescription", "Doctor's admission advice or treatment note", "Shows the treatment was medically needed."),
-    s("reports", "Investigation reports (OCT, labs, scans)", "The evidence behind the diagnosis."),
-    s("preauth_form", "Pre-auth request form, signed and stamped by the hospital", "The insurer needs it to approve cashless treatment."),
-    ...(SURGICAL.test(c.serviceText || "") ? [s("implant", "Implant / IOL invoice and sticker", "Needed for any surgery that uses an implant or lens.")] : []),
-    s("discharge", "Discharge summary", "Summary of the stay and treatment given."),
-    s("bill", "Final itemised bill", "Generated from the invoice when one is linked."),
+    s("prescription", "Doctor's note", "Admission advice or treatment note"),
+    s("reports", "Investigation reports", "OCT, labs, scans"),
+    s("preauth_form", "Pre-auth form", "Signed and stamped by the hospital"),
+    ...(SURGICAL.test(c.serviceText || "") ? [s("implant", "Implant / IOL invoice", "With sticker")] : []),
+    s("discharge", "Discharge summary", "Stay and treatment"),
+    s("bill", "Itemised bill", "Taken from the invoice when linked"),
   ];
 }
 
