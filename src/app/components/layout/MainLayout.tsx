@@ -7,6 +7,7 @@ import AIAssistantCapsule from "../ai/AIAssistantCapsule";
 import logo from "../../../imports/ma_logo.png";
 import symbolLogo from "../../../imports/Ma-symbol-mark.png";
 import { useSidebar } from "../../context/SidebarContext";
+import { useTheme } from "../../context/ThemeContext";
 import { useSidebarMenu } from "../../context/SidebarMenuContext";
 import TopBarNotificationBell from "./TopBarNotificationBell";
 import TeamMemberDrawer, { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
@@ -21,6 +22,7 @@ import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
 export default function MainLayout() {
   const { collapsed, setCollapsed, mobileNavOpen, setMobileNavOpen } = useSidebar();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const { resolvedTheme } = useTheme();
   const { isConfiguring } = useSidebarMenu();
   const isCollapsed = collapsed && !isConfiguring;
   const { user } = useAuth();
@@ -129,7 +131,7 @@ export default function MainLayout() {
             /* Expanded State: Full ma_logo.png cleanly positioned */
             <Link to="/" className="flex items-center shrink-0">
               <img
-                src={logo}
+                src={resolvedTheme === "dark" ? "/images/logo-white.svg" : logo}
                 alt="MantraAssist"
                 className="h-6 w-auto max-w-[140px] object-contain"
               />

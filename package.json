@@ -10,6 +10,7 @@
     "build": "vite build",
     "dev": "vite",
     "test": "vitest run",
+    "theme:gen": "node scripts/theme/gen-dark-compat.mjs",
     "test:webhook": "node utility/test-whatsapp-webhook.js"
   },
   "dependencies": {

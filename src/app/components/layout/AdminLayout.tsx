@@ -17,12 +17,14 @@ import { Menu, X } from "lucide-react";
 import TeamMemberDrawer, { OPEN_USER_PROFILE_DRAWER_EVENT } from "../TeamMemberDrawer";
 import TaskNurturePopup from "../tasks/TaskNurturePopup";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { HowItWorksModal } from "../help/HowItWorksModal";
 import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
 
 export default function AdminLayout() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { resolvedTheme } = useTheme();
   const location = useLocation();
   const { user } = useAuth();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -113,7 +115,7 @@ export default function AdminLayout() {
 
           <Link to="/admin/workflows" className="flex items-center shrink-0">
             <img
-              src={logo}
+              src={resolvedTheme === "dark" ? "/images/logo-white.svg" : logo}
               alt="MantraAssist"
               className="h-6 w-auto max-w-[140px] object-contain"
             />
