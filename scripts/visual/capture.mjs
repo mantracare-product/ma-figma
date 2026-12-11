@@ -38,7 +38,8 @@ const [outDir, vpArg = "1440x900", theme = "light", baseUrl = "http://localhost:
 if (!outDir) throw new Error("outDir required");
 const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
 
-const browser = await chromium.launch();
+// Deterministic text rasterisation for pixel diffs (glyph AA otherwise varies run to run).
+const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text", "--disable-font-subpixel-positioning", "--disable-gpu", "--disable-skia-runtime-opts"] });
 const report = [];
 for (const vp of vpArg.split(",")) {
   const [w, h] = vp.split("x").map(Number);
