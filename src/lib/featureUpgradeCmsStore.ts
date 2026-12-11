@@ -934,6 +934,8 @@ export const DEFAULT_FEATURE_UPGRADE_CMS: FeatureUpgradeCmsEntry[] = [
     { id: "upg-clients-webhook", moduleId: "clients-webhook", featureKey: "clients.Import via webhook", featureName: "Contacts — Import via webhook", targetType: "feature" as const, summary: "Automatically create and update contacts in real time from external webhooks." },
     { id: "upg-call-schedule", moduleId: "telephony-schedule", featureKey: "telephony.Schedule call", featureName: "Call — Schedule call", targetType: "feature" as const, summary: "Schedule automated outbound AI voice calls for reminders and follow-ups." },
     { id: "upg-call-csv", moduleId: "telephony-csv", featureKey: "telephony.Import via CSV", featureName: "Call — Import via CSV", targetType: "feature" as const, summary: "Upload call recipient lists via CSV for batch outbound campaigns." },
+    { id: "upg-telephony-add-num", moduleId: "telephony-add-number", featureKey: "telephony.Add number", featureName: "Telephony — Add number", targetType: "feature" as const, summary: "Assign an existing phone number to one of your connected telephony providers." },
+    { id: "upg-telephony-buy-num", moduleId: "telephony-buy-number", featureKey: "telephony.Buy number", featureName: "Telephony — Buy number", targetType: "feature" as const, summary: "Purchase new local or toll-free numbers and activate AI calling automatically." },
     { id: "upg-msg-wa", moduleId: "messaging-wa", featureKey: "messaging.whatsapp", featureName: "Chats — WhatsApp", targetType: "subfeature" as const, summary: "Manage two-way WhatsApp conversations, agents, and approved templates." },
     { id: "upg-msg-wa-agent", moduleId: "messaging-wa-agent", featureKey: "messaging.whatsapp.Agent", featureName: "WhatsApp — Agent", targetType: "feature" as const, summary: "Configure AI agent rules and automated replies for WhatsApp." },
     { id: "upg-msg-wa-tpl", moduleId: "messaging-wa-tpl", featureKey: "messaging.whatsapp.Templates", featureName: "WhatsApp — Templates", targetType: "feature" as const, summary: "Create and send approved WhatsApp message templates." },
@@ -1176,15 +1178,26 @@ export function getFeatureUpgradeContent(
   moduleId?: string,
   featureLabel?: string
 ): FeatureUpgradeCmsEntry | null {
-  const entries = getStoredFeatureUpgradeCms().filter((e) => e.isActive);
+  const entries = getStoredFeatureUpgradeCms().filter(
+    (e) => getFeatureDetailStatus(e) === "published" && e.featureKey !== "__unassigned__"
+  );
   if (moduleId) {
-    const byModule = entries.find((e) => e.moduleId === moduleId);
-    if (byModule) return byModule;
+    const byKeyOrModule = entries.find(
+      (e) =>
+        e.featureKey === moduleId ||
+        e.moduleId === moduleId ||
+        (e.featureKey && e.featureKey.toLowerCase().endsWith(`.${moduleId.toLowerCase()}`))
+    );
+    if (byKeyOrModule) return byKeyOrModule;
   }
   if (featureLabel) {
     const norm = featureLabel.trim().toLowerCase();
-    const byName = entries.find((e) => e.featureName.trim().toLowerCase() === norm);
-    if (byName) return byName;
+    const byLabel = entries.find(
+      (e) =>
+        e.featureName.trim().toLowerCase() === norm ||
+        (e.featureKey && e.featureKey.toLowerCase().endsWith(`.${norm}`))
+    );
+    if (byLabel) return byLabel;
   }
   return null;
 }

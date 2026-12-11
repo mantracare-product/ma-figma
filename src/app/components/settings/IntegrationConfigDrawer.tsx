@@ -28,6 +28,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "../ui/Button";
+import { HowItWorksButton } from "../help/HowItWorksModal";
+import { UpgradeFeatureDrawer } from "../billing/UpgradeFeatureDrawer";
+import {
+  getFeatureUpgradeContent,
+  useFeatureUpgradeCms,
+} from "../../../lib/featureUpgradeCmsStore";
 import { Tooltip } from "../ui/Tooltip";
 import {
   IntegrationDefinition,
@@ -170,6 +176,12 @@ export default function IntegrationConfigDrawer({
       setExpandedLogId(storedLogs.length > 0 ? storedLogs[0].id : null);
     }
   }, [integration, isOpen]);
+
+  const { entries: _cmsEntries } = useFeatureUpgradeCms();
+  const [showHowItWorksDrawer, setShowHowItWorksDrawer] = useState(false);
+  const hasHowItWorksCms = Boolean(
+    integration && getFeatureUpgradeContent(integration.id, integration.name)
+  );
 
   const handleCredentialChange = (field: string, value: string) => {
     setConfig((prev) => {
@@ -563,7 +575,7 @@ export default function IntegrationConfigDrawer({
         </div>
 
         {/* ── PEARL-WHITE TOP HEADER ── */}
-        <div className="px-7 pt-5 pb-3 flex items-center justify-between shrink-0 bg-[#FCFCFD]">
+        <div className="px-7 pt-5 pb-3 flex items-center justify-between gap-3 shrink-0 bg-[#FCFCFD]">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
               className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0"
@@ -576,6 +588,12 @@ export default function IntegrationConfigDrawer({
               <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{integration.description}</p>
             </div>
           </div>
+          {hasHowItWorksCms && (
+            <HowItWorksButton
+              label={`How ${integration.name} Works`}
+              onClick={() => setShowHowItWorksDrawer(true)}
+            />
+          )}
         </div>
 
         {/* ── CLEAN SAAS TAB NAVIGATION ── */}
@@ -1482,6 +1500,24 @@ export default function IntegrationConfigDrawer({
           </div>
         </div>
       </div>
+
+      <UpgradeFeatureDrawer
+        gate={
+          showHowItWorksDrawer
+            ? {
+                allowed: false,
+                moduleId: integration.id,
+                moduleName: integration.name,
+                targetCategory: "Integrations",
+                targetTier: "Included",
+              }
+            : null
+        }
+        featureLabel={integration.name}
+        showUpgradeBanner={false}
+        onClose={() => setShowHowItWorksDrawer(false)}
+        onExplorePlans={() => setShowHowItWorksDrawer(false)}
+      />
     </div>
   );
 }

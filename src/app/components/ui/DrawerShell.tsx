@@ -173,14 +173,14 @@ export default function DrawerShell({
         {customHeader !== undefined ? (
           customHeader
         ) : (
-          <div className={`flex items-center justify-between px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
-            <div className="flex items-center gap-3 min-w-0">
+          <div className={`flex items-center justify-between gap-3 px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               {icon && (
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold flex-shrink-0">
                   {icon}
                 </div>
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h2
                   className="text-base font-bold text-slate-900 truncate"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
@@ -199,7 +199,7 @@ export default function DrawerShell({
             </div>
 
             {headerRight && (
-              <div className="flex items-center gap-2">{headerRight}</div>
+              <div className="flex items-center gap-2 shrink-0">{headerRight}</div>
             )}
           </div>
         )}

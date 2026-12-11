@@ -871,7 +871,7 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
     id: "telephony",
     name: "Call",
     industries: "all",
-    features: ["Schedule call", "Import via CSV"],
+    features: ["Schedule call", "Import via CSV", "Add number", "Buy number"],
   },
   {
     id: "messaging",
@@ -980,6 +980,8 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
       "Twilio SMS",
       "Meta Lead Ads",
       "WhatsApp Business",
+      "Add number",
+      "Buy number",
     ],
   },
   {

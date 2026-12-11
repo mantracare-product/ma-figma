@@ -11,6 +11,7 @@ interface CustomDrawerProps {
   isOpen?: boolean;
   onClose?: () => void;
   title?: React.ReactNode;
+  headerRight?: React.ReactNode;
   tabs?: React.ReactNode;
   footer?: React.ReactNode;
   children?: React.ReactNode;
@@ -26,6 +27,7 @@ function CustomSideDrawer({
   isOpen,
   onClose,
   title,
+  headerRight,
   tabs,
   footer,
   children,
@@ -37,6 +39,7 @@ function CustomSideDrawer({
   isOpen: boolean;
   onClose: () => void;
   title?: React.ReactNode;
+  headerRight?: React.ReactNode;
   tabs?: React.ReactNode;
   footer?: React.ReactNode;
   children?: React.ReactNode;
@@ -125,7 +128,7 @@ function CustomSideDrawer({
         {/* Pearl-White Header */}
         <div
           className={cn(
-            "flex items-center justify-between px-6 bg-[#FCFCFD] flex-shrink-0",
+            "flex items-center justify-between gap-3 px-6 bg-[#FCFCFD] flex-shrink-0",
             tabs ? "pt-5 pb-3" : "py-4 border-b border-slate-100",
             headerClassName
           )}
@@ -139,6 +142,9 @@ function CustomSideDrawer({
               title
             )}
           </div>
+          {headerRight && (
+            <div className="flex items-center gap-2 shrink-0">{headerRight}</div>
+          )}
         </div>
 
         {/* Optional Seamless Tabs Bar */}
@@ -169,6 +175,7 @@ function Drawer({
   isOpen,
   onClose,
   title,
+  headerRight,
   tabs,
   footer,
   children,
@@ -184,6 +191,7 @@ function Drawer({
         isOpen={isOpen}
         onClose={onClose || (() => {})}
         title={title}
+        headerRight={headerRight}
         tabs={tabs}
         footer={footer}
         maxWidth={maxWidth}

@@ -163,6 +163,7 @@ import {
 } from "./settings-constants";
 import PageHeader from "../components/layout/PageHeader";
 import { HowItWorksButton } from "../components/help/HowItWorksModal";
+import { getFeatureUpgradeContent } from "../../lib/featureUpgradeCmsStore";
 import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip as ChartTooltip, Legend, ResponsiveContainer } from "recharts";
 import {
   Select,
@@ -9942,6 +9943,19 @@ export default function Settings() {
           title={selectedIntegration?.id === "whatsapp-business"
             ? "WhatsApp Hub"
             : `Configure ${selectedIntegration?.name || "Provider"}`}
+          headerRight={
+            selectedIntegration &&
+            getFeatureUpgradeContent(selectedIntegration.id, selectedIntegration.name) ? (
+              <HowItWorksButton
+                label={`How ${selectedIntegration.name} Works`}
+                onClick={() => {
+                  const id = selectedIntegration.id;
+                  setShowIntegrationModal(false);
+                  setProviderDetailsRequest({ id, n: Date.now() });
+                }}
+              />
+            ) : undefined
+          }
         >
           {selectedIntegration && (
             <div className="space-y-6">

@@ -2,6 +2,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Check, FileCheck2, Globe, Search, ShieldCheck, Upload } from "lucide-react";
 import { toast } from "sonner";
 import DrawerShell from "../../../../components/ui/DrawerShell";
+import { HowItWorksButton } from "../../../../components/help/HowItWorksModal";
+import { UpgradeFeatureDrawer } from "../../../../components/billing/UpgradeFeatureDrawer";
+import {
+  getFeatureUpgradeContent,
+  useFeatureUpgradeCms,
+} from "../../../../../lib/featureUpgradeCmsStore";
 
 export type AddOrBuyMode = "add" | "buy";
 export type TelephonyProviderName =
@@ -146,6 +152,8 @@ export default function AddOrBuyNumberDrawer({
   const [buyDigitsFilter, setBuyDigitsFilter] = useState("");
   const [buyFriendlyLabel, setBuyFriendlyLabel] = useState("");
   const [selectedBuyNumberId, setSelectedBuyNumberId] = useState<string>("");
+  const [showHowItWorksDrawer, setShowHowItWorksDrawer] = useState(false);
+  const { entries: _cmsEntries } = useFeatureUpgradeCms();
 
   // India KYC state (Step 2)
   const [kycAlias, setKycAlias] = useState("");
@@ -368,7 +376,14 @@ export default function AddOrBuyNumberDrawer({
       </div>
     );
 
+  const numberFeatureKey = mode === "add" ? "telephony.Add number" : "telephony.Buy number";
+  const numberFeatureLabel = mode === "add" ? "Add number" : "Buy number";
+  const hasNumberHowItWorks = Boolean(
+    getFeatureUpgradeContent(numberFeatureKey, numberFeatureLabel)
+  );
+
   return (
+    <>
     <DrawerShell
       isOpen={isOpen}
       onClose={onClose}
@@ -377,6 +392,14 @@ export default function AddOrBuyNumberDrawer({
         mode === "add"
           ? "Assign an existing phone number to one of your connected telephony providers."
           : "Complete regulatory KYC when required, pick a number, and activate AI calling automatically."
+      }
+      headerRight={
+        hasNumberHowItWorks ? (
+          <HowItWorksButton
+            label={mode === "add" ? "How Add Number Works" : "How Buy Number Works"}
+            onClick={() => setShowHowItWorksDrawer(true)}
+          />
+        ) : undefined
       }
       width="max-w-[560px]"
       zIndex={2000}
@@ -948,5 +971,24 @@ export default function AddOrBuyNumberDrawer({
         </div>
       )}
     </DrawerShell>
+
+    <UpgradeFeatureDrawer
+      gate={
+        showHowItWorksDrawer
+          ? {
+              allowed: false,
+              moduleId: numberFeatureKey,
+              moduleName: numberFeatureLabel,
+              targetCategory: "Telephony",
+              targetTier: "Included",
+            }
+          : null
+      }
+      featureLabel={numberFeatureLabel}
+      showUpgradeBanner={false}
+      onClose={() => setShowHowItWorksDrawer(false)}
+      onExplorePlans={() => setShowHowItWorksDrawer(false)}
+    />
+    </>
   );
 }

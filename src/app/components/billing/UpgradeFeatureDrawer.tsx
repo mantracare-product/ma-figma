@@ -32,14 +32,28 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
 
   const cmsContent = useMemo(() => {
     if (!gate || gate.allowed) return null;
-    const activeEntries = entries.filter((e) => e.isActive);
+    const activeEntries = entries.filter(
+      (e) => e.isActive && e.featureKey !== "__unassigned__"
+    );
     if (gate.moduleId) {
-      const byModule = activeEntries.find((e) => e.moduleId === gate.moduleId);
+      const targetMod = gate.moduleId.toLowerCase();
+      const byModule = activeEntries.find(
+        (e) =>
+          e.featureKey === gate.moduleId ||
+          e.moduleId === gate.moduleId ||
+          (e.featureKey && e.featureKey.toLowerCase().endsWith(`.${targetMod}`))
+      );
       if (byModule) return byModule;
     }
     const label = (featureLabel || gate.moduleName || "").trim().toLowerCase();
     if (label) {
-      return activeEntries.find((e) => e.featureName.trim().toLowerCase() === label) || null;
+      return (
+        activeEntries.find(
+          (e) =>
+            e.featureName.trim().toLowerCase() === label ||
+            (e.featureKey && e.featureKey.toLowerCase().endsWith(`.${label}`))
+        ) || null
+      );
     }
     return null;
   }, [entries, gate, featureLabel]);

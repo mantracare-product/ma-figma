@@ -14,7 +14,7 @@ export type ModuleAccessMap = Record<string, TriState>;
 export interface ModuleTreeNode {
   key: string;
   label: string;
-  level: 1 | 2 | 3; // 1 = module, 2 = sub-module (or direct feature), 3 = feature
+  level: 1 | 2 | 3 | 4; // 1 = module, 2 = sub-module/feature, 3 = category/feature, 4 = nested feature
   kind: "module" | "submodule" | "feature";
   children?: ModuleTreeNode[];
 }
@@ -25,8 +25,15 @@ interface RegistryModule {
   features: string[];
 }
 
+interface SubmoduleGroupDef {
+  id: string;
+  label: string;
+  features: string[];
+  subgroups?: Array<{ id: string; label: string; features: string[] }>;
+}
+
 /** Sub-module grouping for modules whose existing registry features map onto channels / settings. */
-const SUBMODULE_GROUPS: Record<string, Array<{ id: string; label: string; features: string[] }>> = {
+const SUBMODULE_GROUPS: Record<string, SubmoduleGroupDef[]> = {
   messaging: [
     { id: "whatsapp", label: "WhatsApp", features: ["Agent", "Templates"] },
     { id: "sms", label: "SMS", features: ["Agent", "Templates"] },
@@ -42,31 +49,55 @@ const SUBMODULE_GROUPS: Record<string, Array<{ id: string; label: string; featur
     {
       id: "integrations",
       label: "Integrations",
-      features: [
-        "Cliniko",
-        "Healthie",
-        "MantraCare",
-        "Epic",
-        "Athena Health",
-        "Phorest",
-        "Bitrix 24",
-        "HubSpot",
-        "Salesforce",
-        "Custom API",
-        "Custom Webhook",
-        "Twilio",
-        "Plivo",
-        "VoiceLink",
-        "Tata Tele",
-        "Exotel",
-        "Zadarma",
-        "Other Provider",
-        "Gmail",
-        "Outlook",
-        "Other (IMAP/SMTP)",
-        "Twilio SMS",
-        "Meta Lead Ads",
-        "WhatsApp Business",
+      features: [],
+      subgroups: [
+        {
+          id: "telephony",
+          label: "Telephony",
+          features: [
+            "Twilio",
+            "Plivo",
+            "VoiceLink",
+            "Tata Tele",
+            "Exotel",
+            "Zadarma",
+            "Other Provider",
+            "Add number",
+            "Buy number",
+          ],
+        },
+        {
+          id: "ehr",
+          label: "EHR",
+          features: ["Cliniko", "Healthie", "MantraCare", "Epic", "Athena Health"],
+        },
+        {
+          id: "crm",
+          label: "CRM / Data Source",
+          features: [
+            "Phorest",
+            "Bitrix 24",
+            "HubSpot",
+            "Salesforce",
+            "Custom API",
+            "Custom Webhook",
+          ],
+        },
+        {
+          id: "mailbox",
+          label: "Mailbox",
+          features: ["Gmail", "Outlook", "Other (IMAP/SMTP)"],
+        },
+        {
+          id: "sms",
+          label: "SMS",
+          features: ["Twilio SMS"],
+        },
+        {
+          id: "marketing",
+          label: "Marketing",
+          features: ["Meta Lead Ads", "WhatsApp Business"],
+        },
       ],
     },
     { id: "ai-voices-models", label: "AI Voices / Models", features: [] },
@@ -80,10 +111,42 @@ const SUBMODULE_GROUPS: Record<string, Array<{ id: string; label: string; featur
 export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
   return registry.map((mod) => {
     const groups = SUBMODULE_GROUPS[mod.id] || [];
-    const grouped = new Set(groups.flatMap((g) => g.features));
+    const grouped = new Set([
+      ...groups.flatMap((g) => g.features),
+      ...groups.flatMap((g) => (g.subgroups || []).flatMap((sg) => sg.features)),
+    ]);
     const children: ModuleTreeNode[] = [];
 
     for (const g of groups) {
+      if (g.subgroups && g.subgroups.length > 0) {
+        const subChildren: ModuleTreeNode[] = g.subgroups.map((sg) => {
+          const sgFeats = sg.features.filter((f) => mod.features.includes(f));
+          return {
+            key: `${mod.id}.${g.id}.${sg.id}`,
+            label: sg.label,
+            level: 3 as const,
+            kind: "submodule" as const,
+            children:
+              sgFeats.length > 0
+                ? sgFeats.map((f) => ({
+                    key: `${mod.id}.${g.id}.${sg.id}.${f}`,
+                    label: f,
+                    level: 4 as const,
+                    kind: "feature" as const,
+                  }))
+                : undefined,
+          };
+        });
+        children.push({
+          key: `${mod.id}.${g.id}`,
+          label: g.label,
+          level: 2,
+          kind: "submodule",
+          children: subChildren,
+        });
+        continue;
+      }
+
       const feats = g.features.filter((f) => mod.features.includes(f));
       if (g.features.length > 0 && feats.length === 0) continue;
       children.push({
