@@ -928,7 +928,7 @@ export const DEFAULT_FEATURE_UPGRADE_CMS: FeatureUpgradeCmsEntry[] = [
     updatedAt: "2026-03-01",
   },
   ...[
-    { id: "upg-overview", moduleId: "overview", featureKey: "overview", routeKey: "/overview", featureName: "Overview", targetType: "module" as const, summary: "Unified analytics and daily workspace pulse across calls, chats, tasks, and appointments." },
+    { id: "upg-overview", moduleId: "overview", featureKey: "overview", routeKey: "/", featureName: "Overview", targetType: "module" as const, summary: "Unified analytics and daily workspace pulse across calls, chats, tasks, and appointments." },
     { id: "upg-clients", moduleId: "clients", featureKey: "clients", routeKey: "/clients", featureName: "Contacts", targetType: "module" as const, summary: "Centralized CRM directory for patient and lead profiles, timelines, and custom fields." },
     { id: "upg-clients-csv", moduleId: "clients-csv", featureKey: "clients.Import via CSV", featureName: "Contacts — Import via CSV", targetType: "feature" as const, summary: "Bulk import contacts and leads using CSV spreadsheets with column mapping." },
     { id: "upg-clients-webhook", moduleId: "clients-webhook", featureKey: "clients.Import via webhook", featureName: "Contacts — Import via webhook", targetType: "feature" as const, summary: "Automatically create and update contacts in real time from external webhooks." },
@@ -1108,19 +1108,53 @@ export function getFeatureDetailStatus(entry: FeatureUpgradeCmsEntry): FeatureDe
   return entry.isActive ? "published" : "draft";
 }
 
+const ROUTE_TO_NODE_KEY: Array<{ match: (p: string) => boolean; key: string }> = [
+  { match: (p) => p === "/" || p === "/overview", key: "overview" },
+  { match: (p) => p === "/clients" || p.startsWith("/clients/"), key: "clients" },
+  { match: (p) => p === "/calls" || p.startsWith("/calls/"), key: "telephony" },
+  { match: (p) => p === "/chats" || p.startsWith("/chats/"), key: "messaging" },
+  { match: (p) => p === "/process" || p.startsWith("/process/"), key: "process" },
+  { match: (p) => p === "/tasks" || p.startsWith("/tasks/"), key: "tasks" },
+  { match: (p) => p === "/appointments" || p.startsWith("/appointments/"), key: "appointments" },
+  { match: (p) => p === "/scribe" || p.startsWith("/scribe/"), key: "scribe" },
+  { match: (p) => p === "/services" || p.startsWith("/services/"), key: "services" },
+  { match: (p) => p === "/invoices" || p.startsWith("/invoices/"), key: "billing" },
+  { match: (p) => p === "/claims" || p.startsWith("/claims/"), key: "claims" },
+  { match: (p) => p === "/reports" || p.startsWith("/reports/"), key: "reports" },
+  { match: (p) => p === "/workflows" || p.startsWith("/workflows/"), key: "workflows" },
+  { match: (p) => p === "/automation" || p.startsWith("/automation/"), key: "automations" },
+  { match: (p) => p === "/knowledge-base" || p.startsWith("/knowledge-base/"), key: "knowledge" },
+  { match: (p) => p === "/web-forms" || p.startsWith("/web-forms/"), key: "documents" },
+  { match: (p) => p === "/settings/integrations", key: "settings.integrations" },
+  { match: (p) => p === "/settings/organization", key: "settings.organization" },
+  { match: (p) => p === "/settings/team", key: "settings.team" },
+  { match: (p) => p === "/settings/sections" || p.startsWith("/settings/fields"), key: "settings.sections-fields" },
+  { match: (p) => p === "/settings/voices", key: "settings.ai-voices-models" },
+  { match: (p) => p === "/settings/receptionist", key: "settings.ai-receptionist" },
+  { match: (p) => p === "/settings/audit-logs", key: "settings.audit-logs" },
+  { match: (p) => p === "/settings/notifications", key: "settings.notifications" },
+  { match: (p) => p === "/settings/billing", key: "settings.billing" },
+  { match: (p) => p === "/settings", key: "settings" },
+];
+
 export function getPublishedPageFeatureDetail(
   pathname?: string,
   title?: string
 ): FeatureUpgradeCmsEntry | null {
   const entries = getStoredFeatureUpgradeCms().filter(
-    (e) => getFeatureDetailStatus(e) === "published"
+    (e) => getFeatureDetailStatus(e) === "published" && e.featureKey !== "__unassigned__"
   );
   const normPath = (pathname || "").toLowerCase().replace(/\/+$/, "") || "/";
+  const routeNode = ROUTE_TO_NODE_KEY.find((r) => r.match(normPath));
+  if (routeNode) {
+    const byFeatureKey = entries.find((e) => e.featureKey === routeNode.key);
+    if (byFeatureKey) return byFeatureKey;
+  }
   if (normPath) {
     const byRoute = entries.find((e) => {
       if (!e.routeKey) return false;
-      const rk = e.routeKey.toLowerCase().replace(/\/+$/, "");
-      if (rk === "/settings") return normPath === rk;
+      const rk = e.routeKey.toLowerCase().replace(/\/+$/, "") || "/";
+      if (rk === "/settings" || rk === "/") return normPath === rk;
       return normPath === rk || normPath.startsWith(`${rk}/`);
     });
     if (byRoute) return byRoute;

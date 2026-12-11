@@ -658,8 +658,9 @@ export default function AdminPlans() {
       if (trialErrors.length) return trialErrors[0];
     }
     if (tab === "features") {
-      if (planForm.features.map((f) => f.trim()).filter(Boolean).length === 0) {
-        return "Please provide at least one feature item";
+      const hasModuleAccess = Object.values(planForm.moduleAccess || {}).some((v) => v === "yes");
+      if (!hasModuleAccess && planForm.features.map((f) => f.trim()).filter(Boolean).length === 0) {
+        return "Please enable at least one module or provide one feature item";
       }
     }
     if (tab === "pricing" && pricingMode === "fixed") {
@@ -684,13 +685,7 @@ export default function AdminPlans() {
     setPlanDrawerTab(visibleTabs[Math.max(0, currentStepIndex - 1)].id);
   };
 
-  const handleSavePlanSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Enter key on an early step behaves like "Next"; only the last step saves.
-    if (!isLastStep) {
-      handleGoNext();
-      return;
-    }
+  const persistCurrentPlan = () => {
     for (const t of visibleTabs) {
       const err = validateTab(t.id);
       if (err) {
@@ -700,12 +695,16 @@ export default function AdminPlans() {
       }
     }
 
-    const cleanedFeatures = planForm.features.map((f) => f.trim()).filter(Boolean);
+    const moduleAccess: ModuleAccessMap = planForm.moduleAccess || {};
+    const legacy = deriveLegacyModules(moduleAccess);
+    let cleanedFeatures = planForm.features.map((f) => f.trim()).filter(Boolean);
+    if (cleanedFeatures.length === 0) {
+      const fromMods = Object.values(legacy.moduleFeatures).flat();
+      cleanedFeatures = fromMods.length > 0 ? fromMods : legacy.modules;
+    }
     const isFree = pricingMode === "free";
     const isEnt = pricingMode === "custom";
     const indCat = isFree ? (planForm.industryCategory || "All") : (planForm.industryCategory || "Healthcare");
-    const moduleAccess: ModuleAccessMap = planForm.moduleAccess || {};
-    const legacy = deriveLegacyModules(moduleAccess);
     const countryPricing = isEnt
       ? []
       : isFree
@@ -743,6 +742,16 @@ export default function AdminPlans() {
     savePlan(planToSave);
     setIsPlanDrawerOpen(false);
     toast.success(editingPlan ? `Plan "${planToSave.name}" updated ✓` : `Plan "${planToSave.name}" created ✓`);
+  };
+
+  const handleSavePlanSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Enter key on an early step behaves like "Next"; only the last step saves.
+    if (!isLastStep) {
+      handleGoNext();
+      return;
+    }
+    persistCurrentPlan();
   };
 
   const handleDeletePlanConfirm = (id: string, name: string) => {
@@ -2384,15 +2393,28 @@ export default function AdminPlans() {
                   {editingPlan ? "Save changes" : "Create Industry Plan"}
                 </button>
               ) : (
-                <button
-                  key="plan-next"
-                  type="button"
-                  onClick={handleGoNext}
-                  className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  Next →
-                </button>
+                <>
+                  {editingPlan && (
+                    <button
+                      key="plan-save-quick"
+                      type="button"
+                      onClick={persistCurrentPlan}
+                      className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 rounded-xl text-xs font-bold shadow-2xs cursor-pointer"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      Save changes
+                    </button>
+                  )}
+                  <button
+                    key="plan-next"
+                    type="button"
+                    onClick={handleGoNext}
+                    className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    Next →
+                  </button>
+                </>
               )}
             </div>
           </div>

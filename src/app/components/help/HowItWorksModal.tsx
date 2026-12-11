@@ -16,7 +16,7 @@ interface HowItWorksModalProps {
 }
 
 const ROUTE_TO_FEATURE: Array<{ match: RegExp; moduleId: string; label: string }> = [
-  { match: /^\/overview/i, moduleId: "overview", label: "Overview" },
+  { match: /^(\/|\/overview)$/i, moduleId: "overview", label: "Overview" },
   { match: /^\/clients/i, moduleId: "clients", label: "Contacts" },
   { match: /^\/appointments/i, moduleId: "appointments", label: "Appointment" },
   { match: /^\/calls/i, moduleId: "telephony", label: "Call" },

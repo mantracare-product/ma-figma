@@ -47,12 +47,14 @@ export default function PlanModuleTreeEditor({
   }, [tree]);
 
   const findCmsEntryForNode = (node: ModuleTreeNode) => {
+    const byKey = cmsEntries.find((e) => e.featureKey === node.key);
+    if (byKey) return byKey;
     return (
       cmsEntries.find(
         (e) =>
-          e.featureKey === node.key ||
-          e.moduleId === node.key ||
-          e.featureName.trim().toLowerCase() === node.label.trim().toLowerCase()
+          e.featureKey !== "__unassigned__" &&
+          (e.moduleId === node.key ||
+            e.featureName.trim().toLowerCase() === node.label.trim().toLowerCase())
       ) || null
     );
   };
@@ -139,7 +141,15 @@ export default function PlanModuleTreeEditor({
         ]}
         onChange={(entryId) => {
           if (!entryId) {
-            if (matched) updateEntry(matched.id, { featureKey: "", routeKey: "" });
+            cmsEntries.forEach((ce) => {
+              if (
+                ce.featureKey === node.key ||
+                ce.moduleId === node.key ||
+                ce.featureName.trim().toLowerCase() === node.label.trim().toLowerCase()
+              ) {
+                updateEntry(ce.id, { featureKey: "__unassigned__", routeKey: "" });
+              }
+            });
             return;
           }
           updateEntry(entryId, { featureKey: node.key });
