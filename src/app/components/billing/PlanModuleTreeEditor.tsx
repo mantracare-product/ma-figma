@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import PremiumSelect from "../ui/PremiumSelect";
 import {
   computeEffective,
@@ -11,7 +11,6 @@ import {
   type TriState,
 } from "../../../lib/planModuleTree";
 import { isModuleOfferedForIndustry } from "../../../lib/plansBillingStore";
-import { useFeatureUpgradeCms } from "../../../lib/featureUpgradeCmsStore";
 
 interface Props {
   tree: ModuleTreeNode[];
@@ -22,7 +21,7 @@ interface Props {
 
 const LABEL: Record<TriState, string> = { yes: "Yes", no: "No", inherit: "Inherit" };
 
-/** Module → Sub-module → Feature matrix with Show, Available, and CMS Page dropdowns. */
+/** Module → Sub-module → Feature matrix with Show and Available dropdowns. */
 export default function PlanModuleTreeEditor({
   tree,
   access,
@@ -31,43 +30,10 @@ export default function PlanModuleTreeEditor({
 }: Props) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [availabilityOverrides, setAvailabilityOverrides] = useState<Record<string, boolean>>({});
-  const { entries: cmsEntries, updateEntry } = useFeatureUpgradeCms();
   const effective = useMemo(() => computeEffective(tree, access), [tree, access]);
   const gated = useMemo(() => computeEffectiveGated(tree, access), [tree, access]);
 
   const toggle = (key: string) => setExpanded((p) => ({ ...p, [key]: !p[key] }));
-  const allKeys = useMemo(() => {
-    const keys: string[] = [];
-    const walk = (n: ModuleTreeNode) => {
-      if (n.children?.length) keys.push(n.key);
-      n.children?.forEach(walk);
-    };
-    tree.forEach(walk);
-    return keys;
-  }, [tree]);
-
-  const findCmsEntryForNode = (node: ModuleTreeNode) => {
-    const byKey = cmsEntries.find((e) => e.featureKey === node.key);
-    if (byKey) return byKey;
-    return (
-      cmsEntries.find(
-        (e) =>
-          e.featureKey !== "__unassigned__" &&
-          (e.moduleId === node.key ||
-            e.featureName.trim().toLowerCase() === node.label.trim().toLowerCase())
-      ) || null
-    );
-  };
-
-  const unlinkedFeatureCount = useMemo(() => {
-    let count = 0;
-    const walk = (n: ModuleTreeNode) => {
-      if (n.kind === "feature" && !findCmsEntryForNode(n)) count += 1;
-      n.children?.forEach(walk);
-    };
-    tree.forEach(walk);
-    return count;
-  }, [tree, cmsEntries]);
 
   const setValue = (node: ModuleTreeNode, value: TriState) => {
     const next = { ...access };
@@ -117,42 +83,6 @@ export default function PlanModuleTreeEditor({
           if (!nextVal) {
             setValue(node, "no");
           }
-        }}
-      />
-    );
-  };
-
-  const renderCmsCell = (node: ModuleTreeNode, offeredInIndustry: boolean) => {
-    if (!offeredInIndustry) {
-      return <span className="text-[11px] text-slate-400">Not assigned</span>;
-    }
-    const matched = findCmsEntryForNode(node);
-    return (
-      <PremiumSelect
-        size="sm"
-        value={matched?.id || ""}
-        ariaLabel={`CMS Page for ${node.label}`}
-        menuMinWidth={230}
-        searchable
-        searchPlaceholder="Search CMS page..."
-        options={[
-          { value: "", label: "Not assigned" },
-          ...cmsEntries.map((ce) => ({ value: ce.id, label: ce.featureName })),
-        ]}
-        onChange={(entryId) => {
-          if (!entryId) {
-            cmsEntries.forEach((ce) => {
-              if (
-                ce.featureKey === node.key ||
-                ce.moduleId === node.key ||
-                ce.featureName.trim().toLowerCase() === node.label.trim().toLowerCase()
-              ) {
-                updateEntry(ce.id, { featureKey: "__unassigned__", routeKey: "" });
-              }
-            });
-            return;
-          }
-          updateEntry(entryId, { featureKey: node.key });
         }}
       />
     );
@@ -235,9 +165,6 @@ export default function PlanModuleTreeEditor({
           <td className="py-1.5 px-2 w-[115px]">
             {renderAvailableSelect(node, offeredInIndustry)}
           </td>
-          <td className="py-1.5 px-2 w-[175px]">
-            {renderCmsCell(node, offeredInIndustry)}
-          </td>
         </tr>
         {hasChildren &&
           isOpen &&
@@ -248,17 +175,8 @@ export default function PlanModuleTreeEditor({
 
   return (
     <div className="space-y-2.5">
-      {unlinkedFeatureCount > 0 && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200/80 text-[11px] font-medium text-amber-800">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            {unlinkedFeatureCount} {unlinkedFeatureCount === 1 ? "feature has" : "features have"} no CMS page linked.
-          </span>
-        </div>
-      )}
-
       <div className="border border-slate-200 rounded-none overflow-x-auto bg-white">
-        <table className="w-full text-left border-collapse min-w-[660px]">
+        <table className="w-full text-left border-collapse min-w-[500px]">
           <thead>
             <tr style={{ background: "linear-gradient(90deg, #181e25 0%, #2c3e50 100%)" }}>
               <th
@@ -278,12 +196,6 @@ export default function PlanModuleTreeEditor({
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Available
-              </th>
-              <th
-                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-white"
-                style={{ fontFamily: "Outfit, sans-serif" }}
-              >
-                CMS Page
               </th>
             </tr>
           </thead>

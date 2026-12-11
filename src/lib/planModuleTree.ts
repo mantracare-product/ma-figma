@@ -32,6 +32,16 @@ interface SubmoduleGroupDef {
   subgroups?: Array<{ id: string; label: string; features: string[] }>;
 }
 
+const DEFAULT_UNLOCKED_MODULES = [
+  "overview",
+  "clients",
+  "process",
+  "appointments",
+  "services",
+  "workflows",
+  "settings",
+];
+
 /** Sub-module grouping for modules whose existing registry features map onto channels / settings. */
 const SUBMODULE_GROUPS: Record<string, SubmoduleGroupDef[]> = {
   messaging: [
@@ -108,9 +118,71 @@ const SUBMODULE_GROUPS: Record<string, SubmoduleGroupDef[]> = {
   ],
 };
 
-export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
+/** Full catalog of modules & features for CMS targeting (includes default-enabled modules). */
+export const FULL_CMS_MODULE_REGISTRY: RegistryModule[] = [
+  { id: "overview", name: "Overview", features: [] },
+  { id: "clients", name: "Contacts", features: ["Import via CSV", "Import via webhook"] },
+  { id: "telephony", name: "Call", features: ["Schedule call", "Import via CSV", "Add number", "Buy number"] },
+  { id: "messaging", name: "Chats", features: ["Agent", "Templates", "Channels", "Settings", "New Group"] },
+  { id: "process", name: "Process", features: ["Import"] },
+  { id: "tasks", name: "Task", features: ["Create task"] },
+  { id: "appointments", name: "Appointment", features: [] },
+  { id: "scribe", name: "AI Scribe", features: ["Notes Templates"] },
+  { id: "services", name: "Product Service", features: [] },
+  { id: "billing", name: "Invoice", features: [] },
+  { id: "claims", name: "Insurance & Claims", features: [] },
+  { id: "reports", name: "Reports", features: [] },
+  { id: "workflows", name: "Workflow", features: [] },
+  { id: "automations", name: "Automation", features: [] },
+  { id: "knowledge", name: "Knowledge Base", features: [] },
+  { id: "documents", name: "Webforms", features: [] },
+  {
+    id: "settings",
+    name: "Settings",
+    features: [
+      "Cliniko",
+      "Healthie",
+      "MantraCare",
+      "Epic",
+      "Athena Health",
+      "Phorest",
+      "Bitrix 24",
+      "HubSpot",
+      "Salesforce",
+      "Custom API",
+      "Custom Webhook",
+      "Twilio",
+      "Plivo",
+      "VoiceLink",
+      "Tata Tele",
+      "Exotel",
+      "Zadarma",
+      "Other Provider",
+      "Gmail",
+      "Outlook",
+      "Other (IMAP/SMTP)",
+      "Twilio SMS",
+      "Meta Lead Ads",
+      "WhatsApp Business",
+      "Add number",
+      "Buy number",
+    ],
+  },
+  { id: "ai-assistant", name: "AI Assistant", features: [] },
+];
+
+export function buildModuleTree(
+  registry: RegistryModule[],
+  options?: { includeDefaultSettingsSubmodules?: boolean }
+): ModuleTreeNode[] {
+  const includeAllSettings = options?.includeDefaultSettingsSubmodules ?? false;
   return registry.map((mod) => {
-    const groups = SUBMODULE_GROUPS[mod.id] || [];
+    let groups = SUBMODULE_GROUPS[mod.id] || [];
+    if (mod.id === "settings" && !includeAllSettings) {
+      groups = groups.filter((g) =>
+        ["integrations", "ai-voices-models", "ai-receptionist"].includes(g.id)
+      );
+    }
     const grouped = new Set([
       ...groups.flatMap((g) => g.features),
       ...groups.flatMap((g) => (g.subgroups || []).flatMap((sg) => sg.features)),
@@ -223,11 +295,11 @@ function leaves(node: ModuleTreeNode): ModuleTreeNode[] {
 /** Derive the existing enabled-modules / enabled-features structure from effective values. */
 export function toLegacyOutput(tree: ModuleTreeNode[], access: ModuleAccessMap): LegacyModuleOutput {
   const eff = computeEffectiveGated(tree, access);
-  const modules: string[] = [];
+  const modules: string[] = [...DEFAULT_UNLOCKED_MODULES];
   const moduleFeatures: Record<string, string[]> = {};
   for (const mod of tree) {
     if (!eff[mod.key]) continue;
-    modules.push(mod.key);
+    if (!modules.includes(mod.key)) modules.push(mod.key);
     moduleFeatures[mod.key] = leaves(mod)
       .filter((l) => eff[l.key])
       .map((l) => l.label);

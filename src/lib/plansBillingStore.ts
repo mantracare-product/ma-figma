@@ -856,12 +856,6 @@ export function isModuleOfferedForIndustry(
 
 export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
   {
-    id: "overview",
-    name: "Overview",
-    industries: "all",
-    features: [],
-  },
-  {
     id: "clients",
     name: "Contacts",
     industries: "all",
@@ -883,7 +877,7 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
     id: "process",
     name: "Process",
     industries: "all",
-    features: [],
+    features: ["Import"],
   },
   {
     id: "tasks",
@@ -892,22 +886,10 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
     features: ["Create task"],
   },
   {
-    id: "appointments",
-    name: "Appointment",
-    industries: "all",
-    features: [],
-  },
-  {
     id: "scribe",
     name: "AI Scribe",
     industries: ["Healthcare", "Wellness & Lifestyle"],
     features: ["Notes Templates"],
-  },
-  {
-    id: "services",
-    name: "Product Service",
-    industries: "all",
-    features: [],
   },
   {
     id: "billing",
@@ -924,12 +906,6 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
   {
     id: "reports",
     name: "Reports",
-    industries: "all",
-    features: [],
-  },
-  {
-    id: "workflows",
-    name: "Workflow",
     industries: "all",
     features: [],
   },
