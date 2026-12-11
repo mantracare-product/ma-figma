@@ -25,12 +25,55 @@ interface RegistryModule {
   features: string[];
 }
 
-/** Sub-module grouping for modules whose existing registry features map onto channels. */
+/** Sub-module grouping for modules whose existing registry features map onto channels / settings. */
 const SUBMODULE_GROUPS: Record<string, Array<{ id: string; label: string; features: string[] }>> = {
   messaging: [
-    { id: "whatsapp", label: "WhatsApp", features: ["WhatsApp Business API Integration"] },
-    { id: "email", label: "Email", features: ["Email Marketing & Notification Hub"] },
-    { id: "sms", label: "SMS", features: ["Two-Way SMS Messaging"] },
+    { id: "whatsapp", label: "WhatsApp", features: ["Agent", "Templates"] },
+    { id: "sms", label: "SMS", features: ["Agent", "Templates"] },
+    { id: "email", label: "Email", features: ["Agent", "Templates"] },
+    { id: "website", label: "Website", features: ["Channels", "Agent", "Templates"] },
+    { id: "companion", label: "Companion", features: ["Settings", "New Group"] },
+    { id: "team-chat", label: "Team Chat", features: ["New Group"] },
+  ],
+  settings: [
+    { id: "organization", label: "Organization", features: [] },
+    { id: "team", label: "Team", features: [] },
+    { id: "sections-fields", label: "Sections / Fields", features: [] },
+    {
+      id: "integrations",
+      label: "Integrations",
+      features: [
+        "Cliniko",
+        "Healthie",
+        "MantraCare",
+        "Epic",
+        "Athena Health",
+        "Phorest",
+        "Bitrix 24",
+        "HubSpot",
+        "Salesforce",
+        "Custom API",
+        "Custom Webhook",
+        "Twilio",
+        "Plivo",
+        "VoiceLink",
+        "Tata Tele",
+        "Exotel",
+        "Zadarma",
+        "Other Provider",
+        "Gmail",
+        "Outlook",
+        "Other (IMAP/SMTP)",
+        "Twilio SMS",
+        "Meta Lead Ads",
+        "WhatsApp Business",
+      ],
+    },
+    { id: "ai-voices-models", label: "AI Voices / Models", features: [] },
+    { id: "ai-receptionist", label: "AI Receptionist", features: [] },
+    { id: "audit-logs", label: "Audit Logs", features: [] },
+    { id: "notifications", label: "Notifications", features: [] },
+    { id: "billing", label: "Billing", features: [] },
   ],
 };
 
@@ -42,18 +85,21 @@ export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
 
     for (const g of groups) {
       const feats = g.features.filter((f) => mod.features.includes(f));
-      if (feats.length === 0) continue;
+      if (g.features.length > 0 && feats.length === 0) continue;
       children.push({
         key: `${mod.id}.${g.id}`,
         label: g.label,
         level: 2,
         kind: "submodule",
-        children: feats.map((f) => ({
-          key: `${mod.id}.${g.id}.${f}`,
-          label: f,
-          level: 3 as const,
-          kind: "feature" as const,
-        })),
+        children:
+          feats.length > 0
+            ? feats.map((f) => ({
+                key: `${mod.id}.${g.id}.${f}`,
+                label: f,
+                level: 3 as const,
+                kind: "feature" as const,
+              }))
+            : undefined,
       });
     }
     for (const f of mod.features) {
@@ -105,7 +151,9 @@ export interface LegacyModuleOutput {
 }
 
 function leaves(node: ModuleTreeNode): ModuleTreeNode[] {
-  if (!node.children) return node.kind === "feature" ? [node] : [];
+  if (!node.children || node.children.length === 0) {
+    return node.kind === "feature" || node.kind === "submodule" ? [node] : [];
+  }
   return node.children.flatMap(leaves);
 }
 

@@ -130,14 +130,16 @@ export default function PlanModuleTreeEditor({
         size="sm"
         value={matched?.id || ""}
         ariaLabel={`CMS Page for ${node.label}`}
-        menuMinWidth={210}
+        menuMinWidth={230}
+        searchable
+        searchPlaceholder="Search CMS page..."
         options={[
           { value: "", label: "Not assigned" },
           ...cmsEntries.map((ce) => ({ value: ce.id, label: ce.featureName })),
         ]}
         onChange={(entryId) => {
           if (!entryId) {
-            if (matched) updateEntry(matched.id, { featureKey: "" });
+            if (matched) updateEntry(matched.id, { featureKey: "", routeKey: "" });
             return;
           }
           updateEntry(entryId, { featureKey: node.key });

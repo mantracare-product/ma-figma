@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 
 export interface PremiumSelectOption {
   value: string;
@@ -18,6 +18,8 @@ interface PremiumSelectProps {
   menuMinWidth?: number;
   variant?: "default" | "dark";
   size?: "sm" | "md";
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 export default function PremiumSelect({
@@ -31,11 +33,24 @@ export default function PremiumSelect({
   menuMinWidth,
   variant = "default",
   size = "md",
+  searchable = false,
+  searchPlaceholder = "Search...",
 }: PremiumSelectProps) {
   const [open, setOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) setSearchQuery("");
+  }, [open]);
+
+  const filteredOptions = useMemo(() => {
+    if (!searchable || !searchQuery.trim()) return options;
+    const q = searchQuery.trim().toLowerCase();
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [options, searchable, searchQuery]);
 
   const selected = options.find((o) => o.value === value);
   const displayLabel = selected ? selected.label : placeholder;
@@ -45,7 +60,9 @@ export default function PremiumSelect({
     const updatePos = () => {
       if (!triggerRef.current) return;
       const rect = triggerRef.current.getBoundingClientRect();
-      const estimatedHeight = Math.min(options.length * 34 + 12, 250);
+      const estimatedHeight = searchable
+        ? Math.min(options.length * 30 + 44, 196)
+        : Math.min(options.length * 34 + 12, 220);
       const openUp = window.innerHeight - rect.bottom < estimatedHeight && rect.top > estimatedHeight;
       setPos({
         top: openUp ? rect.top - estimatedHeight - 4 : rect.bottom + 4,
@@ -129,31 +146,52 @@ export default function PremiumSelect({
               minWidth: pos.width,
               zIndex: 99999,
             }}
-            className="bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-1.5 max-h-[248px] overflow-y-auto space-y-0.5"
+            className={`bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-1.5 overflow-y-auto space-y-0.5 ${
+              searchable ? "max-h-[196px]" : "max-h-[220px]"
+            }`}
           >
-            {options.map((opt) => {
-              const isSelected = opt.value === value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                    isSelected
-                      ? "bg-slate-100 text-[#1E293B] font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B] font-medium"
-                  }`}
-                >
-                  <span className="truncate">{opt.label}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#1E293B] shrink-0" />}
-                </button>
-              );
-            })}
+            {searchable && (
+              <div className="sticky top-0 bg-white pb-1.5 mb-1 border-b border-slate-100 z-10">
+                <div className="relative">
+                  <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClick={(e) => e.stopPropagation()}
+                    placeholder={searchPlaceholder}
+                    className="w-full h-7 pl-7 pr-2 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-[11px] text-slate-800 outline-none focus:border-[#1456f0]"
+                  />
+                </div>
+              </div>
+            )}
+            {filteredOptions.length === 0 ? (
+              <p className="px-2.5 py-2 text-[11px] text-slate-400 text-center">No matches</p>
+            ) : (
+              filteredOptions.map((opt) => {
+                const isSelected = opt.value === value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-slate-100 text-[#1E293B] font-semibold"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-[#1E293B] font-medium"
+                    }`}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#1E293B] shrink-0" />}
+                  </button>
+                );
+              })
+            )}
           </div>,
           document.body
         )}

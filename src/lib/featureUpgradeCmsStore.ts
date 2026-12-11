@@ -927,6 +927,66 @@ export const DEFAULT_FEATURE_UPGRADE_CMS: FeatureUpgradeCmsEntry[] = [
     isActive: true,
     updatedAt: "2026-03-01",
   },
+  ...[
+    { id: "upg-overview", moduleId: "overview", featureKey: "overview", routeKey: "/overview", featureName: "Overview", targetType: "module" as const, summary: "Unified analytics and daily workspace pulse across calls, chats, tasks, and appointments." },
+    { id: "upg-clients", moduleId: "clients", featureKey: "clients", routeKey: "/clients", featureName: "Contacts", targetType: "module" as const, summary: "Centralized CRM directory for patient and lead profiles, timelines, and custom fields." },
+    { id: "upg-clients-csv", moduleId: "clients-csv", featureKey: "clients.Import via CSV", featureName: "Contacts — Import via CSV", targetType: "feature" as const, summary: "Bulk import contacts and leads using CSV spreadsheets with column mapping." },
+    { id: "upg-clients-webhook", moduleId: "clients-webhook", featureKey: "clients.Import via webhook", featureName: "Contacts — Import via webhook", targetType: "feature" as const, summary: "Automatically create and update contacts in real time from external webhooks." },
+    { id: "upg-call-schedule", moduleId: "telephony-schedule", featureKey: "telephony.Schedule call", featureName: "Call — Schedule call", targetType: "feature" as const, summary: "Schedule automated outbound AI voice calls for reminders and follow-ups." },
+    { id: "upg-call-csv", moduleId: "telephony-csv", featureKey: "telephony.Import via CSV", featureName: "Call — Import via CSV", targetType: "feature" as const, summary: "Upload call recipient lists via CSV for batch outbound campaigns." },
+    { id: "upg-msg-wa", moduleId: "messaging-wa", featureKey: "messaging.whatsapp", featureName: "Chats — WhatsApp", targetType: "subfeature" as const, summary: "Manage two-way WhatsApp conversations, agents, and approved templates." },
+    { id: "upg-msg-wa-agent", moduleId: "messaging-wa-agent", featureKey: "messaging.whatsapp.Agent", featureName: "WhatsApp — Agent", targetType: "feature" as const, summary: "Configure AI agent rules and automated replies for WhatsApp." },
+    { id: "upg-msg-wa-tpl", moduleId: "messaging-wa-tpl", featureKey: "messaging.whatsapp.Templates", featureName: "WhatsApp — Templates", targetType: "feature" as const, summary: "Create and send approved WhatsApp message templates." },
+    { id: "upg-msg-sms", moduleId: "messaging-sms", featureKey: "messaging.sms", featureName: "Chats — SMS", targetType: "subfeature" as const, summary: "Two-way SMS inbox with automated reminders and campaign replies." },
+    { id: "upg-msg-sms-agent", moduleId: "messaging-sms-agent", featureKey: "messaging.sms.Agent", featureName: "SMS — Agent", targetType: "feature" as const, summary: "Automate inbound and outbound SMS handling with AI rules." },
+    { id: "upg-msg-sms-tpl", moduleId: "messaging-sms-tpl", featureKey: "messaging.sms.Templates", featureName: "SMS — Templates", targetType: "feature" as const, summary: "Manage reusable SMS message templates with dynamic variables." },
+    { id: "upg-msg-email", moduleId: "messaging-email", featureKey: "messaging.email", featureName: "Chats — Email", targetType: "subfeature" as const, summary: "Shared email inbox and automated client email workflows." },
+    { id: "upg-msg-email-agent", moduleId: "messaging-email-agent", featureKey: "messaging.email.Agent", featureName: "Email — Agent", targetType: "feature" as const, summary: "Configure AI email drafting, labeling, and triage rules." },
+    { id: "upg-msg-email-tpl", moduleId: "messaging-email-tpl", featureKey: "messaging.email.Templates", featureName: "Email — Templates", targetType: "feature" as const, summary: "Build and reuse formatted email templates across teams." },
+    { id: "upg-msg-web", moduleId: "messaging-web", featureKey: "messaging.website", featureName: "Chats — Website", targetType: "subfeature" as const, summary: "Website live chat widget, channel routing, and visitor capture." },
+    { id: "upg-msg-web-ch", moduleId: "messaging-web-ch", featureKey: "messaging.website.Channels", featureName: "Website — Channels", targetType: "feature" as const, summary: "Configure website chat channels and domain deployment." },
+    { id: "upg-msg-web-ag", moduleId: "messaging-web-ag", featureKey: "messaging.website.Agent", featureName: "Website — Agent", targetType: "feature" as const, summary: "Customize AI assistant behavior for website visitors." },
+    { id: "upg-msg-web-tpl", moduleId: "messaging-web-tpl", featureKey: "messaging.website.Templates", featureName: "Website — Templates", targetType: "feature" as const, summary: "Quick-reply templates for website chat agents." },
+    { id: "upg-msg-comp", moduleId: "messaging-comp", featureKey: "messaging.companion", featureName: "Chats — Companion", targetType: "subfeature" as const, summary: "Companion client messaging channels and group collaboration." },
+    { id: "upg-msg-comp-set", moduleId: "messaging-comp-set", featureKey: "messaging.companion.Settings", featureName: "Companion — Settings", targetType: "feature" as const, summary: "Configure Companion messaging preferences and notifications." },
+    { id: "upg-msg-comp-grp", moduleId: "messaging-comp-grp", featureKey: "messaging.companion.New Group", featureName: "Companion — New Group", targetType: "feature" as const, summary: "Create new Companion care-team and client groups." },
+    { id: "upg-msg-team", moduleId: "messaging-team", featureKey: "messaging.team-chat", featureName: "Chats — Team Chat", targetType: "subfeature" as const, summary: "Internal team messaging channels and direct collaboration." },
+    { id: "upg-msg-team-grp", moduleId: "messaging-team-grp", featureKey: "messaging.team-chat.New Group", featureName: "Team Chat — New Group", targetType: "feature" as const, summary: "Create internal team chat groups by department or clinic." },
+    { id: "upg-process", moduleId: "process", featureKey: "process", routeKey: "/process", featureName: "Process", targetType: "module" as const, summary: "Visual pipelines and stage automations for patient and deal journeys." },
+    { id: "upg-tasks", moduleId: "tasks", featureKey: "tasks", routeKey: "/tasks", featureName: "Task", targetType: "module" as const, summary: "Assign, track, and automate follow-up tasks across clinical teams." },
+    { id: "upg-tasks-create", moduleId: "tasks-create", featureKey: "tasks.Create task", featureName: "Task — Create task", targetType: "feature" as const, summary: "Create tasks with deadlines, observers, checklists, and attachments." },
+    { id: "upg-appointments", moduleId: "appointments", featureKey: "appointments", routeKey: "/appointments", featureName: "Appointment", targetType: "module" as const, summary: "Calendar scheduling, provider availability, and automated visit reminders." },
+    { id: "upg-scribe-tpl", moduleId: "scribe-templates", featureKey: "scribe.Notes Templates", featureName: "AI Scribe — Notes Templates", targetType: "feature" as const, summary: "Customize SOAP, DAP, and specialty clinical note templates." },
+    { id: "upg-services", moduleId: "services", featureKey: "services", routeKey: "/services", featureName: "Product Service", targetType: "module" as const, summary: "Manage clinical services, durations, pricing, and booking availability." },
+    { id: "upg-claims", moduleId: "claims", featureKey: "claims", routeKey: "/claims", featureName: "Insurance & Claims", targetType: "module" as const, summary: "Submit, track, and reconcile insurance claims and patient balances." },
+    { id: "upg-reports", moduleId: "reports", featureKey: "reports", routeKey: "/reports", featureName: "Reports", targetType: "module" as const, summary: "Operational, clinical, and financial performance analytics." },
+    { id: "upg-automations", moduleId: "automations", featureKey: "automations", routeKey: "/automation", featureName: "Automation", targetType: "module" as const, summary: "Event-driven rules that automate outreach, tasks, and alerts." },
+    { id: "upg-knowledge", moduleId: "knowledge", featureKey: "knowledge", routeKey: "/knowledge-base", featureName: "Knowledge Base", targetType: "module" as const, summary: "Centralized FAQs, documents, and training sources for AI agents." },
+    { id: "upg-settings", moduleId: "settings", featureKey: "settings", routeKey: "/settings", featureName: "Settings", targetType: "module" as const, summary: "Workspace, team, integrations, telephony, and billing configuration." },
+    { id: "upg-set-org", moduleId: "settings-org", featureKey: "settings.organization", routeKey: "/settings/organization", featureName: "Settings — Organization", targetType: "subfeature" as const, summary: "Manage organization profile, locations, and operating hours." },
+    { id: "upg-set-team", moduleId: "settings-team", featureKey: "settings.team", routeKey: "/settings/team", featureName: "Settings — Team", targetType: "subfeature" as const, summary: "Invite staff members, assign roles, and manage permissions." },
+    { id: "upg-set-fields", moduleId: "settings-fields", featureKey: "settings.sections-fields", routeKey: "/settings/sections", featureName: "Settings — Sections / Fields", targetType: "subfeature" as const, summary: "Customize profile sections and custom fields across entities." },
+    { id: "upg-set-int", moduleId: "settings-integrations", featureKey: "settings.integrations", routeKey: "/settings/integrations", featureName: "Settings — Integrations", targetType: "subfeature" as const, summary: "Connect telephony, EHR, CRM, mailbox, SMS, and marketing providers." },
+    { id: "upg-set-voices", moduleId: "settings-voices", featureKey: "settings.ai-voices-models", routeKey: "/settings/voices", featureName: "Settings — AI Voices / Models", targetType: "subfeature" as const, summary: "Select AI voice personas and language models for voice agents." },
+    { id: "upg-set-rec", moduleId: "settings-receptionist", featureKey: "settings.ai-receptionist", routeKey: "/settings/receptionist", featureName: "Settings — AI Receptionist", targetType: "subfeature" as const, summary: "Configure AI Receptionist greeting, call routing, and escalation." },
+    { id: "upg-set-audit", moduleId: "settings-audit", featureKey: "settings.audit-logs", routeKey: "/settings/audit-logs", featureName: "Settings — Audit Logs", targetType: "subfeature" as const, summary: "Review security, access, and configuration audit trails." },
+    { id: "upg-set-notif", moduleId: "settings-notifications", featureKey: "settings.notifications", routeKey: "/settings/notifications", featureName: "Settings — Notifications", targetType: "subfeature" as const, summary: "Manage email, SMS, and in-app notification preferences." },
+    { id: "upg-set-bill", moduleId: "settings-billing", featureKey: "settings.billing", routeKey: "/settings/billing", featureName: "Settings — Billing", targetType: "subfeature" as const, summary: "Manage subscription plans, credit usage, and payment methods." },
+    { id: "upg-ai-assistant", moduleId: "ai-assistant", featureKey: "ai-assistant", featureName: "AI Assistant", targetType: "module" as const, summary: "Interactive floating assistant for clinical queries, support tickets, and live help." },
+  ].map((item) => ({
+    ...item,
+    headerTitle: item.featureName,
+    headerDescription: item.summary,
+    rating: "4.8",
+    sectionHeading: `What ${item.featureName} does for your team`,
+    bullets: [
+      `Configure and use ${item.featureName} across your workspace`,
+      "Keep patient and team workflows synchronized in real time",
+    ],
+    highlights: [],
+    isActive: true,
+    updatedAt: "2026-03-01",
+  })),
 ];
 
 export function getStoredFeatureUpgradeCms(): FeatureUpgradeCmsEntry[] {
@@ -939,18 +999,31 @@ export function getStoredFeatureUpgradeCms(): FeatureUpgradeCmsEntry[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
+      // Deduplicate any legacy duplicate entries (e.g. duplicate "AI Scribe" rows)
+      const seenKeys = new Set<string>();
+      const deduped: FeatureUpgradeCmsEntry[] = [];
+      let changed = false;
+      for (const item of parsed as FeatureUpgradeCmsEntry[]) {
+        const dedupKey = `${(item.featureName || "").trim().toLowerCase()}|${item.targetType || ""}`;
+        if (seenKeys.has(dedupKey)) {
+          changed = true;
+          continue;
+        }
+        seenKeys.add(dedupKey);
+        deduped.push(item);
+      }
+
       const defaultsByModule = new Map(
         DEFAULT_FEATURE_UPGRADE_CMS.map((def) => [def.moduleId, def])
       );
-      const existingModuleIds = new Set(
-        parsed.map((item: FeatureUpgradeCmsEntry) => item.moduleId)
-      );
+      const existingIds = new Set(deduped.map((item) => item.id));
+      const existingModuleIds = new Set(deduped.map((item) => item.moduleId));
       const missingDefaults = DEFAULT_FEATURE_UPGRADE_CMS.filter(
-        (def) => !existingModuleIds.has(def.moduleId)
+        (def) => !existingIds.has(def.id) && !existingModuleIds.has(def.moduleId)
       );
-      let changed = missingDefaults.length > 0;
+      if (missingDefaults.length > 0) changed = true;
 
-      const normalized = parsed.map((item: FeatureUpgradeCmsEntry) => {
+      const normalized = deduped.map((item: FeatureUpgradeCmsEntry) => {
         const def = defaultsByModule.get(item.moduleId);
         const resolvedType =
           item.targetType ||
@@ -1047,6 +1120,7 @@ export function getPublishedPageFeatureDetail(
     const byRoute = entries.find((e) => {
       if (!e.routeKey) return false;
       const rk = e.routeKey.toLowerCase().replace(/\/+$/, "");
+      if (rk === "/settings") return normPath === rk;
       return normPath === rk || normPath.startsWith(`${rk}/`);
     });
     if (byRoute) return byRoute;

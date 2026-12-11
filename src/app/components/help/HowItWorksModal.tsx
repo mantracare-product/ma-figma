@@ -16,21 +16,23 @@ interface HowItWorksModalProps {
 }
 
 const ROUTE_TO_FEATURE: Array<{ match: RegExp; moduleId: string; label: string }> = [
+  { match: /^\/overview/i, moduleId: "overview", label: "Overview" },
   { match: /^\/clients/i, moduleId: "clients", label: "Contacts" },
-  { match: /^\/appointments/i, moduleId: "appointments", label: "Appointments" },
-  { match: /^\/calls/i, moduleId: "telephony", label: "Call Logs" },
+  { match: /^\/appointments/i, moduleId: "appointments", label: "Appointment" },
+  { match: /^\/calls/i, moduleId: "telephony", label: "Call" },
   { match: /^\/chats/i, moduleId: "messaging", label: "Chats" },
-  { match: /^\/deals/i, moduleId: "deals", label: "Deals" },
-  { match: /^\/invoices/i, moduleId: "billing", label: "Invoices" },
-  { match: /^\/knowledge/i, moduleId: "knowledge", label: "Knowledge Base" },
   { match: /^\/process/i, moduleId: "process", label: "Process" },
-  { match: /^\/reports/i, moduleId: "reports", label: "Reports" },
-  { match: /^\/services/i, moduleId: "services", label: "Services" },
-  { match: /^\/settings/i, moduleId: "settings", label: "Settings" },
-  { match: /^\/tasks/i, moduleId: "tasks", label: "Tasks" },
-  { match: /^\/web-forms/i, moduleId: "documents", label: "Web Forms" },
+  { match: /^\/tasks/i, moduleId: "tasks", label: "Task" },
   { match: /^\/scribe/i, moduleId: "scribe", label: "AI Scribe" },
-  { match: /^\/workflows/i, moduleId: "workflows", label: "Workflows" },
+  { match: /^\/services/i, moduleId: "services", label: "Product Service" },
+  { match: /^\/invoices/i, moduleId: "billing", label: "Invoice" },
+  { match: /^\/claims/i, moduleId: "claims", label: "Insurance & Claims" },
+  { match: /^\/reports/i, moduleId: "reports", label: "Reports" },
+  { match: /^\/workflows/i, moduleId: "workflows", label: "Workflow" },
+  { match: /^\/automation/i, moduleId: "automations", label: "Automation" },
+  { match: /^\/knowledge/i, moduleId: "knowledge", label: "Knowledge Base" },
+  { match: /^\/web-forms/i, moduleId: "documents", label: "Webforms" },
+  { match: /^\/settings/i, moduleId: "settings", label: "Settings" },
 ];
 
 export function HowItWorksModal({

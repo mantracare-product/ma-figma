@@ -4,7 +4,7 @@ import { useLocation } from "react-router";
 import { InfoTooltip } from "../help/InfoTooltip";
 import { HowItWorksButton } from "../help/HowItWorksModal";
 import TopBarGlobalSearch from "./TopBarGlobalSearch";
-import { getPublishedPageFeatureDetail } from "../../../lib/featureUpgradeCmsStore";
+import { getPublishedPageFeatureDetail, useFeatureUpgradeCms } from "../../../lib/featureUpgradeCmsStore";
 
 export const OPEN_HOW_IT_WORKS_EVENT = "open-how-it-works";
 
@@ -31,6 +31,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   const [mounted, setMounted] = useState(false);
   const location = useLocation();
+  const { entries: _cmsEntries } = useFeatureUpgradeCms();
 
   useEffect(() => {
     setMounted(true);
@@ -51,7 +52,7 @@ export default function PageHeader({
     getPublishedPageFeatureDetail(location.pathname, title)
   );
   const showDefaultHowItWorks =
-    !hasCustomActions && !hideHowItWorks && !isAdmin && (Boolean(onHowItWorks) || hasPublishedFeatureDetail);
+    !hasCustomActions && !hideHowItWorks && !isAdmin && hasPublishedFeatureDetail;
 
   const handleHowItWorksClick = () => {
     if (onHowItWorks) {
@@ -88,7 +89,7 @@ export default function PageHeader({
         {children}
         {showDefaultHowItWorks && (
           <HowItWorksButton
-            label={howItWorksLabel || "How it works"}
+            label={howItWorksLabel || (title ? `How ${title} Works` : "How it works")}
             onClick={handleHowItWorksClick}
           />
         )}
