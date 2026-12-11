@@ -339,10 +339,8 @@ export default function AdminFeatureUpgrades() {
   };
 
   const handleSave = () => {
-    if (!featureName.trim()) {
-      toast.error("Please enter a feature name");
-      return;
-    }
+    const resolvedFeatureName =
+      featureName.trim() || headerTitle.trim() || editingItem?.featureName || "Feature";
 
     const firstSection = sections[0];
     if (!firstSection?.heading.trim()) {
@@ -376,8 +374,8 @@ export default function AdminFeatureUpgrades() {
     const payload = {
       targetType,
       moduleId,
-      featureName: featureName.trim(),
-      headerTitle: headerTitle.trim() || featureName.trim(),
+      featureName: resolvedFeatureName,
+      headerTitle: headerTitle.trim() || resolvedFeatureName,
       headerDescription: headerDescription.trim() || cleanSections[0]?.description || "",
       rating: rating.trim() || undefined,
       isRecommended,
@@ -713,112 +711,6 @@ export default function AdminFeatureUpgrades() {
         }
       >
         <div className="space-y-4">
-          {/* Target Feature Card */}
-          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">Type</label>
-                <select
-                  value={targetType}
-                  onChange={(e) => {
-                    const nextType = e.target.value as FeatureDetailCategory;
-                    setTargetType(nextType);
-                    const list =
-                      nextType === "integration"
-                        ? FEATURE_UPGRADE_INTEGRATIONS
-                        : nextType === "page"
-                          ? FEATURE_UPGRADE_PAGES
-                          : nextType === "feature"
-                            ? FEATURE_KEY_TARGETS
-                            : FEATURE_UPGRADE_MODULES;
-                    const first = list[0];
-                    if (first) {
-                      setModuleId(first.id);
-                      if (!editingItem) {
-                        setFeatureName(first.label.split(" (")[0]);
-                      }
-                    }
-                  }}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
-                >
-                  <option value="page">Page</option>
-                  <option value="feature">Feature</option>
-                  <option value="module">Module</option>
-                  <option value="subfeature">Sub-feature</option>
-                  <option value="integration">Integration</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
-                  {targetType === "integration"
-                    ? "Integration"
-                    : targetType === "page"
-                      ? "Page"
-                      : targetType === "feature"
-                        ? "Feature Key"
-                        : "Module"}
-                </label>
-                <select
-                  value={moduleId}
-                  onChange={(e) => {
-                    const nextId = e.target.value;
-                    setModuleId(nextId);
-                    if (!editingItem) {
-                      const list =
-                        targetType === "integration"
-                          ? FEATURE_UPGRADE_INTEGRATIONS
-                          : targetType === "page"
-                            ? FEATURE_UPGRADE_PAGES
-                            : targetType === "feature"
-                              ? FEATURE_KEY_TARGETS
-                              : FEATURE_UPGRADE_MODULES;
-                      const found = list.find((m) => m.id === nextId);
-                      if (found) setFeatureName(found.label.split(" (")[0]);
-                    }
-                  }}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
-                >
-                  {(targetType === "integration"
-                    ? FEATURE_UPGRADE_INTEGRATIONS
-                    : targetType === "page"
-                      ? FEATURE_UPGRADE_PAGES
-                      : targetType === "feature"
-                        ? FEATURE_KEY_TARGETS
-                        : FEATURE_UPGRADE_MODULES
-                  ).map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label} ({m.id})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
-                  Feature name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={featureName}
-                  onChange={(e) => setFeatureName(e.target.value)}
-                  placeholder={targetType === "integration" ? "e.g., Cliniko" : "e.g., AI Scribe"}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
-                />
-              </div>
-            </div>
-
-            <label className="flex items-center justify-between pt-1 cursor-pointer">
-              <span className="text-xs font-medium text-slate-700">Active in Feature Details Drawer</span>
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-                className="w-4 h-4 accent-[#1456f0] cursor-pointer"
-              />
-            </label>
-          </div>
-
           {/* ── Drawer Header & Marketplace Tags Configuration ── */}
           <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">

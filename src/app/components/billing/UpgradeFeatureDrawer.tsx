@@ -13,6 +13,8 @@ export interface UpgradeFeatureDrawerProps {
   gate: FeatureGateResult | null;
   featureLabel?: string;
   showUpgradeBanner?: boolean;
+  fallbackSummary?: string;
+  fallbackBullets?: string[];
   onClose: () => void;
   onExplorePlans: (category: string, tier: string) => void;
 }
@@ -21,6 +23,8 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   gate,
   featureLabel,
   showUpgradeBanner = true,
+  fallbackSummary,
+  fallbackBullets,
   onClose,
   onExplorePlans,
 }) => {
@@ -47,7 +51,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   const displayFeature = featureLabel || cmsContent?.featureName || gate.moduleName || "This feature";
   const headerTitle = cmsContent?.headerTitle?.trim() || displayFeature;
   const headerDescription =
-    cmsContent?.headerDescription?.trim() || cmsContent?.summary || "";
+    cmsContent?.headerDescription?.trim() || cmsContent?.summary || fallbackSummary || "";
   const rating = cmsContent?.rating?.trim();
   const isRecommended = Boolean(cmsContent?.isRecommended);
   const includedInPlan = Boolean(cmsContent?.includedInPlan);
@@ -58,11 +62,13 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       : (
           cmsContent?.bullets && cmsContent.bullets.length > 0
             ? cmsContent.bullets
-            : [
-                `Access ${displayFeature} across your workspace`,
-                "Sync activity with existing patient records and pipelines",
-                "Maintain team-wide visibility across clinical operations",
-              ]
+            : fallbackBullets && fallbackBullets.length > 0
+              ? fallbackBullets
+              : [
+                  `Access ${displayFeature} across your workspace`,
+                  "Sync activity with existing patient records and pipelines",
+                  "Maintain team-wide visibility across clinical operations",
+                ]
         ).map((title, idx) => ({
           id: `fallback-${idx}`,
           title,
@@ -78,6 +84,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
             heading: cmsContent?.sectionHeading || `What ${displayFeature} does for your team`,
             description:
               cmsContent?.summary ||
+              fallbackSummary ||
               `${displayFeature} helps clinical and operations teams automate routine tasks and keep patient workflows organized.`,
             keyPoints: fallbackPoints,
           },

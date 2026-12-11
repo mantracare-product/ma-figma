@@ -48,7 +48,6 @@ interface IntegrationsPageProps {
 }
 
 const VALID_CATS = new Set<MarketplaceCategoryId>([
-  "all",
   "telephony",
   "ehr",
   "crm",
@@ -71,9 +70,9 @@ export default function IntegrationsPage({
   const [searchParams, setSearchParams] = useSearchParams();
   const topAnchorRef = useRef<HTMLDivElement>(null);
 
-  const rawCat = (searchParams.get("cat") || "all").toLowerCase() as MarketplaceCategoryId;
+  const rawCat = (searchParams.get("cat") || "telephony").toLowerCase() as MarketplaceCategoryId;
   const searchQuery = searchParams.get("q") || "";
-  const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "all";
+  const activeCat: MarketplaceCategoryId = VALID_CATS.has(rawCat) ? rawCat : "telephony";
 
   const { statusMap } = useIntegrationStatus(integrations);
   const { entries: cmsEntries } = useFeatureUpgradeCms();

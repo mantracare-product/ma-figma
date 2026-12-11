@@ -40,14 +40,10 @@ export default function IntegrationsFilterBar({
   }, [dropdownOpen]);
 
   const selectedLabel =
-    activeCat === "all"
-      ? "All categories"
-      : CATEGORY_DEFINITIONS.find((c) => c.id === activeCat)?.label || "All categories";
+    CATEGORY_DEFINITIONS.find((c) => c.id === activeCat)?.label || "Telephony";
 
-  const options: Array<{ id: MarketplaceCategoryId; label: string }> = [
-    { id: "all", label: "All categories" },
-    ...CATEGORY_DEFINITIONS.map((c) => ({ id: c.id as MarketplaceCategoryId, label: c.label })),
-  ];
+  const options: Array<{ id: MarketplaceCategoryId; label: string }> =
+    CATEGORY_DEFINITIONS.map((c) => ({ id: c.id as MarketplaceCategoryId, label: c.label }));
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-2xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-2xs">
