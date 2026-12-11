@@ -492,6 +492,93 @@ export const accentColors: { [key: string]: string } = {
   teal: "#14B8A6",
 };
 
+/** Applies a palette's CSS variables (+ accent override) to <html>. Synchronous so print handlers can use it. */
+function applyPaletteVars(theme: ThemePalette, accentColor: string) {
+  const root = document.documentElement;
+  const themeColors = themes[theme];
+
+  // Apply theme colors
+  Object.entries(themeColors).forEach(([key, value]) => {
+    root.style.setProperty(key, value);
+  });
+
+  // Legacy variable mapping for backward compatibility
+  const legacyMappings: Record<string, string> = {
+    "--background": themeColors["--bg-app"] || "",
+    "--foreground": themeColors["--text-primary"] || "",
+    "--card": themeColors["--bg-surface"] || "",
+    "--card-foreground": themeColors["--text-primary"] || "",
+    "--popover": themeColors["--bg-dropdown"] || "",
+    "--popover-foreground": themeColors["--text-primary"] || "",
+    "--primary": themeColors["--accent-primary"] || "",
+    "--primary-foreground": themeColors["--text-inverse"] || "",
+    "--primary-hover": themeColors["--accent-hover"] || "",
+    "--primary-active": themeColors["--accent-active"] || "",
+    "--secondary": themeColors["--accent-secondary"] || "",
+    "--secondary-foreground": themeColors["--text-inverse"] || "",
+    "--muted": themeColors["--bg-surface-alt"] || "",
+    "--muted-foreground": themeColors["--text-muted"] || "",
+    "--accent": themeColors["--accent-primary"] || "",
+    "--accent-foreground": themeColors["--text-inverse"] || "",
+    "--destructive": themeColors["--status-error"] || "",
+    "--destructive-foreground": themeColors["--text-inverse"] || "",
+    "--destructive-hover": themeColors["--status-error"] || "",
+    "--border": themeColors["--border-default"] || "",
+    "--input": themeColors["--border-default"] || "",
+    "--input-background": themeColors["--bg-surface"] || "",
+    "--switch-background": themeColors["--border-default"] || "",
+    "--ring": themeColors["--accent-primary"] || "",
+    "--sidebar": themeColors["--sidebar-bg"] || "",
+    "--sidebar-foreground": themeColors["--sidebar-text"] || "",
+    "--sidebar-primary": themeColors["--accent-primary"] || "",
+    "--sidebar-primary-foreground": themeColors["--text-inverse"] || "",
+    "--sidebar-accent": themeColors["--sidebar-item-active-bg"] || "",
+    "--sidebar-accent-foreground": themeColors["--sidebar-icon-active"] || "",
+    "--sidebar-border": themeColors["--sidebar-border"] || "",
+    "--surface-hover": themeColors["--sidebar-item-hover-bg"] || "",
+    "--chart-1": themeColors["--chart-primary"] || "",
+    "--chart-2": themeColors["--chart-secondary"] || "",
+    "--chart-3": themeColors["--accent-primary"] || "",
+    "--chart-4": themeColors["--chart-warning"] || "",
+    "--chart-5": themeColors["--chart-error"] || "",
+    "--success": themeColors["--status-success"] || "",
+    "--success-bg": `${themeColors["--status-success"]}20` || "",
+    "--warning": themeColors["--status-warning"] || "",
+    "--warning-bg": `${themeColors["--status-warning"]}20` || "",
+    "--error": themeColors["--status-error"] || "",
+    "--error-bg": `${themeColors["--status-error"]}20` || "",
+  };
+
+  Object.entries(legacyMappings).forEach(([key, value]) => {
+    root.style.setProperty(key, value);
+  });
+
+  // Apply accent color override for primary (exclude specialized themes)
+  const selectedAccent = accentColors[accentColor];
+  const themesWithoutAccentOverride = [
+    "high-contrast",
+    "indigo-pulse",
+    "sales-ignite",
+    "growth-analytics",
+    "enterprise-slate",
+    "realty-premium",
+    "urban-blue",
+    "ai-neon",
+  ];
+  if (selectedAccent && !themesWithoutAccentOverride.includes(theme)) {
+    root.style.setProperty("--accent-primary", selectedAccent);
+    root.style.setProperty("--primary", selectedAccent);
+    root.style.setProperty("--sidebar-primary", selectedAccent);
+    root.style.setProperty("--ring", selectedAccent);
+    root.style.setProperty("--chart-primary", selectedAccent);
+    root.style.setProperty("--chart-1", selectedAccent);
+    root.style.setProperty("--sidebar-icon-active", selectedAccent);
+  }
+
+  // Accent colour keeps its existing session-scoped persistence.
+  sessionStorage.setItem("accent-color", accentColor);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => readStoredThemePreference());
   const [systemDark, setSystemDark] = useState<boolean>(() => systemPrefersDark());
@@ -530,90 +617,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    const root = document.documentElement;
-    const themeColors = themes[theme];
-
-    // Apply theme colors
-    Object.entries(themeColors).forEach(([key, value]) => {
-      root.style.setProperty(key, value);
-    });
-
-    // Legacy variable mapping for backward compatibility
-    const legacyMappings: Record<string, string> = {
-      "--background": themeColors["--bg-app"] || "",
-      "--foreground": themeColors["--text-primary"] || "",
-      "--card": themeColors["--bg-surface"] || "",
-      "--card-foreground": themeColors["--text-primary"] || "",
-      "--popover": themeColors["--bg-dropdown"] || "",
-      "--popover-foreground": themeColors["--text-primary"] || "",
-      "--primary": themeColors["--accent-primary"] || "",
-      "--primary-foreground": themeColors["--text-inverse"] || "",
-      "--primary-hover": themeColors["--accent-hover"] || "",
-      "--primary-active": themeColors["--accent-active"] || "",
-      "--secondary": themeColors["--accent-secondary"] || "",
-      "--secondary-foreground": themeColors["--text-inverse"] || "",
-      "--muted": themeColors["--bg-surface-alt"] || "",
-      "--muted-foreground": themeColors["--text-muted"] || "",
-      "--accent": themeColors["--accent-primary"] || "",
-      "--accent-foreground": themeColors["--text-inverse"] || "",
-      "--destructive": themeColors["--status-error"] || "",
-      "--destructive-foreground": themeColors["--text-inverse"] || "",
-      "--destructive-hover": themeColors["--status-error"] || "",
-      "--border": themeColors["--border-default"] || "",
-      "--input": themeColors["--border-default"] || "",
-      "--input-background": themeColors["--bg-surface"] || "",
-      "--switch-background": themeColors["--border-default"] || "",
-      "--ring": themeColors["--accent-primary"] || "",
-      "--sidebar": themeColors["--sidebar-bg"] || "",
-      "--sidebar-foreground": themeColors["--sidebar-text"] || "",
-      "--sidebar-primary": themeColors["--accent-primary"] || "",
-      "--sidebar-primary-foreground": themeColors["--text-inverse"] || "",
-      "--sidebar-accent": themeColors["--sidebar-item-active-bg"] || "",
-      "--sidebar-accent-foreground": themeColors["--sidebar-icon-active"] || "",
-      "--sidebar-border": themeColors["--sidebar-border"] || "",
-      "--surface-hover": themeColors["--sidebar-item-hover-bg"] || "",
-      "--chart-1": themeColors["--chart-primary"] || "",
-      "--chart-2": themeColors["--chart-secondary"] || "",
-      "--chart-3": themeColors["--accent-primary"] || "",
-      "--chart-4": themeColors["--chart-warning"] || "",
-      "--chart-5": themeColors["--chart-error"] || "",
-      "--success": themeColors["--status-success"] || "",
-      "--success-bg": `${themeColors["--status-success"]}20` || "",
-      "--warning": themeColors["--status-warning"] || "",
-      "--warning-bg": `${themeColors["--status-warning"]}20` || "",
-      "--error": themeColors["--status-error"] || "",
-      "--error-bg": `${themeColors["--status-error"]}20` || "",
-    };
-
-    Object.entries(legacyMappings).forEach(([key, value]) => {
-      root.style.setProperty(key, value);
-    });
-
-    // Apply accent color override for primary (exclude specialized themes)
-    const selectedAccent = accentColors[accentColor];
-    const themesWithoutAccentOverride = [
-      "high-contrast",
-      "indigo-pulse",
-      "sales-ignite",
-      "growth-analytics",
-      "enterprise-slate",
-      "realty-premium",
-      "urban-blue",
-      "ai-neon",
-    ];
-    if (selectedAccent && !themesWithoutAccentOverride.includes(theme)) {
-      root.style.setProperty("--accent-primary", selectedAccent);
-      root.style.setProperty("--primary", selectedAccent);
-      root.style.setProperty("--sidebar-primary", selectedAccent);
-      root.style.setProperty("--ring", selectedAccent);
-      root.style.setProperty("--chart-primary", selectedAccent);
-      root.style.setProperty("--chart-1", selectedAccent);
-      root.style.setProperty("--sidebar-icon-active", selectedAccent);
-    }
-
-    // Accent colour keeps its existing session-scoped persistence.
-    sessionStorage.setItem("accent-color", accentColor);
+    applyPaletteVars(theme, accentColor);
   }, [theme, accentColor]);
+
+  // Printed/exported output must always be light, whatever the on-screen theme is.
+  useEffect(() => {
+    const before = () => {
+      applyPaletteVars("light", accentColor);
+      applyResolvedTheme("light");
+    };
+    const after = () => {
+      applyPaletteVars(theme, accentColor);
+      applyResolvedTheme(resolvedTheme);
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [theme, accentColor, resolvedTheme]);
 
   const setPreference = useCallback((next: ThemePreference) => {
     setPaletteOverride(null);
