@@ -1,4 +1,16 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback, ReactNode } from "react";
+import {
+  ThemePreference,
+  ResolvedTheme,
+  DARK_MEDIA_QUERY,
+  readStoredThemePreference,
+  writeStoredThemePreference,
+  resolveTheme,
+  systemPrefersDark,
+  applyResolvedTheme,
+} from "../../lib/theme";
+
+export type { ThemePreference, ResolvedTheme };
 
 export type ThemePalette =
   | "light"
@@ -14,6 +26,12 @@ export type ThemePalette =
   | "ai-neon";
 
 interface ThemeContextType {
+  /** User preference: "light" | "dark" | "system" (persisted, default "system"). */
+  preference: ThemePreference;
+  setPreference: (preference: ThemePreference) => void;
+  /** What is actually applied right now ("system" resolved against the OS setting). */
+  resolvedTheme: ResolvedTheme;
+  /** Active colour palette (derived from resolvedTheme; "light" or "dark-core" unless overridden). */
   theme: ThemePalette;
   setTheme: (theme: ThemePalette) => void;
   accentColor: string;
@@ -475,10 +493,36 @@ export const accentColors: { [key: string]: string } = {
 };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemePalette>(() => {
-    const saved = sessionStorage.getItem("theme-palette");
-    return (saved as ThemePalette) || "light";
-  });
+  const [preference, setPreferenceState] = useState<ThemePreference>(() => readStoredThemePreference());
+  const [systemDark, setSystemDark] = useState<boolean>(() => systemPrefersDark());
+  // Only set when legacy callers pick one of the specialised palettes explicitly.
+  const [paletteOverride, setPaletteOverride] = useState<ThemePalette | null>(null);
+
+  // Follow the OS setting live; the listener is cleaned up on unmount.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mql = window.matchMedia(DARK_MEDIA_QUERY);
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    setSystemDark(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
+
+  const resolvedTheme: ResolvedTheme = resolveTheme(preference, systemDark);
+  const theme: ThemePalette = paletteOverride ?? (resolvedTheme === "dark" ? "dark-core" : "light");
+
+  // Single attribute on <html> (+ dark class, color-scheme, theme-color). Colour-only, <=150ms,
+  // transition that is skipped for prefers-reduced-motion.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const changing = root.getAttribute("data-theme") && root.getAttribute("data-theme") !== resolvedTheme;
+    if (changing && !reduce) {
+      root.classList.add("theme-transition");
+      window.setTimeout(() => root.classList.remove("theme-transition"), 160);
+    }
+    applyResolvedTheme(resolvedTheme);
+  }, [resolvedTheme]);
 
   const [accentColor, setAccentColorState] = useState(() => {
     const saved = sessionStorage.getItem("accent-color");
@@ -567,13 +611,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.style.setProperty("--sidebar-icon-active", selectedAccent);
     }
 
-    // Save to session storage
-    sessionStorage.setItem("theme-palette", theme);
+    // Accent colour keeps its existing session-scoped persistence.
     sessionStorage.setItem("accent-color", accentColor);
   }, [theme, accentColor]);
 
+  const setPreference = useCallback((next: ThemePreference) => {
+    setPaletteOverride(null);
+    setPreferenceState(next);
+    writeStoredThemePreference(next);
+  }, []);
+
+  // Legacy palette API, kept for compatibility: light / dark-core map onto the preference.
   const setTheme = (newTheme: ThemePalette) => {
-    setThemeState(newTheme);
+    if (newTheme === "light") setPreference("light");
+    else if (newTheme === "dark-core") setPreference("dark");
+    else setPaletteOverride(newTheme);
   };
 
   const setAccentColor = (color: string) => {
@@ -581,7 +633,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, accentColor, setAccentColor }}>
+    <ThemeContext.Provider value={{ preference, setPreference, resolvedTheme, theme, setTheme, accentColor, setAccentColor }}>
       {children}
     </ThemeContext.Provider>
   );
