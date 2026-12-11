@@ -5,6 +5,7 @@
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { dismissPopups } from "./helpers.mjs";
 
 export const ROUTES = [
   ["overview", "/"],
@@ -62,12 +63,7 @@ for (const vp of vpArg.split(",")) {
     try {
       await page.goto(baseUrl + route, { waitUntil: "load", timeout: 30000 });
       await page.waitForTimeout(1500);
-      // Dismiss the first-run nurture popup (TaskNurturePopup) so it never covers the screen.
-      const closeBtn = page.locator('button[aria-label="Close"]').first();
-      if (await closeBtn.isVisible().catch(() => false)) {
-        await closeBtn.click({ timeout: 2000 }).catch(() => {});
-        await page.waitForTimeout(400);
-      }
+      await dismissPopups(page);
       const m = await page.evaluate(() => ({
         sw: document.documentElement.scrollWidth,
         cw: document.documentElement.clientWidth,

@@ -58,6 +58,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useOrganization } from "../../context/OrganizationContext";
 import { useSidebar } from "../../context/SidebarContext";
+import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
 import AddToSidebarModal from "./AddToSidebarModal";
@@ -391,7 +392,10 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { organizations, activeOrganization, setActiveOrganization } = useOrganization();
-  const { collapsed, setCollapsed } = useSidebar();
+  const { collapsed: desktopCollapsed, setCollapsed } = useSidebar();
+  // The drawer below lg is always full width; the icon-only rail is a desktop-only state.
+  const isDesktopNav = useIsDesktopNav();
+  const collapsed = desktopCollapsed && isDesktopNav;
   const {
     config,
     defaultStartPage,
@@ -762,7 +766,7 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
-          className="absolute -right-2.5 top-[60px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
+          className="max-lg:hidden absolute -right-2.5 top-[60px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >

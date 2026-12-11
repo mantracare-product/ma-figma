@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { Menu } from "lucide-react";
+import MobileNavDrawer, { MOBILE_NAV_ID } from "./MobileNavDrawer";
 import { Outlet, Link } from "react-router";
 import Sidebar from "./Sidebar";
 import AIAssistantCapsule from "../ai/AIAssistantCapsule";
@@ -17,7 +19,8 @@ import { getPublishedPageFeatureDetail } from "../../../lib/featureUpgradeCmsSto
 import { OPEN_HOW_IT_WORKS_EVENT } from "./PageHeader";
 
 export default function MainLayout() {
-  const { collapsed, setCollapsed } = useSidebar();
+  const { collapsed, setCollapsed, mobileNavOpen, setMobileNavOpen } = useSidebar();
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const { isConfiguring } = useSidebarMenu();
   const isCollapsed = collapsed && !isConfiguring;
   const { user } = useAuth();
@@ -79,12 +82,29 @@ export default function MainLayout() {
   }, [user]);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
+    <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
       {/* ── Fixed Compact Top Header ── */}
-      <header className="h-12 bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none">
+      <header className="h-12 bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+        {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
+        <div className="lg:hidden h-full flex items-center shrink-0 gap-1 pl-1 pr-2">
+          <button
+            ref={menuTriggerRef}
+            type="button"
+            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            aria-label="Open navigation menu"
+            aria-expanded={mobileNavOpen}
+            aria-controls={MOBILE_NAV_ID}
+            className="h-11 w-11 inline-flex items-center justify-center rounded-xl text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456f0]"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <Link to="/" className="flex items-center shrink-0" aria-label="MantraAssist home">
+            <img src={symbolLogo} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
+          </Link>
+        </div>
         {/* Left Brand / Nav Toggle Area (Aligned with Sidebar) */}
         <div
-          className={`h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-gray-200/90 ${
+          className={`max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-gray-200/90 ${
             isCollapsed
               ? "w-[68px] min-w-[68px] max-w-[68px] justify-center px-2"
               : "w-64 min-w-[256px] max-w-[256px] justify-between px-4"
@@ -118,7 +138,7 @@ export default function MainLayout() {
         </div>
 
         {/* Top Bar Page Header Slot */}
-        <div className="flex-1 h-full px-6 sm:px-10 flex items-center justify-between gap-3 min-w-0">
+        <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0">
           <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0" />
           <div className="flex items-center gap-2.5 shrink-0">
             <AIAssistantCapsule />
@@ -129,7 +149,9 @@ export default function MainLayout() {
 
       {/* ── Docked Collapsible / Expandable Sidebar + Main Content Layout ── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
-        <Sidebar />
+        <MobileNavDrawer triggerRef={menuTriggerRef}>
+          <Sidebar />
+        </MobileNavDrawer>
         <main className="flex-1 overflow-y-auto relative min-w-0 bg-[#fafafa]">
           <Outlet />
         </main>
