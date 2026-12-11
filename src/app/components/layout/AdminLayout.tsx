@@ -88,11 +88,11 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
+    <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
       {/* ── Fixed Full-Width Compact Top Header (Stays on top) ── */}
-      <header className="h-12 bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none relative">
+      <header className="h-12 max-lg:h-auto max-lg:flex-wrap bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none relative max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Left Area: Hamburger Menu Trigger + Brand Logo (Aligned with drawer partition: w-64 / 256px) */}
-        <div className="h-full w-64 min-w-[256px] max-w-[256px] px-4 flex items-center gap-3 shrink-0 border-r border-gray-200/90">
+        <div className="h-full max-lg:h-12 w-64 min-w-[256px] max-w-[256px] max-lg:w-auto max-lg:min-w-0 max-lg:max-w-none max-lg:border-r-0 px-4 max-lg:px-3 flex items-center gap-3 shrink-0 border-r border-gray-200/90">
           <button
             type="button"
             onClick={() => setIsDrawerOpen((prev) => !prev)}
@@ -121,8 +121,8 @@ export default function AdminLayout() {
         </div>
 
         {/* Top Bar Page Header Slot */}
-        <div className="flex-1 h-full px-6 sm:px-10 flex items-center justify-between gap-3 min-w-0">
-          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0" />
+        <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0 max-lg:contents">
+          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max scrollbar-hide" />
         </div>
       </header>
 

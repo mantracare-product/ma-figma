@@ -65,6 +65,7 @@ import {
   RefreshCw,
   FileEdit,
   AlertOctagon,
+  ChevronLeft,
 } from "lucide-react";
 import TemplateLibraryDrawer from "../components/chats/TemplateLibraryDrawer";
 import DrawerShell from "../components/ui/DrawerShell";
@@ -918,6 +919,8 @@ export default function Chats() {
   }, []);
 
   const [selectedConversationId, setSelectedConversationId] = useState<string>("conv-1");
+  // Presentation-only: below lg the list and the thread are separate views (master/detail).
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [showCreateGroupDrawer, setShowCreateGroupDrawer] = useState(false);
   const [showGroupSettingsDrawer, setShowGroupSettingsDrawer] = useState(false);
   const [replyingToMessage, setReplyingToMessage] = useState<Message | null>(null);
@@ -4012,9 +4015,9 @@ export default function Chats() {
               }}
             />
           ) : (
-          <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] min-h-[620px]">
+          <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] max-lg:h-[calc(100dvh-17.5rem)] min-h-[620px] max-lg:min-h-[420px]">
             {/* ── Left Side Panel: Contacts List (Separate Div / Card) ── */}
-            <div className="w-[330px] sm:w-[360px] shrink-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden">
+            <div className={`w-[330px] sm:w-[360px] max-lg:w-full shrink-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "max-lg:hidden" : ""}`}>
               <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
                 {chatAudience !== "team" && channelFilter === null ? (
                   <div className="p-10 flex flex-col items-center text-center gap-3">
@@ -4040,7 +4043,10 @@ export default function Chats() {
                     return (
                       <div
                         key={conv.id}
-                        onClick={() => setSelectedConversationId(conv.id)}
+                        onClick={() => {
+                          setSelectedConversationId(conv.id);
+                          setMobileThreadOpen(true);
+                        }}
                         className={`flex items-start gap-3 p-3.5 cursor-pointer hover:bg-[#F1F5F9] transition-all border-l-2 ${
                           isSelected ? "bg-[#E8F0FE] border-l-[#1456f0]" : "border-l-transparent bg-white"
                         }`}
@@ -4101,9 +4107,17 @@ export default function Chats() {
             </div>
 
             {/* ── Right Side Panel: Chat Window (Separate Div / Card) ── */}
-            <div className="flex-1 min-w-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden">
+            <div className={`flex-1 min-w-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "" : "max-lg:hidden"}`}>
               {activeConversation ? (
                 <>
+                  <button
+                    type="button"
+                    onClick={() => setMobileThreadOpen(false)}
+                    className="lg:hidden flex items-center gap-1.5 px-4 min-h-11 text-sm font-semibold text-[#1456f0] border-b border-gray-200/90 shrink-0 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    Back to conversations
+                  </button>
                   {/* Shared Chat Subcomponents */}
                   <ConversationHeader
                     conversation={activeConversation}
