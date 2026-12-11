@@ -113,7 +113,7 @@ export default function AppointmentCalendarView({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left Column: Minimalistic Calendar Grid (8 cols on lg) */}
-      <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-xs flex flex-col">
+      <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 p-6 max-sm:p-3 shadow-xs flex flex-col">
         {/* Header: Month & Year + Navigation */}
         <div className="flex items-center justify-between mb-6">
           <h2
@@ -157,7 +157,7 @@ export default function AppointmentCalendarView({
         </div>
 
         {/* Day headers */}
-        <div className="grid grid-cols-7 gap-2 mb-3">
+        <div className="grid grid-cols-7 gap-2 max-sm:gap-1 mb-3">
           {["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"].map((day) => (
             <div
               key={day}
@@ -170,7 +170,7 @@ export default function AppointmentCalendarView({
         </div>
 
         {/* Calendar Days Grid */}
-        <div className="grid grid-cols-7 gap-2 flex-1">
+        <div className="grid grid-cols-7 gap-2 max-sm:gap-1 flex-1">
           {/* Empty cells before month starts */}
           {Array.from({ length: startingDayOfWeek }).map((_, i) => (
             <div
@@ -192,7 +192,7 @@ export default function AppointmentCalendarView({
               <div
                 key={day}
                 onClick={() => setSelectedCalendarDate(dateObj)}
-                className={`min-h-[105px] rounded-2xl p-2.5 flex flex-col justify-between transition-all cursor-pointer border ${
+                className={`min-h-[105px] max-sm:min-h-[60px] rounded-2xl max-sm:rounded-xl p-2.5 max-sm:p-1.5 flex flex-col justify-between transition-all cursor-pointer border ${
                   isSelected
                     ? "border-blue-500 bg-blue-50/20 ring-2 ring-blue-500/20 shadow-xs"
                     : isToday
