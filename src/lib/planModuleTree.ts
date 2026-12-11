@@ -16,8 +16,36 @@ export interface ModuleTreeNode {
   label: string;
   level: 1 | 2 | 3 | 4; // 1 = module, 2 = sub-module/feature, 3 = category/feature, 4 = nested feature
   kind: "module" | "submodule" | "feature";
+  isDefault?: boolean;
   children?: ModuleTreeNode[];
 }
+
+/**
+ * Modules and sub-modules included by default in all plans (non-editable in Plan editor).
+ * Note: default modules with gated sub-features (clients, process, settings) remain
+ * expandable so their gated children can still be configured.
+ */
+export const DEFAULT_PLAN_NODE_KEYS = new Set<string>([
+  "clients",
+  "telephony.Add number",
+  "telephony.Buy number",
+  "process",
+  "appointments",
+  "services",
+  "workflows",
+  "automations",
+  "knowledge",
+  "settings",
+  "settings.organization",
+  "settings.team",
+  "settings.sections-fields",
+  "settings.integrations.telephony.Plivo",
+  "settings.integrations.telephony.Add number",
+  "settings.integrations.telephony.Buy number",
+  "settings.audit-logs",
+  "settings.notifications",
+  "settings.billing",
+]);
 
 interface RegistryModule {
   id: string;
@@ -121,19 +149,25 @@ export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
       if (g.subgroups && g.subgroups.length > 0) {
         const subChildren: ModuleTreeNode[] = g.subgroups.map((sg) => {
           const sgFeats = sg.features.filter((f) => mod.features.includes(f));
+          const sgKey = `${mod.id}.${g.id}.${sg.id}`;
           return {
-            key: `${mod.id}.${g.id}.${sg.id}`,
+            key: sgKey,
             label: sg.label,
             level: 3 as const,
             kind: "submodule" as const,
+            isDefault: DEFAULT_PLAN_NODE_KEYS.has(sgKey),
             children:
               sgFeats.length > 0
-                ? sgFeats.map((f) => ({
-                    key: `${mod.id}.${g.id}.${sg.id}.${f}`,
-                    label: f,
-                    level: 4 as const,
-                    kind: "feature" as const,
-                  }))
+                ? sgFeats.map((f) => {
+                    const featKey = `${sgKey}.${f}`;
+                    return {
+                      key: featKey,
+                      label: f,
+                      level: 4 as const,
+                      kind: "feature" as const,
+                      isDefault: DEFAULT_PLAN_NODE_KEYS.has(featKey),
+                    };
+                  })
                 : undefined,
           };
         });
@@ -149,11 +183,13 @@ export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
 
       const feats = g.features.filter((f) => mod.features.includes(f));
       if (g.features.length > 0 && feats.length === 0) continue;
+      const subKey = `${mod.id}.${g.id}`;
       children.push({
-        key: `${mod.id}.${g.id}`,
+        key: subKey,
         label: g.label,
         level: 2,
         kind: "submodule",
+        isDefault: DEFAULT_PLAN_NODE_KEYS.has(subKey),
         children:
           feats.length > 0
             ? feats.map((f) => ({
@@ -167,13 +203,28 @@ export function buildModuleTree(registry: RegistryModule[]): ModuleTreeNode[] {
     }
     for (const f of mod.features) {
       if (grouped.has(f)) continue;
-      children.push({ key: `${mod.id}.${f}`, label: f, level: 2, kind: "feature" });
+      const featKey = `${mod.id}.${f}`;
+      children.push({
+        key: featKey,
+        label: f,
+        level: 2,
+        kind: "feature",
+        isDefault: DEFAULT_PLAN_NODE_KEYS.has(featKey),
+      });
     }
-    return { key: mod.id, label: mod.name, level: 1 as const, kind: "module" as const, children };
+    return {
+      key: mod.id,
+      label: mod.name,
+      level: 1 as const,
+      kind: "module" as const,
+      isDefault: DEFAULT_PLAN_NODE_KEYS.has(mod.id),
+      children,
+    };
   });
 }
 
 export function getRawValue(access: ModuleAccessMap, node: ModuleTreeNode): TriState {
+  if (node.isDefault) return "yes";
   const v = access[node.key];
   if (node.level === 1) return v === "yes" ? "yes" : "no"; // modules: Yes/No only
   return v === "yes" || v === "no" ? v : "inherit";
@@ -248,11 +299,13 @@ export function fromLegacy(
   const access: ModuleAccessMap = {};
   const enabled = new Set(modules || []);
   for (const mod of tree) {
-    access[mod.key] = enabled.has(mod.key) ? "yes" : "no";
+    access[mod.key] = mod.isDefault || enabled.has(mod.key) ? "yes" : "no";
     const stored = moduleFeatures?.[mod.key];
-    if (enabled.has(mod.key) && stored && stored.length > 0) {
+    if ((mod.isDefault || enabled.has(mod.key)) && stored && stored.length > 0) {
       const set = new Set(stored);
-      for (const l of leaves(mod)) access[l.key] = set.has(l.label) ? "yes" : "no";
+      for (const l of leaves(mod)) {
+        access[l.key] = l.isDefault || set.has(l.label) ? "yes" : "no";
+      }
     }
   }
   return access;

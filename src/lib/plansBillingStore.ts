@@ -883,7 +883,7 @@ export const AVAILABLE_PLAN_MODULES: PlanModuleDefinition[] = [
     id: "process",
     name: "Process",
     industries: "all",
-    features: [],
+    features: ["Import"],
   },
   {
     id: "tasks",

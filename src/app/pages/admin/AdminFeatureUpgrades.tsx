@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
+  Check,
+  ChevronDown,
   Download,
   Edit2,
   Eye,
@@ -20,7 +22,8 @@ import TableComponent, { TableColumn, TableRowAction } from "../../components/ui
 import DrawerShell from "../../components/ui/DrawerShell";
 import { Modal } from "../../components/ui/Modal";
 import UpgradeFeatureDrawer from "../../components/billing/UpgradeFeatureDrawer";
-import { getStoredPlans, type IndustryPlan } from "../../../lib/plansBillingStore";
+import { AVAILABLE_PLAN_MODULES, getStoredPlans, type IndustryPlan } from "../../../lib/plansBillingStore";
+import { buildModuleTree, type ModuleTreeNode } from "../../../lib/planModuleTree";
 import {
   useFeatureUpgradeCms,
   FeatureUpgradeCmsEntry,
@@ -164,7 +167,10 @@ export default function AdminFeatureUpgrades() {
   // Form fields
   const [targetType, setTargetType] = useState<FeatureDetailCategory>("module");
   const [moduleId, setModuleId] = useState<string>("scribe");
+  const [featureKey, setFeatureKey] = useState<string>("scribe");
   const [featureName, setFeatureName] = useState<string>("");
+  const [cmsTargetExpanded, setCmsTargetExpanded] = useState<Record<string, boolean>>({});
+  const [isTargetDropdownOpen, setIsTargetDropdownOpen] = useState<boolean>(false);
   const [headerTitle, setHeaderTitle] = useState<string>("");
   const [headerDescription, setHeaderDescription] = useState<string>("");
   const [rating, setRating] = useState<string>("4.8");
@@ -208,13 +214,75 @@ export default function AdminFeatureUpgrades() {
     });
   }, [entries, typeFilter, statusFilter, searchQuery]);
 
+  const cmsTargetTree = useMemo(() => buildModuleTree(AVAILABLE_PLAN_MODULES), []);
+
+  const assignedFeatureOwners = useMemo(() => {
+    const map = new Map<string, FeatureUpgradeCmsEntry>();
+    for (const entry of entries) {
+      if (editingItem && entry.id === editingItem.id) continue;
+      if (entry.featureKey && entry.featureKey !== "__unassigned__") {
+        map.set(entry.featureKey, entry);
+      }
+    }
+    return map;
+  }, [entries, editingItem]);
+
+  const findNodeLabelByKey = (nodes: ModuleTreeNode[], key: string): string | null => {
+    for (const node of nodes) {
+      if (node.key === key) return node.label;
+      if (node.children) {
+        const found = findNodeLabelByKey(node.children, key);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  const selectedTargetLabel = useMemo(() => {
+    if (!featureKey) return "Select a feature";
+    return findNodeLabelByKey(cmsTargetTree, featureKey) || featureName || featureKey;
+  }, [cmsTargetTree, featureKey, featureName]);
+
+  const handleSelectCmsTarget = (node: ModuleTreeNode) => {
+    if (assignedFeatureOwners.has(node.key)) {
+      toast.error(`"${node.label}" already has a CMS page assigned.`);
+      return;
+    }
+    setFeatureKey(node.key);
+    const rootModule = node.key.split(".")[0];
+    const isIntegrationNode =
+      node.key.startsWith("settings.integrations.") ||
+      FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === node.key);
+
+    if (isIntegrationNode) {
+      setTargetType("integration");
+      const integrationLeaf = node.key.split(".").pop() || node.key;
+      setModuleId(integrationLeaf);
+    } else if (node.kind === "module") {
+      setTargetType("module");
+      setModuleId(node.key);
+    } else {
+      setTargetType("feature");
+      setModuleId(rootModule);
+    }
+
+    setFeatureName(node.label);
+    if (!headerTitle.trim() || headerTitle === featureName) {
+      setHeaderTitle(node.label);
+    }
+    setIsTargetDropdownOpen(false);
+  };
+
   const handleOpenAdd = () => {
     setEditingItem(null);
     setOpenKeyPointId(null);
     setTargetType("module");
     setModuleId("scribe");
-    setFeatureName("AI Scribe");
-    setHeaderTitle("AI Scribe");
+    setFeatureKey("");
+    setCmsTargetExpanded({});
+    setIsTargetDropdownOpen(false);
+    setFeatureName("");
+    setHeaderTitle("");
     setHeaderDescription("");
     setRating("4.8");
     setIsRecommended(false);
@@ -232,6 +300,9 @@ export default function AdminFeatureUpgrades() {
       (FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === item.moduleId) ? "integration" : "module");
     setTargetType(resolvedType);
     setModuleId(item.moduleId);
+    setFeatureKey(item.featureKey && item.featureKey !== "__unassigned__" ? item.featureKey : item.moduleId || "");
+    setCmsTargetExpanded({});
+    setIsTargetDropdownOpen(false);
     setFeatureName(item.featureName);
     setHeaderTitle(item.headerTitle || item.featureName);
     setHeaderDescription(item.headerDescription || item.summary || "");
@@ -339,6 +410,11 @@ export default function AdminFeatureUpgrades() {
   };
 
   const handleSave = () => {
+    if (featureKey && featureKey !== "__unassigned__" && assignedFeatureOwners.has(featureKey)) {
+      toast.error("This feature already has a CMS page assigned. One feature can have one page only.");
+      return;
+    }
+
     const resolvedFeatureName =
       featureName.trim() || headerTitle.trim() || editingItem?.featureName || "Feature";
 
@@ -374,6 +450,7 @@ export default function AdminFeatureUpgrades() {
     const payload = {
       targetType,
       moduleId,
+      featureKey: featureKey || "__unassigned__",
       featureName: resolvedFeatureName,
       headerTitle: headerTitle.trim() || resolvedFeatureName,
       headerDescription: headerDescription.trim() || cleanSections[0]?.description || "",
@@ -711,6 +788,126 @@ export default function AdminFeatureUpgrades() {
         }
       >
         <div className="space-y-4">
+          {/* ── Target Feature (Dropdown with Nested Tree) ── */}
+          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Target Feature
+              </span>
+              {featureKey && (
+                <button
+                  type="button"
+                  onClick={() => setFeatureKey("")}
+                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsTargetDropdownOpen((prev) => !prev)}
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 flex items-center justify-between gap-2 text-xs font-medium text-slate-800 transition-colors cursor-pointer"
+              >
+                <span className={`truncate ${featureKey ? "text-slate-900 font-semibold" : "text-slate-400"}`}>
+                  {selectedTargetLabel}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
+                    isTargetDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {isTargetDropdownOpen && (
+                <div className="mt-1.5 border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden max-h-[260px] overflow-y-auto divide-y divide-slate-100">
+                  {(() => {
+                    const renderTargetNodes = (nodes: ModuleTreeNode[]): React.ReactNode =>
+                      nodes.map((node) => {
+                        const hasChildren = Boolean(node.children && node.children.length > 0);
+                        const isExpanded = Boolean(cmsTargetExpanded[node.key]);
+                        const isSelected = featureKey === node.key;
+                        const isTakenByOther = assignedFeatureOwners.has(node.key);
+                        const paddingLeft =
+                          node.level === 1
+                            ? 12
+                            : node.level === 2
+                            ? 28
+                            : node.level === 3
+                            ? 44
+                            : 60;
+
+                        return (
+                          <React.Fragment key={node.key}>
+                            <div
+                              onClick={() => {
+                                if (!isTakenByOther) handleSelectCmsTarget(node);
+                              }}
+                              className={`flex items-center justify-between pr-3 py-2 text-xs transition-colors ${
+                                isTakenByOther
+                                  ? "bg-slate-50/50 text-slate-400 cursor-not-allowed"
+                                  : isSelected
+                                  ? "bg-blue-50/80 text-[#1456f0] font-semibold cursor-pointer"
+                                  : node.level === 1
+                                  ? "bg-slate-50/60 hover:bg-slate-100/70 text-slate-900 font-semibold cursor-pointer"
+                                  : "bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                              }`}
+                              style={{ paddingLeft: `${paddingLeft}px` }}
+                            >
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {hasChildren ? (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setCmsTargetExpanded((prev) => ({
+                                        ...prev,
+                                        [node.key]: !prev[node.key],
+                                      }));
+                                    }}
+                                    className="w-5 h-5 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 shrink-0 cursor-pointer"
+                                    aria-label={isExpanded ? "Collapse" : "Expand"}
+                                  >
+                                    <ChevronDown
+                                      className={`w-3.5 h-3.5 transition-transform ${
+                                        isExpanded ? "rotate-0" : "-rotate-90"
+                                      }`}
+                                    />
+                                  </button>
+                                ) : (
+                                  <span className="w-5 shrink-0" />
+                                )}
+                                {node.level > 1 && (
+                                  <span className="text-slate-300 select-none text-[11px]">└</span>
+                                )}
+                                <span className="truncate">{node.label}</span>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {isTakenByOther && (
+                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                                    Assigned
+                                  </span>
+                                )}
+                                {isSelected && (
+                                  <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                                )}
+                              </div>
+                            </div>
+                            {hasChildren && isExpanded && renderTargetNodes(node.children!)}
+                          </React.Fragment>
+                        );
+                      });
+
+                    return renderTargetNodes(cmsTargetTree);
+                  })()}
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* ── Drawer Header & Marketplace Tags Configuration ── */}
           <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
             <div className="flex items-center justify-between">
