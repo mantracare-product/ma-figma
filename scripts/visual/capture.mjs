@@ -51,6 +51,7 @@ for (const vp of vpArg.split(",")) {
     reducedMotion: "reduce",
     colorScheme: theme === "dark" ? "dark" : "light",
   });
+  if (process.env.FREEZE) await ctx.clock.install({ time: new Date("2026-03-04T10:00:00Z") });
   await ctx.addInitScript((t) => {
     try { localStorage.setItem("howItWorks_dontShowAgain", "true"); if (t !== "system") localStorage.setItem("mantraassist-theme", t); } catch {}
   }, theme);
