@@ -38,19 +38,19 @@ export default function AIAssistantCapsule() {
         <button
           type="button"
           onClick={() => setIsNewConsultationOpen(true)}
-          className="h-8 flex items-center gap-1.5 px-3 rounded-[8px] text-xs font-semibold text-[#1E293B] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
+          className="h-8 max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:px-0 flex items-center gap-1.5 px-3 rounded-[8px] text-xs font-semibold text-[#1E293B] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
           title="Start AI Scribe Consultation"
           aria-label="Start AI Scribe Consultation"
         >
           <Mic className="w-3.5 h-3.5 text-[#1E293B] shrink-0" />
-          <span className="tracking-tight">Scribe</span>
+          <span className="tracking-tight max-lg:sr-only">Scribe</span>
         </button>
 
         {/* AI Assistant Button */}
         <button
           type="button"
           onClick={() => setIsAssistantOpen((prev) => !prev)}
-          className={`h-8 flex items-center gap-1.5 px-3.5 rounded-[8px] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer ${
+          className={`h-8 max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:px-0 flex items-center gap-1.5 px-3.5 rounded-[8px] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer ${
             isAssistantOpen
               ? "bg-[#0F172A] text-white border border-slate-900 shadow-xs ring-2 ring-slate-900/15"
               : "bg-[#1E293B] hover:bg-[#0F172A] text-white border border-[#1E293B] shadow-xs"
@@ -59,7 +59,7 @@ export default function AIAssistantCapsule() {
           aria-label="AI Assistant"
         >
           <Sparkles className="w-3.5 h-3.5 text-slate-200 shrink-0" />
-          <span className="tracking-tight">AI Assistant</span>
+          <span className="tracking-tight max-lg:sr-only">AI Assistant</span>
         </button>
       </div>
 

@@ -84,9 +84,9 @@ export default function MainLayout() {
   return (
     <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-[#fafafa] font-sans antialiased text-[#222222]">
       {/* ── Fixed Compact Top Header ── */}
-      <header className="h-12 bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="h-12 max-lg:h-auto max-lg:flex-wrap bg-white border-b border-gray-200/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
-        <div className="lg:hidden h-full flex items-center shrink-0 gap-1 pl-1 pr-2">
+        <div className="lg:hidden h-12 flex items-center shrink-0 gap-1 pl-1 pr-2">
           <button
             ref={menuTriggerRef}
             type="button"
@@ -138,9 +138,10 @@ export default function MainLayout() {
         </div>
 
         {/* Top Bar Page Header Slot */}
-        <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0">
-          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0" />
-          <div className="flex items-center gap-2.5 shrink-0">
+        {/* Below lg the slot wrapper is display:contents so the page title/actions can wrap onto a second, scrollable row */}
+        <div className="flex-1 h-full px-3 sm:px-10 flex items-center justify-between gap-3 min-w-0 max-lg:contents">
+          <div id="topbar-page-header" className="flex-1 flex items-center justify-between gap-3 min-w-0 max-lg:order-last max-lg:basis-full max-lg:flex-none max-lg:overflow-x-auto max-lg:px-3 max-lg:pb-2 max-lg:[&>*]:min-w-max scrollbar-hide" />
+          <div className="flex items-center gap-2.5 shrink-0 max-lg:ml-auto max-lg:h-12 max-lg:pr-2">
             <AIAssistantCapsule />
             <TopBarNotificationBell />
           </div>
