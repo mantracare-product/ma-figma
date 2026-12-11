@@ -47,7 +47,7 @@ import {
 import PageHeader from "../components/layout/PageHeader";
 import { getStoredCallLogs, PROCESS_LOGS_STORE_EVENT, type CallLog } from "../../lib/processLogsStore";
 import { isFreshWorkspace } from "../../lib/onboardingWorkspace";
-import { getStoredTasks, TASKS_STORE_EVENT } from "../../lib/tasksStore";
+import { getStoredTasks, getPersonTaskProgress, TASKS_STORE_EVENT } from "../../lib/tasksStore";
 import { isNurtureVisibleTo } from "../../lib/taskNurtureStore";
 import type { TaskEntity } from "../../types/task";
 import {
@@ -1058,10 +1058,18 @@ export default function Overview() {
             ) : (
               <div className="space-y-2.5 flex-1">
                 {displayedTasks.map((task) => {
+                  const studioItems = task.studioItems || [];
+                  const studioProg =
+                    studioItems.length > 0
+                      ? getPersonTaskProgress(task, user?.id || user?.name)
+                      : null;
                   const allItems = task.checklists?.flatMap((c) => c.items) || [];
                   const completedItems = allItems.filter((i) => i.isCompleted);
-                  const totalItems = allItems.length;
-                  const isCompleted = task.status === "completed";
+                  const totalCount = studioProg ? studioProg.total : allItems.length;
+                  const completedCount = studioProg ? studioProg.completed : completedItems.length;
+                  const isCompleted =
+                    task.status === "completed" ||
+                    (totalCount > 0 && completedCount >= totalCount);
                   const targetUrl = `/tasks/${task.id}`;
 
                   return (
@@ -1071,11 +1079,11 @@ export default function Overview() {
                       className="p-3 rounded-2xl bg-slate-50/70 hover:bg-blue-50/50 border border-slate-100 hover:border-blue-200/60 transition-all cursor-pointer flex items-center justify-between gap-3 group min-w-0"
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
-                        {totalItems > 0 ? (
+                        {totalCount > 0 ? (
                           <div className="shrink-0 flex items-center">
                             <CircularProgressRing
-                              value={completedItems.length}
-                              max={totalItems}
+                              value={completedCount}
+                              max={totalCount}
                               size={22}
                               strokeWidth={2.5}
                               indicatorColor={isCompleted ? "#10b981" : "#1456f0"}
@@ -1112,9 +1120,9 @@ export default function Overview() {
                                 {task.deadline}
                               </span>
                             )}
-                            {totalItems > 0 && (
+                            {totalCount > 0 && (
                               <span className="tabular-nums">
-                                · {completedItems.length}/{totalItems} done
+                                · {completedCount}/{totalCount} done
                               </span>
                             )}
                           </div>

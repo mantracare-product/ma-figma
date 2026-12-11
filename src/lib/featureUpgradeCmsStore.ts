@@ -41,6 +41,7 @@ export interface FeatureUpgradeCmsEntry {
   featureName: string;
   headerTitle?: string;
   headerDescription?: string;
+  headerImageUrl?: string;
   rating?: string;
   isRecommended?: boolean;
   includedInPlan?: boolean;

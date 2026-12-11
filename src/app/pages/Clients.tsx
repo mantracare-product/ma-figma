@@ -19,6 +19,8 @@ import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import ImportIntegrationsTab from "../components/common/ImportIntegrationsTab";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
+import DrawerShell from "../components/ui/DrawerShell";
+import UpgradeFeatureDrawer from "../components/billing/UpgradeFeatureDrawer";
 import { InfoTooltip } from "../components/help/InfoTooltip";
 import { StageProgressBar } from "../components/StageProgressBar";
 import ProcessStageSelect, { availableProcesses, getStagesForProcess, combinedStages } from "../components/ui/ProcessStageSelect";
@@ -176,6 +178,7 @@ export default function Clients() {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
+  const [showImportHowItWorks, setShowImportHowItWorks] = useState(false);
   const entityType = "clients";
   const entityLabel = "clients";
   const [importMethod, setImportMethod] = useState<"csv" | "webhook" | "integration">("csv");
@@ -3435,89 +3438,88 @@ export default function Clients() {
             </div>
           </Modal>
 
-          {/* Import Clients Drawer */}
-          {showImportModal && (
-            <>
-              {/* Overlay */}
-              <div
-                className="fixed inset-0 bg-black/30 z-40 animate-fade-in"
-                onClick={() => {
-                  setShowImportModal(false);
-                  setSelectedFile(null);
-                  setImportMethod("csv");
-                }}
+          {/* Import Clients Drawer (DrawerShell with outside semi-capsule close & How It Works) */}
+          <DrawerShell
+            isOpen={showImportModal}
+            onClose={() => {
+              setShowImportModal(false);
+              setSelectedFile(null);
+              setImportMethod("csv");
+            }}
+            title="Import Clients"
+            subtitle="Bulk CSV onboarding, webhooks, or integration sync"
+            icon={<Upload className="w-4 h-4" />}
+            width="max-w-[560px]"
+            headerRight={
+              <HowItWorksButton
+                label="How it works"
+                onClick={() => setShowImportHowItWorks(true)}
               />
-
-              {/* Drawer Container */}
-              <div className="fixed right-0 top-0 h-full w-[540px] bg-white z-50 shadow-2xl flex flex-col animate-slide-in-right">
-                {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                      <Upload className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-bold text-gray-900 leading-tight">Import Clients</h2>
-                      <p className="text-xs text-gray-500 mt-0.5">Bulk CSV onboarding, webhooks, or integration sync</p>
-                    </div>
-                  </div>
-                  <button
+            }
+            tabs={
+              <div className="flex items-center gap-6">
+                {[
+                  { id: "csv" as const, label: "CSV", icon: FileText },
+                  { id: "webhook" as const, label: "Webhook", icon: Webhook },
+                  { id: "integration" as const, label: "Integration", icon: RefreshCw },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = importMethod === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setImportMethod(tab.id)}
+                      className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#1456f0] text-[#1456f0]"
+                          : "border-transparent text-slate-500 hover:text-slate-900"
+                      }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            }
+            bodyClassName="p-6 space-y-5"
+            footer={
+              <div className="flex items-center justify-end gap-3 w-full">
+                {importMethod === "webhook" || importMethod === "integration" ? (
+                  <Button
+                    variant="outline"
                     onClick={() => {
                       setShowImportModal(false);
                       setSelectedFile(null);
                       setImportMethod("csv");
                     }}
-                    className="w-7 h-7 rounded-full bg-[#EF4444] hover:bg-[#DC2626] flex items-center justify-center text-white transition-colors shadow-xs"
-                    title="Close"
                   >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-5">
-                  {/* CSV / Webhook Pill Switcher */}
-                  <div className="inline-flex items-center p-1 bg-slate-100 rounded-full">
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("csv")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "csv"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
+                    Close
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowImportModal(false);
+                        setSelectedFile(null);
+                        setImportMethod("csv");
+                      }}
                     >
-                      <FileText className="w-3.5 h-3.5" />
-                      CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("webhook")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "webhook"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
-                    >
-                      <Webhook className="w-3.5 h-3.5" />
-                      Webhook
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setImportMethod("integration")}
-                      className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all ${
-                        importMethod === "integration"
-                          ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                          : "text-slate-500 hover:text-slate-800 font-medium"
-                      }`}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      Integration
-                    </button>
-                  </div>
-
-                  {/* CSV Content */}
-                  {importMethod === "csv" && (
+                      Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleImport}>
+                      Import
+                    </Button>
+                  </>
+                )}
+              </div>
+            }
+          >
+            {/* CSV Content */}
+            {importMethod === "csv" && (
                     <div className="space-y-4">
                       <p className="text-xs text-slate-500 leading-relaxed">
                         Upload a CSV file to import {entityLabel}. Make sure your file follows the correct format.
@@ -4028,42 +4030,31 @@ export default function Clients() {
                   {importMethod === "integration" && (
                     <ImportIntegrationsTab entityType="clients" />
                   )}
-                </div>
+          </DrawerShell>
 
-                {/* Footer */}
-                <div className="border-t border-gray-100 px-6 py-4 bg-slate-50/50 flex items-center justify-end gap-3">
-                  {importMethod === "webhook" || importMethod === "integration" ? (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setShowImportModal(false);
-                        setSelectedFile(null);
-                        setImportMethod("csv");
-                      }}
-                    >
-                      Close
-                    </Button>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowImportModal(false);
-                          setSelectedFile(null);
-                          setImportMethod("csv");
-                        }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button variant="primary" onClick={handleImport}>
-                        Import
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
+          <UpgradeFeatureDrawer
+            gate={
+              showImportHowItWorks
+                ? {
+                    allowed: false,
+                    moduleId: "clients-import",
+                    moduleName: "Import Clients",
+                    targetCategory: "CRM",
+                    targetTier: "Included",
+                  }
+                : null
+            }
+            featureLabel="Import Clients (CSV, Webhook & Sync)"
+            showUpgradeBanner={false}
+            fallbackSummary="Bring contacts into MantraAssist in bulk via CSV upload, automated incoming webhooks, or two-way EHR/CRM integrations."
+            fallbackBullets={[
+              "CSV Import: Download the sample CSV template, map standard or custom fields, and upload up to thousands of contacts in one step.",
+              "Webhook Import: Generate an API-key-protected endpoint and automatically route incoming leads into a chosen Process & Stage.",
+              "Integration Sync: Connect Cliniko, Healthie, HubSpot, or Salesforce to keep contacts synced continuously.",
+            ]}
+            onClose={() => setShowImportHowItWorks(false)}
+            onExplorePlans={() => setShowImportHowItWorks(false)}
+          />
 
           {/* Unified DataExportModal */}
           <DataExportModal

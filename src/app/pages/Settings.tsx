@@ -9950,7 +9950,6 @@ export default function Settings() {
                 label={`How ${selectedIntegration.name} Works`}
                 onClick={() => {
                   const id = selectedIntegration.id;
-                  setShowIntegrationModal(false);
                   setProviderDetailsRequest({ id, n: Date.now() });
                 }}
               />

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CalendarClock,
   X,
@@ -12,6 +12,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import DrawerShell from "../ui/DrawerShell";
+import { HowItWorksButton } from "../help/HowItWorksModal";
+import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
 
 export interface ScheduleCallClientOption {
   id: string;
@@ -61,6 +64,8 @@ export default function ScheduleCallDrawer({
   processStagesMap,
   lockedClient,
 }: ScheduleCallDrawerProps) {
+  const [showHowItWorks, setShowHowItWorks] = useState(false);
+
   // lockedClient auto-fill behavior
   useEffect(() => {
     if (isOpen && lockedClient && !values.client) {
@@ -147,53 +152,45 @@ export default function ScheduleCallDrawer({
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 z-40"
-        style={{ background: "rgba(0,0,0,0.35)" }}
-        onClick={onClose}
-      />
-
-      {/* Drawer Panel */}
-      <div
-        className="fixed top-0 right-0 h-full z-50 flex flex-col overflow-hidden"
-        style={{
-          width: "520px",
-          background: "#ffffff",
-          boxShadow: "-8px 0 40px rgba(0,0,0,0.15)",
-        }}
-      >
-        {/* Header */}
-        <div
-          className="flex items-center justify-between px-6 py-5 border-b border-gray-100"
-          style={{ background: "#F8F9FF" }}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{
-                background: "linear-gradient(135deg,#6366F1,#4F46E5)",
-              }}
-            >
-              <CalendarClock className="w-5 h-5 text-white" />
-            </div>
-            <h2
-              className="text-[17px] font-semibold text-gray-900"
+      <DrawerShell
+        isOpen={isOpen}
+        onClose={onClose}
+        title={title}
+        icon={<CalendarClock className="w-4 h-4" />}
+        width="max-w-[540px]"
+        headerRight={
+          <HowItWorksButton
+            label="How it works"
+            onClick={() => setShowHowItWorks(true)}
+          />
+        }
+        bodyClassName="px-6 py-6 space-y-8"
+        footer={
+          <div className="flex items-center justify-end gap-3 w-full">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              {title}
-            </h2>
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={isSaving || !values.client || !values.selectedDate}
+              className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              style={{
+                background: "linear-gradient(135deg,#1A1A2E 0%,#16213E 100%)",
+                fontFamily: "Outfit, sans-serif",
+                boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
+              }}
+            >
+              {saveButtonLabel}
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-red-100 hover:bg-red-200 transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4 text-red-600" />
-          </button>
-        </div>
-
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
+        }
+      >
           {/* ── SELECT CLIENT ── */}
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -559,36 +556,31 @@ export default function ScheduleCallDrawer({
               </div>
             </div>
           </div>
-        </div>
+      </DrawerShell>
 
-        {/* Footer */}
-        <div
-          className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3"
-          style={{ background: "#FAFAFA" }}
-        >
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
-            style={{ fontFamily: "Outfit, sans-serif" }}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={isSaving || !values.client || !values.selectedDate}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            style={{
-              background: "linear-gradient(135deg,#1A1A2E 0%,#16213E 100%)",
-              fontFamily: "Outfit, sans-serif",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.3)",
-            }}
-          >
-            {saveButtonLabel}
-          </button>
-        </div>
-      </div>
+      <UpgradeFeatureDrawer
+        gate={
+          showHowItWorks
+            ? {
+                allowed: false,
+                moduleId: "schedule-call",
+                moduleName: "Schedule Call",
+                targetCategory: "AI Receptionist",
+                targetTier: "Included",
+              }
+            : null
+        }
+        featureLabel="Schedule Call"
+        showUpgradeBanner={false}
+        fallbackSummary="Schedule or reschedule automated outbound AI calls for any contact at a specific date and time."
+        fallbackBullets={[
+          "Search and pick an existing contact or auto-fill from their profile.",
+          "Optionally link the call to a Process & Stage so outcomes advance the workflow automatically.",
+          "Pick the exact date and 24-hour time slot; the AI agent dials out automatically and logs the transcript.",
+        ]}
+        onClose={() => setShowHowItWorks(false)}
+        onExplorePlans={() => setShowHowItWorks(false)}
+      />
     </>
   );
 }

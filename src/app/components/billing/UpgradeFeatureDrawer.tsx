@@ -5,6 +5,7 @@ import type { FeatureGateResult } from "../../../lib/featureGating";
 import {
   useFeatureUpgradeCms,
   type FeatureUpgradeBenefitItem,
+  type FeatureUpgradeCmsEntry,
   type FeatureUpgradeSection,
 } from "../../../lib/featureUpgradeCmsStore";
 import { getEmbedVideoUrl } from "../../../lib/taskNurtureStore";
@@ -15,6 +16,9 @@ export interface UpgradeFeatureDrawerProps {
   showUpgradeBanner?: boolean;
   fallbackSummary?: string;
   fallbackBullets?: string[];
+  entryOverride?: FeatureUpgradeCmsEntry | null;
+  previewMode?: "normal" | "upgrade";
+  onPreviewModeChange?: (mode: "normal" | "upgrade") => void;
   onClose: () => void;
   onExplorePlans: (category: string, tier: string) => void;
 }
@@ -25,12 +29,16 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   showUpgradeBanner = true,
   fallbackSummary,
   fallbackBullets,
+  entryOverride,
+  previewMode,
+  onPreviewModeChange,
   onClose,
   onExplorePlans,
 }) => {
   const { entries } = useFeatureUpgradeCms();
 
   const cmsContent = useMemo(() => {
+    if (entryOverride) return entryOverride;
     if (!gate || gate.allowed) return null;
     const activeEntries = entries.filter(
       (e) => e.isActive && e.featureKey !== "__unassigned__"
@@ -66,6 +74,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
   const headerTitle = cmsContent?.headerTitle?.trim() || displayFeature;
   const headerDescription =
     cmsContent?.headerDescription?.trim() || cmsContent?.summary || fallbackSummary || "";
+  const headerImageUrl = cmsContent?.headerImageUrl?.trim();
   const rating = cmsContent?.rating?.trim();
   const isRecommended = Boolean(cmsContent?.isRecommended);
   const includedInPlan = Boolean(cmsContent?.includedInPlan);
@@ -132,15 +141,24 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
     </section>
   ) : (
     <section className="relative px-6 py-4 bg-white border-b border-[#E2E8F0] flex flex-col gap-1.5 shrink-0">
-      {/* Row 1: Heading + Star Rating */}
+      {/* Row 1: Optional Circle Image + Heading + Star Rating */}
       <div className="flex items-center justify-between gap-3">
-        <h2
-          id="upgrade-drawer-title"
-          style={{ fontFamily: "Outfit, sans-serif" }}
-          className="m-0 text-lg font-semibold text-[#1E293B] leading-snug truncate"
-        >
-          {headerTitle}
-        </h2>
+        <div className="flex items-center gap-3 min-w-0">
+          {headerImageUrl && (
+            <img
+              src={headerImageUrl}
+              alt=""
+              className="w-10 h-10 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+            />
+          )}
+          <h2
+            id="upgrade-drawer-title"
+            style={{ fontFamily: "Outfit, sans-serif" }}
+            className="m-0 text-lg font-semibold text-[#1E293B] leading-snug truncate"
+          >
+            {headerTitle}
+          </h2>
+        </div>
         {(() => {
           const num = Number.parseFloat(rating || "");
           const filled = Number.isFinite(num) && num > 0 ? Math.max(1, Math.min(5, Math.round(num))) : 0;
@@ -211,6 +229,36 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       bodyClassName="p-5 space-y-5 bg-slate-50/50"
       footer={footer}
     >
+      {previewMode && onPreviewModeChange && (
+        <div className="flex items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2 shadow-2xs">
+          <span className="text-[11px] font-semibold text-[#475569]">Preview mode</span>
+          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/80">
+            <button
+              type="button"
+              onClick={() => onPreviewModeChange("normal")}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                previewMode === "normal"
+                  ? "bg-white text-[#1E293B] shadow-2xs"
+                  : "text-[#64748b] hover:text-[#1E293B]"
+              }`}
+            >
+              Normal
+            </button>
+            <button
+              type="button"
+              onClick={() => onPreviewModeChange("upgrade")}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                previewMode === "upgrade"
+                  ? "bg-white text-[#1E293B] shadow-2xs"
+                  : "text-[#64748b] hover:text-[#1E293B]"
+              }`}
+            >
+              Plan upgrade mode
+            </button>
+          </div>
+        </div>
+      )}
+
       {sections.map((section) => (
             <div
               key={section.id}

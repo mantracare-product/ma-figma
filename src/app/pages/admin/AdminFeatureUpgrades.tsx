@@ -173,6 +173,7 @@ export default function AdminFeatureUpgrades() {
   const [isTargetDropdownOpen, setIsTargetDropdownOpen] = useState<boolean>(false);
   const [headerTitle, setHeaderTitle] = useState<string>("");
   const [headerDescription, setHeaderDescription] = useState<string>("");
+  const [headerImageUrl, setHeaderImageUrl] = useState<string>("");
   const [rating, setRating] = useState<string>("4.8");
   const [isRecommended, setIsRecommended] = useState<boolean>(false);
   const [includedInPlan, setIncludedInPlan] = useState<boolean>(false);
@@ -181,6 +182,7 @@ export default function AdminFeatureUpgrades() {
 
   // Live Preview Drawer state
   const [previewItem, setPreviewItem] = useState<FeatureUpgradeCmsEntry | null>(null);
+  const [previewMode, setPreviewMode] = useState<"normal" | "upgrade">("normal");
 
   // Page-level Import Modal state
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -284,6 +286,7 @@ export default function AdminFeatureUpgrades() {
     setFeatureName("");
     setHeaderTitle("");
     setHeaderDescription("");
+    setHeaderImageUrl("");
     setRating("4.8");
     setIsRecommended(false);
     setIncludedInPlan(false);
@@ -306,6 +309,7 @@ export default function AdminFeatureUpgrades() {
     setFeatureName(item.featureName);
     setHeaderTitle(item.headerTitle || item.featureName);
     setHeaderDescription(item.headerDescription || item.summary || "");
+    setHeaderImageUrl(item.headerImageUrl || "");
     setRating(item.rating || "4.8");
     setIsRecommended(Boolean(item.isRecommended));
     setIncludedInPlan(Boolean(item.includedInPlan));
@@ -454,6 +458,7 @@ export default function AdminFeatureUpgrades() {
       featureName: resolvedFeatureName,
       headerTitle: headerTitle.trim() || resolvedFeatureName,
       headerDescription: headerDescription.trim() || cleanSections[0]?.description || "",
+      headerImageUrl: headerImageUrl.trim() || undefined,
       rating: rating.trim() || undefined,
       isRecommended,
       includedInPlan,
@@ -750,15 +755,20 @@ export default function AdminFeatureUpgrades() {
               setPreviewItem({
                 id: editingItem?.id || "draft-preview",
                 targetType,
-                moduleId,
-                featureName: featureName.trim() || "Feature Preview",
+                moduleId: moduleId || featureKey || "preview",
+                featureKey: featureKey || undefined,
+                featureName: featureName.trim() || headerTitle.trim() || "Feature Preview",
+                headerTitle: headerTitle.trim() || featureName.trim() || "Feature Preview",
+                headerDescription:
+                  headerDescription.trim() || sections[0]?.description?.trim() || "",
+                headerImageUrl: headerImageUrl.trim() || undefined,
                 rating,
-                summary: summary.trim(),
-                badgeText: badgeText.trim(),
+                summary: headerDescription.trim() || sections[0]?.description?.trim() || "",
+                sectionHeading: sections[0]?.heading || "",
+                sections,
                 isRecommended,
                 includedInPlan,
-                sections,
-                status,
+                isActive,
                 updatedAt: new Date().toISOString(),
               })
             }
@@ -954,6 +964,19 @@ export default function AdminFeatureUpgrades() {
                 onChange={(e) => setHeaderDescription(e.target.value)}
                 placeholder="Short description shown in the drawer header..."
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-800">
+                Header Image URL <span className="text-[11px] font-normal text-slate-400">(optional, shown in a circle)</span>
+              </label>
+              <input
+                type="url"
+                value={headerImageUrl}
+                onChange={(e) => setHeaderImageUrl(e.target.value)}
+                placeholder="https://example.com/logo.png"
+                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
               />
             </div>
 
@@ -1596,14 +1619,15 @@ export default function AdminFeatureUpgrades() {
               }
             : null
         }
+        entryOverride={previewItem}
         featureLabel={previewItem?.featureName}
-        showUpgradeBanner={
-          previewItem
-            ? previewItem.targetType !== "integration" &&
-              !FEATURE_UPGRADE_INTEGRATIONS.some((i) => i.id === previewItem.moduleId)
-            : true
-        }
-        onClose={() => setPreviewItem(null)}
+        showUpgradeBanner={previewMode === "upgrade"}
+        previewMode={previewMode}
+        onPreviewModeChange={setPreviewMode}
+        onClose={() => {
+          setPreviewItem(null);
+          setPreviewMode("normal");
+        }}
         onExplorePlans={() => {
           toast.info("Explore plans clicked (Admin Preview)");
           setPreviewItem(null);
