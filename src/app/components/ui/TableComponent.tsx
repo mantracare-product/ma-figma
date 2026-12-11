@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Tooltip } from "./Tooltip";
 import { toast } from "sonner";
+import { useMediaQuery } from "../../../hooks/useMediaQuery";
 
 export interface TableColumn<T> {
   id?: string;
@@ -66,6 +67,12 @@ export interface TableComponentProps<T> {
   tableId?: string;
   renderFooter?: (orderedVisibleColumns: TableColumn<T>[]) => React.ReactNode;
   actionIcon?: "dots" | "menu";
+  /**
+   * Phone (< md) presentation. "cards" (default) renders each row as a stacked card showing the
+   * first 4 visible columns with the rest behind a "View details" toggle; "scroll" keeps the
+   * horizontally scrollable table. Tables with a footer row always scroll. Desktop is unchanged.
+   */
+  mobileLayout?: "cards" | "scroll";
 }
 
 export function TableComponent<T>({
@@ -87,7 +94,11 @@ export function TableComponent<T>({
   onRowClick,
   renderFooter,
   actionIcon = "menu",
+  mobileLayout = "cards",
 }: TableComponentProps<T>) {
+  const isPhone = useMediaQuery("(max-width: 767px)");
+  const useCards = isPhone && mobileLayout === "cards" && !renderFooter;
+  const [expandedCardIds, setExpandedCardIds] = useState<Set<string | number>>(new Set());
   const getColId = (c: TableColumn<T>): string => c.id || c.key || (typeof c.header === "string" ? c.header : "col");
 
   // Column customization state
@@ -379,6 +390,136 @@ export function TableComponent<T>({
     return "left";
   };
 
+  const CARD_PRIMARY_FIELDS = 3; // title column + 3 label/value rows are always visible
+  const renderCellContent = (col: TableColumn<T>, row: T, idx: number): React.ReactNode =>
+    col.render ? col.render(row, idx) : col.accessorKey ? String((row as any)[col.accessorKey] ?? "") : null;
+  const columnLabel = (col: TableColumn<T>): React.ReactNode =>
+    typeof col.header === "string" && col.header.trim() ? col.header : null;
+
+  const mobileCards = (
+    <div className="bg-background">
+      {isLoading ? (
+        <div className="py-12 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+          <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
+          <span>Loading...</span>
+        </div>
+      ) : pageRows.length === 0 ? (
+        <div className="py-12 text-center text-sm text-muted-foreground">{emptyMessage}</div>
+      ) : (
+        <ul role="list" className="divide-y divide-border">
+          {pageRows.map((row, rowIdx) => {
+            const globalIdx = startIndex + rowIdx;
+            const rowId = getRowId(row, globalIdx);
+            const isSelected = selectedIds.has(rowId);
+            const activeActions = typeof rowActions === "function" ? rowActions(row) : rowActions;
+            const visibleActions = (activeActions || []).filter((act) =>
+              typeof act.hidden === "function" ? !act.hidden(row) : !act.hidden
+            );
+            const [titleCol, ...restCols] = orderedVisibleColumns;
+            const primary = restCols.slice(0, CARD_PRIMARY_FIELDS);
+            const extra = restCols.slice(CARD_PRIMARY_FIELDS);
+            const expanded = expandedCardIds.has(rowId);
+            const renderField = (col: TableColumn<T>) => {
+              const content = renderCellContent(col, row, globalIdx);
+              if (content === null || content === undefined || content === "" || content === false) return null;
+              return (
+                <div key={getColId(col)} className="flex items-start justify-between gap-3 min-w-0 text-sm">
+                  <dt className="shrink-0 text-xs font-medium text-muted-foreground pt-0.5">{columnLabel(col) ?? getColId(col)}</dt>
+                  <dd className="min-w-0 text-right text-foreground break-words">{content}</dd>
+                </div>
+              );
+            };
+            return (
+              <li key={String(rowId)} className={`px-4 py-3 ${isSelected ? "bg-[#E8F0FE]" : ""}`}>
+                <div className="flex items-start gap-3">
+                  {enableSelection && (
+                    <label className="-m-2 p-2 flex items-center justify-center shrink-0 min-h-11 min-w-11" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleRow(rowId)}
+                        aria-label="Select row"
+                        className="w-5 h-5 cursor-pointer"
+                      />
+                    </label>
+                  )}
+                  <div
+                    className={`flex-1 min-w-0 text-sm font-semibold text-foreground ${onRowClick ? "cursor-pointer" : ""}`}
+                    role={onRowClick ? "button" : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onClick={() => onRowClick && onRowClick(row)}
+                    onKeyDown={(e) => {
+                      if (onRowClick && (e.key === "Enter" || e.key === " ")) {
+                        e.preventDefault();
+                        onRowClick(row);
+                      }
+                    }}
+                  >
+                    {titleCol ? renderCellContent(titleCol, row, globalIdx) : null}
+                  </div>
+                  {visibleActions.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label="Actions"
+                      aria-haspopup="menu"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (actionMenuState && actionMenuState.rowId === rowId) {
+                          setActionMenuState(null);
+                          setOpenActionRowId(null);
+                          return;
+                        }
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const estHeight = visibleActions.length * 44 + 16;
+                        let top = rect.bottom + 4;
+                        if (top + estHeight > window.innerHeight - 10) top = Math.max(10, rect.top - estHeight - 4);
+                        setActionMenuState({
+                          rowId,
+                          row,
+                          actions: visibleActions,
+                          top: Math.max(10, top),
+                          left: Math.max(10, Math.min(rect.right - 200, window.innerWidth - 220)),
+                        });
+                        setOpenActionRowId(rowId);
+                      }}
+                      className="-m-2 p-2 min-h-11 min-w-11 flex items-center justify-center shrink-0 rounded-lg text-muted-foreground hover:bg-muted cursor-pointer"
+                    >
+                      <MoreVertical className="w-5 h-5" />
+                    </button>
+                  )}
+                </div>
+                {(primary.length > 0 || extra.length > 0) && (
+                  <dl className="mt-2 space-y-1.5">
+                    {primary.map(renderField)}
+                    {expanded && extra.map(renderField)}
+                  </dl>
+                )}
+                {extra.length > 0 && (
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() =>
+                      setExpandedCardIds((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(rowId)) next.delete(rowId);
+                        else next.add(rowId);
+                        return next;
+                      })
+                    }
+                    className="mt-2 min-h-11 -mb-2 inline-flex items-center gap-1 text-xs font-semibold text-primary cursor-pointer"
+                  >
+                    {expanded ? "Hide details" : "View details"}
+                    {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+
   return (
     <div className={`bg-white border border-gray-200 shadow-2xs overflow-hidden rounded-none ${className}`}>
       {/* ── Selection Action Banner ── */}
@@ -421,7 +562,8 @@ export function TableComponent<T>({
         </div>
       )}
 
-      {/* ── Table Element ── */}
+      {/* ── Table Element (phones: stacked cards, see mobileLayout) ── */}
+      {useCards ? mobileCards : (
       <div className="relative">
         {(
           [
@@ -815,6 +957,7 @@ export function TableComponent<T>({
         </table>
         </div>
       </div>
+      )}
 
       {/* ── Bottom Pagination Toolbar ── */}
       {pagination && (
