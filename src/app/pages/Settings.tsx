@@ -4872,19 +4872,19 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] flex items-start">
-      {/* Hanging, Separate Rounded Settings Left Sidebar */}
+    <div className="min-h-screen bg-[#fafafa] flex items-start max-lg:flex-col max-lg:items-stretch">
+      {/* Hanging, Separate Rounded Settings Left Sidebar (below lg: a horizontally scrollable tab strip) */}
       <aside
         className={`${
           settingsSidebarCollapsed ? "w-[64px]" : "w-60"
-        } bg-white border border-slate-200/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative`}
+        } bg-white border border-slate-200/90 rounded-2xl shadow-sm shrink-0 flex flex-col sticky top-7.5 sm:top-8 ml-5 my-7.5 sm:my-8 max-h-[calc(100vh-4rem)] transition-all duration-200 z-20 relative max-lg:static! max-lg:w-full! max-lg:ml-0 max-lg:my-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:shadow-none max-lg:max-h-none`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Floating Circular Collapse/Expand Toggle Button on the right border (matching main sidebar) */}
         <button
           type="button"
           onClick={() => setSettingsSidebarCollapsed((c) => !c)}
-          className="absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
+          className="max-lg:hidden absolute -right-2.5 top-[30px] sm:top-[28px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
           title={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
           aria-label={settingsSidebarCollapsed ? "Expand settings menu" : "Collapse settings menu"}
         >
@@ -4895,7 +4895,7 @@ export default function Settings() {
           )}
         </button>
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin-clean p-2.5 space-y-1">
+        <nav aria-label="Settings sections" className="flex-1 overflow-y-auto scrollbar-thin-clean p-2.5 space-y-1 max-lg:flex max-lg:flex-row max-lg:space-y-0 max-lg:gap-1.5 max-lg:overflow-y-visible max-lg:overflow-x-auto max-lg:snap-x max-lg:px-3">
           {(() => {
             const SETTINGS_ORDER = [
               "settings-org",
@@ -4961,7 +4961,8 @@ export default function Settings() {
                   type="button"
                   onClick={() => navigate(item.path)}
                   title={item.label}
-                  className={`w-full flex items-center ${
+                  aria-current={isItemActive ? "page" : undefined}
+                  className={`w-full max-lg:w-auto max-lg:shrink-0 max-lg:snap-start max-lg:whitespace-nowrap flex items-center ${
                     settingsSidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-3"
                   } py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                     isItemActive
@@ -4984,7 +4985,7 @@ export default function Settings() {
         </nav>
       </aside>
 
-      <div className="flex-1 min-w-0 px-8 sm:px-10 py-7.5 sm:py-8 space-y-7">
+      <div className="flex-1 min-w-0 px-8 max-sm:px-4 sm:px-10 py-7.5 sm:py-8 space-y-7">
         <PageHeader
           title={getSettingsPageTitle()}
           subtitle={getSettingsPageSubtitle()}
