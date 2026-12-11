@@ -64,13 +64,32 @@ for (const vp of vpArg.split(",")) {
       await page.goto(baseUrl + route, { waitUntil: "load", timeout: 30000 });
       await page.waitForTimeout(1500);
       await dismissPopups(page);
-      const m = await page.evaluate(() => ({
-        sw: document.documentElement.scrollWidth,
-        cw: document.documentElement.clientWidth,
-        bsw: document.body.scrollWidth,
-      }));
+      const m = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        const scrollsX = (el) => {
+          for (let n = el.parentElement; n; n = n.parentElement) {
+            const o = getComputedStyle(n).overflowX;
+            if ((o === "auto" || o === "scroll") && n.scrollWidth > n.clientWidth) return true;
+            if (n === document.body) break;
+          }
+          return false;
+        };
+        const clipped = [];
+        for (const el of document.querySelectorAll("body *")) {
+          const cs = getComputedStyle(el);
+          if (cs.position === "fixed" || cs.visibility === "hidden" || cs.display === "none") continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.right > vw + 1 && !scrollsX(el)) {
+            // skip anything inside an off-canvas / transformed-away panel
+            if (el.closest("[inert]")) continue;
+            clipped.push((el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.split(" ").slice(0, 2).join(".") : "")).slice(0, 70) + " r=" + Math.round(r.right));
+          }
+        }
+        return { sw: document.documentElement.scrollWidth, cw: vw, bsw: document.body.scrollWidth, clippedCount: clipped.length, clippedSample: clipped.slice(0, 3) };
+      });
       await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: false });
-      report.push({ vp, name, route, overflow: m.sw > m.cw || m.bsw > m.cw, ...m });
+      report.push({ vp, name, route, overflow: m.sw > m.cw || m.bsw > m.cw || m.clippedCount > 0, ...m });
     } catch (e) {
       status = "error:" + String(e.message).slice(0, 80);
       report.push({ vp, name, route, status });
