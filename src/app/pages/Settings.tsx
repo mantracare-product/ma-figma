@@ -11,6 +11,8 @@ import { useNavigate, useLocation, useParams, useSearchParams } from "react-rout
 import { useSidebar } from "../context/SidebarContext";
 import { useSidebarMenu } from "../context/SidebarMenuContext";
 import { getSidebarIcon } from "../components/layout/ConfigureMenuModal";
+import AppearanceSettings from "../components/settings/AppearanceSettings";
+import { Palette } from "lucide-react";
 import { useFieldRegistry, FieldDefinition, FieldModule, isFieldMatchingOrg, isSectionMatchingOrg, isFieldMatchingContactCategory, isSectionMatchingContactCategory } from "../context/FieldRegistryContext";
 import { getContactCategories, addContactCategory, useContactCategories } from "../../lib/contactCategoriesStore";
 import { getStoredWhatsAppNumbers, saveStoredWhatsAppNumbers, WHATSAPP_NUMBERS_EVENT, WhatsAppNumberEntry } from "../../lib/useWhatsAppNumbers";
@@ -4374,6 +4376,8 @@ export default function Settings() {
         return "Security";
       case "notifications":
         return "Notifications";
+      case "appearance":
+        return "Appearance";
       default:
         return "Organization";
     }
@@ -4396,6 +4400,8 @@ export default function Settings() {
         return "Configure kiosk branding, persona, self-service toggles, and receptionist terminals";
       case "numbers":
         return "Manage virtual phone numbers, routing, and telephony configurations";
+      case "appearance":
+        return "Choose a light, dark, or system theme for this device";
       case "custom-fields":
         return "Manage layout, custom fields, and client profile schema";
       case "integrations":
@@ -4941,11 +4947,17 @@ export default function Settings() {
               if (p.includes("/integrations")) return "integrations";
               if (p.includes("/audit-logs")) return "audit-logs";
               if (p.includes("/notifications")) return "notifications";
+              if (p.includes("/appearance")) return "appearance";
               return "organization";
             };
 
-            return rawItems.map((item) => {
-              const IconComp = getSidebarIcon(item.iconName);
+            // Appearance is a per-device preference: always listed, independent of the configurable sidebar.
+            const navItems = rawItems.some((it) => it.path.includes("/appearance"))
+              ? rawItems
+              : [...rawItems, { id: "settings-appearance", label: "Appearance", iconName: "Palette", path: "/settings/appearance", visible: true } as (typeof rawItems)[number]];
+
+            return navItems.map((item) => {
+              const IconComp = item.id === "settings-appearance" ? Palette : getSidebarIcon(item.iconName);
               const tabKey = mapPathToTab(item.path);
               const isBillingActive =
                 tabKey === "billing" &&
@@ -4995,6 +5007,8 @@ export default function Settings() {
             </span>
           }
         />
+
+        {activeTab === "appearance" && <AppearanceSettings />}
 
         {/* Organization Tab: Inline Organization Details & Tabs (no drawer) */}
         {activeTab === "organization" && (
