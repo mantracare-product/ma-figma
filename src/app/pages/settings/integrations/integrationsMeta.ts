@@ -103,7 +103,7 @@ export const INTEGRATION_META: Record<string, IntegrationPresentationalMeta> = {
 
 export const CATEGORY_OVERVIEW_COPY: Record<Exclude<MarketplaceCategoryId, "all">, string> = {
   telephony:
-    "Use this provider for the numbers your AI agents answer and call from. Calls are routed by priority and country, recorded, and transcribed into Call Logs, so every conversation is searchable.",
+    "Use this provider for the numbers your AI agents answer and call from. Calls are routed by priority and country, recorded, and transcribed into Calls, so every conversation is searchable.",
   ehr:
     "Let your AI receptionist work directly with patient records. It looks up clients, books and moves appointments, sends reminders, and writes call notes back, so your front desk stops re-typing what the agent already captured.",
   crm:
@@ -123,7 +123,7 @@ export const FALLBACK_CAPABILITIES_BY_CATEGORY: Record<
   telephony: [
     { id: "tel.inbound", label: "Inbound call routing", description: "Route incoming patient calls by priority, country, and agent workflow.", direction: "inbound" },
     { id: "tel.outbound", label: "Outbound AI calling", description: "Place automated follow-up and reminder calls from your assigned numbers.", direction: "outbound" },
-    { id: "tel.recording", label: "Call recording and transcripts", description: "Record calls and transcribe every conversation into Call Logs.", direction: "inbound" },
+    { id: "tel.recording", label: "Call recording and transcripts", description: "Record calls and transcribe every conversation into Calls.", direction: "inbound" },
   ],
   ehr: [
     { id: "ehr.booking", label: "Book appointments from calls", description: "Schedule and reschedule patient visits directly in your EHR.", direction: "two-way" },

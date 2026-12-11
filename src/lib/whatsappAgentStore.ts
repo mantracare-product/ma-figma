@@ -49,6 +49,7 @@ export interface HandoffCondition {
   assigneeId: string | number; // Primary assignee (e.g. 1st in sequence) maintained for backward compatibility
   assigneeName?: string;
   assignees?: HandoffAssignee[]; // Ordered sequence of responsible users and/or departments
+  phoneNumbers?: string[]; // Call agents: transfer targets are phone numbers instead of chat users
   handoffMessage: string; // Message sent to the contact upon escalation
 }
 

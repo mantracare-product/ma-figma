@@ -12,6 +12,11 @@ export interface MultiSelectNumberDropdownProps {
   placeholder?: string;
   badgeSuffix?: string;
   className?: string;
+  /** Options shown but not selectable, mapped to the reason shown next to them. */
+  disabledOptions?: Record<string, string>;
+  /** Show the "Add Phone Number" box. Default true. */
+  allowAdd?: boolean;
+  emptyText?: string;
 }
 
 export default function MultiSelectNumberDropdown({
@@ -23,6 +28,9 @@ export default function MultiSelectNumberDropdown({
   placeholder = "Select phone numbers...",
   badgeSuffix,
   className = "",
+  disabledOptions = {},
+  allowAdd = true,
+  emptyText = "No phone numbers found. Add one below.",
 }: MultiSelectNumberDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [newNumberInput, setNewNumberInput] = useState("");
@@ -249,7 +257,13 @@ export default function MultiSelectNumberDropdown({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => onChange(Array.from(new Set([...options])))}
+                  onClick={() =>
+                    onChange(
+                      Array.from(
+                        new Set([...selected, ...options.filter((o) => !disabledOptions[o])])
+                      )
+                    )
+                  }
                   className="font-bold hover:underline cursor-pointer"
                   style={{ color: primaryText, fontFamily: "DM Sans, sans-serif" }}
                 >
@@ -271,17 +285,28 @@ export default function MultiSelectNumberDropdown({
             <div className="max-h-52 overflow-y-auto p-1.5 space-y-1">
               {options.length === 0 ? (
                 <div className="py-4 text-center text-xs text-slate-400">
-                  No phone numbers found. Add one below.
+                  {emptyText}
                 </div>
               ) : (
                 options.map((opt) => {
                   const isChecked = selected.includes(opt);
+                  const disabledReason = disabledOptions[opt];
+                  const isDisabled = Boolean(disabledReason) && !isChecked;
                   return (
                     <div
                       key={opt}
-                      onClick={() => toggleOption(opt)}
-                      className={`flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors text-xs ${
-                        isChecked ? activeOptionBg : "hover:bg-slate-50 text-slate-800"
+                      onClick={() => {
+                        if (isDisabled) return;
+                        toggleOption(opt);
+                      }}
+                      aria-disabled={isDisabled}
+                      title={isDisabled ? disabledReason : undefined}
+                      className={`flex items-center justify-between px-2.5 py-2 rounded-lg transition-colors text-xs ${
+                        isDisabled
+                          ? "opacity-50 cursor-not-allowed text-slate-500"
+                          : isChecked
+                            ? `cursor-pointer ${activeOptionBg}`
+                            : "cursor-pointer hover:bg-slate-50 text-slate-800"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -299,7 +324,11 @@ export default function MultiSelectNumberDropdown({
                           {opt}
                         </span>
                       </div>
-                      {badgeSuffix && (
+                      {isDisabled ? (
+                        <span className="text-[10px] font-medium text-slate-400 shrink-0 ml-2 truncate max-w-[160px]">
+                          {disabledReason}
+                        </span>
+                      ) : badgeSuffix && (
                         <span className="text-[10px] font-medium text-slate-400 shrink-0 ml-2">
                           {badgeSuffix}
                         </span>
@@ -311,6 +340,7 @@ export default function MultiSelectNumberDropdown({
             </div>
 
             {/* Add Number Inside Dropdown */}
+            {allowAdd && (
             <div className="p-2.5 border-t border-slate-100 bg-slate-50/80 space-y-1">
               <span
                 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block"
@@ -344,6 +374,7 @@ export default function MultiSelectNumberDropdown({
                 </button>
               </div>
             </div>
+            )}
           </div>,
           document.body
         )}

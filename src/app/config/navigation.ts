@@ -77,7 +77,7 @@ export const navigationConfig: NavGroup[] = [
       },
       {
         id: "call-logs",
-        label: "Call Logs",
+        label: "Calls",
         icon: Phone,
         path: "/call-logs",
       },

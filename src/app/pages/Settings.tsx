@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { getStoredTelephonyNumbers, saveStoredTelephonyNumbers } from "../../lib/telephonyNumbersStore";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "../components/ui/Button";
@@ -2168,40 +2169,10 @@ export default function Settings() {
   };
 
   // Country Routing State
-  const [countryRoutings, setCountryRoutings] = useState<CountryRouting[]>([
-    {
-      id: 101,
-      label: "Test Line 1",
-      phoneNumber: "+1 (415) 555-0142",
-      country: "United States",
-      priority: 10,
-      countriesServed: ["United States"],
-      processes: ["Inbound Receptionist"],
-      provider: "MantraAssist",
-      costIncoming: 0,
-      costOutgoing: 0,
-      inboundOutbound: "Outbound",
-      status: true,
-      verified: true,
-      isTest: true,
-    },
-    {
-      id: 102,
-      label: "Test Line 2",
-      phoneNumber: "+91 22 5550 0143",
-      country: "India",
-      priority: 5,
-      countriesServed: ["India"],
-      processes: ["Follow-up Calls"],
-      provider: "MantraAssist",
-      costIncoming: 0,
-      costOutgoing: 0,
-      inboundOutbound: "Inbound",
-      status: true,
-      verified: true,
-      isTest: true,
-    },
-  ]);
+  const [countryRoutings, setCountryRoutings] = useState<CountryRouting[]>(() => getStoredTelephonyNumbers());
+  useEffect(() => {
+    saveStoredTelephonyNumbers(countryRoutings);
+  }, [countryRoutings]);
   const [showEditRoutingModal, setShowEditRoutingModal] = useState(false);
   const [selectedRouting, setSelectedRouting] = useState<CountryRouting | null>(null);
   const [editRoutingData, setEditRoutingData] = useState({
@@ -4619,99 +4590,6 @@ export default function Settings() {
           } as TableColumn<CountryRouting>,
         ]
         : []),
-      {
-        id: "processes",
-        header: "Processes",
-        minWidth: "236px",
-        render: (routing) => {
-          const isOpen = openProcessesDropdownId === routing.id;
-          return (
-            <div className="relative w-[220px]">
-              <button
-                type="button"
-                onClick={(e) => {
-                  setOpenCountriesDropdownId(null);
-                  if (isOpen) {
-                    setOpenProcessesDropdownId(null);
-                    setDropdownAnchorRect(null);
-                  } else {
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    setDropdownAnchorRect({
-                      top: rect.bottom + 4,
-                      left: rect.left,
-                      width: 220,
-                    });
-                    setOpenProcessesDropdownId(routing.id);
-                  }
-                }}
-                className="w-[220px] min-h-[32px] px-2.5 py-1 text-xs border border-slate-200 rounded-md bg-white hover:border-slate-300 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  {routing.processes.length > 0 ? (
-                    <>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-800 truncate">
-                        {routing.processes[0]}
-                      </span>
-                      {routing.processes.length > 1 && (
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-200/80 text-slate-700 whitespace-nowrap">
-                          +{routing.processes.length - 1} more
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <span className="text-[11px] text-slate-400">Assign processes...</span>
-                  )}
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-              </button>
-              {isOpen && dropdownAnchorRect && createPortal(
-                <>
-                  <div
-                    className="fixed inset-0 z-[9998]"
-                    onClick={() => {
-                      setOpenProcessesDropdownId(null);
-                      setDropdownAnchorRect(null);
-                    }}
-                  />
-                  <div
-                    className="fixed bg-white border border-slate-200 rounded-md shadow-xl z-[9999] max-h-60 overflow-y-auto p-1"
-                    style={{
-                      top: Math.min(dropdownAnchorRect.top, window.innerHeight - 250),
-                      left: dropdownAnchorRect.left,
-                      width: dropdownAnchorRect.width,
-                    }}
-                  >
-                    {availableProcesses.map((process) => (
-                      <label
-                        key={process.id}
-                        className="flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={routing.processes.includes(process.label)}
-                          onChange={(e) => {
-                            const newProcesses = e.target.checked
-                              ? [...routing.processes, process.label]
-                              : routing.processes.filter((p) => p !== process.label);
-                            setCountryRoutings((prev) =>
-                              prev.map((r) =>
-                                r.id === routing.id ? { ...r, processes: newProcesses } : r
-                              )
-                            );
-                          }}
-                          className="w-3.5 h-3.5 rounded border-slate-300 accent-slate-800"
-                        />
-                        <span>{process.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </>,
-                document.body
-              )}
-            </div>
-          );
-        },
-      },
       {
         id: "status",
         header: "Status",
@@ -7423,7 +7301,7 @@ export default function Settings() {
                   >
                     <option value="organization">Organizations</option>
                     <option value="clients">Contact</option>
-                    <option value="call-logs">Call Logs</option>
+                    <option value="call-logs">Calls</option>
                     <option value="processes">Processes</option>
                     <option value="appointments">Appointments</option>
                     <option value="services">Services</option>
@@ -7520,7 +7398,7 @@ export default function Settings() {
                       options: [
                         { label: "Organizations", value: "organization" },
                         { label: "Contact", value: "clients" },
-                        { label: "Call Logs", value: "call-logs" },
+                        { label: "Calls", value: "call-logs" },
                         { label: "Processes", value: "processes" },
                         { label: "Appointments", value: "appointments" },
                         { label: "Services", value: "services" },

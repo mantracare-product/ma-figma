@@ -19,7 +19,7 @@ export interface AdminHowItWorksPopup {
 export const HOW_IT_WORKS_PAGES = [
   "Overview",
   "Contacts",
-  "Call Logs",
+  "Calls",
   "Chats",
   "Process",
   "Tasks",
@@ -130,8 +130,8 @@ const DEFAULT_POPUPS: AdminHowItWorksPopup[] = [
   },
   {
     id: "hiw-call-logs",
-    page: "Call Logs",
-    title: "How Call Logs Works",
+    page: "Calls",
+    title: "How Calls Works",
     description:
       "Review inbound and outbound call recordings, AI transcripts, call outcomes, and automated follow-up actions.",
     videoUrl: "https://youtu.be/211UG5b9swI",
@@ -176,7 +176,7 @@ export function resolvePageNameFromPath(pathname?: string): string | undefined {
   const p = pathname.toLowerCase().replace(/\/+$/, "") || "/";
   if (p === "/" || p === "/overview") return "Overview";
   if (p.startsWith("/contacts") || p.startsWith("/clients")) return "Contacts";
-  if (p.startsWith("/call-logs")) return "Call Logs";
+  if (p.startsWith("/call-logs") || p === "/calls" || p.startsWith("/calls/")) return "Calls";
   if (p.startsWith("/chats")) return "Chats";
   if (p.startsWith("/process")) return "Process";
   if (p.startsWith("/tasks")) return "Tasks";

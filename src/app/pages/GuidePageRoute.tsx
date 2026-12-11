@@ -179,9 +179,9 @@ const GUIDE_DATA: GuidePageData[] = [
     },
     {
         slug: "call-logs",
-        title: "Call Logs & Details",
+        title: "Calls & Details",
         intro:
-            "The Call Logs page is a ledger of every phone call handled by MantraAssist. It provides call recordings, full transcripts, and AI-generated summaries with sentiment analysis, helping you monitor call quality, verify details, and audit AI performance.",
+            "The Calls page is a ledger of every phone call handled by MantraAssist. It provides call recordings, full transcripts, and AI-generated summaries with sentiment analysis, helping you monitor call quality, verify details, and audit AI performance.",
         icon: Phone,
         group: "Core",
         features: [
@@ -189,10 +189,10 @@ const GUIDE_DATA: GuidePageData[] = [
                 title: "Call Analytics Summary",
                 whatItDoes: "Cards showing total calls, average call length, total cost, and success rate for the selected time range.",
                 whyHelps: "Gives an immediate summary of call volume and costs without exporting reports.",
-                howToUse: "Read the metric cards at the top of the call logs table.",
+                howToUse: "Read the metric cards at the top of the calls table.",
             },
             {
-                title: "Call Logs Table",
+                title: "Calls Table",
                 whatItDoes: "A table with Direction, Client Name/Number, Duration, Date, Cost, and Call Status per call.",
                 whyHelps: "Helps you track down a specific call or check a client's phone interaction status.",
                 howToUse: "Click any row to open that call's recording, transcript, and AI summary.",
@@ -232,7 +232,7 @@ const GUIDE_DATA: GuidePageData[] = [
             {
                 title: "Investigating a failed booking call",
                 steps: [
-                    "Search for the client's name on the Call Logs page.",
+                    "Search for the client's name on the Calls page.",
                     "Click the row to open Call Details.",
                     "Read the AI Summary and check the Sentiment badge.",
                     "If negative, click into the transcript where sentiment turns, and listen to the audio to hear what went wrong.",
@@ -777,7 +777,7 @@ const GUIDE_DATA: GuidePageData[] = [
             {
                 title: "Add User Permissions Setup",
                 whatItDoes: "Sets access rights across Core, Operations, and System sections.",
-                whyHelps: "Ensures security — e.g. agents can view call logs but not edit billing.",
+                whyHelps: "Ensures security — e.g. agents can view calls but not edit billing.",
                 howToUse: "Select View or Write per module on the invite form, assign a role, and Save.",
             },
             {
@@ -929,7 +929,7 @@ const GUIDE_DATA: GuidePageData[] = [
             },
             {
                 title: "Custom Fields Tab",
-                whatItDoes: "Creates custom variables and input categories for Clients, Call Logs, or Team Members.",
+                whatItDoes: "Creates custom variables and input categories for Clients, Calls, or Team Members.",
                 whyHelps: "Tailors the database to capture industry-specific data.",
                 howToUse: "Select a category, click + Add Custom Field, choose the type, name it, and save.",
             },
@@ -968,7 +968,7 @@ const GUIDE_DATA: GuidePageData[] = [
                 ],
             },
             {
-                title: "Syncing call logs to your CRM",
+                title: "Syncing calls to your CRM",
                 steps: [
                     "Go to Settings → Integrations.",
                     "Click Connect on HubSpot or Salesforce.",

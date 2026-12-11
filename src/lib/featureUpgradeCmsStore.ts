@@ -61,7 +61,7 @@ export interface FeatureUpgradeCmsEntry {
 
 export const FEATURE_UPGRADE_MODULES = [
   { id: "scribe", label: "AI Scribe & Clinical Notes" },
-  { id: "telephony", label: "AI Receptionist & Telephony (Call Logs)" },
+  { id: "telephony", label: "AI Receptionist & Telephony (Calls)" },
   { id: "messaging", label: "Multi-Channel Messaging (Chats)" },
   { id: "workflows", label: "Workflows & Automations" },
   { id: "billing", label: "Invoicing, Payments & Claims" },
@@ -106,7 +106,7 @@ export const FEATURE_UPGRADE_INTEGRATIONS = [
 export const FEATURE_UPGRADE_PAGES = [
   { id: "page-overview", label: "Overview", routeKey: "/overview" },
   { id: "page-contacts", label: "Contacts", routeKey: "/contacts" },
-  { id: "page-call-logs", label: "Call Logs", routeKey: "/call-logs" },
+  { id: "page-call-logs", label: "Calls", routeKey: "/call-logs" },
   { id: "page-chats", label: "Chats", routeKey: "/chats" },
   { id: "page-process", label: "Process", routeKey: "/process" },
   { id: "page-tasks", label: "Tasks", routeKey: "/tasks" },
@@ -421,7 +421,7 @@ const DEFAULT_INTEGRATION_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
     "Use your Twilio account for inbound AI receptionist lines, outbound follow-up calls, call recording, and live transcripts.",
     [
       { title: "Inbound & outbound AI voice routing", description: "Route Twilio numbers by priority, targeted country, and AI agent workflow." },
-      { title: "Recording & Call Logs transcripts", description: "Capture every conversation with searchable transcripts and call analytics." },
+      { title: "Recording & Calls transcripts", description: "Capture every conversation with searchable transcripts and call analytics." },
     ],
     [
       { title: "Twilio Account SID & Auth Token", description: "Copy your Account SID and Auth Token from the Twilio Console." },
@@ -477,7 +477,7 @@ const DEFAULT_INTEGRATION_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
     "Integrate Exotel cloud telephony to route regional inbound calls and automated outbound reminders through MantraAssist.",
     [
       { title: "Regional ExoPhone call handling", description: "Answer calls on your Exotel virtual numbers with AI voice receptionists." },
-      { title: "Call status & recording sync", description: "Log call durations, outcomes, and transcripts inside MantraAssist Call Logs." },
+      { title: "Call status & recording sync", description: "Log call durations, outcomes, and transcripts inside MantraAssist Calls." },
     ],
     [
       { title: "Exotel Account SID, API Key & Token", description: "Retrieve your Exotel API credentials and subdomain from the Exotel dashboard." },
@@ -727,9 +727,9 @@ const DEFAULT_PAGE_FEATURE_DETAILS: FeatureUpgradeCmsEntry[] = [
   ),
   createMigratedPageEntry(
     "page-call-logs",
-    "Call Logs",
+    "Calls",
     "/call-logs",
-    "How Call Logs Works",
+    "How Calls Works",
     "Review inbound and outbound call recordings, AI transcripts, call outcomes, and automated follow-up actions.",
     [
       "Listen to call recordings and inspect AI-generated summaries",
@@ -831,7 +831,7 @@ export const DEFAULT_FEATURE_UPGRADE_CMS: FeatureUpgradeCmsEntry[] = [
   {
     id: "upg-telephony",
     moduleId: "telephony",
-    featureName: "Call Logs & AI Telephony",
+    featureName: "Calls & AI Telephony",
     sectionHeading: "Centralized call logs and AI telephony",
     summary:
       "Access 24/7 AI voice answering, call recordings, searchable transcripts, and automated missed-call callbacks in one place.",
@@ -1403,8 +1403,8 @@ export const SAMPLE_FEATURE_UPGRADES_CSV = [
   'scribe,"AI Scribe",true,"What AI Scribe does for clinicians","Convert ambient patient dialogue into structured SOAP notes and diagnostic suggestions.","Real-time ambient audio transcription","Tuned for clinical terminology across specialties.",video,https://youtu.be/211UG5b9swI,',
   'scribe,"AI Scribe",true,"What AI Scribe does for clinicians","Convert ambient patient dialogue into structured SOAP notes and diagnostic suggestions.","Structured SOAP note preview","Edit and approve notes before saving to the patient record.",image,https://placehold.co/800x450/f8fafc/043670?text=AI+Scribe+Preview,',
   'scribe,"AI Scribe",true,"Coding & Review","Speed up post-visit billing and documentation review.","Diagnostic code suggestions","Automatic ICD-10 suggestions from visit context.",url,https://www.cms.gov/medicare/coding-billing,',
-  'telephony,"Call Logs & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","24/7 AI receptionist answering","Answer and triage patient calls after hours.",none,,',
-  'telephony,"Call Logs & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","Call transcript & summary","Review searchable transcripts for every call.",html,"<div class=""text-xs text-slate-700""><strong>Tip:</strong> Filter call logs by outcome and duration.</div>",',
+  'telephony,"Calls & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","24/7 AI receptionist answering","Answer and triage patient calls after hours.",none,,',
+  'telephony,"Calls & AI Telephony",true,"Centralized call logs and AI telephony","Access 24/7 AI voice answering, recordings, and missed-call callbacks.","Call transcript & summary","Review searchable transcripts for every call.",html,"<div class=""text-xs text-slate-700""><strong>Tip:</strong> Filter call logs by outcome and duration.</div>",',
 ].join("\n");
 
 export function parseSectionsFromCsv(csvText: string): FeatureUpgradeSection[] {

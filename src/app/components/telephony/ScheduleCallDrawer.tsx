@@ -11,10 +11,12 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Bot,
 } from "lucide-react";
 import DrawerShell from "../ui/DrawerShell";
 import { HowItWorksButton } from "../help/HowItWorksModal";
 import UpgradeFeatureDrawer from "../billing/UpgradeFeatureDrawer";
+import PremiumSelect from "../ui/PremiumSelect";
 
 export interface ScheduleCallClientOption {
   id: string;
@@ -37,6 +39,17 @@ export interface ScheduleCallFormValues {
   selectedDate: Date | null;
   hour: number;
   minute: number;
+  /** Used when allowMultipleClients is true. */
+  clients?: ScheduleCallClientOption[];
+  /** Selected call agent (single). Used when `agents` is passed. */
+  agentId?: string;
+}
+
+export interface ScheduleCallAgentOption {
+  id: string;
+  name: string;
+  /** Only outbound agents can be scheduled; inbound agents are never listed. */
+  direction?: "inbound" | "outbound";
 }
 
 export interface ScheduleCallDrawerProps {
@@ -50,6 +63,10 @@ export interface ScheduleCallDrawerProps {
   clients: ScheduleCallClientOption[];
   processStagesMap: Record<string, string[]>;
   lockedClient?: ScheduleCallClientOption;
+  /** Allow picking several clients (one scheduled call is created per client). */
+  allowMultipleClients?: boolean;
+  /** Call agents to choose from (single selection). */
+  agents?: ScheduleCallAgentOption[];
 }
 
 export default function ScheduleCallDrawer({
@@ -63,6 +80,8 @@ export default function ScheduleCallDrawer({
   clients,
   processStagesMap,
   lockedClient,
+  allowMultipleClients = false,
+  agents,
 }: ScheduleCallDrawerProps) {
   const [showHowItWorks, setShowHowItWorks] = useState(false);
 
@@ -75,9 +94,11 @@ export default function ScheduleCallDrawer({
 
   if (!isOpen) return null;
 
+  const selectedClients = values.clients || [];
   const filteredClients = clients.filter(
     (c) =>
       values.clientSearch.trim().length > 0 &&
+      !(allowMultipleClients && selectedClients.some((sc) => sc.id === c.id)) &&
       (c.name.toLowerCase().includes(values.clientSearch.toLowerCase()) ||
         c.email.toLowerCase().includes(values.clientSearch.toLowerCase()) ||
         c.phone.includes(values.clientSearch))
@@ -118,6 +139,28 @@ export default function ScheduleCallDrawer({
   const handleNextMonth = () => {
     onChange({ calendarMonth: new Date(year, month + 1, 1) });
   };
+
+  const handleAddClient = (client: ScheduleCallClientOption) => {
+    const next = [...selectedClients, client];
+    const first = next[0];
+    const defaultProcess = values.process || first.processes[0] || "";
+    const defaultStage =
+      values.stage ||
+      (defaultProcess && processStagesMap[defaultProcess] ? processStagesMap[defaultProcess][0] : "");
+    onChange({ clients: next, client: first, clientSearch: "", process: defaultProcess, stage: defaultStage });
+  };
+
+  const handleRemoveClient = (clientId: string) => {
+    const next = selectedClients.filter((c) => c.id !== clientId);
+    onChange({
+      clients: next,
+      client: next[0] || null,
+      ...(next.length === 0 ? { process: "", stage: "" } : {}),
+    });
+  };
+
+  const hasClient = allowMultipleClients ? selectedClients.length > 0 : Boolean(values.client);
+  const needsAgent = Boolean(agents);
 
   const handleSelectClient = (client: ScheduleCallClientOption) => {
     const defaultProcess = client.processes[0] || "";
@@ -178,7 +221,7 @@ export default function ScheduleCallDrawer({
             <button
               type="button"
               onClick={onSave}
-              disabled={isSaving || !values.client || !values.selectedDate}
+              disabled={isSaving || !hasClient || !values.selectedDate || (needsAgent && !values.agentId)}
               className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               style={{
                 background: "linear-gradient(135deg,#1A1A2E 0%,#16213E 100%)",
@@ -199,11 +242,74 @@ export default function ScheduleCallDrawer({
                 className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
-                Select Client
+                {allowMultipleClients ? "Select Clients" : "Select Client"}
               </span>
             </div>
 
-            {!values.client ? (
+            {allowMultipleClients ? (
+              <div className="space-y-3">
+                {selectedClients.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {selectedClients.map((c) => (
+                      <span
+                        key={c.id}
+                        className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        style={{ fontFamily: "Outfit, sans-serif" }}
+                      >
+                        <span className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-[10px]">
+                          {c.name.charAt(0)}
+                        </span>
+                        <span>{c.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveClient(c.id)}
+                          className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                          title="Remove"
+                        >
+                          <X className="w-3 h-3 opacity-60 hover:opacity-100" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Search client by email, phone or name..."
+                    value={values.clientSearch}
+                    onChange={(e) => onChange({ clientSearch: e.target.value })}
+                    className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                    autoFocus
+                  />
+                </div>
+                {filteredClients.length > 0 && (
+                  <div className="bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+                    {filteredClients.slice(0, 8).map((client) => (
+                      <button
+                        key={client.id}
+                        onClick={() => handleAddClient(client)}
+                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-indigo-50 transition-colors border-b border-gray-50 last:border-0 cursor-pointer"
+                      >
+                        <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-sm flex-shrink-0">
+                          {client.name.charAt(0)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-gray-800 truncate">{client.name}</p>
+                          <p className="text-xs text-gray-400 truncate">
+                            {client.email} · {client.countryCode} {client.phone}
+                          </p>
+                        </div>
+                        <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 flex-shrink-0">
+                          {client.status}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : !values.client ? (
               <div className="relative">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -307,6 +413,30 @@ export default function ScheduleCallDrawer({
             )}
           </div>
 
+          {/* ── SELECT AGENT ── (single selection) */}
+          {agents && (
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <Bot className="w-4 h-4 text-indigo-500" />
+                <span
+                  className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                >
+                  Select Agent
+                </span>
+              </div>
+              <PremiumSelect
+                ariaLabel="Select Agent"
+                value={values.agentId || ""}
+                placeholder="Select an agent..."
+                options={agents
+                  .filter((a) => a.direction !== "inbound")
+                  .map((a) => ({ value: a.id, label: a.name }))}
+                onChange={(val) => onChange({ agentId: val })}
+              />
+            </div>
+          )}
+
           {/* ── PROCESS & STAGE ── (only shown when client selected) */}
           {values.client && (
             <div className="space-y-4">
@@ -332,7 +462,9 @@ export default function ScheduleCallDrawer({
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="">— Select a process —</option>
-                  {(values.client.processes && values.client.processes.length > 0
+                  {(allowMultipleClients && selectedClients.length > 1
+                    ? Object.keys(processStagesMap)
+                    : values.client.processes && values.client.processes.length > 0
                     ? values.client.processes
                     : Object.keys(processStagesMap)
                   ).map((p) => (

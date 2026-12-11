@@ -3153,7 +3153,7 @@ export default function TaskQuickCreateDrawer({
                             <option value="/">Overview (/)</option>
                             <option value="/scribe">AI Scribe (/scribe)</option>
                             <option value="/clients">Contacts (/clients)</option>
-                            <option value="/call-logs">Call Logs (/call-logs)</option>
+                            <option value="/call-logs">Calls (/call-logs)</option>
                             <option value="/deals">Deals (/deals)</option>
                             <option value="/process">Process (/process)</option>
                             <option value="/tasks">Tasks (/tasks)</option>

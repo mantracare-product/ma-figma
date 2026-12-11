@@ -162,7 +162,7 @@ export default function AddToSidebarModal({
         group: "Workspace & Revenue",
         options: [
           { label: "Dashboard / Overview", path: "/", iconName: "BarChart3" },
-          { label: "Call Logs", path: "/calls", iconName: "Phone" },
+          { label: "Calls", path: "/calls", iconName: "Phone" },
           { label: "AI Scribe", path: "/scribe", iconName: "Stethoscope" },
           { label: "Web Forms", path: "/webforms", iconName: "FileText" },
           { label: "Invoices", path: "/invoices", iconName: "Receipt" },

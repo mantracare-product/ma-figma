@@ -51,7 +51,7 @@ export const ADMIN_MODULES: AdminModuleDefinition[] = [
   // Templates
   { id: "workflows", label: "Workflows", group: "Templates", path: "/admin/workflows" },
   { id: "automations", label: "Automations", group: "Templates", path: "/admin/automations" },
-  { id: "chatAgents", label: "Chat Agents", group: "Templates", path: "/admin/chat-agents" },
+  { id: "chatAgents", label: "Agents", group: "Templates", path: "/admin/chat-agents" },
   { id: "forms", label: "Forms", group: "Templates", path: "/admin/forms" },
   { id: "documentTemplates", label: "Document Templates", group: "Templates", path: "/admin/document-templates" },
   { id: "services", label: "Product / Services", group: "Templates", path: "/admin/services" },

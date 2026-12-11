@@ -271,7 +271,7 @@ export default function PatientStatusScreen() {
     return all.find((c) => c.id === activeClient.id) || activeClient;
   }, [activeClient, storeTick]);
 
-  // Read latest Call Logs for stage tracking
+  // Read latest Calls for stage tracking
   const callLogs = useMemo(() => {
     return getStoredCallLogs();
   }, [storeTick]);

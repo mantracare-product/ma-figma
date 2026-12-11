@@ -80,7 +80,7 @@ export default function TestCallDialog({ number, onClose }: Props) {
       {triggered ? (
         <DialogPanel icon={<CheckCircle2 className="text-emerald-600" />}>
           <div className="font-semibold text-[#1E293B]">Call triggered</div>
-          Your agent is calling <strong>{SAMPLE_CLIENT.name}</strong> under {SAMPLE_CLIENT.process} › {SAMPLE_CLIENT.stage}. The transcript will appear in Call Logs.
+          Your agent is calling <strong>{SAMPLE_CLIENT.name}</strong> under {SAMPLE_CLIENT.process} › {SAMPLE_CLIENT.stage}. The transcript will appear in Calls.
         </DialogPanel>
       ) : (
         <DialogPanel>

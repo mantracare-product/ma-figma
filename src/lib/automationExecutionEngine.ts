@@ -22,6 +22,46 @@ export interface ExecutionEngineOptions {
 }
 
 /**
+ * Built-in handler for the "Trigger Call" action node: queues an outbound call with
+ * the selected call agent for the client in the execution context.
+ * Used when no custom stepExecutor is passed.
+ */
+export async function executeTriggerCallStep(step: WorkflowStep, context: Record<string, any> = {}): Promise<void> {
+  const params = step.params || {};
+  const agentId = params.agentId;
+  if (!agentId) throw new Error("Trigger Call: no agent selected");
+  const { getStoredCallAgentRules } = await import("./callAgentStore.ts");
+  const agent = getStoredCallAgentRules().find((a) => a.id === agentId);
+  if (!agent) throw new Error("Trigger Call: selected agent no longer exists");
+  if (!agent.is_active) throw new Error(`Trigger Call: agent "${agent.name}" is disabled`);
+  const clientId = context.clientId || context.client_id;
+  if (!clientId) throw new Error("Trigger Call: no client in context");
+  const { getStoredCallLogs, saveCallLogs } = await import("./processLogsStore.ts");
+  const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+  saveCallLogs([
+    {
+      id: `CALL-${Date.now()}`,
+      client: context.clientName || context.client_name || String(clientId),
+      clientId: String(clientId),
+      type: "Outbound",
+      status: "Pending",
+      process: context.processName || "",
+      currentStage: context.stageName || "",
+      duration: "",
+      date: now,
+      scheduledAt: now,
+      agentId: agent.id,
+      agentName: agent.name,
+      hasRecording: false,
+      hasTranscript: false,
+      hasScheduledCall: true,
+      relationshipReason: "Call Trigger",
+    },
+    ...getStoredCallLogs(),
+  ]);
+}
+
+/**
  * Calculates milliseconds for a delay/wait step.
  */
 export function getStepDelayMs(step: WorkflowStep): number {
@@ -200,6 +240,8 @@ export async function executeWorkflowSequence(
       try {
         if (stepExecutor) {
           await stepExecutor(step, stepPath);
+        } else if (step.stepKey === "trigger_call" || step.stepKey === "trigger-call") {
+          await executeTriggerCallStep(step, options.context);
         }
         const endedAt = Date.now();
         const execLog: StepExecutionLog = {

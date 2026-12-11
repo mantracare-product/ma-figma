@@ -16,7 +16,7 @@ export interface CrmOption {
 // 5 Core Supported Modules for CRM Bind
 export const CRM_MODULE_LABELS: Record<CrmBindModule, string> = {
   client: "Clients",
-  call: "Call Logs",
+  call: "Calls",
   process: "Processes",
   appointment: "Appointments",
   service: "Services",

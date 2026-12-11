@@ -643,7 +643,7 @@ function buildInitialIndustryPlans(): IndustryPlan[] {
     "AI Receptionist": {
       starter: ["clients", "appointments", "telephony"],
       growth: ["clients", "appointments", "telephony", "messaging", "workflows"],
-      starterFeatures: ["24/7 AI Voice Answering Agent", "Appointment Booking & Triage", "Call Logs & Recordings"],
+      starterFeatures: ["24/7 AI Voice Answering Agent", "Appointment Booking & Triage", "Calls & Recordings"],
       growthFeatures: ["24/7 AI Voice Answering Agent", "Inbound & Outbound Calling", "Multi-Channel Messaging", "Workflows & Automations", "Priority Escalation Routing"],
     },
     "CRM": {

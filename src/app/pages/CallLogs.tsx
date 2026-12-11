@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router";
-import { Search, Filter, Download, Phone, FileText, Play, Calendar, StopCircle, Settings as SettingsIcon, Eye, ChevronLeft, ChevronRight, ChevronDown, ChevronsLeft, ChevronsRight, AlertCircle, X, Pause, TrendingUp, Clock, GitBranch, RefreshCw, Zap, Star, Headphones, User, CheckCircle2, Volume2, Users, Target, Award, Brain, Shield, MessageSquare, Sparkles, ThumbsUp, ThumbsDown, Info, MoreVertical, Trash2, CalendarClock } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { Search, Filter, Download, Phone, FileText, Play, Calendar, StopCircle, Settings as SettingsIcon, Eye, ChevronLeft, ChevronRight, ChevronDown, ChevronsLeft, ChevronsRight, AlertCircle, X, Pause, TrendingUp, Clock, GitBranch, RefreshCw, Zap, Star, Headphones, User, CheckCircle2, Volume2, Users, Target, Award, Brain, Shield, MessageSquare, Sparkles, ThumbsUp, ThumbsDown, Info, MoreVertical, Trash2, CalendarClock, Plus } from "lucide-react";
 import { PiArrowSquareOutBold, PiArrowSquareInBold, PiPhoneIncoming, PiPhoneOutgoing } from "react-icons/pi";
 import { Button } from "../components/ui/Button";
 import { Tooltip } from "../components/ui/Tooltip";
@@ -23,6 +23,9 @@ import ScheduleCallDrawer, { ScheduleCallClientOption } from "../components/tele
 import { useClients, type Client } from "../../lib/clientsStore";
 import { getStoredCallLogs, PROCESS_LOGS_STORE_EVENT } from "../../lib/processLogsStore";
 import { TableComponent, TableColumn, TableRowAction, TableBulkAction } from "../components/ui/TableComponent";
+import CallAgentRulesView, { CallAgentFilter, getCallAgentCounts } from "../components/telephony/CallAgentRulesView";
+import CallAgentDrawer from "../components/telephony/CallAgentDrawer";
+import { useCallAgentStore, CallAgentRule } from "../../lib/callAgentStore";
 
 interface CallLog {
   id: string;
@@ -41,7 +44,19 @@ interface CallLog {
   parentCallId?: string;
   childCallIds?: string[];
   relationshipReason?: "Call Trigger" | "Stage Change" | "Retry" | "Manual Trigger";
+  // Call agent fields
+  agentId?: string;
+  agentName?: string;
+  actions?: CallAction[];
+  retryAttempt?: number;
+  scheduledAt?: string;
+  phone?: string;
 }
+
+type CallAction =
+  | { type: "stage_update"; stage?: string }
+  | { type: "appointment_booked"; appointmentId: string }
+  | { type: "transfer_to_human" };
 
 
 
@@ -475,6 +490,27 @@ export default function CallLogs() {
   const location = useLocation();
   const { clients } = useClients();
 
+  // ── View toggle (All Calls | Agents), persisted in the URL as ?view=agents ──
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeView: "calls" | "agents" = searchParams.get("view") === "agents" ? "agents" : "calls";
+  const [callDirectionTab, setCallDirectionTab] = useState<"Inbound" | "Outbound">("Inbound");
+
+  // ── Call agents ──
+  const { rules: callAgents, saveRule: saveCallAgent, deleteRule: deleteCallAgent } = useCallAgentStore();
+  const [callAgentFilter, setCallAgentFilter] = useState<CallAgentFilter>("all");
+  const [showCallAgentFilterDropdown, setShowCallAgentFilterDropdown] = useState(false);
+  const [showCallAgentDrawer, setShowCallAgentDrawer] = useState(false);
+  const [editingCallAgent, setEditingCallAgent] = useState<CallAgentRule | null>(null);
+  const callAgentCounts = getCallAgentCounts(callAgents);
+  const callAgentFilterLabel =
+    callAgentFilter === "active"
+      ? `Active (${callAgentCounts.active})`
+      : callAgentFilter === "inbound"
+        ? `Inbound (${callAgentCounts.inbound})`
+        : callAgentFilter === "outbound"
+          ? `Outbound (${callAgentCounts.outbound})`
+          : `All Rules (${callAgentCounts.all})`;
+
   // Helper function to derive process from stage (defined before useState)
   const deriveProcessFromStage = (stage: string): string => {
     const stageToProcessMap: Record<string, string> = {
@@ -553,6 +589,16 @@ export default function CallLogs() {
     };
   }, []);
   const [searchQuery, setSearchQuery] = useState("");
+
+  const handleViewChange = (view: string) => {
+    if (view === activeView) return;
+    setSearchQuery("");
+    setShowCallAgentFilterDropdown(false);
+    const next = new URLSearchParams(searchParams);
+    if (view === "agents") next.set("view", "agents");
+    else next.delete("view");
+    setSearchParams(next, { replace: true });
+  };
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [showColumnToggle, setShowColumnToggle] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -793,6 +839,8 @@ export default function CallLogs() {
   const [showScheduleCallDrawer, setShowScheduleCallDrawer] = useState(false);
   const [scClientSearch, setScClientSearch] = useState('');
   const [scSelectedClient, setScSelectedClient] = useState<Client | null>(null);
+  const [scSelectedClients, setScSelectedClients] = useState<Client[]>([]);
+  const [scAgentId, setScAgentId] = useState('');
   const [scSelectedProcess, setScSelectedProcess] = useState('');
   const [scSelectedStage, setScSelectedStage] = useState('');
   const [scCalendarMonth, setScCalendarMonth] = useState(() => new Date());
@@ -848,34 +896,46 @@ export default function CallLogs() {
   };
 
   const handleScheduleCall = () => {
-    if (!scSelectedClient || !scSelectedDate) {
-      toast.error('Please select a client and a date/time');
+    const targets = scSelectedClients.length > 0 ? scSelectedClients : scSelectedClient ? [scSelectedClient] : [];
+    const agent = callAgents.find((a) => a.id === scAgentId && a.direction === "outbound");
+    if (targets.length === 0 || !scSelectedDate || !agent) {
+      toast.error('Please select clients, an agent and a date/time');
       return;
     }
     setScIsScheduling(true);
     setTimeout(() => {
       const dateStr = `${scSelectedDate.getFullYear()}-${String(scSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(scSelectedDate.getDate()).padStart(2, '0')}`;
       const timeStr = `${String(scHour).padStart(2, '0')}:${String(scMinute).padStart(2, '0')}`;
-      const newCall: CallLog = {
-        id: `CALL-${Date.now()}`,
-        client: scSelectedClient.name,
-        clientId: scSelectedClient.id,
+      // One scheduled call per selected client, all with the chosen agent.
+      const newCalls: CallLog[] = targets.map((client, idx) => ({
+        id: `CALL-${Date.now()}-${idx}`,
+        client: client.name,
+        clientId: client.id,
         process: scSelectedProcess,
         lastStage: '',
         type: 'Outbound',
         status: 'Pending',
-        currentStage: scSelectedStage || scSelectedClient.stage,
+        currentStage: scSelectedStage || client.stage,
         duration: '',
         date: `${dateStr} ${timeStr}`,
+        scheduledAt: `${dateStr} ${timeStr}`,
+        agentId: agent.id,
+        agentName: agent.name,
         hasRecording: false,
         hasTranscript: false,
         hasScheduledCall: true,
-      };
-      setCallLogs(prev => [newCall, ...prev]);
-      toast.success(`Call scheduled for ${scSelectedClient.name} on ${dateStr} at ${timeStr}`);
+      }));
+      setCallLogs(prev => [...newCalls, ...prev]);
+      toast.success(
+        targets.length === 1
+          ? `Call scheduled for ${targets[0].name} on ${dateStr} at ${timeStr}`
+          : `${targets.length} calls scheduled on ${dateStr} at ${timeStr}`
+      );
       setScIsScheduling(false);
       setShowScheduleCallDrawer(false);
       setScSelectedClient(null);
+      setScSelectedClients([]);
+      setScAgentId('');
       setScSelectedProcess('');
       setScSelectedStage('');
       setScSelectedDate(null);
@@ -1046,10 +1106,89 @@ export default function CallLogs() {
     return log?.hasScheduledCall;
   });
 
+  // ── Derived display values for the calls table ──
+  const getCallPhone = (log: CallLog): string => {
+    if (log.phone) return log.phone;
+    const c = clients.find((cl) => cl.id === log.clientId);
+    return c ? `${c.countryCode || ""} ${c.phone || ""}`.trim() : "—";
+  };
+
+  /**
+   * The single direction resolver for this page (tabs, column set, retries, agent fallback, export).
+   * 1. A stored "Inbound" / "Outbound" type wins.
+   * 2. Otherwise the direction of the call's stored agent (by ID, then by name).
+   * 3. Otherwise Inbound, which is also the agent shown for such records.
+   */
+  const getCallDirection = (log: CallLog): "Inbound" | "Outbound" => {
+    const t = String(log.type || "").trim().toLowerCase();
+    if (t === "inbound") return "Inbound";
+    if (t === "outbound") return "Outbound";
+    const agent =
+      (log.agentId && callAgents.find((a) => a.id === log.agentId)) ||
+      (log.agentName && callAgents.find((a) => a.name === log.agentName)) ||
+      undefined;
+    if (agent) return agent.direction === "outbound" ? "Outbound" : "Inbound";
+    return "Inbound";
+  };
+
+  const getCallAgentName = (log: CallLog): string => {
+    if (log.agentName) return log.agentName;
+    const byId = log.agentId ? callAgents.find((a) => a.id === log.agentId) : undefined;
+    if (byId) return byId.name;
+    // Legacy logs have no agent stored: show the first agent of the call's direction.
+    const dir = getCallDirection(log) === "Inbound" ? "inbound" : "outbound";
+    return callAgents.find((a) => a.direction === dir)?.name || "—";
+  };
+
+  const getCallActions = (log: CallLog): CallAction[] => {
+    if (log.actions) return log.actions;
+    if (log.status !== "Completed") return [];
+    // Sample actions for calls without stored actions (deterministic per call ID).
+    const h = hashStr(`${log.id}|${log.date}|${log.client}`);
+    const stage = log.currentStage || log.lastStage || "Next stage";
+    const appointmentId = `APT-${1000 + (h % 9000)}`;
+    switch (h % 6) {
+      case 0:
+        return [{ type: "stage_update", stage }];
+      case 1:
+        return [{ type: "appointment_booked", appointmentId }];
+      case 2:
+        return [{ type: "stage_update", stage }, { type: "appointment_booked", appointmentId }];
+      case 3:
+        return [{ type: "transfer_to_human" }];
+      case 4:
+        return [{ type: "stage_update", stage }, { type: "transfer_to_human" }];
+      default:
+        return [];
+    }
+  };
+
+  const getCallRetry = (log: CallLog): string => {
+    if (log.retryAttempt !== undefined) return log.retryAttempt > 0 ? `Attempt ${log.retryAttempt}` : "—";
+    if (log.relationshipReason === "Retry") return "Attempt 1";
+    // Sample retries for calls without a stored attempt (deterministic per call ID).
+    const h = hashStr(`${log.id}|${log.client}|retry`);
+    if (log.status === "Failed") return `Attempt ${(h % 3) + 1}`;
+    if (getCallDirection(log) === "Outbound") {
+      if (log.status === "Pending") return h % 2 === 0 ? `Attempt ${(h % 3) + 1}` : "—";
+      return h % 3 === 0 ? `Attempt ${(h % 2) + 1}` : "—"; // completed on a retry
+    }
+    // Inbound: a missed call that was called back
+    return h % 5 === 0 ? "Attempt 1" : "—";
+  };
+
   // Pagination logic
   const filteredLogs = callLogs.filter((log) => {
+    // Only calls of the active direction tab
+    if (getCallDirection(log) !== callDirectionTab) return false;
+
     // Apply search filter
-    const matchesSearch = log.client.toLowerCase().includes(searchQuery.toLowerCase());
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      (log.client || "").toLowerCase().includes(q) ||
+      log.id.toLowerCase().includes(q) ||
+      getCallPhone(log).toLowerCase().includes(q) ||
+      getCallAgentName(log).toLowerCase().includes(q);
 
     // Apply client filter if active (prefer clientId, fallback to name)
     const matchesClientFilter = activeClientId
@@ -1251,8 +1390,8 @@ export default function CallLogs() {
     <div className="min-h-screen bg-[#fafafa]">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
-          title="Call Logs"
-          subtitle="View and manage call logs and recordings with precision"
+          title="Calls"
+          subtitle="View and manage calls, recordings and call agents"
           badge={
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
               Telephony
@@ -1271,10 +1410,10 @@ export default function CallLogs() {
               </div>
               <div>
                 <p className="text-xs font-medium text-foreground">
-                  Showing call logs for <span className="font-semibold">{activeClientFilter}</span>
+                  Showing calls for <span className="font-semibold">{activeClientFilter}</span>
                 </p>
                 <p className="text-[10px] text-muted-foreground">
-                  Click the button to view all call logs
+                  Click the button to view all calls
                 </p>
               </div>
             </div>
@@ -1290,20 +1429,113 @@ export default function CallLogs() {
           </div>
         )}
 
-        {/* Action Bar powered by PageTopBar */}
+        {/* Action Bar powered by PageTopBar: All Calls | Agents toggle, search, action button */}
         <PageTopBar
+          modes={[
+            { id: "calls", label: "All Calls" },
+            { id: "agents", label: "Agents" },
+          ]}
+          activeMode={activeView}
+          onModeChange={handleViewChange}
+          leftElement={
+            activeView === "agents" ? (
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowCallAgentFilterDropdown((prev) => !prev)}
+                  className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                  title="Filter Call Agent Rules"
+                >
+                  <Filter className="w-3.5 h-3.5 text-slate-400" />
+                  <span>{callAgentFilterLabel}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${showCallAgentFilterDropdown ? "rotate-180" : ""}`}
+                  />
+                </button>
+                {showCallAgentFilterDropdown && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setShowCallAgentFilterDropdown(false)} />
+                    <div
+                      className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {([
+                        { id: "all", label: "All Rules", count: callAgentCounts.all },
+                        { id: "active", label: "Active", count: callAgentCounts.active },
+                        { id: "inbound", label: "Inbound", count: callAgentCounts.inbound },
+                        { id: "outbound", label: "Outbound", count: callAgentCounts.outbound },
+                      ] as { id: CallAgentFilter; label: string; count: number }[]).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setCallAgentFilter(opt.id);
+                            setShowCallAgentFilterDropdown(false);
+                          }}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
+                            callAgentFilter === opt.id ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          <span className="text-slate-400 font-mono text-[11px]">({opt.count})</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="inline-flex items-center p-0.5 bg-muted/60 border border-border/80 rounded-xl gap-0.5">
+                {(["Inbound", "Outbound"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => {
+                      setCallDirectionTab(tab);
+                      setSelectedRows(new Set());
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      callDirectionTab === tab
+                        ? "bg-white text-gray-900 shadow-2xs font-bold"
+                        : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
+                    }`}
+                    style={{ fontFamily: "Outfit, sans-serif" }}
+                  >
+                    {tab === "Inbound" ? (
+                      <PiPhoneIncoming className="w-3.5 h-3.5 text-[#22C55E]" />
+                    ) : (
+                      <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8]" />
+                    )}
+                    <span>{tab}</span>
+                  </button>
+                ))}
+              </div>
+            )
+          }
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          searchPlaceholder="Search call logs..."
-          showSearchModal={showSearchModal}
-          onSearchModalToggle={setShowSearchModal}
-          onExport={() => setShowExportModal(true)}
-          primaryAction={{
-            label: "Schedule Call",
-            icon: <CalendarClock className="w-3.5 h-3.5" />,
-            onClick: () => setShowScheduleCallDrawer(true),
-          }}
-          customFilterModalContent={
+          searchPlaceholder={activeView === "agents" ? "Search agents..." : "Search calls..."}
+          showSearchModal={activeView === "calls" ? showSearchModal : false}
+          onSearchModalToggle={activeView === "calls" ? setShowSearchModal : undefined}
+          onExport={activeView === "calls" ? () => setShowExportModal(true) : undefined}
+          primaryAction={
+            activeView === "agents"
+              ? {
+                  label: "New Rule",
+                  icon: <Plus className="w-3.5 h-3.5" />,
+                  onClick: () => {
+                    setEditingCallAgent(null);
+                    setShowCallAgentDrawer(true);
+                  },
+                }
+              : {
+                  label: "Schedule Call",
+                  icon: <CalendarClock className="w-3.5 h-3.5" />,
+                  onClick: () => setShowScheduleCallDrawer(true),
+                }
+          }
+          customFilterModalContent={activeView === "agents" ? undefined : 
             <div className="flex" style={{ maxHeight: '700px' }}>
                       {/* Left Sidebar - Saved Searches */}
                       <div className="w-56 border-r border-border p-4 overflow-y-auto bg-muted/30">
@@ -1680,11 +1912,22 @@ export default function CallLogs() {
           }
         />
 
+        {activeView === "agents" ? (
+          <CallAgentRulesView
+            searchQuery={searchQuery}
+            filterType={callAgentFilter}
+            onEditRule={(rule) => {
+              setEditingCallAgent(rule);
+              setShowCallAgentDrawer(true);
+            }}
+          />
+        ) : (
+        <>
         {/* Unified DataExportModal */}
         <DataExportModal
           isOpen={showExportModal}
           onClose={() => setShowExportModal(false)}
-          title="Export Call Logs"
+          title="Export Calls"
           subtitle="Export inbound & outbound calls, recordings, stages, and metrics"
           data={callLogs}
           filenamePrefix="call_logs"
@@ -1700,7 +1943,7 @@ export default function CallLogs() {
           allFields={[
             { key: "id", label: "Call ID", getValue: (c) => c.id },
             { key: "client", label: "Client Name", getValue: (c) => c.client },
-            { key: "type", label: "Call Type", getValue: (c) => c.type },
+            { key: "type", label: "Call Type", getValue: (c) => getCallDirection(c) },
             { key: "status", label: "Status", getValue: (c) => c.status },
             { key: "process", label: "Process", getValue: (c) => c.process },
             { key: "currentStage", label: "Stage", getValue: (c) => c.currentStage },
@@ -1880,7 +2123,7 @@ export default function CallLogs() {
           </div>
         )}
 
-        {/* ─── Call Logs Table with TableComponent ─────────────────────── */}
+        {/* ─── Calls Table with TableComponent ─────────────────────── */}
         {(() => {
           const callColumns: TableColumn<CallLog>[] = [
             {
@@ -1896,45 +2139,82 @@ export default function CallLogs() {
                   className="hover:underline font-medium cursor-pointer text-[#1A73E8]"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
-                  #{log.id}
+                  {log.id ? `#${log.id}` : "—"}
                 </button>
               ),
             },
             {
-              id: "lastStage",
-              header: "Previous Stage",
-              render: (log) => (
-                <span className="text-xs text-[#64748B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  {log.lastStage && log.lastStage !== "N/A" ? log.lastStage : "—"}
-                </span>
-              ),
-            },
-            {
-              id: "currentStage",
-              header: "Last Stage",
-              render: (log) => (
-                <span className="text-xs font-semibold text-[#111827]" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  {log.currentStage || "—"}
-                </span>
-              ),
-            },
-            {
               id: "client",
-              header: "Client",
+              header: "Name",
               render: (log) => (
-                <div className="flex items-center gap-1.5 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                  {log.type === "Outbound" ? (
-                    <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
-                  ) : (
-                    <PiPhoneIncoming className="w-3.5 h-3.5 text-[#22C55E] shrink-0" />
-                  )}
-                  <span className="text-[#1A73E8]">{log.client}</span>
-                </div>
+                <span
+                  className="block max-w-[140px] truncate font-medium text-[#111827]"
+                  style={{ fontFamily: "DM Sans, sans-serif" }}
+                  title={log.client || undefined}
+                >
+                  {log.client || "—"}
+                </span>
               ),
+            },
+            {
+              id: "phone",
+              header: "Phone Number",
+              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallPhone(log)}</span>,
+            },
+            ...(callDirectionTab === "Outbound"
+              ? [
+                  {
+                    id: "scheduledAt",
+                    header: "Scheduled At",
+                    render: (log: CallLog) => (
+                      <span className="text-[#64748B] text-xs whitespace-nowrap">
+                        {log.scheduledAt || (log.hasScheduledCall ? log.date : "—")}
+                      </span>
+                    ),
+                  } as TableColumn<CallLog>,
+                ]
+              : []),
+            {
+              id: "agent",
+              header: "Agent",
+              render: (log) => (
+                <span
+                  className="block max-w-[140px] truncate text-xs text-[#111827]"
+                  style={{ fontFamily: "Outfit, sans-serif" }}
+                  title={getCallAgentName(log)}
+                >
+                  {getCallAgentName(log)}
+                </span>
+              ),
+            },
+            {
+              id: "action",
+              header: "Action",
+              render: (log) => {
+                const actions = getCallActions(log);
+                if (actions.length === 0) return <span className="text-xs text-[#94A3B8]">—</span>;
+                return (
+                  <div className="flex flex-wrap gap-1 max-w-[170px] py-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {actions.map((a, i) => (
+                      <span
+                        key={i}
+                        className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap bg-slate-100 text-slate-700"
+                        title={a.type === "stage_update" && a.stage ? `Moved to ${a.stage}` : undefined}
+                      >
+                        {a.type === "stage_update"
+                          ? "Stage update"
+                          : a.type === "appointment_booked"
+                            ? `Appointment booked · ${a.appointmentId}`
+                            : "Transfer to human"}
+                      </span>
+                    ))}
+                  </div>
+                );
+              },
             },
             {
               id: "status",
-              header: "Status",
+              header: "Call Status",
               render: (log) => (
                 <span
                   className={`inline-block px-2 py-0.5 rounded-none text-[10px] font-semibold whitespace-nowrap ${
@@ -1946,19 +2226,24 @@ export default function CallLogs() {
                   }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  {log.status}
+                  {log.status || "—"}
                 </span>
               ),
             },
             {
-              id: "date",
-              header: "Date & Time",
-              render: (log) => <span className="text-[#64748B] text-xs">{log.date}</span>,
-            },
-            {
               id: "duration",
               header: "Duration",
-              render: (log) => <span className="text-[#64748B] text-xs tabular-nums">{log.duration}</span>,
+              render: (log) => <span className="text-[#64748B] text-xs tabular-nums">{log.duration || "—"}</span>,
+            },
+            {
+              id: "date",
+              header: "Timestamp",
+              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{log.date || "—"}</span>,
+            },
+            {
+              id: "retry",
+              header: "Retry",
+              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallRetry(log)}</span>,
             },
           ];
 
@@ -1990,6 +2275,7 @@ export default function CallLogs() {
 
           return (
             <TableComponent
+              key={`calls-table-${callDirectionTab}`}
               data={filteredLogs}
               columns={callColumns}
               getRowId={(log) => log.id}
@@ -2002,13 +2288,14 @@ export default function CallLogs() {
                   icon: <Trash2 className="w-3.5 h-3.5" />,
                   variant: "danger",
                   onClick: (ids) => {
-                    toast.success(`${ids.size} call logs deleted`);
+                    toast.success(`${ids.size} calls deleted`);
                     setSelectedRows(new Set());
                   },
                 },
               ]}
               defaultRowsPerPage={20}
-              emptyMessage="No call logs found matching your filters."
+              tableId={`calls_table_${callDirectionTab.toLowerCase()}`}
+              emptyMessage="No calls found matching your filters."
             />
           );
         })()}
@@ -2161,7 +2448,7 @@ export default function CallLogs() {
         >
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Select a custom date range to filter call logs
+              Select a custom date range to filter calls
             </p>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -2191,7 +2478,21 @@ export default function CallLogs() {
             </div>
           </div>
         </Modal>
+        </>
+        )}
       </div>
+
+      {/* Call Agent Rule Drawer */}
+      <CallAgentDrawer
+        isOpen={showCallAgentDrawer}
+        onClose={() => {
+          setShowCallAgentDrawer(false);
+          setEditingCallAgent(null);
+        }}
+        rule={editingCallAgent}
+        onSave={saveCallAgent}
+        onDelete={deleteCallAgent}
+      />
 
       {/* Call Details Drawer */}
       <CallDetailDrawer
@@ -2250,6 +2551,18 @@ export default function CallLogs() {
           selectedDate: scSelectedDate,
           hour: scHour,
           minute: scMinute,
+          clients: scSelectedClients.map((c) => ({
+            id: c.id,
+            name: c.name,
+            email: c.email,
+            phone: c.phone,
+            countryCode: c.countryCode,
+            countryFlag: c.countryFlag,
+            country: c.country,
+            status: c.status,
+            processes: c.processes,
+          })),
+          agentId: scAgentId,
         }}
         onChange={(patch) => {
           if (patch.client !== undefined) {
@@ -2272,6 +2585,14 @@ export default function CallLogs() {
               setScSelectedClient(null);
             }
           }
+          if (patch.clients !== undefined) {
+            setScSelectedClients(
+              patch.clients
+                .map((pc) => clients.find((c) => c.id === pc.id))
+                .filter(Boolean) as Client[]
+            );
+          }
+          if (patch.agentId !== undefined) setScAgentId(patch.agentId);
           if (patch.clientSearch !== undefined) setScClientSearch(patch.clientSearch);
           if (patch.process !== undefined) setScSelectedProcess(patch.process);
           if (patch.stage !== undefined) setScSelectedStage(patch.stage);
@@ -2294,6 +2615,10 @@ export default function CallLogs() {
           processes: c.processes,
         }))}
         processStagesMap={processStagesMap}
+        allowMultipleClients
+        agents={callAgents
+          .filter((a) => a.direction === "outbound")
+          .map((a) => ({ id: a.id, name: a.name, direction: a.direction }))}
       />
     </div>
   );

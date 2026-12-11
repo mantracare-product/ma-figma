@@ -78,6 +78,16 @@ function notifyProcessLogsChanged() {
   processLogsChannel?.postMessage({ type: PROCESS_LOGS_STORE_EVENT });
 }
 
+/**
+ * True when `id` is the canonical record ID for `canonicalId` (e.g. PRC-CL-013), or a
+ * de-duplicated variant of it (e.g. PRC-CL-013-2) given to a client's additional calls.
+ */
+function isCanonicalCallId(id: string | undefined, canonicalId: string): boolean {
+  if (!id) return false;
+  if (id === canonicalId) return true;
+  return id.startsWith(`${canonicalId}-`) && /^\d+$/.test(id.slice(canonicalId.length + 1));
+}
+
 export function getStoredCallLogs(): CallLog[] {
   try {
     let logs: CallLog[] = [];
@@ -136,16 +146,16 @@ export function getStoredCallLogs(): CallLog[] {
         const clMatch = cleanId.match(/CL-\d+/i) || (l.clientId ? String(l.clientId).match(/CL-\d+/i) : null);
         if (clMatch) {
           const canonicalId = `PRC-${clMatch[0].toUpperCase()}`;
-          if (l.id !== canonicalId || l.processId !== canonicalId) {
-            l.id = canonicalId;
+          if (!isCanonicalCallId(l.id, canonicalId) || l.processId !== canonicalId) {
+            if (!isCanonicalCallId(l.id, canonicalId)) l.id = canonicalId;
             l.processId = canonicalId;
             clientLogsChanged = true;
           }
         } else if (l.clientId && String(l.clientId).toLowerCase() !== "new") {
           const cId = String(l.clientId).startsWith("CL-") ? String(l.clientId) : `CL-${String(l.clientId).replace(/^cl-?/i, "")}`;
           const canonicalId = `PRC-${cId}`;
-          if (l.id !== canonicalId || l.processId !== canonicalId) {
-            l.id = canonicalId;
+          if (!isCanonicalCallId(l.id, canonicalId) || l.processId !== canonicalId) {
+            if (!isCanonicalCallId(l.id, canonicalId)) l.id = canonicalId;
             l.processId = canonicalId;
             clientLogsChanged = true;
           }
@@ -201,8 +211,8 @@ export function getStoredCallLogs(): CallLog[] {
               const primaryLog = logs[primaryIdx];
               const cleanCId = String(c.id).startsWith("CL-") ? String(c.id) : `CL-${String(c.id).replace(/^cl-?/i, "")}`;
               const canonicalId = `PRC-${cleanCId}`;
-              if (primaryLog.id !== canonicalId || primaryLog.processId !== canonicalId) {
-                primaryLog.id = canonicalId;
+              if (!isCanonicalCallId(primaryLog.id, canonicalId) || primaryLog.processId !== canonicalId) {
+                if (!isCanonicalCallId(primaryLog.id, canonicalId)) primaryLog.id = canonicalId;
                 primaryLog.processId = canonicalId;
                 clientLogsChanged = true;
               }
@@ -258,6 +268,22 @@ export function getStoredCallLogs(): CallLog[] {
             }
           });
         }
+      });
+
+      // Pass 3: every call keeps a unique ID. Passes 0 and 2 give all of a client's calls the
+      // same canonical record ID (PRC-CL-XXX); the first keeps it, later ones get -2, -3, ...
+      const seenIds = new Set<string>();
+      logs.forEach((l) => {
+        if (!l.id || !seenIds.has(l.id)) {
+          if (l.id) seenIds.add(l.id);
+          return;
+        }
+        const base = l.processId && isCanonicalCallId(l.id, l.processId) ? l.processId : l.id;
+        let n = 2;
+        while (seenIds.has(`${base}-${n}`)) n++;
+        l.id = `${base}-${n}`;
+        seenIds.add(l.id);
+        clientLogsChanged = true;
       });
 
       if (clientLogsChanged && typeof window !== "undefined") {

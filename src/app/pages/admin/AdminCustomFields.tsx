@@ -207,7 +207,7 @@ function renderProcessesCell(
 
 const MODULE_TABS: { label: string; value: Exclude<FieldModule, "deal"> }[] = [
   { label: "Contact",       value: "client" },
-  { label: "Call Logs",     value: "call" },
+  { label: "Calls",     value: "call" },
   { label: "Processes",     value: "process" },
   { label: "Appointments",  value: "appointment" },
   { label: "Services",      value: "service" },

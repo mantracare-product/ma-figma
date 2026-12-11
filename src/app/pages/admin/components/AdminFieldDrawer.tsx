@@ -4045,7 +4045,7 @@ export function AdminFieldDrawer({
                   }}
                   options={[
                     { value: "client", label: "Clients (Profiles & Contacts)" },
-                    { value: "call", label: "Call Logs (Telephony & Inquiries)" },
+                    { value: "call", label: "Calls (Telephony & Inquiries)" },
                     { value: "process", label: "Processes (Pipelines & Workflows)" },
                     { value: "appointment", label: "Appointments (Bookings & Sessions)" },
                     { value: "service", label: "Services (Treatments & Catalog)" },

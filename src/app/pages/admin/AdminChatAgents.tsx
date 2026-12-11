@@ -8,6 +8,7 @@ import {
   Mail,
   MessageCircle,
   MessageSquare,
+  Phone,
   Plus,
   Smartphone,
   Trash2,
@@ -64,10 +65,13 @@ import EmailAgentRulesView from "../../components/chats/EmailAgentRulesView";
 import EmailAgentDrawer from "../../components/chats/EmailAgentDrawer";
 import EmailTemplateDrawer, { EmailTemplate } from "../../components/chats/EmailTemplateDrawer";
 
+import CallAgentRulesView from "../../components/telephony/CallAgentRulesView";
+import CallAgentDrawer from "../../components/telephony/CallAgentDrawer";
+import { CallAgentRule, useCallAgentStore } from "../../../lib/callAgentStore";
 import { getStoredTeamMembers } from "../../../lib/teamStore";
 import { getStoredDepartments } from "../../../lib/departmentStore";
 
-type ChatChannelTab = "website" | "whatsapp" | "sms" | "email" | "companion";
+type ChatChannelTab = "website" | "whatsapp" | "sms" | "email" | "companion" | "calls";
 type SubModeTab = "agents" | "templates";
 
 const ADMIN_SCOPE_STORAGE_KEY = "ma_admin_chat_agents_scope_v1";
@@ -187,6 +191,9 @@ function getScopeBadge(rules?: ScopingRule[]) {
 
 export default function AdminChatAgents() {
   const [activeChannel, setActiveChannel] = useState<ChatChannelTab>("website");
+  const { saveRule: saveCallAgent, deleteRule: deleteCallAgent } = useCallAgentStore();
+  const [callAgentDrawerOpen, setCallAgentDrawerOpen] = useState(false);
+  const [editingCallAgent, setEditingCallAgent] = useState<CallAgentRule | null>(null);
   const [subMode, setSubMode] = useState<SubModeTab>("agents");
   const [searchQuery, setSearchQuery] = useState("");
   const [scopeMap, setScopeMap] = useState<Record<string, ScopingRule[]>>(loadScopeMap);
@@ -310,6 +317,10 @@ export default function AdminChatAgents() {
         setCompHandoffEnabled(true);
         setCompHandoffConditions([]);
         setCompAgentDrawerOpen(true);
+      } else if (activeChannel === "calls") {
+        setEditingCallAgent(null);
+        setDraftScopeRules([]);
+        setCallAgentDrawerOpen(true);
       }
     } else {
       if (activeChannel === "website") {
@@ -348,6 +359,7 @@ export default function AdminChatAgents() {
     { id: "sms", label: "SMS", Icon: MessageSquare },
     { id: "email", label: "Email", Icon: Mail },
     { id: "companion", label: "Companion", Icon: Smartphone },
+    { id: "calls", label: "Calls", Icon: Phone },
   ];
 
   // ── Template Table Columns ─────────────────────────────────────────────────
@@ -409,7 +421,7 @@ export default function AdminChatAgents() {
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header (renders title + info tooltip into Admin top bar) */}
         <PageHeader
-          title="Chat Agents"
+          title="Agents"
           subtitle="Configure scoped AI agent templates, handoff permissions, and message templates across every chat channel."
         />
 
@@ -538,6 +550,17 @@ export default function AdminChatAgents() {
           {activeChannel === "email" && (
             <EmailAgentRulesView
               searchQuery={searchQuery}
+            />
+          )}
+
+          {activeChannel === "calls" && (
+            <CallAgentRulesView
+              searchQuery={searchQuery}
+              onEditRule={(rule) => {
+                setEditingCallAgent(rule);
+                setDraftScopeRules(scopeMap[`call-agent:${rule.id}`] || []);
+                setCallAgentDrawerOpen(true);
+              }}
             />
           )}
 
@@ -789,8 +812,35 @@ export default function AdminChatAgents() {
               ]}
             />
           )}
+
+          {activeChannel === "calls" && (
+            <TableComponent<{ id: string; name: string }>
+              data={[]}
+              columns={[{ id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> }]}
+              enableSelection={false}
+              emptyMessage="No call templates yet."
+            />
+          )}
         </>
       )}
+
+      {/* ── Call Agent Drawer ── */}
+      <CallAgentDrawer
+        isOpen={callAgentDrawerOpen}
+        onClose={() => {
+          setCallAgentDrawerOpen(false);
+          setEditingCallAgent(null);
+        }}
+        rule={editingCallAgent}
+        onSave={(saved) => {
+          saveCallAgent(saved);
+          updateItemScope(`call-agent:${saved.id}`, draftScopeRules);
+        }}
+        onDelete={deleteCallAgent}
+        isAdminMode={true}
+        scopingRules={draftScopeRules}
+        onScopingRulesChange={setDraftScopeRules}
+      />
 
       {/* ── Channel Agent Drawers (with Admin Scope + Scoped Handoff Permissions) ── */}
       <WebsiteAgentDrawer

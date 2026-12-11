@@ -150,7 +150,7 @@ interface PhoneInputRendererProps {
   borderClass?: string;
 }
 
-function PhoneInputRenderer({
+export function PhoneInputRenderer({
   config,
   value,
   onChange,

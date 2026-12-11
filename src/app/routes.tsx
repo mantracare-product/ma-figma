@@ -254,6 +254,8 @@ export const router = createBrowserRouter([
           },
           { path: "call-logs", Component: CallLogs },
           { path: "call-logs/:id", Component: CallDetails },
+          { path: "calls", Component: CallLogs },
+          { path: "calls/:id", Component: CallDetails },
           { path: "deals", Component: Deals },
           { path: "process", Component: Process },
           { path: "tasks", Component: Tasks },

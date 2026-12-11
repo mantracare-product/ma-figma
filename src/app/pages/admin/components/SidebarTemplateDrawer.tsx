@@ -129,7 +129,7 @@ const AVAILABLE_ICONS = [
 const STANDARD_WORKSPACE_PAGES = [
   { label: "Overview", path: "/", iconName: "LayoutDashboard", group: "General" },
   { label: "Contacts", path: "/clients", iconName: "Users", group: "General" },
-  { label: "Call Logs", path: "/call-logs", iconName: "Phone", group: "Communication" },
+  { label: "Calls", path: "/call-logs", iconName: "Phone", group: "Communication" },
   { label: "Chats", path: "/chats", iconName: "MessageCircle", group: "Communication" },
   { label: "Process Pipelines", path: "/deals", iconName: "RefreshCw", group: "Pipeline" },
   { label: "Tasks", path: "/tasks", iconName: "CheckSquare", group: "General" },
@@ -231,7 +231,7 @@ const DEFAULT_SECTIONS: NavSectionConfig[] = [
     items: [
       { id: "overview", label: "Overview", iconName: "LayoutDashboard", path: "/", visible: true, isFeatured: true },
       { id: "clients", label: "Contact", iconName: "Users", path: "/clients", visible: true, isFeatured: true },
-      { id: "call-logs", label: "Call Logs", iconName: "Phone", path: "/call-logs", visible: true, isFeatured: true },
+      { id: "call-logs", label: "Calls", iconName: "Phone", path: "/call-logs", visible: true, isFeatured: true },
       { id: "chats", label: "Chats", iconName: "MessageCircle", path: "/chats", visible: true, isFeatured: true },
       { id: "processes", label: "Process", iconName: "RefreshCw", path: "/deals", visible: true, isFeatured: true },
       { id: "appointments", label: "Appointments", iconName: "Calendar", path: "/appointments", visible: true, isFeatured: true },

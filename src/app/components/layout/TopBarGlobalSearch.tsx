@@ -43,7 +43,7 @@ const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   // Workspace
   { id: "overview", label: "Overview", category: "Workspace", path: "/", keywords: ["home", "dashboard", "summary"], icon: BarChart3 },
   { id: "clients", label: "Contacts / Clients", category: "Workspace", path: "/clients", keywords: ["patients", "leads", "directory", "people"], icon: Users },
-  { id: "call-logs", label: "Call Logs", category: "Workspace", path: "/call-logs", keywords: ["calls", "phone", "telephony", "recordings"], icon: Phone },
+  { id: "call-logs", label: "Calls", category: "Workspace", path: "/call-logs", keywords: ["calls", "phone", "telephony", "recordings"], icon: Phone },
   { id: "chats", label: "Chats & Inbox", category: "Workspace", path: "/chats", keywords: ["messages", "conversations", "inbox"], icon: MessageSquare },
   { id: "chats-email", label: "Email (Chats → Email)", category: "Workspace", path: "/chats?channel=email", keywords: ["email", "mail", "inbox", "messages"], icon: MessageSquare },
   { id: "email-agent", label: "Email Agent", category: "Workspace", path: "/chats?channel=email&subMode=agent", keywords: ["ai email", "email agent", "automation"], icon: MessageSquare },

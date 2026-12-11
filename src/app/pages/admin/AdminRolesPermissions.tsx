@@ -82,7 +82,7 @@ export const ROLE_PERMISSION_MODULES = [
   { id: "settings", label: "Settings" },
   { id: "webForms", label: "WebForms" },
   { id: "telephonyNumbers", label: "Phone Numbers" },
-  { id: "telephonyCalls", label: "Call Logs" },
+  { id: "telephonyCalls", label: "Calls" },
   { id: "billingOrders", label: "Orders" },
   { id: "billingSubscriptions", label: "Subscriptions" },
   { id: "productAnalytics", label: "Product Analytics" },

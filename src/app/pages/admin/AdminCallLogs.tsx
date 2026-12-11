@@ -2,7 +2,7 @@
  * AdminCallLogs.tsx
  * Path: src/app/pages/admin/AdminCallLogs.tsx
  *
- * Dedicated Admin Console for Cross-Organization Call Logs:
+ * Dedicated Admin Console for Cross-Organization Calls:
  * - Real-time cross-tenant call records
  * - Filters: Organization, Carrier Provider, Direction, Status, Date Range, Search
  * - 32px table rows with mono chips and tabular-nums
@@ -285,7 +285,7 @@ export default function AdminCallLogs() {
   return (
     <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
       <PageHeader
-        title="Cross-Org Call Logs"
+        title="Cross-Org Calls"
         subtitle="Global inspection of clinical telephony sessions, AI outcome classification, and audio recordings"
       />
 

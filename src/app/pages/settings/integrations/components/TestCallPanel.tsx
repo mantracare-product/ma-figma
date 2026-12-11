@@ -42,7 +42,7 @@ export default function TestCallPanel({
     ? "Pick up on your phone. Your agent will greet you and ask how it can help."
     : isError
     ? errorMessage
-    : `Call lasted ${durationLabel}. The transcript is now in Call Logs. Next, connect your EHR so calls can book real appointments.`;
+    : `Call lasted ${durationLabel}. The transcript is now in Calls. Next, connect your EHR so calls can book real appointments.`;
 
   const handleCallNow = async () => {
     setErrorMessage("");

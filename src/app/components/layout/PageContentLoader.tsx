@@ -67,7 +67,7 @@ const PAGE_CONFIGS: Record<string, PageConfig> = {
     ],
   },
   "call-logs": {
-    title: "Call Logs",
+    title: "Calls",
     icon: Headphones,
     statuses: ["Telephony", "Voice Recordings", "Transcriptions", "Call Metrics"],
     satellites: [

@@ -187,6 +187,10 @@ export interface Process {
    * "mantra": Mantra's claims team works it; the clinic sees every stage but cannot move it. Default "self".
    */
   mode?: "self" | "mantra";
+  /** "Set default" in the process header: marks this process as a default workflow. Stored only. */
+  isDefaultWorkflow?: boolean;
+  /** Appointment workflows only: "Show Non-Booked Appointments" toggle. Stored only. */
+  showNonBookedAppointments?: boolean;
 }
 
 export function isProcessMatchingScope(

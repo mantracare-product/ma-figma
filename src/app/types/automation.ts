@@ -139,6 +139,7 @@ export const GLOBAL_TRIGGER_CATALOG: GlobalTriggerDefinition[] = [
     events: [
       { event: "call.created", label: "Call created", description: "A new inbound or outbound call session is initiated" },
       { event: "call.updated", label: "Call updated", description: "Call recording, transcript, analysis, or status is modified" },
+      { event: "call.missed", label: "Missed Call Handle", description: "An inbound call was missed" },
     ],
   },
   {

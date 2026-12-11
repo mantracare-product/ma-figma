@@ -17,6 +17,8 @@ import { useFieldRegistry, isFieldMatchingOrg, ScopingRule, ALL_MODULES, CURRENC
 import { getStoredTemplates } from "../../../lib/useWhatsappTemplates";
 import { getStoredWhatsAppNumbers } from "../../../lib/useWhatsAppNumbers";
 import { getStoredPhoneNumbers } from "../../../lib/telephonyAdminStore";
+import { getStoredCallAgentRules } from "../../../lib/callAgentStore";
+import PremiumSelect from "../ui/PremiumSelect";
 import { getStoredMailboxAccounts } from "../../../lib/mailboxStore";
 import { getStoredSmsTemplates, getStoredEmailTemplates } from "../../../lib/messagingTemplatesStore";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, DEFAULT_TASK_PROCESSES, isProcessMatchingScopingRules } from "../../../lib/useProcessStore";
@@ -2144,6 +2146,7 @@ export default function StepParametersFields({
       call: [
         { event: "call.created", label: "Created", desc: "Fires when a new call session is initiated or logged", iconKey: "phone" },
         { event: "call.updated", label: "Updated", desc: "Fires when call metadata, transcript, or status updates", iconKey: "phone" },
+        { event: "call.missed", label: "Missed Call Handle", desc: "Fires when an inbound call is missed", iconKey: "phone" },
       ],
       task: [
         { event: "task.created", label: "Created", desc: "Fires when a new task is created or assigned", iconKey: "checksquare" },
@@ -2201,7 +2204,7 @@ export default function StepParametersFields({
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
             Event: Created or Updated
           </label>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className={activeCategory === "call" ? "flex flex-col gap-2.5" : "grid grid-cols-2 gap-2.5"}>
             {currentOptions.map((opt) => {
               const isSelected = currentEvent === opt.event;
               return (
@@ -4509,6 +4512,37 @@ export default function StepParametersFields({
                 )}
               </div>
             )}
+
+            {(stepKey === "trigger_call" || stepKey === "trigger-call") && (() => {
+              const allCallAgents = getStoredCallAgentRules();
+              // Only outbound agents can be picked. A value saved earlier (e.g. an inbound agent) is kept
+              // untouched and still shown as it is.
+              const callAgents = allCallAgents.filter((a) => a.direction === "outbound");
+              const savedAgentId: string = params?.agentId || "";
+              const agentOptions = callAgents.map((a) => ({ value: a.id, label: a.name }));
+              if (savedAgentId && !agentOptions.some((o) => o.value === savedAgentId)) {
+                const savedAgent = allCallAgents.find((a) => a.id === savedAgentId);
+                agentOptions.push({ value: savedAgentId, label: savedAgent?.name || params?.agentName || savedAgentId });
+              }
+              return (
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] font-medium text-slate-700">
+                    Select Agent <span className="text-red-500">*</span>
+                  </label>
+                  <PremiumSelect
+                    ariaLabel="Select Agent"
+                    value={params?.agentId || ""}
+                    placeholder="Select agent..."
+                    options={agentOptions}
+                    onChange={(val) => {
+                      if (val === savedAgentId) return; // unchanged: keep the saved value as it is
+                      const agent = allCallAgents.find((a) => a.id === val);
+                      onChange({ agentId: val, agentName: agent?.name || "" });
+                    }}
+                  />
+                </div>
+              );
+            })()}
 
             {(stepKey === "whatsapp" || stepKey === "send-whatsapp") && (() => {
               const selectedTpl = whatsappTemplates.find((t) => t.id === whatsappTemplate);

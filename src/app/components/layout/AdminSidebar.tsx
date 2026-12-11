@@ -148,7 +148,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
       items: [
         { id: "workflows", label: "Workflows", icon: LayoutTemplate, path: "/admin/workflows", moduleId: "workflows" },
         { id: "automations", label: "Automations", icon: Zap, path: "/admin/automations", moduleId: "automations" },
-        { id: "chat-agents", label: "Chat Agents", icon: MessageSquare, path: "/admin/chat-agents", moduleId: "chatAgents" },
+        { id: "chat-agents", label: "Agents", icon: MessageSquare, path: "/admin/chat-agents", moduleId: "chatAgents" },
         { id: "forms", label: "Forms", icon: CheckSquare, path: "/admin/forms", moduleId: "forms" },
         { id: "document-templates", label: "Document Templates", icon: FileCode, path: "/admin/document-templates", moduleId: "documentTemplates" },
         { id: "services", label: "Product / Services", icon: Tag, path: "/admin/services", moduleId: "services" },

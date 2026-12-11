@@ -87,6 +87,7 @@ export const STEP_ALLOWED_TRIGGERS: Record<string, Array<string>> = {
   wait: ["stage", "incall", "inchat", "postcall"],
   parallel: ["stage", "incall", "inchat", "postcall"],
   whatsapp: ["stage", "incall", "inchat", "postcall"],
+  trigger_call: ["stage", "inchat", "postcall"],
   sms: ["stage", "incall", "inchat", "postcall"],
   email: ["stage", "incall", "inchat", "postcall"],
   "send-invoice": ["stage", "incall", "inchat", "postcall"],
@@ -231,6 +232,13 @@ export const WORKFLOW_CATALOG_STEPS: CatalogStepItem[] = [
     iconKey: "messagecircle",
     cats: ["all", "communication"],
     popular: true,
+  },
+  {
+    key: "trigger_call",
+    name: "Trigger Call",
+    desc: "Place an outbound call with a call agent.",
+    iconKey: "phonecall",
+    cats: ["all", "communication"],
   },
   {
     key: "sms",

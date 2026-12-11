@@ -21,6 +21,7 @@ import PageTopBar from "../components/layout/PageTopBar";
 import { DataExportModal } from "../components/common/DataExportModal";
 import { HowItWorksModal, HowItWorksButton } from "../components/help/HowItWorksModal";
 import { InfoTooltip } from "../components/help/InfoTooltip";
+import PremiumSelect from "../components/ui/PremiumSelect";
 import { useDrag, useDrop } from "react-dnd";
 import FlowBuilderTab from "../components/process/FlowBuilderTab";
 import FlowBuilderDrawer from "../components/process/FlowBuilderDrawer";
@@ -58,7 +59,6 @@ import {
   DEFAULT_ENTITY_PROCESSES,
   createDefaultStagesForEntity,
 } from "../../lib/useProcessStore";
-import ProcessProductsServicesCard from "../components/process/ProcessProductsServicesCard";
 import { getStoredVoices, VoiceConfigItem, VOICE_STORE_EVENT } from "../../lib/useVoiceStore";
 import { getActiveAIModels, AI_MODELS_STORE_EVENT, AIModelConfig } from "../../lib/aiModelsStore";
 import { getStagesTargetedByAutomation, AUTOMATION_STORE_EVENT, useAutomationRules, AutomationRule } from "../../lib/useAutomationStore";
@@ -147,6 +147,8 @@ export interface Process {
   permissions?: ProcessPermissions;
   source?: "system" | "template" | "custom";
   draft?: boolean;
+  isDefaultWorkflow?: boolean;
+  showNonBookedAppointments?: boolean;
 }
 
 
@@ -585,6 +587,188 @@ const DraggableStage = ({ stage, index, totalStages = 1, moveStage, onRemove, on
 };
 
 // Draggable Stage Component for Sidebar Cards
+/**
+ * Process header settings in one dropdown: Set default, Show Non-Booked Appointments (appointment
+ * workflows only, pass `showNonBooked`) and Temporary Disable. The trigger shows the current values.
+ */
+function ProcessSettingsDropdown({
+  isDefault,
+  onDefaultChange,
+  showNonBooked,
+  onShowNonBookedChange,
+  temporarilyDisabled,
+  onTemporarilyDisabledChange,
+}: {
+  isDefault: boolean;
+  onDefaultChange: (v: boolean) => void;
+  showNonBooked?: boolean;
+  onShowNonBookedChange: (v: boolean) => void;
+  temporarilyDisabled: boolean;
+  onTemporarilyDisabledChange: (v: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const hasNonBooked = showNonBooked !== undefined;
+  const summary: { label: string; value: string; active: boolean }[] = [
+    { label: "Default", value: isDefault ? "Yes" : "No", active: isDefault },
+    ...(hasNonBooked ? [{ label: "Non-booked", value: showNonBooked ? "On" : "Off", active: Boolean(showNonBooked) }] : []),
+    { label: "Disabled", value: temporarilyDisabled ? "On" : "Off", active: temporarilyDisabled },
+  ];
+
+  const Toggle = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
+    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+      <input type="checkbox" className="sr-only peer" checked={checked} aria-label={label} onChange={(e) => onChange(e.target.checked)} />
+      <div className="w-9 h-5 bg-slate-200 peer-focus-visible:ring-2 peer-focus-visible:ring-slate-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900"></div>
+    </label>
+  );
+
+  const Row = ({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) => (
+    <div className="flex items-center justify-between gap-4 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-colors">
+      <div className="min-w-0">
+        <p className="text-[13px] font-semibold text-slate-900 leading-tight">{title}</p>
+        <p className="text-[11px] text-slate-500 leading-snug mt-0.5">{hint}</p>
+      </div>
+      {children}
+    </div>
+  );
+
+  return (
+    <div className="relative" ref={rootRef} style={{ fontFamily: "Outfit, sans-serif" }}>
+      <button
+        type="button"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label="Workflow settings"
+        onClick={() => setOpen((v) => !v)}
+        className={`h-10 pl-3 pr-2.5 flex items-center gap-3 rounded-xl border bg-white text-xs shadow-2xs transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+          open ? "border-slate-400" : "border-slate-200 hover:border-slate-300"
+        }`}
+      >
+        <Sliders className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <div className="flex items-center divide-x divide-slate-200">
+          {summary.map((item) => (
+            <span key={item.label} className="flex items-center gap-1.5 px-3 first:pl-0 last:pr-0 whitespace-nowrap">
+              <span className="text-slate-500 font-medium">{item.label}</span>
+              <span className={`font-semibold ${item.active ? "text-slate-900" : "text-slate-400"}`}>{item.value}</span>
+            </span>
+          ))}
+        </div>
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Workflow settings"
+          className="absolute right-0 top-full mt-2 w-[22rem] bg-white border border-[#E2E8F0] rounded-xl shadow-lg p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100"
+        >
+          <Row title="Set default" hint="Use this as the default workflow.">
+            <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200 shrink-0">
+              {[
+                { v: true, label: "Yes" },
+                { v: false, label: "No" },
+              ].map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => onDefaultChange(opt.v)}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                    isDefault === opt.v ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </Row>
+          {hasNonBooked && (
+            <Row title="Show Non-Booked Appointments" hint="Include appointments that haven't been booked.">
+              <Toggle checked={Boolean(showNonBooked)} onChange={onShowNonBookedChange} label="Show Non-Booked Appointments" />
+            </Row>
+          )}
+          <Row title="Temporary Disable" hint="Pause this workflow without deleting it.">
+            <Toggle checked={temporarilyDisabled} onChange={onTemporarilyDisabledChange} label="Temporary Disable" />
+          </Row>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The separate stage view (General / Automations tabs) was removed from the UI.
+ * Its code is kept (switched off) so the stage settings it edited keep their data and logic.
+ */
+const STAGE_VIEW_ENABLED = false;
+
+/** Success / Lost tag for a stage (same rules the process sidebar used). */
+function renderStageOutcomeTag(stage: Stage): React.ReactNode {
+    const lower = (stage.name || "").toLowerCase().trim();
+    const isLostExplicit =
+      stage.stageCategory === "lost" ||
+      stage.intentTrigger === "not_interested" ||
+      stage.intentTrigger === "call_back" ||
+      lower.includes("not interested") ||
+      lower.includes("not_interested") ||
+      lower.includes("lost") ||
+      lower.includes("unqualified") ||
+      lower.includes("cancel") ||
+      lower.includes("call back") ||
+      (lower.includes("not") && lower.includes("interest"));
+
+    const isSuccess =
+      !isLostExplicit &&
+      (stage.stageCategory === "success" ||
+        stage.intentTrigger === "interested" ||
+        lower === "won" ||
+        lower === "interested" ||
+        lower.includes("closed won") ||
+        (lower.includes("interested") && !lower.includes("not")) ||
+        lower.includes("qualified") ||
+        lower.includes("payment done") ||
+        lower.includes("paid") ||
+        lower.includes("settled") ||
+        lower.includes("completed") ||
+        lower.includes("success"));
+
+    const isLost =
+      isLostExplicit ||
+      (!isSuccess && (stage.isFinalStage || stage.isFinal));
+
+    if (isSuccess) {
+      return (
+        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-emerald-50 text-emerald-600 border border-emerald-200/60 shrink-0">
+          Success
+        </span>
+      );
+    }
+    if (isLost) {
+      return (
+        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-rose-50 text-rose-600 border border-rose-200/60 shrink-0">
+          Lost
+        </span>
+      );
+    }
+    return null;
+}
+
 interface SidebarDraggableStageProps {
   processId: string;
   stage: Stage;
@@ -681,55 +865,7 @@ const SidebarDraggableStage: React.FC<SidebarDraggableStageProps> = ({
       <span className="flex-1 truncate font-medium">
         {stage.name}
       </span>
-      {(() => {
-        const lower = (stage.name || "").toLowerCase().trim();
-        const isLostExplicit =
-          stage.stageCategory === "lost" ||
-          stage.intentTrigger === "not_interested" ||
-          stage.intentTrigger === "call_back" ||
-          lower.includes("not interested") ||
-          lower.includes("not_interested") ||
-          lower.includes("lost") ||
-          lower.includes("unqualified") ||
-          lower.includes("cancel") ||
-          lower.includes("call back") ||
-          (lower.includes("not") && lower.includes("interest"));
-
-        const isSuccess =
-          !isLostExplicit &&
-          (stage.stageCategory === "success" ||
-            stage.intentTrigger === "interested" ||
-            lower === "won" ||
-            lower === "interested" ||
-            lower.includes("closed won") ||
-            (lower.includes("interested") && !lower.includes("not")) ||
-            lower.includes("qualified") ||
-            lower.includes("payment done") ||
-            lower.includes("paid") ||
-            lower.includes("settled") ||
-            lower.includes("completed") ||
-            lower.includes("success"));
-
-        const isLost =
-          isLostExplicit ||
-          (!isSuccess && (stage.isFinalStage || stage.isFinal));
-
-        if (isSuccess) {
-          return (
-            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-emerald-50 text-emerald-600 border border-emerald-200/60 shrink-0">
-              Won
-            </span>
-          );
-        }
-        if (isLost) {
-          return (
-            <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-rose-50 text-rose-600 border border-rose-200/60 shrink-0">
-              Lost
-            </span>
-          );
-        }
-        return null;
-      })()}
+      {renderStageOutcomeTag(stage)}
       <div className="opacity-0 group-hover/stage:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0">
         {onAddAfter && (
           <button
@@ -1219,6 +1355,14 @@ export default function Process() {
 
 
   const [viewMode, setViewMode] = useState<"process" | "stage" | null>(null); // Track what we're viewing
+  // The separate stage view was removed: selecting a stage keeps the process view open
+  // (the selected stage stays highlighted via expandedStage).
+  useEffect(() => {
+    if (viewMode === "stage") setViewMode("process");
+  }, [viewMode]);
+  const [stageDescriptionDrafts, setStageDescriptionDrafts] = useState<Record<string, string>>({});
+  // Stage dropdowns in the process view (all collapsed by default)
+  const [openStageIds, setOpenStageIds] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<string>("general");
   const [expandedProcesses, setExpandedProcesses] = useState<string[]>(["1"]); // Expand Patient Intake by default
   const [selectedAIModel, setSelectedAIModel] = useState("Gemini 2.5 Flash");
@@ -1585,16 +1729,7 @@ export default function Process() {
 
     setResponsiblePerson(stg.responsiblePerson ?? "");
     setWhenToMove(stg.whenToMove ?? "");
-    setCallerPitchMode(stg.callerPitchMode ?? "single");
-    setCallerPitch(stg.callerPitch ?? "Hi, I'm calling from [Your Business Name] to follow up on your recent inquiry. We'd love to help you get started with our services. Is now a good time to talk?");
-    setGreetingIntroMessage(stg.greetingIntroMessage ?? "");
-    setObjectiveText(stg.objectiveText ?? "");
-    setBusinessInfoItems(stg.businessInfoItems ?? []);
-    setPrimaryLanguage(stg.primaryLanguage ?? "");
-    setSecondaryLanguages(stg.secondaryLanguages ?? []);
     setWorkflowSteps(stg.workflowSteps ?? []);
-    setEnableCalling(stg.enableCalling ?? true);
-    setEnableChatbot(stg.enableChatbot ?? true);
 
     const stgAI = stg.aiSettings || proc?.aiSettings || {
       platform: "Gemini 2.5 Flash",
@@ -3738,7 +3873,6 @@ export default function Process() {
               </div>
             ) : (
               filteredProcesses.map((process) => {
-                const isExpanded = expandedProcesses.includes(process.id);
                 const isProcessSelected = selectedProcess === process.id;
 
                 return (
@@ -3748,9 +3882,6 @@ export default function Process() {
                       setSelectedProcess(process.id);
                       setExpandedStage(null);
                       setViewMode("process");
-                      if (!isExpanded) {
-                        setExpandedProcesses((prev) => [...prev, process.id]);
-                      }
                     }}
                     className={`bg-white rounded-2xl p-4 border transition-all duration-200 shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-md cursor-pointer ${isProcessSelected && viewMode === "process"
                       ? "border-blue-400 ring-2 ring-blue-500/20 shadow-md"
@@ -3762,24 +3893,6 @@ export default function Process() {
                     {/* Process Header Row */}
                     <div className="flex items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setExpandedProcesses((prev) =>
-                              prev.includes(process.id)
-                                ? prev.filter((id) => id !== process.id)
-                                : [...prev, process.id]
-                            );
-                          }}
-                          className="p-1 -ml-1 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
-                          aria-label="Toggle stages"
-                        >
-                          <ChevronRight
-                            className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? "rotate-90" : ""
-                              }`}
-                          />
-                        </button>
                         <span
                           className="font-bold text-sm text-gray-900 truncate"
                           style={{ fontFamily: "Outfit, sans-serif" }}
@@ -3792,98 +3905,13 @@ export default function Process() {
                     {/* Process Description */}
                     {process.description && (
                       <p
-                        className="text-xs text-gray-500 font-normal leading-relaxed line-clamp-2 mt-2 pl-6"
+                        className="text-xs text-gray-500 font-normal leading-relaxed line-clamp-2 mt-2"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {process.description}
                       </p>
                     )}
 
-                    {/* Stages (when expanded) */}
-                    {isExpanded && (
-                      <div className="mt-3 pt-3 border-t border-gray-100 pl-6 space-y-2 animate-in fade-in slide-in-from-top-1 duration-150">
-                        {process.stages.length === 0 ? (
-                          <div
-                            className="px-3 py-2 text-xs italic text-gray-400 bg-gray-50 rounded-lg flex items-center justify-between"
-                            style={{ fontFamily: "Outfit, sans-serif" }}
-                          >
-                            <span>No stages yet</span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedProcess(process.id);
-                                setNewStagePosition("sequential");
-                                setNewStageOutcome("won");
-                                setShowAddStageModal(true);
-                              }}
-                              className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                              <span>Add</span>
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="space-y-1">
-                            {process.stages.map((stage, originalIdx) => {
-                              const isStageSelected =
-                                selectedProcess === process.id &&
-                                expandedStage === stage.id &&
-                                viewMode === "stage";
-
-                              return (
-                                <SidebarDraggableStage
-                                  key={stage.id}
-                                  processId={process.id}
-                                  stage={stage}
-                                  index={originalIdx}
-                                  totalStages={process.stages.length}
-                                  isSelected={isStageSelected}
-                                  onSelect={() => {
-                                    setSelectedProcess(process.id);
-                                    setExpandedStage(stage.id);
-                                    setViewMode("stage");
-                                  }}
-                                  onMoveStage={moveStageForProcess}
-                                  onEdit={(stg) => {
-                                    setSelectedProcess(process.id);
-                                    handleEditStage(stg);
-                                  }}
-                                  onAddAfter={(stg) => {
-                                    setSelectedProcess(process.id);
-                                    const isWon = stg?.stageCategory === "success" || stg?.name?.toLowerCase().includes("won");
-                                    const isLost = stg?.stageCategory === "lost" || stg?.isFinalStage || stg?.isFinal;
-                                    if (isWon || isLost) {
-                                      setNewStagePosition("final");
-                                      setNewStageCategory("lost");
-                                      setNewStageOutcome("lost");
-                                      setInsertAfterStageId(stg?.id || null);
-                                      setNewStage((prev) => ({ ...prev, color: "#EF4444" }));
-                                    } else {
-                                      setNewStagePosition("sequential");
-                                      setNewStageCategory("in_progress");
-                                      setNewStageOutcome("won");
-                                      setInsertAfterStageId(stg?.id || null);
-                                    }
-                                    setShowAddStageModal(true);
-                                  }}
-                                  onRemove={(stgId) => {
-                                    setProcesses((prev) =>
-                                      prev.map((p) =>
-                                        p.id === process.id
-                                          ? { ...p, stages: p.stages.filter((s) => s.id !== stgId) }
-                                          : p
-                                      )
-                                    );
-                                    toast.success("Stage removed");
-                                  }}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })
@@ -3975,20 +4003,20 @@ export default function Process() {
                       )}
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <Tooltip text="Temporary Disable">
-                        <label className="relative inline-flex items-center cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="sr-only peer"
-                            checked={temporaryDisableEnabled}
-                            onChange={(e) => {
-                              setTemporaryDisableEnabled(e.target.checked);
-                              toast.success(e.target.checked ? "Temporary disable enabled" : "Temporary disable disabled");
-                            }}
-                          />
-                          <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
-                      </Tooltip>
+                      <ProcessSettingsDropdown
+                        isDefault={Boolean(selectedProcessData.isDefaultWorkflow)}
+                        onDefaultChange={(v) => {
+                          handleUpdateProcess({ isDefaultWorkflow: v });
+                          toast.success(v ? "Set as default workflow" : "Removed as default workflow");
+                        }}
+                        showNonBooked={selectedProcessData.entityType === "appointment" ? Boolean(selectedProcessData.showNonBookedAppointments) : undefined}
+                        onShowNonBookedChange={(v) => handleUpdateProcess({ showNonBookedAppointments: v })}
+                        temporarilyDisabled={temporaryDisableEnabled}
+                        onTemporarilyDisabledChange={(v) => {
+                          setTemporaryDisableEnabled(v);
+                          toast.success(v ? "Temporary disable enabled" : "Temporary disable disabled");
+                        }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -4007,7 +4035,7 @@ export default function Process() {
                                 No stages defined for this process yet
                               </p>
                               <p className="text-xs text-gray-500 mt-1 mb-4 max-w-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                Define your workflow by adding sequential stages or final outcome stages (Won / Lost).
+                                Define your workflow by adding sequential stages or final outcome stages (Success / Lost).
                               </p>
                               <div className="flex items-center gap-2.5">
                                 <button
@@ -4096,407 +4124,229 @@ export default function Process() {
                           return !!(s.isFinalStage || s.isFinal);
                         });
 
+                        // One continuous row: In Progress, then Success, then Lost. "Add stage" sits at the very end.
+                        const orderedStages = [
+                          ...inProgressStages.map((st) => ({ st, cat: "in_progress" as const })),
+                          ...successStages.map((st) => ({ st, cat: "success" as const })),
+                          ...lostStages.map((st) => ({ st, cat: "lost" as const })),
+                        ];
                         return (
-                          <div className="flex flex-col lg:flex-row items-stretch gap-3 sm:gap-4 w-full">
-                            {/* 1. In Progress Category - FULL LENGTH */}
-                            <div className="flex-[3] min-w-0 space-y-1.5 flex flex-col justify-between">
-                              <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                  In Progress
-                                </span>
-                              </div>
-                              <div className="flex items-center w-full">
-                                <div className="flex-1 min-w-0 flex items-center w-full">
-                                  {inProgressStages.length > 0 ? (
-                                    inProgressStages.map((stage, idx) => {
-                                      const originalIndex = allStages.findIndex((s) => s.id === stage.id);
-                                      return (
-                                        <ChevronStageItem
-                                          key={stage.id}
-                                          stage={stage}
-                                          index={originalIndex >= 0 ? originalIndex : idx}
-                                          totalStages={allStages.length}
-                                          moveStage={moveStage}
-                                          onRemove={handleRemoveStage}
-                                          onEdit={handleEditStage}
-                                          onSelect={(s) => {
-                                            setExpandedStage(s.id);
-                                            setViewMode("stage");
-                                          }}
-                                          isSelected={expandedStage === stage.id}
-                                          isFirst={idx === 0}
-                                          isLast={idx === inProgressStages.length - 1}
-                                          color={stage.color || CHEVRON_PALETTE[(originalIndex >= 0 ? originalIndex : idx) % CHEVRON_PALETTE.length]}
-                                          isFlexible={true}
-                                          onHoverStage={setHoveredStageTooltip}
-                                          onAddAfter={() => {
-                                            setNewStagePosition("sequential");
-                                            setNewStageCategory("in_progress");
-                                            setNewStageOutcome("won");
-                                            setInsertAfterStageId(stage.id);
-                                            setShowAddStageModal(true);
-                                          }}
-                                        />
-                                      );
-                                    })
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setNewStagePosition("sequential");
-                                        setNewStageCategory("in_progress");
-                                        setNewStageOutcome("won");
-                                        setShowAddStageModal(true);
-                                      }}
-                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-blue-600 border border-dashed border-gray-200 hover:border-blue-300 rounded-md bg-gray-50/50 hover:bg-blue-50/30 transition-colors cursor-pointer"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />
-                                      <span>Add in-progress stage</span>
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
+                          <div className="flex items-center w-full overflow-x-auto py-2 px-1">
+                            <div className="flex items-center flex-1 min-w-0">
+                              {orderedStages.map(({ st: stage, cat }, idx) => {
+                                const originalIndex = allStages.findIndex((s) => s.id === stage.id);
+                                const fallbackColor = cat === "success" ? "#10B981" : cat === "lost" ? "#EF4444" : CHEVRON_PALETTE[(originalIndex >= 0 ? originalIndex : idx) % CHEVRON_PALETTE.length];
+                                return (
+                                  <ChevronStageItem
+                                    key={stage.id}
+                                    stage={stage}
+                                    index={originalIndex >= 0 ? originalIndex : idx}
+                                    totalStages={allStages.length}
+                                    moveStage={moveStage}
+                                    onRemove={handleRemoveStage}
+                                    onEdit={cat === "lost" ? handleOpenEditLastStageModal : handleEditStage}
+                                    onSelect={(s) => {
+                                      setExpandedStage(s.id);
+                                      setViewMode("stage");
+                                    }}
+                                    isSelected={expandedStage === stage.id}
+                                    isFirst={idx === 0}
+                                    isLast={idx === orderedStages.length - 1}
+                                    color={stage.color || fallbackColor}
+                                    isLastStage={cat !== "in_progress"}
+                                    isFlexible={true}
+                                    onHoverStage={setHoveredStageTooltip}
+                                    onAddAfter={() => {
+                                      setNewStagePosition(cat === "in_progress" ? "sequential" : "final");
+                                      setNewStageCategory(cat);
+                                      setNewStageOutcome(cat === "lost" ? "lost" : "won");
+                                      setInsertAfterStageId(stage.id);
+                                      setShowAddStageModal(true);
+                                    }}
+                                  />
+                                );
+                              })}
                             </div>
-
-                            {/* 2. Won Category (Supports Multiple Won Stages) */}
-                            <div className="flex-shrink-0 space-y-1.5 flex flex-col justify-between" style={{ minWidth: "120px" }}>
-                              <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                  Won
-                                </span>
-                              </div>
-                              <div className="flex items-center w-full">
-                                <div className="flex-1 min-w-0 flex items-center w-full gap-1">
-                                  {successStages.length > 0 ? (
-                                    <>
-                                      {successStages.map((stage, idx) => {
-                                        const originalIndex = allStages.findIndex((s) => s.id === stage.id);
-                                        return (
-                                          <ChevronStageItem
-                                            key={stage.id}
-                                            stage={stage}
-                                            index={originalIndex >= 0 ? originalIndex : idx}
-                                            totalStages={allStages.length}
-                                            moveStage={moveStage}
-                                            onRemove={handleRemoveStage}
-                                            onEdit={handleEditStage}
-                                            onSelect={(s) => {
-                                              setExpandedStage(s.id);
-                                              setViewMode("stage");
-                                            }}
-                                            isSelected={expandedStage === stage.id}
-                                            isFirst={idx === 0}
-                                            isLast={idx === successStages.length - 1}
-                                            color={stage.color || "#10B981"}
-                                            isLastStage={true}
-                                            isFlexible={true}
-                                            onHoverStage={setHoveredStageTooltip}
-                                            onAddAfter={() => {
-                                              setNewStagePosition("final");
-                                              setNewStageCategory("success");
-                                              setNewStageOutcome("won");
-                                              setInsertAfterStageId(stage.id);
-                                              setNewStage((prev) => ({ ...prev, color: "#10B981" }));
-                                              setShowAddStageModal(true);
-                                            }}
-                                          />
-                                        );
-                                      })}
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setNewStagePosition("final");
-                                          setNewStageCategory("success");
-                                          setNewStageOutcome("won");
-                                          setNewStage((prev) => ({ ...prev, color: "#10B981" }));
-                                          setShowAddStageModal(true);
-                                        }}
-                                        className="h-10 px-2 flex items-center justify-center gap-1 text-xs text-emerald-600 hover:text-emerald-700 border border-dashed border-emerald-300 hover:border-emerald-400 rounded-md bg-emerald-50/40 hover:bg-emerald-50 transition-colors cursor-pointer shrink-0 ml-1"
-                                        title="Add another won stage"
-                                      >
-                                        <Plus className="w-3.5 h-3.5" />
-                                      </button>
-                                    </>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setNewStagePosition("final");
-                                        setNewStageCategory("success");
-                                        setNewStageOutcome("won");
-                                        setShowAddStageModal(true);
-                                      }}
-                                      className="h-10 px-3 flex-1 flex items-center justify-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 border border-dashed border-gray-200 hover:border-gray-300 rounded-md bg-gray-50/40 hover:bg-gray-100 transition-colors cursor-pointer"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />
-                                      <span>Add won stage</span>
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* 3. Lost Category - SQUEEZED SIZE */}
-                            <div className="flex-shrink-0 space-y-1.5 flex flex-col justify-between">
-                              <div className="flex items-center px-1 select-none">
-                                <span className="text-[10px] font-semibold tracking-wider text-gray-400 uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                  Lost
-                                </span>
-                              </div>
-                              <div className="flex items-center">
-                                <div className="flex items-center">
-                                  {lostStages.length > 0 ? (
-                                    lostStages.map((stage, idx) => {
-                                      const originalIndex = allStages.findIndex((s) => s.id === stage.id);
-                                      return (
-                                        <ChevronStageItem
-                                          key={stage.id}
-                                          stage={stage}
-                                          index={originalIndex >= 0 ? originalIndex : idx}
-                                          totalStages={allStages.length}
-                                          moveStage={moveStage}
-                                          onRemove={handleRemoveStage}
-                                          onEdit={handleOpenEditLastStageModal}
-                                          onSelect={(s) => {
-                                            setExpandedStage(s.id);
-                                            setViewMode("stage");
-                                          }}
-                                          isSelected={expandedStage === stage.id}
-                                          isFirst={idx === 0}
-                                          isLast={idx === lostStages.length - 1}
-                                          color={stage.color || "#EF4444"}
-                                          isLastStage={true}
-                                          isLostStage={true}
-                                          onHoverStage={setHoveredStageTooltip}
-                                          onAddAfter={() => {
-                                            setNewStagePosition("final");
-                                            setNewStageCategory("lost");
-                                            setNewStageOutcome("lost");
-                                            setInsertAfterStageId(stage.id);
-                                            setNewStage((prev) => ({ ...prev, color: "#EF4444" }));
-                                            setShowAddStageModal(true);
-                                          }}
-                                        />
-                                      );
-                                    })
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setNewStagePosition("final");
-                                        setNewStageCategory("lost");
-                                        setNewStageOutcome("lost");
-                                        setShowAddStageModal(true);
-                                      }}
-                                      className="h-10 px-3 flex items-center justify-center gap-1.5 text-xs text-rose-500 hover:text-rose-600 border border-dashed border-rose-200 hover:border-rose-300 rounded-md bg-rose-50/40 hover:bg-rose-50 transition-colors cursor-pointer"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />
-                                      <span>Add lost stage</span>
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNewStagePosition("sequential");
+                                setNewStageCategory("in_progress");
+                                setNewStageOutcome("won");
+                                setInsertAfterStageId(null);
+                                setShowAddStageModal(true);
+                              }}
+                              className="h-10 ml-3 px-3.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-dashed border-gray-300 hover:border-gray-400 rounded-lg bg-white hover:bg-gray-50 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                              title="Add stage"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add stage</span>
+                            </button>
                           </div>
                         );
                       })()}
                     </div>
 
-                    {/* Products & Services Assignment Card */}
-                    <ProcessProductsServicesCard
-                      currentProcess={selectedProcessData}
-                      allProcesses={processes}
-                      onUpdateAssignedServices={(serviceIds) => {
-                        handleUpdateProcess({
-                          assignedServiceIds: serviceIds,
-                          assignedProductIds: serviceIds,
-                        });
-                        toast.success("Assigned products & services updated");
-                      }}
-                    />
+                    {/* Stages: one collapsible dropdown per stage (Description, Client Portal & AI Receptionist) */}
+                    {(selectedProcessData.stages || []).length > 0 && (
+                      <div className="space-y-2.5">
+                        <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          Stages
+                        </h3>
+                        {selectedProcessData.stages.map((stage, idx) => {
+                          const stored = stage.description || "";
+                          const draft = stageDescriptionDrafts[stage.id] ?? stored;
+                          const isDirty = draft !== stored;
+                          const isOpen = openStageIds.includes(stage.id);
+                          const portalConnected = Boolean(
+                            stage.connectedToPatientPortal ||
+                            stage.connectedToAiReceptionist ||
+                            stage.portalReceptionSettings?.enabledPortal ||
+                            stage.portalReceptionSettings?.enabled
+                          );
+                          return (
+                            <div
+                              key={stage.id}
+                              className={`bg-white rounded-xl border transition-colors ${
+                                expandedStage === stage.id ? "border-blue-300 ring-2 ring-blue-500/10" : "border-gray-200/90"
+                              }`}
+                              style={{ fontFamily: "Outfit, sans-serif" }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenStageIds((prev) =>
+                                    prev.includes(stage.id) ? prev.filter((id) => id !== stage.id) : [...prev, stage.id]
+                                  )
+                                }
+                                className={`w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-gray-50/80 transition-colors cursor-pointer ${
+                                  isOpen ? "rounded-t-xl" : "rounded-xl"
+                                }`}
+                                aria-expanded={isOpen}
+                              >
+                                <span
+                                  className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: stage.color || CHEVRON_PALETTE[idx % CHEVRON_PALETTE.length] }}
+                                />
+                                <span className="text-sm font-semibold text-gray-900 truncate">{stage.name}</span>
+                                {renderStageOutcomeTag(stage)}
+                                <ChevronDown
+                                  className={`w-4 h-4 text-gray-400 ml-auto shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
+                                />
+                              </button>
 
-                    {/* Knowledge Base Section */}
-                    <div className="space-y-3">
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0 border border-violet-100">
-                            <BookOpen className="w-5 h-5" />
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                              Knowledge Base
-                            </span>
-                            <InfoTooltip text={`Add reference documents, URLs, or FAQs tailored specifically to "${selectedProcessData.name}".`} size="sm" />
-                          </div>
-                        </div>
+                              {isOpen && (
+                                <div className="px-4 pb-4 pt-3 border-t border-gray-100 space-y-4">
+                                  {/* 1. Description */}
+                                  <div className="space-y-2.5">
+                                    <div>
+                                      <label className="block text-xs font-medium text-gray-600 mb-1">Description</label>
+                                      <textarea
+                                        value={draft}
+                                        onChange={(e) =>
+                                          setStageDescriptionDrafts((prev) => ({ ...prev, [stage.id]: e.target.value }))
+                                        }
+                                        rows={2}
+                                        placeholder="Describe what happens in this stage..."
+                                        className="w-full text-sm border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-2 outline-none transition-all resize-y"
+                                        style={{ color: "#64748B" }}
+                                      />
+                                    </div>
+                                    {isDirty && (
+                                      <div className="flex items-center gap-3">
+                                        <button
+                                          onClick={() => {
+                                            handleUpdateProcess({
+                                              stages: selectedProcessData.stages.map((s) =>
+                                                s.id === stage.id ? { ...s, description: draft } : s
+                                              ),
+                                            });
+                                            setStageDescriptionDrafts((prev) => {
+                                              const next = { ...prev };
+                                              delete next[stage.id];
+                                              return next;
+                                            });
+                                            toast.success("Stage description updated");
+                                          }}
+                                          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer"
+                                        >
+                                          Save
+                                        </button>
+                                        <button
+                                          onClick={() =>
+                                            setStageDescriptionDrafts((prev) => {
+                                              const next = { ...prev };
+                                              delete next[stage.id];
+                                              return next;
+                                            })
+                                          }
+                                          className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
 
-                        <div className="flex items-center gap-2.5 shrink-0">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              navigate(`/knowledge-base?action=create&processId=${encodeURIComponent(selectedProcessData.id)}&processName=${encodeURIComponent(selectedProcessData.name)}`, {
-                                state: {
-                                  prefillProcess: {
-                                    id: selectedProcessData.id,
-                                    name: selectedProcessData.name,
-                                    stages: (selectedProcessData.stages || []).map((s) => ({ id: s.id, name: s.name })),
-                                  },
-                                },
-                              });
-                            }}
-                            className="flex items-center gap-1.5 text-xs font-semibold hover:bg-violet-50 hover:text-violet-700 hover:border-violet-200 transition-colors"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>Add Knowledge Base</span>
-                            <ExternalLink className="w-3 h-3 text-muted-foreground ml-0.5" />
-                          </Button>
-                        </div>
+                                  {/* 2. Client Portal & AI Receptionist (same stored values as the old stage-level toggle) */}
+                                  <div className="flex items-center justify-between gap-3 h-10 px-3 rounded-lg border border-gray-200 bg-gray-50/50">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[13px] font-medium text-gray-700">Client Portal & AI Receptionist</span>
+                                      <InfoTooltip
+                                        text="Enable this stage in the Client Portal and AI Receptionist, with custom guidance, video, links, and media."
+                                        size="sm"
+                                      />
+                                    </div>
+                                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                                      <input
+                                        type="checkbox"
+                                        className="sr-only peer"
+                                        checked={portalConnected}
+                                        onChange={(e) => {
+                                          const newVal = e.target.checked;
+                                          setProcesses((prev) =>
+                                            prev.map((p) =>
+                                              p.id !== selectedProcessData.id
+                                                ? p
+                                                : {
+                                                  ...p,
+                                                  stages: p.stages.map((s) =>
+                                                    s.id !== stage.id
+                                                      ? s
+                                                      : {
+                                                        ...s,
+                                                        connectedToPatientPortal: newVal,
+                                                        connectedToAiReceptionist: newVal,
+                                                        portalReceptionSettings: {
+                                                          ...(s.portalReceptionSettings || {}),
+                                                          enabled: newVal,
+                                                          enabledPortal: newVal,
+                                                          enabledReception: newVal,
+                                                        },
+                                                      }
+                                                  ),
+                                                }
+                                            )
+                                          );
+                                          toast.success(newVal ? "Stage connected to Portal & AI Receptionist" : "Stage disconnected from Portal & AI Receptionist");
+                                        }}
+                                      />
+                                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900"></div>
+                                    </label>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    </div>
+                    )}
 
-                    {/* Process-Level Calling & Chatbot Configuration */}
-                    <div className="space-y-3">
-                      {/* Enable Calling Card */}
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
-                        <div className="flex items-center gap-3.5">
-                          <PhoneCall className="w-5 h-5 text-emerald-600 shrink-0" />
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                              Enable Calling
-                            </span>
-                            <InfoTooltip text="Allow the AI agent to initiate or receive calls for leads in this workflow." size="sm" />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setShowCallTriggerDrawer(true)}
-                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg transition-colors cursor-pointer"
-                            title="Process Call Trigger Settings"
-                          >
-                            <Settings className="w-4 h-4" />
-                          </button>
-
-                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input
-                              type="checkbox"
-                              className="sr-only peer"
-                              checked={selectedProcessData.enableCalling ?? true}
-                              onChange={(e) => {
-                                const val = e.target.checked;
-                                handleUpdateProcess("enableCalling", val);
-                                toast.success(val ? "Calling enabled for this process" : "Calling disabled for this process");
-                              }}
-                            />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                          </label>
-                        </div>
-                      </div>
-
-                      {/* Enable Chatbot Card */}
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
-                        <div className="flex items-center gap-3.5">
-                          <Bot className="w-5 h-5 text-blue-600 shrink-0" />
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                              Enable Chatbot
-                            </span>
-                            <InfoTooltip text="Configure omnichannel conversational AI across WhatsApp, SMS, and Website." size="sm" />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setShowChatbotDrawer(true)}
-                            className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg transition-colors cursor-pointer"
-                            title="Process Chatbot Settings"
-                          >
-                            <Settings className="w-4 h-4" />
-                          </button>
-
-                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input
-                              type="checkbox"
-                              className="sr-only peer"
-                              checked={selectedProcessData.enableChatbot ?? true}
-                              onChange={(e) => {
-                                const val = e.target.checked;
-                                handleUpdateProcess("enableChatbot", val);
-                                toast.success(val ? "Chatbot enabled for this process" : "Chatbot disabled for this process");
-                              }}
-                            />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Client Portal & AI Receptionist Connection Section */}
-                    <div className="space-y-3">
-                      <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-                        <div className="flex items-center gap-3.5">
-                          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 border border-indigo-100">
-                            <Radio className="w-5 h-5" />
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                              Client Portal & AI Receptionist
-                            </span>
-                            <InfoTooltip text="Enable this pipeline for self-booking in Client Portal and real-time call triage in AI Receptionist." size="sm" />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input
-                              type="checkbox"
-                              className="sr-only peer"
-                              checked={
-                                Boolean(
-                                  selectedProcessData.connectedToPatientPortal ||
-                                  selectedProcessData.connectedToAiReceptionist ||
-                                  selectedProcessData.receptionEnabled
-                                )
-                              }
-                              onChange={(e) => {
-                                const val = e.target.checked;
-                                const currentStages = selectedProcessData.stages || [];
-                                const updatedStages = currentStages.map((s) => ({
-                                  ...s,
-                                  connectedToPatientPortal: val ? (s.connectedToPatientPortal ?? true) : false,
-                                  connectedToAiReceptionist: val ? (s.connectedToAiReceptionist ?? true) : false,
-                                  portalReceptionSettings: {
-                                    ...(s.portalReceptionSettings || {}),
-                                    enabled: val,
-                                    enabledPortal: val,
-                                    enabledReception: val,
-                                    cardTitle: s.portalReceptionSettings?.cardTitle || s.name,
-                                    cardDescription: s.portalReceptionSettings?.cardDescription || s.description || `${s.name} stage guidance`,
-                                  },
-                                }));
-
-                                handleUpdateProcess({
-                                  connectedToPatientPortal: val,
-                                  connectedToAiReceptionist: val,
-                                  receptionEnabled: val,
-                                  stages: updatedStages,
-                                });
-                                toast.success(val ? "Connected pipeline to Client Portal & AI Receptionist" : "Disconnected pipeline from Client Portal & AI Receptionist");
-                              }}
-                            />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
-            ) : selectedProcessData && viewMode === "stage" && expandedStage ? (
+            ) : STAGE_VIEW_ENABLED && selectedProcessData && viewMode === "stage" && expandedStage ? (
               (() => {
                 const stage = selectedProcessData.stages.find((s) => s.id === expandedStage);
                 if (!stage) return null;
@@ -4740,702 +4590,9 @@ export default function Process() {
                               )}
                             </div>
 
-                            {/* Call Action - Hidden when Action is Handle By Human (Transfer to Human) or No Action (No Call Activity) */}
-                            {stageType !== "Transfer to Human" && stageType !== "No Call Activity" && (
-                              <div className="space-y-3 pt-2">
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
-                                  <div className="flex items-center gap-3.5">
-                                    <PhoneCall className="w-5 h-5 text-emerald-600 shrink-0" />
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                        Enable Calling
-                                      </span>
-                                      <InfoTooltip text="Allow the AI agent to initiate or receive calls for leads in this stage." size="sm" />
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-3 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowCallTriggerDrawer(true)}
-                                      className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg transition-colors cursor-pointer"
-                                      title="Call Trigger Settings"
-                                    >
-                                      <Settings className="w-4 h-4" />
-                                    </button>
-
-                                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                                      <input
-                                        type="checkbox"
-                                        className="sr-only peer"
-                                        checked={enableCalling}
-                                        onChange={(e) => {
-                                          const newVal = e.target.checked;
-                                          setEnableCalling(newVal);
-                                          if (selectedProcess && expandedStage) {
-                                            setProcesses((prev) =>
-                                              prev.map((p) =>
-                                                p.id !== selectedProcess
-                                                  ? p
-                                                  : {
-                                                    ...p,
-                                                    stages: p.stages.map((s) =>
-                                                      s.id !== expandedStage
-                                                        ? s
-                                                        : { ...s, enableCalling: newVal }
-                                                    ),
-                                                  }
-                                              )
-                                            );
-                                          }
-                                        }}
-                                      />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                                    </label>
-                                  </div>
-                                </div>
-
-                                {/* Enable Chatbot Card */}
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
-                                  <div className="flex items-center gap-3.5">
-                                    <MessageSquare className="w-5 h-5 text-blue-600 shrink-0" />
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                        Enable Chatbot
-                                      </span>
-                                      <InfoTooltip text="Configure omnichannel conversational AI across WhatsApp, SMS, and Website." size="sm" />
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-3 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowChatbotDrawer(true)}
-                                      className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg transition-colors cursor-pointer"
-                                      title="Chatbot Channel Settings"
-                                    >
-                                      <Settings className="w-4 h-4" />
-                                    </button>
-
-                                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                                      <input
-                                        type="checkbox"
-                                        className="sr-only peer"
-                                        checked={enableChatbot}
-                                        onChange={(e) => {
-                                          const newVal = e.target.checked;
-                                          setEnableChatbot(newVal);
-                                          if (selectedProcess && expandedStage) {
-                                            setProcesses((prev) =>
-                                              prev.map((p) =>
-                                                p.id !== selectedProcess
-                                                  ? p
-                                                  : {
-                                                    ...p,
-                                                    stages: p.stages.map((s) =>
-                                                      s.id !== expandedStage
-                                                        ? s
-                                                        : { ...s, enableChatbot: newVal }
-                                                    ),
-                                                  }
-                                              )
-                                            );
-                                          }
-                                        }}
-                                      />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                                    </label>
-                                  </div>
-                                </div>
-
-                                {/* Stage Client Portal & AI Receptionist Card */}
-                                <div className="p-4 sm:p-5 bg-white dark:bg-card border border-border/80 rounded-2xl flex items-center justify-between shadow-xs">
-                                  <div className="flex items-center gap-3.5">
-                                    <Radio className="w-5 h-5 text-indigo-600 shrink-0" />
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-bold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                        Client Portal & AI Receptionist
-                                      </span>
-                                      <InfoTooltip text="Enable this stage in the Client Portal and AI Receptionist, with custom guidance, video, links, and media." size="sm" />
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-3 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() => setShowStagePortalModal(true)}
-                                      className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 rounded-lg transition-colors cursor-pointer"
-                                      title="Stage Portal & Reception Settings"
-                                    >
-                                      <Settings className="w-4 h-4" />
-                                    </button>
-
-                                    <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                                      <input
-                                        type="checkbox"
-                                        className="sr-only peer"
-                                        checked={Boolean(
-                                          stage.connectedToPatientPortal ||
-                                          stage.connectedToAiReceptionist ||
-                                          stage.portalReceptionSettings?.enabledPortal ||
-                                          stage.portalReceptionSettings?.enabled
-                                        )}
-                                        onChange={(e) => {
-                                          const newVal = e.target.checked;
-                                          if (selectedProcess && expandedStage) {
-                                            setProcesses((prev) =>
-                                              prev.map((p) =>
-                                                p.id !== selectedProcess
-                                                  ? p
-                                                  : {
-                                                    ...p,
-                                                    stages: p.stages.map((s) =>
-                                                      s.id !== expandedStage
-                                                        ? s
-                                                        : {
-                                                          ...s,
-                                                          connectedToPatientPortal: newVal,
-                                                          connectedToAiReceptionist: newVal,
-                                                          portalReceptionSettings: {
-                                                            ...(s.portalReceptionSettings || {}),
-                                                            enabled: newVal,
-                                                            enabledPortal: newVal,
-                                                            enabledReception: newVal,
-                                                          },
-                                                        }
-                                                    ),
-                                                  }
-                                              )
-                                            );
-                                            toast.success(newVal ? "Stage connected to Portal & AI Receptionist" : "Stage disconnected from Portal & AI Receptionist");
-                                          }
-                                        }}
-                                      />
-                                      <div className="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                                    </label>
-                                  </div>
-                                </div>
-                              </div>
-                            )}
 
                             </div>
 
-                          {/* AI Prompt Card */}
-                          <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden shadow-xs">
-                            {/* Collapsible Header */}
-                            <button
-                              type="button"
-                              onClick={() => setCallerPitchExpanded(!callerPitchExpanded)}
-                              className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50/70 transition-colors"
-                            >
-                              <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0 text-emerald-600">
-                                  <Sparkles className="w-5 h-5" />
-                                </div>
-                                <div className="flex flex-col items-start text-left">
-                                  <span className="text-base font-semibold text-gray-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                                    AI Prompt
-                                  </span>
-                                  <span className="text-xs text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                    Script or instructions used by the AI agent when conversing on calls or chat in this stage.
-                                  </span>
-                                </div>
-                              </div>
-                              <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${callerPitchExpanded ? "rotate-180" : ""}`} />
-                            </button>
-
-                            {/* Expanded Content */}
-                            {callerPitchExpanded && (
-                              <div className="p-6 border-t border-gray-100 space-y-6">
-                                {/* Mode Toggle */}
-                                <div className="flex items-center gap-3">
-                                  <div className="flex gap-1.5 bg-gray-100 p-1 rounded-xl w-fit">
-                                    <button
-                                      type="button"
-                                      onClick={() => setCallerPitchMode("single")}
-                                      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${callerPitchMode === "single"
-                                        ? "bg-primary text-white shadow-xs"
-                                        : "text-gray-600 hover:text-gray-900"
-                                        }`}
-                                      style={{ fontFamily: 'Outfit, sans-serif' }}
-                                    >
-                                      Single Prompt
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setCallerPitchMode("comprehensive")}
-                                      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${callerPitchMode === "comprehensive"
-                                        ? "bg-primary text-white shadow-xs"
-                                        : "text-gray-600 hover:text-gray-900"
-                                        }`}
-                                      style={{ fontFamily: 'Outfit, sans-serif' }}
-                                    >
-                                      Comprehensive
-                                    </button>
-                                  </div>
-                                  {callerPitchMode === "single" ? (
-                                    <InfoTooltip text="Single Prompt lets you write the entire outbound script as one open text box, with a Generate with AI shortcut — the fastest option for a simple stage." />
-                                  ) : (
-                                    <InfoTooltip text="Comprehensive mode lets you set a separate greeting, objective, business info, and languages instead of one combined script." />
-                                  )}
-                                </div>
-
-                                {/* Single Prompt Mode */}
-                                {callerPitchMode === "single" && (
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                      <label className="text-xs font-bold text-slate-800" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                                        Pitch Script / Prompt
-                                      </label>
-                                      <button
-                                        type="button"
-                                        onClick={() => setPitchFieldPickerTarget("callerPitch")}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors cursor-pointer"
-                                        style={{ fontFamily: 'Outfit, sans-serif' }}
-                                      >
-                                        <Plus className="w-3.5 h-3.5" />
-                                        Select Field
-                                      </button>
-                                    </div>
-
-                                    <textarea
-                                      ref={callerPitchRef}
-                                      value={callerPitch}
-                                      onChange={(e) => setCallerPitch(e.target.value)}
-                                      className="w-full p-4 bg-gray-50/50 border border-input rounded-xl resize-none text-sm text-gray-900 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-colors leading-relaxed"
-                                      style={{ fontFamily: 'Outfit, sans-serif', minHeight: '140px' }}
-                                      placeholder="Write your caller script or instructions here... Use Select Field in the top right to insert dynamic variables."
-                                    />
-                                    <div className="flex items-center justify-end">
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          toast.success("AI is generating optimized AI prompt...");
-                                          setCallerPitch("Hi {{name}}, this is your dedicated assistant from {{organization.name}}. I'm reaching out to follow up on your recent inquiry and help answer any questions you might have about our services. Do you have a quick moment to speak?");
-                                        }}
-                                        className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-                                        style={{ fontFamily: 'Outfit, sans-serif' }}
-                                      >
-                                        <Zap className="w-4 h-4 text-amber-500" />
-                                        Generate with AI
-                                      </button>
-                                    </div>
-                                  </div>
-                                )}
-
-                                {/* Comprehensive Mode */}
-                                {callerPitchMode === "comprehensive" && (
-                                  <div className="space-y-4">
-                                    {/* A. Greeting / Intro Message */}
-                                    <div className="rounded-xl border border-border overflow-hidden">
-                                      <button
-                                        type="button"
-                                        onClick={() => setGreetingIntroExpanded(!greetingIntroExpanded)}
-                                        className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
-                                      >
-                                        <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                            Greeting / Intro Message
-                                          </span>
-                                          {!greetingIntroExpanded && greetingIntroMessage && (
-                                            <span className="text-xs truncate max-w-md" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-                                              {greetingIntroMessage.slice(0, 80)}...
-                                            </span>
-                                          )}
-                                          {!greetingIntroExpanded && !greetingIntroMessage && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
-                                              Not configured
-                                            </span>
-                                          )}
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${greetingIntroExpanded ? "rotate-180" : ""}`} />
-                                      </button>
-
-                                      {greetingIntroExpanded && (
-                                        <div className="p-4 border-t border-border space-y-2">
-                                          <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                                              Greeting Text
-                                            </span>
-                                            <button
-                                              type="button"
-                                              onClick={() => setPitchFieldPickerTarget("greetingIntro")}
-                                              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors cursor-pointer"
-                                              style={{ fontFamily: 'Outfit, sans-serif' }}
-                                            >
-                                              <Plus className="w-3.5 h-3.5" />
-                                              Select Field
-                                            </button>
-                                          </div>
-                                          <textarea
-                                            ref={greetingIntroRef}
-                                            value={greetingIntroMessage}
-                                            onChange={(e) => setGreetingIntroMessage(e.target.value)}
-                                            placeholder="Hi, this is Alex from {{organization.name}}. Who do I have the pleasure of speaking with today?"
-                                            className="w-full p-3 bg-input-background border border-input rounded-lg resize-none text-sm"
-                                            style={{ fontFamily: 'Outfit, sans-serif', minHeight: '100px' }}
-                                          />
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* B. Objective */}
-                                    <div className="rounded-xl border border-border overflow-hidden">
-                                      <button
-                                        type="button"
-                                        onClick={() => setObjectiveExpanded(!objectiveExpanded)}
-                                        className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
-                                      >
-                                        <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                            Objective
-                                          </span>
-                                          {!objectiveExpanded && objectiveText && (
-                                            <span className="text-xs truncate max-w-md" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-                                              {objectiveText.slice(0, 80)}...
-                                            </span>
-                                          )}
-                                          {!objectiveExpanded && !objectiveText && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
-                                              Not configured
-                                            </span>
-                                          )}
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${objectiveExpanded ? "rotate-180" : ""}`} />
-                                      </button>
-
-                                      {objectiveExpanded && (
-                                        <div className="p-4 border-t border-border space-y-2">
-                                          <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
-                                              Objective Instructions
-                                            </span>
-                                            <button
-                                              type="button"
-                                              onClick={() => setPitchFieldPickerTarget("objective")}
-                                              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors cursor-pointer"
-                                              style={{ fontFamily: 'Outfit, sans-serif' }}
-                                            >
-                                              <Plus className="w-3.5 h-3.5" />
-                                              Select Field
-                                            </button>
-                                          </div>
-                                          <textarea
-                                            ref={objectiveTextRef}
-                                            value={objectiveText}
-                                            onChange={(e) => setObjectiveText(e.target.value)}
-                                            placeholder="You are an AI assistant for {{organization.name}}. Your role is to answer general inquiries, schedule appointments, and provide information about our services."
-                                            className="w-full p-3 bg-input-background border border-input rounded-lg resize-none text-sm"
-                                            style={{ fontFamily: 'Outfit, sans-serif', minHeight: '100px' }}
-                                          />
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* C. Business Information */}
-                                    <div className="rounded-xl border border-border overflow-hidden">
-                                      <button
-                                        type="button"
-                                        onClick={() => setBusinessInfoExpanded(!businessInfoExpanded)}
-                                        className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
-                                      >
-                                        <div className="flex items-center gap-2">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                            Business Information
-                                          </span>
-                                          {!businessInfoExpanded && businessInfoItems.length > 0 && (
-                                            <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-200 text-gray-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                              {businessInfoItems.length} {businessInfoItems.length === 1 ? 'item' : 'items'}
-                                            </span>
-                                          )}
-                                          {!businessInfoExpanded && businessInfoItems.length === 0 && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
-                                              No data added
-                                            </span>
-                                          )}
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${businessInfoExpanded ? "rotate-180" : ""}`} />
-                                      </button>
-
-                                      {businessInfoExpanded && (
-                                        <div className="p-4 border-t border-border space-y-3">
-                                          <p className="text-sm mb-3" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-                                            Add business information that the AI should know while speaking with callers.
-                                          </p>
-
-                                          {/* Existing Business Info Items */}
-                                          {businessInfoItems.map((item) => (
-                                            <div key={item.id} className="p-3 border border-border rounded-lg bg-muted/20">
-                                              <div className="flex items-start justify-between mb-2">
-                                                <div className="flex items-center gap-2">
-                                                  <span className="text-sm font-bold" style={{ color: '#111827', fontFamily: 'DM Sans, sans-serif' }}>
-                                                    {item.title}
-                                                  </span>
-                                                  {item.active && (
-                                                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                                      Active
-                                                    </span>
-                                                  )}
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setEditingBusinessInfoId(item.id);
-                                                      setBusinessInfoFormData({
-                                                        title: item.title,
-                                                        information: item.information,
-                                                        active: item.active
-                                                      });
-                                                      setShowBusinessInfoForm(true);
-                                                    }}
-                                                    className="text-blue-600 hover:text-blue-700"
-                                                  >
-                                                    <Edit className="w-4 h-4" />
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setBusinessInfoItems(businessInfoItems.filter(i => i.id !== item.id));
-                                                      toast.success("Information deleted");
-                                                    }}
-                                                    className="text-red-600 hover:text-red-700"
-                                                  >
-                                                    <Trash2 className="w-4 h-4" />
-                                                  </button>
-                                                </div>
-                                              </div>
-                                              <p className="text-xs" style={{ color: '#6B7280', fontFamily: 'Outfit, sans-serif' }}>
-                                                {item.information}
-                                              </p>
-                                            </div>
-                                          ))}
-
-                                          {/* Inline Add/Edit Form */}
-                                          {showBusinessInfoForm && (
-                                            <div className="p-4 border border-primary/30 rounded-lg bg-blue-50/30 space-y-3">
-                                              <div>
-                                                <label className="block text-xs font-medium mb-1" style={{ color: '#374151', fontFamily: 'DM Sans, sans-serif' }}>
-                                                  Title
-                                                </label>
-                                                <input
-                                                  type="text"
-                                                  value={businessInfoFormData.title}
-                                                  onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, title: e.target.value })}
-                                                  placeholder="Example: Clinic Timings"
-                                                  className="w-full p-2 bg-white border border-input rounded-lg text-sm"
-                                                  style={{ fontFamily: 'Outfit, sans-serif' }}
-                                                />
-                                              </div>
-                                              <div>
-                                                <label className="block text-xs font-medium mb-1" style={{ color: '#374151', fontFamily: 'DM Sans, sans-serif' }}>
-                                                  Information
-                                                </label>
-                                                <textarea
-                                                  value={businessInfoFormData.information}
-                                                  onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, information: e.target.value })}
-                                                  placeholder="Example: Our clinic is open Monday to Saturday from 9 AM to 7 PM."
-                                                  className="w-full p-2 bg-white border border-input rounded-lg resize-none text-sm"
-                                                  style={{ fontFamily: 'Outfit, sans-serif', minHeight: '80px' }}
-                                                />
-                                              </div>
-                                              <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
-                                                  <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                                    Active
-                                                  </label>
-                                                  <label className="relative inline-flex items-center cursor-pointer">
-                                                    <input
-                                                      type="checkbox"
-                                                      className="sr-only peer"
-                                                      checked={businessInfoFormData.active}
-                                                      onChange={(e) => setBusinessInfoFormData({ ...businessInfoFormData, active: e.target.checked })}
-                                                    />
-                                                    <div className="w-11 h-6 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-switch-background after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                                                  </label>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      setShowBusinessInfoForm(false);
-                                                      setEditingBusinessInfoId(null);
-                                                      setBusinessInfoFormData({ title: "", information: "", active: true });
-                                                    }}
-                                                    className="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
-                                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                                  >
-                                                    Cancel
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                      if (businessInfoFormData.title && businessInfoFormData.information) {
-                                                        if (editingBusinessInfoId !== null) {
-                                                          setBusinessInfoItems(businessInfoItems.map(item =>
-                                                            item.id === editingBusinessInfoId
-                                                              ? { ...item, ...businessInfoFormData }
-                                                              : item
-                                                          ));
-                                                          toast.success("Information updated");
-                                                        } else {
-                                                          setBusinessInfoItems([...businessInfoItems, {
-                                                            id: Date.now(),
-                                                            ...businessInfoFormData
-                                                          }]);
-                                                          toast.success("Information added");
-                                                        }
-                                                        setShowBusinessInfoForm(false);
-                                                        setEditingBusinessInfoId(null);
-                                                        setBusinessInfoFormData({ title: "", information: "", active: true });
-                                                      }
-                                                    }}
-                                                    className="px-4 py-1.5 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover"
-                                                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                                                  >
-                                                    Done
-                                                  </button>
-                                                </div>
-                                              </div>
-                                            </div>
-                                          )}
-
-                                          {/* Add Information Button */}
-                                          {!showBusinessInfoForm && (
-                                            <button
-                                              type="button"
-                                              onClick={() => setShowBusinessInfoForm(true)}
-                                              className="w-full px-4 py-2 border border-dashed border-gray-400 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 text-sm font-medium"
-                                              style={{ fontFamily: 'Outfit, sans-serif' }}
-                                            >
-                                              <Plus className="w-4 h-4" />
-                                              Add Information
-                                            </button>
-                                          )}
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {/* D. Languages */}
-                                    <div className="rounded-xl border border-border overflow-hidden">
-                                      <button
-                                        type="button"
-                                        onClick={() => setLanguagesExpanded(!languagesExpanded)}
-                                        className="w-full flex items-center justify-between p-4 hover:bg-muted/20 transition-colors"
-                                      >
-                                        <div className="flex flex-col items-start gap-0.5">
-                                          <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                            Languages
-                                          </span>
-                                          {!languagesExpanded && (primaryLanguage || secondaryLanguages.length > 0) && (
-                                            <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-                                              {primaryLanguage && `Primary: ${primaryLanguage}`}
-                                              {primaryLanguage && secondaryLanguages.length > 0 && ' · '}
-                                              {secondaryLanguages.length > 0 && `Secondary: ${secondaryLanguages.join(', ')}`}
-                                            </span>
-                                          )}
-                                          {!languagesExpanded && !primaryLanguage && secondaryLanguages.length === 0 && (
-                                            <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'Outfit, sans-serif' }}>
-                                              Not configured
-                                            </span>
-                                          )}
-                                        </div>
-                                        <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${languagesExpanded ? "rotate-180" : ""}`} />
-                                      </button>
-
-                                      {languagesExpanded && (
-                                        <div className="p-4 border-t border-border space-y-4">
-                                          {/* Primary Language */}
-                                          <div>
-                                            <div className="flex items-center gap-2 mb-2">
-                                              <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                                Primary Language *
-                                              </label>
-                                              <Tooltip text="The default language your AI Receptionist will speak on all calls for this stage.">
-                                                <Info className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
-                                              </Tooltip>
-                                            </div>
-                                            <Select value={primaryLanguage} onValueChange={setPrimaryLanguage}>
-                                              <SelectTrigger className="w-full">
-                                                <SelectValue placeholder="Select primary language" />
-                                              </SelectTrigger>
-                                              <SelectContent>
-                                                <SelectItem value="English">English</SelectItem>
-                                                <SelectItem value="Spanish">Spanish</SelectItem>
-                                                <SelectItem value="French">French</SelectItem>
-                                                <SelectItem value="German">German</SelectItem>
-                                                <SelectItem value="Italian">Italian</SelectItem>
-                                                <SelectItem value="Portuguese">Portuguese</SelectItem>
-                                                <SelectItem value="Chinese">Chinese</SelectItem>
-                                                <SelectItem value="Japanese">Japanese</SelectItem>
-                                                <SelectItem value="Korean">Korean</SelectItem>
-                                                <SelectItem value="Arabic">Arabic</SelectItem>
-                                              </SelectContent>
-                                            </Select>
-                                          </div>
-
-                                          {/* Secondary Languages */}
-                                          <div>
-                                            <div className="flex items-center gap-2 mb-2">
-                                              <label className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                                                Secondary Languages
-                                              </label>
-                                              <Tooltip text="Fallback language(s) the AI can switch to if the caller requests it or if their language differs from the primary. You can add multiple.">
-                                                <Info className="w-3.5 h-3.5 text-muted-foreground cursor-help" />
-                                              </Tooltip>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                              <Select value={secondaryLanguageDraft} onValueChange={setSecondaryLanguageDraft}>
-                                                <SelectTrigger className="flex-1">
-                                                  <SelectValue placeholder="Select a fallback language (optional)" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                  {["English", "Spanish", "French", "German", "Italian", "Portuguese", "Chinese", "Japanese", "Korean", "Arabic"]
-                                                    .filter(lang => lang !== primaryLanguage && !secondaryLanguages.includes(lang))
-                                                    .map(lang => (
-                                                      <SelectItem key={lang} value={lang}>{lang}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                              </Select>
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  if (secondaryLanguageDraft) {
-                                                    setSecondaryLanguages([...secondaryLanguages, secondaryLanguageDraft]);
-                                                    setSecondaryLanguageDraft("");
-                                                  }
-                                                }}
-                                                disabled={!secondaryLanguageDraft}
-                                                className="w-9 h-9 flex items-center justify-center rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
-                                              >
-                                                <Plus className="w-4 h-4 text-white" />
-                                              </button>
-                                            </div>
-                                            {secondaryLanguages.length > 0 && (
-                                              <div className="flex flex-wrap gap-2 mt-2">
-                                                {secondaryLanguages.map((lang) => (
-                                                  <span key={lang} className="inline-flex items-center gap-1 px-2.5 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium">
-                                                    {lang}
-                                                    <button
-                                                      type="button"
-                                                      onClick={() => setSecondaryLanguages(secondaryLanguages.filter(l => l !== lang))}
-                                                      className="hover:bg-primary/20 rounded-full p-0.5 transition-colors"
-                                                    >
-                                                      <X className="w-3 h-3" />
-                                                    </button>
-                                                  </span>
-                                                ))}
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
                         </div>
                       )}
 
@@ -5703,15 +4860,6 @@ export default function Process() {
                                           channelSources,
                                           responsiblePerson,
                                           whenToMove,
-                                          callerPitchMode,
-                                          callerPitch,
-                                          greetingIntroMessage,
-                                          objectiveText,
-                                          businessInfoItems,
-                                          primaryLanguage,
-                                          secondaryLanguages,
-                                          enableCalling,
-                                          enableChatbot,
                                           aiSettings: {
                                             platform: selectedAIModel,
                                             voiceSpeed: stageVoiceSpeed,
@@ -5822,6 +4970,7 @@ export default function Process() {
             setNewStage({ name: "", description: "", color: STAGE_PRESET_COLORS[0], type: "Receive Inbound Calls" });
             setNewStagePosition(null);
             setNewStageOutcome("won");
+            setNewStageCategory(null);
             setInsertAfterStageId(null);
             setNewStageSelectedNumbers([]);
             setShowNewStageNumberDropdown(false);
@@ -5839,6 +4988,7 @@ export default function Process() {
                   setNewStage({ name: "", description: "", color: STAGE_PRESET_COLORS[0], type: "Receive Inbound Calls" });
                   setNewStagePosition(null);
                   setNewStageOutcome("won");
+                  setNewStageCategory(null);
                   setInsertAfterStageId(null);
                   setNewStageSelectedNumbers([]);
                   setShowNewStageNumberDropdown(false);
@@ -5872,6 +5022,40 @@ export default function Process() {
                 placeholder="e.g. Initial Outreach"
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-100 transition-all placeholder:text-slate-400 text-slate-900 font-medium"
                 autoFocus
+              />
+            </div>
+
+            {/* Stage Category: In Progress / Success / Lost */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Stage Category <span className="text-red-500">*</span>
+              </label>
+              <PremiumSelect
+                ariaLabel="Stage Category"
+                value={newStageCategory || (newStageOutcome === "lost" ? "lost" : "in_progress")}
+                options={[
+                  { value: "in_progress", label: "In Progress" },
+                  { value: "success", label: "Success" },
+                  { value: "lost", label: "Lost" },
+                ]}
+                onChange={(val) => {
+                  const category = val as "in_progress" | "success" | "lost";
+                  setNewStageCategory(category);
+                  setNewStageOutcome(category === "lost" ? "lost" : "won");
+                  setNewStagePosition(category === "in_progress" ? "sequential" : "final");
+                  // The category decides where the stage goes, so drop any "add after this stage" position
+                  setInsertAfterStageId(null);
+                  // Match the colour to the category, unless the user picked a different colour themselves
+                  const categoryDefaults = [STAGE_PRESET_COLORS[0], "#EF4444", "#10B981"].map((c) => c.toLowerCase());
+                  setNewStage((prev) =>
+                    !prev.color || categoryDefaults.includes(prev.color.toLowerCase())
+                      ? {
+                        ...prev,
+                        color: category === "lost" ? "#EF4444" : category === "success" ? "#10B981" : STAGE_PRESET_COLORS[0],
+                      }
+                      : prev
+                  );
+                }}
               />
             </div>
 
