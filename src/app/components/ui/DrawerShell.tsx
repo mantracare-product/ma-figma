@@ -67,7 +67,7 @@ export default function DrawerShell({
 
   const content = isModal ? (
     <div
-      className="fixed inset-0 flex items-center justify-center p-4 sm:p-6 overflow-hidden"
+      className="fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 p-4 sm:p-6 overflow-hidden"
       style={{ zIndex }}
     >
       {/* Backdrop */}
@@ -78,11 +78,11 @@ export default function DrawerShell({
 
       {/* Modal Popup Panel */}
       <div
-        className={`relative w-full ${width || "max-w-2xl"} max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col z-50 overflow-hidden animate-in zoom-in-95 duration-200`}
+        className={`relative w-full ${width || "max-w-2xl"} max-h-[90vh] max-sm:max-h-[92dvh] max-sm:max-w-full max-sm:rounded-b-none bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col z-50 overflow-hidden animate-in zoom-in-95 duration-200`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
+        <div className="flex items-center justify-between px-6 max-sm:px-4 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
               <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold flex-shrink-0">
@@ -133,7 +133,7 @@ export default function DrawerShell({
 
         {/* Modal Sticky Footer */}
         {footer && (
-          <div className="flex items-center justify-between p-4 border-t border-gray-200 bg-gray-50 flex-shrink-0">
+          <div className="flex items-center justify-between p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-gray-200 bg-gray-50 flex-shrink-0">
             {footer}
           </div>
         )}
@@ -152,15 +152,15 @@ export default function DrawerShell({
 
       {/* Drawer Panel */}
       <div
-        className={`relative w-full ${width} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible`}
+        className={`relative w-full ${width} max-md:max-w-none! bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {/* Floating Outside-Left Close Button & Optional Stacked Actions */}
-        <div className="absolute top-4 -left-10 z-50 flex flex-col gap-2">
+        <div className="absolute top-4 -left-10 max-md:left-auto max-md:right-3 max-md:top-3 z-50 flex flex-col max-md:flex-row gap-2">
           <button
             type="button"
             onClick={handleAttemptClose}
-            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 max-md:rounded-full rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -173,7 +173,7 @@ export default function DrawerShell({
         {customHeader !== undefined ? (
           customHeader
         ) : (
-          <div className={`flex items-center justify-between gap-3 px-6 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
+          <div className={`flex items-center justify-between gap-3 px-6 max-md:pl-4 max-md:pr-16 pt-5 pb-3 bg-[#FCFCFD] flex-shrink-0 ${tabs ? "" : "border-b border-slate-100 pb-4"}`}>
             <div className="flex items-center gap-3 min-w-0 flex-1">
               {icon && (
                 <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center font-bold flex-shrink-0">
