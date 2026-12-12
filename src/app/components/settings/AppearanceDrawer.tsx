@@ -18,12 +18,12 @@ export default function AppearanceDrawer() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent
         side={phone ? "bottom" : "right"}
-        className={`[&>button:last-child]:hidden ${phone ? "max-h-[88dvh] gap-0 rounded-t-2xl pb-[env(safe-area-inset-bottom)]" : "w-full gap-0 sm:max-w-[540px]"}`}
+        className={`[&>button:last-child]:hidden ${phone ? "max-h-[88dvh] gap-0 rounded-t-2xl pb-[env(safe-area-inset-bottom)]" : "w-full gap-0 sm:max-w-[760px]"}`}
       >
         <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
           <div className="min-w-0 flex-1">
           <SheetTitle className="text-sm font-bold text-fg">Appearance</SheetTitle>
-          <SheetDescription className="text-xs text-fg-muted">Saved on this device. Changes apply immediately.</SheetDescription>
+          <SheetDescription className="text-xs text-fg-muted">Choose how MantraAssist looks on this device.</SheetDescription>
           </div>
           <SheetClose aria-label="Close" className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-fg-muted hover:bg-surface-muted">
             <X className="size-4" aria-hidden="true" />
