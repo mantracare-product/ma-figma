@@ -20,7 +20,7 @@
         if (p === "system" && (!cfg || (cfg.version !== 3 && (cfg.preset || "classic") === "classic" && !cfg.primary && !cfg.secondary && (bg.type || "none") === "none" && !bg.blur && !bg.dim && !bg.glass))) p = "light";
         if (p !== "dark" && p !== "system") p = "light";
         var boot = json("mantraassist-theme-boot");
-        if (!boot || boot.v !== 2 || !/^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) boot = null;
+        if (!boot || boot.v !== 2 || !/^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo|cobalt)$/.test(boot.preset)) boot = null;
         var dark = p === "dark" || (p === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         if (boot && boot.only) dark = boot.only === "dark";
         var r = document.documentElement;
@@ -28,7 +28,7 @@
         if (dark) r.classList.add("dark");
         r.style.colorScheme = dark ? "dark" : "light";
         var color = dark ? "#0F172A" : "#fafafa";
-        if (boot && /^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) {
+        if (boot && /^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo|cobalt)$/.test(boot.preset)) {
           r.setAttribute("data-preset", boot.preset);
           if (boot.glass) r.setAttribute("data-glass", "");
           var m = boot[dark ? "dark" : "light"] || {};

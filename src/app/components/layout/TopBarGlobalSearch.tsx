@@ -162,7 +162,7 @@ export default function TopBarGlobalSearch() {
   return (
     <div ref={containerRef} className="relative shrink-0">
       <div
-        className={`flex items-center gap-2 h-8 w-44 sm:w-56 md:w-64 rounded-full border px-3 transition-all ${
+        className={`app-search-pill flex items-center gap-2 h-8 w-44 sm:w-56 md:w-64 rounded-full border px-3 transition-all ${
           isOpen
             ? "bg-surface border-brand ring-2 ring-primary-500/15 shadow-xs"
             : "bg-surface-subtle/90 hover:bg-surface-muted/80 border-line/90"

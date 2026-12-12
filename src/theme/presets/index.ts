@@ -9,8 +9,9 @@ import { noir } from "./noir";
 import { volt } from "./volt";
 import { orchid } from "./orchid";
 import { indigo } from "./indigo";
+import { cobalt } from "./cobalt";
 
-export const PRESETS: PresetDefinition[] = [classic, slate, crystal, mint, ember, midnight, noir, volt, orchid, indigo];
+export const PRESETS: PresetDefinition[] = [classic, slate, crystal, mint, ember, midnight, noir, volt, orchid, indigo, cobalt];
 export const DEFAULT_PRESET_ID = "classic";
 
 export function getPreset(id: string | undefined | null): PresetDefinition {

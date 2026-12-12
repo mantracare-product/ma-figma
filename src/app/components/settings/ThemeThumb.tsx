@@ -6,6 +6,7 @@ const VARS = ["header-bg", "canvas", "sidebar-bg", "line", "line-subtle", "sideb
 const v = (name: string) => `var(--${name})`;
 const scoped = (t: Record<string, string>) => Object.fromEntries(VARS.map((n) => [`--${n}`, t[n]])) as CSSProperties;
 
+
 /** A miniature of the app (header, rail, KPI tiles, table) drawn from one theme's real tokens. */
 export default function ThemeThumb({ preset, mode, primary, secondary }: { preset: PresetDefinition; mode: Mode; primary?: string; secondary?: string }) {
   const { style, chrome } = useMemo(() => {
@@ -14,13 +15,17 @@ export default function ThemeThumb({ preset, mode, primary, secondary }: { prese
     return { style: scoped(buildTokens(preset, shown, { primary, secondary })), chrome: panel ? scoped(panel) : undefined };
   }, [preset, mode, primary, secondary]);
   const glass = !!preset.glass;
+  // A rail-only panel covers the logo block, not the header beside it.
+  const top = preset.railScope ? undefined : chrome;
   const edge = `1px solid ${v(glass ? "glass-border" : "line")}`;
   const panel = { background: v(glass ? "glass-bg" : "surface"), border: edge };
   return (
     <span aria-hidden="true" data-allow-offtheme style={style} className="block aspect-[16/10] w-full overflow-hidden rounded-xl">
       <span className="flex h-full w-full flex-col" style={{ background: glass ? `radial-gradient(70% 70% at 0% 0%, ${v("glass-ambient-1")}, transparent 70%), radial-gradient(70% 70% at 100% 100%, ${v("glass-ambient-2")}, transparent 70%), ${v("canvas")}` : v("canvas") }}>
-        <span className="flex h-[14%] shrink-0 items-center gap-1.5 px-2" style={{ ...chrome, background: v(glass ? "glass-bg" : "header-bg") }}>
-          <span className="h-1.5 w-8 rounded-full" style={{ background: v("fg") }} />
+        <span className="flex h-[14%] shrink-0 items-center gap-1.5 pr-2" style={{ ...top, background: v(glass ? "glass-bg" : "header-bg") }}>
+          <span className="flex h-full w-[22%] items-center px-2" style={preset.railScope ? { ...chrome, background: v("sidebar-bg") } : undefined}>
+            <span className="h-1.5 w-full rounded-full" style={{ background: v("fg") }} />
+          </span>
           <span className="ml-auto h-1.5 w-1.5 rounded-full" style={{ background: v("fg-muted") }} />
           <span className="h-2.5 w-6 rounded" style={{ background: v("sidebar-item-active-bg") }} />
         </span>

@@ -67,6 +67,7 @@ export const COMPONENT_TOKENS = [
   "glass-bg-strong", "glass-border-highlight", "glass-inset-highlight", "glass-blur", "glass-saturate", "glass-noise-opacity",
   "glass-shadow", "glass-ambient-1", "glass-ambient-2", "surface-spotlight", "surface-spotlight-fg",
   "kpi-tile-1", "kpi-tile-2", "kpi-tile-3", "kpi-tile-4", "kpi-tile-fg", "primary-border",
+  "panel-feature-bg", "panel-feature-fg", "chip-accent-bg", "chip-accent-fg", "gradient-accent",
 ] as const;
 
 /** Variables the existing (shadcn + legacy palette) utilities read: kept so nothing breaks. */
@@ -128,6 +129,8 @@ export interface PresetDefinition {
   solidPrimary?: boolean;
   /** Visual comfort: no generated colour of this preset exceeds this OKLCH chroma. */
   maxChroma?: number;
+  /** `sidebarScope` covers the rail and logo block only; the header keeps the page tokens. */
+  railScope?: boolean;
   /** Frosted-glass material and the "Ambient" background. */
   glass?: boolean;
 }
@@ -389,6 +392,10 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     "surface-spotlight": n["surface-muted"], "surface-spotlight-fg": n.fg,
     "kpi-tile-1": n["surface-muted"], "kpi-tile-2": n["surface-muted"], "kpi-tile-3": n["surface-muted"], "kpi-tile-4": n["surface-muted"],
     "kpi-tile-fg": n.fg, "primary-border": primaryFill,
+    // Feature panels default to the preset's own focal colour; pills to its subtle primary tint.
+    "panel-feature-bg": n["brand-navy"], "panel-feature-fg": bestOn(n["brand-navy"]),
+    "chip-accent-bg": t["primary-subtle-bg"], "chip-accent-fg": t["primary-subtle-fg"],
+    "gradient-accent": `linear-gradient(90deg, ${t["chart-1"]}, ${t["chart-2"]})`,
   });
 
   // Compat (shadcn + legacy palette names), derived from the semantic layer.
@@ -503,5 +510,5 @@ export function variantNames(): Array<[string, string]> {
 
 /** Tokens that should be exposed as Tailwind colour utilities (excludes shadows / non-colours). */
 export function isColorToken(name: string): boolean {
-  return !/^(shadow-|glass-(blur|saturate|noise-opacity|shadow)$)/.test(name);
+  return !/^(shadow-|gradient-|glass-(blur|saturate|noise-opacity|shadow)$)/.test(name);
 }

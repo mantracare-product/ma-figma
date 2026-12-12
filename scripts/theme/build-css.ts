@@ -53,7 +53,7 @@ function generate(): string {
   for (const p of PRESETS) for (const mode of presetModes(p)) {
     const t = sidebarTokens(p, mode);
     if (!t) continue;
-    const sel = `:root[data-preset="${p.id}"]${mode === "dark" ? '[data-theme="dark"]' : ':not([data-theme="dark"])'} :is(.app-sidebar, .app-header)`;
+    const sel = `:root[data-preset="${p.id}"]${mode === "dark" ? '[data-theme="dark"]' : ':not([data-theme="dark"])'} :is(.app-sidebar, ${p.railScope ? ".app-chrome-logo" : ".app-header"})`;
     out.push(block(sel, t, variants.map(([v, b]) => `  --${v}: var(--${b});\n`).join("")));
   }
   // Outside Classic light, variants are plain aliases of their base token.

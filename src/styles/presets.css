@@ -2,8 +2,8 @@
    nothing here changes sizing, and nothing matches Classic, Slate, Mint, Ember or Midnight. */
 
 /* ── Solid primary presets: actions take the primary fill and its readable ink ── */
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand),
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand),
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
   color: var(--fg-on-primary);
 }
 html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5),
@@ -203,3 +203,33 @@ html[data-theme="dark"] .border-brand > span { color: var(--link); }
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="idle"] :is(span, svg) { color: var(--stage-fg); }
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="active"] :is(span, svg) { color: var(--stage-active-fg); }
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="done"] :is(span, svg) { color: var(--stage-done-fg); }
+
+/* ── Cobalt: blue rail and logo block, light header, floating white cards ── */
+html[data-preset="cobalt"] :is(.app-sidebar, .app-chrome-logo) {
+  background: var(--sidebar-custom, var(--sidebar-bg));
+  color: var(--fg);
+}
+html[data-preset="cobalt"] .app-chrome-logo img { filter: brightness(0) invert(1); }
+html[data-preset="cobalt"] .app-sidebar :is(.bg-sidebar-bg, .bg-canvas) { background: transparent; }
+/* White at about three quarters at rest, full on hover and on the active item. */
+html[data-preset="cobalt"] .app-sidebar :is(a, button) > svg { opacity: 0.78; transition: opacity 150ms; }
+html[data-preset="cobalt"] .app-sidebar :is(a, button):is(:hover, :focus-visible, .bg-sidebar-item-active-bg) > svg { opacity: 1; }
+html[data-preset="cobalt"] .app-sidebar :is(a, button):disabled > svg { opacity: 0.45; }
+/* The header separates by a soft blue-tinted shadow, with no line. */
+html[data-preset="cobalt"]:not([data-theme="dark"]) .app-header { box-shadow: 0 6px 16px -10px rgb(66 100 208 / 0.28); }
+html[data-preset="cobalt"]:not([data-theme="dark"]) .app-header .app-search-pill { background: var(--surface); border-color: transparent; box-shadow: var(--shadow-sm); }
+html[data-preset="cobalt"]:not([data-theme="dark"]) .app-header .app-search-pill:focus-within { border-color: var(--ring); }
+html[data-preset="cobalt"] .app-header .app-bell-btn { border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-sm); }
+html[data-preset="cobalt"] .app-header .app-bell-btn:hover { background: var(--primary-subtle-bg); }
+/* Cards float on a blue-tinted shadow without a visible edge. */
+html[data-preset="cobalt"]:not([data-theme="dark"]) .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, [class*="ring-"], [class*="border-dashed"]) {
+  border-color: transparent;
+  box-shadow: var(--shadow-md);
+}
+/* Dropdown pills, the selected-row accent and the violet-to-pink progress fill. */
+html[data-preset="cobalt"] [data-slot="select-trigger"] { background: var(--chip-accent-bg); border-color: transparent; color: var(--chip-accent-fg); }
+html[data-preset="cobalt"] tr.bg-table-row-selected > td:first-child { box-shadow: inset 2px 0 0 var(--primary); }
+html[data-preset="cobalt"] [data-slot="progress-indicator"] { background: var(--gradient-accent); }
+
+/* Count badge on a primary wash: the label uses the body ink so it stays readable. */
+html:is([data-preset="volt"], [data-preset="cobalt"], [data-preset="azure"]) .bg-primary\/20.text-primary { color: var(--fg); }

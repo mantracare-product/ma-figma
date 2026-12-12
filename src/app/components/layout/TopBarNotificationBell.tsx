@@ -23,7 +23,7 @@ export default function TopBarNotificationBell() {
           ref={buttonRef}
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`relative w-9 h-9 rounded-[8px] transition-colors cursor-pointer flex items-center justify-center shrink-0 ${
+          className={`app-bell-btn relative w-9 h-9 rounded-[8px] transition-colors cursor-pointer flex items-center justify-center shrink-0 ${
             isOpen ? "bg-surface-muted text-fg" : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
           }`}
           aria-label="Open notifications"

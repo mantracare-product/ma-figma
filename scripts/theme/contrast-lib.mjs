@@ -16,6 +16,7 @@ export const PAIRS = [
   ["fg-on-emphasis", "emphasis", 4.5], ["fg-on-emphasis", "brand-navy", 4.5],
   ["ring", "surface", 3], ["ring", "canvas", 3], ["primary-border", "surface", 3], ["control-border", "surface", 3],
   ["surface-spotlight-fg", "surface-spotlight", 4.5],
+  ["panel-feature-fg", "panel-feature-bg", 4.5], ["chip-accent-fg", "chip-accent-bg", 4.5],
   ...[1, 2, 3, 4].map((n) => ["kpi-tile-fg", `kpi-tile-${n}`, 4.5]),
 ];
 
