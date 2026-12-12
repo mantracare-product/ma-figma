@@ -1,6 +1,6 @@
 # MantraAssist Project Design Specification (`DESIGN.md`)
 
-**Version 3.0 — Production Ground Truth Architecture & Clinical Design System**  
+**Version 3.1 — Production Ground Truth Architecture & Clinical Design System**  
 This document represents the authoritative, codebase-exact design specification for MantraAssist. Every rule, component class, spacing token, table row height, sidebar layout, and drawer interaction detailed here strictly matches the active codebase implementation.
 
 ---
@@ -8,14 +8,14 @@ This document represents the authoritative, codebase-exact design specification 
 ## 1. System Foundations & Design Grammar
 
 ### 1.1 Aesthetic Principle: Clinical Glassmorphic Control Room
-MantraAssist employs a light clinical control-room aesthetic designed for high-stress, rapid-scanning healthcare operations.
-- **Canvas Backdrop**: `#fafafa` (Master page background) with light slate neutral surfaces (`#F8FAFC`).
-- **Surface Elevation**: White solid containers (`#ffffff`) with subtle slate borders (`#E2E8F0` / `rgba(24,30,37,0.07)`).
-- **Focal Elevation**: Dark slate navy surfaces (`#181e25 → #1E293B → #2c3e50`) used for active navigation pills, dark table headers, hero banners, and primary commit buttons.
+MantraAssist's default theme (Classic, light) is a clinical control-room aesthetic designed for high-stress, rapid-scanning healthcare operations.
+- **Canvas Backdrop**: `canvas` (`#fafafa`) with `surface-subtle` (`#F8FAFC`) neutral areas.
+- **Surface Elevation**: Solid `surface` / `card` containers (`#ffffff`) with `line` borders (`#E2E8F0`).
+- **Focal Elevation**: The secondary-colour family `brand-navy` (`#181e25`) → `emphasis` (`#1E293B`) → `brand-navy-2` (`#2c3e50`), used for active navigation pills, dark table headers, hero banners, and primary commit buttons.
 - **Active Accents**:
-  - **Electric Brand Blue**: `#1456f0` (Primary button fill, active focus ring), `#2563eb` / `#1d4ed8` (interactive links, streams), `#eff6ff` (subtle selected row tint).
-  - **Clinical Emerald**: `#10b981` (Live dot pulse), `#047857` (High-contrast verified status), `#ecfdf5` (Success badge background).
-  - **Slate Neutral**: `#222222` (High-contrast text), `#475569` (Body text), `#64748b` (Secondary labels), `#94a3b8` (Subtle placeholders).
+  - **Electric Brand Blue**: `brand` (`#1456f0`, primary fill), `link` (`#2563eb`) and `link-hover` (`#1d4ed8`), `primary-50` (`#eff6ff`, subtle tint).
+  - **Clinical Emerald**: `success` scale: live dot (`#10b981`), `success-fg` (`#047857`), badge background (`#ecfdf5`).
+  - **Slate Neutral**: `fg-display` (`#222222`), body text (`#475569`), `fg-muted` (`#64748b`), `fg-subtle` (`#94a3b8`).
 
 ### 1.2 Typography System
 
@@ -41,11 +41,11 @@ The application features a responsive collapsible sidebar on the left with stric
 
 #### Global Collapse Trigger Button:
 - **Location**: Border divider at top right of sidebar (`absolute -right-2.5 top-[60px]`).
-- **Sizing & Style**: `w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 cursor-pointer z-40`.
+- **Sizing & Style**: `w-5 h-5 rounded-full bg-surface border border-line/90 shadow-xs hover:shadow-sm flex items-center justify-center text-fg-muted hover:text-fg cursor-pointer z-40`.
 
 #### Organization Switcher Header:
 - **Expanded**: `p-4 pb-1` container. Trigger button: `w-full bg-white border border-gray-200/90 rounded-xl p-2.5 px-3 flex items-center justify-between shadow-2xs`.
-- **Org Icon**: `w-7 h-7 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs`.
+- **Org Icon**: `w-7 h-7 rounded-lg bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs`.
 
 #### Navigation Sections & Category Groups:
 Sidebar groups are organized into 4 primary accordion sections with category titles in uppercase:
@@ -69,8 +69,8 @@ Sidebar groups are organized into 4 primary accordion sections with category tit
 
 #### Navigation Item Sizing:
 - **Container**: `w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all`
-- **Active Item**: `bg-[#1E293B] text-white font-semibold shadow-xs` (Icon: `text-white w-4 h-4`)
-- **Inactive Item**: `text-[#475569] hover:text-[#0F172A] hover:bg-gray-50` (Icon: `text-[#64748B] w-4 h-4`)
+- **Active Item**: `bg-sidebar-item-active-bg text-sidebar-item-active-fg font-semibold shadow-xs` (Classic `#1E293B` with white)
+- **Inactive Item**: `text-sidebar-fg` (`#475569`), hover `text-fg` (`#0F172A`); icon `fg-muted` (`#64748B`), `w-4 h-4`
 - **Badge**: `text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 ml-auto`
 
 ---
@@ -80,12 +80,12 @@ Sidebar groups are organized into 4 primary accordion sections with category tit
 MantraAssist enforces a uniform, dense clinical table architecture across all pages (`Invoices`, `Clients`, `CallLogs`, `Services`, `Claims`, `Reports`, `UserManagement`).
 
 ### 3.1 Table Container & Table Sizing
-- **Container Shell**: `bg-white rounded-2xl border border-gray-200/90 overflow-hidden shadow-xs`
+- **Container Shell**: `bg-surface rounded-2xl border border-line/90 overflow-hidden shadow-xs`
 - **Table Tag**: `<table className="w-full caption-bottom text-xs border-collapse">`
 - **Overflow Shell**: `overflow-x-auto`
 
 ### 3.2 Table Header (`<thead>`)
-- **Background**: Dark Navy Slate Gradient `bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white select-none rounded-none border-b border-border/80`
+- **Background**: `bg-gradient-to-r from-table-header-from to-table-header-to text-table-header-fg` (Classic `#181e25 → #2c3e50`, white; quiet grey in some presets) plus `select-none rounded-none border-b border-border/80`
 - **Cell Height & Padding**: `px-3.5 py-2`
 - **Typography**: `text-xs font-semibold uppercase tracking-wider text-white whitespace-nowrap` (`fontFamily: "Outfit, sans-serif"`)
 - **Column 1 (Checkbox)**: `w-10 px-3 py-1.5 text-center`
@@ -98,15 +98,15 @@ The application enforces an **ultra-compact 32px height** for clinical data dens
 | :--- | :--- | :--- |
 | **Row Height** | `h-[32px]` | Mandatory fixed compact height across all data rows |
 | **Row Border** | `border-b border-border/60` | Subtle hairline divider between rows |
-| **Rest Background** | `bg-white` | Pure white background baseline |
-| **Hover State** | `hover:bg-[#F1F5F9]` | High-legibility light slate hover highlight |
-| **Selected State** | `bg-[#E8F0FE]` | Soft brand-tinted blue selection state |
+| **Rest Background** | `bg-surface` | Classic `#ffffff`; always opaque |
+| **Hover State** | `hover:bg-table-row-hover` | Classic `#F1F5F9` |
+| **Selected State** | `bg-table-row-selected` | Classic `#E8F0FE` |
 | **Cell Padding** | `px-3.5 py-1` | Compact vertical padding to fit 32px row constraint |
 | **Cell Typography** | `text-xs text-gray-800 whitespace-nowrap align-middle` | Standard DM Sans body typography |
 | **Numeric Columns** | `text-right font-mono tabular-nums` | Tabular numeral right-alignment for totals, fees, and IDs |
 
 #### Action Columns in Table:
-- **Checkbox Cell**: `w-10 px-3 py-1 text-center align-middle`. Input: `w-3.5 h-3.5 cursor-pointer border-[1.5px] border-[#E5E7EB] checked:bg-[#4F8EF7]`.
+- **Checkbox Cell**: `w-10 px-3 py-1 text-center align-middle`. Input: `w-3.5 h-3.5 cursor-pointer border-[1.5px] border-line checked:bg-link-alt`.
 - **Hamburger Action Menu**: `w-9 px-2 py-1 text-center align-middle`. Button: `p-1 hover:bg-gray-200/80 rounded-none text-gray-400 hover:text-gray-700`.
 
 ### 3.4 Table Pagination Toolbar
@@ -119,14 +119,14 @@ The application enforces an **ultra-compact 32px height** for clinical data dens
 ## 4. Card & Section Architectural Standards
 
 ### 4.1 Card Container Anatomy
-- **Base Card**: `bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs`
+- **Base Card**: `bg-card rounded-2xl border border-line p-5 shadow-xs`
 - **Card Spacing Hierarchy**: Standard section gap is `space-y-4` or `space-y-5`.
 - **Card Title Bar**:
   ```tsx
   <div className="flex items-center justify-between mb-4">
     <div className="flex items-center gap-2">
       <GripVertical className="w-3.5 h-3.5 text-slate-300" />
-      <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-fg">
         {sectionTitle}
       </h3>
     </div>
@@ -134,9 +134,9 @@ The application enforces an **ultra-compact 32px height** for clinical data dens
   ```
 
 ### 4.2 Form Inputs inside Cards
-- **Label**: `text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1.5`
-- **Input Container**: `relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all`
-- **Input Text**: `text-xs text-[#1E293B] font-medium bg-transparent border-none outline-none flex-1`
+- **Label**: `text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1.5`
+- **Input Container**: `relative flex items-center rounded-xl border border-input-border bg-input-bg px-3.5 py-2 hover:border-line-strong focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all`
+- **Input Text**: `text-xs text-fg font-medium bg-transparent border-none outline-none flex-1`
 - **Trailing Icon**: `w-4 h-4 text-slate-400 shrink-0`
 
 ---
@@ -173,7 +173,7 @@ To prevent visual clutter in forms, cards, and profile drawers, **all `+ Add Fie
 ```
 
 ### 5.2 Rules for Buttons:
-1. **Never use blue pill containers** for `+ Add Field` in profile drawers or sections. No background fills (`bg-blue-50`), no solid borders (`border-blue-200`), no bright blue text (`text-[#1456f0]`).
+1. **Never use blue pill containers** for `+ Add Field` in profile drawers or sections. No background fills (`bg-blue-50`), no solid borders (`border-blue-200`), no bright blue text (`text-brand-fg`).
 2. **Color Token**: `text-slate-500` default, transitioning to `text-slate-700` with `hover:underline` on hover.
 3. **Alignment**: Always aligned to the bottom right (`flex justify-end`) of the respective container.
 
@@ -242,11 +242,11 @@ In AI Agent configuration steps:
 
 ### 7.2 Header Bar
 - **Header Layout**: `p-4 border-b border-gray-200/90 flex items-center justify-between bg-white`
-- **Entity Avatar**: `w-9 h-9 rounded-xl bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs`
+- **Entity Avatar**: `w-9 h-9 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs`
 - **Status Pill**: `bg-emerald-50 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full`
 - **Actions**:
   - `Cancel`: `px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50`
-  - `Save Changes`: `px-4 py-1.5 rounded-xl bg-[#1E293B] text-white text-xs font-semibold hover:bg-slate-800 shadow-xs flex items-center gap-1.5`
+  - `Save Changes`: `px-4 py-1.5 rounded-xl bg-emphasis text-fg-on-emphasis text-xs font-semibold hover:bg-slate-800 shadow-xs flex items-center gap-1.5`
 
 ### 7.3 Drawer Body Layout
 - **Scroll Container**: `flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50`
@@ -262,7 +262,7 @@ In AI Agent configuration steps:
 ## 8. Summary Checklist for Developers & Designers
 
 - [x] **Table Row Height**: Strictly `h-[32px]` with `px-3.5 py-1` padding.
-- [x] **Table Headers**: Dark Navy Slate gradient (`from-[#181e25] to-[#2c3e50]`) with uppercase white text.
+- [x] **Table Headers**: `table-header-*` tokens (Classic `#181e25 → #2c3e50`, white), uppercase text.
 - [x] **Sidebar Section**: Named `REVENUE & INSIGHTS` (never Billing & Insights).
 - [x] **Sidebar Section**: Named `CUSTOMIZATIONS` (never Automations).
 - [x] **Workflow Page Header**: Named `Workflow` (never Process Settings).
@@ -270,3 +270,38 @@ In AI Agent configuration steps:
 - [x] **Add Section Buttons**: Always subtle greyish text buttons (`text-slate-500 hover:text-slate-700 hover:underline`).
 - [x] **Voice & Model Top Bar**: Clean toggle with `Models` and `Voices` tabs; no numbers/badges.
 - [x] **Workflow Selects**: Embed `Choose from library →` directly inside `<select>` options.
+
+---
+
+## 9. Theming and Tokens
+
+Structure (sizing, spacing, type, layout) is fixed by the sections above. Only colour, surface, elevation and decoration are themeable. Class examples in sections 2–7 that still name Tailwind greys or blues describe Classic light; in code use the token utility.
+
+### 9.1 Layers
+1. **Primitives**: tone scales generated in OKLCH from a preset's seed colours (`src/theme/color.ts`).
+2. **Semantic tokens**: derived per preset and mode (`src/theme/tokens.ts`), written to `src/styles/tokens.css` by `npm run theme:build`. Do not edit that file by hand.
+3. **Component tokens**: `sidebar-*`, `header-bg`, `table-*`, `card-bg`, `input-*`, `badge-*`, `glass-*`.
+
+Classic light is pinned from `src/theme/generated/classic-light.json`. Names ending `-alt`, `-alt2`, … keep a distinct Classic value and follow their base token in every other theme.
+
+### 9.2 Token list
+| Group | Tokens |
+| :--- | :--- |
+| Surfaces | `canvas`, `surface`, `surface-subtle`, `surface-muted`, `surface-strong`, `surface-raised`, `surface-overlay`, `scrim` |
+| Lines | `line-faint`, `line-subtle`, `line`, `line-strong`, `control-border` |
+| Text | `fg`, `fg-secondary`, `fg-muted`, `fg-subtle`, `fg-display`, `fg-body`, `fg-on-primary`, `fg-on-emphasis`, `link`, `link-hover`, `placeholder` |
+| Brand | `primary` (+ `-hover`, `-active`, `-subtle-bg`, `-subtle-fg`), `secondary`, `brand`, `brand-navy`, `ring`, `selection` |
+| Tones | `{tone}-{step}` for fills and borders, `{tone}-fg-{step}` for text; `success`/`warning`/`danger`/`info` `-fg`, `-bg`, `-border`, `-solid` |
+| Depth and data | `shadow-sm/md/lg`, `series-1`…`series-9` |
+
+### 9.3 Adding a preset
+1. Add `src/theme/presets/<id>.ts` (copy `slate.ts`): name, description, seed colours and neutrals per mode.
+2. Register it in `src/theme/presets/index.ts`.
+3. Run `npm run theme:build` then `npm run check:theme`; fix every contrast failure.
+4. Capture with `node scripts/visual/theme-matrix.mjs <outDir>` and review.
+
+### 9.4 Rules
+- No raw hex colours in components. `npm run check:colors` fails on new ones. Third-party brand colours (for example WhatsApp) are the exception.
+- Tables, forms, cards, modals, drawers and the chat composer stay on opaque surfaces. Canvas backgrounds and glass never go behind their content.
+- Printing is always Classic light.
+- User settings (mode, preset, colours, background) are stored only on the device. Uploaded images go to IndexedDB, are re-encoded (which strips metadata) and are never exported or sent.
