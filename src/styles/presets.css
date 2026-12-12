@@ -24,7 +24,7 @@ html[data-preset="volt"]:not([data-theme="dark"]) :is(button, a):is(.bg-primary-
 }
 
 /* ── Orchid: floating cards with violet-tinted shadows ── */
-html[data-preset="orchid"] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl) { box-shadow: var(--shadow-md); }
+html[data-preset="orchid"] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([class*="ring-"]) { box-shadow: var(--shadow-md); }
 
 /* ── Indigo (and Volt) light: dark sidebar with a gentle vertical gradient ── */
 html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-sidebar {

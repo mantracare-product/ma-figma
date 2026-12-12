@@ -47,7 +47,7 @@ export default function ThemeCarousel({ onPick, onImport }: { onPick: (presetId:
     if (!el) return;
     // Bring the active card into view without scrolling the page.
     const card = el.querySelector<HTMLElement>('[aria-checked="true"]')?.parentElement;
-    if (card) el.scrollLeft = card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2;
+    if (card) el.scrollLeft = card.offsetLeft - 32; // clear of the 28px edge fade
     measure();
     // A vertical wheel scrolls the row until it reaches an end, then the page again.
     const wheel = (e: WheelEvent) => {
@@ -86,7 +86,7 @@ export default function ThemeCarousel({ onPick, onImport }: { onPick: (presetId:
     target.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
-  const fade = `linear-gradient(to right, ${edges.start ? "black" : "transparent"}, black 40px, black calc(100% - 40px), ${edges.end ? "black" : "transparent"})`;
+  const fade = `linear-gradient(to right, ${edges.start ? "black" : "transparent"}, black 28px, black calc(100% - 28px), ${edges.end ? "black" : "transparent"})`;
   const arrow = (direction: 1 | -1, disabled: boolean, label: string, icon: ReactNode) => (
     <button type="button" aria-label={label} disabled={disabled} onClick={() => step(direction)}
       className={`absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-fg opacity-0 shadow-md transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 disabled:!hidden [@media(hover:hover)]:flex ${direction < 0 ? "left-1" : "right-1"}`}>

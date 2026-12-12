@@ -128,7 +128,7 @@ export default function AppearanceSettings({ compact = false, onTransfer }: { co
             <div role="tablist" aria-label="Appearance view" className="inline-flex gap-1 rounded-full border border-line bg-surface-muted p-1">
               {(["settings", "preview"] as const).map((v) => (
                 <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                  className={`min-h-11 cursor-pointer rounded-full px-4 text-xs capitalize sm:min-h-8 ${view === v ? "bg-surface font-semibold text-fg shadow-xs" : "font-medium text-fg-muted hover:text-fg"}`}
+                  className={`min-h-11 cursor-pointer rounded-full px-4 text-xs capitalize sm:min-h-8 ${view === v ? "bg-surface font-semibold text-fg shadow-xs" : "font-medium text-fg-secondary hover:text-fg"}`}
                   style={{ fontFamily: "Outfit, sans-serif" }}>{v}</button>
               ))}
             </div>

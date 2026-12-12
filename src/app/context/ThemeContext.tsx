@@ -35,7 +35,8 @@ interface ThemeContextType {
   customThemes: CustomTheme[];
   /** Applies a validated theme file; pass the id when it is a saved one. Rejects with a readable message. */
   applyTheme: (theme: ThemeFile, customId?: string) => Promise<void>;
-  saveCustomTheme: (theme: ThemeFile) => Promise<void>;
+  /** Returns the new entry's id. */
+  saveCustomTheme: (theme: ThemeFile) => Promise<string>;
   deleteCustomTheme: (id: string) => void;
 }
 
@@ -157,6 +158,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (theme.image) await storeImage(theme.image, customImageKey(added.id));
     storeCustomThemes(list);
     setCustomThemes(list);
+    return added.id;
   }, []);
   const deleteCustomTheme = useCallback((id: string) => {
     const list = loadCustomThemes().filter((t) => t.id !== id);

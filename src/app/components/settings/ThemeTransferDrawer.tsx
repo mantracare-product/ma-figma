@@ -25,12 +25,15 @@ function ImportTab({ onDone }: { onDone: () => void }) {
   const [paste, setPaste] = useState(false);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  /** Set once this file is in My themes, so applying it marks that card as active. */
+  const [savedId, setSavedId] = useState<string>();
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const sample = useMemo(() => JSON.stringify(SAMPLE_THEME, null, 2), []);
 
   const check = (next: string, options?: { useClassic?: boolean }) => {
     setText(next);
+    setSavedId(undefined);
     setNote(null);
     setResult(next.trim() ? parseThemeFile(next, options) : null);
   };
@@ -92,8 +95,8 @@ function ImportTab({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" className={primary} disabled={busy} onClick={() => void run(async () => { await applyTheme(theme); onDone(); }, "Theme applied.")}>Apply theme</button>
-            <button type="button" className={button} disabled={busy} onClick={() => void run(() => saveCustomTheme(theme), "Saved to My themes.")}>Save to My themes</button>
+            <button type="button" className={primary} disabled={busy} onClick={() => void run(async () => { await applyTheme(theme, savedId); onDone(); }, "Theme applied.")}>Apply theme</button>
+            <button type="button" className={button} disabled={busy || !!savedId} onClick={() => void run(async () => setSavedId(await saveCustomTheme(theme)), "Saved to My themes.")}>Save to My themes</button>
           </div>
         </div>
       )}
@@ -175,7 +178,6 @@ export default function ThemeTransferDrawer({ tab, onTab, onClose }: { tab: Tran
       isOpen={tab !== null}
       onClose={onClose}
       title="Theme files"
-      subtitle="Saved on this device"
       width="max-w-[560px]"
       isModal={phone}
       tabs={
