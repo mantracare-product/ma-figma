@@ -379,8 +379,8 @@ export const ActionStack: React.FC<ActionStackProps> = ({ primary, secondary, cl
           disabled={primary.disabled}
           className={`w-full h-[var(--touch,60px)] min-h-[56px] px-6 rounded-full text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed ${
             primary.variant === 'glass' || primary.variant === 'secondary'
-              ? 'bg-white/70 hover:bg-white/90 backdrop-blur-[16px] backdrop-saturate-[160%] border border-[#e2e8f0] border-t-white/90 shadow-[0_8px_24px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] text-[#181e25]'
-              : 'bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white shadow-[0_12px_28px_rgba(20,86,240,0.40)] hover:shadow-[0_16px_36px_rgba(20,86,240,0.50)] hover:scale-[1.01] active:scale-[0.99]'
+              ? 'bg-surface/70 hover:bg-surface/90 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_8px_24px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] text-fg-brand-navy'
+              : 'bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis shadow-[0_12px_28px_rgba(20,86,240,0.40)] hover:shadow-[0_16px_36px_rgba(20,86,240,0.50)] hover:scale-[1.01] active:scale-[0.99]'
           }`}
         >
           {primary.icon}
@@ -394,19 +394,19 @@ export const ActionStack: React.FC<ActionStackProps> = ({ primary, secondary, cl
           disabled={secondary.disabled}
           className={`w-full h-[var(--touch,60px)] min-h-[56px] px-6 rounded-full text-base font-bold transition-all duration-200 cursor-pointer flex items-center justify-between group disabled:opacity-50 disabled:cursor-not-allowed ${
             secondary.variant === 'primary'
-              ? 'bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white shadow-[0_12px_28px_rgba(20,86,240,0.40)]'
-              : 'bg-white/70 hover:bg-white/90 backdrop-blur-[16px] backdrop-saturate-[160%] border border-[#e2e8f0] border-t-white/90 shadow-[0_8px_24px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] text-[#181e25] hover:scale-[1.01] active:scale-[0.99]'
+              ? 'bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis shadow-[0_12px_28px_rgba(20,86,240,0.40)]'
+              : 'bg-surface/70 hover:bg-surface/90 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_8px_24px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] text-fg-brand-navy hover:scale-[1.01] active:scale-[0.99]'
           }`}
         >
           <div className="flex items-center gap-3">
             {secondary.icon}
-            <span className={secondary.variant === 'primary' ? 'text-white' : 'text-[#181e25] group-hover:text-[#1456f0] transition-colors'}>
+            <span className={secondary.variant === 'primary' ? 'text-fg-on-emphasis' : 'text-fg-brand-navy group-hover:text-brand-fg transition-colors'}>
               {secondary.label}
             </span>
           </div>
           <ArrowRight
             className={`w-5 h-5 group-hover:translate-x-1 transition-transform shrink-0 ${
-              secondary.variant === 'primary' ? 'text-white' : 'text-[#1456f0]'
+              secondary.variant === 'primary' ? 'text-fg-on-emphasis' : 'text-brand-fg'
             }`}
           />
         </button>
@@ -3774,7 +3774,7 @@ export const AvatarReceptionView: React.FC = () => {
     return (
       <div
         onClick={handleUserActivity}
-        className="h-screen w-screen overflow-hidden bg-gradient-to-br from-[#121820] via-[#1b2634] to-[#253545] flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-white"
+        className="h-screen w-screen overflow-hidden bg-gradient-to-br from-emphasis-alt6 via-emphasis-soft-alt10 to-emphasis-soft-alt11 flex flex-col items-center justify-between p-4 sm:p-6 lg:p-8 relative select-none font-sans text-fg-on-emphasis"
       >
         {/* Hidden live camera stream for anonymous presence detection */}
         <video
@@ -3802,10 +3802,10 @@ export const AvatarReceptionView: React.FC = () => {
 
         {/* Temporary Dev-Only Debug Overlay (Visible only when ?debug=1 or ?debug=true) */}
         {isDebug && (
-          <div className="absolute top-5 left-5 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black/85 backdrop-blur-md border border-amber-400/50 text-amber-300 font-mono text-xs shadow-xl pointer-events-none">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+          <div className="absolute top-5 left-5 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-scrim/85 backdrop-blur-md border border-warning-400/50 text-warning-fg-300 font-mono text-xs shadow-xl pointer-events-none">
+            <span className="w-2 h-2 rounded-full bg-warning-400 animate-ping shrink-0" />
             <span>
-              [DEBUG] Phase: <strong className="text-white uppercase">{ambientPhase}</strong> | Screen: {screen} | Cam: {ambientCameraActive ? 'Active' : ambientCameraDenied ? 'Denied' : 'Off'}
+              [DEBUG] Phase: <strong className="text-fg-on-emphasis uppercase">{ambientPhase}</strong> | Screen: {screen} | Cam: {ambientCameraActive ? 'Active' : ambientCameraDenied ? 'Denied' : 'Off'}
             </span>
           </div>
         )}
@@ -3814,16 +3814,16 @@ export const AvatarReceptionView: React.FC = () => {
         <header className="w-full flex items-center justify-between z-20 shrink-0 max-w-6xl">
           <div className="flex items-center gap-2.5">
             <div
-              className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-md shadow-blue-500/30"
+              className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-md shadow-primary-500/30"
               style={receptionConfig?.primaryColor ? { background: receptionConfig.primaryColor } : undefined}
             >
-              <Sparkles className="w-4 h-4 text-white" />
+              <Sparkles className="w-4 h-4 text-fg-on-emphasis" />
             </div>
             <div>
-              <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-200 font-display">
+              <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-fg-on-emphasis-muted font-display">
                 {clinicBrandName}
               </span>
-              <span className="hidden sm:inline text-xs text-slate-400 ml-2 font-medium">
+              <span className="hidden sm:inline text-xs text-fg-subtle ml-2 font-medium">
                 • AI Receptionist{activeTerminalLabel ? ` • ${activeTerminalLabel}` : ''}
               </span>
             </div>
@@ -3833,14 +3833,14 @@ export const AvatarReceptionView: React.FC = () => {
             {/* Minimal Camera Indicator (Conditional on active camera stream) */}
             {ambientCameraActive && !ambientCameraDenied && (
               <div
-                className="relative group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-blue-300 transition-all cursor-default"
+                className="relative group flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/15 backdrop-blur-md border border-line-on-emphasis/15 text-primary-fg-300 transition-all cursor-default"
                 title="Camera active for greeting only"
               >
-                <Camera className="w-4 h-4 text-blue-300" />
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10b981] ring-2 ring-[#1b2634] animate-pulse" />
+                <Camera className="w-4 h-4 text-primary-fg-300" />
+                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-success-500-alt ring-2 ring-emphasis-soft-alt10 animate-pulse" />
                 
                 {/* Tooltip on hover/long-press only */}
-                <span className="absolute top-full right-0 mt-2 px-3 py-1.5 bg-slate-900/95 backdrop-blur-md text-white text-[11px] font-semibold rounded-lg shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-white/10">
+                <span className="absolute top-full right-0 mt-2 px-3 py-1.5 bg-emphasis/95 backdrop-blur-md text-fg-on-emphasis text-[11px] font-semibold rounded-lg shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-line-on-emphasis/10">
                   Camera active for greeting only
                 </span>
               </div>
@@ -3858,9 +3858,9 @@ export const AvatarReceptionView: React.FC = () => {
                     : 'Language changed to English.'
                 );
               }}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-xs font-semibold text-slate-200 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-md border border-line-on-emphasis/15 text-xs font-semibold text-fg-on-emphasis-muted transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm"
             >
-              <Globe className="w-3.5 h-3.5 text-[#60a5fa]" />
+              <Globe className="w-3.5 h-3.5 text-primary-fg-400-alt" />
               <span>{currentLanguage === 'en' ? 'हिन्दी' : 'English'}</span>
             </button>
           </div>
@@ -3879,12 +3879,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 hover:border-blue-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-white">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
+              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <CalendarCheck className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors tracking-wide text-center">
+              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
               </span>
             </button>
@@ -3908,12 +3908,12 @@ export const AvatarReceptionView: React.FC = () => {
                 }}
                 className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
               >
-                <div className="w-16 h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 hover:border-blue-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-white">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
+                <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                     <CreditCard className="w-5 h-5" />
                   </div>
                 </div>
-                <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors tracking-wide text-center">
+                <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                   {currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
                 </span>
               </button>
@@ -3955,12 +3955,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 hover:border-blue-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-white">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
+              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <MessageSquare className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors tracking-wide text-center">
+              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
               </span>
             </button>
@@ -3974,12 +3974,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 active:scale-95 select-none"
             >
-              <div className="w-16 h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 hover:border-blue-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-white">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
+              <div className="w-16 h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/60 shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_32px_rgba(20,86,240,0.40)] hover:scale-105 transition-all flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis shadow-md shadow-primary-500/30 group-hover:scale-110 transition-transform">
                   <Navigation className="w-5 h-5" />
                 </div>
               </div>
-              <span className="text-xs font-bold text-slate-200 group-hover:text-white transition-colors tracking-wide text-center">
+              <span className="text-xs font-bold text-fg-on-emphasis-muted group-hover:text-fg-on-emphasis transition-colors tracking-wide text-center">
                 {currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
               </span>
             </button>
@@ -3996,12 +3996,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 shadow-lg flex items-center justify-center text-white">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
-              <span className="text-[11px] sm:text-xs font-bold text-slate-200">
+              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
                 {currentLanguage === 'hi' ? 'अपॉइंटमेंट' : 'Appointment'}
               </span>
             </button>
@@ -4025,12 +4025,12 @@ export const AvatarReceptionView: React.FC = () => {
                 }}
                 className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 shadow-lg flex items-center justify-center text-white">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                     <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                 </div>
-                <span className="text-[11px] sm:text-xs font-bold text-slate-200">
+                <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
                   {currentLanguage === 'hi' ? 'बिलिंग' : 'Billing'}
                 </span>
               </button>
@@ -4045,12 +4045,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 shadow-lg flex items-center justify-center text-white">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
-              <span className="text-[11px] sm:text-xs font-bold text-slate-200">
+              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
                 {currentLanguage === 'hi' ? 'प्रतिक्रिया' : 'Feedback'}
               </span>
             </button>
@@ -4064,12 +4064,12 @@ export const AvatarReceptionView: React.FC = () => {
               }}
               className="group flex flex-col items-center gap-1.5 cursor-pointer active:scale-95"
             >
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 shadow-lg flex items-center justify-center text-white">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] flex items-center justify-center text-white">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 shadow-lg flex items-center justify-center text-fg-on-emphasis">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-brand to-primary-600-alt flex items-center justify-center text-fg-on-emphasis">
                   <Navigation className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
               </div>
-              <span className="text-[11px] sm:text-xs font-bold text-slate-200">
+              <span className="text-[11px] sm:text-xs font-bold text-fg-on-emphasis-muted">
                 {currentLanguage === 'hi' ? 'दिशा-निर्देश' : 'Directions'}
               </span>
             </button>
@@ -4087,9 +4087,9 @@ export const AvatarReceptionView: React.FC = () => {
               triggerPresenceFlow();
             }}
             disabled={ambientPhase === 'engaged'}
-            className="w-[140px] sm:w-[150px] h-[var(--touch,48px)] min-h-[48px] rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 hover:border-blue-400/50 text-white font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.30)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="w-[140px] sm:w-[150px] h-[var(--touch,48px)] min-h-[48px] rounded-full bg-fg-on-emphasis/10 hover:bg-fg-on-emphasis/20 backdrop-blur-xl border border-line-on-emphasis/20 hover:border-primary-400/50 text-fg-on-emphasis font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(0,0,0,0.25)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.30)] flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
-            <Sparkles className="w-4 h-4 text-[#60a5fa] shrink-0" />
+            <Sparkles className="w-4 h-4 text-primary-fg-400-alt shrink-0" />
             <span>{currentLanguage === 'hi' ? 'शुरू करें' : 'Start'}</span>
           </button>
 
@@ -4100,22 +4100,22 @@ export const AvatarReceptionView: React.FC = () => {
             avatarState === 'speaking' ||
             isUserSpeaking ||
             userTranscriptText) && (
-            <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-lg bg-fg-on-emphasis/10 backdrop-blur-2xl border border-line-on-emphasis/20 rounded-2xl p-3 sm:p-3.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
               <div className="flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-full bg-blue-500/25 text-[#60a5fa] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-full bg-primary-500/25 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
                   {isUserSpeaking ? (
-                    <Mic className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                    <Mic className="w-3.5 h-3.5 text-success-fg-400 animate-pulse" />
                   ) : ambientPhase === 'listening' ? (
-                    <Mic className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+                    <Mic className="w-3.5 h-3.5 text-primary-fg-400 animate-pulse" />
                   ) : ambientPhase === 'routing' ? (
-                    <Clock className="w-3.5 h-3.5 text-blue-400 animate-spin" />
+                    <Clock className="w-3.5 h-3.5 text-primary-fg-400 animate-spin" />
                   ) : (
                     <MessageSquare className="w-3.5 h-3.5" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-0.5">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                       {isUserSpeaking
                         ? currentLanguage === 'hi'
                           ? 'आप बोल रहे हैं...'
@@ -4149,14 +4149,14 @@ export const AvatarReceptionView: React.FC = () => {
                         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                           <span
                             key={i}
-                            className={`wave-bar ${isUserSpeaking ? '!bg-emerald-400' : ''}`}
+                            className={`wave-bar ${isUserSpeaking ? '!bg-success-400' : ''}`}
                             style={{ '--i': i } as React.CSSProperties}
                           />
                         ))}
                       </div>
                     )}
                   </div>
-                  <p className="text-xs sm:text-sm font-medium text-white leading-snug">
+                  <p className="text-xs sm:text-sm font-medium text-fg-on-emphasis leading-snug">
                     {isUserSpeaking
                       ? currentLanguage === 'hi'
                         ? 'आपकी आवाज़ सुन रहे हैं...'
@@ -4185,24 +4185,24 @@ export const AvatarReceptionView: React.FC = () => {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#e8eef5] flex flex-col lg:flex-row font-sans select-none text-[#222222] p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
+    <div className="h-screen w-screen overflow-hidden bg-gradient-to-br from-surface-subtle via-surface-muted to-surface-strong-alt3 flex flex-col lg:flex-row font-sans select-none text-fg-display p-3 lg:p-4 gap-3 lg:gap-4 relative items-stretch">
       {/* ========================================================================= */}
       {/* 1. LEFT COLUMN: ARIA AVATAR & CAPTION STAGE                               */}
       {/* ========================================================================= */}
       <section
-        className="flex-1 lg:basis-1/2 lg:w-1/2 h-[40vh] lg:h-full bg-gradient-to-br from-[#181e25] via-[#243342] to-[#2c3e50] rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 text-white flex flex-col justify-between relative shadow-[0_16px_40px_rgba(24,30,37,0.12)] overflow-hidden border border-white/10 shrink-0"
+        className="flex-1 lg:basis-1/2 lg:w-1/2 h-[40vh] lg:h-full bg-gradient-to-br from-brand-navy via-emphasis-soft-alt12 to-brand-navy-2 rounded-2xl lg:rounded-3xl p-3.5 lg:p-5 text-fg-on-emphasis flex flex-col justify-between relative shadow-[0_16px_40px_rgba(24,30,37,0.12)] overflow-hidden border border-line-on-emphasis/10 shrink-0"
         style={{ '--caption-overlap': '24px' } as React.CSSProperties}
       >
         {/* Top Stage Header */}
         <div className="flex items-center justify-between z-20 shrink-0">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#10b981] animate-pulse" />
-            <span className="text-xs font-bold tracking-wider uppercase text-slate-300 font-display">
+            <span className="w-2.5 h-2.5 rounded-full bg-success-500-alt animate-pulse" />
+            <span className="text-xs font-bold tracking-wider uppercase text-fg-faint font-display">
               Aria • Clinic AI Avatar
             </span>
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs text-slate-200">
-            <Sparkles className="w-3.5 h-3.5 text-[#60a5fa]" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 text-xs text-fg-on-emphasis-muted">
+            <Sparkles className="w-3.5 h-3.5 text-primary-fg-400-alt" />
             <span>Voice & Touch Enabled</span>
           </div>
         </div>
@@ -4217,16 +4217,16 @@ export const AvatarReceptionView: React.FC = () => {
 
         {/* Bottom Live Caption Glass Bar (Overlaps the bottom fade of the avatar) */}
         <div
-          className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
+          className="bg-fg-on-emphasis/10 backdrop-blur-md border border-line-on-emphasis/15 rounded-2xl p-3 lg:p-4 z-30 shadow-lg relative shrink-0"
           style={{ marginTop: 'calc(-1 * var(--caption-overlap, 24px))' }}
         >
           <div className="flex items-start gap-2.5">
-            <div className="w-6 h-6 rounded-full bg-blue-500/20 text-[#60a5fa] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-6 h-6 rounded-full bg-primary-500/20 text-primary-fg-400-alt flex items-center justify-center shrink-0 mt-0.5">
               <MessageSquare className="w-3.5 h-3.5" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-0.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-semibold uppercase tracking-wider text-fg-subtle">
                   {isUserSpeaking
                     ? currentLanguage === 'hi' ? 'आप बोल रहे हैं...' : 'You are speaking...'
                     : userTranscriptText && avatarState !== 'speaking'
@@ -4243,14 +4243,14 @@ export const AvatarReceptionView: React.FC = () => {
                     {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                       <span
                         key={i}
-                        className={`wave-bar ${isUserSpeaking ? '!bg-emerald-400' : ''}`}
+                        className={`wave-bar ${isUserSpeaking ? '!bg-success-400' : ''}`}
                         style={{ '--i': i } as React.CSSProperties}
                       />
                     ))}
                   </div>
                 )}
               </div>
-              <p className="text-sm lg:text-base font-medium text-white leading-snug">
+              <p className="text-sm lg:text-base font-medium text-fg-on-emphasis leading-snug">
                 {userTranscriptText && avatarState !== 'speaking' && !isUserSpeaking
                   ? `"${userTranscriptText}"`
                   : captionText}
@@ -4263,15 +4263,15 @@ export const AvatarReceptionView: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. RIGHT COLUMN: ACTION PANEL                                              */}
       {/* ========================================================================= */}
-      <main className="flex-1 min-h-0 lg:basis-1/2 lg:w-1/2 bg-white/70 backdrop-blur-[16px] backdrop-saturate-[160%] rounded-2xl lg:rounded-3xl p-5 lg:p-6 lg:pr-12 border border-[#e2e8f0] border-t-white/90 flex flex-col justify-between shadow-[0_8px_20px_rgba(24,30,37,0.07)] overflow-hidden relative">
+      <main className="flex-1 min-h-0 lg:basis-1/2 lg:w-1/2 bg-surface/70 backdrop-blur-[16px] backdrop-saturate-[160%] rounded-2xl lg:rounded-3xl p-5 lg:p-6 lg:pr-12 border border-line border-t-line-on-emphasis/90 flex flex-col justify-between shadow-[0_8px_20px_rgba(24,30,37,0.07)] overflow-hidden relative">
         {/* Header row with Step Progress Dots (Shown for active flows, hidden on Landing IDLE) */}
         {screen !== 'IDLE' && (
           <div className="flex items-center justify-between pb-2">
             <div className="flex flex-col">
-              <h2 className="text-lg lg:text-xl font-bold text-[#222222] font-display flex items-center gap-2">
+              <h2 className="text-lg lg:text-xl font-bold text-fg-display font-display flex items-center gap-2">
                 {(screen === 'FACE_SCAN' || screen === 'VERIFY_CHOICE' || screen === 'FACE_CONSENT') && (
                   <>
-                    <ScanFace className="w-5 h-5 text-[#1456f0]" />
+                    <ScanFace className="w-5 h-5 text-brand-fg" />
                     <span>Face Check-in</span>
                   </>
                 )}
@@ -4282,7 +4282,7 @@ export const AvatarReceptionView: React.FC = () => {
                 {screen === 'DETAILS_SUMMARY' && 'Visit Summary & Room Assignment'}
                 {screen === 'BILLING' && (
                   <>
-                    <CreditCard className="w-5 h-5 text-[#1456f0]" />
+                    <CreditCard className="w-5 h-5 text-brand-fg" />
                     <span>
                       {selectedInvoiceForQr
                         ? `Touchless QR Checkout • ${selectedInvoiceForQr.invoiceNumber}`
@@ -4293,7 +4293,7 @@ export const AvatarReceptionView: React.FC = () => {
                 {screen === 'ONBOARDING_DETAILS' && 'New Patient Details'}
                 {screen === 'ONBOARDING_FACE' && (
                   <>
-                    <ScanFace className="w-5 h-5 text-[#1456f0]" />
+                    <ScanFace className="w-5 h-5 text-brand-fg" />
                     <span>Register your face</span>
                   </>
                 )}
@@ -4303,42 +4303,42 @@ export const AvatarReceptionView: React.FC = () => {
                 {screen === 'MY_VISIT' && 'Active Visit Tracker'}
                 {screen === 'NEXT_STEP' && (
                   <>
-                    <Activity className="w-5 h-5 text-[#1456f0]" />
+                    <Activity className="w-5 h-5 text-brand-fg" />
                     <span>Next Step in Care Journey</span>
                   </>
                 )}
                 {screen === 'NEXT_STEP_DETAILS' && (
                   <>
-                    <FileText className="w-5 h-5 text-[#1456f0]" />
+                    <FileText className="w-5 h-5 text-brand-fg" />
                     <span>Stage Guidance & Next Step Details</span>
                   </>
                 )}
                 {screen === 'DIRECTIONS_CATEGORIES' && (
                   <>
-                    <Navigation className="w-5 h-5 text-[#1456f0]" />
+                    <Navigation className="w-5 h-5 text-brand-fg" />
                     <span>Clinic Wayfinding & Directions</span>
                   </>
                 )}
                 {screen === 'DIRECTIONS_ROOMS' && (
                   <>
-                    <MapPin className="w-5 h-5 text-[#1456f0]" />
+                    <MapPin className="w-5 h-5 text-brand-fg" />
                     <span>{selectedDirectionCategory?.name || 'Department Rooms'}</span>
                   </>
                 )}
                 {screen === 'DIRECTIONS_RESULT' && (
                   <>
-                    <Compass className="w-5 h-5 text-[#1456f0]" />
+                    <Compass className="w-5 h-5 text-brand-fg" />
                     <span>Directions & Location</span>
                   </>
                 )}
                 {screen === 'COMING_SOON' && (
                   <>
-                    <MessageSquare className="w-5 h-5 text-[#1456f0]" />
+                    <MessageSquare className="w-5 h-5 text-brand-fg" />
                     <span>Patient Feedback</span>
                   </>
                 )}
               </h2>
-              <p className="text-sm text-[#64748b] mt-0.5">
+              <p className="text-sm text-fg-muted-alt2 mt-0.5">
                 {(screen === 'FACE_SCAN' || screen === 'VERIFY_CHOICE' || screen === 'FACE_CONSENT') &&
                   (currentLanguage === 'en'
                     ? 'Look into the camera. Your image is not saved.'
@@ -4369,8 +4369,8 @@ export const AvatarReceptionView: React.FC = () => {
 
             {/* Step Dots indicator */}
             {stepProgress && (
-              <div className="flex items-center gap-2 bg-slate-100/80 px-3.5 py-1.5 rounded-full border border-slate-200">
-                <span className="text-xs font-semibold text-slate-700">
+              <div className="flex items-center gap-2 bg-surface-muted/80 px-3.5 py-1.5 rounded-full border border-line">
+                <span className="text-xs font-semibold text-fg-secondary">
                   Step {stepProgress.current} of {stepProgress.total}
                 </span>
                 <div className="flex items-center gap-1">
@@ -4379,10 +4379,10 @@ export const AvatarReceptionView: React.FC = () => {
                       key={idx}
                       className={`h-2 rounded-full transition-all duration-300 ${
                         idx + 1 === stepProgress.current
-                          ? 'w-5 bg-[#1456f0]'
+                          ? 'w-5 bg-brand'
                           : idx + 1 < stepProgress.current
-                          ? 'w-2 bg-[#10b981]'
-                          : 'w-2 bg-slate-300'
+                          ? 'w-2 bg-success-500-alt'
+                          : 'w-2 bg-surface-stronger'
                       }`}
                     />
                   ))}
@@ -4394,14 +4394,14 @@ export const AvatarReceptionView: React.FC = () => {
 
         {/* Error / Alert banner if present */}
         {errorMessage && (
-          <div className="my-2 p-3.5 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between text-sm text-red-800 animate-in fade-in">
+          <div className="my-2 p-3.5 rounded-xl bg-danger-50 border border-danger-200 flex items-center justify-between text-sm text-danger-fg-800 animate-in fade-in">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-danger-fg-600 shrink-0" />
               <span>{errorMessage}</span>
             </div>
             <button
               onClick={() => setErrorMessage(null)}
-              className="text-red-500 hover:text-red-800 cursor-pointer"
+              className="text-danger-fg-500 hover:text-danger-fg-800 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -4415,10 +4415,10 @@ export const AvatarReceptionView: React.FC = () => {
           <div className="flex-1 w-full h-full flex flex-col justify-between py-2 min-h-0 animate-in fade-in duration-300">
             {/* Welcome Header */}
             <div className="text-center sm:text-left pt-2 pb-2">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#181e25] tracking-tight font-display">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-fg-brand-navy tracking-tight font-display">
                 Welcome to MantraCare
               </h2>
-              <p className="text-base sm:text-lg text-[#475569] mt-1.5 font-medium">
+              <p className="text-base sm:text-lg text-fg-tertiary-alt2 mt-1.5 font-medium">
                 Fast, contactless check-in, walk-in registration, and interactive clinic wayfinding.
               </p>
             </div>
@@ -4428,29 +4428,29 @@ export const AvatarReceptionView: React.FC = () => {
               {/* 1. Appointment (Unified Entry per PRD Section 3.1 & Global Principle 2) */}
               <button
                 onClick={enterAppointmentFlow}
-                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-white/90 via-white/75 to-blue-50/60 hover:from-white hover:to-blue-50/90 backdrop-blur-xl border-2 border-blue-200 hover:border-[#1456f0] shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
+                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-surface/90 via-surface/75 to-primary-50/60 hover:from-surface hover:to-primary-50/90 backdrop-blur-xl border-2 border-primary-200 hover:border-brand shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
               >
-                <div className="absolute top-0 right-0 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
+                <div className="absolute top-0 right-0 w-28 h-28 bg-primary-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
                 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-300">
                       <CalendarCheck className="w-6 h-6" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-[11px] font-bold tracking-wide uppercase border border-blue-200/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary-100/80 text-primary-fg-800 text-[11px] font-bold tracking-wide uppercase border border-primary-200/60">
                       Appointment
                     </span>
                   </div>
 
-                  <h3 className="text-lg lg:text-xl font-bold text-[#181e25] font-display group-hover:text-[#1456f0] transition-colors">
+                  <h3 className="text-lg lg:text-xl font-bold text-fg-brand-navy font-display group-hover:text-brand-fg transition-colors">
                     Appointment & Check-in
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#64748b] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-fg-muted-alt2 mt-1.5 leading-relaxed line-clamp-2">
                     Instant face recognition check-in or walk-in consultation.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm font-bold text-[#1456f0] group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-line-subtle text-xs sm:text-sm font-bold text-brand-fg group-hover:translate-x-1 transition-transform">
                   <span>Touch to Start</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
@@ -4469,29 +4469,29 @@ export const AvatarReceptionView: React.FC = () => {
                       : 'Please enter your mobile phone number on the touch keypad to look up your bill.'
                   );
                 }}
-                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-white/90 via-white/75 to-blue-50/60 hover:from-white hover:to-blue-50/90 backdrop-blur-xl border-2 border-blue-200 hover:border-[#1456f0] shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
+                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-surface/90 via-surface/75 to-primary-50/60 hover:from-surface hover:to-primary-50/90 backdrop-blur-xl border-2 border-primary-200 hover:border-brand shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
               >
-                <div className="absolute top-0 right-0 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
+                <div className="absolute top-0 right-0 w-28 h-28 bg-primary-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-300">
                       <CreditCard className="w-6 h-6" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-[11px] font-bold tracking-wide uppercase border border-blue-200/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary-100/80 text-primary-fg-800 text-[11px] font-bold tracking-wide uppercase border border-primary-200/60">
                       Billing
                     </span>
                   </div>
 
-                  <h3 className="text-lg lg:text-xl font-bold text-[#181e25] font-display group-hover:text-[#1456f0] transition-colors">
+                  <h3 className="text-lg lg:text-xl font-bold text-fg-brand-navy font-display group-hover:text-brand-fg transition-colors">
                     Billing & Invoices
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#64748b] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-fg-muted-alt2 mt-1.5 leading-relaxed line-clamp-2">
                     Quick payment lookup, invoice settlement, and digital receipts.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm font-bold text-[#1456f0] group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-line-subtle text-xs sm:text-sm font-bold text-brand-fg group-hover:translate-x-1 transition-transform">
                   <span>Pay or View Dues</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
@@ -4500,29 +4500,29 @@ export const AvatarReceptionView: React.FC = () => {
               {/* 3. Patient Feedback */}
               <button
                 onClick={handleOpenFeedback}
-                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-white/90 via-white/75 to-blue-50/60 hover:from-white hover:to-blue-50/90 backdrop-blur-xl border-2 border-blue-200 hover:border-[#1456f0] shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
+                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-surface/90 via-surface/75 to-primary-50/60 hover:from-surface hover:to-primary-50/90 backdrop-blur-xl border-2 border-primary-200 hover:border-brand shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
               >
-                <div className="absolute top-0 right-0 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
+                <div className="absolute top-0 right-0 w-28 h-28 bg-primary-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-300">
                       <MessageSquare className="w-6 h-6" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-[11px] font-bold tracking-wide uppercase border border-blue-200/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary-100/80 text-primary-fg-800 text-[11px] font-bold tracking-wide uppercase border border-primary-200/60">
                       Feedback
                     </span>
                   </div>
 
-                  <h3 className="text-lg lg:text-xl font-bold text-[#181e25] font-display group-hover:text-[#1456f0] transition-colors">
+                  <h3 className="text-lg lg:text-xl font-bold text-fg-brand-navy font-display group-hover:text-brand-fg transition-colors">
                     Patient Feedback
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#64748b] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-fg-muted-alt2 mt-1.5 leading-relaxed line-clamp-2">
                     Share your clinic visit experience and ratings (Coming Soon).
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm font-bold text-[#1456f0] group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-line-subtle text-xs sm:text-sm font-bold text-brand-fg group-hover:translate-x-1 transition-transform">
                   <span>Give Feedback</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
@@ -4531,29 +4531,29 @@ export const AvatarReceptionView: React.FC = () => {
               {/* 4. Get Directions (Wayfinding) */}
               <button
                 onClick={() => handleOpenDirections()}
-                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-white/90 via-white/75 to-blue-50/60 hover:from-white hover:to-blue-50/90 backdrop-blur-xl border-2 border-blue-200 hover:border-[#1456f0] shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
+                className="group text-left p-5 lg:p-6 rounded-3xl bg-gradient-to-br from-surface/90 via-surface/75 to-primary-50/60 hover:from-surface hover:to-primary-50/90 backdrop-blur-xl border-2 border-primary-200 hover:border-brand shadow-[0_12px_32px_rgba(20,86,240,0.12)] hover:shadow-[0_18px_44px_rgba(20,86,240,0.22)] hover:-translate-y-1 active:translate-y-0 transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden min-h-[var(--touch,60px)]"
               >
-                <div className="absolute top-0 right-0 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
+                <div className="absolute top-0 right-0 w-28 h-28 bg-primary-500/10 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-500 -mr-6 -mt-6" />
 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-lg shadow-primary-500/30 group-hover:scale-110 transition-transform duration-300">
                       <Navigation className="w-6 h-6" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100/80 text-blue-800 text-[11px] font-bold tracking-wide uppercase border border-blue-200/60">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary-100/80 text-primary-fg-800 text-[11px] font-bold tracking-wide uppercase border border-primary-200/60">
                       Wayfinding
                     </span>
                   </div>
 
-                  <h3 className="text-lg lg:text-xl font-bold text-[#181e25] font-display group-hover:text-[#1456f0] transition-colors">
+                  <h3 className="text-lg lg:text-xl font-bold text-fg-brand-navy font-display group-hover:text-brand-fg transition-colors">
                     Get Directions
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#64748b] mt-1.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs sm:text-sm text-fg-muted-alt2 mt-1.5 leading-relaxed line-clamp-2">
                     Browse doctor rooms, pharmacy, labs, restrooms, and facility directions.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-slate-100 text-xs sm:text-sm font-bold text-[#1456f0] group-hover:translate-x-1 transition-transform">
+                <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-line-subtle text-xs sm:text-sm font-bold text-brand-fg group-hover:translate-x-1 transition-transform">
                   <span>Browse Locations</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
@@ -4561,9 +4561,9 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Bottom Quick Help Notice */}
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-white/60 border border-slate-200/80 text-sm text-slate-600">
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-surface/60 border border-line/80 text-sm text-fg-tertiary">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-blue-600" />
+                <ShieldCheck className="w-4 h-4 text-primary-fg-600" />
                 <span>Need assistance? Tap <strong>Call Staff</strong> in the right sidebar anytime.</span>
               </div>
             </div>
@@ -4588,34 +4588,34 @@ export const AvatarReceptionView: React.FC = () => {
 
               {/* Top-Left State Badge */}
               <div className="absolute top-4 left-4 z-30 pointer-events-none">
-                <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-xl border border-white/20 text-white text-xs font-semibold shadow-lg">
+                <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emphasis/80 backdrop-blur-xl border border-line-on-emphasis/20 text-fg-on-emphasis text-xs font-semibold shadow-lg">
                   {facePhase === 'idle' && (
                     <>
-                      <Camera className="w-3.5 h-3.5 text-blue-400" />
+                      <Camera className="w-3.5 h-3.5 text-primary-fg-400" />
                       <span>{currentLanguage === 'en' ? 'Ready' : 'तैयार'}</span>
                     </>
                   )}
                   {facePhase === 'starting' && (
                     <>
-                      <Clock className="w-3.5 h-3.5 text-blue-400 animate-spin" />
+                      <Clock className="w-3.5 h-3.5 text-primary-fg-400 animate-spin" />
                       <span>{currentLanguage === 'en' ? 'Starting' : 'प्रारंभ'}</span>
                     </>
                   )}
                   {facePhase === 'scanning' && (
                     <>
-                      <ScanFace className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+                      <ScanFace className="w-3.5 h-3.5 text-primary-fg-400 animate-pulse" />
                       <span>{currentLanguage === 'en' ? 'Scanning' : 'स्कैनिंग'}</span>
                     </>
                   )}
                   {facePhase === 'success' && (
                     <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-400" />
                       <span>{currentLanguage === 'en' ? 'Verified' : 'सत्यापित'}</span>
                     </>
                   )}
                   {facePhase === 'no_match' && (
                     <>
-                      <AlertCircle className="w-3.5 h-3.5 text-slate-300" />
+                      <AlertCircle className="w-3.5 h-3.5 text-fg-faint" />
                       <span>{currentLanguage === 'en' ? 'Try again' : 'पुनः प्रयास'}</span>
                     </>
                   )}
@@ -4627,14 +4627,14 @@ export const AvatarReceptionView: React.FC = () => {
                 <div
                   className={`py-1.5 px-4 rounded-full text-center border backdrop-blur-xl shadow-lg flex items-center gap-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                     isAligned || facePhase === 'success'
-                      ? 'bg-emerald-950/85 border-emerald-400/40 text-emerald-300 shadow-emerald-500/20'
-                      : 'bg-slate-900/85 border-white/20 text-white'
+                      ? 'bg-success-950/85 border-success-400/40 text-success-fg-300 shadow-success-500/20'
+                      : 'bg-emphasis/85 border-line-on-emphasis/20 text-fg-on-emphasis'
                   }`}
                 >
                   {isAligned || facePhase === 'success' ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-400 shrink-0" />
                   ) : (
-                    <Eye className="w-3.5 h-3.5 text-[#38bdf8] animate-pulse shrink-0" />
+                    <Eye className="w-3.5 h-3.5 text-info-fg-400-alt animate-pulse shrink-0" />
                   )}
                   <span>{dynamicHintText}</span>
                 </div>
@@ -4646,22 +4646,22 @@ export const AvatarReceptionView: React.FC = () => {
                   {/* 4 Crisp Corner Brackets exactly on guide box corners */}
                   <div
                     className={`absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] rounded-tl-xl transition-colors duration-200 ${
-                      isAligned || facePhase === 'success' ? 'border-[#10b981]' : 'border-[#3b82f6]'
+                      isAligned || facePhase === 'success' ? 'border-success-500-alt' : 'border-primary-500-alt'
                     }`}
                   />
                   <div
                     className={`absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] rounded-tr-xl transition-colors duration-200 ${
-                      isAligned || facePhase === 'success' ? 'border-[#10b981]' : 'border-[#3b82f6]'
+                      isAligned || facePhase === 'success' ? 'border-success-500-alt' : 'border-primary-500-alt'
                     }`}
                   />
                   <div
                     className={`absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] rounded-bl-xl transition-colors duration-200 ${
-                      isAligned || facePhase === 'success' ? 'border-[#10b981]' : 'border-[#3b82f6]'
+                      isAligned || facePhase === 'success' ? 'border-success-500-alt' : 'border-primary-500-alt'
                     }`}
                   />
                   <div
                     className={`absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] rounded-br-xl transition-colors duration-200 ${
-                      isAligned || facePhase === 'success' ? 'border-[#10b981]' : 'border-[#3b82f6]'
+                      isAligned || facePhase === 'success' ? 'border-success-500-alt' : 'border-primary-500-alt'
                     }`}
                   />
 
@@ -4669,10 +4669,10 @@ export const AvatarReceptionView: React.FC = () => {
                   <div
                     className={`w-full h-full border-[3px] border-dashed transition-all duration-200 relative flex items-center justify-center ${
                       isAligned || facePhase === 'success'
-                        ? 'border-[#10b981] shadow-[0_0_24px_rgba(16,185,129,0.50),0_0_0_9999px_rgba(24,30,37,0.45)]'
+                        ? 'border-success-500-alt shadow-[0_0_24px_rgba(16,185,129,0.50),0_0_0_9999px_rgba(24,30,37,0.45)]'
                         : facePhase === 'no_match'
-                        ? 'border-blue-400 shadow-[0_0_0_9999px_rgba(24,30,37,0.45)]'
-                        : 'border-[#3b82f6] shadow-[0_0_0_9999px_rgba(24,30,37,0.45)]'
+                        ? 'border-primary-400 shadow-[0_0_0_9999px_rgba(24,30,37,0.45)]'
+                        : 'border-primary-500-alt shadow-[0_0_0_9999px_rgba(24,30,37,0.45)]'
                     }`}
                     style={{ borderRadius: '50% / 45%' }}
                   >
@@ -4680,20 +4680,20 @@ export const AvatarReceptionView: React.FC = () => {
                     {facePhase === 'scanning' && (
                       <>
                         <div
-                          className="absolute inset-0 border-2 border-sky-400/60 animate-pulse shadow-[0_0_20px_rgba(56,189,248,0.5)]"
+                          className="absolute inset-0 border-2 border-info-400/60 animate-pulse shadow-[0_0_20px_rgba(56,189,248,0.5)]"
                           style={{ borderRadius: '50% / 45%' }}
                         />
-                        <div className="absolute left-6 right-6 h-1 bg-gradient-to-r from-transparent via-[#38bdf8] to-transparent shadow-[0_0_16px_#38bdf8] animate-pulse" />
+                        <div className="absolute left-6 right-6 h-1 bg-gradient-to-r from-transparent via-info-400-alt to-transparent shadow-[0_0_16px_#38bdf8] animate-pulse" />
                       </>
                     )}
 
                     {/* Starting Phase: 3-2-1 Countdown */}
                     {facePhase === 'starting' && (
                       <div className="flex flex-col items-center justify-center animate-in zoom-in-75 duration-200 pointer-events-auto">
-                        <span className="text-7xl lg:text-8xl font-black font-display text-white drop-shadow-[0_8px_24px_rgba(24,30,37,0.8)] animate-pulse">
+                        <span className="text-7xl lg:text-8xl font-black font-display text-fg-on-emphasis drop-shadow-[0_8px_24px_rgba(24,30,37,0.8)] animate-pulse">
                           {countdown}
                         </span>
-                        <span className="text-xs font-semibold uppercase tracking-widest text-blue-300 mt-2">
+                        <span className="text-xs font-semibold uppercase tracking-widest text-primary-fg-300 mt-2">
                           {currentLanguage === 'en' ? 'Starting scan...' : 'स्कैन प्रारंभ...'}
                         </span>
                       </div>
@@ -4701,21 +4701,21 @@ export const AvatarReceptionView: React.FC = () => {
 
                     {/* Success Phase Indicator inside oval */}
                     {facePhase === 'success' && (
-                      <div className="flex flex-col items-center justify-center bg-emerald-950/85 backdrop-blur-md rounded-3xl p-6 border border-emerald-400/40 animate-in zoom-in-90 duration-300 pointer-events-auto shadow-2xl max-w-xs mx-4">
-                        <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/50 flex items-center justify-center mb-2">
+                      <div className="flex flex-col items-center justify-center bg-success-950/85 backdrop-blur-md rounded-3xl p-6 border border-success-400/40 animate-in zoom-in-90 duration-300 pointer-events-auto shadow-2xl max-w-xs mx-4">
+                        <div className="w-16 h-16 rounded-full bg-success-500/20 text-success-fg-400 border border-success-400/50 flex items-center justify-center mb-2">
                           <CheckCircle2 className="w-9 h-9" />
                         </div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-900/60 px-3 py-1 rounded-full border border-emerald-400/30">
+                        <span className="text-xs font-bold uppercase tracking-wider text-success-fg-300 bg-success-900/60 px-3 py-1 rounded-full border border-success-400/30">
                           {currentLanguage === 'en'
                             ? `Verified ${(faceConfidence * 100).toFixed(0)}% Match`
                             : `सत्यापित ${(faceConfidence * 100).toFixed(0)}% मिलान`}
                         </span>
-                        <h3 className="text-xl font-bold text-white font-display mt-2 text-center">
+                        <h3 className="text-xl font-bold text-fg-on-emphasis font-display mt-2 text-center">
                           {currentLanguage === 'en'
                             ? `Hi ${matchedCandidateName}, is this you?`
                             : `नमस्ते ${matchedCandidateName}, क्या यह आप हैं?`}
                         </h3>
-                        <p className="text-xs text-emerald-100/80 mt-0.5 text-center">
+                        <p className="text-xs text-success-fg-100/80 mt-0.5 text-center">
                           {currentLanguage === 'en'
                             ? 'Confirm identity to view clinic details'
                             : 'विवरण देखने के लिए पहचान की पुष्टि करें'}
@@ -4723,14 +4723,14 @@ export const AvatarReceptionView: React.FC = () => {
                         <div className="flex items-center gap-3 mt-4 w-full">
                           <button
                             onClick={handleFaceConfirmYes}
-                            className="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] text-white text-sm font-bold shadow-lg hover:shadow-blue-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[48px]"
+                            className="flex-1 py-3 px-4 rounded-full bg-gradient-to-r from-brand to-primary-600-alt text-fg-on-emphasis text-sm font-bold shadow-lg hover:shadow-primary-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[48px]"
                           >
                             <Check className="w-4 h-4" />
                             <span>{currentLanguage === 'en' ? "Yes, that's me" : 'हाँ, यह मैं हूँ'}</span>
                           </button>
                           <button
                             onClick={handleFaceConfirmNo}
-                            className="px-4 py-3 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-sm font-semibold backdrop-blur-sm transition-all cursor-pointer min-h-[48px]"
+                            className="px-4 py-3 rounded-full bg-fg-on-emphasis/15 hover:bg-fg-on-emphasis/25 border border-line-on-emphasis/20 text-fg-on-emphasis text-sm font-semibold backdrop-blur-sm transition-all cursor-pointer min-h-[48px]"
                           >
                             {currentLanguage === 'en' ? 'No' : 'नहीं'}
                           </button>
@@ -4740,14 +4740,14 @@ export const AvatarReceptionView: React.FC = () => {
 
                     {/* No Match Phase inside oval */}
                     {facePhase === 'no_match' && (
-                      <div className="flex flex-col items-center justify-center bg-slate-900/90 backdrop-blur-md rounded-3xl p-6 border border-blue-400/40 text-center max-w-xs animate-in zoom-in-90 duration-300 pointer-events-auto shadow-2xl mx-4">
-                        <div className="w-14 h-14 rounded-full bg-blue-500/20 text-blue-400 border border-blue-400/40 flex items-center justify-center mb-2">
+                      <div className="flex flex-col items-center justify-center bg-emphasis/90 backdrop-blur-md rounded-3xl p-6 border border-primary-400/40 text-center max-w-xs animate-in zoom-in-90 duration-300 pointer-events-auto shadow-2xl mx-4">
+                        <div className="w-14 h-14 rounded-full bg-primary-500/20 text-primary-fg-400 border border-primary-400/40 flex items-center justify-center mb-2">
                           <AlertCircle className="w-7 h-7" />
                         </div>
-                        <h4 className="text-base font-bold text-white font-display">
+                        <h4 className="text-base font-bold text-fg-on-emphasis font-display">
                           {currentLanguage === 'en' ? 'No match found' : 'कोई मिलान नहीं मिला'}
                         </h4>
-                        <p className="text-xs text-slate-300 mt-1">
+                        <p className="text-xs text-fg-faint mt-1">
                           {faceAttempts >= 3
                             ? currentLanguage === 'en'
                               ? 'Multiple attempts reached. Please use phone number check-in.'
@@ -4835,19 +4835,19 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'FACE_CONFIRM' && (
           <div className="flex-1 flex flex-col justify-center items-center py-4">
-            <div className="max-w-md w-full bg-white rounded-3xl border-2 border-emerald-200 p-6 shadow-lg space-y-4 text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <div className="max-w-md w-full bg-surface rounded-3xl border-2 border-success-200 p-6 shadow-lg space-y-4 text-center">
+              <div className="w-16 h-16 rounded-full bg-success-50 text-success-fg-600 border border-success-200 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                <span className="text-xs font-bold uppercase tracking-wider text-success-fg-700 bg-success-50 px-3 py-1 rounded-full border border-success-200">
                   Match Confidence: {(faceConfidence * 100).toFixed(0)}%
                 </span>
-                <h3 className="text-xl font-bold text-[#222222] font-display pt-2">
+                <h3 className="text-xl font-bold text-fg-display font-display pt-2">
                   Hi {matchedCandidateName}, is this you?
                 </h3>
-                <p className="text-sm text-[#64748b]">
+                <p className="text-sm text-fg-muted-alt2">
                   For clinical privacy, details will only be displayed after you confirm.
                 </p>
               </div>
@@ -4855,7 +4855,7 @@ export const AvatarReceptionView: React.FC = () => {
               <div className="flex items-center gap-3 pt-4">
                 <button
                   onClick={handleFaceConfirmYes}
-                  className="flex-1 py-3.5 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[var(--touch,60px)]"
+                  className="flex-1 py-3.5 rounded-full bg-gradient-to-r from-brand to-primary-600-alt text-fg-on-emphasis text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[var(--touch,60px)]"
                 >
                   <Check className="w-4 h-4" />
                   <span>Yes, that's me</span>
@@ -4865,7 +4865,7 @@ export const AvatarReceptionView: React.FC = () => {
                     setScreen('VERIFY_CHOICE');
                     setSelectedPatient(null);
                   }}
-                  className="flex-1 py-3.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 transition-colors cursor-pointer min-h-[var(--touch,60px)]"
+                  className="flex-1 py-3.5 rounded-full bg-surface hover:bg-surface-subtle border border-line text-sm font-semibold text-fg-secondary transition-colors cursor-pointer min-h-[var(--touch,60px)]"
                 >
                   No, not me
                 </button>
@@ -4881,21 +4881,21 @@ export const AvatarReceptionView: React.FC = () => {
           <div className="flex-1 flex flex-col justify-between max-w-md mx-auto w-full py-2">
             <div className="flex-1 flex flex-col justify-center">
               <div className="mb-3">
-                <label className="block text-sm font-semibold text-[#64748b] uppercase tracking-wider mb-1">
+                <label className="block text-sm font-semibold text-fg-muted-alt2 uppercase tracking-wider mb-1">
                   {currentLanguage === 'en'
                     ? 'Enter Mobile Phone Number'
                     : 'मोबाइल फ़ोन नंबर दर्ज करें'}
                 </label>
-                <div className="h-[var(--touch,60px)] min-h-[56px] px-4 rounded-2xl bg-white border-2 border-[#e2e8f0] focus-within:border-[#1456f0] flex items-center justify-between shadow-2xs">
-                  <span className="text-xl font-mono font-bold text-[#222222] tracking-wider">
+                <div className="h-[var(--touch,60px)] min-h-[56px] px-4 rounded-2xl bg-surface border-2 border-line focus-within:border-brand flex items-center justify-between shadow-2xs">
+                  <span className="text-xl font-mono font-bold text-fg-display tracking-wider">
                     {phoneNumber || (
-                      <span className="text-slate-300 font-normal">e.g. 9876543210</span>
+                      <span className="text-fg-faint font-normal">e.g. 9876543210</span>
                     )}
                   </span>
                   {phoneNumber && (
                     <button
                       onClick={() => setPhoneNumber('')}
-                      className="text-slate-400 hover:text-slate-700 p-1"
+                      className="text-fg-subtle hover:text-fg-secondary p-1"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -4909,7 +4909,7 @@ export const AvatarReceptionView: React.FC = () => {
                   <button
                     key={val}
                     onClick={() => handleKeypadPress(val)}
-                    className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-white border border-[#e2e8f0] hover:bg-blue-50/50 hover:border-blue-300 text-2xl font-bold text-[#222222] shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
+                    className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-surface border border-line hover:bg-primary-50/50 hover:border-primary-300 text-2xl font-bold text-fg-display shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
                   >
                     {val === 'BACK' ? '⌫' : val === 'CLEAR' ? 'C' : val}
                   </button>
@@ -4918,7 +4918,7 @@ export const AvatarReceptionView: React.FC = () => {
             </div>
 
             {/* Same dock buttons on Phone screen */}
-            <div className="flex flex-col gap-2 p-2 rounded-[32px] bg-white/72 backdrop-blur-[16px] backdrop-saturate-[160%] border border-[#e2e8f0] border-t-white/90 shadow-[0_16px_40px_rgba(24,30,37,0.18)] mt-3">
+            <div className="flex flex-col gap-2 p-2 rounded-[32px] bg-surface/72 backdrop-blur-[16px] backdrop-saturate-[160%] border border-line border-t-line-on-emphasis/90 shadow-[0_16px_40px_rgba(24,30,37,0.18)] mt-3">
               <button
                 className="dock-btn dock-primary"
                 onClick={handleSendOtp}
@@ -4946,10 +4946,10 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'OTP' && (
           <div className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-2 text-center">
-            <p className="text-sm text-[#64748b] mb-1 font-medium">
-              Enter 4-digit code sent to <span className="font-semibold text-slate-800">{phoneNumber}</span>
+            <p className="text-sm text-fg-muted-alt2 mb-1 font-medium">
+              Enter 4-digit code sent to <span className="font-semibold text-fg-soft">{phoneNumber}</span>
             </p>
-            <span className="text-xs font-bold text-[#1456f0] bg-blue-50 px-3 py-0.5 rounded-full inline-block mx-auto mb-3 border border-blue-200">
+            <span className="text-xs font-bold text-brand-fg bg-primary-50 px-3 py-0.5 rounded-full inline-block mx-auto mb-3 border border-primary-200">
               Demo Mode: Enter 1 2 3 4
             </span>
 
@@ -4958,12 +4958,12 @@ export const AvatarReceptionView: React.FC = () => {
               {[0, 1, 2, 3].map((idx) => (
                 <div
                   key={idx}
-                  className={`w-14 h-[var(--touch,60px)] min-h-[56px] rounded-2xl bg-white border-2 flex items-center justify-center text-2xl font-mono font-bold shadow-2xs ${
+                  className={`w-14 h-[var(--touch,60px)] min-h-[56px] rounded-2xl bg-surface border-2 flex items-center justify-center text-2xl font-mono font-bold shadow-2xs ${
                     otp.length === idx
-                      ? 'border-[#1456f0] ring-2 ring-blue-500/20'
+                      ? 'border-brand ring-2 ring-primary-500/20'
                       : otp.length > idx
-                      ? 'border-emerald-500 text-emerald-700'
-                      : 'border-[#e2e8f0] text-slate-300'
+                      ? 'border-success-500 text-success-fg-700'
+                      : 'border-line text-fg-faint'
                   }`}
                 >
                   {otp[idx] || '•'}
@@ -4977,7 +4977,7 @@ export const AvatarReceptionView: React.FC = () => {
                 <button
                   key={val}
                   onClick={() => handleOtpPress(val)}
-                  className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-white border border-[#e2e8f0] hover:bg-blue-50/50 hover:border-blue-300 text-2xl font-bold text-[#222222] shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
+                  className="h-[var(--touch,60px)] min-h-[56px] rounded-xl bg-surface border border-line hover:bg-primary-50/50 hover:border-primary-300 text-2xl font-bold text-fg-display shadow-2xs transition-colors cursor-pointer flex items-center justify-center font-display"
                 >
                   {val === 'BACK' ? '⌫' : val === 'CLEAR' ? 'C' : val}
                 </button>
@@ -4991,7 +4991,7 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'PATIENT_PICK' && (
           <div className="flex-1 flex flex-col justify-center max-w-lg mx-auto w-full py-2 space-y-3">
-            <p className="text-sm text-[#64748b] text-center mb-2 font-medium">
+            <p className="text-sm text-fg-muted-alt2 text-center mb-2 font-medium">
               Multiple family members share this number. Please select who is checking in:
             </p>
             <div className="space-y-2">
@@ -4999,20 +4999,20 @@ export const AvatarReceptionView: React.FC = () => {
                 <button
                   key={pat.id}
                   onClick={() => handleSelectFamilyPatient(pat)}
-                  className="w-full p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-[#1456f0] hover:bg-blue-50/30 flex items-center justify-between text-left transition-all cursor-pointer shadow-2xs min-h-[var(--touch,60px)]"
+                  className="w-full p-4 rounded-2xl bg-surface border-2 border-line hover:border-brand hover:bg-primary-50/30 flex items-center justify-between text-left transition-all cursor-pointer shadow-2xs min-h-[var(--touch,60px)]"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-blue-100 text-[#1456f0] font-bold flex items-center justify-center font-display text-base">
+                    <div className="w-11 h-11 rounded-xl bg-primary-100 text-brand-fg font-bold flex items-center justify-center font-display text-base">
                       {pat.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <h4 className="text-base font-bold text-[#222222] font-display">{pat.name}</h4>
-                      <p className="text-sm text-slate-500">
+                      <h4 className="text-base font-bold text-fg-display font-display">{pat.name}</h4>
+                      <p className="text-sm text-fg-muted">
                         Age: {pat.age || '—'} • Gender: {pat.gender || '—'} • {pat.relation || 'Self'}
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-400" />
+                  <ChevronRight className="w-5 h-5 text-fg-subtle" />
                 </button>
               ))}
             </div>
@@ -5026,62 +5026,62 @@ export const AvatarReceptionView: React.FC = () => {
           <div className="flex-1 flex flex-col justify-between max-w-[680px] mx-auto w-full py-2 space-y-3.5 animate-in fade-in duration-200">
             <div className="flex flex-col space-y-3.5 flex-1 justify-center">
               {/* Card 1: Patient Profile & Identity */}
-              <div className="bg-white/90 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,30,37,0.05)] flex items-center justify-between">
+              <div className="bg-surface/90 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-line/90 p-5 sm:p-6 shadow-[0_4px_20px_rgba(24,30,37,0.05)] flex items-center justify-between">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-display block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-fg-subtle font-display block">
                     Patient Profile
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
+                  <h3 className="text-xl sm:text-2xl font-bold text-fg font-display">
                     {visitSummary.patient.name}
                   </h3>
-                  <p className="text-sm text-slate-600">
-                    {visitSummary.patient.age} yrs • {visitSummary.patient.gender} • Mobile: <span className="font-mono text-slate-800 font-semibold">{visitSummary.patient.maskedPhone}</span>
+                  <p className="text-sm text-fg-tertiary">
+                    {visitSummary.patient.age} yrs • {visitSummary.patient.gender} • Mobile: <span className="font-mono text-fg-soft font-semibold">{visitSummary.patient.maskedPhone}</span>
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 inline-block">
+                  <span className="font-mono text-xs font-semibold text-fg-muted bg-surface-muted px-3 py-1 rounded-full border border-line inline-block">
                     ID: {visitSummary.patient.id}
                   </span>
                 </div>
               </div>
 
               {/* Card 2: Scheduled Appointment & Doctor */}
-              <div className="bg-white/90 backdrop-blur-md rounded-2xl sm:rounded-3xl border-2 border-blue-200/90 p-5 sm:p-6 shadow-[0_4px_20px_rgba(20,86,240,0.06)] flex items-center justify-between">
+              <div className="bg-surface/90 backdrop-blur-md rounded-2xl sm:rounded-3xl border-2 border-primary-200/90 p-5 sm:p-6 shadow-[0_4px_20px_rgba(20,86,240,0.06)] flex items-center justify-between">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-600 font-display block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-600 font-display block">
                     Scheduled Appointment
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-blue-950 font-display">
+                  <h3 className="text-xl sm:text-2xl font-bold text-primary-fg-950 font-display">
                     {visitSummary.appointment.serviceName}
                   </h3>
-                  <p className="text-sm text-slate-700 font-medium">
+                  <p className="text-sm text-fg-secondary font-medium">
                     {visitSummary.appointment.providerName} • {visitSummary.appointment.date} @ {visitSummary.appointment.time}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-success-fg-700 bg-success-50 px-3 py-1 rounded-full border border-success-200">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />
                     Confirmed
                   </span>
                 </div>
               </div>
 
               {/* Card 3: Clinic Station, Room & Directions */}
-              <div className="bg-gradient-to-br from-blue-50/80 via-blue-100/40 to-indigo-50/50 rounded-2xl sm:rounded-3xl border-2 border-blue-200 p-5 sm:p-6 shadow-[0_4px_20px_rgba(20,86,240,0.06)] flex items-center justify-between">
+              <div className="bg-gradient-to-br from-primary-50/80 via-primary-100/40 to-accent-indigo-50/50 rounded-2xl sm:rounded-3xl border-2 border-primary-200 p-5 sm:p-6 shadow-[0_4px_20px_rgba(20,86,240,0.06)] flex items-center justify-between">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-700 font-display block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 font-display block">
                     Station & Room Assignment
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-blue-950 font-display">
+                  <h3 className="text-xl sm:text-2xl font-bold text-primary-fg-950 font-display">
                     {visitSummary.room.roomName}
                   </h3>
-                  <p className="text-sm text-slate-700">
+                  <p className="text-sm text-fg-secondary">
                     {visitSummary.room.floorWing} • 📍 {visitSummary.room.directions}
                   </p>
                 </div>
                 <div className="text-right shrink-0 ml-4">
-                  <span className="text-xs font-semibold text-slate-500 block">Est. Wait</span>
-                  <span className="text-lg font-bold text-blue-700 font-mono">~{visitSummary.room.estimatedWaitMin} min</span>
+                  <span className="text-xs font-semibold text-fg-muted block">Est. Wait</span>
+                  <span className="text-lg font-bold text-primary-fg-700 font-mono">~{visitSummary.room.estimatedWaitMin} min</span>
                 </div>
               </div>
             </div>
@@ -5090,14 +5090,14 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="flex items-center gap-3 pt-2">
               <button
                 onClick={handleConfirmCheckin}
-                className="flex-1 h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Check className="w-5 h-5" />
                 <span>Confirm check-in & Print Token</span>
               </button>
               <button
                 onClick={handleResetSession}
-                className="px-8 h-14 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+                className="px-8 h-14 rounded-full bg-surface hover:bg-surface-subtle border-2 border-line hover:border-line-strong text-sm font-semibold text-fg-secondary transition-colors cursor-pointer"
               >
                 Not me
               </button>
@@ -5113,43 +5113,43 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'BILLING' && selectedInvoiceForQr && (
           <div className="flex-1 flex flex-col justify-between max-w-[680px] mx-auto w-full py-2 animate-in fade-in duration-200 min-h-0">
-            <div className="bg-white/95 backdrop-blur-xl rounded-3xl border-2 border-blue-200/90 p-5 sm:p-6 shadow-xl space-y-4 sm:space-y-5 my-auto overflow-y-auto max-h-[calc(100vh-180px)]">
+            <div className="bg-surface/95 backdrop-blur-xl rounded-3xl border-2 border-primary-200/90 p-5 sm:p-6 shadow-xl space-y-4 sm:space-y-5 my-auto overflow-y-auto max-h-[calc(100vh-180px)]">
               {/* Header inside card */}
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-line-subtle">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                    <span className="text-xs font-bold text-primary-fg-700 uppercase tracking-wider bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-200">
                       Touchless QR Settlement
                     </span>
                     {isQrPaid || selectedInvoiceForQr.status === 'paid' ? (
-                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-xs font-bold text-success-fg-700 bg-success-50 px-2.5 py-0.5 rounded-full border border-success-200 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />
                         Paid & Reconciled
                       </span>
                     ) : (
-                      <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                      <span className="text-xs font-bold text-warning-fg-700 bg-warning-50 px-2.5 py-0.5 rounded-full border border-warning-200">
                         Payment Pending
                       </span>
                     )}
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-display">
+                  <h3 className="text-xl sm:text-2xl font-extrabold text-fg font-display">
                     {selectedInvoiceForQr.invoiceNumber}
                   </h3>
-                  <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-                    <span>Patient: <strong className="text-slate-800">{selectedPatient?.name || selectedInvoiceForQr.clientName || 'Patient'}</strong></span>
+                  <p className="text-xs text-fg-muted flex flex-wrap items-center gap-2">
+                    <span>Patient: <strong className="text-fg-soft">{selectedPatient?.name || selectedInvoiceForQr.clientName || 'Patient'}</strong></span>
                     {selectedInvoiceForQr.dueDate && <span>• Due: {selectedInvoiceForQr.dueDate}</span>}
                   </p>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle block">
                     {isQrPaid || selectedInvoiceForQr.status === 'paid' ? 'Total Settled' : 'Balance Due'}
                   </span>
-                  <span className={`text-2xl sm:text-3xl font-extrabold font-mono ${isQrPaid || selectedInvoiceForQr.status === 'paid' ? 'text-emerald-600' : 'text-blue-600'}`}>
+                  <span className={`text-2xl sm:text-3xl font-extrabold font-mono ${isQrPaid || selectedInvoiceForQr.status === 'paid' ? 'text-success-fg-600' : 'text-primary-fg-600'}`}>
                     ${(selectedInvoiceForQr.balanceDue ?? selectedInvoiceForQr.amount).toFixed(2)}
                   </span>
                   {selectedInvoiceForQr.amountPaid !== undefined && selectedInvoiceForQr.amountPaid > 0 && !isQrPaid && selectedInvoiceForQr.status !== 'paid' && (
-                    <span className="text-[11px] text-slate-400 block">
+                    <span className="text-[11px] text-fg-subtle block">
                       Paid: ${selectedInvoiceForQr.amountPaid.toFixed(2)} / ${selectedInvoiceForQr.amount.toFixed(2)}
                     </span>
                   )}
@@ -5157,10 +5157,10 @@ export const AvatarReceptionView: React.FC = () => {
               </div>
 
               {/* QR Code and Instructions Section */}
-              <div className="flex flex-col sm:flex-row items-center gap-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-50/70 via-slate-50 to-indigo-50/50 border border-blue-100">
+              <div className="flex flex-col sm:flex-row items-center gap-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-primary-50/70 via-surface-subtle to-accent-indigo-50/50 border border-primary-100">
                 {/* QR Code Frame */}
                 <div className="relative group shrink-0 mx-auto sm:mx-0">
-                  <div className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] rounded-2xl bg-white p-3 border-2 border-slate-200 shadow-md flex items-center justify-center transition-transform duration-200 group-hover:scale-102">
+                  <div className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] rounded-2xl bg-surface p-3 border-2 border-line shadow-md flex items-center justify-center transition-transform duration-200 group-hover:scale-102">
                     {qrDataUrl ? (
                       <img
                         src={qrDataUrl}
@@ -5169,19 +5169,19 @@ export const AvatarReceptionView: React.FC = () => {
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center space-y-2">
-                        <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
-                        <span className="text-xs text-slate-400">Loading QR...</span>
+                        <RefreshCw className="w-8 h-8 animate-spin text-primary-fg-600" />
+                        <span className="text-xs text-fg-subtle">Loading QR...</span>
                       </div>
                     )}
                   </div>
 
                   {(isQrPaid || selectedInvoiceForQr.status === 'paid') && (
-                    <div className="absolute inset-0 bg-white/95 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center text-center p-3 animate-in zoom-in-95 duration-200">
-                      <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-1">
+                    <div className="absolute inset-0 bg-surface/95 backdrop-blur-xs rounded-2xl flex flex-col items-center justify-center text-center p-3 animate-in zoom-in-95 duration-200">
+                      <div className="w-12 h-12 rounded-full bg-success-100 text-success-fg-600 flex items-center justify-center mb-1">
                         <CheckCircle2 className="w-7 h-7" />
                       </div>
-                      <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Settled & Paid</span>
-                      <span className="text-[11px] text-slate-500 font-mono mt-0.5">MantraAssist Synced</span>
+                      <span className="text-xs font-bold text-success-fg-700 uppercase tracking-wider">Settled & Paid</span>
+                      <span className="text-[11px] text-fg-muted font-mono mt-0.5">MantraAssist Synced</span>
                     </div>
                   )}
                 </div>
@@ -5189,12 +5189,12 @@ export const AvatarReceptionView: React.FC = () => {
                 {/* Instructions & Quick Actions */}
                 <div className="flex-1 space-y-2.5 text-left w-full">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                      <QrCode className="w-4 h-4 text-blue-600" />
+                    <h4 className="text-sm font-bold text-fg-soft flex items-center gap-1.5">
+                      <QrCode className="w-4 h-4 text-primary-fg-600" />
                       <span>Instant Mobile Checkout</span>
                     </h4>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      Point any mobile camera or payment app at the screen to settle invoice <strong className="font-mono text-slate-800">{selectedInvoiceForQr.invoiceNumber}</strong> touchlessly.
+                    <p className="text-xs text-fg-tertiary mt-1 leading-relaxed">
+                      Point any mobile camera or payment app at the screen to settle invoice <strong className="font-mono text-fg-soft">{selectedInvoiceForQr.invoiceNumber}</strong> touchlessly.
                     </p>
                   </div>
 
@@ -5203,7 +5203,7 @@ export const AvatarReceptionView: React.FC = () => {
                     {['GPay', 'PhonePe', 'Paytm', 'BHIM UPI', 'Apple Pay', 'Banking Apps'].map((app) => (
                       <span
                         key={app}
-                        className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-600 shadow-2xs"
+                        className="px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] font-semibold text-fg-tertiary shadow-2xs"
                       >
                         {app}
                       </span>
@@ -5223,9 +5223,9 @@ export const AvatarReceptionView: React.FC = () => {
                         toast.success('Payment URI copied to clipboard');
                         setTimeout(() => setQrCopied(false), 2000);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 transition-colors cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-subtle border border-line text-xs font-medium text-fg-secondary transition-colors cursor-pointer shadow-2xs"
                     >
-                      {qrCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
+                      {qrCopied ? <Check className="w-3.5 h-3.5 text-success-fg-600" /> : <Copy className="w-3.5 h-3.5 text-fg-subtle" />}
                       <span>{qrCopied ? 'URI Copied' : 'Copy Payment Link'}</span>
                     </button>
                   </div>
@@ -5235,14 +5235,14 @@ export const AvatarReceptionView: React.FC = () => {
               {/* Itemized charges summary */}
               {selectedInvoiceForQr.items && selectedInvoiceForQr.items.length > 0 && (
                 <div className="space-y-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle block">
                     Itemized Services & Consultation:
                   </span>
-                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 overflow-hidden bg-slate-50/60 text-xs">
+                  <div className="divide-y divide-line-subtle rounded-xl border border-line-subtle overflow-hidden bg-surface-subtle/60 text-xs">
                     {selectedInvoiceForQr.items.map((it, idx) => (
                       <div key={idx} className="p-2.5 flex items-center justify-between">
-                        <span className="font-medium text-slate-700">{it.description}</span>
-                        <span className="font-mono font-bold text-slate-900">${(it.total || it.unitPrice || 0).toFixed(2)}</span>
+                        <span className="font-medium text-fg-secondary">{it.description}</span>
+                        <span className="font-mono font-bold text-fg">${(it.total || it.unitPrice || 0).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
@@ -5261,7 +5261,7 @@ export const AvatarReceptionView: React.FC = () => {
                         selectedInvoiceForQr.balanceDue ?? selectedInvoiceForQr.amount
                       )
                     }
-                    className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 active:scale-99 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-success-600 to-accent-teal-600 hover:from-success-700 hover:to-accent-teal-700 text-fg-on-emphasis font-bold text-sm shadow-md shadow-success-600/20 active:scale-99 transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     {isProcessingQrPayment ? (
                       <>
@@ -5275,17 +5275,17 @@ export const AvatarReceptionView: React.FC = () => {
                       </>
                     )}
                   </button>
-                  <p className="text-[11px] text-center text-slate-400 mt-1.5">
+                  <p className="text-[11px] text-center text-fg-subtle mt-1.5">
                     Payment updates invoice status live in MantraAssist ledger and prints digital receipt.
                   </p>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1 animate-in fade-in duration-200">
-                  <span className="text-xs font-bold text-emerald-800 flex items-center justify-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="p-3.5 rounded-2xl bg-success-50 border border-success-200 text-center space-y-1 animate-in fade-in duration-200">
+                  <span className="text-xs font-bold text-success-fg-800 flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-success-fg-600" />
                     <span>Payment Received and Synchronized with MantraCare</span>
                   </span>
-                  <p className="text-[11px] text-emerald-700">
+                  <p className="text-[11px] text-success-fg-700">
                     Receipt #{selectedInvoiceForQr.invoiceNumber.replace(/[^0-9]/g, '').slice(-5) || '1001'} · All patient records updated.
                   </p>
                 </div>
@@ -5297,15 +5297,15 @@ export const AvatarReceptionView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedInvoiceForQr(null)}
-                className="flex-1 h-14 rounded-full bg-white/80 hover:bg-white backdrop-blur-xl border border-slate-200 text-slate-700 text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
+                className="flex-1 h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
               >
-                <ArrowLeft className="w-5 h-5 text-slate-500" />
+                <ArrowLeft className="w-5 h-5 text-fg-muted" />
                 <span>Back to All Bills</span>
               </button>
               <button
                 type="button"
                 onClick={handleResetSession}
-                className="px-6 h-14 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-md transition-colors cursor-pointer"
+                className="px-6 h-14 rounded-full bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-sm font-bold shadow-md transition-colors cursor-pointer"
               >
                 Return Home
               </button>
@@ -5318,25 +5318,25 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="flex flex-col space-y-3.5 flex-1 overflow-y-auto pr-1">
               {/* Patient Header Card */}
               {selectedPatient && (
-                <div className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-slate-200 p-5 shadow-xs flex items-center justify-between">
+                <div className="bg-surface/95 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-line p-5 shadow-xs flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-display block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle font-display block">
                       Patient Account
                     </span>
-                    <h3 className="text-xl font-bold text-slate-900 font-display">
+                    <h3 className="text-xl font-bold text-fg font-display">
                       {selectedPatient.name}
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      ID: <span className="font-mono font-semibold text-slate-700">{selectedPatient.id}</span>
+                    <p className="text-xs text-fg-muted">
+                      ID: <span className="font-mono font-semibold text-fg-secondary">{selectedPatient.id}</span>
                       {selectedPatient.phone && ` • Phone: ${selectedPatient.phone}`}
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-display block">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle font-display block">
                       Pending Invoices
                     </span>
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 mt-1">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-warning-50 text-warning-fg-700 border border-warning-200 mt-1">
                       {patientInvoices.filter((i) => i.status !== 'paid').length} Outstanding
                     </span>
                   </div>
@@ -5345,21 +5345,21 @@ export const AvatarReceptionView: React.FC = () => {
 
               {/* Invoices List Container */}
               {isLoadingInvoices ? (
-                <div className="bg-white/80 rounded-2xl border border-slate-200 p-12 flex flex-col items-center justify-center text-center space-y-3">
-                  <RefreshCw className="w-8 h-8 animate-spin text-blue-600" />
-                  <p className="text-sm font-semibold text-slate-600">
+                <div className="bg-surface/80 rounded-2xl border border-line p-12 flex flex-col items-center justify-center text-center space-y-3">
+                  <RefreshCw className="w-8 h-8 animate-spin text-primary-fg-600" />
+                  <p className="text-sm font-semibold text-fg-tertiary">
                     Synchronizing invoices with MantraAssist...
                   </p>
                 </div>
               ) : patientInvoices.length === 0 ? (
-                <div className="bg-white/90 rounded-3xl border border-slate-200 p-10 flex flex-col items-center justify-center text-center space-y-3">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <div className="bg-surface/90 rounded-3xl border border-line p-10 flex flex-col items-center justify-center text-center space-y-3">
+                  <div className="w-16 h-16 rounded-full bg-success-100 text-success-fg-600 flex items-center justify-center">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h4 className="text-lg font-bold text-slate-900 font-display">
+                  <h4 className="text-lg font-bold text-fg font-display">
                     All Bills Clear!
                   </h4>
-                  <p className="text-sm text-slate-500 max-w-sm">
+                  <p className="text-sm text-fg-muted max-w-sm">
                     No pending invoices found for this patient. All clinic visits and consultations are settled.
                   </p>
                 </div>
@@ -5372,25 +5372,25 @@ export const AvatarReceptionView: React.FC = () => {
                     return (
                       <div
                         key={inv.id}
-                        className={`rounded-2xl sm:rounded-3xl border-2 transition-all p-5 sm:p-6 bg-white/95 backdrop-blur-md shadow-xs ${
+                        className={`rounded-2xl sm:rounded-3xl border-2 transition-all p-5 sm:p-6 bg-surface/95 backdrop-blur-md shadow-xs ${
                           isPending
-                            ? 'border-blue-200/90 hover:border-blue-500 hover:shadow-md'
-                            : 'border-slate-200/80 opacity-90'
+                            ? 'border-primary-200/90 hover:border-primary-500 hover:shadow-md'
+                            : 'border-line/80 opacity-90'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="space-y-1.5 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200">
+                              <span className="font-mono text-sm font-bold text-fg bg-surface-muted px-2.5 py-0.5 rounded-lg border border-line">
                                 {inv.invoiceNumber}
                               </span>
                               {isPending ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-warning-50 text-warning-fg-700 border border-warning-200">
                                   Pending Payment
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-success-50 text-success-fg-700 border border-success-200">
+                                  <CheckCircle2 className="w-3 h-3 text-success-fg-600" />
                                   Paid & Settled
                                 </span>
                               )}
@@ -5398,33 +5398,33 @@ export const AvatarReceptionView: React.FC = () => {
 
                             {/* Items / Description */}
                             {inv.items && inv.items.length > 0 ? (
-                              <div className="text-sm text-slate-600 font-medium">
+                              <div className="text-sm text-fg-tertiary font-medium">
                                 {inv.items.map((it) => it.description).join(' • ')}
                               </div>
                             ) : (
-                              <div className="text-sm text-slate-600 font-medium">
+                              <div className="text-sm text-fg-tertiary font-medium">
                                 Clinical Consultation & Reception Services
                               </div>
                             )}
 
                             {/* Dates */}
-                            <div className="flex items-center gap-3 text-xs text-slate-400">
+                            <div className="flex items-center gap-3 text-xs text-fg-subtle">
                               {inv.issueDate && <span>Issued: {inv.issueDate}</span>}
                               {inv.dueDate && <span>Due: {inv.dueDate}</span>}
                             </div>
                           </div>
 
                           {/* Amounts & Pay Button */}
-                          <div className="flex items-center sm:flex-col sm:items-end justify-between gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                          <div className="flex items-center sm:flex-col sm:items-end justify-between gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-line-subtle">
                             <div className="text-left sm:text-right">
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle block">
                                 Balance Due
                               </span>
-                              <span className={`text-xl sm:text-2xl font-bold font-mono ${isPending ? 'text-blue-600' : 'text-slate-500'}`}>
+                              <span className={`text-xl sm:text-2xl font-bold font-mono ${isPending ? 'text-primary-fg-600' : 'text-fg-muted'}`}>
                                 ${balance.toFixed(2)}
                               </span>
                               {inv.amountPaid !== undefined && inv.amountPaid > 0 && isPending && (
-                                <span className="text-[11px] text-slate-400 block">
+                                <span className="text-[11px] text-fg-subtle block">
                                   Paid: ${inv.amountPaid.toFixed(2)} / ${inv.amount.toFixed(2)}
                                 </span>
                               )}
@@ -5434,7 +5434,7 @@ export const AvatarReceptionView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenInvoiceQr(inv)}
-                                className="h-11 px-5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+                                className="h-11 px-5 rounded-full bg-gradient-to-r from-primary-600 to-accent-indigo-600 hover:from-primary-700 hover:to-accent-indigo-700 text-fg-on-emphasis font-bold text-sm shadow-md shadow-primary-500/20 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                               >
                                 <QrCode className="w-4 h-4" />
                                 <span>Pay via QR</span>
@@ -5443,7 +5443,7 @@ export const AvatarReceptionView: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleOpenInvoiceQr(inv)}
-                                className="h-9 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                                className="h-9 px-4 rounded-full bg-surface-muted hover:bg-surface-strong text-fg-secondary font-medium text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                               >
                                 <Receipt className="w-3.5 h-3.5" />
                                 <span>View Receipt</span>
@@ -5468,7 +5468,7 @@ export const AvatarReceptionView: React.FC = () => {
                     toast.success('Invoices refreshed from MantraAssist');
                   }
                 }}
-                className="px-5 h-13 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 text-sm font-semibold text-slate-700 flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-5 h-13 rounded-full bg-surface hover:bg-surface-subtle border-2 border-line text-sm font-semibold text-fg-secondary flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Sync with MA</span>
@@ -5477,7 +5477,7 @@ export const AvatarReceptionView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetSession}
-                className="flex-1 h-13 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 h-13 rounded-full bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-sm font-bold shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <span>Done / Return Home</span>
               </button>
@@ -5488,7 +5488,7 @@ export const AvatarReceptionView: React.FC = () => {
                   setSelectedPatient(null);
                   setScreen('PHONE');
                 }}
-                className="px-5 h-13 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+                className="px-5 h-13 rounded-full bg-surface hover:bg-surface-subtle border-2 border-line text-sm font-semibold text-fg-secondary transition-colors cursor-pointer"
               >
                 Different Patient
               </button>
@@ -5501,10 +5501,10 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'ONBOARDING_DETAILS' && (
           <div className="flex-1 flex flex-col justify-center max-w-[560px] mx-auto w-full py-4 space-y-4 animate-in fade-in duration-200">
-            <div className="bg-white/80 backdrop-blur-md rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-4">
+            <div className="bg-surface/80 backdrop-blur-md rounded-3xl border border-line/80 p-6 sm:p-7 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-4">
               {/* Full Legal Name */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-tertiary uppercase tracking-wider mb-1.5">
                   Full Legal Name *
                 </label>
                 <div className="relative flex items-center">
@@ -5515,7 +5515,7 @@ export const AvatarReceptionView: React.FC = () => {
                     onBlur={() => { activeFocusedFieldRef.current = null; }}
                     onChange={(e) => setOnboardingForm({ ...onboardingForm, name: e.target.value })}
                     placeholder="e.g. Priya Sharma"
-                    className="w-full h-14 px-4.5 pr-14 rounded-2xl border-2 border-slate-200/85 bg-white text-lg font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1456f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                    className="w-full h-14 px-4.5 pr-14 rounded-2xl border-2 border-line/85 bg-surface text-lg font-medium text-fg placeholder:text-fg-subtle focus:border-brand focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
                   />
                   {isSpeechRecognitionSupported && (
                     <button
@@ -5524,10 +5524,10 @@ export const AvatarReceptionView: React.FC = () => {
                       title="Dictate Full Name"
                       className={`absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                         activeDictationField === 'name'
-                          ? 'bg-blue-100 text-[#1456f0] ring-4 ring-blue-500/20 animate-pulse'
+                          ? 'bg-primary-100 text-brand-fg ring-4 ring-primary-500/20 animate-pulse'
                           : dictationSuccessField === 'name'
-                          ? 'bg-emerald-100 text-emerald-600'
-                          : 'text-[#64748b] hover:text-[#1456f0] hover:bg-blue-50/60'
+                          ? 'bg-success-100 text-success-fg-600'
+                          : 'text-fg-muted-alt2 hover:text-brand-fg hover:bg-primary-50/60'
                       }`}
                     >
                       <Mic className="w-4 h-4" />
@@ -5539,24 +5539,24 @@ export const AvatarReceptionView: React.FC = () => {
               {/* Age & Gender */}
               <div className="grid grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-fg-tertiary uppercase tracking-wider mb-1.5">
                     Age / Date of Birth
                   </label>
                   <input
                     type="number"
                     value={onboardingForm.age}
                     onChange={(e) => setOnboardingForm({ ...onboardingForm, age: Number(e.target.value) })}
-                    className="w-full h-14 px-4.5 rounded-2xl border-2 border-slate-200/85 bg-white text-lg font-medium font-mono text-slate-900 focus:border-[#1456f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                    className="w-full h-14 px-4.5 rounded-2xl border-2 border-line/85 bg-surface text-lg font-medium font-mono text-fg focus:border-brand focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-fg-tertiary uppercase tracking-wider mb-1.5">
                     Gender
                   </label>
                   <select
                     value={onboardingForm.gender}
                     onChange={(e) => setOnboardingForm({ ...onboardingForm, gender: e.target.value })}
-                    className="w-full h-14 px-4.5 rounded-2xl border-2 border-slate-200/85 bg-white text-lg font-medium text-slate-900 focus:border-[#1456f0] focus:ring-4 focus:ring-blue-500/10 outline-none cursor-pointer transition-all"
+                    className="w-full h-14 px-4.5 rounded-2xl border-2 border-line/85 bg-surface text-lg font-medium text-fg focus:border-brand focus:ring-4 focus:ring-primary-500/10 outline-none cursor-pointer transition-all"
                   >
                     <option value="Female">Female</option>
                     <option value="Male">Male</option>
@@ -5567,7 +5567,7 @@ export const AvatarReceptionView: React.FC = () => {
 
               {/* Email Address */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-tertiary uppercase tracking-wider mb-1.5">
                   Email Address (Optional)
                 </label>
                 <input
@@ -5577,13 +5577,13 @@ export const AvatarReceptionView: React.FC = () => {
                   onBlur={() => { activeFocusedFieldRef.current = null; }}
                   onChange={(e) => setOnboardingForm({ ...onboardingForm, email: e.target.value })}
                   placeholder="name@example.com"
-                  className="w-full h-14 px-4.5 rounded-2xl border-2 border-slate-200/85 bg-white text-lg font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1456f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                  className="w-full h-14 px-4.5 rounded-2xl border-2 border-line/85 bg-surface text-lg font-medium text-fg placeholder:text-fg-subtle focus:border-brand focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
                 />
               </div>
 
               {/* Reason for Visit */}
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-tertiary uppercase tracking-wider mb-1.5">
                   Reason for Visit
                 </label>
                 <div className="relative flex items-center">
@@ -5594,7 +5594,7 @@ export const AvatarReceptionView: React.FC = () => {
                     onBlur={() => { activeFocusedFieldRef.current = null; }}
                     onChange={(e) => setOnboardingForm({ ...onboardingForm, reason: e.target.value })}
                     placeholder="e.g. General checkup, Fever"
-                    className="w-full h-14 px-4.5 pr-14 rounded-2xl border-2 border-slate-200/85 bg-white text-lg font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#1456f0] focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                    className="w-full h-14 px-4.5 pr-14 rounded-2xl border-2 border-line/85 bg-surface text-lg font-medium text-fg placeholder:text-fg-subtle focus:border-brand focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
                   />
                   {isSpeechRecognitionSupported && (
                     <button
@@ -5603,10 +5603,10 @@ export const AvatarReceptionView: React.FC = () => {
                       title="Dictate Reason for Visit"
                       className={`absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                         activeDictationField === 'reason'
-                          ? 'bg-blue-100 text-[#1456f0] ring-4 ring-blue-500/20 animate-pulse'
+                          ? 'bg-primary-100 text-brand-fg ring-4 ring-primary-500/20 animate-pulse'
                           : dictationSuccessField === 'reason'
-                          ? 'bg-emerald-100 text-emerald-600'
-                          : 'text-[#64748b] hover:text-[#1456f0] hover:bg-blue-50/60'
+                          ? 'bg-success-100 text-success-fg-600'
+                          : 'text-fg-muted-alt2 hover:text-brand-fg hover:bg-primary-50/60'
                       }`}
                     >
                       <Mic className="w-4 h-4" />
@@ -5619,7 +5619,7 @@ export const AvatarReceptionView: React.FC = () => {
               <div className="pt-2">
                 <button
                   onClick={handleOnboardingStep1Next}
-                  className="w-full h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <span>{onboardingForm.age < 18 ? 'Next: Review Registration' : 'Next: Face Registration'}</span>
                   <ArrowRight className="w-5 h-5" />
@@ -5638,26 +5638,26 @@ export const AvatarReceptionView: React.FC = () => {
             {faceRegPhase === 'intro' && (
               <div className="flex-1 flex flex-col justify-center max-w-[620px] mx-auto w-full py-4 space-y-6 animate-in fade-in duration-200">
                 <div className="text-center space-y-3">
-                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-500/15 via-blue-600/10 to-indigo-500/10 text-[#1456f0] border-2 border-blue-200 flex items-center justify-center mx-auto shadow-md shadow-blue-500/10">
+                  <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-500/15 via-primary-600/10 to-accent-indigo-500/10 text-brand-fg border-2 border-primary-200 flex items-center justify-center mx-auto shadow-md shadow-primary-500/10">
                     <ScanFace className="w-10 h-10" />
                   </div>
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-[#181e25] font-display tracking-tight">
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-fg-brand-navy font-display tracking-tight">
                       Faster Check-in at Future Visits
                     </h3>
-                    <p className="text-sm sm:text-base text-[#64748b] max-w-md mx-auto mt-2 leading-relaxed">
+                    <p className="text-sm sm:text-base text-fg-muted-alt2 max-w-md mx-auto mt-2 leading-relaxed">
                       Enable autonomous face check-in so you can walk up and check in with just a glance next time.
                     </p>
                   </div>
                 </div>
 
                 {/* Informed Consent Card */}
-                <div className="p-6 bg-white/85 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-2.5">
-                  <div className="flex items-center gap-2.5 font-bold text-slate-900 text-base font-display">
-                    <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                <div className="p-6 bg-surface/85 backdrop-blur-md rounded-3xl border border-line/90 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-2.5">
+                  <div className="flex items-center gap-2.5 font-bold text-fg text-base font-display">
+                    <ShieldCheck className="w-5 h-5 text-success-fg-600 shrink-0" />
                     <span>Biometric Privacy & Consent</span>
                   </div>
-                  <p className="text-sm text-[#475569] leading-relaxed">
+                  <p className="text-sm text-fg-tertiary-alt2 leading-relaxed">
                     We save an encrypted biometric vector template with your patient record so our reception camera can recognize you on return visits. We do not store raw photos or share your biometrics. You may revoke consent anytime.
                   </p>
                 </div>
@@ -5666,14 +5666,14 @@ export const AvatarReceptionView: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
                   <button
                     onClick={handleStartFaceRegistration}
-                    className="h-14 px-6 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2.5"
+                    className="h-14 px-6 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2.5"
                   >
                     <Camera className="w-5 h-5" />
                     <span>Register my face</span>
                   </button>
                   <button
                     onClick={handleSkipFaceRegistration}
-                    className="h-14 px-6 rounded-full bg-white/90 hover:bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 text-base font-semibold shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
+                    className="h-14 px-6 rounded-full bg-surface/90 hover:bg-surface border-2 border-line hover:border-line-strong text-fg-secondary text-base font-semibold shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
                     <span>Skip for now</span>
                   </button>
@@ -5697,15 +5697,15 @@ export const AvatarReceptionView: React.FC = () => {
 
                   {/* Top-Left Sample Indicator Badge */}
                   <div className="absolute top-4 left-4 z-30 pointer-events-none">
-                    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-xl border border-white/20 text-white text-xs font-semibold shadow-lg">
-                      <ScanFace className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+                    <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emphasis/80 backdrop-blur-xl border border-line-on-emphasis/20 text-fg-on-emphasis text-xs font-semibold shadow-lg">
+                      <ScanFace className="w-3.5 h-3.5 text-primary-fg-400 animate-pulse" />
                       <span>Sample {regSampleIndex + 1} of 3</span>
                     </div>
                   </div>
 
                   {/* Top-Center Compact Glass 3-Sample Progress Pills */}
                   <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-                    <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-xl border border-white/20 text-white text-xs font-semibold shadow-lg">
+                    <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-emphasis/80 backdrop-blur-xl border border-line-on-emphasis/20 text-fg-on-emphasis text-xs font-semibold shadow-lg">
                       {[
                         { idx: 0, label: 'Front' },
                         { idx: 1, label: 'Left' },
@@ -5715,24 +5715,24 @@ export const AvatarReceptionView: React.FC = () => {
                           <div
                             className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                               regSampleIndex > s.idx
-                                ? 'bg-emerald-400 ring-2 ring-emerald-400/40'
+                                ? 'bg-success-400 ring-2 ring-success-400/40'
                                 : regSampleIndex === s.idx
-                                ? 'bg-[#1456f0] ring-2 ring-blue-400 animate-pulse'
-                                : 'bg-white/30'
+                                ? 'bg-brand ring-2 ring-primary-400 animate-pulse'
+                                : 'bg-fg-on-emphasis/30'
                             }`}
                           />
                           <span
                             className={`${
                               regSampleIndex === s.idx
-                                ? 'text-white font-bold'
+                                ? 'text-fg-on-emphasis font-bold'
                                 : regSampleIndex > s.idx
-                                ? 'text-emerald-300 font-semibold'
-                                : 'text-slate-400'
+                                ? 'text-success-fg-300 font-semibold'
+                                : 'text-fg-subtle'
                             }`}
                           >
                             {s.label}
                           </span>
-                          {s.idx < 2 && <span className="text-white/20 text-xs">•</span>}
+                          {s.idx < 2 && <span className="text-fg-on-emphasis/20 text-xs">•</span>}
                         </div>
                       ))}
                     </div>
@@ -5740,8 +5740,8 @@ export const AvatarReceptionView: React.FC = () => {
 
                   {/* Dynamic Hint Pill at Top Center (below progress pills) */}
                   <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-                    <div className="py-1.5 px-4 rounded-full text-center border backdrop-blur-xl shadow-lg flex items-center gap-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 bg-slate-900/85 border-white/20 text-white">
-                      <Eye className="w-3.5 h-3.5 text-[#38bdf8] animate-pulse shrink-0" />
+                    <div className="py-1.5 px-4 rounded-full text-center border backdrop-blur-xl shadow-lg flex items-center gap-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 bg-emphasis/85 border-line-on-emphasis/20 text-fg-on-emphasis">
+                      <Eye className="w-3.5 h-3.5 text-info-fg-400-alt animate-pulse shrink-0" />
                       <span>{regHint}</span>
                     </div>
                   </div>
@@ -5750,21 +5750,21 @@ export const AvatarReceptionView: React.FC = () => {
                   <div className="face-guide-area">
                     <div className="face-guide">
                       {/* 4 Crisp Corner Brackets */}
-                      <div className="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] rounded-tl-xl border-[#3b82f6]" />
-                      <div className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] rounded-tr-xl border-[#3b82f6]" />
-                      <div className="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] rounded-bl-xl border-[#3b82f6]" />
-                      <div className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] rounded-br-xl border-[#3b82f6]" />
+                      <div className="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] rounded-tl-xl border-primary-500-alt" />
+                      <div className="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] rounded-tr-xl border-primary-500-alt" />
+                      <div className="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] rounded-bl-xl border-primary-500-alt" />
+                      <div className="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] rounded-br-xl border-primary-500-alt" />
 
                       {/* Dashed Oval with Dimmed Background */}
                       <div
-                        className="w-full h-full border-[3px] border-dashed border-[#3b82f6] shadow-[0_0_0_9999px_rgba(24,30,37,0.45)] relative flex items-center justify-center"
+                        className="w-full h-full border-[3px] border-dashed border-primary-500-alt shadow-[0_0_0_9999px_rgba(24,30,37,0.45)] relative flex items-center justify-center"
                         style={{ borderRadius: '50% / 45%' }}
                       >
                         <div
-                          className="absolute inset-0 border-2 border-sky-400/60 animate-pulse shadow-[0_0_20px_rgba(56,189,248,0.5)]"
+                          className="absolute inset-0 border-2 border-info-400/60 animate-pulse shadow-[0_0_20px_rgba(56,189,248,0.5)]"
                           style={{ borderRadius: '50% / 45%' }}
                         />
-                        <div className="absolute left-6 right-6 h-1 bg-gradient-to-r from-transparent via-[#38bdf8] to-transparent shadow-[0_0_16px_#38bdf8] animate-pulse" />
+                        <div className="absolute left-6 right-6 h-1 bg-gradient-to-r from-transparent via-info-400-alt to-transparent shadow-[0_0_16px_#38bdf8] animate-pulse" />
                       </div>
                     </div>
                   </div>
@@ -5783,19 +5783,19 @@ export const AvatarReceptionView: React.FC = () => {
             {/* SUB-STATE 3: DUPLICATE PROMPT STATE */}
             {faceRegPhase === 'duplicate_found' && duplicateCandidate && (
               <div className="flex-1 flex flex-col justify-center max-w-[560px] mx-auto w-full py-4 text-center animate-in zoom-in-95 duration-200">
-                <div className="bg-white/90 backdrop-blur-md rounded-3xl border-2 border-blue-300 p-7 shadow-xl space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center mx-auto">
+                <div className="bg-surface/90 backdrop-blur-md rounded-3xl border-2 border-primary-300 p-7 shadow-xl space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-primary-50 text-primary-fg-600 border border-primary-200 flex items-center justify-center mx-auto">
                     <ScanFace className="w-8 h-8" />
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 bg-primary-50 px-3 py-1 rounded-full border border-primary-200">
                       Existing Record Detected
                     </span>
-                    <h3 className="text-xl font-bold text-slate-900 font-display pt-2">
+                    <h3 className="text-xl font-bold text-fg font-display pt-2">
                       It looks like you may already be registered. Is your name {duplicateCandidate.name.split(' ')[0]}?
                     </h3>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-fg-muted">
                       We matched your face with an existing patient profile in the clinic system.
                     </p>
                   </div>
@@ -5803,14 +5803,14 @@ export const AvatarReceptionView: React.FC = () => {
                   <div className="flex flex-col sm:flex-row items-center gap-3 pt-3">
                     <button
                       onClick={handleDuplicateConfirmYes}
-                      className="w-full sm:flex-1 h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] text-white text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full sm:flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt text-fg-on-emphasis text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <Check className="w-4 h-4" />
                       <span>Yes, that's me</span>
                     </button>
                     <button
                       onClick={handleDuplicateConfirmNo}
-                      className="w-full sm:flex-1 h-14 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 transition-colors cursor-pointer"
+                      className="w-full sm:flex-1 h-14 rounded-full bg-surface hover:bg-surface-subtle border border-line text-sm font-semibold text-fg-secondary transition-colors cursor-pointer"
                     >
                       No, continue as new
                     </button>
@@ -5822,20 +5822,20 @@ export const AvatarReceptionView: React.FC = () => {
             {/* SUB-STATE 4: SUCCESS STATE */}
             {faceRegPhase === 'success' && (
               <div className="flex-1 flex flex-col justify-center max-w-[560px] mx-auto w-full py-4 text-center animate-in zoom-in-95 duration-200">
-                <div className="bg-white/90 backdrop-blur-md rounded-3xl border-2 border-emerald-300 p-8 shadow-xl space-y-5">
-                  <div className="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-xs">
+                <div className="bg-surface/90 backdrop-blur-md rounded-3xl border-2 border-success-300 p-8 shadow-xl space-y-5">
+                  <div className="w-20 h-20 rounded-full bg-success-50 text-success-fg-600 border border-success-200 flex items-center justify-center mx-auto shadow-xs">
                     <CheckCircle2 className="w-10 h-10" />
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-full border border-emerald-200">
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-success-fg-700 bg-success-50 px-3.5 py-1 rounded-full border border-success-200">
+                      <CheckCircle className="w-3.5 h-3.5 text-success-fg-600" />
                       Face registered
                     </span>
-                    <h3 className="text-2xl font-bold text-slate-900 font-display pt-2">
+                    <h3 className="text-2xl font-bold text-fg font-display pt-2">
                       Ready for Faster Check-in
                     </h3>
-                    <p className="text-sm text-slate-500 max-w-sm mx-auto">
+                    <p className="text-sm text-fg-muted max-w-sm mx-auto">
                       Your biometric template is prepared and will be saved with your registration.
                     </p>
                   </div>
@@ -5843,7 +5843,7 @@ export const AvatarReceptionView: React.FC = () => {
                   <div className="pt-2">
                     <button
                       onClick={handleContinueToReview}
-                      className="w-full h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold shadow-lg shadow-blue-500/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+                      className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
                       <span>Continue to Review</span>
                       <ArrowRight className="w-5 h-5" />
@@ -5856,19 +5856,19 @@ export const AvatarReceptionView: React.FC = () => {
             {/* SUB-STATE 5: CAMERA DENIED */}
             {faceRegPhase === 'denied' && (
               <div className="flex-1 flex flex-col justify-center max-w-[560px] mx-auto w-full py-4 text-center animate-in zoom-in-95 duration-200">
-                <div className="bg-white/90 backdrop-blur-md rounded-3xl border-2 border-slate-200 p-7 shadow-md space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                <div className="bg-surface/90 backdrop-blur-md rounded-3xl border-2 border-line p-7 shadow-md space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center mx-auto">
                     <Camera className="w-8 h-8" />
                   </div>
                   <div>
-                    <h4 className="text-lg font-bold text-slate-900 font-display">Camera Unavailable</h4>
-                    <p className="text-sm text-slate-500 mt-1">
+                    <h4 className="text-lg font-bold text-fg font-display">Camera Unavailable</h4>
+                    <p className="text-sm text-fg-muted mt-1">
                       Camera access was not granted. You can continue registration without face check-in.
                     </p>
                   </div>
                   <button
                     onClick={handleSkipFaceRegistration}
-                    className="w-full h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] text-white text-base font-bold shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt text-fg-on-emphasis text-base font-bold shadow-md cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <span>Continue to Review</span>
                     <ArrowRight className="w-5 h-5" />
@@ -5884,40 +5884,40 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'ONBOARDING_REVIEW' && (
           <div className="flex-1 flex flex-col justify-center max-w-[660px] mx-auto w-full py-4 space-y-5 animate-in fade-in duration-200">
-            <div className="bg-white/85 backdrop-blur-md rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="bg-surface/85 backdrop-blur-md rounded-3xl border border-line/90 p-6 sm:p-7 shadow-[0_8px_30px_rgba(24,30,37,0.06)] space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-display block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-fg-subtle font-display block">
                     Walk-in Patient
                   </span>
-                  <h3 className="text-lg font-bold text-[#181e25] font-display">
+                  <h3 className="text-lg font-bold text-fg-brand-navy font-display">
                     Patient Registration Summary
                   </h3>
                 </div>
-                <span className="text-xs font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                <span className="text-xs font-bold bg-primary-50 text-primary-fg-700 px-3 py-1 rounded-full border border-primary-200">
                   MantraAssist Intake
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70">
-                  <span className="text-xs font-medium text-slate-400 block mb-0.5">Full Legal Name:</span>
-                  <span className="text-base font-bold text-slate-900">{onboardingForm.name}</span>
+                <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/70">
+                  <span className="text-xs font-medium text-fg-subtle block mb-0.5">Full Legal Name:</span>
+                  <span className="text-base font-bold text-fg">{onboardingForm.name}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70">
-                  <span className="text-xs font-medium text-slate-400 block mb-0.5">Phone Number:</span>
-                  <span className="text-base font-mono font-bold text-slate-900">{phoneNumber || '—'}</span>
+                <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/70">
+                  <span className="text-xs font-medium text-fg-subtle block mb-0.5">Phone Number:</span>
+                  <span className="text-base font-mono font-bold text-fg">{phoneNumber || '—'}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70">
-                  <span className="text-xs font-medium text-slate-400 block mb-0.5">Age & Gender:</span>
-                  <span className="text-base font-bold text-slate-900">{onboardingForm.age} yrs • {onboardingForm.gender}</span>
+                <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/70">
+                  <span className="text-xs font-medium text-fg-subtle block mb-0.5">Age & Gender:</span>
+                  <span className="text-base font-bold text-fg">{onboardingForm.age} yrs • {onboardingForm.gender}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70">
-                  <span className="text-xs font-medium text-slate-400 block mb-0.5">Face Check-in Status:</span>
-                  <span className={`text-sm font-bold flex items-center gap-1.5 mt-0.5 ${onboardingForm.faceCheckinNextTime ? 'text-emerald-700' : 'text-slate-600'}`}>
+                <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/70">
+                  <span className="text-xs font-medium text-fg-subtle block mb-0.5">Face Check-in Status:</span>
+                  <span className={`text-sm font-bold flex items-center gap-1.5 mt-0.5 ${onboardingForm.faceCheckinNextTime ? 'text-success-fg-700' : 'text-fg-tertiary'}`}>
                     {onboardingForm.faceCheckinNextTime ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <CheckCircle2 className="w-4 h-4 text-success-fg-600" />
                         <span>Enrolled (Consent on file)</span>
                       </>
                     ) : (
@@ -5928,18 +5928,18 @@ export const AvatarReceptionView: React.FC = () => {
               </div>
 
               {onboardingForm.email && (
-                <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/70 text-sm">
-                  <span className="text-xs font-medium text-slate-400 block mb-0.5">Email Address:</span>
-                  <span className="font-semibold text-slate-800">{onboardingForm.email}</span>
+                <div className="p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/70 text-sm">
+                  <span className="text-xs font-medium text-fg-subtle block mb-0.5">Email Address:</span>
+                  <span className="font-semibold text-fg-soft">{onboardingForm.email}</span>
                 </div>
               )}
 
-              <div className="p-3.5 rounded-2xl bg-blue-50/50 border border-blue-100 text-sm flex items-center justify-between">
+              <div className="p-3.5 rounded-2xl bg-primary-50/50 border border-primary-100 text-sm flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-medium text-blue-600 block">Assigned Clinic Journey:</span>
-                  <span className="font-bold text-blue-950">Walk-in Consultation & Queue Ticket</span>
+                  <span className="text-xs font-medium text-primary-fg-600 block">Assigned Clinic Journey:</span>
+                  <span className="font-bold text-primary-fg-950">Walk-in Consultation & Queue Ticket</span>
                 </div>
-                <Sparkles className="w-5 h-5 text-blue-500" />
+                <Sparkles className="w-5 h-5 text-primary-fg-500" />
               </div>
             </div>
 
@@ -5947,7 +5947,7 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="flex items-center gap-3 pt-1">
               <button
                 onClick={handleOnboardingApprove}
-                className="flex-1 h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Check className="w-5 h-5" />
                 <span>Approve Registration</span>
@@ -5955,7 +5955,7 @@ export const AvatarReceptionView: React.FC = () => {
 
               <button
                 onClick={() => setScreen('ONBOARDING_DETAILS')}
-                className="px-6 h-14 rounded-full bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 text-sm font-bold text-slate-700 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-6 h-14 rounded-full bg-surface hover:bg-surface-subtle border-2 border-line hover:border-line-strong text-sm font-bold text-fg-secondary transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Edit3 className="w-4 h-4" />
                 <span>Edit</span>
@@ -5963,7 +5963,7 @@ export const AvatarReceptionView: React.FC = () => {
 
               <button
                 onClick={handleResetSession}
-                className="px-6 h-14 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-sm font-bold text-red-700 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-6 h-14 rounded-full bg-danger-50 hover:bg-danger-100 border border-danger-200 text-sm font-bold text-danger-fg-700 transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <X className="w-4 h-4" />
                 <span>Decline</span>
@@ -5980,11 +5980,11 @@ export const AvatarReceptionView: React.FC = () => {
             {/* Step A: Choose Service (Vertical single column) */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <label className="text-sm font-bold text-slate-700 uppercase tracking-wider font-display">
+                <label className="text-sm font-bold text-fg-secondary uppercase tracking-wider font-display">
                   Step 1: Choose Service
                 </label>
                 {selectedServiceId && (
-                  <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
+                  <span className="text-xs font-semibold text-success-fg-600 bg-success-50 px-2.5 py-0.5 rounded-full border border-success-200 flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Selected
                   </span>
@@ -6002,22 +6002,22 @@ export const AvatarReceptionView: React.FC = () => {
                       }}
                       className={`w-full p-4 sm:p-5 rounded-2xl border-2 text-left flex items-center justify-between transition-all duration-200 cursor-pointer min-h-[72px] ${
                         isSelected
-                          ? 'border-[#1456f0] bg-blue-50/70 shadow-md ring-2 ring-blue-500/20'
-                          : 'border-slate-200/90 bg-white hover:border-blue-200 hover:bg-slate-50/60 shadow-xs'
+                          ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
+                          : 'border-line/90 bg-surface hover:border-primary-200 hover:bg-surface-subtle/60 shadow-xs'
                       }`}
                     >
                       <div className="space-y-0.5">
-                        <h4 className="text-base sm:text-lg font-bold text-slate-900 font-display leading-tight">{srv.name}</h4>
-                        <p className="text-xs text-slate-500 font-medium">
+                        <h4 className="text-base sm:text-lg font-bold text-fg font-display leading-tight">{srv.name}</h4>
+                        <p className="text-xs text-fg-muted font-medium">
                           Duration: {srv.durationMin} min • Category: {srv.category || 'General'}
                         </p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0 ml-4">
-                        <span className="text-base font-bold text-slate-900 font-mono">₹{srv.basePrice || 500}</span>
+                        <span className="text-base font-bold text-fg font-mono">₹{srv.basePrice || 500}</span>
                         {isSelected ? (
-                          <CheckCircle className="w-6 h-6 text-[#1456f0]" />
+                          <CheckCircle className="w-6 h-6 text-brand-fg" />
                         ) : (
-                          <div className="w-6 h-6 rounded-full border-2 border-slate-300" />
+                          <div className="w-6 h-6 rounded-full border-2 border-line-strong" />
                         )}
                       </div>
                     </button>
@@ -6035,7 +6035,7 @@ export const AvatarReceptionView: React.FC = () => {
               }`}
             >
               <div className="pt-2">
-                <label className="block text-sm font-bold text-slate-700 uppercase tracking-wider font-display mb-2.5">
+                <label className="block text-sm font-bold text-fg-secondary uppercase tracking-wider font-display mb-2.5">
                   Step 2: Provider Assignment
                 </label>
                 <div className="flex flex-col space-y-3">
@@ -6043,18 +6043,18 @@ export const AvatarReceptionView: React.FC = () => {
                     onClick={() => setSelectedProviderId('next_available')}
                     className={`w-full p-4 rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer flex items-center justify-between min-h-[64px] ${
                       selectedProviderId === 'next_available'
-                        ? 'border-[#1456f0] bg-blue-50/70 shadow-md ring-2 ring-blue-500/20'
-                        : 'border-slate-200/90 bg-white hover:border-slate-300'
+                        ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
+                        : 'border-line/90 bg-surface hover:border-line-strong'
                     }`}
                   >
                     <div>
-                      <h4 className="text-base font-bold text-slate-900 font-display">⚡ Next Available</h4>
-                      <p className="text-xs text-slate-500 mt-0.5">Shortest estimated queue wait time</p>
+                      <h4 className="text-base font-bold text-fg font-display">⚡ Next Available</h4>
+                      <p className="text-xs text-fg-muted mt-0.5">Shortest estimated queue wait time</p>
                     </div>
                     {selectedProviderId === 'next_available' ? (
-                      <CheckCircle className="w-5 h-5 text-[#1456f0] shrink-0 ml-2" />
+                      <CheckCircle className="w-5 h-5 text-brand-fg shrink-0 ml-2" />
                     ) : (
-                      <div className="w-5 h-5 rounded-full border-2 border-slate-300 shrink-0 ml-2" />
+                      <div className="w-5 h-5 rounded-full border-2 border-line-strong shrink-0 ml-2" />
                     )}
                   </button>
 
@@ -6066,15 +6066,15 @@ export const AvatarReceptionView: React.FC = () => {
                         onClick={() => setSelectedProviderId(prov.id)}
                         className={`w-full p-4 rounded-2xl border-2 text-left transition-all duration-200 cursor-pointer flex items-center justify-between min-h-[64px] ${
                           isSelected
-                            ? 'border-[#1456f0] bg-blue-50/70 shadow-md ring-2 ring-blue-500/20'
-                            : 'border-slate-200/90 bg-white hover:border-slate-300'
+                            ? 'border-brand bg-primary-50/70 shadow-md ring-2 ring-primary-500/20'
+                            : 'border-line/90 bg-surface hover:border-line-strong'
                         }`}
                       >
                         <div className="flex items-center justify-between w-full">
-                          <h4 className="text-base font-bold text-slate-900 font-display">{prov.name}</h4>
-                          {isSelected && <CheckCircle className="w-4 h-4 text-[#1456f0]" />}
+                          <h4 className="text-base font-bold text-fg font-display">{prov.name}</h4>
+                          {isSelected && <CheckCircle className="w-4 h-4 text-brand-fg" />}
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-fg-muted mt-1">
                           {prov.specialization || prov.specialty || 'Consulting Physician'}
                         </p>
                       </button>
@@ -6091,8 +6091,8 @@ export const AvatarReceptionView: React.FC = () => {
                 disabled={!selectedServiceId || !selectedProviderId}
                 className={`w-full h-14 rounded-full text-base font-bold shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
                   selectedServiceId && selectedProviderId
-                    ? 'bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/35 active:scale-[0.99]'
-                    : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                    ? 'bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/35 active:scale-[0.99]'
+                    : 'bg-surface-strong text-fg-subtle cursor-not-allowed shadow-none'
                 }`}
               >
                 <span>Confirm & Issue Queue Ticket</span>
@@ -6127,36 +6127,36 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'NEXT_STEP' && nextStepStage && (
           <div className="flex-1 flex flex-col justify-center items-center py-4 max-w-lg mx-auto w-full animate-in fade-in duration-200">
-            <div className="w-full bg-white rounded-3xl border-2 border-blue-200 p-6 sm:p-7 shadow-lg space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="w-full bg-surface rounded-3xl border-2 border-primary-200 p-6 sm:p-7 shadow-lg space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
                 <div className="flex items-center gap-2">
                   <span
                     className="w-3.5 h-3.5 rounded-full"
                     style={{ backgroundColor: nextStepStage.color || '#3B82F6' }}
                   />
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-700 font-display">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 font-display">
                     Upcoming Next Step
                   </span>
                 </div>
-                <span className="font-mono text-[11px] font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                <span className="font-mono text-[11px] font-bold bg-primary-50 text-primary-fg-700 px-3 py-1 rounded-full border border-primary-200">
                   {nextStepStage.name}
                 </span>
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-display">
+                <h3 className="text-xl sm:text-2xl font-bold text-fg font-display">
                   {nextStepStage.portalReceptionSettings?.cardTitle || nextStepStage.name}
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-fg-tertiary leading-relaxed">
                   {nextStepStage.portalReceptionSettings?.cardDescription || nextStepStage.description}
                 </p>
               </div>
 
               {/* Patient context badge */}
               {nextStepClient && (
-                <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
-                  <span>Patient: <strong className="text-slate-900">{nextStepClient.name}</strong></span>
-                  <span className="font-mono text-slate-500">#{nextStepClient.id}</span>
+                <div className="p-3 bg-surface-subtle rounded-2xl border border-line text-xs text-fg-tertiary flex items-center justify-between">
+                  <span>Patient: <strong className="text-fg">{nextStepClient.name}</strong></span>
+                  <span className="font-mono text-fg-muted">#{nextStepClient.id}</span>
                 </div>
               )}
 
@@ -6172,7 +6172,7 @@ export const AvatarReceptionView: React.FC = () => {
                       'speaking'
                     );
                   }}
-                  className="flex-1 py-3.5 px-5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
+                  className="flex-1 py-3.5 px-5 rounded-full bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
                 >
                   <FileText className="w-4 h-4" />
                   <span>View Details</span>
@@ -6181,7 +6181,7 @@ export const AvatarReceptionView: React.FC = () => {
 
                 <button
                   onClick={handleResetSession}
-                  className="py-3.5 px-5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all cursor-pointer min-h-[48px]"
+                  className="py-3.5 px-5 rounded-full border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-sm font-semibold transition-all cursor-pointer min-h-[48px]"
                 >
                   Back to Home
                 </button>
@@ -6195,24 +6195,24 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'NEXT_STEP_DETAILS' && nextStepStage && (
           <div className="flex-1 flex flex-col justify-between max-w-xl mx-auto w-full py-2 animate-in fade-in duration-200 min-h-0">
-            <div className="w-full bg-white rounded-3xl border-2 border-blue-200 p-6 shadow-lg space-y-4 overflow-y-auto max-h-[500px]">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="w-full bg-surface rounded-3xl border-2 border-primary-200 p-6 shadow-lg space-y-4 overflow-y-auto max-h-[500px]">
+              <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
                 <div className="flex items-center gap-2">
                   <div
                     className="w-3.5 h-3.5 rounded-full"
                     style={{ backgroundColor: nextStepStage.color || '#3B82F6' }}
                   />
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-700 font-display">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 font-display">
                     Stage Guidance Details
                   </span>
                 </div>
-                <span className="font-mono text-[11px] font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-200">
+                <span className="font-mono text-[11px] font-bold bg-primary-50 text-primary-fg-700 px-3 py-1 rounded-full border border-primary-200">
                   {nextStepStage.name}
                 </span>
               </div>
 
               {/* Rendered HTML content from html block */}
-              <div className="prose prose-slate max-w-none text-sm text-slate-700 leading-relaxed p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mb-2 [&_p]:mb-2 [&_strong]:text-slate-900">
+              <div className="prose prose-slate max-w-none text-sm text-fg-secondary leading-relaxed p-4 bg-surface-subtle/70 rounded-2xl border border-line/80 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-fg [&_h3]:mb-2 [&_p]:mb-2 [&_strong]:text-fg">
                 <div
                   dangerouslySetInnerHTML={{
                     __html: renderNextStepHtml(nextStepStage),
@@ -6224,14 +6224,14 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={() => setScreen('NEXT_STEP')}
-                className="flex-1 h-12 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                className="flex-1 h-12 rounded-full bg-surface hover:bg-surface-subtle border border-line text-fg-secondary text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back to Next Step Card</span>
               </button>
               <button
                 onClick={handleResetSession}
-                className="px-6 h-12 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
+                className="px-6 h-12 rounded-full bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs"
               >
                 Done
               </button>
@@ -6245,55 +6245,55 @@ export const AvatarReceptionView: React.FC = () => {
         {screen === 'MY_VISIT' && (
           <div className="flex-1 flex flex-col justify-center items-center py-2 max-w-md mx-auto w-full">
             {issuedTicket ? (
-              <div className="w-full bg-white rounded-3xl border-2 border-blue-200 p-6 shadow-md space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <span className="text-xs font-bold text-blue-700 uppercase tracking-wider font-display">
+              <div className="w-full bg-surface rounded-3xl border-2 border-primary-200 p-6 shadow-md space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
+                  <span className="text-xs font-bold text-primary-fg-700 uppercase tracking-wider font-display">
                     Active Clinic Visit
                   </span>
-                  <span className="font-mono text-xs font-bold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full border border-blue-200">
+                  <span className="font-mono text-xs font-bold bg-primary-50 text-primary-fg-700 px-2.5 py-1 rounded-full border border-primary-200">
                     Token {issuedTicket.tokenLabel}
                   </span>
                 </div>
 
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Current Station:</span>
-                    <span className="font-bold text-slate-800">{issuedTicket.stationName}</span>
+                    <span className="text-fg-subtle">Current Station:</span>
+                    <span className="font-bold text-fg-soft">{issuedTicket.stationName}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Queue Status:</span>
-                    <span className="capitalize font-semibold text-emerald-700">{issuedTicket.status}</span>
+                    <span className="text-fg-subtle">Queue Status:</span>
+                    <span className="capitalize font-semibold text-success-fg-700">{issuedTicket.status}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Estimated Wait:</span>
-                    <span className="font-mono font-bold text-blue-600">~{issuedTicket.estimatedWaitMin || 5} min</span>
+                    <span className="text-fg-subtle">Estimated Wait:</span>
+                    <span className="font-mono font-bold text-primary-fg-600">~{issuedTicket.estimatedWaitMin || 5} min</span>
                   </div>
                 </div>
 
-                <div className="p-3 bg-blue-50/50 rounded-2xl border border-blue-100 text-sm text-blue-950">
+                <div className="p-3 bg-primary-50/50 rounded-2xl border border-primary-100 text-sm text-primary-fg-950">
                   <p className="font-semibold">Directions:</p>
-                  <p className="text-xs text-slate-700 mt-0.5">
+                  <p className="text-xs text-fg-secondary mt-0.5">
                     {visitSummary?.room?.directions || `${issuedTicket.stationName}. Please take a seat in the waiting area.`}
                   </p>
                 </div>
 
                 <button
                   onClick={handleResetSession}
-                  className="w-full py-3.5 rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-[#181e25] cursor-pointer min-h-[var(--touch,60px)]"
+                  className="w-full py-3.5 rounded-full bg-emphasis text-fg-on-emphasis text-sm font-bold hover:bg-brand-navy cursor-pointer min-h-[var(--touch,60px)]"
                 >
                   Close Visit Tracker
                 </button>
               </div>
             ) : (
-              <div className="text-center p-8 bg-white rounded-3xl border border-slate-200 space-y-3">
-                <MapPin className="w-8 h-8 text-slate-300 mx-auto" />
-                <h3 className="text-base font-bold text-slate-800 font-display">No Active Token Today</h3>
-                <p className="text-sm text-slate-500">
+              <div className="text-center p-8 bg-surface rounded-3xl border border-line space-y-3">
+                <MapPin className="w-8 h-8 text-fg-faint mx-auto" />
+                <h3 className="text-base font-bold text-fg-soft font-display">No Active Token Today</h3>
+                <p className="text-sm text-fg-muted">
                   Please touch Check-in if you have an appointment, or New Patient to register.
                 </p>
                 <button
                   onClick={() => handleNavClick('checkin')}
-                  className="px-6 py-3 rounded-full bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 cursor-pointer min-h-[var(--touch,60px)]"
+                  className="px-6 py-3 rounded-full bg-primary-600 text-fg-on-emphasis text-sm font-bold hover:bg-primary-700 cursor-pointer min-h-[var(--touch,60px)]"
                 >
                   Go to Check-in
                 </button>
@@ -6312,22 +6312,22 @@ export const AvatarReceptionView: React.FC = () => {
                 <button
                   key={cat.id}
                   onClick={() => handleSelectDirectionCategory(cat)}
-                  className="w-full p-4 sm:p-5 rounded-2xl bg-white/80 hover:bg-white backdrop-blur-xl border-2 border-slate-200/90 hover:border-blue-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[72px]"
+                  className="w-full p-4 sm:p-5 rounded-2xl bg-surface/80 hover:bg-surface backdrop-blur-xl border-2 border-line/90 hover:border-primary-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[72px]"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200/80 flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-[#1456f0] group-hover:to-[#2563eb] group-hover:text-white group-hover:scale-105 transition-all duration-200 shrink-0 shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-primary-50 text-primary-fg-600 border border-primary-200/80 flex items-center justify-center group-hover:bg-gradient-to-br group-hover:from-brand group-hover:to-primary-600-alt group-hover:text-fg-on-emphasis group-hover:scale-105 transition-all duration-200 shrink-0 shadow-xs">
                       <CategoryIcon icon={cat.icon} className="w-6 h-6" />
                     </div>
                     <div className="text-left space-y-0.5">
-                      <h3 className="text-lg sm:text-xl font-bold text-slate-900 font-display group-hover:text-[#1456f0] transition-colors">
+                      <h3 className="text-lg sm:text-xl font-bold text-fg font-display group-hover:text-brand-fg transition-colors">
                         {cat.name}
                       </h3>
-                      <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                      <p className="text-xs sm:text-sm text-fg-muted font-medium">
                         {cat.rooms.length} {cat.rooms.length === 1 ? 'room / location' : 'rooms & locations'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-400 group-hover:text-[#1456f0] transition-colors">
+                  <div className="flex items-center gap-2 text-fg-subtle group-hover:text-brand-fg transition-colors">
                     <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline-block">View Rooms</span>
                     <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -6338,9 +6338,9 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="pt-3 shrink-0">
               <button
                 onClick={handleResetSession}
-                className="w-full h-14 rounded-full bg-white/80 hover:bg-white backdrop-blur-xl border border-slate-200 text-slate-700 text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
+                className="w-full h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
               >
-                <ArrowLeft className="w-5 h-5 text-slate-500" />
+                <ArrowLeft className="w-5 h-5 text-fg-muted" />
                 <span>Back to Home</span>
               </button>
             </div>
@@ -6352,21 +6352,21 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'DIRECTIONS_ROOMS' && selectedDirectionCategory && (
           <div className="flex-1 flex flex-col justify-between max-w-[680px] mx-auto w-full py-2 animate-in fade-in duration-200 min-h-0">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <div className="flex items-center justify-between pb-3 border-b border-line-subtle shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200/60">
+                <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center border border-primary-200/60">
                   <CategoryIcon icon={selectedDirectionCategory.icon} className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Category</span>
-                  <h3 className="text-base font-bold text-slate-900 font-display leading-none">
+                  <span className="text-xs font-bold text-fg-subtle uppercase tracking-wider">Category</span>
+                  <h3 className="text-base font-bold text-fg font-display leading-none">
                     {selectedDirectionCategory.name}
                   </h3>
                 </div>
               </div>
               <button
                 onClick={() => setScreen('DIRECTIONS_CATEGORIES')}
-                className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-1.5 rounded-full bg-surface-muted hover:bg-surface-strong text-xs font-bold text-fg-secondary transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>All Categories</span>
@@ -6378,25 +6378,25 @@ export const AvatarReceptionView: React.FC = () => {
                 <button
                   key={room.id}
                   onClick={() => handleSelectDirectionRoom(room, 'browse')}
-                  className="w-full p-4 sm:p-5 rounded-2xl bg-white/80 hover:bg-white backdrop-blur-xl border-2 border-slate-200/90 hover:border-blue-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[64px]"
+                  className="w-full p-4 sm:p-5 rounded-2xl bg-surface/80 hover:bg-surface backdrop-blur-xl border-2 border-line/90 hover:border-primary-400 hover:shadow-[0_12px_28px_rgba(20,86,240,0.12)] transition-all duration-200 cursor-pointer flex items-center justify-between group active:scale-[0.99] min-h-[64px]"
                 >
                   <div className="flex items-center gap-3.5 text-left">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-blue-600 flex items-center justify-center transition-colors shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-tertiary group-hover:bg-primary-50 group-hover:text-primary-fg-600 flex items-center justify-center transition-colors shrink-0">
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-base sm:text-lg font-bold text-slate-900 font-display group-hover:text-[#1456f0] transition-colors">
+                      <h4 className="text-base sm:text-lg font-bold text-fg font-display group-hover:text-brand-fg transition-colors">
                         {room.name}
                       </h4>
                       {room.floorWing && (
-                        <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5">
-                          <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                        <p className="text-xs text-fg-muted font-medium flex items-center gap-1 mt-0.5">
+                          <Building2 className="w-3.5 h-3.5 text-fg-subtle" />
                           <span>{room.floorWing}</span>
                         </p>
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 text-slate-400 group-hover:text-[#1456f0] transition-colors">
+                  <div className="flex items-center gap-1 text-fg-subtle group-hover:text-brand-fg transition-colors">
                     <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline-block">Directions</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -6407,14 +6407,14 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={() => setScreen('DIRECTIONS_CATEGORIES')}
-                className="flex-1 h-14 rounded-full bg-white/80 hover:bg-white backdrop-blur-xl border border-slate-200 text-slate-700 text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
+                className="flex-1 h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
               >
-                <ArrowLeft className="w-5 h-5 text-slate-500" />
+                <ArrowLeft className="w-5 h-5 text-fg-muted" />
                 <span>Back to Categories</span>
               </button>
               <button
                 onClick={handleResetSession}
-                className="px-6 h-14 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition-colors cursor-pointer"
+                className="px-6 h-14 rounded-full bg-surface-muted hover:bg-surface-strong text-fg-tertiary text-sm font-bold transition-colors cursor-pointer"
               >
                 Home
               </button>
@@ -6427,51 +6427,51 @@ export const AvatarReceptionView: React.FC = () => {
         {/* ===================================================================== */}
         {screen === 'DIRECTIONS_RESULT' && selectedDirectionRoom && (
           <div className="flex-1 flex flex-col justify-between max-w-[680px] mx-auto w-full py-2 animate-in fade-in duration-200 min-h-0">
-            <div className="bg-white/90 backdrop-blur-xl rounded-3xl border-2 border-blue-200 p-6 sm:p-8 shadow-xl space-y-6 my-auto">
+            <div className="bg-surface/90 backdrop-blur-xl rounded-3xl border-2 border-primary-200 p-6 sm:p-8 shadow-xl space-y-6 my-auto">
               {/* Room Title Header */}
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-line-subtle">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-blue-700 uppercase tracking-wider bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                    <span className="text-xs font-bold text-primary-fg-700 uppercase tracking-wider bg-primary-50 px-2.5 py-0.5 rounded-full border border-primary-200">
                       Destination
                     </span>
                     {directionsEntrySource === 'voice_direct' && (
-                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-emerald-600" />
+                      <span className="text-xs font-bold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200 flex items-center gap-1">
+                        <Sparkles className="w-3 h-3 text-success-fg-600" />
                         Direct Match
                       </span>
                     )}
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-fg font-display">
                     {selectedDirectionRoom.name}
                   </h3>
                   {selectedDirectionRoom.floorWing && (
-                    <p className="text-sm font-semibold text-slate-600 flex items-center gap-1.5 pt-0.5">
-                      <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                    <p className="text-sm font-semibold text-fg-tertiary flex items-center gap-1.5 pt-0.5">
+                      <Building2 className="w-4 h-4 text-primary-fg-600 shrink-0" />
                       <span>{selectedDirectionRoom.floorWing}</span>
                     </p>
                   )}
                 </div>
 
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1456f0] to-[#2563eb] text-white flex items-center justify-center shadow-lg shadow-blue-500/25 shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand to-primary-600-alt text-fg-on-emphasis flex items-center justify-center shadow-lg shadow-primary-500/25 shrink-0">
                   <Compass className="w-7 h-7 animate-pulse" />
                 </div>
               </div>
 
               {/* Walking Instructions Card */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-blue-50/80 via-blue-50/40 to-slate-50/60 border border-blue-200 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-blue-900 uppercase tracking-wider font-display">
-                  <Navigation className="w-4 h-4 text-[#1456f0]" />
+              <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-primary-50/80 via-primary-50/40 to-surface-subtle/60 border border-primary-200 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-primary-fg-900 uppercase tracking-wider font-display">
+                  <Navigation className="w-4 h-4 text-brand-fg" />
                   <span>Walking Instructions</span>
                 </div>
-                <p className="text-base sm:text-lg font-medium text-slate-800 leading-relaxed">
+                <p className="text-base sm:text-lg font-medium text-fg-soft leading-relaxed">
                   {selectedDirectionRoom.directions}
                 </p>
               </div>
 
               {/* Wayfinding Tips */}
-              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-600">
-                <MapPin className="w-4 h-4 text-slate-500 shrink-0" />
+              <div className="flex items-center gap-3 p-3.5 rounded-xl bg-surface-subtle border border-line text-xs sm:text-sm text-fg-tertiary">
+                <MapPin className="w-4 h-4 text-fg-muted shrink-0" />
                 <span>Look for overhead departmental signage or ask any clinic floor assistant.</span>
               </div>
             </div>
@@ -6480,16 +6480,16 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="pt-3 shrink-0 flex items-center gap-3">
               <button
                 onClick={handleDirectionsBack}
-                className="flex-1 h-14 rounded-full bg-white/80 hover:bg-white backdrop-blur-xl border border-slate-200 text-slate-700 text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
+                className="flex-1 h-14 rounded-full bg-surface/80 hover:bg-surface backdrop-blur-xl border border-line text-fg-secondary text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-xs hover:shadow-md active:scale-[0.99]"
               >
-                <ArrowLeft className="w-5 h-5 text-slate-500" />
+                <ArrowLeft className="w-5 h-5 text-fg-muted" />
                 <span>
                   {directionsEntrySource === 'voice_direct' ? 'Back' : 'Back to Rooms'}
                 </span>
               </button>
               <button
                 onClick={handleResetSession}
-                className="flex-1 h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.99]"
+                className="flex-1 h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-primary-500/25 active:scale-[0.99]"
               >
                 <CheckCircle2 className="w-5 h-5" />
                 <span>Done</span>
@@ -6504,16 +6504,16 @@ export const AvatarReceptionView: React.FC = () => {
         {screen === 'COMING_SOON' && (
           <div className="flex-1 w-full h-full flex flex-col justify-between py-2 min-h-0 animate-in fade-in duration-300">
             <div className="flex-1 flex flex-col items-center justify-center text-center p-6 sm:p-8">
-              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200 text-[#1456f0] flex items-center justify-center mb-6 shadow-xl shadow-blue-500/10">
-                <Sparkles className="w-10 h-10 animate-pulse text-[#1456f0]" />
+              <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-primary-50 to-accent-indigo-50 border-2 border-primary-200 text-brand-fg flex items-center justify-center mb-6 shadow-xl shadow-primary-500/10">
+                <Sparkles className="w-10 h-10 animate-pulse text-brand-fg" />
               </div>
-              <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-3 border border-blue-200">
+              <span className="px-3 py-1 rounded-full bg-primary-100 text-primary-fg-800 text-xs font-bold uppercase tracking-wider mb-3 border border-primary-200">
                 Under Development
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#181e25] mb-3 font-display">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-fg-brand-navy mb-3 font-display">
                 Feature Coming Soon
               </h3>
-              <p className="text-base sm:text-lg text-[#64748b] max-w-md leading-relaxed">
+              <p className="text-base sm:text-lg text-fg-muted-alt2 max-w-md leading-relaxed">
                 Patient satisfaction ratings and clinic experience feedback are currently being integrated and will be available in an upcoming update.
               </p>
             </div>
@@ -6522,7 +6522,7 @@ export const AvatarReceptionView: React.FC = () => {
             <div className="pt-3 shrink-0">
               <button
                 onClick={handleResetSession}
-                className="w-full h-14 rounded-full bg-gradient-to-r from-[#1456f0] to-[#2563eb] hover:from-[#1146c7] hover:to-[#1d4ed8] text-white text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.99]"
+                className="w-full h-14 rounded-full bg-gradient-to-r from-brand to-primary-600-alt hover:from-primary-800-alt hover:to-primary-700-alt text-fg-on-emphasis text-base font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-primary-500/25 active:scale-[0.99]"
               >
                 <ArrowLeft className="w-5 h-5" />
                 <span>Back to Home</span>
@@ -6543,13 +6543,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('home')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               screen === 'IDLE'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="Home"
           >
-            <LayoutGrid className={`w-5 h-5 ${screen === 'IDLE' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <LayoutGrid className={`w-5 h-5 ${screen === 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Home
             </span>
           </button>
@@ -6559,13 +6559,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('checkin')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               flowType === 'SCHEDULED' && screen !== 'IDLE'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="Appointment"
           >
-            <CalendarCheck className={`w-5 h-5 ${flowType === 'SCHEDULED' && screen !== 'IDLE' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <CalendarCheck className={`w-5 h-5 ${flowType === 'SCHEDULED' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Appointment
             </span>
           </button>
@@ -6575,13 +6575,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('payment')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               flowType === 'PAYMENT' && screen !== 'IDLE'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="Billing"
           >
-            <CreditCard className={`w-5 h-5 ${flowType === 'PAYMENT' && screen !== 'IDLE' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <CreditCard className={`w-5 h-5 ${flowType === 'PAYMENT' && screen !== 'IDLE' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Billing
             </span>
           </button>
@@ -6591,13 +6591,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('feedback')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               screen === 'COMING_SOON'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="Feedback"
           >
-            <MessageSquare className={`w-5 h-5 ${screen === 'COMING_SOON' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <MessageSquare className={`w-5 h-5 ${screen === 'COMING_SOON' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Feedback
             </span>
           </button>
@@ -6607,13 +6607,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('directions')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="Directions"
           >
-            <Navigation className={`w-5 h-5 ${screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <Navigation className={`w-5 h-5 ${screen === 'DIRECTIONS_CATEGORIES' || screen === 'DIRECTIONS_ROOMS' || screen === 'DIRECTIONS_RESULT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Directions
             </span>
           </button>
@@ -6623,13 +6623,13 @@ export const AvatarReceptionView: React.FC = () => {
             onClick={() => handleNavClick('my_visit')}
             className={`w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group ${
               screen === 'MY_VISIT'
-                ? 'bg-gradient-to-br from-[#181e25] to-[#2c3e50] text-white shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-blue-500/50 scale-105'
-                : 'bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]'
+                ? 'bg-gradient-to-br from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-[0_10px_25px_rgba(24,30,37,0.30)] ring-2 ring-primary-500/50 scale-105'
+                : 'bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy'
             }`}
             title="My Visit"
           >
-            <MapPin className={`w-5 h-5 ${screen === 'MY_VISIT' ? 'text-[#60a5fa]' : 'text-[#64748b] group-hover:text-blue-600'}`} />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <MapPin className={`w-5 h-5 ${screen === 'MY_VISIT' ? 'text-primary-fg-400-alt' : 'text-fg-muted-alt2 group-hover:text-primary-fg-600'}`} />
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               My Visit
             </span>
           </button>
@@ -6637,14 +6637,14 @@ export const AvatarReceptionView: React.FC = () => {
           {/* Language Toggle Button */}
           <button
             onClick={() => handleNavClick('lang')}
-            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-[#45515e] hover:text-[#181e25]"
+            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_8px_20px_rgba(24,30,37,0.08)] hover:shadow-[0_12px_28px_rgba(20,86,240,0.18)] hover:scale-108 active:scale-95 text-fg-body hover:text-fg-brand-navy"
             title="Toggle Language"
           >
-            <Globe className="w-4 h-4 text-[#2563eb]" />
-            <span className="text-[10px] font-extrabold uppercase tracking-tight text-blue-700 leading-none mt-0.5">
+            <Globe className="w-4 h-4 text-primary-fg-600-alt" />
+            <span className="text-[10px] font-extrabold uppercase tracking-tight text-primary-fg-700 leading-none mt-0.5">
               {currentLanguage === 'en' ? 'EN' : 'हिन्दी'}
             </span>
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Language: {currentLanguage === 'en' ? 'English' : 'Hindi'}
             </span>
           </button>
@@ -6655,11 +6655,11 @@ export const AvatarReceptionView: React.FC = () => {
           {/* Audio Toggle */}
           <button
             onClick={() => setIsMuted(!isMuted)}
-            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-[#45515e] hover:text-[#181e25] cursor-pointer relative group"
+            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
             title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
           >
-            {isMuted ? <VolumeX className="w-4 h-4 text-red-500" /> : <Volume2 className="w-4 h-4 text-blue-600" />}
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            {isMuted ? <VolumeX className="w-4 h-4 text-danger-fg-500" /> : <Volume2 className="w-4 h-4 text-primary-fg-600" />}
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               {isMuted ? 'Unmute Audio' : 'Mute Audio'}
             </span>
           </button>
@@ -6667,16 +6667,16 @@ export const AvatarReceptionView: React.FC = () => {
           {/* Start Over Button (Reset Station) */}
           <button
             onClick={() => handleResetSession()}
-            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-white/80 hover:bg-white backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-[#45515e] hover:text-[#181e25] cursor-pointer relative group"
+            className="w-11 h-11 lg:w-12 lg:h-12 rounded-full flex items-center justify-center bg-surface/80 hover:bg-surface backdrop-blur-xl shadow-[0_6px_16px_rgba(24,30,37,0.08)] hover:shadow-[0_10px_22px_rgba(20,86,240,0.15)] hover:scale-108 active:scale-95 transition-all text-fg-body hover:text-fg-brand-navy cursor-pointer relative group"
             title="Start over"
           >
-            <RotateCcw className="w-4 h-4 text-slate-600 group-hover:rotate-180 transition-transform duration-500" />
+            <RotateCcw className="w-4 h-4 text-fg-tertiary group-hover:rotate-180 transition-transform duration-500" />
             {inactivitySeconds !== null && inactivitySeconds > 0 && screen !== 'IDLE' && (
-              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-white font-mono shadow-sm">
+              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emphasis-soft text-fg-on-emphasis font-mono shadow-sm">
                 {inactivitySeconds}s
               </span>
             )}
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-slate-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-emphasis/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Start over
             </span>
           </button>
@@ -6684,11 +6684,11 @@ export const AvatarReceptionView: React.FC = () => {
           {/* Call Staff Button */}
           <button
             onClick={() => handleNavClick('staff')}
-            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-red-50/90 hover:bg-red-500 hover:text-white backdrop-blur-xl shadow-[0_8px_20px_rgba(239,68,68,0.18)] hover:shadow-[0_12px_28px_rgba(239,68,68,0.35)] text-red-600 hover:scale-108 active:scale-95"
+            className="w-12 h-12 lg:w-13 lg:h-13 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer relative group bg-danger-50/90 hover:bg-danger-500 hover:text-fg-on-emphasis backdrop-blur-xl shadow-[0_8px_20px_rgba(239,68,68,0.18)] hover:shadow-[0_12px_28px_rgba(239,68,68,0.35)] text-danger-fg-600 hover:scale-108 active:scale-95"
             title="Call Staff"
           >
             <HelpCircle className="w-5 h-5 transition-transform group-hover:scale-110" />
-            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-red-900/90 backdrop-blur-md text-white text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
+            <span className="absolute right-14 lg:right-[60px] px-2.5 py-1 bg-danger-900/90 backdrop-blur-md text-fg-on-emphasis text-xs font-semibold rounded-lg shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 translate-x-1 group-hover:translate-x-0 whitespace-nowrap z-50">
               Call Staff Assistance
             </span>
           </button>
@@ -6697,20 +6697,20 @@ export const AvatarReceptionView: React.FC = () => {
 
       {/* Staff Assistance Modal */}
       {staffModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#181e25]/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div className="bg-white max-w-sm w-full rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-slate-200">
-            <div className="w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-navy/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+          <div className="bg-surface max-w-sm w-full rounded-3xl p-6 text-center space-y-4 shadow-2xl border border-line">
+            <div className="w-16 h-16 rounded-full bg-danger-50 text-danger-fg-600 flex items-center justify-center mx-auto">
               <HelpCircle className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 font-display">
+            <h3 className="text-xl font-bold text-fg font-display">
               Staff Assistance Summoned
             </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-fg-tertiary leading-relaxed">
               The front desk has been notified and someone is on the way.
             </p>
             <button
               onClick={() => setStaffModalOpen(false)}
-              className="w-full py-3.5 rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-[#181e25] cursor-pointer min-h-[var(--touch,60px)]"
+              className="w-full py-3.5 rounded-full bg-emphasis text-fg-on-emphasis text-sm font-bold hover:bg-brand-navy cursor-pointer min-h-[var(--touch,60px)]"
             >
               Got it, thanks
             </button>
@@ -6723,9 +6723,9 @@ export const AvatarReceptionView: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#181e25]/90 backdrop-blur-xl border border-white/20 text-white text-sm font-semibold shadow-[0_16px_40px_rgba(24,30,37,0.30)] animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-full bg-brand-navy/90 backdrop-blur-xl border border-line-on-emphasis/20 text-fg-on-emphasis text-sm font-semibold shadow-[0_16px_40px_rgba(24,30,37,0.30)] animate-in fade-in slide-in-from-bottom-3 duration-200"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-success-fg-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

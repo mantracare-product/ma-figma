@@ -1,0 +1,201 @@
+/* Decoration for the presets added after the first five. Colour, surface, border and shadow only:
+   nothing here changes sizing, and nothing matches Classic, Slate, Mint, Ember or Midnight. */
+
+/* ── Solid primary presets: actions take the primary fill and its readable ink ── */
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand),
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
+  color: var(--fg-on-primary);
+}
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5),
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5) :is(.text-fg-on-emphasis, svg) {
+  color: var(--fg-on-primary);
+}
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5) {
+  background-color: var(--primary);
+}
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5):hover {
+  background-color: var(--primary-hover);
+}
+
+/* ── Volt light: lime is a fill, never ink; its boundary is drawn in dark green ── */
+html[data-preset="volt"]:not([data-theme="dark"]) :is(.text-primary, .text-brand) { color: var(--link); }
+html[data-preset="volt"]:not([data-theme="dark"]) :is(button, a):is(.bg-primary-600, .bg-brand, .bg-emphasis, .bg-brand-navy) {
+  box-shadow: inset 0 0 0 1px var(--primary-border);
+}
+
+/* ── Orchid: floating cards with violet-tinted shadows ── */
+html[data-preset="orchid"] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([class*="ring-"]) { box-shadow: var(--shadow-md); }
+
+/* ── Indigo (and Volt) light: dark sidebar with a gentle vertical gradient ── */
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-sidebar {
+  background: linear-gradient(180deg, var(--sidebar-custom, var(--sidebar-bg)), color-mix(in srgb, var(--sidebar-custom, var(--sidebar-bg)) 90%, white));
+}
+
+/* ── Crystal: frosted glass ───────────────────────────────────────────────────
+   Only when the glass toggle is on. Cards sit over a smooth ambient glow, where a backdrop blur is
+   invisible, so they get one only over a custom background. Table containers and fields stay near
+   opaque. Surfaces never nest a backdrop-filter. */
+html[data-preset="crystal"][data-glass] :is(.app-sidebar, .app-header) {
+  background-color: var(--glass-bg);
+  border-color: var(--glass-border);
+}
+html[data-preset="crystal"][data-glass] .app-sidebar { box-shadow: inset 0 1px 0 var(--glass-inset-highlight); }
+html[data-preset="crystal"][data-glass] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(:is(.bg-surface, .bg-card) *):not(:has(table)) {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(135deg, var(--glass-inset-highlight), transparent 42%);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-highlight);
+  box-shadow: inset 0 1px 0 var(--glass-inset-highlight), var(--glass-shadow);
+}
+html[data-preset="crystal"][data-glass] .app-canvas :is(.bg-surface, .bg-card):has(table):not(:is(.bg-surface, .bg-card) *) {
+  background-color: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+/* Over a custom background: frost the panels and lift the faintest text. */
+html[data-preset="crystal"][data-glass][data-bg]:not([data-bg="ambient"]) .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(:is(.bg-surface, .bg-card) *):not(:has(table)) {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+html[data-preset="crystal"][data-glass][data-bg]:not([data-bg="ambient"]) .app-canvas { --fg-subtle: var(--fg-muted); }
+/* Popovers, menus, the command list and toasts float over content. */
+html[data-preset="crystal"][data-glass] :is([data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-sonner-toast], [cmdk-root]) {
+  background-color: var(--glass-bg-strong) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-top-color: var(--glass-border-highlight) !important;
+  box-shadow: var(--glass-shadow) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(28px) saturate(var(--glass-saturate));
+}
+/* Active nav: a frosted white pill. */
+html[data-preset="crystal"] .app-sidebar .bg-sidebar-item-active-bg { box-shadow: inset 0 0 0 1px var(--glass-border-highlight); }
+/* Primary actions: a little top gloss and a soft glow on hover. */
+html[data-preset="crystal"][data-theme="dark"] :is(button, a):is(.bg-primary-600, .bg-emphasis, .bg-brand, .bg-brand-navy) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 60%);
+  transition: box-shadow 150ms, background-color 150ms, border-color 150ms;
+}
+html[data-preset="crystal"][data-theme="dark"] :is(button, a):is(.bg-primary-600, .bg-emphasis, .bg-brand, .bg-brand-navy):hover {
+  box-shadow: 0 0 18px rgb(255 255 255 / 0.25);
+}
+html[data-preset="crystal"] * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 18%, transparent) transparent; }
+/* Fine monochrome grain against gradient banding. */
+html[data-preset="crystal"][data-glass] .app-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--bg-noise);
+  opacity: calc(var(--glass-noise-opacity) * 4);
+}
+
+@media (max-width: 1023px) {
+  html[data-preset="crystal"] { --glass-blur: 12px !important; --glass-noise-opacity: 0 !important; }
+  html[data-preset="crystal"][data-glass] .app-sidebar { background-color: var(--sidebar-bg); }
+}
+/* Solid fallbacks. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-preset="crystal"] { --glass-bg: var(--surface) !important; --glass-bg-strong: var(--surface) !important; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  html[data-preset="crystal"] {
+    --glass-bg: var(--surface) !important;
+    --glass-bg-strong: var(--surface) !important;
+    --glass-blur: 0px !important;
+    --glass-noise-opacity: 0 !important;
+  }
+}
+@media print {
+  html[data-preset="crystal"] .app-shell::after { display: none; }
+}
+
+/* Header buttons and accents. Classic sets none of these. */
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn {
+  background: var(--btn-ai-bg, var(--primary));
+  border-color: var(--btn-ai-border, transparent);
+  color: var(--btn-ai-fg, var(--primary-foreground));
+}
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn :is(svg, span) { color: inherit; }
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn:hover { filter: brightness(1.08); }
+html[data-preset]:not([data-preset="classic"]) .app-header .app-notify-badge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  --tw-ring-color: var(--header-bg);
+}
+/* No line under the header in any theme but Classic: it separates by tone and a soft shadow. */
+html[data-preset]:not([data-preset="classic"]) .app-header,
+html[data-preset]:not([data-preset="classic"]) .app-chrome-logo { border-color: transparent; }
+html[data-preset]:not([data-preset="classic"]) .app-header { box-shadow: 0 1px 8px rgb(0 0 0 / 0.06); }
+html[data-preset]:not([data-preset="classic"])[data-theme="dark"] .app-header { box-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
+html[data-preset="orchid"] .app-header .app-ai-btn {
+  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--secondary)));
+}
+/* Indigo and Volt light: header, logo block and rail form one dark frame. */
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-header {
+  background: var(--sidebar-custom, var(--sidebar-bg));
+  color: var(--fg);
+}
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-chrome-logo img { filter: brightness(0) invert(1); }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-header .app-ai-btn {
+  --btn-ai-bg: white;
+  --btn-ai-fg: var(--sidebar-custom, var(--sidebar-bg));
+}
+
+html[data-preset="volt"] .app-header { --btn-ai-bg: var(--sidebar-item-active-bg); --btn-ai-fg: var(--sidebar-item-active-fg); }
+html[data-preset="volt"] .app-header .app-notify-badge { background: var(--sidebar-item-active-bg); color: var(--sidebar-item-active-fg); }
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-sidebar :is(.bg-sidebar-bg, .bg-canvas) { background: transparent; }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg { background: white; color: var(--sidebar-custom, var(--sidebar-bg)); }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg :is(svg, span) { color: inherit; }
+
+/* Activity timeline statuses. Classic light keeps the literals written at the call sites. */
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --act-success-bg: var(--success-bg); --act-success-fg: var(--success-fg);
+  --act-info-bg: var(--info-bg); --act-info-fg: var(--info-fg);
+  --act-warning-bg: var(--warning-bg); --act-warning-fg: var(--warning-fg);
+  --act-danger-bg: var(--danger-bg); --act-danger-fg: var(--danger-fg);
+  --act-neutral-bg: var(--surface-muted); --act-neutral-fg: var(--fg-secondary);
+  --chip-warn-fg: var(--warning-fg); --chip-idle-fg: var(--fg-muted);
+}
+
+/* Small-text fixes found by the contrast scan. */
+html[data-preset="orchid"]:not([data-theme="dark"]) .text-success-fg-600 { color: var(--success-fg); }
+/* Noir's electric blue is a fill; as text on black it uses the lighter link tone. */
+html[data-preset="noir"] :is(.text-primary, .text-brand) { color: var(--link); }
+
+/* Dark depth: cards float on an edge light and soft shadow; drawers and menus sit a level higher. */
+html[data-theme="dark"] :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, .shadow-2xl, .shadow-xl, [class*="ring-"]) {
+  box-shadow: var(--shadow-md);
+}
+html[data-theme="dark"] :is(.shadow-2xl, .shadow-xl):not([class*="ring-"]) { box-shadow: var(--shadow-lg); }
+html[data-theme="dark"] :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { border-color: var(--control-border); }
+/* Fields that draw their border on a wrapper around a borderless control. */
+html[data-theme="dark"] :is(div, label).border:has(> input:not([type="checkbox"], [type="radio"], [type="file"]), > select, > textarea):not(:focus-within) { border-color: var(--control-border); }
+/* Inside a drawer everything moves up one level, so its cards stand off the panel. */
+html[data-theme="dark"] [data-drawer-panel] {
+  background: var(--surface-overlay);
+  border-color: var(--line-strong);
+  --surface: var(--surface-strong);
+  --card: var(--surface-strong);
+  --surface-muted: var(--surface-stronger);
+  --surface-subtle: var(--surface-overlay);
+  --surface-subtle-alt: var(--surface-overlay);
+  --line-surface: var(--surface-strong);
+}
+
+/* The sidebar is one level: its wrappers must not paint card-coloured bands across it. */
+html[data-theme="dark"] .app-sidebar :is(.bg-surface, .bg-canvas):not(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full) { background: transparent; }
+html[data-theme="dark"] .border-brand > span { color: var(--link); }
+
+/* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --stage-bg: var(--surface-muted);
+  --stage-fg: var(--fg-secondary);
+  --stage-active-bg: var(--primary);
+  --stage-active-fg: var(--primary-foreground);
+  --stage-done-bg: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  --stage-done-fg: var(--fg);
+  --stage-divider: var(--surface);
+}
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="idle"] :is(span, svg) { color: var(--stage-fg); }
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="active"] :is(span, svg) { color: var(--stage-active-fg); }
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="done"] :is(span, svg) { color: var(--stage-done-fg); }

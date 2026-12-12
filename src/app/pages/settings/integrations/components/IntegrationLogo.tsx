@@ -50,7 +50,7 @@ export default function IntegrationLogo({
   if (id === "gmail") {
     return (
       <div
-        className={`${boxSize} shrink-0 bg-white border border-[#E2E8F0] flex items-center justify-center shadow-2xs ${className}`}
+        className={`${boxSize} shrink-0 bg-surface border border-line flex items-center justify-center shadow-2xs ${className}`}
       >
         <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
           <path fill="#EA4335" d="M6 8v32h12V27.7L6 8z" />
@@ -65,7 +65,7 @@ export default function IntegrationLogo({
   if (id === "outlook") {
     return (
       <div
-        className={`${boxSize} shrink-0 bg-white border border-[#E2E8F0] flex items-center justify-center shadow-2xs ${className}`}
+        className={`${boxSize} shrink-0 bg-surface border border-line flex items-center justify-center shadow-2xs ${className}`}
       >
         <svg viewBox="0 0 48 48" className={svgSize} aria-hidden="true">
           <path fill="#0078D4" d="M28 6h14v8H28z" />
@@ -83,7 +83,7 @@ export default function IntegrationLogo({
   if (id === "twilio" || id === "twilio-sms") {
     return (
       <div
-        className={`${boxSize} shrink-0 bg-[#F22F46] flex items-center justify-center shadow-2xs ${className}`}
+        className={`${boxSize} shrink-0 bg-danger-500-alt2 flex items-center justify-center shadow-2xs ${className}`}
       >
         <svg viewBox="0 0 48 48" className={svgSize} fill="white" aria-hidden="true">
           <circle cx="24" cy="24" r="18" fill="none" stroke="white" strokeWidth="4" />
@@ -99,7 +99,7 @@ export default function IntegrationLogo({
   if (id === "phorest") {
     return (
       <div
-        className={`${boxSize} shrink-0 bg-[#0F5A47] flex items-center justify-center shadow-2xs ${className}`}
+        className={`${boxSize} shrink-0 bg-success-800-alt flex items-center justify-center shadow-2xs ${className}`}
       >
         <svg viewBox="0 0 32 32" className={svgSize} fill="none" aria-hidden="true">
           <rect width="32" height="32" rx="8" fill="#0F5A47" />
@@ -144,7 +144,7 @@ export default function IntegrationLogo({
 
   return (
     <div
-      className={`${boxSize} shrink-0 flex items-center justify-center font-bold text-white shadow-2xs ${letterSize} ${className}`}
+      className={`${boxSize} shrink-0 flex items-center justify-center font-bold text-fg-on-emphasis shadow-2xs ${letterSize} ${className}`}
       style={{
         backgroundColor: customColors[id] || color,
         fontFamily: "Outfit, sans-serif",

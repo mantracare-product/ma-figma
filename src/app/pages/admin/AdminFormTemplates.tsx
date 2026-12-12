@@ -79,11 +79,11 @@ interface RoleOption {
 }
 
 const AVAILABLE_ROLES: RoleOption[] = [
-  { id: "admin", label: "Admin", desc: "Full control over templates & settings", badgeClass: "bg-blue-50 text-blue-700 border-blue-200" },
-  { id: "manager", label: "Manager", desc: "Can manage and customize forms", badgeClass: "bg-purple-50 text-purple-700 border-purple-200" },
-  { id: "reception", label: "Reception", desc: "Front desk access & operations", badgeClass: "bg-amber-50 text-amber-700 border-amber-200" },
-  { id: "staff", label: "Staff / Provider", desc: "Clinical & team members", badgeClass: "bg-teal-50 text-teal-700 border-teal-200" },
-  { id: "client", label: "Client / Public", desc: "Public submission / fill access", badgeClass: "bg-slate-100 text-slate-700 border-slate-200" },
+  { id: "admin", label: "Admin", desc: "Full control over templates & settings", badgeClass: "bg-primary-50 text-primary-fg-700 border-primary-200" },
+  { id: "manager", label: "Manager", desc: "Can manage and customize forms", badgeClass: "bg-accent-purple-50 text-accent-purple-fg-700 border-accent-purple-200" },
+  { id: "reception", label: "Reception", desc: "Front desk access & operations", badgeClass: "bg-warning-50 text-warning-fg-700 border-warning-200" },
+  { id: "staff", label: "Staff / Provider", desc: "Clinical & team members", badgeClass: "bg-accent-teal-50 text-accent-teal-fg-700 border-accent-teal-200" },
+  { id: "client", label: "Client / Public", desc: "Public submission / fill access", badgeClass: "bg-surface-muted text-fg-secondary border-line" },
 ];
 
 export default function AdminFormTemplates() {
@@ -360,7 +360,7 @@ export default function AdminFormTemplates() {
     const rules = form.scopingRules || [];
     if (rules.length === 0) {
       return (
-        <span className="text-xs text-gray-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-tertiary-alt font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
           All industries, All countries
         </span>
       );
@@ -390,7 +390,7 @@ export default function AdminFormTemplates() {
     const locCount = locations.length > 0 ? locations.length : STANDARD_LOCATIONS.length;
 
     return (
-      <span className="text-xs text-gray-600 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <span className="text-xs text-fg-tertiary-alt font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
         {indCount} {indCount === 1 ? "industry" : "industries"}, {locCount} {locCount === 1 ? "country" : "countries"}
       </span>
     );
@@ -406,7 +406,7 @@ export default function AdminFormTemplates() {
       render: (f) => (
         <span
           onClick={() => handleEditInBuilder(f)}
-          className="font-semibold text-gray-900 hover:text-blue-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
+          className="font-semibold text-fg-alt hover:text-primary-fg-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {f.name}
@@ -429,7 +429,7 @@ export default function AdminFormTemplates() {
         const count = f.fieldCount ?? (f.fields ? f.fields.length : 0);
         return (
           <span
-            className="px-2 py-0.5 text-xs font-semibold rounded-md bg-gray-100 text-gray-700 border border-gray-200 inline-block"
+            className="px-2 py-0.5 text-xs font-semibold rounded-md bg-surface-muted-alt text-fg-secondary-alt border border-line-alt inline-block"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {count} {count === 1 ? "field" : "fields"}
@@ -443,7 +443,7 @@ export default function AdminFormTemplates() {
       align: "left",
       width: "10%",
       render: (f) => (
-        <span className="text-xs text-gray-600 font-medium block truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-tertiary-alt font-medium block truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
           {f.createdAt || "Recent"}
         </span>
       ),
@@ -453,27 +453,27 @@ export default function AdminFormTemplates() {
   const rowActions: TableRowAction<Form>[] = [
     {
       label: "Edit in Flow Builder",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (f) => handleEditInBuilder(f),
     },
     {
       label: "Scope & Permissions",
-      icon: <Shield className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <Shield className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       onClick: (f) => handleOpenScopeModal(f),
     },
     {
       label: "Duplicate Template",
-      icon: <Copy className="w-3.5 h-3.5 text-gray-600" />,
+      icon: <Copy className="w-3.5 h-3.5 text-fg-tertiary-alt" />,
       onClick: (f) => handleDuplicate(f),
     },
     {
       label: "Toggle Live / Draft",
-      icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />,
+      icon: <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />,
       onClick: (f) => handleToggleStatus(f),
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       onClick: (f) => handleDelete(f),
     },
   ];
@@ -488,19 +488,19 @@ export default function AdminFormTemplates() {
         <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <span
-              className="font-semibold text-slate-900 text-xs hover:underline cursor-pointer"
+              className="font-semibold text-fg text-xs hover:underline cursor-pointer"
               style={{ fontFamily: "DM Sans, sans-serif" }}
               onClick={() => setDrawerFlow(flow)}
             >
               {flow.name}
             </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-100">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-100">
               <FileText className="w-3 h-3" />
               {flow.steps.length} {flow.steps.length === 1 ? "step" : "steps"}
             </span>
           </div>
           {flow.description && (
-            <p className="text-[11px] text-slate-500 truncate max-w-[340px]">{flow.description}</p>
+            <p className="text-[11px] text-fg-muted truncate max-w-[340px]">{flow.description}</p>
           )}
         </div>
       ),
@@ -510,7 +510,7 @@ export default function AdminFormTemplates() {
       header: "Category",
       align: "left",
       render: (flow) => (
-        <span className="text-xs text-slate-700 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-secondary font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
           {flow.category || "General"}
         </span>
       ),
@@ -525,11 +525,11 @@ export default function AdminFormTemplates() {
           <span
             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
               isLive
-                ? "bg-green-50 text-green-700 border border-green-200"
-                : "bg-slate-100 text-slate-600 border border-slate-200"
+                ? "bg-accent-green-50 text-accent-green-fg-700 border border-accent-green-200"
+                : "bg-surface-muted text-fg-tertiary border border-line"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isLive ? "bg-green-500" : "bg-slate-400"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isLive ? "bg-accent-green-500" : "bg-neutral-solid-muted"}`} />
             {isLive ? "Live" : "Draft"}
           </span>
         );
@@ -540,7 +540,7 @@ export default function AdminFormTemplates() {
       header: "Created",
       align: "right",
       render: (flow) => (
-        <span className="text-xs text-slate-500" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+        <span className="text-xs text-fg-muted" style={{ fontFamily: "JetBrains Mono, monospace" }}>
           {flow.createdAt}
         </span>
       ),
@@ -550,17 +550,17 @@ export default function AdminFormTemplates() {
   const flowRowActions: TableRowAction<FormFlow>[] = [
     {
       label: "Configure Steps",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (fl) => setActiveFlow(fl),
     },
     {
       label: "Preview & Details",
-      icon: <Eye className="w-3.5 h-3.5 text-slate-600" />,
+      icon: <Eye className="w-3.5 h-3.5 text-fg-tertiary" />,
       onClick: (fl) => setDrawerFlow(fl),
     },
     {
       label: "Duplicate",
-      icon: <Copy className="w-3.5 h-3.5 text-slate-600" />,
+      icon: <Copy className="w-3.5 h-3.5 text-fg-tertiary" />,
       onClick: (fl) => {
         const copy: FormFlow = {
           ...fl,
@@ -576,7 +576,7 @@ export default function AdminFormTemplates() {
     },
     {
       label: "Toggle Status",
-      icon: <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />,
+      icon: <CheckCircle2 className="w-3.5 h-3.5 text-accent-green-fg-600" />,
       onClick: (fl) => {
         const nextEnabled = fl.enabled === false ? true : false;
         const updatedFlow = { ...fl, enabled: nextEnabled };
@@ -588,7 +588,7 @@ export default function AdminFormTemplates() {
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       onClick: (fl) => {
         if (window.confirm(`Are you sure you want to delete form flow "${fl.name}"?`)) {
           const updated = flows.filter((f) => f.id !== fl.id);
@@ -602,7 +602,7 @@ export default function AdminFormTemplates() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Page Header */}
         <PageHeader
@@ -633,24 +633,24 @@ export default function AdminFormTemplates() {
         {subTab === "forms" && (
           <div className="space-y-4">
             {/* Reordered Toolbar: Sub-tabs + Search + Compact filters + New Form */}
-            <div className="bg-white p-2.5 px-3.5 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
+            <div className="bg-surface p-2.5 px-3.5 border border-line rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
               {/* Left: Sub-tab switcher + Search + Compact Filters */}
               <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-muted border border-line/80 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       setSubTab("forms");
                       setActiveFlow(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md bg-surface text-fg shadow-2xs cursor-pointer"
                   >
                     Forms ({forms.length})
                   </button>
                   <button
                     type="button"
                     onClick={() => setSubTab("flows")}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer flex items-center gap-1"
                   >
                     <GitMerge className="w-3 h-3" />
                     <span>Form Flows ({flows.length})</span>
@@ -661,7 +661,7 @@ export default function AdminFormTemplates() {
                       setSubTab("note-templates");
                       setActiveFlow(null);
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer flex items-center gap-1"
                   >
                     <FileText className="w-3 h-3" />
                     <span>Notes ({noteTemplates.length})</span>
@@ -670,20 +670,20 @@ export default function AdminFormTemplates() {
 
                 {/* Search Input */}
                 <div className="relative flex-1 max-w-[300px] min-w-[180px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt4 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Search form templates..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-9 pl-9 pr-8 bg-[#F8FAFC] hover:bg-white focus:bg-white border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all"
+                    className="w-full h-9 pl-9 pr-8 bg-surface-subtle hover:bg-surface focus:bg-surface border border-line rounded-lg text-[13px] text-fg placeholder:text-fg-subtle-alt4 outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent transition-all"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery("")}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] p-0.5 rounded cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle-alt4 hover:text-fg p-0.5 rounded cursor-pointer"
                       title="Clear search"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -703,9 +703,9 @@ export default function AdminFormTemplates() {
                       }}
                       className={`h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none transition-all w-auto max-w-[160px] min-w-[120px] truncate ${
                         selectedCategoryFilter !== "All"
-                          ? "bg-[#F1F5F9] text-[#0F172A] font-semibold border-[#CBD5E1]"
-                          : "bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
-                      } focus:ring-2 focus:ring-[#2563EB] focus:border-transparent`}
+                          ? "bg-surface-muted text-fg font-semibold border-line-strong"
+                          : "bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
+                      } focus:ring-2 focus:ring-primary-600-alt focus:border-transparent`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <option value="All">All Categories</option>
@@ -715,7 +715,7 @@ export default function AdminFormTemplates() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                   </div>
 
                   {/* Industry Filter */}
@@ -725,9 +725,9 @@ export default function AdminFormTemplates() {
                       onChange={(e) => setSelectedIndustryFilter(e.target.value)}
                       className={`h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none transition-all w-auto max-w-[160px] min-w-[120px] truncate ${
                         selectedIndustryFilter !== "All"
-                          ? "bg-[#F1F5F9] text-[#0F172A] font-semibold border-[#CBD5E1]"
-                          : "bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
-                      } focus:ring-2 focus:ring-[#2563EB] focus:border-transparent`}
+                          ? "bg-surface-muted text-fg font-semibold border-line-strong"
+                          : "bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
+                      } focus:ring-2 focus:ring-primary-600-alt focus:border-transparent`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <option value="All">All Industries</option>
@@ -737,7 +737,7 @@ export default function AdminFormTemplates() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                   </div>
 
                   {/* Location Filter */}
@@ -747,9 +747,9 @@ export default function AdminFormTemplates() {
                       onChange={(e) => setSelectedLocationFilter(e.target.value)}
                       className={`h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none transition-all w-auto max-w-[160px] min-w-[120px] truncate ${
                         selectedLocationFilter !== "All"
-                          ? "bg-[#F1F5F9] text-[#0F172A] font-semibold border-[#CBD5E1]"
-                          : "bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
-                      } focus:ring-2 focus:ring-[#2563EB] focus:border-transparent`}
+                          ? "bg-surface-muted text-fg font-semibold border-line-strong"
+                          : "bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
+                      } focus:ring-2 focus:ring-primary-600-alt focus:border-transparent`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <option value="All">All Locations</option>
@@ -759,7 +759,7 @@ export default function AdminFormTemplates() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                   </div>
 
                   {/* Status Filter */}
@@ -769,16 +769,16 @@ export default function AdminFormTemplates() {
                       onChange={(e) => setSelectedStatusFilter(e.target.value)}
                       className={`h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none transition-all w-auto max-w-[150px] min-w-[115px] truncate ${
                         selectedStatusFilter !== "all"
-                          ? "bg-[#F1F5F9] text-[#0F172A] font-semibold border-[#CBD5E1]"
-                          : "bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
-                      } focus:ring-2 focus:ring-[#2563EB] focus:border-transparent`}
+                          ? "bg-surface-muted text-fg font-semibold border-line-strong"
+                          : "bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
+                      } focus:ring-2 focus:ring-primary-600-alt focus:border-transparent`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <option value="all">All Statuses</option>
                       <option value="live">Live Only</option>
                       <option value="draft">Draft Only</option>
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                   </div>
                 </div>
               </div>
@@ -787,7 +787,7 @@ export default function AdminFormTemplates() {
               <button
                 type="button"
                 onClick={handleOpenCreateModal}
-                className="h-9 px-4 rounded-lg bg-black hover:bg-black/90 text-white text-[13px] font-medium flex items-center justify-center gap-1.5 shrink-0 shadow-2xs cursor-pointer transition-colors ml-auto lg:ml-0"
+                className="h-9 px-4 rounded-lg bg-scrim hover:bg-scrim/90 text-fg-on-emphasis text-[13px] font-medium flex items-center justify-center gap-1.5 shrink-0 shadow-2xs cursor-pointer transition-colors ml-auto lg:ml-0"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 <Plus className="w-4 h-4" />
@@ -824,13 +824,13 @@ export default function AdminFormTemplates() {
                         setEditingFlowName(false);
                         setAddStepOpen(false);
                       }}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-fg-tertiary hover:text-fg transition-colors cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <ArrowLeft className="w-4 h-4" />
                       <span>Back to Form Flows</span>
                     </button>
-                    <span className="text-slate-300">·</span>
+                    <span className="text-fg-faint">·</span>
                     {editingFlowName ? (
                       <div className="flex items-center gap-2">
                         <input
@@ -860,7 +860,7 @@ export default function AdminFormTemplates() {
                             }
                             if (e.key === "Escape") setEditingFlowName(false);
                           }}
-                          className="px-2 py-1 border border-slate-300 rounded-lg text-sm font-bold bg-white text-slate-900 outline-none"
+                          className="px-2 py-1 border border-line-strong rounded-lg text-sm font-bold bg-surface text-fg outline-none"
                         />
                       </div>
                     ) : (
@@ -871,13 +871,13 @@ export default function AdminFormTemplates() {
                         }}
                         className="flex items-center gap-2 group cursor-pointer text-left"
                       >
-                        <h2 className="text-base font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <h2 className="text-base font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           {activeFlow.name}
                         </h2>
-                        <Pencil className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition-colors" />
+                        <Pencil className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg-secondary transition-colors" />
                       </button>
                     )}
-                    <span className="px-2 py-0.5 text-[10px] font-semibold bg-purple-50 text-purple-700 rounded-md border border-purple-100">
+                    <span className="px-2 py-0.5 text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 rounded-md border border-accent-purple-100">
                       {activeFlow.category || "General"}
                     </span>
                   </div>
@@ -885,7 +885,7 @@ export default function AdminFormTemplates() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setDrawerFlow(activeFlow)}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-line hover:bg-surface-subtle transition-colors flex items-center gap-1.5 cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -895,19 +895,19 @@ export default function AdminFormTemplates() {
                 </div>
 
                 {/* Steps sequence container */}
-                <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div className="bg-surface rounded-xl border border-line p-6 shadow-2xs space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Flow Sequence ({activeFlow.steps.length} Steps)
                       </h3>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-fg-muted">
                         Form templates respondents will complete sequentially in this flow.
                       </p>
                     </div>
                     <button
                       onClick={() => setAddStepOpen(true)}
-                      className="px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-black transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold bg-emphasis text-fg-on-emphasis rounded-lg hover:bg-scrim transition-colors flex items-center gap-1 cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -917,8 +917,8 @@ export default function AdminFormTemplates() {
 
                   {/* Steps List */}
                   {activeFlow.steps.length === 0 ? (
-                    <div className="p-8 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                      <p className="text-xs text-slate-500">
+                    <div className="p-8 text-center bg-surface-subtle rounded-lg border border-dashed border-line">
+                      <p className="text-xs text-fg-muted">
                         No form steps added yet. Click "Add Step" to select a template form.
                       </p>
                     </div>
@@ -929,17 +929,17 @@ export default function AdminFormTemplates() {
                         return (
                           <div
                             key={`${step.formId}-${idx}`}
-                            className="flex items-center justify-between p-3 bg-[#F8FAFC] border border-slate-200 rounded-xl"
+                            className="flex items-center justify-between p-3 bg-surface-subtle border border-line rounded-xl"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-surface-strong flex items-center justify-center text-xs font-bold text-fg-secondary shrink-0">
                                 {idx + 1}
                               </div>
                               <div>
-                                <p className="text-xs font-semibold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <p className="text-xs font-semibold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {stepForm?.name ?? `Form #${step.formId}`}
                                 </p>
-                                <p className="text-[11px] text-slate-500">
+                                <p className="text-[11px] text-fg-muted">
                                   {stepForm?.category || "Healthcare"} · {stepForm?.fields?.length || 0} fields
                                 </p>
                               </div>
@@ -960,9 +960,9 @@ export default function AdminFormTemplates() {
                                     setFlows(newFlows);
                                     saveStoredFlows(newFlows);
                                   }}
-                                  className="rounded border-slate-300"
+                                  className="rounded border-line-strong"
                                 />
-                                <span className="text-slate-600 font-medium">Required</span>
+                                <span className="text-fg-tertiary font-medium">Required</span>
                               </label>
 
                               {/* Move Up */}
@@ -979,7 +979,7 @@ export default function AdminFormTemplates() {
                                     setFlows(newFlows);
                                     saveStoredFlows(newFlows);
                                   }}
-                                  className="px-1.5 py-0.5 text-xs text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded cursor-pointer"
+                                  className="px-1.5 py-0.5 text-xs text-fg-muted hover:text-fg-soft bg-surface border border-line rounded cursor-pointer"
                                   title="Move up"
                                 >
                                   ↑
@@ -1000,7 +1000,7 @@ export default function AdminFormTemplates() {
                                     setFlows(newFlows);
                                     saveStoredFlows(newFlows);
                                   }}
-                                  className="px-1.5 py-0.5 text-xs text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded cursor-pointer"
+                                  className="px-1.5 py-0.5 text-xs text-fg-muted hover:text-fg-soft bg-surface border border-line rounded cursor-pointer"
                                   title="Move down"
                                 >
                                   ↓
@@ -1018,7 +1018,7 @@ export default function AdminFormTemplates() {
                                   saveStoredFlows(newFlows);
                                   toast.success("Step removed from flow");
                                 }}
-                                className="p-1 text-red-400 hover:text-red-600 rounded cursor-pointer"
+                                className="p-1 text-danger-fg-400 hover:text-danger-fg-600 rounded cursor-pointer"
                                 title="Remove step"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1032,13 +1032,13 @@ export default function AdminFormTemplates() {
 
                   {/* Add Step Dialog inline */}
                   {addStepOpen && (
-                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3 mt-3">
-                      <p className="text-xs font-semibold text-slate-800">Add Existing Form Template to Flow</p>
+                    <div className="p-4 bg-surface-subtle border border-line rounded-xl space-y-3 mt-3">
+                      <p className="text-xs font-semibold text-fg-soft">Add Existing Form Template to Flow</p>
                       <div className="flex items-center gap-3 flex-wrap">
                         <select
                           value={selectedFormIdToAdd ?? ""}
                           onChange={(e) => setSelectedFormIdToAdd(e.target.value ? Number(e.target.value) : null)}
-                          className="flex-1 min-w-[200px] h-9 px-3 text-xs border border-slate-200 rounded-lg bg-white outline-none"
+                          className="flex-1 min-w-[200px] h-9 px-3 text-xs border border-line rounded-lg bg-surface outline-none"
                         >
                           <option value="">Select a form template...</option>
                           {forms.map((f) => (
@@ -1052,9 +1052,9 @@ export default function AdminFormTemplates() {
                             type="checkbox"
                             checked={isStepRequiredToAdd}
                             onChange={(e) => setIsStepRequiredToAdd(e.target.checked)}
-                            className="rounded border-slate-300"
+                            className="rounded border-line-strong"
                           />
-                          <span className="text-slate-700 font-medium">Required step</span>
+                          <span className="text-fg-secondary font-medium">Required step</span>
                         </label>
                         <div className="flex items-center gap-2">
                           <button
@@ -1062,7 +1062,7 @@ export default function AdminFormTemplates() {
                               setAddStepOpen(false);
                               setSelectedFormIdToAdd(null);
                             }}
-                            className="px-3 py-1.5 text-xs text-slate-600 border border-slate-200 rounded-lg hover:bg-white cursor-pointer"
+                            className="px-3 py-1.5 text-xs text-fg-tertiary border border-line rounded-lg hover:bg-surface cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -1083,7 +1083,7 @@ export default function AdminFormTemplates() {
                               setSelectedFormIdToAdd(null);
                               toast.success("Step added to flow");
                             }}
-                            className="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-black disabled:opacity-50 cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis rounded-lg hover:bg-scrim disabled:opacity-50 cursor-pointer"
                           >
                             Add Step
                           </button>
@@ -1097,23 +1097,23 @@ export default function AdminFormTemplates() {
               /* Flows list view */
               <div className="space-y-4">
                 {/* Flows Toolbar */}
-                <div className="bg-white p-2.5 px-3.5 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
+                <div className="bg-surface p-2.5 px-3.5 border border-line rounded-xl shadow-xs flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 min-w-0">
                   <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
-                    <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                    <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-muted border border-line/80 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
                           setSubTab("forms");
                           setActiveFlow(null);
                         }}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer"
                       >
                         Forms ({forms.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => setSubTab("flows")}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md bg-surface text-fg shadow-2xs cursor-pointer flex items-center gap-1"
                       >
                         <GitMerge className="w-3 h-3" />
                         <span>Form Flows ({flows.length})</span>
@@ -1124,27 +1124,27 @@ export default function AdminFormTemplates() {
                           setSubTab("note-templates");
                           setActiveFlow(null);
                         }}
-                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                        className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer flex items-center gap-1"
                       >
                         <FileText className="w-3 h-3" />
                         <span>Notes ({noteTemplates.length})</span>
                       </button>
                     </div>
                     <div className="relative flex-1 max-w-[300px] min-w-[180px]">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt4 pointer-events-none" />
                       <input
                         type="text"
                         placeholder="Search form flows..."
                         value={flowSearchQuery}
                         onChange={(e) => setFlowSearchQuery(e.target.value)}
-                        className="w-full h-9 pl-9 pr-8 bg-[#F8FAFC] hover:bg-white focus:bg-white border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent transition-all"
+                        className="w-full h-9 pl-9 pr-8 bg-surface-subtle hover:bg-surface focus:bg-surface border border-line rounded-lg text-[13px] text-fg placeholder:text-fg-subtle-alt4 outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent transition-all"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                       {flowSearchQuery && (
                         <button
                           type="button"
                           onClick={() => setFlowSearchQuery("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] p-0.5 rounded cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle-alt4 hover:text-fg p-0.5 rounded cursor-pointer"
                           title="Clear search"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1157,7 +1157,7 @@ export default function AdminFormTemplates() {
                       <select
                         value={flowCategoryFilter}
                         onChange={(e) => setFlowCategoryFilter(e.target.value)}
-                        className="h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
+                        className="h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <option value="All">All Categories</option>
@@ -1167,7 +1167,7 @@ export default function AdminFormTemplates() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                     </div>
 
                     {/* Status Filter */}
@@ -1175,14 +1175,14 @@ export default function AdminFormTemplates() {
                       <select
                         value={flowStatusFilter}
                         onChange={(e) => setFlowStatusFilter(e.target.value)}
-                        className="h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none bg-white text-gray-700 border-[#E2E8F0] hover:bg-[#F8FAFC]"
+                        className="h-8 pl-3 pr-7 appearance-none rounded-lg text-[13px] font-medium border cursor-pointer outline-none bg-surface text-fg-secondary-alt border-line hover:bg-surface-subtle"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <option value="all">All Statuses</option>
                         <option value="active">Active Only</option>
                         <option value="draft">Draft Only</option>
                       </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-[#64748B] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt2 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
@@ -1190,7 +1190,7 @@ export default function AdminFormTemplates() {
                   <button
                     type="button"
                     onClick={() => setIsCreateFlowDrawerOpen(true)}
-                    className="h-9 px-4 rounded-lg bg-black hover:bg-black/90 text-white text-[13px] font-medium flex items-center justify-center gap-1.5 shrink-0 shadow-2xs cursor-pointer transition-colors ml-auto lg:ml-0"
+                    className="h-9 px-4 rounded-lg bg-scrim hover:bg-scrim/90 text-fg-on-emphasis text-[13px] font-medium flex items-center justify-center gap-1.5 shrink-0 shadow-2xs cursor-pointer transition-colors ml-auto lg:ml-0"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     <Plus className="w-4 h-4" />
@@ -1233,12 +1233,12 @@ export default function AdminFormTemplates() {
               align: "left",
               render: (tpl) => (
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[11px] font-mono font-semibold shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-emphasis text-fg-on-emphasis text-[11px] font-mono font-semibold shrink-0">
                     {tpl.shortName}
                   </span>
                   <div className="min-w-0">
-                    <span className="font-semibold text-xs text-slate-900 block truncate">{tpl.name}</span>
-                    <span className="text-[11px] text-slate-500 block truncate max-w-[260px]">
+                    <span className="font-semibold text-xs text-fg block truncate">{tpl.name}</span>
+                    <span className="text-[11px] text-fg-muted block truncate max-w-[260px]">
                       {tpl.description}
                     </span>
                   </div>
@@ -1249,14 +1249,14 @@ export default function AdminFormTemplates() {
               id: "category",
               header: "SPECIALTY",
               align: "left",
-              render: (tpl) => <span className="text-xs text-slate-700 font-medium">{tpl.category}</span>,
+              render: (tpl) => <span className="text-xs text-fg-secondary font-medium">{tpl.category}</span>,
             },
             {
               id: "sections",
               header: "SECTIONS",
               align: "center",
               render: (tpl) => (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-surface-muted text-fg-secondary">
                   {tpl.sections.length} sections
                 </span>
               ),
@@ -1266,7 +1266,7 @@ export default function AdminFormTemplates() {
               header: "SCOPE",
               align: "center",
               render: (tpl) => (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-muted text-fg-tertiary">
                   {tpl.scopingRules && tpl.scopingRules.length > 0
                     ? `${tpl.scopingRules.length} Scoped Rule(s)`
                     : "Global (All Orgs)"}
@@ -1279,11 +1279,11 @@ export default function AdminFormTemplates() {
               align: "center",
               render: (tpl) =>
                 tpl.isSystem ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-tertiary">
                     System Baseline
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
                     Custom
                   </span>
                 ),
@@ -1312,7 +1312,7 @@ export default function AdminFormTemplates() {
             },
             {
               label: "Delete",
-              icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+              icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
               isDanger: true,
               condition: (tpl) => !tpl.isSystem,
               onClick: (tpl) => {
@@ -1326,23 +1326,23 @@ export default function AdminFormTemplates() {
 
           return (
             <div className="space-y-4">
-              <div className="bg-white p-3 border border-[#E2E8F0] rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-surface p-3 border border-line rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0 flex-wrap">
-                  <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 shrink-0">
+                  <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-muted border border-line/80 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         setSubTab("forms");
                         setActiveFlow(null);
                       }}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer"
                     >
                       Forms ({forms.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setSubTab("flows")}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 cursor-pointer flex items-center gap-1"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md text-fg-tertiary hover:text-fg cursor-pointer flex items-center gap-1"
                     >
                       <GitMerge className="w-3 h-3" />
                       <span>Form Flows ({flows.length})</span>
@@ -1353,20 +1353,20 @@ export default function AdminFormTemplates() {
                         setSubTab("note-templates");
                         setActiveFlow(null);
                       }}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-2xs cursor-pointer flex items-center gap-1"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-md bg-surface text-fg shadow-2xs cursor-pointer flex items-center gap-1"
                     >
                       <FileText className="w-3 h-3" />
                       <span>Notes ({noteTemplates.length})</span>
                     </button>
                   </div>
                   <div className="relative flex-1 max-w-[300px] min-w-[180px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8] pointer-events-none" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt4 pointer-events-none" />
                     <input
                       type="text"
                       placeholder="Search clinical note templates..."
                       value={noteSearch}
                       onChange={(e) => setNoteSearch(e.target.value)}
-                      className="w-full h-9 pl-9 pr-8 bg-[#F8FAFC] hover:bg-white focus:bg-white border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-transparent"
+                      className="w-full h-9 pl-9 pr-8 bg-surface-subtle hover:bg-surface focus:bg-surface border border-line rounded-lg text-[13px] text-fg placeholder:text-fg-subtle-alt4 outline-none focus:ring-2 focus:ring-primary-600-alt focus:border-transparent"
                     />
                   </div>
                 </div>
@@ -1480,7 +1480,7 @@ export default function AdminFormTemplates() {
           }
         >
           <div className="space-y-4 py-1 text-left">
-            <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
               Configure industry visibility rules and role-based permissions for this form template.
             </p>
 
@@ -1497,7 +1497,7 @@ export default function AdminFormTemplates() {
                 <div className="space-y-4">
                   {/* Role Assignment */}
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Allowed Roles
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1507,7 +1507,7 @@ export default function AdminFormTemplates() {
                           <label
                             key={role.id}
                             className={`flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition-colors ${
-                              isSelected ? "border-blue-400 bg-blue-50/40" : "border-gray-200 bg-gray-50/30 hover:bg-gray-50"
+                              isSelected ? "border-primary-400 bg-primary-50/40" : "border-line-alt bg-surface-subtle/30 hover:bg-surface-subtle"
                             }`}
                           >
                             <input
@@ -1518,13 +1518,13 @@ export default function AdminFormTemplates() {
                                   isSelected ? prev.filter((r) => r !== role.id) : [...prev, role.id]
                                 );
                               }}
-                              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer mt-0.5"
+                              className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer mt-0.5"
                             />
                             <div className="min-w-0">
-                              <span className="text-xs font-semibold text-gray-800 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-xs font-semibold text-fg-soft-alt2 block" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 {role.label}
                               </span>
-                              <span className="text-[11px] text-gray-500 block truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <span className="text-[11px] text-fg-muted-alt block truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 {role.desc}
                               </span>
                             </div>
@@ -1535,8 +1535,8 @@ export default function AdminFormTemplates() {
                   </div>
 
                   {/* Permission Flags */}
-                  <div className="pt-2 border-t border-gray-100">
-                    <label className="block text-xs font-semibold text-gray-700 mb-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div className="pt-2 border-t border-line-subtle-alt">
+                    <label className="block text-xs font-semibold text-fg-secondary-alt mb-2" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Role Permissions
                     </label>
                     <div className="flex items-center gap-5 flex-wrap">
@@ -1547,9 +1547,9 @@ export default function AdminFormTemplates() {
                           onChange={(e) =>
                             setPendingPermissions((prev) => ({ ...prev, canView: e.target.checked }))
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-medium text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Can View
                         </span>
                       </label>
@@ -1561,9 +1561,9 @@ export default function AdminFormTemplates() {
                           onChange={(e) =>
                             setPendingPermissions((prev) => ({ ...prev, canEdit: e.target.checked }))
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-medium text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Can Edit
                         </span>
                       </label>
@@ -1575,9 +1575,9 @@ export default function AdminFormTemplates() {
                           onChange={(e) =>
                             setPendingPermissions((prev) => ({ ...prev, canShare: e.target.checked }))
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-medium text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Can Share / Embed
                         </span>
                       </label>
@@ -1589,9 +1589,9 @@ export default function AdminFormTemplates() {
                           onChange={(e) =>
                             setPendingPermissions((prev) => ({ ...prev, canDelete: e.target.checked }))
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-medium text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Can Delete
                         </span>
                       </label>

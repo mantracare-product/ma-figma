@@ -138,7 +138,7 @@ export function TableActivityCell({
             e.stopPropagation();
             onOpenActivity();
           }}
-          className="inline-flex items-center gap-1 text-xs font-medium text-[#1D6CE0] hover:text-blue-800 hover:underline cursor-pointer transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1 text-xs font-medium text-link-alt2 hover:text-primary-fg-800 hover:underline cursor-pointer transition-colors whitespace-nowrap"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -166,22 +166,22 @@ export function TableActivityCell({
       <button
         type="button"
         onClick={onOpenActivity}
-        className="text-xs font-medium text-[#1D6CE0] border-b border-dashed border-[#1D6CE0]/70 hover:text-blue-800 hover:border-blue-800 cursor-pointer tabular-nums shrink-0 leading-tight"
+        className="text-xs font-medium text-link-alt2 border-b border-dashed border-link-alt2/70 hover:text-primary-fg-800 hover:border-primary-800 cursor-pointer tabular-nums shrink-0 leading-tight"
         title="Open activity details"
       >
         {dateDisplay}
       </button>
 
       <span
-        className="text-xs text-slate-900 font-normal truncate min-w-0 leading-tight"
+        className="text-xs text-fg font-normal truncate min-w-0 leading-tight"
         title={summaryText}
       >
         {summaryText}
       </span>
 
       {assigneeName && (
-        <span className="text-[11px] text-slate-400 shrink-0 leading-tight">
-          for <span className="text-[#1D6CE0] font-medium">{assigneeName}</span>
+        <span className="text-[11px] text-fg-subtle shrink-0 leading-tight">
+          for <span className="text-link-alt2 font-medium">{assigneeName}</span>
         </span>
       )}
     </div>

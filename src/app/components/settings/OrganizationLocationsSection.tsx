@@ -440,18 +440,18 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
   };
 
   return (
-    <div className="bg-white/90 rounded-[20px] p-6 border border-slate-200/70 shadow-2xs space-y-4">
+    <div className="bg-surface/90 rounded-[20px] p-6 border border-line/70 shadow-2xs space-y-4">
       {/* Section Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
         <div className="flex items-center gap-2">
-          <h3 className="font-bold text-xs uppercase tracking-wider font-display text-slate-500">
+          <h3 className="font-bold text-xs uppercase tracking-wider font-display text-fg-muted">
             ORGANIZATION LOCATIONS
           </h3>
           <Tooltip text="Manage physical clinic addresses or Online / Virtual location with availability hours and days off for each.">
-            <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" />
+            <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary transition-colors cursor-pointer" />
           </Tooltip>
           <span
-            className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100"
+            className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-primary-50 text-primary-fg-700 border border-primary-100"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {locations.length} {locations.length === 1 ? "Location" : "Locations"}
@@ -475,20 +475,20 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
       {/* Add New Location Form (Inline) */}
       {showAddLocationInline && (
-        <div className="border border-blue-200 rounded-2xl p-5 bg-blue-50/20 shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
+        <div className="border border-primary-200 rounded-2xl p-5 bg-primary-50/20 shadow-xs space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-line/60">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-blue-100 flex items-center justify-center text-primary">
+              <div className="w-7 h-7 rounded-lg bg-primary-100 flex items-center justify-center text-primary">
                 <Plus className="w-4 h-4" />
               </div>
-              <h4 className="text-sm font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 Add New Location
               </h4>
             </div>
             <button
               type="button"
               onClick={() => setShowAddLocationInline(false)}
-              className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-1 text-fg-subtle hover:text-fg-secondary rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
               title="Cancel"
             >
               <X className="w-4 h-4" />
@@ -498,7 +498,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
           <div className="space-y-3.5">
             {/* Location Type Selector */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1.5 block">
+              <label className="text-xs font-semibold text-fg-secondary mb-1.5 block">
                 Location Type
               </label>
               <div className="relative max-w-md">
@@ -510,45 +510,45 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                     if (val === "online" && !newLocationName) setNewLocationName("Online");
                     if (val === "physical" && newLocationName === "Online") setNewLocationName("");
                   }}
-                  className="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 appearance-none cursor-pointer pr-9 shadow-2xs"
+                  className="w-full text-xs font-semibold text-fg-soft bg-surface border border-line rounded-xl px-3.5 py-2.5 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 appearance-none cursor-pointer pr-9 shadow-2xs"
                 >
                   <option value="physical">Physical Clinic</option>
                   <option value="online">Online / Virtual</option>
                 </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
             {/* Location Name */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1 block">
+              <label className="text-xs font-semibold text-fg-secondary mb-1 block">
                 Location Name *
               </label>
               <Input
                 placeholder={newLocationType === "online" ? "e.g. Online" : "e.g. California Branch"}
                 value={newLocationName}
                 onChange={(e) => setNewLocationName(e.target.value)}
-                className="w-full text-xs bg-white"
+                className="w-full text-xs bg-surface"
                 autoFocus
               />
             </div>
 
             {/* Address fields (Only for physical location) */}
             {newLocationType === "physical" && (
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
+              <div className="p-3.5 rounded-xl border border-line bg-surface space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <span className="text-xs font-bold text-fg-soft flex items-center gap-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     <MapPin className="w-3.5 h-3.5 text-primary" />
                     Address
                   </span>
-                  <span className="text-[11px] text-slate-500 flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
-                    <Lock className="w-3 h-3 text-slate-400" />
+                  <span className="text-[11px] text-fg-muted flex items-center gap-1 bg-surface-subtle px-2 py-0.5 rounded-md border border-line">
+                    <Lock className="w-3 h-3 text-fg-subtle" />
                     Country: <strong>{FIXED_ORG_COUNTRY}</strong> (Locked)
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600 block mb-1">Street Address</label>
+                  <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">Street Address</label>
                   <Input
                     placeholder="e.g. 789 Medical Center Blvd, Suite 200"
                     value={newLocationAddress}
@@ -559,7 +559,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">City</label>
+                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">City</label>
                     <Input
                       placeholder="e.g. Austin"
                       value={newLocationCity}
@@ -568,7 +568,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">State / Province</label>
+                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State / Province</label>
                     <Input
                       placeholder="e.g. TX"
                       value={newLocationState}
@@ -577,7 +577,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600 block mb-1">ZIP / Postal Code</label>
+                    <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / Postal Code</label>
                     <Input
                       placeholder="e.g. 78701"
                       value={newLocationZip}
@@ -590,11 +590,11 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
             )}
 
             {/* SECTION 1: WORKING HOURS (Separate, not toggle) */}
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div className="flex items-center justify-between p-3 border-b border-slate-100 bg-[#fbfcfd]">
+            <div className="border border-line rounded-xl overflow-hidden bg-surface">
+              <div className="flex items-center justify-between p-3 border-b border-line-subtle bg-surface-subtle-alt">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-3.5 h-3.5 text-blue-600" />
-                  <span className="text-xs font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
+                  <span className="text-xs font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Working Hours
                   </span>
                 </div>
@@ -608,7 +608,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                 </button>
               </div>
 
-              <div className="p-3 bg-white space-y-1.5">
+              <div className="p-3 bg-surface space-y-1.5">
                 {DAYS_OF_WEEK.map(({ key, label }) => {
                   const sched = newLocationWorkingHours[key];
                   return (
@@ -616,8 +616,8 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                       key={key}
                       className={`p-2 rounded-lg border flex items-center justify-between gap-2 text-xs transition-all ${
                         sched.enabled
-                          ? "bg-white border-slate-200"
-                          : "bg-slate-50 border-slate-200/50 opacity-60"
+                          ? "bg-surface border-line"
+                          : "bg-surface-subtle border-line/50 opacity-60"
                       }`}
                     >
                       <label className="flex items-center gap-2 min-w-[100px] cursor-pointer">
@@ -625,9 +625,9 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                           type="checkbox"
                           checked={sched.enabled}
                           onChange={(e) => handleNewLocToggleDay(key, e.target.checked)}
-                          className="w-3.5 h-3.5 text-primary rounded border-slate-300 focus:ring-primary/20 cursor-pointer"
+                          className="w-3.5 h-3.5 text-primary rounded border-line-strong focus:ring-primary/20 cursor-pointer"
                         />
-                        <span className={`font-semibold ${sched.enabled ? "text-slate-900" : "text-slate-500"}`}>
+                        <span className={`font-semibold ${sched.enabled ? "text-fg" : "text-fg-muted"}`}>
                           {label}
                         </span>
                       </label>
@@ -638,18 +638,18 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                             type="time"
                             value={sched.start}
                             onChange={(e) => handleNewLocTimeChange(key, "start", e.target.value)}
-                            className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-slate-900"
+                            className="px-1.5 py-0.5 text-xs bg-surface border border-line rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-fg"
                           />
-                          <span className="text-slate-400 text-[11px]">to</span>
+                          <span className="text-fg-subtle text-[11px]">to</span>
                           <input
                             type="time"
                             value={sched.end}
                             onChange={(e) => handleNewLocTimeChange(key, "end", e.target.value)}
-                            className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-slate-900"
+                            className="px-1.5 py-0.5 text-xs bg-surface border border-line rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-fg"
                           />
                         </div>
                       ) : (
-                        <span className="text-[11px] text-slate-400 italic">Closed</span>
+                        <span className="text-[11px] text-fg-subtle italic">Closed</span>
                       )}
                     </div>
                   );
@@ -658,11 +658,11 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
             </div>
 
             {/* SECTION 2: DAYS OFF (Separate, not toggle) */}
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div className="flex items-center justify-between p-3 border-b border-slate-100 bg-[#fbfcfd]">
+            <div className="border border-line rounded-xl overflow-hidden bg-surface">
+              <div className="flex items-center justify-between p-3 border-b border-line-subtle bg-surface-subtle-alt">
                 <div className="flex items-center gap-2">
-                  <Calendar className="w-3.5 h-3.5 text-rose-500" />
-                  <span className="text-xs font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <Calendar className="w-3.5 h-3.5 text-accent-rose-fg-500" />
+                  <span className="text-xs font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Days Off ({newLocationDaysOff.length})
                   </span>
                 </div>
@@ -683,14 +683,14 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                 </button>
               </div>
 
-              <div className="p-3 bg-white space-y-2">
+              <div className="p-3 bg-surface space-y-2">
                 {newLocationDaysOff.length === 0 ? (
-                  <div className="text-xs text-slate-400 py-2 text-center">No days off configured for this location</div>
+                  <div className="text-xs text-fg-subtle py-2 text-center">No days off configured for this location</div>
                 ) : (
                   newLocationDaysOff.map((d) => (
-                    <div key={d.id} className="p-2 rounded-lg border border-slate-200 bg-slate-50/50 flex items-center justify-between text-xs">
+                    <div key={d.id} className="p-2 rounded-lg border border-line bg-surface-subtle/50 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2 flex-1 mr-2">
-                        <Calendar className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        <Calendar className="w-3.5 h-3.5 text-accent-rose-fg-500 shrink-0" />
                         <input
                           type="date"
                           value={d.date}
@@ -698,7 +698,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                             const val = e.target.value;
                             setNewLocationDaysOff((prev) => prev.map((x) => (x.id === d.id ? { ...x, date: val } : x)));
                           }}
-                          className="px-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-medium"
+                          className="px-2 py-0.5 bg-surface border border-line rounded text-xs font-medium"
                         />
                         <input
                           type="text"
@@ -708,13 +708,13 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                             const val = e.target.value;
                             setNewLocationDaysOff((prev) => prev.map((x) => (x.id === d.id ? { ...x, label: val } : x)));
                           }}
-                          className="flex-1 px-2 py-0.5 bg-white border border-slate-200 rounded text-xs font-medium"
+                          className="flex-1 px-2 py-0.5 bg-surface border border-line rounded text-xs font-medium"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={() => setNewLocationDaysOff((prev) => prev.filter((x) => x.id !== d.id))}
-                        className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
+                        className="text-fg-subtle hover:text-accent-rose-fg-600 p-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -725,15 +725,15 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
             </div>
 
             {/* Bottom Actions */}
-            <div className="pt-2 flex items-center justify-between border-t border-slate-200/60">
+            <div className="pt-2 flex items-center justify-between border-t border-line/60">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={newLocationIsPrimary}
                   onChange={(e) => setNewLocationIsPrimary(e.target.checked)}
-                  className="w-3.5 h-3.5 text-primary rounded border-slate-300 focus:ring-primary"
+                  className="w-3.5 h-3.5 text-primary rounded border-line-strong focus:ring-primary"
                 />
-                <span className="text-xs font-medium text-slate-700">Set as Primary Location</span>
+                <span className="text-xs font-medium text-fg-secondary">Set as Primary Location</span>
               </label>
 
               <div className="flex items-center gap-2">
@@ -770,19 +770,19 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
           return (
             <div
               key={loc.id}
-              className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs transition-all"
+              className="border border-line rounded-2xl overflow-hidden bg-surface shadow-2xs transition-all"
             >
               {/* Clean Minimal Location Header Row */}
               <div
                 onClick={() => setExpandedLocationId(isExpanded ? null : loc.id)}
-                className="p-4 flex items-center justify-between gap-3 bg-white hover:bg-slate-50/70 cursor-pointer transition-colors"
+                className="p-4 flex items-center justify-between gap-3 bg-surface hover:bg-surface-subtle/70 cursor-pointer transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       isLocOnline
-                        ? "bg-blue-50 border border-blue-100 text-blue-600"
-                        : "bg-slate-100 border border-slate-200 text-slate-700"
+                        ? "bg-primary-50 border border-primary-100 text-primary-fg-600"
+                        : "bg-surface-muted border border-line text-fg-secondary"
                     }`}
                   >
                     {isLocOnline ? <Video className="w-4 h-4" /> : <Building2 className="w-4 h-4" />}
@@ -790,24 +790,24 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className="text-sm font-bold text-slate-900 truncate"
+                      className="text-sm font-bold text-fg truncate"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       {loc.name}
                     </span>
 
                     {isLocOnline ? (
-                      <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                      <span className="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-primary-50 text-primary-fg-700 border border-primary-100">
                         Online
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                      <span className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-surface-muted text-fg-tertiary border border-line">
                         Physical
                       </span>
                     )}
 
                     {loc.isPrimary && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-100 text-blue-800">
+                      <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-primary-100 text-primary-fg-800">
                         Primary
                       </span>
                     )}
@@ -820,7 +820,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                     <button
                       type="button"
                       onClick={() => handleDeleteLocation(loc.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer"
                       title="Delete Location"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -830,11 +830,11 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                   <button
                     type="button"
                     onClick={() => setExpandedLocationId(isExpanded ? null : loc.id)}
-                    className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle hover:text-fg-secondary rounded-lg transition-colors cursor-pointer"
                     title={isExpanded ? "Collapse" : "Edit"}
                   >
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                         isExpanded ? "rotate-180" : ""
                       }`}
                     />
@@ -844,56 +844,56 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
               {/* Clean Expanded Content */}
               {isExpanded && (
-                <div className="border-t border-slate-100 bg-[#fbfcfd] p-4 space-y-3.5">
+                <div className="border-t border-line-subtle bg-surface-subtle-alt p-4 space-y-3.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* Location Name */}
                     <div>
-                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted block mb-1">
                         Location Name
                       </label>
                       <Input
                         value={loc.name}
                         onChange={(e) => handleUpdateLocationField(loc.id, "name", e.target.value)}
                         placeholder={isLocOnline ? "Online" : "e.g. California Branch"}
-                        className="w-full text-xs bg-white"
+                        className="w-full text-xs bg-surface"
                       />
                     </div>
 
                     {/* Location Type */}
                     <div>
-                      <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block mb-1">
+                      <label className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted block mb-1">
                         Location Type
                       </label>
                       <div className="relative">
                         <select
                           value={loc.type || "physical"}
                           onChange={(e) => handleUpdateLocationField(loc.id, "type", e.target.value)}
-                          className="w-full text-xs font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-blue-500 appearance-none cursor-pointer pr-8 shadow-2xs"
+                          className="w-full text-xs font-semibold text-fg-soft bg-surface border border-line rounded-xl px-3 py-2 outline-none focus:border-primary-500 appearance-none cursor-pointer pr-8 shadow-2xs"
                         >
                           <option value="physical">Physical Clinic</option>
                           <option value="online">Online / Virtual</option>
                         </select>
-                        <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       </div>
                     </div>
                   </div>
 
                   {/* Physical Address Section — Only when not Online */}
                   {!isLocOnline ? (
-                    <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <div className="p-3.5 rounded-xl border border-line bg-surface space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <span className="text-xs font-bold text-fg-soft flex items-center gap-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           <MapPin className="w-3.5 h-3.5 text-primary" />
                           Address
                         </span>
-                        <span className="text-[11px] text-slate-500 flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
-                          <Lock className="w-3 h-3 text-slate-400" />
+                        <span className="text-[11px] text-fg-muted flex items-center gap-1 bg-surface-subtle px-2 py-0.5 rounded-md border border-line">
+                          <Lock className="w-3 h-3 text-fg-subtle" />
                           Country: <strong>{FIXED_ORG_COUNTRY}</strong> (Locked)
                         </span>
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">Street Address</label>
+                        <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">Street Address</label>
                         <Input
                           value={loc.address}
                           onChange={(e) => handleUpdateLocationField(loc.id, "address", e.target.value)}
@@ -904,7 +904,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-1">City</label>
+                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">City</label>
                           <Input
                             value={loc.city || ""}
                             onChange={(e) => handleUpdateLocationField(loc.id, "city", e.target.value)}
@@ -913,7 +913,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-1">State / Province</label>
+                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">State / Province</label>
                           <Input
                             value={loc.state || ""}
                             onChange={(e) => handleUpdateLocationField(loc.id, "state", e.target.value)}
@@ -922,7 +922,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-semibold text-slate-600 block mb-1">ZIP / Postal Code</label>
+                          <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">ZIP / Postal Code</label>
                           <Input
                             value={loc.zip || ""}
                             onChange={(e) => handleUpdateLocationField(loc.id, "zip", e.target.value)}
@@ -933,18 +933,18 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                       </div>
                     </div>
                   ) : (
-                    <div className="p-3 rounded-xl border border-blue-100 bg-blue-50/30 flex items-center gap-2 text-xs text-blue-900">
-                      <Video className="w-4 h-4 text-blue-600 shrink-0" />
+                    <div className="p-3 rounded-xl border border-primary-100 bg-primary-50/30 flex items-center gap-2 text-xs text-primary-fg-900">
+                      <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
                       <span>Online consultation location. No physical street address required.</span>
                     </div>
                   )}
 
                   {/* SECTION 1: WORKING HOURS (Separate, not toggle) */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <div className="flex items-center justify-between p-3 border-b border-slate-100 bg-[#fbfcfd]">
+                  <div className="border border-line rounded-xl overflow-hidden bg-surface">
+                    <div className="flex items-center justify-between p-3 border-b border-line-subtle bg-surface-subtle-alt">
                       <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-blue-600" />
-                        <span className="text-xs font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
+                        <span className="text-xs font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           Working Hours
                         </span>
                       </div>
@@ -958,7 +958,7 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                       </button>
                     </div>
 
-                    <div className="p-3 bg-white space-y-1.5">
+                    <div className="p-3 bg-surface space-y-1.5">
                       {DAYS_OF_WEEK.map(({ key, label }) => {
                         const sched = loc.workingHours[key];
                         return (
@@ -966,8 +966,8 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                             key={key}
                             className={`p-2 rounded-lg border flex items-center justify-between gap-2 text-xs transition-all ${
                               sched.enabled
-                                ? "bg-white border-slate-200"
-                                : "bg-slate-50 border-slate-200/50 opacity-60"
+                                ? "bg-surface border-line"
+                                : "bg-surface-subtle border-line/50 opacity-60"
                             }`}
                           >
                             <label className="flex items-center gap-2 min-w-[100px] cursor-pointer">
@@ -975,9 +975,9 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                                 type="checkbox"
                                 checked={sched.enabled}
                                 onChange={(e) => handleToggleDay(loc.id, key, e.target.checked)}
-                                className="w-3.5 h-3.5 text-primary rounded border-slate-300 focus:ring-primary/20 cursor-pointer"
+                                className="w-3.5 h-3.5 text-primary rounded border-line-strong focus:ring-primary/20 cursor-pointer"
                               />
-                              <span className={`font-semibold ${sched.enabled ? "text-slate-900" : "text-slate-500"}`}>
+                              <span className={`font-semibold ${sched.enabled ? "text-fg" : "text-fg-muted"}`}>
                                 {label}
                               </span>
                             </label>
@@ -988,18 +988,18 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                                   type="time"
                                   value={sched.start}
                                   onChange={(e) => handleTimeChange(loc.id, key, "start", e.target.value)}
-                                  className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-slate-900"
+                                  className="px-1.5 py-0.5 text-xs bg-surface border border-line rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-fg"
                                 />
-                                <span className="text-slate-400 text-[11px]">to</span>
+                                <span className="text-fg-subtle text-[11px]">to</span>
                                 <input
                                   type="time"
                                   value={sched.end}
                                   onChange={(e) => handleTimeChange(loc.id, key, "end", e.target.value)}
-                                  className="px-1.5 py-0.5 text-xs bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-slate-900"
+                                  className="px-1.5 py-0.5 text-xs bg-surface border border-line rounded focus:outline-none focus:ring-1 focus:ring-primary font-medium text-fg"
                                 />
                               </div>
                             ) : (
-                              <span className="text-[11px] text-slate-400 italic">Closed</span>
+                              <span className="text-[11px] text-fg-subtle italic">Closed</span>
                             )}
                           </div>
                         );
@@ -1008,11 +1008,11 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                   </div>
 
                   {/* SECTION 2: DAYS OFF (Separate, not toggle) */}
-                  <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <div className="flex items-center justify-between p-3 border-b border-slate-100 bg-[#fbfcfd]">
+                  <div className="border border-line rounded-xl overflow-hidden bg-surface">
+                    <div className="flex items-center justify-between p-3 border-b border-line-subtle bg-surface-subtle-alt">
                       <div className="flex items-center gap-2">
-                        <Calendar className="w-3.5 h-3.5 text-rose-500" />
-                        <span className="text-xs font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <Calendar className="w-3.5 h-3.5 text-accent-rose-fg-500" />
+                        <span className="text-xs font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           Days Off ({locDaysOff.length})
                         </span>
                       </div>
@@ -1031,29 +1031,29 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                       </button>
                     </div>
 
-                    <div className="p-3 bg-white space-y-2">
+                    <div className="p-3 bg-surface space-y-2">
                       {/* Inline Add Day Off Form */}
                       {addingDayOffForLoc === loc.id && (
-                        <div className="p-3 rounded-xl border border-blue-200 bg-blue-50/30 space-y-2 mb-2">
-                          <div className="text-xs font-bold text-slate-800">Add Location Day Off</div>
+                        <div className="p-3 rounded-xl border border-primary-200 bg-primary-50/30 space-y-2 mb-2">
+                          <div className="text-xs font-bold text-fg-soft">Add Location Day Off</div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
-                              <label className="text-[10px] font-semibold text-slate-600 block mb-0.5">Date *</label>
+                              <label className="text-[10px] font-semibold text-fg-tertiary block mb-0.5">Date *</label>
                               <input
                                 type="date"
                                 value={newDayOffDate}
                                 onChange={(e) => setNewDayOffDate(e.target.value)}
-                                className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="w-full px-2 py-1 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] font-semibold text-slate-600 block mb-0.5">Reason / Holiday Name</label>
+                              <label className="text-[10px] font-semibold text-fg-tertiary block mb-0.5">Reason / Holiday Name</label>
                               <input
                                 type="text"
                                 placeholder="e.g. Christmas Day, Renovation"
                                 value={newDayOffLabel}
                                 onChange={(e) => setNewDayOffLabel(e.target.value)}
-                                className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                                className="w-full px-2 py-1 text-xs bg-surface border border-line rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
                               />
                             </div>
                           </div>
@@ -1081,28 +1081,28 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                       {/* List of Days Off */}
                       <div className="space-y-1.5">
                         {locDaysOff.length === 0 ? (
-                          <div className="text-xs text-slate-400 py-3 text-center">
+                          <div className="text-xs text-fg-subtle py-3 text-center">
                             No days off scheduled for {loc.name}. Click &quot;Add Day Off&quot; above to block dates.
                           </div>
                         ) : (
                           locDaysOff.map((d) => (
                             <div
                               key={d.id}
-                              className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between text-xs hover:bg-slate-50 transition-colors shadow-2xs"
+                              className="p-2.5 rounded-xl border border-line bg-surface flex items-center justify-between text-xs hover:bg-surface-subtle transition-colors shadow-2xs"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-6 h-6 rounded-lg bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
+                                <div className="w-6 h-6 rounded-lg bg-accent-rose-50 border border-accent-rose-100 flex items-center justify-center text-accent-rose-fg-500 shrink-0">
                                   <Calendar className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="truncate">
-                                  <span className="font-bold text-slate-900 mr-2">{d.date}</span>
-                                  <span className="text-slate-500 font-medium">{d.label || "Closed"}</span>
+                                  <span className="font-bold text-fg mr-2">{d.date}</span>
+                                  <span className="text-fg-muted font-medium">{d.label || "Closed"}</span>
                                 </div>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleRemoveDayOff(loc.id, d.id)}
-                                className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0 ml-2"
+                                className="p-1 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer shrink-0 ml-2"
                                 title="Remove Day Off"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1115,15 +1115,15 @@ export default function OrganizationLocationsSection({ isEditing = false, organi
                   </div>
 
                   {/* Primary Location Toggle */}
-                  <div className="pt-2 flex items-center justify-between border-t border-slate-200/60">
+                  <div className="pt-2 flex items-center justify-between border-t border-line/60">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={loc.isPrimary}
                         onChange={(e) => handleUpdateLocationField(loc.id, "isPrimary", e.target.checked)}
-                        className="w-3.5 h-3.5 text-primary rounded border-slate-300 focus:ring-primary"
+                        className="w-3.5 h-3.5 text-primary rounded border-line-strong focus:ring-primary"
                       />
-                      <span className="text-xs font-semibold text-slate-800">Set as Primary Location</span>
+                      <span className="text-xs font-semibold text-fg-soft">Set as Primary Location</span>
                     </label>
                   </div>
                 </div>

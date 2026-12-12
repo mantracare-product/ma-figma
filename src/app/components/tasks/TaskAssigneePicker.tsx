@@ -107,11 +107,11 @@ export function TaskAssigneePicker({
 
   return (
     <div
-      className={`w-72 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 z-[140] ${className}`}
+      className={`w-72 bg-surface border border-line rounded-xl shadow-xl p-1.5 z-[140] ${className}`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Mode Switcher: By User / By Department (/ Contact) */}
-      <div className="flex items-center gap-1 p-1 mb-1.5 rounded-lg bg-slate-100 border border-slate-200/80">
+      <div className="flex items-center gap-1 p-1 mb-1.5 rounded-lg bg-surface-muted border border-line/80">
         <button
           type="button"
           onClick={() => {
@@ -120,8 +120,8 @@ export function TaskAssigneePicker({
           }}
           className={`flex-1 py-1 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
             mode === "user"
-              ? "bg-white text-[#1456f0] shadow-2xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-surface text-brand-fg shadow-2xs"
+              : "text-fg-tertiary hover:text-fg"
           }`}
         >
           <User className="w-3 h-3" />
@@ -136,8 +136,8 @@ export function TaskAssigneePicker({
           }}
           className={`flex-1 py-1 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
             mode === "department"
-              ? "bg-white text-[#1456f0] shadow-2xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-surface text-brand-fg shadow-2xs"
+              : "text-fg-tertiary hover:text-fg"
           }`}
         >
           <Building2 className="w-3 h-3" />
@@ -153,8 +153,8 @@ export function TaskAssigneePicker({
             }}
             className={`flex-1 py-1 px-2 rounded-md text-[11px] font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
               mode === "contact"
-                ? "bg-white text-[#1456f0] shadow-2xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-brand-fg shadow-2xs"
+                : "text-fg-tertiary hover:text-fg"
             }`}
           >
             <Users className="w-3 h-3" />
@@ -165,7 +165,7 @@ export function TaskAssigneePicker({
 
       {/* Search */}
       <div className="relative mb-1.5 px-0.5">
-        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={search}
@@ -177,7 +177,7 @@ export function TaskAssigneePicker({
               ? "Search contacts..."
               : "Search team members..."
           }
-          className="w-full h-7 pl-7 pr-2 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:border-[#1456f0]"
+          className="w-full h-7 pl-7 pr-2 text-xs rounded-lg border border-line bg-surface-subtle text-fg-soft outline-none focus:border-brand"
         />
       </div>
 
@@ -185,7 +185,7 @@ export function TaskAssigneePicker({
       <div className="max-h-52 overflow-y-auto space-y-0.5 pr-0.5 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
         {mode === "user" &&
           (filteredMembers.length === 0 ? (
-            <div className="py-3 text-center text-[11px] text-slate-400">
+            <div className="py-3 text-center text-[11px] text-fg-subtle">
               No team members found
             </div>
           ) : (
@@ -198,8 +198,8 @@ export function TaskAssigneePicker({
                   onClick={() => onToggleMember(m)}
                   className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     active
-                      ? "bg-blue-50 text-[#1456f0] font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 text-brand-fg font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <div className="min-w-0 truncate">{m.name}</div>
@@ -211,7 +211,7 @@ export function TaskAssigneePicker({
 
         {mode === "department" &&
           (filteredDepartments.length === 0 ? (
-            <div className="py-3 text-center text-[11px] text-slate-400">
+            <div className="py-3 text-center text-[11px] text-fg-subtle">
               No departments found
             </div>
           ) : (
@@ -225,12 +225,12 @@ export function TaskAssigneePicker({
                   onClick={() => onSelectDepartment(dept.name, dept.members)}
                   className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     active
-                      ? "bg-blue-50 text-[#1456f0] font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 text-brand-fg font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <div className="min-w-0 truncate">
-                    {dept.name} <span className="text-slate-400 font-normal">({dept.count})</span>
+                    {dept.name} <span className="text-fg-subtle font-normal">({dept.count})</span>
                   </div>
                   {active && <Check className="w-3.5 h-3.5 shrink-0" />}
                 </button>
@@ -241,7 +241,7 @@ export function TaskAssigneePicker({
         {mode === "contact" &&
           allowContact &&
           (filteredContacts.length === 0 ? (
-            <div className="py-3 text-center text-[11px] text-slate-400">
+            <div className="py-3 text-center text-[11px] text-fg-subtle">
               No contacts found
             </div>
           ) : (
@@ -256,14 +256,14 @@ export function TaskAssigneePicker({
                   onClick={() => onSelectContact?.(c)}
                   className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     active
-                      ? "bg-blue-50 text-[#1456f0] font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 text-brand-fg font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="truncate">{c.name}</div>
                     {c.contactType && (
-                      <div className="text-[10px] text-slate-400 font-normal">
+                      <div className="text-[10px] text-fg-subtle font-normal">
                         {c.contactType}
                       </div>
                     )}

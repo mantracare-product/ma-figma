@@ -78,11 +78,11 @@ export interface AdminTeamMember {
 }
 
 const DEFAULT_ADMIN_TEAM: AdminTeamMember[] = [
-  { id: "usr-001", name: "Alexander Vance", email: "alexander.v@mantra.care", role: "SystemAdmin", status: "Active", avatarColor: "bg-blue-600" },
-  { id: "usr-002", name: "Elena Rostova", email: "elena.r@mantra.care", role: "Admin", status: "Active", avatarColor: "bg-purple-600" },
-  { id: "usr-003", name: "Marcus Holloway", email: "marcus.h@mantra.care", role: "BillingAdmin", status: "Active", avatarColor: "bg-emerald-600" },
-  { id: "usr-004", name: "Claire Underwood", email: "claire.u@mantra.care", role: "SupportSpecialist", status: "Active", avatarColor: "bg-amber-600" },
-  { id: "usr-006", name: "Sophia Martinez", email: "sophia.m@mantra.care", role: "SupportSpecialist", status: "Active", avatarColor: "bg-indigo-600" },
+  { id: "usr-001", name: "Alexander Vance", email: "alexander.v@mantra.care", role: "SystemAdmin", status: "Active", avatarColor: "bg-primary-600" },
+  { id: "usr-002", name: "Elena Rostova", email: "elena.r@mantra.care", role: "Admin", status: "Active", avatarColor: "bg-accent-purple-600" },
+  { id: "usr-003", name: "Marcus Holloway", email: "marcus.h@mantra.care", role: "BillingAdmin", status: "Active", avatarColor: "bg-success-600" },
+  { id: "usr-004", name: "Claire Underwood", email: "claire.u@mantra.care", role: "SupportSpecialist", status: "Active", avatarColor: "bg-warning-600" },
+  { id: "usr-006", name: "Sophia Martinez", email: "sophia.m@mantra.care", role: "SupportSpecialist", status: "Active", avatarColor: "bg-accent-indigo-600" },
 ];
 
 export function getAdminTeamMembers(): AdminTeamMember[] {

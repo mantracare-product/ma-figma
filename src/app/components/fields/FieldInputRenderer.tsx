@@ -157,7 +157,7 @@ export function PhoneInputRenderer({
   disabled = false,
   placeholder,
   isAdminDefault = false,
-  borderClass = "border-slate-200 bg-white focus:border-blue-500",
+  borderClass = "border-line bg-surface focus:border-primary-500",
 }: PhoneInputRendererProps) {
   const showCountryCode = config?.showCountryCode !== false;
   const showFlags = config?.showFlags ?? true;
@@ -208,12 +208,12 @@ export function PhoneInputRenderer({
     <div className={`flex items-center rounded-lg border overflow-hidden transition-all ${borderClass}`}>
       {/* Country Code Selector formatted like US +1 */}
       {showCountryCode && (
-        <div className="relative flex items-center bg-slate-50 border-r border-slate-200 shrink-0 max-w-[130px]">
+        <div className="relative flex items-center bg-surface-subtle border-r border-line shrink-0 max-w-[130px]">
           <select
             value={countryCode}
             disabled={disabled}
             onChange={(e) => handleCountryChange(e.target.value)}
-            className="appearance-none pl-2.5 pr-6 py-1.5 bg-transparent text-xs font-semibold text-slate-700 outline-none cursor-pointer truncate"
+            className="appearance-none pl-2.5 pr-6 py-1.5 bg-transparent text-xs font-semibold text-fg-secondary outline-none cursor-pointer truncate"
           >
             {COUNTRY_CODE_OPTIONS.map((c, idx) => (
               <option key={`${c.code}_${c.iso}_${idx}`} value={c.code}>
@@ -221,7 +221,7 @@ export function PhoneInputRenderer({
               </option>
             ))}
           </select>
-          <ChevronDown className="w-3 h-3 text-slate-400 absolute right-1.5 pointer-events-none" />
+          <ChevronDown className="w-3 h-3 text-fg-subtle absolute right-1.5 pointer-events-none" />
         </div>
       )}
 
@@ -232,7 +232,7 @@ export function PhoneInputRenderer({
         disabled={disabled}
         onChange={(e) => handleNumberChange(e.target.value)}
         placeholder={placeholder || (activeFormat.includes("X") ? activeFormat.replace(/X/g, "5") : activeFormat)}
-        className="w-full px-3 py-1.5 bg-transparent text-xs font-medium text-slate-800 outline-none font-mono"
+        className="w-full px-3 py-1.5 bg-transparent text-xs font-medium text-fg-soft outline-none font-mono"
       />
     </div>
   );
@@ -289,8 +289,8 @@ function RatingInput({
               <Star
                 className={`${starSize} transition-colors ${
                   isFilled
-                    ? "text-blue-500 fill-blue-500 drop-shadow-xs"
-                    : "text-slate-200 fill-slate-50 hover:text-blue-300"
+                    ? "text-primary-fg-500 fill-primary-fg-500 drop-shadow-xs"
+                    : "text-fg-on-emphasis-muted fill-fg-on-emphasis-soft hover:text-primary-fg-300"
                 }`}
               />
             </button>
@@ -298,7 +298,7 @@ function RatingInput({
         })}
       </div>
 
-      <span className={`font-semibold text-slate-600 ml-1 select-none ${size === "sm" ? "text-[11px]" : "text-xs min-w-[45px]"}`}>
+      <span className={`font-semibold text-fg-tertiary ml-1 select-none ${size === "sm" ? "text-[11px]" : "text-xs min-w-[45px]"}`}>
         {currentScore > 0
           ? `${currentScore} / ${count}`
           : (isAdminDefault ? "— No Default —" : "Not rated")}
@@ -308,7 +308,7 @@ function RatingInput({
         <button
           type="button"
           onClick={() => onChange(isAdminDefault ? undefined : "")}
-          className="text-[10px] text-slate-400 hover:text-red-500 hover:underline cursor-pointer ml-1"
+          className="text-[10px] text-fg-subtle hover:text-danger-fg-500 hover:underline cursor-pointer ml-1"
           title="Clear rating"
         >
           Clear
@@ -404,18 +404,18 @@ function MultiSelectDropdown({
           type="button"
           disabled={disabled}
           className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium flex items-center justify-between transition-all select-none cursor-pointer ${
-            borderClass || "border-slate-200 bg-white"
-          } ${disabled ? "bg-slate-50 text-slate-400 cursor-not-allowed" : "hover:border-slate-300"}`}
+            borderClass || "border-line bg-surface"
+          } ${disabled ? "bg-surface-subtle text-fg-subtle cursor-not-allowed" : "hover:border-line-strong"}`}
         >
           <span
             className={`truncate pr-2 ${
-              selected.length > 0 ? "text-slate-800 font-medium" : "text-slate-400"
+              selected.length > 0 ? "text-fg-soft font-medium" : "text-fg-subtle"
             }`}
           >
             {displayText}
           </span>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150 ${
+            className={`w-3.5 h-3.5 text-fg-subtle shrink-0 transition-transform duration-150 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -425,16 +425,16 @@ function MultiSelectDropdown({
       <PopoverContent
         align="start"
         sideOffset={4}
-        className="w-[var(--radix-popover-trigger-width)] min-w-[220px] p-0 z-[100005] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"
+        className="w-[var(--radix-popover-trigger-width)] min-w-[220px] p-0 z-[100005] bg-surface border border-line rounded-xl shadow-xl overflow-hidden"
       >
         {showSearch && (
-          <div className="p-1.5 border-b border-slate-100 bg-slate-50/50">
+          <div className="p-1.5 border-b border-line-subtle bg-surface-subtle/50">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search options..."
-              className="w-full px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-blue-500 text-slate-800 placeholder:text-slate-400"
+              className="w-full px-2.5 py-1 text-xs bg-surface border border-line rounded-md outline-none focus:border-primary-500 text-fg-soft placeholder:text-fg-subtle"
               onClick={(e) => e.stopPropagation()}
               autoFocus
             />
@@ -442,11 +442,11 @@ function MultiSelectDropdown({
         )}
 
         {filteredOptions.length > 3 && (
-          <div className="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[11px]">
+          <div className="flex items-center justify-between px-3 py-1.5 bg-surface-subtle border-b border-line-subtle text-[11px]">
             <button
               type="button"
               onClick={() => onChange(filteredOptions.map((o) => o.value))}
-              className="text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+              className="text-primary-fg-600 hover:text-primary-fg-700 font-semibold cursor-pointer"
             >
               Select All
             </button>
@@ -454,7 +454,7 @@ function MultiSelectDropdown({
               <button
                 type="button"
                 onClick={() => onChange([])}
-                className="text-slate-400 hover:text-red-600 cursor-pointer"
+                className="text-fg-subtle hover:text-danger-fg-600 cursor-pointer"
               >
                 Clear All
               </button>
@@ -464,7 +464,7 @@ function MultiSelectDropdown({
 
         <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
           {filteredOptions.length === 0 && !allowCustomOptions ? (
-            <div className="px-3 py-2 text-xs text-slate-400 italic">
+            <div className="px-3 py-2 text-xs text-fg-subtle italic">
               {searchQuery ? "No matching options" : "No options configured"}
             </div>
           ) : (
@@ -475,15 +475,15 @@ function MultiSelectDropdown({
                   key={opt.id || opt.value}
                   className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg cursor-pointer text-xs font-medium transition-colors select-none ${
                     isSelected
-                      ? "bg-blue-50 text-blue-900 font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 text-primary-fg-900 font-semibold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => toggleOption(opt.value)}
-                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer accent-blue-600"
+                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer accent-primary-600"
                   />
                   <span className="truncate">{getCleanLabel(opt)}</span>
                 </label>
@@ -503,7 +503,7 @@ function MultiSelectDropdown({
                 }
                 setSearchQuery("");
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer select-none text-blue-600 hover:bg-blue-50 font-semibold border-t border-slate-100 mt-1"
+              className="w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer select-none text-primary-fg-600 hover:bg-primary-50 font-semibold border-t border-line-subtle mt-1"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">Add &ldquo;{searchQuery.trim()}&rdquo; as new option</span>
@@ -635,8 +635,8 @@ function TableInputRenderer({
   return (
     <div className="space-y-1.5">
       {rows.length === 0 ? (
-        <div className="p-4 text-center border border-slate-200 rounded-xl bg-white shadow-2xs">
-          <p className="text-xs text-slate-400">
+        <div className="p-4 text-center border border-line rounded-xl bg-surface shadow-2xs">
+          <p className="text-xs text-fg-subtle">
             {isAdminDefault ? "Table starts empty by default." : "No entries added yet."}
           </p>
           {!disabled && (
@@ -646,7 +646,7 @@ function TableInputRenderer({
                 disabled={isMaxReached}
                 onClick={handleAddRow}
                 className={`text-xs font-semibold flex items-center gap-1 cursor-pointer bg-transparent p-0 ${
-                  isMaxReached ? "text-slate-400 cursor-not-allowed" : "text-blue-600 hover:text-blue-700 hover:underline"
+                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-primary-fg-600 hover:text-primary-fg-700 hover:underline"
                 }`}
               >
                 <Plus className="w-3 h-3" />
@@ -656,18 +656,18 @@ function TableInputRenderer({
           )}
         </div>
       ) : (
-        <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200">
-                  <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">
+                <tr className="bg-surface-subtle/80 border-b border-line">
+                  <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-fg-subtle uppercase tracking-wider text-center">
                     #
                   </th>
                   {cols.map((col) => (
                     <th
                       key={col.id}
-                      className={`px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wider ${
+                      className={`px-3 py-2 text-[11px] font-bold text-fg-tertiary uppercase tracking-wider ${
                         col.id === "product_name" || col.id === "col_item_name" ? "min-w-[220px]" : "min-w-[100px]"
                       }`}
                     >
@@ -677,10 +677,10 @@ function TableInputRenderer({
                   <th className="w-8 px-2 py-2 text-center" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-subtle">
                 {rows.map((row, rIdx) => (
-                  <tr key={row.id || rIdx} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-2.5 py-2 text-center text-[10px] font-bold text-slate-400 bg-slate-50/30">
+                  <tr key={row.id || rIdx} className="hover:bg-surface-subtle/50 transition-colors">
+                    <td className="px-2.5 py-2 text-center text-[10px] font-bold text-fg-subtle bg-surface-subtle/30">
                       {rIdx + 1}
                     </td>
                     {cols.map((col) => {
@@ -743,7 +743,7 @@ function TableInputRenderer({
                           disabled={isMinReached}
                           onClick={() => handleRemoveRow(rIdx)}
                           className={`p-1 rounded transition-colors ${
-                            isMinReached ? "text-slate-200 cursor-not-allowed" : "text-slate-300 hover:text-red-600 cursor-pointer"
+                            isMinReached ? "text-fg-on-emphasis-muted cursor-not-allowed" : "text-fg-faint hover:text-danger-fg-600 cursor-pointer"
                           }`}
                           title={isMinReached ? `Minimum ${minEntries} entries required` : "Delete row"}
                         >
@@ -757,8 +757,8 @@ function TableInputRenderer({
             </table>
           </div>
           {!disabled && (
-            <div className="flex items-center justify-between p-2 bg-slate-50/50 border-t border-slate-100">
-              <div className="text-[10px] text-slate-400 font-medium">
+            <div className="flex items-center justify-between p-2 bg-surface-subtle/50 border-t border-line-subtle">
+              <div className="text-[10px] text-fg-subtle font-medium">
                 {minEntries !== undefined || maxEntries !== undefined ? (
                   <span>
                     Entries: {rows.length} {maxEntries !== undefined ? `/ ${maxEntries}` : ""} {minEntries !== undefined ? `(Min: ${minEntries})` : ""}
@@ -770,7 +770,7 @@ function TableInputRenderer({
                 disabled={isMaxReached}
                 onClick={handleAddRow}
                 className={`text-xs font-semibold flex items-center gap-1 bg-transparent p-0 ${
-                  isMaxReached ? "text-slate-400 cursor-not-allowed" : "text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                  isMaxReached ? "text-fg-subtle cursor-not-allowed" : "text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer"
                 }`}
                 title={isMaxReached ? `Maximum ${maxEntries} entries reached` : "Add row"}
               >
@@ -815,7 +815,7 @@ function NewListInputRenderer({
   disabled = false,
   recordData,
   isAdminDefault = false,
-  borderClass = "border-slate-200 bg-white focus:border-blue-500",
+  borderClass = "border-line bg-surface focus:border-primary-500",
 }: NewListInputRendererProps) {
   const { getAllFields } = useFieldRegistry();
   const config = field?.newListConfig;
@@ -939,8 +939,8 @@ function NewListInputRenderer({
     const renderAdvanceTable = () => {
       if (normalizedItems.length === 0) {
         return (
-          <div className="py-4 px-3 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-center">
-            <p className="text-xs text-slate-400 font-medium">
+          <div className="py-4 px-3 border border-dashed border-line rounded-xl bg-surface-subtle/50 text-center">
+            <p className="text-xs text-fg-subtle font-medium">
               {isAdminDefault
                 ? "No default items pre-seeded. New records will start empty."
                 : "No items selected yet. Use the dropdown above to add."}
@@ -950,12 +950,12 @@ function NewListInputRenderer({
       }
 
       return (
-        <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
-                  <th className="w-8 px-2.5 py-2.5 text-center text-slate-400">#</th>
+                <tr className="bg-surface-subtle/80 border-b border-line text-fg-muted font-semibold uppercase text-[10px] tracking-wider">
+                  <th className="w-8 px-2.5 py-2.5 text-center text-fg-subtle">#</th>
                   {columns.map((col) => (
                     <th
                       key={col.id}
@@ -966,15 +966,15 @@ function NewListInputRenderer({
                       <div className={`flex items-center gap-1 ${col.type === "number" ? "justify-end" : "justify-start"}`}>
                         <span>{col.name}</span>
                         {col.isPrimary && (
-                          <span className="text-[9px] bg-blue-50 text-blue-700 px-1 py-0.2 rounded font-normal lowercase select-none">
+                          <span className="text-[9px] bg-primary-50 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase select-none">
                             primary
                           </span>
                         )}
                         {col.isDisable && (
-                          <Lock className="w-2.5 h-2.5 text-slate-400" />
+                          <Lock className="w-2.5 h-2.5 text-fg-subtle" />
                         )}
                         {col.isEditable && (
-                          <span className="text-[8px] text-emerald-600 font-medium lowercase select-none">
+                          <span className="text-[8px] text-success-fg-600 font-medium lowercase select-none">
                             edit
                           </span>
                         )}
@@ -984,7 +984,7 @@ function NewListInputRenderer({
                   {!disabled && <th className="w-9 px-2 py-2.5 text-center" />}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line-subtle">
                 {normalizedItems.map((item, itemIdx) => {
                   const foundOpt = rawOptions.find(
                     (o) =>
@@ -998,8 +998,8 @@ function NewListInputRenderer({
                     : (typeof item.overrides === "object" && item.overrides !== null ? item.overrides : {});
 
                   return (
-                    <tr key={`${item.selectedRowId}_${itemIdx}`} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="px-2.5 py-2 text-center text-[10px] font-bold text-slate-400 bg-slate-50/30">
+                    <tr key={`${item.selectedRowId}_${itemIdx}`} className="hover:bg-surface-subtle/50 transition-colors">
+                      <td className="px-2.5 py-2 text-center text-[10px] font-bold text-fg-subtle bg-surface-subtle/30">
                         {itemIdx + 1}
                       </td>
                       {columns.map((col) => {
@@ -1015,8 +1015,8 @@ function NewListInputRenderer({
                           return (
                             <td key={col.id} className="px-3 py-2">
                               <div className="flex items-center gap-1.5 min-w-[140px]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
-                                <span className="font-semibold text-slate-900 text-xs truncate">
+                                <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
+                                <span className="font-semibold text-fg text-xs truncate">
                                   {displayPrimary}
                                 </span>
                               </div>
@@ -1028,7 +1028,7 @@ function NewListInputRenderer({
                           return (
                             <td
                               key={col.id}
-                              className={`px-3 py-2 text-xs font-medium text-slate-700 min-w-[100px] ${
+                              className={`px-3 py-2 text-xs font-medium text-fg-secondary min-w-[100px] ${
                                 col.type === "number" ? "text-right font-mono" : "text-left"
                               }`}
                             >
@@ -1039,7 +1039,7 @@ function NewListInputRenderer({
                                   String(currentVal)
                                 )
                               ) : (
-                                <span className="text-slate-300 italic">—</span>
+                                <span className="text-fg-faint italic">—</span>
                               )}
                             </td>
                           );
@@ -1059,7 +1059,7 @@ function NewListInputRenderer({
                                 handleColumnOverride(itemIdx, col.id, val);
                               }}
                               placeholder={`Enter ${col.name}...`}
-                              className={`w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-2xs transition-all ${
+                              className={`w-full px-2 py-1 bg-surface border border-line rounded-lg text-xs font-semibold text-fg-soft outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 shadow-2xs transition-all ${
                                 col.type === "number" ? "text-right font-mono" : "text-left"
                               }`}
                             />
@@ -1079,7 +1079,7 @@ function NewListInputRenderer({
                                 onChange(isAdminDefault ? undefined : null);
                               }
                             }}
-                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                            className="p-1 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-md transition-colors cursor-pointer"
                             title="Remove item"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1113,17 +1113,17 @@ function NewListInputRenderer({
       return (
         <div
           key={`${item.selectedRowId}_${itemIdx}`}
-          className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3 hover:border-slate-300 transition-colors"
+          className="p-3.5 bg-surface border border-line rounded-xl shadow-2xs space-y-3 hover:border-line-strong transition-colors"
         >
           {/* Block Header */}
-          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-primary-600 shrink-0" />
               <div className="min-w-0">
-                <span className="text-xs font-bold text-slate-800 truncate block">
+                <span className="text-xs font-bold text-fg-soft truncate block">
                   {displayPrimaryVal}
                 </span>
-                <span className="text-[10px] text-slate-400 block truncate">
+                <span className="text-[10px] text-fg-subtle block truncate">
                   {primaryColName} {advanceListDef?.name ? `• ${advanceListDef.name}` : ""}
                 </span>
               </div>
@@ -1139,7 +1139,7 @@ function NewListInputRenderer({
                     onChange(isAdminDefault ? undefined : null);
                   }
                 }}
-                className="p-1 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 cursor-pointer transition-colors shrink-0"
+                className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded-md hover:bg-danger-50 cursor-pointer transition-colors shrink-0"
                 title="Remove selection"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1160,34 +1160,34 @@ function NewListInputRenderer({
               const currentVal = overrideVal !== undefined ? overrideVal : baseVal;
 
               return (
-                <div key={col.id} className="space-y-1 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
+                <div key={col.id} className="space-y-1 bg-surface-subtle/70 p-2.5 rounded-lg border border-line-subtle">
                   <div className="flex items-center justify-between gap-1">
-                    <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
+                    <label className="text-[10px] font-bold text-fg-tertiary uppercase tracking-wider truncate flex items-center gap-1">
                       <span className="truncate">{col.name}</span>
                       {isPrimary && (
-                        <span className="text-[9px] bg-blue-50 text-blue-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
+                        <span className="text-[9px] bg-primary-50 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
                           primary
                         </span>
                       )}
                     </label>
                     {isColDisabled && (
-                      <span className="text-[9px] text-slate-400 flex items-center gap-0.5 shrink-0" title="Locked by admin">
+                      <span className="text-[9px] text-fg-subtle flex items-center gap-0.5 shrink-0" title="Locked by admin">
                         <Lock className="w-2.5 h-2.5" />
                       </span>
                     )}
                     {hasOverride && isColEditable && (
-                      <span className="text-[9px] text-emerald-600 font-semibold flex items-center gap-0.5 shrink-0" title="Local override">
+                      <span className="text-[9px] text-success-fg-600 font-semibold flex items-center gap-0.5 shrink-0" title="Local override">
                         <Edit3 className="w-2.5 h-2.5" />
                       </span>
                     )}
                   </div>
 
                   {isColDisabled || !isColEditable || disabled ? (
-                    <div className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-md text-xs font-semibold text-slate-800 select-none truncate shadow-2xs min-h-[30px] flex items-center">
+                    <div className="px-2.5 py-1.5 bg-surface border border-line rounded-md text-xs font-semibold text-fg-soft select-none truncate shadow-2xs min-h-[30px] flex items-center">
                       {currentVal !== undefined && currentVal !== "" ? (
                         String(currentVal)
                       ) : (
-                        <span className="text-slate-300 italic font-normal">—</span>
+                        <span className="text-fg-faint italic font-normal">—</span>
                       )}
                     </div>
                   ) : (
@@ -1200,7 +1200,7 @@ function NewListInputRenderer({
                         handleColumnOverride(itemIdx, col.id, val);
                       }}
                       placeholder={`Enter ${col.name}...`}
-                      className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-md text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-2xs transition-all"
+                      className="w-full px-2.5 py-1.5 bg-surface border border-line rounded-md text-xs font-medium text-fg-soft outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 shadow-2xs transition-all"
                     />
                   )}
                 </div>
@@ -1397,12 +1397,12 @@ function NewListInputRenderer({
         return (
           <div
             key={`${item.selectedRowId}_${itemIdx}`}
-            className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3 hover:border-slate-300 transition-colors"
+            className="p-3.5 bg-surface border border-line rounded-xl shadow-2xs space-y-3 hover:border-line-strong transition-colors"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
-                <span className="text-xs font-bold text-slate-800 truncate block">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary-600 shrink-0" />
+                <span className="text-xs font-bold text-fg-soft truncate block">
                   {displayPrimaryVal}
                 </span>
               </div>
@@ -1416,7 +1416,7 @@ function NewListInputRenderer({
                       onChange(isAdminDefault ? undefined : null);
                     }
                   }}
-                  className="p-1 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 cursor-pointer transition-colors shrink-0"
+                  className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded-md hover:bg-danger-50 cursor-pointer transition-colors shrink-0"
                   title="Remove selection"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -1435,25 +1435,25 @@ function NewListInputRenderer({
                 const currentVal = overrideVal !== undefined ? overrideVal : baseVal;
 
                 return (
-                  <div key={col.id} className="space-y-1 bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
+                  <div key={col.id} className="space-y-1 bg-surface-subtle/70 p-2.5 rounded-lg border border-line-subtle">
                     <div className="flex items-center justify-between gap-1">
-                      <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider truncate flex items-center gap-1">
+                      <label className="text-[10px] font-bold text-fg-tertiary uppercase tracking-wider truncate flex items-center gap-1">
                         <span className="truncate">{col.name}</span>
                         {isPrimary && (
-                          <span className="text-[9px] bg-blue-50 text-blue-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
+                          <span className="text-[9px] bg-primary-50 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
                             primary
                           </span>
                         )}
                       </label>
                       {hasOverride && isColEditable && (
-                        <span className="text-[9px] text-emerald-600 font-semibold flex items-center gap-0.5 shrink-0" title="Local override">
+                        <span className="text-[9px] text-success-fg-600 font-semibold flex items-center gap-0.5 shrink-0" title="Local override">
                           <Edit3 className="w-2.5 h-2.5" />
                         </span>
                       )}
                     </div>
                     {isColDisabled || !isColEditable || disabled ? (
-                      <div className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-md text-xs font-semibold text-slate-800 select-none truncate shadow-2xs min-h-[30px] flex items-center">
-                        {currentVal !== undefined && currentVal !== "" ? String(currentVal) : <span className="text-slate-300 italic font-normal">—</span>}
+                      <div className="px-2.5 py-1.5 bg-surface border border-line rounded-md text-xs font-semibold text-fg-soft select-none truncate shadow-2xs min-h-[30px] flex items-center">
+                        {currentVal !== undefined && currentVal !== "" ? String(currentVal) : <span className="text-fg-faint italic font-normal">—</span>}
                       </div>
                     ) : (
                       <input
@@ -1465,7 +1465,7 @@ function NewListInputRenderer({
                           handleColOverride(itemIdx, col.id, val);
                         }}
                         placeholder={`Enter ${col.name}...`}
-                        className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-md text-xs font-medium text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 shadow-2xs transition-all"
+                        className="w-full px-2.5 py-1.5 bg-surface border border-line rounded-md text-xs font-medium text-fg-soft outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 shadow-2xs transition-all"
                       />
                     )}
                   </div>
@@ -1949,17 +1949,17 @@ function NewListInputRenderer({
     return (
       <div
         key={`${item.selectedRowId}_${itemIdx}`}
-        className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3 hover:border-slate-300 transition-colors"
+        className="p-3.5 bg-surface border border-line rounded-xl shadow-2xs space-y-3 hover:border-line-strong transition-colors"
       >
         {/* Block Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-primary-600 shrink-0" />
             <div className="min-w-0">
-              <span className="text-xs font-bold text-slate-800 truncate block">
+              <span className="text-xs font-bold text-fg-soft truncate block">
                 {displayPrimaryVal}
               </span>
-              <span className="text-[10px] text-slate-400 block truncate">
+              <span className="text-[10px] text-fg-subtle block truncate">
                 {primaryColName} • ID: {String(item.selectedRowId)}
               </span>
             </div>
@@ -1969,7 +1969,7 @@ function NewListInputRenderer({
             <button
               type="button"
               onClick={() => handleRemoveRow(itemIdx)}
-              className="p-1 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 cursor-pointer transition-colors shrink-0"
+              className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded-md hover:bg-danger-50 cursor-pointer transition-colors shrink-0"
               title="Remove selection"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -1979,11 +1979,11 @@ function NewListInputRenderer({
 
         {/* Graceful Deleted Fallback Banner */}
         {isDeletedFromSource && (
-          <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="p-2 bg-warning-50 border border-warning-200 rounded-lg text-xs text-warning-fg-800 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-warning-fg-600 shrink-0" />
             <div className="text-[11px] leading-tight">
               <span className="font-semibold">Source row no longer exists in group.</span>
-              <span className="text-amber-700 block text-[10px]">
+              <span className="text-warning-fg-700 block text-[10px]">
                 Preserving local saved record overrides.
               </span>
             </div>
@@ -2012,16 +2012,16 @@ function NewListInputRenderer({
             return (
               <div key={col.id} className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1 truncate">
+                  <label className="text-[10px] font-bold text-fg-tertiary uppercase tracking-wider flex items-center gap-1 truncate">
                     <span className="truncate">{col.name}</span>
                     {isPrimary && (
-                      <span className="text-[9px] bg-blue-50 text-blue-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
+                      <span className="text-[9px] bg-primary-50 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase shrink-0">
                         primary
                       </span>
                     )}
                   </label>
                   {hasOverride && isColEditable && (
-                    <span className="text-[9px] text-emerald-600 font-semibold flex items-center gap-0.5 shrink-0" title="Custom override for this record">
+                    <span className="text-[9px] text-success-fg-600 font-semibold flex items-center gap-0.5 shrink-0" title="Custom override for this record">
                       <Edit3 className="w-2.5 h-2.5" /> Overridden
                     </span>
                   )}
@@ -2029,10 +2029,10 @@ function NewListInputRenderer({
 
                 {!isColEditable || disabled ? (
                   // Read-Only Display
-                  <div className="px-2.5 py-1.5 bg-slate-100/90 border border-slate-200 rounded-lg text-xs text-slate-600 font-medium select-none truncate min-h-[30px] flex items-center shadow-2xs">
+                  <div className="px-2.5 py-1.5 bg-surface-muted/90 border border-line rounded-lg text-xs text-fg-tertiary font-medium select-none truncate min-h-[30px] flex items-center shadow-2xs">
                     {currentVal !== undefined && currentVal !== "" 
                       ? (Array.isArray(currentVal) ? currentVal.join(", ") : String(currentVal)) 
-                      : <span className="text-slate-400 italic font-normal">—</span>}
+                      : <span className="text-fg-subtle italic font-normal">—</span>}
                   </div>
                 ) : (
                   // Editable Field (Stored as local override)
@@ -2060,12 +2060,12 @@ function NewListInputRenderer({
 
   const renderTableView = (items: NewListSelectionItem[]) => {
     return (
-      <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+      <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-200">
-                <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">
+              <tr className="bg-surface-subtle/80 border-b border-line">
+                <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-fg-subtle uppercase tracking-wider text-center">
                   #
                 </th>
                 {compositeColumns.map((col) => {
@@ -2074,12 +2074,12 @@ function NewListInputRenderer({
                   return (
                     <th
                       key={col.id}
-                      className="px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[130px]"
+                      className="px-3 py-2 text-[11px] font-bold text-fg-tertiary uppercase tracking-wider min-w-[130px]"
                     >
                       <div className="flex items-center gap-1.5">
                         <span>{col.name}</span>
                         {isPrimary && (
-                          <span className="text-[9px] bg-blue-100 text-blue-700 px-1 py-0.2 rounded font-normal lowercase">
+                          <span className="text-[9px] bg-primary-100 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase">
                             primary
                           </span>
                         )}
@@ -2088,13 +2088,13 @@ function NewListInputRenderer({
                   );
                 })}
                 {!disabled && (
-                  <th className="w-10 px-2 py-2 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="w-10 px-2 py-2 text-center text-[10px] font-bold text-fg-subtle uppercase tracking-wider">
                     Actions
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line-subtle">
               {items.map((item, itemIdx) => {
                 const sourceRow = sourceRows.find((r) => String(r.id || r.key) === String(item.selectedRowId));
                 const displayPrimaryVal =
@@ -2102,8 +2102,8 @@ function NewListInputRenderer({
                   (sourceRow ? String(sourceRow[primaryColId] || sourceRow.name || sourceRow.label || item.selectedRowId) : String(item.selectedRowId));
 
                 return (
-                  <tr key={`${item.selectedRowId}_${itemIdx}`} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-2.5 py-2 text-center text-[10px] font-bold text-slate-400 bg-slate-50/30">
+                  <tr key={`${item.selectedRowId}_${itemIdx}`} className="hover:bg-surface-subtle/50 transition-colors">
+                    <td className="px-2.5 py-2 text-center text-[10px] font-bold text-fg-subtle bg-surface-subtle/30">
                       {itemIdx + 1}
                     </td>
                     {compositeColumns.map((col) => {
@@ -2123,10 +2123,10 @@ function NewListInputRenderer({
                       return (
                         <td key={col.id} className="px-2.5 py-1.5 min-w-[130px]">
                           {!isColEditable || disabled ? (
-                            <div className="px-2.5 py-1.5 bg-slate-50/80 border border-slate-200/80 rounded-lg text-xs text-slate-700 font-medium truncate min-h-[30px] flex items-center">
+                            <div className="px-2.5 py-1.5 bg-surface-subtle/80 border border-line/80 rounded-lg text-xs text-fg-secondary font-medium truncate min-h-[30px] flex items-center">
                               {currentVal !== undefined && currentVal !== ""
                                 ? (Array.isArray(currentVal) ? currentVal.join(", ") : String(currentVal))
-                                : <span className="text-slate-400 italic font-normal">—</span>}
+                                : <span className="text-fg-subtle italic font-normal">—</span>}
                             </div>
                           ) : (
                             <FieldInputRenderer
@@ -2145,7 +2145,7 @@ function NewListInputRenderer({
                         <button
                           type="button"
                           onClick={() => handleRemoveRow(itemIdx)}
-                          className="p-1 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 cursor-pointer transition-colors"
+                          className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded-md hover:bg-danger-50 cursor-pointer transition-colors"
                           title="Remove item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -2165,7 +2165,7 @@ function NewListInputRenderer({
   // If no source group field is configured
   if (!sourceCompositeKey) {
     return (
-      <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-500 italic">
+      <div className="p-3 bg-surface-subtle border border-line rounded-lg text-xs text-fg-muted italic">
         {isAdminDefault ? "No group field linked yet." : "Please configure a source group field in admin."}
       </div>
     );
@@ -2208,8 +2208,8 @@ function NewListInputRenderer({
 
         {/* Selected Record Items List (Table View or Card View) */}
         {normalizedSelection.length === 0 ? (
-          <div className="p-4 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-center">
-            <p className="text-xs text-slate-400 font-medium">
+          <div className="p-4 border border-dashed border-line rounded-xl bg-surface-subtle/50 text-center">
+            <p className="text-xs text-fg-subtle font-medium">
               {isAdminDefault
                 ? "No default items selected."
                 : `No ${label.toLowerCase()} selected. Pick an option above to populate associated columns.`}
@@ -2304,8 +2304,8 @@ export function FieldInputRenderer({
   // Mode-based styling tokens
   const isAdminDefault = mode === "admin_default";
   const borderClass = isAdminDefault
-    ? "border-blue-300/80 bg-blue-50/20 focus:border-blue-500"
-    : "border-slate-200 bg-white focus:border-blue-500";
+    ? "border-primary-300/80 bg-primary-50/20 focus:border-primary-500"
+    : "border-line bg-surface focus:border-primary-500";
 
   // Helper to sync newly typed/added custom option to the underlying Basic List field
   const handleSyncNewOptionToBasicList = (newVal: string, sf?: SubFieldConfig, f?: Partial<FieldDefinition>) => {
@@ -2501,8 +2501,8 @@ export function FieldInputRenderer({
     return (
       <div className="space-y-3">
         {instances.length === 0 ? (
-          <div className="py-3 px-3.5 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-center">
-            <p className="text-xs text-slate-400 font-medium">
+          <div className="py-3 px-3.5 border border-dashed border-line rounded-xl bg-surface-subtle/50 text-center">
+            <p className="text-xs text-fg-subtle font-medium">
               {isAdminDefault
                 ? "No default instances pre-seeded. New records will start empty."
                 : `No ${label.toLowerCase()} added yet. Click "Add Entry" below to add one.`}
@@ -2512,12 +2512,12 @@ export function FieldInputRenderer({
           instances.map((instance, idx) => (
             <div
               key={instance.id || `inst_${idx}`}
-              className="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2.5 hover:border-slate-300 transition-colors"
+              className="p-3.5 bg-surface border border-line rounded-xl shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-purple-500" />
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="w-2 h-2 rounded-full bg-accent-purple-500" />
+                  <span className="text-xs font-bold text-fg-soft">
                     {label} #{idx + 1}
                   </span>
                 </div>
@@ -2531,7 +2531,7 @@ export function FieldInputRenderer({
                       }
                     }}
                     className={`p-1 rounded transition-colors ${
-                      isMinReached ? "text-slate-200 cursor-not-allowed" : "text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                      isMinReached ? "text-fg-on-emphasis-muted cursor-not-allowed" : "text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 cursor-pointer"
                     }`}
                     title={isMinReached ? `Minimum ${minEntries} entries required` : `Remove ${label} #${idx + 1}`}
                   >
@@ -2541,13 +2541,13 @@ export function FieldInputRenderer({
               </div>
 
               {childFields.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">No sub-fields configured for this open list.</p>
+                <p className="text-xs text-fg-subtle italic">No sub-fields configured for this open list.</p>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
                   {childFields.map((child) => (
                     <div key={child.id} className="space-y-1">
-                      <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                        {child.name} {child.required && <span className="text-red-500">*</span>}
+                      <label className="block text-[10px] font-semibold text-fg-muted uppercase tracking-wider">
+                        {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
                       </label>
                       <FieldInputRenderer
                         parentField={field}
@@ -2582,7 +2582,7 @@ export function FieldInputRenderer({
 
         {!disabled && (
           <div className="flex items-center justify-between pt-1">
-            <div className="text-[10px] text-slate-400 font-medium">
+            <div className="text-[10px] text-fg-subtle font-medium">
               {minEntries !== undefined || maxEntries !== undefined ? (
                 <span>
                   Entries: {instances.length} {maxEntries !== undefined ? `/ ${maxEntries}` : ""} {minEntries !== undefined ? `(Min: ${minEntries})` : ""}
@@ -2602,8 +2602,8 @@ export function FieldInputRenderer({
                 });
                 onChange([...instances, newInstance]);
               }}
-              className={`py-2 px-3 bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
-                isMaxReached ? "text-slate-400 cursor-not-allowed opacity-50" : "text-slate-700 cursor-pointer"
+              className={`py-2 px-3 bg-surface-subtle hover:bg-surface-muted border border-dashed border-line-strong rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
+                isMaxReached ? "text-fg-subtle cursor-not-allowed opacity-50" : "text-fg-secondary cursor-pointer"
               }`}
             >
               <Plus className="w-3.5 h-3.5" />
@@ -2640,9 +2640,9 @@ export function FieldInputRenderer({
     const groupData: Record<string, any> = (value && typeof value === "object" && !Array.isArray(value)) ? value : {};
 
     return (
-      <div className={`p-3.5 rounded-xl border space-y-3 ${isAdminDefault ? "bg-blue-50/20 border-blue-200" : "bg-white border-slate-200 shadow-2xs"}`}>
+      <div className={`p-3.5 rounded-xl border space-y-3 ${isAdminDefault ? "bg-primary-50/20 border-primary-200" : "bg-surface border-line shadow-2xs"}`}>
         {isAdminDefault && (
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 pb-1 border-b border-blue-100">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-primary-fg-700 pb-1 border-b border-primary-100">
             <Layers className="w-3.5 h-3.5" />
             <span>Group Sub-Field Default Values</span>
           </div>
@@ -2651,8 +2651,8 @@ export function FieldInputRenderer({
         <div className="grid grid-cols-2 gap-3">
           {childFields.map((child) => (
             <div key={child.id} className="space-y-1">
-              <label className="block text-[11px] font-semibold text-slate-600">
-                {child.name} {child.required && <span className="text-red-500">*</span>}
+              <label className="block text-[11px] font-semibold text-fg-tertiary">
+                {child.name} {child.required && <span className="text-danger-fg-500">*</span>}
               </label>
               <FieldInputRenderer
                 parentField={field}
@@ -2708,7 +2708,7 @@ export function FieldInputRenderer({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={effectivePlaceholder}
-        className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 transition-all ${borderClass}`}
+        className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 transition-all ${borderClass}`}
       />
     );
   }
@@ -2722,7 +2722,7 @@ export function FieldInputRenderer({
           disabled={disabled}
           onClick={() => onChange(true)}
           className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-            isYes ? "bg-emerald-500 text-white border-emerald-600" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            isYes ? "bg-success-500 text-fg-on-emphasis border-success-600" : "bg-surface text-fg-secondary border-line hover:bg-surface-subtle"
           }`}
         >
           Yes
@@ -2732,7 +2732,7 @@ export function FieldInputRenderer({
           disabled={disabled}
           onClick={() => onChange(false)}
           className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-            value !== undefined && !isYes ? "bg-slate-700 text-white border-slate-800" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            value !== undefined && !isYes ? "bg-emphasis-muted text-fg-on-emphasis border-emphasis-soft" : "bg-surface text-fg-secondary border-line hover:bg-surface-subtle"
           }`}
         >
           No
@@ -2788,14 +2788,14 @@ export function FieldInputRenderer({
           onChange={(e) => handleNumberChange(e.target.value)}
           onBlur={handleNumberBlur}
           placeholder={effectivePlaceholder || (min !== undefined && max !== undefined ? `${min} - ${max}` : "Enter number")}
-          className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 transition-all ${
+          className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 transition-all ${
             isOutOfRange
-              ? "border-red-500 bg-red-50/20 focus:border-red-500 focus:ring-red-500"
-              : `focus:ring-blue-500 ${borderClass}`
+              ? "border-danger-500 bg-danger-50/20 focus:border-danger-500 focus:ring-danger-500"
+              : `focus:ring-primary-500 ${borderClass}`
           }`}
         />
         {(min !== undefined || max !== undefined) && (
-          <p className={`text-[10px] ${isOutOfRange ? "text-red-500 font-semibold" : "text-slate-400"}`}>
+          <p className={`text-[10px] ${isOutOfRange ? "text-danger-fg-500 font-semibold" : "text-fg-subtle"}`}>
             {isOutOfRange
               ? `⚠️ Value must be between ${min ?? "–"} and ${max ?? "–"} (Current: ${numVal})`
               : `Allowed range: ${min ?? "–"} to ${max ?? "–"}`}
@@ -2810,7 +2810,7 @@ export function FieldInputRenderer({
     const currencySym = CURRENCY_SYMBOLS[currencyCode] || currencyCode || "₹";
     return (
       <div className="relative flex items-center">
-        <span className="text-xs font-semibold text-slate-500 absolute left-2.5 pointer-events-none select-none">
+        <span className="text-xs font-semibold text-fg-muted absolute left-2.5 pointer-events-none select-none">
           {currencySym}
         </span>
         <input
@@ -2819,7 +2819,7 @@ export function FieldInputRenderer({
           disabled={disabled}
           onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
           placeholder={effectivePlaceholder}
-          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 ${borderClass}`}
+          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 ${borderClass}`}
         />
       </div>
     );
@@ -2836,9 +2836,9 @@ export function FieldInputRenderer({
       <div className="space-y-1.5">
         <div className="relative flex items-center">
           {isTimeOnly ? (
-            <Clock className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+            <Clock className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
           ) : (
-            <Calendar className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+            <Calendar className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
           )}
           <input
             type={inputHtmlType}
@@ -2848,11 +2848,11 @@ export function FieldInputRenderer({
             max={maxDate}
             onChange={(e) => onChange(e.target.value)}
             placeholder={effectivePlaceholder}
-            className={`w-full pl-8 pr-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 ${borderClass}`}
+            className={`w-full pl-8 pr-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 ${borderClass}`}
           />
         </div>
         {(minDate || maxDate) && (
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[10px] text-fg-subtle">
             Allowed bounds: {minDate ?? "–"} to {maxDate ?? "–"}
           </p>
         )}
@@ -2863,14 +2863,14 @@ export function FieldInputRenderer({
   if (effectiveType === "link" || effectiveType === "whatsapp_link") {
     return (
       <div className="relative flex items-center">
-        <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+        <Link2 className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
         <input
           type="url"
           value={value ?? ""}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           placeholder={effectivePlaceholder || "https://..."}
-          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 ${borderClass}`}
+          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 ${borderClass}`}
         />
       </div>
     );
@@ -2879,14 +2879,14 @@ export function FieldInputRenderer({
   if (effectiveType === "email") {
     return (
       <div className="relative flex items-center">
-        <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+        <Mail className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
         <input
           type="email"
           value={value ?? ""}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
           placeholder={effectivePlaceholder || "email@example.com"}
-          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 ${borderClass}`}
+          className={`w-full pl-7 pr-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 ${borderClass}`}
         />
       </div>
     );
@@ -2931,11 +2931,11 @@ export function FieldInputRenderer({
 
     return (
       <div className={`p-2.5 border-2 border-dashed rounded-xl text-center transition-all ${borderClass}`}>
-        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-700">
-          <Paperclip className="w-3.5 h-3.5 text-slate-400" />
+        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-fg-secondary">
+          <Paperclip className="w-3.5 h-3.5 text-fg-subtle" />
           <span>{value ? String(value) : (isAdminDefault ? "— Default Attachment Upload —" : (effectivePlaceholder || "Upload file or attachment"))}</span>
         </div>
-        <p className="text-[10px] text-slate-400 mt-0.5">
+        <p className="text-[10px] text-fg-subtle mt-0.5">
           {formats} (Max {maxMB}MB{isMultiple ? ", Multiple files" : ""})
         </p>
       </div>
@@ -2963,7 +2963,7 @@ export function FieldInputRenderer({
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
       placeholder={effectivePlaceholder}
-      className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-slate-800 outline-none focus:ring-1 focus:ring-blue-500 transition-all ${borderClass}`}
+      className={`w-full px-3 py-1.5 border rounded-lg text-xs font-medium text-fg-soft outline-none focus:ring-1 focus:ring-primary-500 transition-all ${borderClass}`}
     />
   );
 }
@@ -3033,14 +3033,14 @@ function UserInputRenderer({
               key={emp.id}
               onClick={() => handleToggle(emp.id)}
               title="Click to remove"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-50 text-slate-800 border border-slate-200 shadow-2xs cursor-pointer hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-all select-none"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface-subtle text-fg-soft border border-line shadow-2xs cursor-pointer hover:bg-accent-rose-50 hover:text-accent-rose-fg-600 hover:border-accent-rose-200 transition-all select-none"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              <div className="w-4 h-4 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+              <div className="w-4 h-4 rounded-full bg-emphasis-muted text-fg-on-emphasis text-[9px] font-bold flex items-center justify-center shrink-0">
                 {(emp.name || "U").charAt(0)}
               </div>
               <span>{emp.name}</span>
-              {!disabled && <X className="w-3 h-3 text-slate-400 hover:text-rose-600" />}
+              {!disabled && <X className="w-3 h-3 text-fg-subtle hover:text-accent-rose-fg-600" />}
             </span>
           ))}
         </div>
@@ -3094,7 +3094,7 @@ function CrmBindInput({
 
   if (loading) {
     return (
-      <div className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-400 italic">
+      <div className="px-3 py-2 bg-surface-subtle border border-line rounded-lg text-xs text-fg-subtle italic">
         Loading live CRM records...
       </div>
     );
@@ -3114,11 +3114,11 @@ function CrmBindInput({
 
     return (
       <div className="space-y-1.5">
-        <div className="flex flex-wrap gap-1.5 min-h-[34px] p-1.5 bg-slate-50/70 border border-slate-200 rounded-lg">
+        <div className="flex flex-wrap gap-1.5 min-h-[34px] p-1.5 bg-surface-subtle/70 border border-line rounded-lg">
           {isDependentWaiting ? (
-            <span className="text-xs text-slate-400 italic px-1">Select Process first to load stages</span>
+            <span className="text-xs text-fg-subtle italic px-1">Select Process first to load stages</span>
           ) : options.length === 0 ? (
-            <span className="text-xs text-slate-400 italic px-1">No live records found in this module</span>
+            <span className="text-xs text-fg-subtle italic px-1">No live records found in this module</span>
           ) : (
             options.map((opt) => {
               const isSelected = selectedIds.includes(opt.value);
@@ -3130,8 +3130,8 @@ function CrmBindInput({
                   onClick={() => handleToggle(opt.value)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer select-none ${
                     isSelected
-                      ? "bg-blue-600 text-white shadow-2xs"
-                      : "bg-white border border-slate-200 text-slate-700 hover:border-slate-300"
+                      ? "bg-primary-600 text-fg-on-emphasis shadow-2xs"
+                      : "bg-surface border border-line text-fg-secondary hover:border-line-strong"
                   } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
                 >
                   <span>{opt.label}</span>

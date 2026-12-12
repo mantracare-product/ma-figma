@@ -49,6 +49,8 @@ export interface WorkflowGearDropdownProps {
   align?: "start" | "end" | "center";
   /** System workflows (managed by Mantra) cannot be edited by a clinic. */
   readOnly?: boolean;
+  /** Extra entries shown above the standard ones (e.g. a page's own settings). */
+  extraItems?: Array<{ label: string; onClick: () => void; testId?: string }>;
 }
 
 export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
@@ -59,6 +61,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
   buttonClassName,
   align = "end",
   readOnly = false,
+  extraItems,
 }) => {
   const navigate = useNavigate();
   const {
@@ -289,7 +292,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
 
   // Default button styling if not provided
   const defaultBtnClass =
-    "p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs";
+    "p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs";
 
   return (
     <>
@@ -302,20 +305,30 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
               aria-label={`Configure ${target.label} workflow`}
               title={`Configure ${target.label} workflow`}
             >
-              <Settings className="w-4 h-4 text-slate-600 hover:text-slate-900 transition-colors" />
+              <Settings className="w-4 h-4 text-fg-tertiary hover:text-fg transition-colors" />
             </button>
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
             align={align}
             sideOffset={6}
-            className="w-52 p-1 rounded-xl shadow-lg border border-slate-200/90 bg-white z-[99999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
+            className="w-52 p-1 rounded-xl shadow-lg border border-line/90 bg-surface z-[99999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100"
           >
+            {(extraItems || []).map((it) => (
+              <DropdownMenuItem
+                key={it.label}
+                onClick={it.onClick}
+                data-testid={it.testId}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-secondary focus:bg-surface-muted hover:bg-surface-muted data-[highlighted]:bg-surface-muted rounded-lg cursor-pointer transition-colors outline-none"
+              >
+                <span className="whitespace-nowrap">{it.label}</span>
+              </DropdownMenuItem>
+            ))}
             {/* 1. Edit workflow */}
             {readOnly ? (
               <DropdownMenuItem
                 disabled
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-400 rounded-lg outline-none"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-subtle rounded-lg outline-none"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
                 <span className="whitespace-nowrap">Managed by Mantra</span>
@@ -323,9 +336,9 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
             ) : (
             <DropdownMenuItem
               onClick={handleEditWorkflow}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100 focus:text-slate-900 hover:bg-slate-100 hover:text-slate-900 data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-900 rounded-lg cursor-pointer transition-colors outline-none"
+              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-secondary focus:bg-surface-muted focus:text-fg hover:bg-surface-muted hover:text-fg data-[highlighted]:bg-surface-muted data-[highlighted]:text-fg rounded-lg cursor-pointer transition-colors outline-none"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-fg-muted shrink-0" />
               <span className="whitespace-nowrap">Edit workflow</span>
             </DropdownMenuItem>
             )}
@@ -334,17 +347,17 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
             {inSidebar ? (
               <DropdownMenuItem
                 onClick={handleRemoveFromSidebar}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg cursor-pointer transition-colors outline-none text-rose-600 focus:bg-slate-100 focus:text-rose-600 hover:bg-slate-100 hover:text-rose-600 data-[highlighted]:bg-slate-100 data-[highlighted]:text-rose-600"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg cursor-pointer transition-colors outline-none text-accent-rose-fg-600 focus:bg-surface-muted focus:text-accent-rose-fg-600 hover:bg-surface-muted hover:text-accent-rose-fg-600 data-[highlighted]:bg-surface-muted data-[highlighted]:text-accent-rose-fg-600"
               >
-                <FolderMinus className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <FolderMinus className="w-3.5 h-3.5 text-accent-rose-fg-500 shrink-0" />
                 <span className="whitespace-nowrap">Remove from sidebar</span>
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem
                 onClick={handleOpenAddModal}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg cursor-pointer transition-colors outline-none text-slate-700 focus:bg-slate-100 focus:text-slate-900 hover:bg-slate-100 hover:text-slate-900 data-[highlighted]:bg-slate-100 data-[highlighted]:text-slate-900"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg cursor-pointer transition-colors outline-none text-fg-secondary focus:bg-surface-muted focus:text-fg hover:bg-surface-muted hover:text-fg data-[highlighted]:bg-surface-muted data-[highlighted]:text-fg"
               >
-                <FolderPlus className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <FolderPlus className="w-3.5 h-3.5 text-fg-muted shrink-0" />
                 <span className="whitespace-nowrap">Add to sidebar</span>
               </DropdownMenuItem>
             )}
@@ -356,28 +369,28 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
       {isAddModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150"
+            className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-emphasis/50 backdrop-blur-xs animate-in fade-in duration-150"
             onClick={() => setIsAddModalOpen(false)}
           >
             <div
-              className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4 animate-in zoom-in-95 duration-150 text-slate-800"
+              className="w-full max-w-sm bg-surface rounded-2xl shadow-2xl border border-line p-5 space-y-4 animate-in zoom-in-95 duration-150 text-fg-soft"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center">
                     <FolderPlus className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Add to Sidebar</h3>
-                    <p className="text-xs text-slate-500">Choose a section and name</p>
+                    <h3 className="text-sm font-bold text-fg">Add to Sidebar</h3>
+                    <p className="text-xs text-fg-muted">Choose a section and name</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="p-1 text-fg-subtle hover:text-fg-tertiary rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -386,7 +399,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
               {/* Form Inputs */}
               <form onSubmit={handleConfirmAddToSidebar} className="space-y-3 pt-1">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
                     Item Name
                   </label>
                   <input
@@ -395,18 +408,18 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                     onChange={(e) => setCustomItemName(e.target.value)}
                     placeholder="e.g. Patient Intake"
                     autoFocus
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 bg-white"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg bg-surface"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-fg-secondary mb-1">
                     Section
                   </label>
                   <select
                     value={selectedSectionId}
                     onChange={(e) => setSelectedSectionId(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 bg-white cursor-pointer"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg bg-surface cursor-pointer"
                   >
                     {config.sections.map((sec) => (
                       <option key={sec.id} value={sec.id}>
@@ -417,13 +430,13 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                  <label className="text-xs font-semibold text-fg-secondary mb-1 flex items-center justify-between">
                     <span>Icon</span>
-                    <span className="text-[11px] font-normal text-slate-400">
+                    <span className="text-[11px] font-normal text-fg-subtle">
                       {AVAILABLE_SIDEBAR_ICONS.find((i) => i.name === selectedIconName)?.label || selectedIconName}
                     </span>
                   </label>
-                  <div className="grid grid-cols-6 gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded-xl max-h-36 overflow-y-auto no-scrollbar">
+                  <div className="grid grid-cols-6 gap-1.5 p-2 bg-surface-subtle border border-line rounded-xl max-h-36 overflow-y-auto no-scrollbar">
                     {AVAILABLE_SIDEBAR_ICONS.map((iconItem) => {
                       const IconComp = getSidebarIcon(iconItem.name);
                       const isSelected = selectedIconName === iconItem.name;
@@ -434,8 +447,8 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                           onClick={() => setSelectedIconName(iconItem.name)}
                           className={`h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-white border-2 border-blue-600 text-blue-600 shadow-xs scale-105"
-                              : "bg-white/80 hover:bg-white text-slate-600 border border-slate-200 hover:border-slate-300"
+                              ? "bg-surface border-2 border-primary-600 text-primary-fg-600 shadow-xs scale-105"
+                              : "bg-surface/80 hover:bg-surface text-fg-tertiary border border-line hover:border-line-strong"
                           }`}
                           title={iconItem.label}
                         >
@@ -447,18 +460,18 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-line-subtle">
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={!customItemName.trim()}
-                    className="px-4 py-1.5 text-xs font-semibold bg-[#1456f0] hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-1.5 text-xs font-semibold bg-brand hover:bg-primary-700 disabled:opacity-50 text-fg-on-emphasis rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Check className="w-3.5 h-3.5" />
                     <span>Add to Sidebar</span>

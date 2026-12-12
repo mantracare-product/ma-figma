@@ -7,6 +7,8 @@ export interface SegmentedStageBarProps {
   stages: Array<{
     id: string | number;
     name: string;
+    /** Longer name shown in tooltips */
+    fullName?: string;
     color?: string;
     isFinalStage?: boolean;
     isFinal?: boolean;
@@ -20,6 +22,8 @@ export interface SegmentedStageBarProps {
   onStageSelect?: (stage: any) => void;
   interactive?: boolean;
   className?: string;
+  /** Width of each segment in px (default 18) */
+  segmentWidth?: number;
 }
 
 export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
@@ -29,6 +33,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
   onStageSelect,
   interactive = true,
   className = "",
+  segmentWidth = 18,
 }) => {
   const [hoveredSegIdx, setHoveredSegIdx] = useState<number | null>(null);
   const [isOutcomePopupOpen, setIsOutcomePopupOpen] = useState(false);
@@ -186,14 +191,14 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
               {isHovered && (
                 <div
                   className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 pointer-events-none rounded shadow-md z-[200] flex items-center gap-1.5"
-                  style={{ backgroundColor: "#1A2B4A", color: "#fff", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
+                  style={{ backgroundColor: "var(--info-950-alt)", color: "var(--fg-on-emphasis)", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
                 >
                   <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stgColor }} />
-                  <span>{stg.name}</span>
+                  <span>{stg.fullName || stg.name}</span>
                   {isActive ? (
-                    <span className="text-[10px] text-blue-300 font-semibold">(Current)</span>
+                    <span className="text-[10px] text-primary-fg-300 font-semibold">(Current)</span>
                   ) : isCompleted ? (
-                    <span className="text-[10px] text-emerald-300 font-semibold">(Completed)</span>
+                    <span className="text-[10px] text-success-fg-300 font-semibold">(Completed)</span>
                   ) : null}
                 </div>
               )}
@@ -205,7 +210,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 onMouseEnter={() => setHoveredSegIdx(i)}
                 onMouseLeave={() => setHoveredSegIdx(null)}
                 style={{
-                  width: "18px",
+                  width: `${segmentWidth}px`,
                   height: "8px",
                   borderRadius: "0px",
                   backgroundColor: bg,
@@ -217,7 +222,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                   flexShrink: 0,
                   transition: "all 0.2s ease",
                 }}
-                title={stg.name}
+                title={stg.fullName || stg.name}
               />
             </div>
           );
@@ -265,14 +270,14 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
             {isHovered && (
               <div
                 className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 pointer-events-none rounded shadow-md z-[200] flex items-center gap-1.5"
-                style={{ backgroundColor: "#1A2B4A", color: "#fff", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
+                style={{ backgroundColor: "var(--info-950-alt)", color: "var(--fg-on-emphasis)", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
               >
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: stgColor }} />
-                <span>{stg.name}</span>
+                <span>{stg.fullName || stg.name}</span>
                 {isActive ? (
-                  <span className="text-[10px] text-blue-300 font-semibold">(Current)</span>
+                  <span className="text-[10px] text-primary-fg-300 font-semibold">(Current)</span>
                 ) : isCompleted ? (
-                  <span className="text-[10px] text-emerald-300 font-semibold">(Completed)</span>
+                  <span className="text-[10px] text-success-fg-300 font-semibold">(Completed)</span>
                 ) : null}
               </div>
             )}
@@ -284,7 +289,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
               onMouseEnter={() => setHoveredSegIdx(i)}
               onMouseLeave={() => setHoveredSegIdx(null)}
               style={{
-                width: "18px",
+                width: `${segmentWidth}px`,
                 height: "8px",
                 borderRadius: "0px",
                 backgroundColor: bg,
@@ -296,7 +301,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 flexShrink: 0,
                 transition: "all 0.2s ease",
               }}
-              title={stg.name}
+              title={stg.fullName || stg.name}
             />
           </div>
         );
@@ -310,7 +315,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
         {isOutcomeHovered && !isOutcomePopupOpen && (
           <div
             className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 pointer-events-none rounded shadow-md z-[200] flex items-center gap-1.5"
-            style={{ backgroundColor: "#1A2B4A", color: "#fff", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
+            style={{ backgroundColor: "var(--info-950-alt)", color: "var(--fg-on-emphasis)", fontSize: "12px", fontFamily: "Outfit, sans-serif" }}
           >
             <span
               className="w-2 h-2 rounded-full flex-shrink-0"
@@ -318,11 +323,11 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
             />
             <span>{outcomeDisplayName}</span>
             {isOutcomeActive ? (
-              <span className={`text-[10px] font-semibold ${isCurrentWon ? "text-emerald-300" : "text-rose-300"}`}>
+              <span className={`text-[10px] font-semibold ${isCurrentWon ? "text-success-fg-300" : "text-accent-rose-fg-300"}`}>
                 ({isCurrentWon ? "Won" : "Lost"})
               </span>
             ) : (
-              <span className="text-[10px] text-slate-300 font-medium">(Click to set outcome)</span>
+              <span className="text-[10px] text-fg-faint font-medium">(Click to set outcome)</span>
             )}
           </div>
         )}
@@ -334,7 +339,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
           onMouseEnter={() => setHoveredSegIdx(inProgressStages.length)}
           onMouseLeave={() => setHoveredSegIdx(null)}
           style={{
-            width: "18px",
+            width: `${segmentWidth}px`,
             height: "8px",
             borderRadius: "0px",
             backgroundColor: isOutcomeActive ? outcomeColor : "#E2E8F0",
@@ -354,7 +359,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
       {isOutcomePopupOpen && popupCoords && typeof document !== "undefined" && createPortal(
         <div
           ref={popupRef}
-          className="fixed z-[99999] w-[270px] max-h-[min(380px,calc(100vh-20px))] overflow-y-auto bg-white rounded-xl shadow-2xl border border-slate-200 py-2.5 px-2.5 text-left animate-in fade-in zoom-in-95 duration-150"
+          className="fixed z-[99999] w-[270px] max-h-[min(380px,calc(100vh-20px))] overflow-y-auto bg-surface rounded-xl shadow-2xl border border-line py-2.5 px-2.5 text-left animate-in fade-in zoom-in-95 duration-150"
           style={{
             top: `${popupCoords.top}px`,
             left: `${popupCoords.left}px`,
@@ -365,15 +370,15 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
           {outcomeStep === "choose_category" ? (
             <div>
               {/* Header */}
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                 <div>
-                  <p className="text-xs font-bold text-slate-800">Select Outcome</p>
-                  <p className="text-[10px] text-slate-500">Was this Won or Lost?</p>
+                  <p className="text-xs font-bold text-fg-soft">Select Outcome</p>
+                  <p className="text-[10px] text-fg-muted">Was this Won or Lost?</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsOutcomePopupOpen(false)}
-                  className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                  className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                   title="Close"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -386,61 +391,61 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 <button
                   type="button"
                   onClick={() => setOutcomeStep("won_stages")}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border border-emerald-200/90 bg-emerald-50/60 hover:bg-emerald-100/70 transition-all text-left cursor-pointer group"
+                  className="w-full flex items-center justify-between p-2.5 rounded-xl border border-success-200/90 bg-success-50/60 hover:bg-success-100/70 transition-all text-left cursor-pointer group"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-600/10 flex items-center justify-center shrink-0">
-                      <Trophy className="w-4 h-4 text-emerald-600" />
+                    <div className="w-8 h-8 rounded-lg bg-success-600/10 flex items-center justify-center shrink-0">
+                      <Trophy className="w-4 h-4 text-success-fg-600" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-success-fg-950 flex items-center gap-1.5">
                         Won
                         {isCurrentWon && (
-                          <span className="text-[9px] px-1 py-0.2 bg-emerald-200/70 text-emerald-800 rounded font-semibold">Current</span>
+                          <span className="text-[9px] px-1 py-0.2 bg-success-200/70 text-success-fg-800 rounded font-semibold">Current</span>
                         )}
                       </p>
-                      <p className="text-[10px] text-emerald-700/80">
+                      <p className="text-[10px] text-success-fg-700/80">
                         {wonStages.length} {wonStages.length === 1 ? "stage" : "stages"} available
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-emerald-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-success-fg-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                 </button>
 
                 {/* Lost Choice */}
                 <button
                   type="button"
                   onClick={() => setOutcomeStep("lost_stages")}
-                  className="w-full flex items-center justify-between p-2.5 rounded-xl border border-rose-200/90 bg-rose-50/60 hover:bg-rose-100/70 transition-all text-left cursor-pointer group"
+                  className="w-full flex items-center justify-between p-2.5 rounded-xl border border-accent-rose-200/90 bg-accent-rose-50/60 hover:bg-accent-rose-100/70 transition-all text-left cursor-pointer group"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-rose-600/10 flex items-center justify-center shrink-0">
-                      <XCircle className="w-4 h-4 text-rose-600" />
+                    <div className="w-8 h-8 rounded-lg bg-accent-rose-600/10 flex items-center justify-center shrink-0">
+                      <XCircle className="w-4 h-4 text-accent-rose-fg-600" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-rose-950 flex items-center gap-1.5">
+                      <p className="text-xs font-bold text-accent-rose-fg-950 flex items-center gap-1.5">
                         Lost
                         {isCurrentLost && (
-                          <span className="text-[9px] px-1 py-0.2 bg-rose-200/70 text-rose-800 rounded font-semibold">Current</span>
+                          <span className="text-[9px] px-1 py-0.2 bg-accent-rose-200/70 text-accent-rose-fg-800 rounded font-semibold">Current</span>
                         )}
                       </p>
-                      <p className="text-[10px] text-rose-700/80">
+                      <p className="text-[10px] text-accent-rose-fg-700/80">
                         {lostStages.length} {lostStages.length === 1 ? "stage" : "stages"} available
                       </p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-rose-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-accent-rose-fg-600/70 group-hover:translate-x-0.5 transition-transform shrink-0" />
                 </button>
               </div>
             </div>
           ) : outcomeStep === "won_stages" ? (
             <div>
               {/* Header with Back button */}
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                 <button
                   type="button"
                   onClick={() => setOutcomeStep("choose_category")}
-                  className="flex items-center gap-1 text-slate-600 hover:text-slate-900 text-xs font-semibold cursor-pointer group"
+                  className="flex items-center gap-1 text-fg-tertiary hover:text-fg text-xs font-semibold cursor-pointer group"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                   <span>Won Stages</span>
@@ -448,7 +453,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOutcomePopupOpen(false)}
-                  className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                  className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                   title="Close"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -472,32 +477,32 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                         }}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-50/90 text-emerald-950 font-semibold ring-1 ring-emerald-400"
-                            : "hover:bg-slate-50 text-slate-700"
+                            ? "bg-success-50/90 text-success-fg-950 font-semibold ring-1 ring-success-400"
+                            : "hover:bg-surface-subtle text-fg-secondary"
                         }`}
                       >
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-white shadow-2xs"
+                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-line-surface shadow-2xs"
                           style={{ backgroundColor: stgColor }}
                         />
                         <span className="text-xs truncate flex-1 font-medium">{stg.name}</span>
-                        {isSelected && <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />}
+                        {isSelected && <Check className="w-4 h-4 text-success-fg-600 shrink-0 stroke-[2.5]" />}
                       </button>
                     );
                   })
                 ) : (
-                  <p className="text-xs text-slate-400 px-2 py-3 text-center italic">No Won stages configured</p>
+                  <p className="text-xs text-fg-subtle px-2 py-3 text-center italic">No Won stages configured</p>
                 )}
               </div>
             </div>
           ) : (
             <div>
               {/* Header with Back button */}
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-line-subtle">
                 <button
                   type="button"
                   onClick={() => setOutcomeStep("choose_category")}
-                  className="flex items-center gap-1 text-slate-600 hover:text-slate-900 text-xs font-semibold cursor-pointer group"
+                  className="flex items-center gap-1 text-fg-tertiary hover:text-fg text-xs font-semibold cursor-pointer group"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                   <span>Lost Stages</span>
@@ -505,7 +510,7 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsOutcomePopupOpen(false)}
-                  className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded transition-colors cursor-pointer"
+                  className="w-5 h-5 flex items-center justify-center text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted rounded transition-colors cursor-pointer"
                   title="Close"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -529,21 +534,21 @@ export const SegmentedStageBar: React.FC<SegmentedStageBarProps> = ({
                         }}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
                           isSelected
-                            ? "bg-rose-50/90 text-rose-950 font-semibold ring-1 ring-rose-400"
-                            : "hover:bg-slate-50 text-slate-700"
+                            ? "bg-accent-rose-50/90 text-accent-rose-fg-950 font-semibold ring-1 ring-accent-rose-400"
+                            : "hover:bg-surface-subtle text-fg-secondary"
                         }`}
                       >
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-white shadow-2xs"
+                          className="w-2.5 h-2.5 rounded-full shrink-0 border border-line-surface shadow-2xs"
                           style={{ backgroundColor: stgColor }}
                         />
                         <span className="text-xs truncate flex-1 font-medium">{stg.name}</span>
-                        {isSelected && <Check className="w-4 h-4 text-rose-600 shrink-0 stroke-[2.5]" />}
+                        {isSelected && <Check className="w-4 h-4 text-accent-rose-fg-600 shrink-0 stroke-[2.5]" />}
                       </button>
                     );
                   })
                 ) : (
-                  <p className="text-xs text-slate-400 px-2 py-3 text-center italic">No Lost stages configured</p>
+                  <p className="text-xs text-fg-subtle px-2 py-3 text-center italic">No Lost stages configured</p>
                 )}
               </div>
             </div>

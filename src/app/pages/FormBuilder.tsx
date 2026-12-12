@@ -752,7 +752,7 @@ export default function FormBuilder({
   }
 
   const contentJSX = (
-    <div className="h-full flex flex-col bg-[#F8FAFC] overflow-hidden select-none">
+    <div className="h-full flex flex-col bg-surface-subtle overflow-hidden select-none">
       {/* ── Topbar Portal: Mounts "Form Builder" directly into application PageHeader ── */}
       {!isDrawer && (
         <PageHeader
@@ -762,7 +762,7 @@ export default function FormBuilder({
       )}
 
       {/* ── Premium SaaS Header Bar (Single 72px row: Back + Title Block | Ring Progress + Actions) ── */}
-      <header className="shrink-0 bg-white h-[72px] border-b border-[#E2E8F0] flex items-center">
+      <header className="shrink-0 bg-surface h-[72px] border-b border-line flex items-center">
         <div className="w-full px-5 sm:px-6 h-full flex items-center justify-between gap-4">
           {/* Left Side: 36px Circular Back Button + Title Block (20px gap) */}
           <div className="flex items-center gap-5 min-w-0 max-w-[500px]">
@@ -772,9 +772,9 @@ export default function FormBuilder({
               onClick={handleCancel}
               title="Back to Form Templates"
               aria-label="Back to Form Templates"
-              className="w-9 h-9 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] hover:bg-[#F8FAFC] hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-1 transition-all cursor-pointer shrink-0 shadow-2xs"
+              className="w-9 h-9 rounded-full bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:border-line-strong-alt focus:outline-none focus:ring-2 focus:ring-primary-600-alt focus:ring-offset-1 transition-all cursor-pointer shrink-0 shadow-2xs"
             >
-              <ArrowLeft className="w-4 h-4 text-[#475569]" strokeWidth={2} />
+              <ArrowLeft className="w-4 h-4 text-fg-tertiary-alt2" strokeWidth={2} />
             </button>
 
             {/* Title Block: Title (20px, 600, 28px line-height, #0F172A) + Description (13px, 400, 18px line-height, #64748B, 2px mt) */}
@@ -785,7 +785,7 @@ export default function FormBuilder({
                 onChange={(e) => setFormTitle(e.target.value)}
                 placeholder="Untitled Form"
                 title="Click to edit form title"
-                className="text-[20px] font-semibold leading-[28px] text-[#0F172A] bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-[#E2E8F0] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] focus:outline-none rounded px-1 -ml-1 py-0 truncate w-full transition-colors cursor-text"
+                className="text-[20px] font-semibold leading-[28px] text-fg bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 truncate w-full transition-colors cursor-text"
                 style={{ fontFamily: 'DM Sans, sans-serif' }}
               />
               {formDescription ? (
@@ -795,7 +795,7 @@ export default function FormBuilder({
                   onChange={(e) => setFormDescription(e.target.value)}
                   placeholder="Add description..."
                   title={formDescription}
-                  className="text-[13px] font-normal leading-[18px] text-[#64748B] bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-[#E2E8F0] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-colors cursor-text placeholder:text-[#94A3B8]"
+                  className="text-[13px] font-normal leading-[18px] text-fg-muted-alt2 bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-colors cursor-text placeholder:text-fg-subtle-alt4"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 />
               ) : (
@@ -805,7 +805,7 @@ export default function FormBuilder({
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="+ Add description..."
-                    className="text-[13px] font-normal leading-[18px] text-[#94A3B8] opacity-0 group-hover/desc:opacity-100 focus:opacity-100 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent hover:border-[#E2E8F0] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-opacity cursor-text"
+                    className="text-[13px] font-normal leading-[18px] text-fg-subtle-alt4 opacity-0 group-hover/desc:opacity-100 focus:opacity-100 bg-transparent hover:bg-surface-subtle focus:bg-surface border border-transparent hover:border-line focus:border-primary-600-alt focus:ring-1 focus:ring-primary-600-alt focus:outline-none rounded px-1 -ml-1 py-0 mt-[2px] truncate w-full transition-opacity cursor-text"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
@@ -825,7 +825,7 @@ export default function FormBuilder({
                 aria-valuemin={1}
                 aria-valuemax={2}
                 aria-label={`Form Builder progress: step ${activeStepIndex} of 2, ${currentTab === "build" ? "Build" : "Design & Preview"}`}
-                className="flex items-center gap-3 p-1 -m-1 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#2563EB]/40 group"
+                className="flex items-center gap-3 p-1 -m-1 rounded-lg hover:bg-surface-subtle transition-colors cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-primary-600-alt/40 group"
               >
                 {/* 40px SVG Ring Progress */}
                 <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
@@ -853,9 +853,9 @@ export default function FormBuilder({
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
                     {activeStepIndex === 2 ? (
-                      <Check className="w-4 h-4 text-[#10B981] stroke-[2.5]" />
+                      <Check className="w-4 h-4 text-success-fg-500-alt stroke-[2.5]" />
                     ) : (
-                      <span className="text-[11px] font-semibold text-[#0F172A]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                      <span className="text-[11px] font-semibold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                         {activeStepIndex}/2
                       </span>
                     )}
@@ -865,12 +865,12 @@ export default function FormBuilder({
                 {/* Two lines of text next to ring */}
                 <div className="flex flex-col min-w-0 pr-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[13px] font-semibold text-[#0F172A] leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                    <span className="text-[13px] font-semibold text-fg leading-tight" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                       {currentTab === "build" ? "Build" : "Design & Preview"}
                     </span>
-                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt transition-colors" />
                   </div>
-                  <span className="text-[12px] text-[#64748B] leading-tight mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-[12px] text-fg-muted-alt2 leading-tight mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     {currentTab === "build"
                       ? "Next: Design & Preview"
                       : "Ready to publish"}
@@ -880,8 +880,8 @@ export default function FormBuilder({
 
               {/* Steps Jump Popover */}
               {isProgressPopoverOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-white border border-[#E2E8F0] rounded-[12px] shadow-lg p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] border-b border-gray-100 mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <div className="absolute right-0 top-full mt-2 w-72 bg-surface border border-line rounded-[12px] shadow-lg p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-fg-muted-alt2 border-b border-line-subtle-alt mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     Step Navigation
                   </div>
                   <div className="space-y-1">
@@ -900,29 +900,29 @@ export default function FormBuilder({
                             setIsProgressPopoverOpen(false);
                           }}
                           className={`w-full flex items-center gap-3 p-2 rounded-lg text-left transition-colors cursor-pointer ${
-                            isCurrent ? "bg-blue-50/70 text-blue-900" : "hover:bg-slate-50 text-[#0F172A]"
+                            isCurrent ? "bg-primary-50/70 text-primary-fg-900" : "hover:bg-surface-subtle text-fg"
                           }`}
                         >
                           <div className="shrink-0">
                             {isDone && !isCurrent ? (
-                              <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center">
-                                <Check className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
+                              <div className="w-6 h-6 rounded-full bg-success-100 flex items-center justify-center">
+                                <Check className="w-3.5 h-3.5 text-success-fg-700 stroke-[2.5]" />
                               </div>
                             ) : isCurrent ? (
-                              <div className="w-6 h-6 rounded-full bg-[#2563EB] text-white flex items-center justify-center text-xs font-bold ring-2 ring-blue-200">
-                                {item.step === 2 ? <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" /> : item.step}
+                              <div className="w-6 h-6 rounded-full bg-primary-600-alt text-fg-on-emphasis flex items-center justify-center text-xs font-bold ring-2 ring-primary-200">
+                                {item.step === 2 ? <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" /> : item.step}
                               </div>
                             ) : (
-                              <div className="w-6 h-6 rounded-full border border-gray-300 bg-white text-gray-400 flex items-center justify-center text-xs font-medium">
+                              <div className="w-6 h-6 rounded-full border border-line-strong-alt bg-surface text-fg-subtle-alt flex items-center justify-center text-xs font-medium">
                                 {item.step}
                               </div>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className={`text-[13px] font-semibold ${isCurrent ? "text-[#2563EB]" : "text-[#0F172A]"}`} style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                            <p className={`text-[13px] font-semibold ${isCurrent ? "text-primary-fg-600-alt" : "text-fg"}`} style={{ fontFamily: 'DM Sans, sans-serif' }}>
                               {item.title}
                             </p>
-                            <p className="text-[11px] text-[#64748B] truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            <p className="text-[11px] text-fg-muted-alt2 truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
                               {item.desc}
                             </p>
                           </div>
@@ -935,7 +935,7 @@ export default function FormBuilder({
             </div>
 
             {/* Thin 1px vertical divider (24px tall, #E2E8F0) */}
-            <div className="h-6 w-px bg-[#E2E8F0] shrink-0" />
+            <div className="h-6 w-px bg-surface-strong shrink-0" />
 
             {/* Action Buttons: 8px gap, 36px tall, 8px radius, 13px font, weight 500 */}
             <div className="flex items-center gap-2 shrink-0">
@@ -943,7 +943,7 @@ export default function FormBuilder({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="h-9 px-3.5 rounded-lg text-[#475569] hover:bg-[#F1F5F9] text-[13px] font-medium transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-9 px-3.5 rounded-lg text-fg-tertiary-alt2 hover:bg-surface-muted text-[13px] font-medium transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ fontFamily: 'DM Sans, sans-serif' }}
               >
                 Cancel
@@ -954,10 +954,10 @@ export default function FormBuilder({
                 <button
                   type="button"
                   onClick={handleBackTab}
-                  className="h-9 px-3.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-gray-300 text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: 'DM Sans, sans-serif' }}
                 >
-                  <ArrowLeft className="w-3.5 h-3.5 text-[#0F172A]" />
+                  <ArrowLeft className="w-3.5 h-3.5 text-fg" />
                   <span>Back</span>
                 </button>
               )}
@@ -967,11 +967,11 @@ export default function FormBuilder({
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isSaving}
-                className="h-9 px-3.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-gray-300 text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="h-9 px-3.5 rounded-lg bg-surface border border-line text-fg hover:bg-surface-subtle hover:border-line-strong-alt text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ fontFamily: 'DM Sans, sans-serif' }}
               >
                 {isSaving && (
-                  <span className="w-3.5 h-3.5 border-2 border-[#0F172A] border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span className="w-3.5 h-3.5 border-2 border-emphasis border-t-transparent rounded-full animate-spin shrink-0" />
                 )}
                 <span>Save Draft</span>
               </button>
@@ -981,24 +981,24 @@ export default function FormBuilder({
                 <button
                   type="button"
                   onClick={handleNextTab}
-                  className="h-9 px-4 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: 'DM Sans, sans-serif' }}
                 >
                   <span>Next</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-white" />
+                  <ArrowRight className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handlePublishForm}
                   disabled={isPublishing}
-                  className="h-9 px-4 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-[13px] font-medium transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: 'DM Sans, sans-serif' }}
                 >
                   {isPublishing ? (
-                    <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
+                    <span className="w-3.5 h-3.5 border-2 border-line-surface border-t-transparent rounded-full animate-spin shrink-0" />
                   ) : (
-                    <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                    <Check className="w-3.5 h-3.5 text-fg-on-emphasis stroke-[2.5]" />
                   )}
                   <span>Publish Form</span>
                 </button>
@@ -1006,11 +1006,11 @@ export default function FormBuilder({
 
               {/* Drawer Controls (Close X) if in Drawer mode */}
               {isDrawer && (
-                <div className="flex items-center pl-2 border-l border-[#E2E8F0] shrink-0">
+                <div className="flex items-center pl-2 border-l border-line shrink-0">
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-lg bg-surface border border-line flex items-center justify-center text-fg-tertiary-alt2 hover:bg-surface-subtle hover:text-fg transition-colors cursor-pointer shrink-0"
                     title="Close Drawer"
                     aria-label="Close Drawer"
                   >
@@ -1035,19 +1035,19 @@ export default function FormBuilder({
                 <div
                   onDragOver={handleDragOver}
                   onDrop={handleDrop}
-                  className={`space-y-2.5 min-h-[160px] p-3.5 border-2 border-dashed rounded-xl transition-colors bg-white/60 ${
-                    draggedFieldType ? "border-blue-500 bg-blue-50/50" : "border-gray-300 hover:border-gray-400"
+                  className={`space-y-2.5 min-h-[160px] p-3.5 border-2 border-dashed rounded-xl transition-colors bg-surface/60 ${
+                    draggedFieldType ? "border-primary-500 bg-primary-50/50" : "border-line-strong-alt hover:border-line-stronger-alt"
                   }`}
                 >
                   {formFields.length === 0 ? (
                     <div className="text-center py-7">
-                      <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
+                      <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-fg-600 flex items-center justify-center mx-auto mb-2">
                         <LayoutGrid className="w-5 h-5" />
                       </div>
-                      <p className="text-xs font-semibold text-gray-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                         Form Canvas is Empty
                       </p>
-                      <p className="text-[11px] text-gray-400 mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-[11px] text-fg-subtle-alt mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
                         Click or drag fields from the right panel to build your form
                       </p>
                     </div>
@@ -1073,9 +1073,9 @@ export default function FormBuilder({
                 </div>
 
                 {/* Slim Submit Button Text Row */}
-                <div className="bg-white border border-border rounded-xl p-3 shadow-2xs flex items-center justify-between gap-3">
+                <div className="bg-surface border border-border rounded-xl p-3 shadow-2xs flex items-center justify-between gap-3">
                   <div className="shrink-0">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                       Submit Button Text
                     </label>
                   </div>
@@ -1085,10 +1085,10 @@ export default function FormBuilder({
                       value={submitButtonText}
                       onChange={(e) => setSubmitButtonText(e.target.value)}
                       maxLength={30}
-                      className="w-full px-3 py-1.5 text-xs font-medium border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="w-full px-3 py-1.5 text-xs font-medium border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
-                    <span className="text-[10px] text-gray-400 font-mono shrink-0">
+                    <span className="text-[10px] text-fg-subtle-alt font-mono shrink-0">
                       {submitButtonText.length}/30
                     </span>
                   </div>
@@ -1096,26 +1096,26 @@ export default function FormBuilder({
               </div>
 
               {/* Right: Fixed-width (320px) sticky & scrolls independently */}
-              <div className={`w-[320px] shrink-0 sticky top-0 self-start max-h-[calc(100vh-104px)] bg-white border border-[#E2E8F0] rounded-xl shadow-2xs flex flex-col ${
+              <div className={`w-[320px] shrink-0 sticky top-0 self-start max-h-[calc(100vh-104px)] bg-surface border border-line rounded-xl shadow-2xs flex flex-col ${
                 showFieldSettings && selectedField ? "h-[calc(100vh-104px)] overflow-hidden" : "h-auto overflow-y-auto"
               }`}>
                 {showFieldSettings && selectedField ? (
                   /* Field Settings Panel */
                   <div className="flex flex-col h-full">
                     {/* Pinned header with field name, type, and close button */}
-                    <div className="shrink-0 p-3 border-b border-border bg-gray-50/70 flex items-center justify-between">
+                    <div className="shrink-0 p-3 border-b border-border bg-surface-subtle/70 flex items-center justify-between">
                       <div className="min-w-0 pr-2">
-                        <h3 className="text-xs font-bold text-gray-900 truncate" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                        <h3 className="text-xs font-bold text-fg-alt truncate" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                           {selectedField.label || selectedField.name}
                         </h3>
-                        <span className="text-[10px] font-mono text-gray-500 uppercase">
+                        <span className="text-[10px] font-mono text-fg-muted-alt uppercase">
                           {selectedField.type} Settings
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleCloseFieldSettings}
-                        className="p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-md transition-colors cursor-pointer shrink-0"
+                        className="p-1 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt/60 rounded-md transition-colors cursor-pointer shrink-0"
                         title="Close Settings (Return to Elements)"
                       >
                         <X className="w-4 h-4" />
@@ -1125,21 +1125,21 @@ export default function FormBuilder({
                     {/* Scrollable accordion: exactly 1 open at a time */}
                     <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
                       {/* GENERAL SECTION */}
-                      <div className="border border-gray-200 rounded-lg">
+                      <div className="border border-line-alt rounded-lg">
                         <button
                           onClick={() => toggleSection('general')}
-                          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+                          className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                             General
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${activeSection === 'general' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'general' ? 'rotate-180' : ''}`} />
                         </button>
                         {activeSection === 'general' && (
-                          <div className="p-3 space-y-3 border-t border-gray-200">
+                          <div className="p-3 space-y-3 border-t border-line-alt">
                             {/* Field Label */}
                             <div>
-                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Field Label
                               </label>
                               <input
@@ -1154,7 +1154,7 @@ export default function FormBuilder({
                             {/* Placeholder */}
                             {!["checkbox", "radio", "divider", "section-break", "pagebreak", "page-break", "signature", "rating", "html", "html-block"].includes(selectedField.type) && (
                               <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Placeholder
                                 </label>
                                 <input
@@ -1170,13 +1170,13 @@ export default function FormBuilder({
                             {/* HTML Content */}
                             {["html", "html-block"].includes(selectedField.type) && (
                               <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   HTML Content
                                 </label>
                                 <textarea
                                   value={selectedField.defaultValue || selectedField.placeholder || ""}
                                   onChange={(e) => handleUpdateField({ ...selectedField, defaultValue: e.target.value, placeholder: e.target.value })}
-                                  className="w-full px-2.5 py-1.5 border border-border rounded text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y h-24 bg-slate-50"
+                                  className="w-full px-2.5 py-1.5 border border-border rounded text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 resize-y h-24 bg-surface-subtle"
                                   placeholder="<p>Enter custom HTML here...</p>"
                                 />
                               </div>
@@ -1184,7 +1184,7 @@ export default function FormBuilder({
 
                             {/* Help Text */}
                             <div>
-                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Help Text
                               </label>
                               <textarea
@@ -1199,16 +1199,16 @@ export default function FormBuilder({
                             {/* Required Toggle */}
                             {!["page-break", "pagebreak", "section-break", "divider", "html", "html-block"].includes(selectedField.type) && (
                               <div className="flex items-center justify-between">
-                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Required Field
                                 </label>
                                 <button
                                   onClick={() => handleUpdateField({ ...selectedField, required: !selectedField.required })}
-                                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${selectedField.required ? "bg-primary" : "bg-gray-200"
+                                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${selectedField.required ? "bg-primary" : "bg-surface-strong-alt"
                                     }`}
                                 >
                                   <span
-                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${selectedField.required ? "translate-x-5" : "translate-x-0.5"
+                                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${selectedField.required ? "translate-x-5" : "translate-x-0.5"
                                       }`}
                                   />
                                 </button>
@@ -1219,7 +1219,7 @@ export default function FormBuilder({
                             {["text", "number", "email", "url", "tel"].includes(selectedField.type) && (
                               <div>
                                 <div className="flex items-center justify-between mb-1.5">
-                                  <label className="block text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Default Value
                                   </label>
                                   <VariablePickerButton
@@ -1242,9 +1242,9 @@ export default function FormBuilder({
 
                             {/* Options Management (for select, multiselect, checkbox, radio) */}
                             {["select", "multiselect", "checkbox", "radio"].includes(selectedField.type) && (
-                              <div className="pt-3 border-t border-gray-200">
+                              <div className="pt-3 border-t border-line-alt">
                                 <div className="flex items-center justify-between mb-3">
-                                  <label className="block text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Options
                                   </label>
                                   <button
@@ -1267,9 +1267,9 @@ export default function FormBuilder({
                                 </div>
                                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                   {selectedField.options?.map((option, index) => (
-                                    <div key={option.id} className="border border-gray-200 rounded-lg p-2 space-y-2">
+                                    <div key={option.id} className="border border-line-alt rounded-lg p-2 space-y-2">
                                       <div className="flex items-center justify-between">
-                                        <span className="text-xs font-medium text-gray-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                        <span className="text-xs font-medium text-fg-muted-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                           Option {index + 1}
                                         </span>
                                         <button
@@ -1277,13 +1277,13 @@ export default function FormBuilder({
                                             const newOptions = selectedField.options?.filter((o) => o.id !== option.id);
                                             handleUpdateField({ ...selectedField, options: newOptions });
                                           }}
-                                          className="p-1 hover:bg-red-50 rounded text-red-600"
+                                          className="p-1 hover:bg-danger-50 rounded text-danger-fg-600"
                                         >
                                           <Trash2 className="w-3 h-3" />
                                         </button>
                                       </div>
                                       <div>
-                                        <label className="block text-xs mb-1 text-gray-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                        <label className="block text-xs mb-1 text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                           Label
                                         </label>
                                         <input
@@ -1304,7 +1304,7 @@ export default function FormBuilder({
                                         {/* Source row: Insert Variable trigger + chip */}
                                         <div>
                                           <div className="flex items-center justify-between mb-1">
-                                            <label className="block text-xs text-gray-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Source</label>
+                                            <label className="block text-xs text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>Source</label>
                                             <VariablePickerButton
                                               mode="replace"
                                               value={option.sourceVariable || ""}
@@ -1318,8 +1318,8 @@ export default function FormBuilder({
                                             />
                                           </div>
                                           {option.sourceVariable && (
-                                            <div className="flex items-center justify-between px-2 py-1 bg-blue-50 border border-blue-200 rounded text-xs">
-                                              <span className="font-mono text-blue-700" style={{ fontFamily: 'Outfit, sans-serif' }}>{option.sourceVariable}</span>
+                                            <div className="flex items-center justify-between px-2 py-1 bg-primary-50 border border-primary-200 rounded text-xs">
+                                              <span className="font-mono text-primary-fg-700" style={{ fontFamily: 'Outfit, sans-serif' }}>{option.sourceVariable}</span>
                                               <button
                                                 type="button"
                                                 onClick={() => {
@@ -1328,7 +1328,7 @@ export default function FormBuilder({
                                                   );
                                                   handleUpdateField({ ...selectedField, options: newOptions });
                                                 }}
-                                                className="text-blue-400 hover:text-blue-600 ml-2"
+                                                className="text-primary-fg-400 hover:text-primary-fg-600 ml-2"
                                               >
                                                 <X className="w-3 h-3" />
                                               </button>
@@ -1337,7 +1337,7 @@ export default function FormBuilder({
                                         </div>
                                         {/* Value row: always-editable, fully independent of Source */}
                                         <div>
-                                          <label className="block text-xs mb-1 text-gray-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Value</label>
+                                          <label className="block text-xs mb-1 text-fg-tertiary-alt" style={{ fontFamily: 'Outfit, sans-serif' }}>Value</label>
                                           <input
                                             type="text"
                                             value={option.value}
@@ -1358,17 +1358,17 @@ export default function FormBuilder({
                                 </div>
 
                                 {/* Allow Other Option Toggle */}
-                                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-200">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <div className="flex items-center justify-between mt-3 pt-3 border-t border-line-alt">
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allow "Other" Option
                                   </label>
                                   <button
                                     onClick={() => handleUpdateField({ ...selectedField, allowOther: !selectedField.allowOther })}
-                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${selectedField.allowOther ? "bg-primary" : "bg-gray-200"
+                                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${selectedField.allowOther ? "bg-primary" : "bg-surface-strong-alt"
                                       }`}
                                   >
                                     <span
-                                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${selectedField.allowOther ? "translate-x-5" : "translate-x-0.5"
+                                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${selectedField.allowOther ? "translate-x-5" : "translate-x-0.5"
                                         }`}
                                     />
                                   </button>
@@ -1377,7 +1377,7 @@ export default function FormBuilder({
                                 {/* Default Value for Select */}
                                 {selectedField.type === "select" && (
                                   <div className="mt-3">
-                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Default Selection
                                     </label>
                                     <input
@@ -1401,13 +1401,13 @@ export default function FormBuilder({
                                 {/* Multi-select toggle for dropdown */}
                                 {selectedField.type === "select" && (
                                   <div className="flex items-center justify-between mt-3">
-                                    <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Allow Multiple Selections
                                     </label>
                                     <button
-                                      className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                      className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                     >
-                                      <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                      <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                     </button>
                                   </div>
                                 )}
@@ -1416,17 +1416,17 @@ export default function FormBuilder({
                                 {(selectedField.type === "checkbox" || selectedField.type === "radio") && (
                                   <>
                                     <div className="flex items-center justify-between mt-3">
-                                      <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                      <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                         Randomize Options
                                       </label>
                                       <button
-                                        className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                        className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                       >
-                                        <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                        <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                       </button>
                                     </div>
                                     <div>
-                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                         Layout Style
                                       </label>
                                       <select
@@ -1446,7 +1446,7 @@ export default function FormBuilder({
                                 {selectedField.type === "checkbox" && (
                                   <div className="grid grid-cols-2 gap-2 mt-3">
                                     <div>
-                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                         Min Selections
                                       </label>
                                       <input
@@ -1458,7 +1458,7 @@ export default function FormBuilder({
                                       />
                                     </div>
                                     <div>
-                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                      <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                         Max Selections
                                       </label>
                                       <input
@@ -1476,9 +1476,9 @@ export default function FormBuilder({
 
                             {/* Number Field Specific Settings */}
                             {selectedField.type === "number" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Number Format
                                   </label>
                                   <select
@@ -1492,7 +1492,7 @@ export default function FormBuilder({
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Prefix
                                     </label>
                                     <input
@@ -1503,7 +1503,7 @@ export default function FormBuilder({
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Suffix
                                     </label>
                                     <input
@@ -1515,7 +1515,7 @@ export default function FormBuilder({
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Step Increment
                                   </label>
                                   <input
@@ -1527,13 +1527,13 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allow Decimals
                                   </label>
                                   <button
                                     className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-primary"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-5" />
                                   </button>
                                 </div>
                               </div>
@@ -1541,9 +1541,9 @@ export default function FormBuilder({
 
                             {/* Date Field Specific Settings */}
                             {selectedField.type === "date" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Date Format
                                   </label>
                                   <select
@@ -1557,33 +1557,33 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Disable Past Dates
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Disable Future Dates
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Disable Weekends
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1591,9 +1591,9 @@ export default function FormBuilder({
 
                             {/* Time Field Specific Settings */}
                             {selectedField.type === "time" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Time Format
                                   </label>
                                   <select
@@ -1605,7 +1605,7 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Time Interval
                                   </label>
                                   <select
@@ -1622,9 +1622,9 @@ export default function FormBuilder({
 
                             {/* Phone Field Specific Settings */}
                             {selectedField.type === "tel" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Phone Format
                                   </label>
                                   <select
@@ -1637,13 +1637,13 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Show Country Selector
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1651,9 +1651,9 @@ export default function FormBuilder({
 
                             {/* File Upload Field Specific Settings */}
                             {selectedField.type === "file" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allowed File Types
                                   </label>
                                   <input
@@ -1664,7 +1664,7 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Max File Size (MB)
                                   </label>
                                   <input
@@ -1675,23 +1675,23 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allow Multiple Files
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Show File Preview
                                   </label>
                                   <button
                                     className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-primary"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-5" />
                                   </button>
                                 </div>
                               </div>
@@ -1699,9 +1699,9 @@ export default function FormBuilder({
 
                             {/* Rating Field Specific Settings */}
                             {selectedField.type === "rating" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Rating Scale
                                   </label>
                                   <select
@@ -1713,7 +1713,7 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Icon Type
                                   </label>
                                   <select
@@ -1726,13 +1726,13 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allow Half Ratings
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1740,9 +1740,9 @@ export default function FormBuilder({
 
                             {/* Password Field Specific Settings */}
                             {selectedField.type === "password" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Min Password Length
                                   </label>
                                   <input
@@ -1754,43 +1754,43 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Require Numbers
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Require Symbols
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Show Password Strength
                                   </label>
                                   <button
                                     className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-primary"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Add Confirm Password Field
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1798,29 +1798,29 @@ export default function FormBuilder({
 
                             {/* Email Field Specific Settings */}
                             {selectedField.type === "email" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Add Confirm Email Field
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Block Disposable Emails
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Allowed Domains (optional)
                                   </label>
                                   <input
@@ -1835,15 +1835,15 @@ export default function FormBuilder({
 
                             {/* Website/URL Field Specific Settings */}
                             {selectedField.type === "url" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Auto Add HTTPS
                                   </label>
                                   <button
                                     className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-primary"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-5" />
                                   </button>
                                 </div>
                               </div>
@@ -1851,10 +1851,10 @@ export default function FormBuilder({
 
                             {/* Signature Field Specific Settings */}
                             {selectedField.type === "signature" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div className="grid grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Canvas Width
                                     </label>
                                     <input
@@ -1865,7 +1865,7 @@ export default function FormBuilder({
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                    <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                       Canvas Height
                                     </label>
                                     <input
@@ -1877,7 +1877,7 @@ export default function FormBuilder({
                                   </div>
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Pen Color
                                   </label>
                                   <input
@@ -1891,9 +1891,9 @@ export default function FormBuilder({
 
                             {/* Color Picker Field Specific Settings */}
                             {selectedField.type === "color" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Default Color
                                   </label>
                                   <input
@@ -1903,7 +1903,7 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Color Format
                                   </label>
                                   <select
@@ -1916,13 +1916,13 @@ export default function FormBuilder({
                                   </select>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Show Opacity Selector
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1930,9 +1930,9 @@ export default function FormBuilder({
 
                             {/* Textarea-specific settings */}
                             {selectedField.type === "textarea" && (
-                              <div className="pt-3 border-t border-gray-200 space-y-3">
+                              <div className="pt-3 border-t border-line-alt space-y-3">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Rows
                                   </label>
                                   <input
@@ -1944,23 +1944,23 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Resizable
                                   </label>
                                   <button
                                     className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-primary"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-5" />
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Show Character Counter
                                   </label>
                                   <button
-                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                    className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                   >
-                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                    <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                   </button>
                                 </div>
                               </div>
@@ -1970,21 +1970,21 @@ export default function FormBuilder({
                       </div>
 
                       {/* APPEARANCE SECTION */}
-                      <div className="border border-gray-200 rounded-lg">
+                      <div className="border border-line-alt rounded-lg">
                         <button
                           onClick={() => toggleSection('appearance')}
-                          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+                          className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                             Appearance
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${activeSection === 'appearance' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'appearance' ? 'rotate-180' : ''}`} />
                         </button>
                         {activeSection === 'appearance' && (
-                          <div className="p-3 space-y-3 border-t border-gray-200">
+                          <div className="p-3 space-y-3 border-t border-line-alt">
                             {/* Custom CSS Class */}
                             <div>
-                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Custom CSS Class
                               </label>
                               <input
@@ -1997,26 +1997,26 @@ export default function FormBuilder({
 
                             {/* Hidden Field Toggle */}
                             <div className="flex items-center justify-between">
-                              <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Hidden Field
                               </label>
                               <button
-                                className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                               >
-                                <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                               </button>
                             </div>
 
                             {/* Read-only Toggle */}
                             {["text", "textarea", "number", "email"].includes(selectedField.type) && (
                               <div className="flex items-center justify-between">
-                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="text-xs font-medium" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Read-only
                                 </label>
                                 <button
-                                  className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-gray-200"
+                                  className="relative inline-flex h-5 w-9 items-center rounded-full transition-colors bg-surface-strong-alt"
                                 >
-                                  <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform translate-x-0.5" />
+                                  <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform translate-x-0.5" />
                                 </button>
                               </div>
                             )}
@@ -2025,39 +2025,39 @@ export default function FormBuilder({
                       </div>
 
                       {/* VALIDATION SECTION */}
-                      <div className="border border-gray-200 rounded-lg">
+                      <div className="border border-line-alt rounded-lg">
                         <button
                           onClick={() => toggleSection('validation')}
-                          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+                          className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                            <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                               Validation
                             </span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${selectedField.required ? "bg-red-50 text-red-600" : "bg-gray-100 text-gray-500"}`}>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${selectedField.required ? "bg-danger-50 text-danger-fg-600" : "bg-surface-muted-alt text-fg-muted-alt"}`}>
                               {selectedField.required ? "Required" : "Optional"}
                             </span>
                           </div>
-                          <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${activeSection === 'validation' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'validation' ? 'rotate-180' : ''}`} />
                         </button>
                         {activeSection === 'validation' && (
-                          <div className="p-3 space-y-3 border-t border-gray-200">
+                          <div className="p-3 space-y-3 border-t border-line-alt">
                             {/* Validation Summary */}
-                            <div className="bg-gray-50 p-2.5 rounded-lg border border-gray-200/60 text-xs space-y-1">
+                            <div className="bg-surface-subtle p-2.5 rounded-lg border border-line-alt/60 text-xs space-y-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-gray-500">Status:</span>
-                                <span className="font-semibold text-gray-700">{selectedField.required ? "Required" : "Optional"}</span>
+                                <span className="text-fg-muted-alt">Status:</span>
+                                <span className="font-semibold text-fg-secondary-alt">{selectedField.required ? "Required" : "Optional"}</span>
                               </div>
                               <div className="flex items-center justify-between">
-                                <span className="text-gray-500">Rule:</span>
-                                <span className="font-semibold text-gray-700 capitalize">{selectedField.validation || "Standard input validation"}</span>
+                                <span className="text-fg-muted-alt">Rule:</span>
+                                <span className="font-semibold text-fg-secondary-alt capitalize">{selectedField.validation || "Standard input validation"}</span>
                               </div>
                             </div>
 
                             {/* Validation Type (only for text/input fields) */}
                             {["text", "email", "tel", "url", "number", "textarea"].includes(selectedField.type) && (
                               <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Validation Type
                                 </label>
                                 <select
@@ -2080,7 +2080,7 @@ export default function FormBuilder({
                             {["text", "textarea"].includes(selectedField.type) && (
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Min Length
                                   </label>
                                   <input
@@ -2091,7 +2091,7 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Max Length
                                   </label>
                                   <input
@@ -2108,7 +2108,7 @@ export default function FormBuilder({
                             {selectedField.type === "number" && (
                               <div className="grid grid-cols-2 gap-2">
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Min Value
                                   </label>
                                   <input
@@ -2119,7 +2119,7 @@ export default function FormBuilder({
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                  <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                     Max Value
                                   </label>
                                   <input
@@ -2135,7 +2135,7 @@ export default function FormBuilder({
                             {/* Error Message */}
                             {["text", "textarea", "number", "email", "tel", "url", "date", "file", "select", "radio", "checkbox"].includes(selectedField.type) && (
                               <div>
-                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                                <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                   Error Message
                                 </label>
                                 <input
@@ -2151,35 +2151,35 @@ export default function FormBuilder({
                       </div>
 
                       {/* ADVANCED SECTION */}
-                      <div className="border border-gray-200 rounded-lg">
+                      <div className="border border-line-alt rounded-lg">
                         <button
                           onClick={() => toggleSection('advanced')}
-                          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+                          className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                             Advanced
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${activeSection === 'advanced' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'advanced' ? 'rotate-180' : ''}`} />
                         </button>
                         {activeSection === 'advanced' && (
-                          <div className="p-3 space-y-3 border-t border-gray-200">
+                          <div className="p-3 space-y-3 border-t border-line-alt">
                             {/* Field ID */}
                             <div>
-                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Field ID
                               </label>
                               <input
                                 type="text"
                                 value={`field_${selectedField.id}`}
                                 disabled
-                                className="w-full px-2.5 py-1.5 border border-border rounded text-sm bg-gray-50 text-gray-500"
+                                className="w-full px-2.5 py-1.5 border border-border rounded text-sm bg-surface-subtle text-fg-muted-alt"
                                 style={{ fontFamily: 'monospace' }}
                               />
                             </div>
 
                             {/* Admin Label */}
                             <div>
-                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                              <label className="block text-xs font-medium mb-1.5" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                                 Admin Label
                               </label>
                               <input
@@ -2194,20 +2194,20 @@ export default function FormBuilder({
                       </div>
 
                       {/* INTEGRATIONS SECTION */}
-                      <div className="border border-gray-200 rounded-lg">
+                      <div className="border border-line-alt rounded-lg">
                         <button
                           onClick={() => toggleSection('integrations')}
-                          className="w-full flex items-center justify-between p-3 hover:bg-gray-50 transition-colors"
+                          className="w-full flex items-center justify-between p-3 hover:bg-surface-subtle transition-colors"
                         >
-                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+                          <span className="text-xs font-bold uppercase tracking-wide" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                             Integrations
                           </span>
-                          <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${activeSection === 'integrations' ? 'rotate-180' : ''}`} />
+                          <ChevronDown className={`w-4 h-4 text-fg-muted-alt transition-transform ${activeSection === 'integrations' ? 'rotate-180' : ''}`} />
                         </button>
                         {activeSection === 'integrations' && (
-                          <div className="p-3 border-t border-gray-200 space-y-3">
+                          <div className="p-3 border-t border-line-alt space-y-3">
                             <div>
-                              <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                              <label className="block text-[11px] font-bold text-fg-muted-alt uppercase mb-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                 Link to Registry Field
                               </label>
                               <select
@@ -2260,7 +2260,7 @@ export default function FormBuilder({
                                     }
                                   }
                                 }}
-                                className="w-full px-2.5 py-1.5 border border-border rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
+                                className="w-full px-2.5 py-1.5 border border-border rounded text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer font-medium"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               >
                                 <option value="">No linkage</option>
@@ -2281,7 +2281,7 @@ export default function FormBuilder({
                               </select>
                             </div>
                             {selectedField.sourceFieldKey && (
-                              <div className="p-2 bg-blue-50/50 rounded-lg border border-blue-100/70 text-[10px] text-blue-700 font-mono">
+                              <div className="p-2 bg-primary-50/50 rounded-lg border border-primary-100/70 text-[10px] text-primary-fg-700 font-mono">
                                 Mapped: {selectedField.module || "client"}.{selectedField.sourceFieldKey} ({selectedField.sourceType})
                               </div>
                             )}
@@ -2291,11 +2291,11 @@ export default function FormBuilder({
                     </div>
 
                     {/* Pinned Footer with Done Button */}
-                    <div className="shrink-0 p-3 border-t border-[#E2E8F0] bg-white">
+                    <div className="shrink-0 p-3 border-t border-line bg-surface">
                       <button
                         type="button"
                         onClick={handleCloseFieldSettings}
-                        className="w-full h-10 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-lg transition-colors text-[13px] font-medium flex items-center justify-center cursor-pointer shadow-2xs"
+                        className="w-full h-10 bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-lg transition-colors text-[13px] font-medium flex items-center justify-center cursor-pointer shadow-2xs"
                         style={{ fontFamily: 'DM Sans, sans-serif' }}
                       >
                         Done
@@ -2306,10 +2306,10 @@ export default function FormBuilder({
                   /* Nothing selected: Form Elements & Create form using existing fields */
                   <div className="p-4 flex flex-col">
                     <div className="mb-3">
-                      <h3 className="text-xs font-bold text-[#0F172A]" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                      <h3 className="text-xs font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                         Form Elements
                       </h3>
-                      <p className="text-[11px] text-[#64748B] mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-[11px] text-fg-muted-alt2 mt-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
                         Click or drag elements to canvas
                       </p>
                     </div>
@@ -2339,12 +2339,12 @@ export default function FormBuilder({
                           draggable
                           onDragStart={() => handleDragStart(item.type, item.label)}
                           onClick={() => handleAddField(item.type, item.label)}
-                          className="group flex flex-col items-center gap-1.5 p-2.5 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] hover:shadow-2xs hover:bg-blue-50/20 transition-all cursor-grab active:cursor-grabbing text-center"
+                          className="group flex flex-col items-center gap-1.5 p-2.5 bg-surface border border-line rounded-lg hover:border-primary-600-alt hover:shadow-2xs hover:bg-primary-50/20 transition-all cursor-grab active:cursor-grabbing text-center"
                         >
-                          <div className="w-6 h-6 rounded bg-slate-50 flex items-center justify-center text-[#64748B] group-hover:bg-blue-100 group-hover:text-[#2563EB] transition-colors">
+                          <div className="w-6 h-6 rounded bg-surface-subtle flex items-center justify-center text-fg-muted-alt2 group-hover:bg-primary-100 group-hover:text-primary-fg-600-alt transition-colors">
                             <item.icon className="w-3.5 h-3.5" />
                           </div>
-                          <span className="text-[11px] font-medium leading-tight truncate w-full text-[#0F172A]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <span className="text-[11px] font-medium leading-tight truncate w-full text-fg" style={{ fontFamily: 'Outfit, sans-serif' }}>
                             {item.label}
                           </span>
                         </button>
@@ -2352,8 +2352,8 @@ export default function FormBuilder({
                     </div>
 
                     {/* Section label "EXISTING FIELDS": 11px, weight 600, letter-spacing 0.06em, color #64748B, uppercase. 16px space above it, separated by a 1px #E2E8F0 divider. */}
-                    <div className="mt-4 pt-4 border-t border-[#E2E8F0]">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <div className="mt-4 pt-4 border-t border-line">
+                      <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-muted-alt2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                         EXISTING FIELDS
                       </span>
 
@@ -2363,7 +2363,7 @@ export default function FormBuilder({
                         onClick={() => setShowSelectFieldModal(true)}
                         title="Import configured fields from your CRM, Process, or Appointments."
                         aria-label="Select from Field Library"
-                        className="mt-2 py-1 px-0 h-auto inline-flex items-center gap-2 text-[#2563EB] hover:text-[#1D4ED8] active:text-[#1E40AF] text-[13px] font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-1 focus-visible:rounded-[4px] transition-colors"
+                        className="mt-2 py-1 px-0 h-auto inline-flex items-center gap-2 text-primary-fg-600-alt hover:text-primary-fg-700-alt active:text-primary-fg-800-alt text-[13px] font-medium hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600-alt focus-visible:ring-offset-1 focus-visible:rounded-[4px] transition-colors"
                         style={{ fontFamily: 'DM Sans, sans-serif' }}
                       >
                         <Sliders className="w-4 h-4 text-current shrink-0" />
@@ -2380,25 +2380,25 @@ export default function FormBuilder({
           {currentTab === "design" && (
             <div className="flex gap-4 h-full min-h-0">
               {/* Left: Live End-User Preview (~55-60%) */}
-              <div className="flex-1 min-w-0 h-full flex flex-col bg-slate-100/70 border border-[#E2E8F0] rounded-xl shadow-2xs overflow-hidden">
-                <div className="shrink-0 p-3 px-4 bg-white border-b border-[#E2E8F0] flex items-center justify-between">
+              <div className="flex-1 min-w-0 h-full flex flex-col bg-surface-muted/70 border border-line rounded-xl shadow-2xs overflow-hidden">
+                <div className="shrink-0 p-3 px-4 bg-surface border-b border-line flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Eye className="w-4 h-4 text-gray-500" />
-                    <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wide" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                    <Eye className="w-4 h-4 text-fg-muted-alt" />
+                    <h3 className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wide" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                       Live End-User Preview
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 bg-green-50 text-green-700 border border-green-200/60 rounded-full font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] px-2 py-0.5 bg-accent-green-50 text-accent-green-fg-700 border border-accent-green-200/60 rounded-full font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-green-500 animate-pulse" />
                     Real-time
                   </span>
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto p-6 flex justify-center items-start">
                   <div className={`w-full max-w-[560px] p-6 rounded-2xl border shadow-sm space-y-5 transition-all ${
-                    backgroundTheme === "dark" ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-[#E2E8F0] text-foreground"
+                    backgroundTheme === "dark" ? "bg-emphasis border-emphasis-soft text-fg-on-emphasis" : "bg-surface border-line text-foreground"
                   }`}>
-                    <div className="border-b border-[#E2E8F0] pb-3">
+                    <div className="border-b border-line pb-3">
                       <h2 className="text-xl font-bold mb-1" style={{ fontFamily: typography.includes("Outfit") ? "Outfit, sans-serif" : typography.includes("Roboto") ? "Roboto, sans-serif" : typography.includes("Inter") ? "Inter, sans-serif" : typography.includes("Montserrat") ? "Montserrat, sans-serif" : "DM Sans, sans-serif" }}>
                         {formTitle || "Untitled Form"}
                       </h2>
@@ -2433,11 +2433,11 @@ export default function FormBuilder({
                       )}
                     </div>
 
-                    <div className="pt-2 border-t border-[#E2E8F0]">
+                    <div className="pt-2 border-t border-line">
                       <button
                         type="button"
                         style={{ backgroundColor: buttonColor, fontFamily: "DM Sans, sans-serif" }}
-                        className="w-full py-2.5 px-5 rounded-lg text-white font-semibold shadow-2xs hover:opacity-90 transition-opacity text-xs cursor-pointer"
+                        className="w-full py-2.5 px-5 rounded-lg text-fg-on-emphasis font-semibold shadow-2xs hover:opacity-90 transition-opacity text-xs cursor-pointer"
                       >
                         {submitButtonText || "Submit"}
                       </button>
@@ -2513,12 +2513,12 @@ export default function FormBuilder({
       <div className="fixed inset-0 flex justify-end overflow-hidden z-[650] select-none">
         {/* Backdrop */}
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity duration-300"
+          className="fixed inset-0 bg-scrim/40 backdrop-blur-xs transition-opacity duration-300"
           onClick={handleCancel}
         />
 
         {/* Drawer Panel: about 1100px max or 80% of viewport, anchored to right */}
-        <div className="relative w-[80vw] max-w-[1100px] h-full bg-[#F8FAFC] shadow-2xl flex flex-col z-50 border-l border-gray-200 overflow-hidden transform transition-transform duration-300 ease-out">
+        <div data-drawer-panel className="relative w-[80vw] max-w-[1100px] h-full bg-surface-subtle shadow-2xl flex flex-col z-50 border-l border-line-alt overflow-hidden transform transition-transform duration-300 ease-out">
           {contentJSX}
         </div>
       </div>

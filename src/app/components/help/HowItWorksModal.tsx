@@ -93,7 +93,7 @@ export function HowItWorksButton({ label, onClick }: HowItWorksButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-white hover:bg-slate-50 border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#1E293B] hover:text-[#0F172A] shadow-2xs active:scale-[0.98] transition-all cursor-pointer shrink-0"
+      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-surface hover:bg-surface-subtle border border-line hover:border-line-strong text-xs font-semibold text-fg-soft-alt hover:text-fg shadow-2xs active:scale-[0.98] transition-all cursor-pointer shrink-0"
       style={{ fontFamily: "Outfit, sans-serif" }}
     >
       <Play className="w-3 h-3 fill-current" />

@@ -191,7 +191,7 @@ export default function TranscriptFieldMappingDrawer({
       onClose={onClose}
       title="Transcript Field Mapping"
       subtitle="Configure sections and fields to auto-populate from consultation transcripts"
-      icon={<Settings className="w-5 h-5 text-[#181e25]" />}
+      icon={<Settings className="w-5 h-5 text-fg-brand-navy" />}
       width="max-w-2xl"
       zIndex={650}
       footer={
@@ -217,7 +217,7 @@ export default function TranscriptFieldMappingDrawer({
             <button
               type="button"
               onClick={handleSave}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#11161c] hover:to-[#22303e] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-all cursor-pointer"
+              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-alt4 hover:to-emphasis-soft-alt8 px-5 py-2 text-xs font-semibold text-fg-on-emphasis shadow-sm transition-all cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Save className="w-3.5 h-3.5" /> Save Configuration
@@ -228,9 +228,9 @@ export default function TranscriptFieldMappingDrawer({
     >
       <div className="space-y-5 text-xs">
         {/* ─── MASTER TOGGLE ABOVE SECTIONS ─── */}
-        <div className="rounded-2xl bg-white border border-border p-4 shadow-xs flex items-center justify-between">
+        <div className="rounded-2xl bg-surface border border-border p-4 shadow-xs flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-[#181e25] flex-shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-surface-muted border border-line flex items-center justify-center text-fg-brand-navy flex-shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -247,11 +247,11 @@ export default function TranscriptFieldMappingDrawer({
             type="button"
             onClick={() => setAutoFetchEnabled(!autoFetchEnabled)}
             className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-              autoFetchEnabled ? "bg-[#181e25]" : "bg-slate-200"
+              autoFetchEnabled ? "bg-brand-navy" : "bg-surface-strong"
             }`}
           >
             <span
-              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-md ring-0 transition duration-200 ease-in-out ${
                 autoFetchEnabled ? "translate-x-5" : "translate-x-0"
               }`}
             />
@@ -261,8 +261,8 @@ export default function TranscriptFieldMappingDrawer({
         {/* ─── SECTIONS LIST ─── */}
         {sections.length === 0 ? (
           /* EMPTY STATE */
-          <div className="rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center space-y-4 bg-slate-50/50">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-border flex items-center justify-center text-slate-400 mx-auto shadow-2xs">
+          <div className="rounded-2xl border-2 border-dashed border-line p-10 text-center space-y-4 bg-surface-subtle/50">
+            <div className="w-12 h-12 rounded-2xl bg-surface border border-border flex items-center justify-center text-fg-subtle mx-auto shadow-2xs">
               <Layers className="w-6 h-6" />
             </div>
             <div>
@@ -277,7 +277,7 @@ export default function TranscriptFieldMappingDrawer({
               <button
                 type="button"
                 onClick={() => setAddSectionModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#11161c] hover:to-[#22303e] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-alt4 hover:to-emphasis-soft-alt8 px-4 py-2 text-xs font-semibold text-fg-on-emphasis shadow-sm transition-all cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" /> Add Section
@@ -295,8 +295,8 @@ export default function TranscriptFieldMappingDrawer({
                 <div className="px-4 py-2.5 bg-muted/30 border-b border-border flex items-center justify-between">
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
                     <GripVertical className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 cursor-grab" />
-                    <div className="w-6 h-6 rounded-md bg-white border border-border flex items-center justify-center flex-shrink-0 shadow-2xs">
-                      <Layers className="w-3.5 h-3.5 text-[#181e25]" />
+                    <div className="w-6 h-6 rounded-md bg-surface border border-border flex items-center justify-center flex-shrink-0 shadow-2xs">
+                      <Layers className="w-3.5 h-3.5 text-fg-brand-navy" />
                     </div>
 
                     {editingSectionId === section.id ? (
@@ -306,20 +306,20 @@ export default function TranscriptFieldMappingDrawer({
                           value={editSectionTitleText}
                           onChange={(e) => setEditSectionTitleText(e.target.value)}
                           autoFocus
-                          className="w-full px-2 py-1 text-xs font-bold bg-white border border-border rounded-md outline-none focus:border-[#181e25]"
+                          className="w-full px-2 py-1 text-xs font-bold bg-surface border border-border rounded-md outline-none focus:border-brand-navy"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveRenameSection(section.id)}
-                          className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                          className="p-1 text-success-fg-600 hover:bg-success-50 rounded"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingSectionId(null)}
-                          className="p-1 text-slate-400 hover:bg-slate-100 rounded"
+                          className="p-1 text-fg-subtle hover:bg-surface-muted rounded"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -339,7 +339,7 @@ export default function TranscriptFieldMappingDrawer({
                     <DropdownMenuTrigger asChild>
                       <button
                         type="button"
-                        className="p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="p-1 text-muted-foreground hover:text-foreground rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                       >
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
@@ -352,11 +352,11 @@ export default function TranscriptFieldMappingDrawer({
                         }}
                         className="flex items-center gap-2 text-xs cursor-pointer"
                       >
-                        <Pencil className="w-3 h-3 text-slate-500" /> Rename Section
+                        <Pencil className="w-3 h-3 text-fg-muted" /> Rename Section
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => handleDeleteSection(section.id)}
-                        className="flex items-center gap-2 text-xs text-red-600 hover:text-red-700 cursor-pointer"
+                        className="flex items-center gap-2 text-xs text-danger-fg-600 hover:text-danger-fg-700 cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" /> Delete Section
                       </DropdownMenuItem>
@@ -367,14 +367,14 @@ export default function TranscriptFieldMappingDrawer({
                 {/* Fields List inside Section */}
                 <div className="p-3 space-y-2">
                   {section.fieldKeys.length === 0 ? (
-                    <div className="py-4 text-center text-muted-foreground text-xs italic bg-slate-50/50 rounded-lg border border-dashed border-slate-200">
+                    <div className="py-4 text-center text-muted-foreground text-xs italic bg-surface-subtle/50 rounded-lg border border-dashed border-line">
                       No fields added to this section yet. Click "+ Add Field" below.
                     </div>
                   ) : (
                     section.fieldKeys.map((key) => (
                       <div
                         key={key}
-                        className="group rounded-lg border border-border bg-white p-2.5 flex items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition-all"
+                        className="group rounded-lg border border-border bg-surface p-2.5 flex items-center justify-between gap-3 shadow-2xs hover:border-line-strong transition-all"
                       >
                         <div className="flex items-center gap-2 min-w-0 flex-1">
                           <span
@@ -386,13 +386,13 @@ export default function TranscriptFieldMappingDrawer({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-muted-foreground bg-slate-100 px-2 py-0.5 rounded font-mono">
+                          <span className="text-[10px] text-muted-foreground bg-surface-muted px-2 py-0.5 rounded font-mono">
                             Auto-Fill Active
                           </span>
                           <button
                             type="button"
                             onClick={() => handleRemoveFieldFromSection(section.id, key)}
-                            className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-600 rounded transition-all cursor-pointer"
+                            className="opacity-0 group-hover:opacity-100 p-1 text-fg-subtle hover:text-danger-fg-600 rounded transition-all cursor-pointer"
                             title="Remove field"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -407,7 +407,7 @@ export default function TranscriptFieldMappingDrawer({
                     <button
                       type="button"
                       onClick={() => handleOpenSelectFields(section.id)}
-                      className="text-xs font-semibold text-[#181e25] hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
+                      className="text-xs font-semibold text-fg-brand-navy hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Plus className="w-3 h-3" />
@@ -423,7 +423,7 @@ export default function TranscriptFieldMappingDrawer({
               <button
                 type="button"
                 onClick={() => setAddSectionModalOpen(true)}
-                className="text-xs font-semibold text-[#181e25] hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
+                className="text-xs font-semibold text-fg-brand-navy hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Plus className="w-3.5 h-3.5" />

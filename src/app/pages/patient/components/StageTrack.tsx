@@ -41,7 +41,7 @@ export default function StageTrack({
               }}
             >
               {isCurrent && (
-                <div className="h-full w-full bg-blue-400/50 animate-pulse" />
+                <div className="h-full w-full bg-primary-400/50 animate-pulse" />
               )}
             </div>
           );
@@ -68,11 +68,11 @@ export default function StageTrack({
               disabled={!isClickable}
               className={`flex flex-col items-center text-center rounded-xl p-1.5 transition-all ${
                 isClickable
-                  ? "cursor-pointer hover:bg-slate-100/70 active:scale-95"
+                  ? "cursor-pointer hover:bg-surface-muted/70 active:scale-95"
                   : "cursor-default"
               } ${
                 isCurrent
-                  ? "bg-blue-50/80 ring-1 ring-blue-200/90"
+                  ? "bg-primary-50/80 ring-1 ring-primary-200/90"
                   : ""
               }`}
             >
@@ -80,10 +80,10 @@ export default function StageTrack({
               <div
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold transition-all mb-1 ${
                   isDone
-                    ? "bg-emerald-500 text-white shadow-xs"
+                    ? "bg-success-500 text-fg-on-emphasis shadow-xs"
                     : isCurrent
-                    ? "bg-blue-600 text-white shadow-sm ring-3 ring-blue-500/20"
-                    : "bg-slate-100 text-slate-400 border border-slate-200/80"
+                    ? "bg-primary-600 text-fg-on-emphasis shadow-sm ring-3 ring-primary-500/20"
+                    : "bg-surface-muted text-fg-subtle border border-line/80"
                 }`}
               >
                 {isDone ? (
@@ -97,10 +97,10 @@ export default function StageTrack({
               <span
                 className={`text-[10px] sm:text-xs leading-tight transition-colors text-center line-clamp-2 ${
                   isCurrent
-                    ? "font-semibold text-slate-900"
+                    ? "font-semibold text-fg"
                     : isDone
-                    ? "font-medium text-slate-700"
-                    : "font-normal text-slate-400"
+                    ? "font-medium text-fg-secondary"
+                    : "font-normal text-fg-subtle"
                 }`}
               >
                 {step.label}

@@ -281,17 +281,17 @@ export default function WorkspaceBillingOverviewTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2
-              className="text-2xl font-bold text-slate-900"
+              className="text-2xl font-bold text-fg"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Plan Overview
             </h2>
             <p
-              className="text-xs sm:text-sm text-slate-500 mt-0.5"
+              className="text-xs sm:text-sm text-fg-muted mt-0.5"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               Manage included quotas, seats, and top-up add-ons for{" "}
-              <strong className="text-slate-800">{activeOrganization?.name || "your organization"}</strong>.
+              <strong className="text-fg-soft">{activeOrganization?.name || "your organization"}</strong>.
             </p>
           </div>
         </div>
@@ -301,12 +301,12 @@ export default function WorkspaceBillingOverviewTab({
 
       {/* ── Warning banner if no plan assigned ── */}
       {!hasPlan && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div className="bg-warning-50 border border-warning-200 rounded-2xl p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+            <AlertCircle className="w-5 h-5 text-warning-fg-600 shrink-0" />
             <div>
-              <p className="text-xs font-bold text-amber-900">No active plan assigned</p>
-              <p className="text-[11px] text-amber-700">
+              <p className="text-xs font-bold text-warning-fg-900">No active plan assigned</p>
+              <p className="text-[11px] text-warning-fg-700">
                 Add-on purchases and quotas are locked until a plan is chosen or assigned by an admin.
               </p>
             </div>
@@ -314,7 +314,7 @@ export default function WorkspaceBillingOverviewTab({
           <button
             type="button"
             onClick={onNavigateToPlans}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition-colors"
+            className="px-3.5 py-1.5 rounded-xl bg-warning-600 hover:bg-warning-700 text-fg-on-emphasis text-xs font-bold cursor-pointer transition-colors"
           >
             Choose a Plan
           </button>
@@ -322,19 +322,19 @@ export default function WorkspaceBillingOverviewTab({
       )}
 
       {/* ── Active Plan Card (Using the Reference Image Layout for all Plan Content) ── */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 sm:p-8">
-        <div className="divide-y divide-slate-100">
+      <div className="bg-surface rounded-2xl border border-line/90 shadow-2xs p-6 sm:p-8">
+        <div className="divide-y divide-line-subtle">
           {/* Row 1: Plan */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500 pt-0.5"
+              className="text-sm font-medium text-fg-muted pt-0.5"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Plan
             </span>
             <div className="flex flex-col sm:items-end gap-1.5">
               <span
-                className="text-sm font-bold text-slate-900 text-left sm:text-right"
+                className="text-sm font-bold text-fg text-left sm:text-right"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {planName}
@@ -345,13 +345,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 2: Team Capacity */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Team Capacity
             </span>
             <span
-              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              className="text-sm font-semibold text-fg-soft text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {includedSeats} included
@@ -361,13 +361,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 3: Add-on Team Members */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Add-on Team Members
             </span>
             <span
-              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              className="text-sm font-semibold text-fg-soft text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               +{extraSeats} extra
@@ -377,13 +377,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 4: Plan Credits */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Plan Credits
             </span>
             <span
-              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              className="text-sm font-semibold text-fg-soft text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {isFreePlan
@@ -395,13 +395,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 4b: Billing Cycle */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Billing Cycle
             </span>
             <span
-              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              className="text-sm font-semibold text-fg-soft text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {isFreePlan ? `One-time (${trialDays}-day trial)` : isYearly ? "Yearly" : "Monthly"}
@@ -411,13 +411,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 5: Addon Credits */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Addon Credits
             </span>
             <span
-              className="text-sm font-semibold text-slate-800 text-left sm:text-right"
+              className="text-sm font-semibold text-fg-soft text-left sm:text-right"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               +{addonCredits.toLocaleString()} credits · never expire, roll over
@@ -427,13 +427,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 6: Plan Features */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500 shrink-0"
+              className="text-sm font-medium text-fg-muted shrink-0"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Plan Features
             </span>
             <span
-              className="text-sm font-medium text-slate-800 text-left sm:text-right max-w-2xl leading-relaxed"
+              className="text-sm font-medium text-fg-soft text-left sm:text-right max-w-2xl leading-relaxed"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {displayFeatures.join(" · ")}
@@ -443,13 +443,13 @@ export default function WorkspaceBillingOverviewTab({
           {/* Row 7: Total Price at the bottom */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span
-              className="text-sm font-medium text-slate-500"
+              className="text-sm font-medium text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Total Price
             </span>
             <span
-              className="text-sm font-bold text-slate-900 text-left sm:text-right"
+              className="text-sm font-bold text-fg text-left sm:text-right"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {isEnterpriseTier(sub?.tier || currentPlanObj?.tier)
@@ -465,7 +465,7 @@ export default function WorkspaceBillingOverviewTab({
             <button
               type="button"
               onClick={onNavigateToCredits}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-fg-muted hover:text-fg transition-colors flex items-center gap-1 cursor-pointer"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span>View Analytics</span>
@@ -474,7 +474,7 @@ export default function WorkspaceBillingOverviewTab({
             <button
               type="button"
               onClick={onNavigateToPlans}
-              className="px-6 py-2.5 rounded-xl bg-[#1E293B] hover:bg-slate-900 text-white text-sm font-semibold shadow-xs cursor-pointer transition-colors"
+              className="px-6 py-2.5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-sm font-semibold shadow-xs cursor-pointer transition-colors"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {isFreePlan ? "Upgrade Plan" : "Manage Plan"}
@@ -485,33 +485,33 @@ export default function WorkspaceBillingOverviewTab({
 
       {/* ── MODAL 1: ADD CREDITS (FR-6, FR-7) ── */}
       {isCreditAddonOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="bg-surface rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Add Extra Credits (Add-on)
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-fg-muted-alt">
                   Choose a predefined pack or specify a custom credit quantity.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreditAddonOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg cursor-pointer"
+                className="p-1.5 text-fg-subtle-alt hover:text-fg-secondary-alt rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Toggle Mode: Pack vs Custom (FR-6 vs FR-7) */}
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
+            <div className="flex gap-2 p-1 bg-surface-muted-alt rounded-xl">
               <button
                 type="button"
                 onClick={() => setCreditTabMode("pack")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
-                  creditTabMode === "pack" ? "bg-white text-gray-900 shadow-2xs" : "text-gray-500"
+                  creditTabMode === "pack" ? "bg-surface text-fg-alt shadow-2xs" : "text-fg-muted-alt"
                 }`}
               >
                 Choose Credit Pack (FR-6)
@@ -520,7 +520,7 @@ export default function WorkspaceBillingOverviewTab({
                 type="button"
                 onClick={() => setCreditTabMode("custom")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
-                  creditTabMode === "custom" ? "bg-white text-gray-900 shadow-2xs" : "text-gray-500"
+                  creditTabMode === "custom" ? "bg-surface text-fg-alt shadow-2xs" : "text-fg-muted-alt"
                 }`}
               >
                 Custom Credit Amount (FR-7)
@@ -539,25 +539,25 @@ export default function WorkspaceBillingOverviewTab({
                       onClick={() => setSelectedCreditPackId(pkg.id)}
                       className={`p-3 border rounded-xl flex items-center justify-between cursor-pointer transition-all ${
                         isSelected
-                          ? "border-amber-500 bg-amber-50/40 ring-1 ring-amber-500/20"
-                          : "border-gray-200 hover:border-gray-300 bg-white"
+                          ? "border-warning-500 bg-warning-50/40 ring-1 ring-warning-500/20"
+                          : "border-line-alt hover:border-line-strong-alt bg-surface"
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-gray-900">{pkg.name}</span>
+                          <span className="text-xs font-bold text-fg-alt">{pkg.name}</span>
                           {pkg.badge && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-warning-100 text-warning-fg-800">
                               {pkg.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                        <p className="text-[11px] text-fg-muted-alt font-mono mt-0.5">
                           +{pkg.credits.toLocaleString()} credits ({loc.currencySymbol}{(loc.price / pkg.credits).toFixed(3)}/credit)
                         </p>
                       </div>
 
-                      <span className="text-sm font-extrabold text-gray-900 font-mono">
+                      <span className="text-sm font-extrabold text-fg-alt font-mono">
                         {loc.currencySymbol}{loc.price.toLocaleString()}
                       </span>
                     </div>
@@ -568,25 +568,25 @@ export default function WorkspaceBillingOverviewTab({
 
             {/* Mode 2: Custom Credits (FR-7) */}
             {creditTabMode === "custom" && (
-              <div className="space-y-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+              <div className="space-y-4 p-4 bg-surface-subtle rounded-xl border border-line-alt">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Enter Credit Amount</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Enter Credit Amount</label>
                   <input
                     type="number"
                     min={100}
                     step={100}
                     value={customCreditQuantity}
                     onChange={(e) => setCustomCreditQuantity(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold font-mono"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-bold font-mono"
                   />
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-[11px] text-fg-muted-alt mt-1">
                     Rate: {currencySymbol}{globalSettings.defaultPricePerCredit} per credit (set in admin)
                   </p>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-700">Calculated Charge:</span>
-                  <span className="text-base font-extrabold text-amber-600 font-mono">
+                <div className="p-3 bg-surface rounded-xl border border-line-alt flex items-center justify-between">
+                  <span className="text-xs font-bold text-fg-secondary-alt">Calculated Charge:</span>
+                  <span className="text-base font-extrabold text-warning-fg-600 font-mono">
                     {currencySymbol}
                     {(customCreditQuantity * globalSettings.defaultPricePerCredit).toFixed(2)}
                   </span>
@@ -595,18 +595,18 @@ export default function WorkspaceBillingOverviewTab({
             )}
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
               <button
                 type="button"
                 onClick={() => setIsCreditAddonOpen(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold"
+                className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-xl text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmCreditPurchase}
-                className="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                className="px-5 py-2 bg-warning-600 hover:bg-warning-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
               >
                 Confirm Add-on Purchase
               </button>
@@ -617,33 +617,33 @@ export default function WorkspaceBillingOverviewTab({
 
       {/* ── MODAL 2: ADD TEAM MEMBERS (FR-8, FR-9) ── */}
       {isMemberAddonOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="bg-surface rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Add Extra Team Members (Seats)
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-fg-muted-alt">
                   Expand your organization size beyond the plan&apos;s {includedSeats} included seats.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsMemberAddonOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg cursor-pointer"
+                className="p-1.5 text-fg-subtle-alt hover:text-fg-secondary-alt rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Toggle Mode: Pack vs Custom (FR-8 vs FR-9) */}
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
+            <div className="flex gap-2 p-1 bg-surface-muted-alt rounded-xl">
               <button
                 type="button"
                 onClick={() => setMemberTabMode("pack")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
-                  memberTabMode === "pack" ? "bg-white text-gray-900 shadow-2xs" : "text-gray-500"
+                  memberTabMode === "pack" ? "bg-surface text-fg-alt shadow-2xs" : "text-fg-muted-alt"
                 }`}
               >
                 Choose Team Member Pack
@@ -652,7 +652,7 @@ export default function WorkspaceBillingOverviewTab({
                 type="button"
                 onClick={() => setMemberTabMode("custom")}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
-                  memberTabMode === "custom" ? "bg-white text-gray-900 shadow-2xs" : "text-gray-500"
+                  memberTabMode === "custom" ? "bg-surface text-fg-alt shadow-2xs" : "text-fg-muted-alt"
                 }`}
               >
                 Custom Member Count
@@ -671,25 +671,25 @@ export default function WorkspaceBillingOverviewTab({
                       onClick={() => setSelectedMemberPackId(pack.id)}
                       className={`p-3 border rounded-xl flex items-center justify-between cursor-pointer transition-all ${
                         isSelected
-                          ? "border-purple-500 bg-purple-50/40 ring-1 ring-purple-500/20"
-                          : "border-gray-200 hover:border-gray-300 bg-white"
+                          ? "border-accent-purple-500 bg-accent-purple-50/40 ring-1 ring-accent-purple-500/20"
+                          : "border-line-alt hover:border-line-strong-alt bg-surface"
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-gray-900">{pack.name}</span>
+                          <span className="text-xs font-bold text-fg-alt">{pack.name}</span>
                           {pack.badge && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-purple-100 text-purple-800">
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-accent-purple-100 text-accent-purple-fg-800">
                               {pack.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                        <p className="text-[11px] text-fg-muted-alt font-mono mt-0.5">
                           +{pack.members} extra seats added to workspace
                         </p>
                       </div>
 
-                      <span className="text-sm font-extrabold text-gray-900 font-mono">
+                      <span className="text-sm font-extrabold text-fg-alt font-mono">
                         {loc.currencySymbol}{loc.price.toLocaleString()} / mo
                       </span>
                     </div>
@@ -700,9 +700,9 @@ export default function WorkspaceBillingOverviewTab({
 
             {/* Mode 2: Custom Members (FR-9) */}
             {memberTabMode === "custom" && (
-              <div className="space-y-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+              <div className="space-y-4 p-4 bg-surface-subtle rounded-xl border border-line-alt">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">
                     Number of Extra Team Members
                   </label>
                   <input
@@ -710,16 +710,16 @@ export default function WorkspaceBillingOverviewTab({
                     min={1}
                     value={customMemberQuantity}
                     onChange={(e) => setCustomMemberQuantity(parseInt(e.target.value) || 1)}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold font-mono"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-bold font-mono"
                   />
-                  <p className="text-[11px] text-gray-500 mt-1">
+                  <p className="text-[11px] text-fg-muted-alt mt-1">
                     Rate: {currencySymbol}{globalSettings.defaultPricePerExtraMember} per extra member / month
                   </p>
                 </div>
 
-                <div className="p-3 bg-white rounded-xl border border-gray-200 flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-700">Monthly Add-on Charge:</span>
-                  <span className="text-base font-extrabold text-purple-600 font-mono">
+                <div className="p-3 bg-surface rounded-xl border border-line-alt flex items-center justify-between">
+                  <span className="text-xs font-bold text-fg-secondary-alt">Monthly Add-on Charge:</span>
+                  <span className="text-base font-extrabold text-accent-purple-fg-600 font-mono">
                     {currencySymbol}
                     {(customMemberQuantity * globalSettings.defaultPricePerExtraMember).toFixed(2)} / mo
                   </span>
@@ -728,18 +728,18 @@ export default function WorkspaceBillingOverviewTab({
             )}
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
               <button
                 type="button"
                 onClick={() => setIsMemberAddonOpen(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold"
+                className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-xl text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmMemberPurchase}
-                className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                className="px-5 py-2 bg-accent-purple-600 hover:bg-accent-purple-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
               >
                 Confirm Add Extra Seats
               </button>

@@ -136,21 +136,21 @@ export default function PlanModuleTreeEditor({
     return (
       <React.Fragment key={node.key}>
         <tr
-          className={`border-t border-slate-100 ${
+          className={`border-t border-line-subtle ${
             !offeredInIndustry
-              ? "bg-slate-50/40 opacity-70"
+              ? "bg-surface-subtle/40 opacity-70"
               : node.level === 1
-                ? "bg-slate-50/70"
-                : "bg-white hover:bg-slate-50/60"
+                ? "bg-surface-subtle/70"
+                : "bg-surface hover:bg-surface-subtle/60"
           }`}
         >
           <td className="py-1.5 px-3">
             <div
               className={`flex items-center gap-1.5 ${
                 node.level === 2
-                  ? "pl-5 border-l-2 border-blue-400"
+                  ? "pl-5 border-l-2 border-primary-400"
                   : node.level === 3
-                    ? "pl-10 border-l-2 border-blue-300 ml-5"
+                    ? "pl-10 border-l-2 border-primary-300 ml-5"
                     : ""
               }`}
             >
@@ -158,7 +158,7 @@ export default function PlanModuleTreeEditor({
                 <button
                   type="button"
                   onClick={() => toggle(node.key)}
-                  className="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-slate-700 hover:bg-slate-200 cursor-pointer shrink-0"
+                  className="w-3.5 h-3.5 rounded-full border border-line-strong flex items-center justify-center text-fg-secondary hover:bg-surface-strong cursor-pointer shrink-0"
                   title={isOpen ? "Collapse" : "Expand"}
                 >
                   <ChevronDown
@@ -173,25 +173,25 @@ export default function PlanModuleTreeEditor({
               <span
                 className={`truncate ${
                   node.level === 1
-                    ? "text-xs font-bold text-slate-900"
-                    : "text-[11px] font-semibold text-slate-800"
+                    ? "text-xs font-bold text-fg"
+                    : "text-[11px] font-semibold text-fg-soft"
                 } ${parentOff ? "opacity-60" : ""}`}
                 title={node.label}
               >
                 {node.label}
               </span>
               {node.isDefault && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-600 text-[10px] font-semibold shrink-0">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-strong/80 text-fg-tertiary text-[10px] font-semibold shrink-0">
                   Default
                 </span>
               )}
               {!offeredInIndustry && node.level === 1 && (
-                <span className="text-[10px] text-slate-500 italic">
+                <span className="text-[10px] text-fg-muted italic">
                   Not offered for {industryCategory || "this industry"}
                 </span>
               )}
               {parentOff && offeredInIndustry && (
-                <span className="text-[10px] text-amber-600 italic">parent is off</span>
+                <span className="text-[10px] text-warning-fg-600 italic">parent is off</span>
               )}
             </div>
           </td>
@@ -211,24 +211,24 @@ export default function PlanModuleTreeEditor({
 
   return (
     <div className="space-y-2.5">
-      <div className="border border-slate-200 rounded-none overflow-x-auto bg-white">
+      <div className="border border-line rounded-none overflow-x-auto bg-surface">
         <table className="w-full text-left border-collapse min-w-[520px]">
           <thead>
             <tr style={{ background: "linear-gradient(90deg, #181e25 0%, #2c3e50 100%)" }}>
               <th
-                className="py-2 px-3 text-[10px] font-bold uppercase tracking-wider text-white"
+                className="py-2 px-3 text-[10px] font-bold uppercase tracking-wider text-fg-on-emphasis"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Entity
               </th>
               <th
-                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-white"
+                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-fg-on-emphasis"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Show
               </th>
               <th
-                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-white"
+                className="py-2 px-2 text-[10px] font-bold uppercase tracking-wider text-fg-on-emphasis"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Available

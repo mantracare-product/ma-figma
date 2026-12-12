@@ -158,7 +158,7 @@ export default function AdminAnalyticsCalls() {
         header: "ORG ID",
         width: 110,
         render: (row) => (
-          <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
+          <span className="font-mono text-xs font-semibold text-fg-secondary tabular-nums">
             {row.orgCode}
           </span>
         ),
@@ -168,7 +168,7 @@ export default function AdminAnalyticsCalls() {
         header: "ORGANIZATION",
         render: (row) => (
           <span
-            className="text-xs font-semibold text-gray-900 hover:text-blue-600 transition-colors cursor-pointer truncate max-w-[220px] block"
+            className="text-xs font-semibold text-fg-alt hover:text-primary-fg-600 transition-colors cursor-pointer truncate max-w-[220px] block"
             title={row.orgName}
           >
             {row.orgName}
@@ -180,7 +180,7 @@ export default function AdminAnalyticsCalls() {
         header: "TOTAL CALLS",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-bold text-gray-900 tabular-nums">
+          <span className="font-mono text-xs font-bold text-fg-alt tabular-nums">
             {row.totalCalls.toLocaleString()}
           </span>
         ),
@@ -190,7 +190,7 @@ export default function AdminAnalyticsCalls() {
         header: "INBOUND",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-blue-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-primary-fg-700 tabular-nums">
             {row.inbound.toLocaleString()}
           </span>
         ),
@@ -200,7 +200,7 @@ export default function AdminAnalyticsCalls() {
         header: "OUTBOUND",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-purple-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-accent-purple-fg-700 tabular-nums">
             {row.outbound.toLocaleString()}
           </span>
         ),
@@ -210,7 +210,7 @@ export default function AdminAnalyticsCalls() {
         header: "COMPLETED",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-emerald-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-success-fg-700 tabular-nums">
             {row.completed.toLocaleString()}
           </span>
         ),
@@ -220,7 +220,7 @@ export default function AdminAnalyticsCalls() {
         header: "INCOMPLETE",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-amber-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-warning-fg-700 tabular-nums">
             {row.incomplete.toLocaleString()}
           </span>
         ),
@@ -230,7 +230,7 @@ export default function AdminAnalyticsCalls() {
         header: "FAILED",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-rose-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-accent-rose-fg-700 tabular-nums">
             {row.failed.toLocaleString()}
           </span>
         ),
@@ -240,7 +240,7 @@ export default function AdminAnalyticsCalls() {
         header: "AVG DURATION",
         align: "right",
         render: (row) => (
-          <span className="font-mono text-xs font-medium text-slate-700 tabular-nums">
+          <span className="font-mono text-xs font-medium text-fg-secondary tabular-nums">
             {formatDurationMinutesSeconds(row.avgDurationSec)}
           </span>
         ),
@@ -252,13 +252,13 @@ export default function AdminAnalyticsCalls() {
         width: 170,
         render: (row) => (
           <div className="flex items-center justify-end gap-2">
-            <div className="w-16 bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div className="w-16 bg-surface-muted h-1.5 rounded-full overflow-hidden">
               <div
-                className="bg-emerald-500 h-full rounded-full transition-all"
+                className="bg-success-500 h-full rounded-full transition-all"
                 style={{ width: `${Math.min(100, Math.max(0, row.completionRate))}%` }}
               />
             </div>
-            <span className="font-mono text-xs font-semibold text-emerald-700 tabular-nums w-12 text-right">
+            <span className="font-mono text-xs font-semibold text-success-fg-700 tabular-nums w-12 text-right">
               {row.completionRate.toFixed(1)}%
             </span>
           </div>
@@ -269,7 +269,7 @@ export default function AdminAnalyticsCalls() {
   );
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       {/* Top Bar with Title, Subtitle, and Export CSV Button */}
       <PageHeader
         title="Voice Calls Analytics"
@@ -291,7 +291,7 @@ export default function AdminAnalyticsCalls() {
                 <select
                   value={selectedOrgIds.length === 1 ? selectedOrgIds[0] : "all"}
                   onChange={(e) => handleSelectOrg(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[170px] transition-colors truncate"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[170px] transition-colors truncate"
                   aria-label="Filter by Organization"
                 >
                   <option value="all">All Organizations ({BASELINE_ORG_TELEMETRY.length})</option>
@@ -301,7 +301,7 @@ export default function AdminAnalyticsCalls() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Date Range Selector */}
@@ -311,7 +311,7 @@ export default function AdminAnalyticsCalls() {
                   onChange={(e) =>
                     setDateRange(e.target.value as "7d" | "30d" | "90d" | "custom")
                   }
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                   aria-label="Select Date Range"
                 >
                   <option value="7d">Last 7 Days</option>
@@ -319,25 +319,25 @@ export default function AdminAnalyticsCalls() {
                   <option value="90d">Last Quarter</option>
                   <option value="custom">Custom Range</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Custom Date Pickers (if custom selected) */}
               {dateRange === "custom" && (
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 h-[34px] shadow-2xs">
+                <div className="flex items-center gap-1.5 bg-surface border border-line rounded-lg px-2 h-[34px] shadow-2xs">
                   <input
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    className="text-xs text-slate-700 border-none outline-none bg-transparent"
+                    className="text-xs text-fg-secondary border-none outline-none bg-transparent"
                     aria-label="Custom start date"
                   />
-                  <span className="text-slate-400 text-xs font-mono">-</span>
+                  <span className="text-fg-subtle text-xs font-mono">-</span>
                   <input
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    className="text-xs text-slate-700 border-none outline-none bg-transparent"
+                    className="text-xs text-fg-secondary border-none outline-none bg-transparent"
                     aria-label="Custom end date"
                   />
                 </div>
@@ -345,12 +345,12 @@ export default function AdminAnalyticsCalls() {
 
               {/* Clearable Active Org Filter Chip */}
               {activeOrgName && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 border border-blue-200/80 rounded-lg text-xs font-semibold text-blue-800 shadow-2xs">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-primary-50 border border-primary-200/80 rounded-lg text-xs font-semibold text-primary-fg-800 shadow-2xs">
                   <span className="truncate max-w-[140px]">{activeOrgName}</span>
                   <button
                     type="button"
                     onClick={handleClearOrgFilter}
-                    className="hover:bg-blue-200/60 rounded p-0.5 text-blue-600 cursor-pointer transition-colors"
+                    className="hover:bg-primary-200/60 rounded p-0.5 text-primary-fg-600 cursor-pointer transition-colors"
                     aria-label="Clear organization filter"
                   >
                     <X className="w-3 h-3" />
@@ -363,7 +363,7 @@ export default function AdminAnalyticsCalls() {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="h-[34px] px-2.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
+                  className="h-[34px] px-2.5 text-xs font-medium text-fg-tertiary hover:text-fg hover:bg-surface-muted rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
                   title="Reset all filters"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -376,15 +376,15 @@ export default function AdminAnalyticsCalls() {
 
         {/* Global Error Banner */}
         {hasError && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between text-xs text-rose-800 shadow-xs">
+          <div className="p-4 bg-accent-rose-50 border border-accent-rose-200 rounded-2xl flex items-center justify-between text-xs text-accent-rose-fg-800 shadow-xs">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-accent-rose-fg-600 shrink-0" />
               <span>Failed to fetch call telemetry records. Please try again.</span>
             </div>
             <button
               type="button"
               onClick={() => setHasError(false)}
-              className="px-3 py-1 bg-white border border-rose-300 rounded-lg font-semibold hover:bg-rose-100 cursor-pointer transition-colors"
+              className="px-3 py-1 bg-surface border border-accent-rose-300 rounded-lg font-semibold hover:bg-accent-rose-100 cursor-pointer transition-colors"
             >
               Retry
             </button>
@@ -394,31 +394,31 @@ export default function AdminAnalyticsCalls() {
         {/* ── 2. KPI Row: Exactly 4 Cards in ONE Row on Desktop ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Completed Calls */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-gray-300">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-line-strong-alt">
             <div>
-              <div className="flex items-center justify-between text-gray-500 mb-2">
+              <div className="flex items-center justify-between text-fg-muted-alt mb-2">
                 <Tooltip text="Completed = call finished with a recorded outcome" placement="top">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 cursor-help flex items-center gap-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary cursor-help flex items-center gap-1">
                     Completed Calls
                   </span>
                 </Tooltip>
-                <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-success-50 text-success-fg-600 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
               </div>
               <div
-                className="text-2xl font-bold text-gray-900 tabular-nums"
+                className="text-2xl font-bold text-fg-alt tabular-nums"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {kpis.completed.toLocaleString()}
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs">
-              <span className="text-slate-500 font-medium">
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-line-subtle text-xs">
+              <span className="text-fg-muted font-medium">
                 {kpis.completedPct.toFixed(1)}% of total
               </span>
-              <div className="flex items-center gap-0.5 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
+              <div className="flex items-center gap-0.5 text-success-fg-700 bg-success-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
                 <ArrowUpRight className="w-3 h-3" />
                 <span>+{kpis.completedTrend.value}%</span>
               </div>
@@ -426,35 +426,35 @@ export default function AdminAnalyticsCalls() {
           </div>
 
           {/* Card 2: Incomplete Calls */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-gray-300">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-line-strong-alt">
             <div>
-              <div className="flex items-center justify-between text-gray-500 mb-2">
+              <div className="flex items-center justify-between text-fg-muted-alt mb-2">
                 <Tooltip
                   text="Incomplete = dropped, no answer, busy, voicemail or abandoned"
                   placement="top"
                 >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 cursor-help flex items-center gap-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary cursor-help flex items-center gap-1">
                     Incomplete Calls
                   </span>
                 </Tooltip>
-                <div className="w-7 h-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-warning-50 text-warning-fg-600 flex items-center justify-center shrink-0">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
               <div
-                className="text-2xl font-bold text-gray-900 tabular-nums"
+                className="text-2xl font-bold text-fg-alt tabular-nums"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {kpis.incomplete.toLocaleString()}
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs">
-              <span className="text-slate-500 font-medium">
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-line-subtle text-xs">
+              <span className="text-fg-muted font-medium">
                 {kpis.incompletePct.toFixed(1)}% of total
               </span>
               {/* Fewer incomplete is good -> green down arrow */}
-              <div className="flex items-center gap-0.5 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
+              <div className="flex items-center gap-0.5 text-success-fg-700 bg-success-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
                 <ArrowDownRight className="w-3 h-3" />
                 <span>-{kpis.incompleteTrend.value}%</span>
               </div>
@@ -462,32 +462,32 @@ export default function AdminAnalyticsCalls() {
           </div>
 
           {/* Card 3: Failed Calls */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-gray-300">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-line-strong-alt">
             <div>
-              <div className="flex items-center justify-between text-gray-500 mb-2">
+              <div className="flex items-center justify-between text-fg-muted-alt mb-2">
                 <Tooltip text="Failed = carrier or system error" placement="top">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 cursor-help flex items-center gap-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary cursor-help flex items-center gap-1">
                     Failed Calls
                   </span>
                 </Tooltip>
-                <div className="w-7 h-7 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-accent-rose-50 text-accent-rose-fg-600 flex items-center justify-center shrink-0">
                   <XCircle className="w-4 h-4" />
                 </div>
               </div>
               <div
-                className="text-2xl font-bold text-gray-900 tabular-nums"
+                className="text-2xl font-bold text-fg-alt tabular-nums"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {kpis.failed.toLocaleString()}
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs">
-              <span className="text-slate-500 font-medium">
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-line-subtle text-xs">
+              <span className="text-fg-muted font-medium">
                 {kpis.failedPct.toFixed(1)}% of total
               </span>
               {/* Fewer failed calls is good -> green down arrow */}
-              <div className="flex items-center gap-0.5 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
+              <div className="flex items-center gap-0.5 text-success-fg-700 bg-success-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
                 <ArrowDownRight className="w-3 h-3" />
                 <span>-{kpis.failedTrend.value}%</span>
               </div>
@@ -495,32 +495,32 @@ export default function AdminAnalyticsCalls() {
           </div>
 
           {/* Card 4: Avg Call Duration */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-gray-300">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs flex flex-col justify-between transition-all hover:border-line-strong-alt">
             <div>
-              <div className="flex items-center justify-between text-gray-500 mb-2">
+              <div className="flex items-center justify-between text-fg-muted-alt mb-2">
                 <Tooltip
                   text="Average duration calculated across all answered and completed voice interactions"
                   placement="top"
                 >
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 cursor-help flex items-center gap-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary cursor-help flex items-center gap-1">
                     Avg Call Duration
                   </span>
                 </Tooltip>
-                <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-full bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
                   <PhoneCall className="w-4 h-4" />
                 </div>
               </div>
               <div
-                className="text-2xl font-bold text-gray-900 tabular-nums"
+                className="text-2xl font-bold text-fg-alt tabular-nums"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {kpis.avgDurationFormatted}
               </div>
             </div>
 
-            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs">
-              <span className="text-slate-500 font-medium">Per successful call</span>
-              <div className="flex items-center gap-0.5 text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
+            <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-line-subtle text-xs">
+              <span className="text-fg-muted font-medium">Per successful call</span>
+              <div className="flex items-center gap-0.5 text-primary-fg-700 bg-primary-50 px-1.5 py-0.5 rounded text-[11px] font-semibold">
                 <ArrowUpRight className="w-3 h-3" />
                 <span>+{kpis.avgDurationTrend.value}%</span>
               </div>
@@ -529,19 +529,19 @@ export default function AdminAnalyticsCalls() {
         </div>
 
         {/* ── 3. Chart Row 1: Calls by Organization (Full Width Card) ── */}
-        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100">
+        <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-line-subtle">
             <div>
               <div className="flex items-center gap-2">
-                <BarChart2 className="w-4 h-4 text-blue-600" />
+                <BarChart2 className="w-4 h-4 text-primary-fg-600" />
                 <h3
-                  className="text-sm font-bold text-gray-900"
+                  className="text-sm font-bold text-fg-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Calls by Organization
                 </h3>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-fg-muted-alt mt-0.5">
                 Inbound vs Outbound telephony traffic distributed across tenant workspaces
               </p>
             </div>
@@ -549,13 +549,13 @@ export default function AdminAnalyticsCalls() {
             {/* Controls: Legend, Sorter, View All */}
             <div className="flex items-center gap-3 flex-wrap">
               {/* Legend */}
-              <div className="flex items-center gap-3 text-xs font-medium text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+              <div className="flex items-center gap-3 text-xs font-medium text-fg-tertiary bg-surface-subtle px-2.5 py-1 rounded-lg border border-line-subtle">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary-600-alt" />
                   <span>Inbound</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-accent-violet-500-alt" />
                   <span>Outbound</span>
                 </div>
               </div>
@@ -565,7 +565,7 @@ export default function AdminAnalyticsCalls() {
                 <select
                   value={barSortMode}
                   onChange={(e) => setBarSortMode(e.target.value as SortMode)}
-                  className="h-8 px-2.5 pr-6 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs"
+                  className="h-8 px-2.5 pr-6 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs"
                   aria-label="Sort chart organizations"
                 >
                   <option value="total">Sort: Total Calls</option>
@@ -573,7 +573,7 @@ export default function AdminAnalyticsCalls() {
                   <option value="outbound">Sort: Outbound</option>
                   <option value="alpha">Sort: A to Z</option>
                 </select>
-                <ChevronDown className="w-3 h-3 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3 h-3 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* View all / Top 10 Toggle */}
@@ -581,7 +581,7 @@ export default function AdminAnalyticsCalls() {
                 <button
                   type="button"
                   onClick={() => setViewAllOrgs(!viewAllOrgs)}
-                  className="h-8 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                  className="h-8 px-2.5 bg-surface-muted hover:bg-surface-strong text-fg-secondary rounded-lg text-xs font-semibold cursor-pointer transition-colors"
                 >
                   {viewAllOrgs ? "Show Top 10" : `View all (${orgData.length})`}
                 </button>
@@ -591,10 +591,10 @@ export default function AdminAnalyticsCalls() {
 
           {/* Bar Chart Container */}
           {chartOrgList.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-slate-400">
-              <PhoneCall className="w-8 h-8 stroke-1 text-slate-300 mb-2" />
-              <p className="text-xs font-semibold text-slate-600">No organizational calls found</p>
-              <p className="text-[11px] text-slate-400 mt-1">
+            <div className="h-64 flex flex-col items-center justify-center text-center p-6 text-fg-subtle">
+              <PhoneCall className="w-8 h-8 stroke-1 text-fg-faint mb-2" />
+              <p className="text-xs font-semibold text-fg-tertiary">No organizational calls found</p>
+              <p className="text-[11px] text-fg-subtle mt-1">
                 Try widening your date range or removing the search filter
               </p>
             </div>
@@ -618,10 +618,10 @@ export default function AdminAnalyticsCalls() {
                       }
                     }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
                     <XAxis
                       dataKey="orgName"
-                      tick={{ fontSize: 11, fill: "#64748B" }}
+                      tick={{ fontSize: 11, fill: "var(--neutral-solid-alt2)" }}
                       interval={0}
                       angle={-20}
                       textAnchor="end"
@@ -631,7 +631,7 @@ export default function AdminAnalyticsCalls() {
                       }
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: "#64748B" }}
+                      tick={{ fontSize: 11, fill: "var(--neutral-solid-alt2)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -640,35 +640,35 @@ export default function AdminAnalyticsCalls() {
                         if (!active || !payload || !payload.length) return null;
                         const data = payload[0].payload as OrgCallTelemetry;
                         return (
-                          <div className="bg-white/95 backdrop-blur-md p-3 rounded-xl border border-slate-200/90 shadow-lg text-xs space-y-1.5 min-w-[200px]">
-                            <p className="font-bold text-gray-900 border-b border-slate-100 pb-1">
+                          <div className="bg-surface/95 backdrop-blur-md p-3 rounded-xl border border-line/90 shadow-lg text-xs space-y-1.5 min-w-[200px]">
+                            <p className="font-bold text-fg-alt border-b border-line-subtle pb-1">
                               {data.orgName}
                             </p>
-                            <div className="flex items-center justify-between text-slate-600">
+                            <div className="flex items-center justify-between text-fg-tertiary">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+                                <span className="w-2 h-2 rounded-full bg-primary-600-alt" />
                                 Inbound:
                               </span>
-                              <strong className="text-gray-900 font-mono">
+                              <strong className="text-fg-alt font-mono">
                                 {data.inbound.toLocaleString()}
                               </strong>
                             </div>
-                            <div className="flex items-center justify-between text-slate-600">
+                            <div className="flex items-center justify-between text-fg-tertiary">
                               <span className="flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />
+                                <span className="w-2 h-2 rounded-full bg-accent-violet-500-alt" />
                                 Outbound:
                               </span>
-                              <strong className="text-gray-900 font-mono">
+                              <strong className="text-fg-alt font-mono">
                                 {data.outbound.toLocaleString()}
                               </strong>
                             </div>
-                            <div className="flex items-center justify-between text-slate-800 pt-1 border-t border-slate-100 font-semibold">
+                            <div className="flex items-center justify-between text-fg-soft pt-1 border-t border-line-subtle font-semibold">
                               <span>Total Calls:</span>
-                              <span className="font-mono text-blue-600">
+                              <span className="font-mono text-primary-fg-600">
                                 {data.totalCalls.toLocaleString()}
                               </span>
                             </div>
-                            <p className="text-[10px] text-slate-400 italic pt-0.5">
+                            <p className="text-[10px] text-fg-subtle italic pt-0.5">
                               Click bar to filter to this organization
                             </p>
                           </div>
@@ -678,7 +678,7 @@ export default function AdminAnalyticsCalls() {
                     <Bar
                       dataKey="inbound"
                       name="Inbound"
-                      fill="#2563EB"
+                      fill="var(--primary-600-alt)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={36}
                       cursor="pointer"
@@ -686,7 +686,7 @@ export default function AdminAnalyticsCalls() {
                     <Bar
                       dataKey="outbound"
                       name="Outbound"
-                      fill="#8B5CF6"
+                      fill="var(--accent-violet-500-alt)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={36}
                       cursor="pointer"
@@ -701,18 +701,18 @@ export default function AdminAnalyticsCalls() {
         {/* ── 4. Chart Row 2: Two Cards Side by Side (Equal Height) ── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card A: Call Distribution (Donut Chart) */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center gap-2">
-                <PieIcon className="w-4 h-4 text-emerald-600" />
+                <PieIcon className="w-4 h-4 text-success-fg-600" />
                 <h3
-                  className="text-sm font-bold text-gray-900"
+                  className="text-sm font-bold text-fg-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Call Distribution
                 </h3>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-fg-muted-alt mt-0.5">
                 Breakdown of telephony sessions by terminal outcome and connection status
               </p>
             </div>
@@ -754,23 +754,23 @@ export default function AdminAnalyticsCalls() {
                         color: string;
                       };
                       return (
-                        <div className="bg-white/95 backdrop-blur-md p-2.5 rounded-xl border border-slate-200 shadow-md text-xs space-y-1">
-                          <div className="flex items-center gap-1.5 font-bold text-gray-900">
+                        <div className="bg-surface/95 backdrop-blur-md p-2.5 rounded-xl border border-line shadow-md text-xs space-y-1">
+                          <div className="flex items-center gap-1.5 font-bold text-fg-alt">
                             <span
                               className="w-2.5 h-2.5 rounded-full"
                               style={{ backgroundColor: entry.color }}
                             />
                             <span>{entry.name}</span>
                           </div>
-                          <div className="text-slate-600 flex justify-between gap-3">
+                          <div className="text-fg-tertiary flex justify-between gap-3">
                             <span>Count:</span>
-                            <strong className="text-gray-900 font-mono">
+                            <strong className="text-fg-alt font-mono">
                               {entry.value.toLocaleString()}
                             </strong>
                           </div>
-                          <div className="text-slate-600 flex justify-between gap-3">
+                          <div className="text-fg-tertiary flex justify-between gap-3">
                             <span>Share:</span>
-                            <strong className="text-gray-900 font-mono">
+                            <strong className="text-fg-alt font-mono">
                               {entry.percentage.toFixed(1)}%
                             </strong>
                           </div>
@@ -784,26 +784,26 @@ export default function AdminAnalyticsCalls() {
               {/* Center Counter */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span
-                  className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight tabular-nums"
+                  className="text-2xl sm:text-3xl font-bold text-fg-alt tracking-tight tabular-nums"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {kpis.totalCalls.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                <span className="text-[10px] text-fg-subtle uppercase font-bold tracking-wider">
                   TOTAL CALLS
                 </span>
               </div>
             </div>
 
             {/* Interactive 2-Column Legend */}
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 border-t border-slate-100 text-xs">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-3 border-t border-line-subtle text-xs">
               {kpis.statusDistribution.map((item, index) => (
                 <div
                   key={item.id}
                   onMouseEnter={() => setHoveredDonutIndex(index)}
                   onMouseLeave={() => setHoveredDonutIndex(null)}
                   className={`flex items-center justify-between p-1.5 rounded-lg transition-colors cursor-pointer ${
-                    hoveredDonutIndex === index ? "bg-slate-100 font-semibold" : "hover:bg-slate-50"
+                    hoveredDonutIndex === index ? "bg-surface-muted font-semibold" : "hover:bg-surface-subtle"
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
@@ -811,13 +811,13 @@ export default function AdminAnalyticsCalls() {
                       className="w-2 h-2 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="text-slate-700 truncate">{item.name}</span>
+                    <span className="text-fg-secondary truncate">{item.name}</span>
                   </div>
                   <div className="flex items-center gap-1.5 font-mono text-[11px] tabular-nums shrink-0 ml-2">
-                    <span className="text-gray-900 font-semibold">
+                    <span className="text-fg-alt font-semibold">
                       {item.value.toLocaleString()}
                     </span>
-                    <span className="text-slate-400">({item.percentage.toFixed(1)}%)</span>
+                    <span className="text-fg-subtle">({item.percentage.toFixed(1)}%)</span>
                   </div>
                 </div>
               ))}
@@ -825,30 +825,30 @@ export default function AdminAnalyticsCalls() {
           </div>
 
           {/* Card B: Inbound vs Outbound Over Time (Stacked Area Chart) */}
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs flex flex-col justify-between space-y-4">
             <div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-purple-600" />
+                  <TrendingUp className="w-4 h-4 text-accent-purple-fg-600" />
                   <h3
-                    className="text-sm font-bold text-gray-900"
+                    className="text-sm font-bold text-fg-alt"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Inbound vs Outbound Over Time
                   </h3>
                 </div>
-                <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+                <div className="flex items-center gap-3 text-xs font-medium text-fg-tertiary">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-primary-600-alt" />
                     <span>Inbound</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-accent-violet-500-alt" />
                     <span>Outbound</span>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-fg-muted-alt mt-0.5">
                 {dateRange === "90d"
                   ? "Weekly concurrency trajectory over the past quarter"
                   : "Daily concurrency and call flow trajectory over selected period"}
@@ -864,23 +864,23 @@ export default function AdminAnalyticsCalls() {
                 >
                   <defs>
                     <linearGradient id="inboundGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--primary-fg-600-alt)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--primary-fg-600-alt)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="outboundGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--accent-violet-fg-500-alt)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--accent-violet-fg-500-alt)" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fill: "#64748B" }}
+                    tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: "#64748B" }}
+                    tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -891,31 +891,31 @@ export default function AdminAnalyticsCalls() {
                       const outboundVal = (payload[1]?.value as number) || 0;
                       const totalVal = inboundVal + outboundVal;
                       return (
-                        <div className="bg-white/95 backdrop-blur-md p-3 rounded-xl border border-slate-200/90 shadow-lg text-xs space-y-1.5 min-w-[170px]">
-                          <p className="font-bold text-gray-900 border-b border-slate-100 pb-1">
+                        <div className="bg-surface/95 backdrop-blur-md p-3 rounded-xl border border-line/90 shadow-lg text-xs space-y-1.5 min-w-[170px]">
+                          <p className="font-bold text-fg-alt border-b border-line-subtle pb-1">
                             {label}
                           </p>
-                          <div className="flex items-center justify-between text-slate-600">
+                          <div className="flex items-center justify-between text-fg-tertiary">
                             <span className="flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+                              <span className="w-2 h-2 rounded-full bg-primary-600-alt" />
                               Inbound:
                             </span>
-                            <strong className="text-gray-900 font-mono">
+                            <strong className="text-fg-alt font-mono">
                               {inboundVal.toLocaleString()}
                             </strong>
                           </div>
-                          <div className="flex items-center justify-between text-slate-600">
+                          <div className="flex items-center justify-between text-fg-tertiary">
                             <span className="flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-[#8B5CF6]" />
+                              <span className="w-2 h-2 rounded-full bg-accent-violet-500-alt" />
                               Outbound:
                             </span>
-                            <strong className="text-gray-900 font-mono">
+                            <strong className="text-fg-alt font-mono">
                               {outboundVal.toLocaleString()}
                             </strong>
                           </div>
-                          <div className="flex items-center justify-between text-slate-800 pt-1 border-t border-slate-100 font-semibold">
+                          <div className="flex items-center justify-between text-fg-soft pt-1 border-t border-line-subtle font-semibold">
                             <span>Day Total:</span>
-                            <span className="font-mono text-blue-600">
+                            <span className="font-mono text-primary-fg-600">
                               {totalVal.toLocaleString()}
                             </span>
                           </div>
@@ -927,7 +927,7 @@ export default function AdminAnalyticsCalls() {
                     type="monotone"
                     dataKey="inbound"
                     name="Inbound"
-                    stroke="#2563EB"
+                    stroke="var(--primary-600-alt)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#inboundGrad)"
@@ -936,7 +936,7 @@ export default function AdminAnalyticsCalls() {
                     type="monotone"
                     dataKey="outbound"
                     name="Outbound"
-                    stroke="#8B5CF6"
+                    stroke="var(--accent-violet-500-alt)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#outboundGrad)"
@@ -952,17 +952,17 @@ export default function AdminAnalyticsCalls() {
           <div className="flex items-center justify-between">
             <div>
               <h3
-                className="text-sm font-bold text-gray-900"
+                className="text-sm font-bold text-fg-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Organization Telemetry Breakdown
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted-alt">
                 Workspace-level call volume, termination statuses, and completion rates (Click any
                 row to filter)
               </p>
             </div>
-            <div className="text-xs font-semibold text-slate-600 font-mono">
+            <div className="text-xs font-semibold text-fg-tertiary font-mono">
               Showing {orgData.length} organizations
             </div>
           </div>

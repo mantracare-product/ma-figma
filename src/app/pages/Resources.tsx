@@ -209,7 +209,7 @@ export default function Resources() {
         <Tooltip content={row.title}>
           <span
             onClick={() => openEditDrawer(row)}
-            className="font-bold text-xs text-slate-900 hover:text-[#1456f0] hover:underline cursor-pointer truncate block pr-2"
+            className="font-bold text-xs text-fg hover:text-brand-fg hover:underline cursor-pointer truncate block pr-2"
           >
             {row.title}
           </span>
@@ -223,7 +223,7 @@ export default function Resources() {
       align: "left",
       render: (row) => (
         <Tooltip content={row.description || "NA"}>
-          <span className="text-xs text-slate-600 truncate block pr-2">
+          <span className="text-xs text-fg-tertiary truncate block pr-2">
             {row.description || "NA"}
           </span>
         </Tooltip>
@@ -236,7 +236,7 @@ export default function Resources() {
       minWidth: "90px",
       align: "left",
       render: (row) => (
-        <span className="text-xs font-medium text-slate-700">{formatTypeLabel(row.type)}</span>
+        <span className="text-xs font-medium text-fg-secondary">{formatTypeLabel(row.type)}</span>
       ),
     },
     {
@@ -246,7 +246,7 @@ export default function Resources() {
       minWidth: "120px",
       align: "left",
       render: (row) => (
-        <span className="text-xs font-medium text-slate-700">{row.category || "General"}</span>
+        <span className="text-xs font-medium text-fg-secondary">{row.category || "General"}</span>
       ),
     },
     ...(isAdmin
@@ -264,7 +264,7 @@ export default function Resources() {
                   : "Global";
               return (
                 <Tooltip content={scopeDisplay}>
-                  <span className="text-xs font-medium text-slate-700 truncate block">
+                  <span className="text-xs font-medium text-fg-secondary truncate block">
                     {scopeDisplay}
                   </span>
                 </Tooltip>
@@ -281,7 +281,7 @@ export default function Resources() {
       align: "left",
       render: (row) =>
         row.type === "html" ? (
-          <span className="text-xs text-slate-600">HTML Block</span>
+          <span className="text-xs text-fg-tertiary">HTML Block</span>
         ) : (
           <Tooltip content={row.url}>
             <a
@@ -289,7 +289,7 @@ export default function Resources() {
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-xs text-[#1456f0] hover:underline truncate block max-w-[180px]"
+              className="text-xs text-brand-fg hover:underline truncate block max-w-[180px]"
             >
               {row.fileName || row.url}
             </a>
@@ -303,7 +303,7 @@ export default function Resources() {
       minWidth: "140px",
       align: "left",
       render: (row) => (
-        <span className="text-xs text-slate-700 font-medium truncate block">{row.createdBy}</span>
+        <span className="text-xs text-fg-secondary font-medium truncate block">{row.createdBy}</span>
       ),
     },
   ];
@@ -338,7 +338,7 @@ export default function Resources() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Resources"
@@ -391,9 +391,9 @@ export default function Resources() {
         onClose={() => setDrawerOpen(false)}
         title={editingResource ? "Edit Resource" : "Add Resource"}
         subtitle="Upload any file/video/image, attach an external URL, or create an HTML block"
-        icon={<FolderOpen className="w-5 h-5 text-slate-700" />}
+        icon={<FolderOpen className="w-5 h-5 text-fg-secondary" />}
         width="max-w-lg"
-        bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-slate-50/50"
+        bodyClassName="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 bg-surface-subtle/50"
         footer={
           <div className="flex items-center justify-between w-full">
             {editingResource ? (
@@ -404,7 +404,7 @@ export default function Resources() {
                   setDrawerOpen(false);
                   toast.success("Resource deleted");
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete</span>
@@ -416,14 +416,14 @@ export default function Resources() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-5 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-lg cursor-pointer"
+                className="px-5 py-2 text-xs font-bold text-fg-on-emphasis bg-brand hover:bg-primary-700 rounded-lg cursor-pointer"
               >
                 {editingResource ? "Save Changes" : "Add Resource"}
               </button>
@@ -433,22 +433,22 @@ export default function Resources() {
       >
         <div className="space-y-4">
           {/* Card 1: Name & Description */}
-          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-4">
+          <div className="border border-line rounded-lg bg-surface p-4 space-y-4">
             <div>
-              <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
-                Resource Title <span className="text-red-500">*</span>
+              <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
+                Resource Title <span className="text-danger-fg-500">*</span>
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Patient Intake Walkthrough Video"
-                className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
               />
             </div>
 
             <div>
-              <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+              <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                 Description
               </label>
               <textarea
@@ -456,7 +456,7 @@ export default function Resources() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Optional description or instructions for this resource..."
-                className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
+                className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
               />
             </div>
           </div>
@@ -474,10 +474,10 @@ export default function Resources() {
           )}
 
           {/* Card 3: Type & Category */}
-          <div className="border border-slate-200 rounded-lg bg-white p-4">
+          <div className="border border-line rounded-lg bg-surface p-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                   Resource Type
                 </label>
                 <select
@@ -491,7 +491,7 @@ export default function Resources() {
                       setSource("upload");
                     }
                   }}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer"
                 >
                   {TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -501,7 +501,7 @@ export default function Resources() {
                 </select>
               </div>
               <div className="relative" ref={categoryDropdownRef}>
-                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                   Category
                 </label>
                 <button
@@ -510,14 +510,14 @@ export default function Resources() {
                     setCategorySearch("");
                     setShowCategoryDropdown((v) => !v);
                   }}
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 >
                   <span className="truncate">{category || "Select or create category..."}</span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
                 </button>
 
                 {showCategoryDropdown && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 space-y-1.5">
+                  <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line rounded-xl shadow-xl p-2 z-50 space-y-1.5">
                     <input
                       type="text"
                       value={categorySearch}
@@ -535,7 +535,7 @@ export default function Resources() {
                       }}
                       placeholder="Type to search or create..."
                       autoFocus
-                      className="w-full h-8 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 outline-none focus:bg-white focus:border-[#1456f0]"
+                      className="w-full h-8 px-2.5 text-xs rounded-lg border border-line bg-surface-subtle text-fg-soft outline-none focus:bg-surface focus:border-brand"
                     />
                     <div className="max-h-40 overflow-y-auto space-y-0.5">
                       {filteredCategories.map((cat) => {
@@ -550,8 +550,8 @@ export default function Resources() {
                             }}
                             className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center justify-between cursor-pointer ${
                               active
-                                ? "bg-blue-50 text-[#1456f0] font-semibold"
-                                : "text-slate-700 hover:bg-slate-50"
+                                ? "bg-primary-50 text-brand-fg font-semibold"
+                                : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
                           >
                             <span className="truncate">{cat}</span>
@@ -573,7 +573,7 @@ export default function Resources() {
                               setCategory(nextCat);
                               setShowCategoryDropdown(false);
                             }}
-                            className="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-[#1456f0] bg-blue-50/70 hover:bg-blue-100/70 flex items-center gap-1.5 cursor-pointer"
+                            className="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-brand-fg bg-primary-50/70 hover:bg-primary-100/70 flex items-center gap-1.5 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5 shrink-0" />
                             <span className="truncate">Create &quot;{categorySearch.trim()}&quot;</span>
@@ -587,48 +587,48 @@ export default function Resources() {
           </div>
 
           {/* Card 3: Source / HTML Block */}
-          <div className="border border-slate-200 rounded-lg bg-white p-4 space-y-3">
+          <div className="border border-line rounded-lg bg-surface p-4 space-y-3">
             {type === "html" ? (
               <div>
-                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
-                  HTML Content <span className="text-red-500">*</span>
+                <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
+                  HTML Content <span className="text-danger-fg-500">*</span>
                 </label>
                 <textarea
                   rows={5}
                   value={htmlContent}
                   onChange={(e) => setHtmlContent(e.target.value)}
                   placeholder="<div><h3>Guide</h3><p>Enter HTML content...</p></div>"
-                  className="w-full p-2.5 text-xs font-mono rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-y"
+                  className="w-full p-2.5 text-xs font-mono rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-y"
                 />
               </div>
             ) : type === "url" ? (
               <div>
-                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
-                  External URL <span className="text-red-500">*</span>
+                <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
+                  External URL <span className="text-danger-fg-500">*</span>
                 </label>
                 <input
                   type="url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="https://..."
-                  className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 />
               </div>
             ) : (
               <div>
-                <label className="text-[13px] font-medium text-slate-700 block mb-1.5">
+                <label className="text-[13px] font-medium text-fg-secondary block mb-1.5">
                   {type === "image"
                     ? "Image Source"
                     : type === "video"
                       ? "Video Source"
                       : "File Source"}
                 </label>
-                <div className="inline-flex items-center p-1 bg-slate-100 rounded-lg border border-slate-200 mb-3">
+                <div className="inline-flex items-center p-1 bg-surface-muted rounded-lg border border-line mb-3">
                   <button
                     type="button"
                     onClick={() => setSource("upload")}
                     className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
-                      source === "upload" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-600"
+                      source === "upload" ? "bg-surface text-primary-fg-700 shadow-2xs" : "text-fg-tertiary"
                     }`}
                   >
                     {type === "image"
@@ -641,7 +641,7 @@ export default function Resources() {
                     type="button"
                     onClick={() => setSource("url")}
                     className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
-                      source === "url" ? "bg-white text-blue-700 shadow-2xs" : "text-slate-600"
+                      source === "url" ? "bg-surface text-primary-fg-700 shadow-2xs" : "text-fg-tertiary"
                     }`}
                   >
                     External URL
@@ -666,10 +666,10 @@ export default function Resources() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full py-6 px-4 border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl bg-slate-50/70 flex flex-col items-center justify-center gap-1.5 text-xs text-slate-600 cursor-pointer"
+                      className="w-full py-6 px-4 border-2 border-dashed border-line hover:border-primary-400 rounded-xl bg-surface-subtle/70 flex flex-col items-center justify-center gap-1.5 text-xs text-fg-tertiary cursor-pointer"
                     >
-                      <Upload className="w-5 h-5 text-blue-600" />
-                      <span className="font-semibold text-slate-800">
+                      <Upload className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-semibold text-fg-soft">
                         {fileName ||
                           (type === "image"
                             ? "Click to upload an image (PNG, JPG, WebP)"
@@ -677,7 +677,7 @@ export default function Resources() {
                               ? "Click to upload a video (MP4, WebM)"
                               : "Click to upload a document or file")}
                       </span>
-                      {fileSize && <span className="text-[11px] text-slate-400">{fileSize}</span>}
+                      {fileSize && <span className="text-[11px] text-fg-subtle">{fileSize}</span>}
                     </button>
                   </div>
                 ) : (
@@ -690,7 +690,7 @@ export default function Resources() {
                         ? "https://youtube.com/... or video URL"
                         : "https://..."
                     }
-                    className="w-full h-10 px-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full h-10 px-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                   />
                 )}
               </div>

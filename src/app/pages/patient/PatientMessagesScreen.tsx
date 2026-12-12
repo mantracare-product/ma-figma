@@ -367,12 +367,12 @@ export default function PatientMessagesScreen() {
       >
         <div className="px-2">
           <h2
-            className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight"
+            className="text-lg sm:text-xl font-bold text-fg tracking-tight"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Messages
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             Direct doctor chats, clinical groups &amp; AI assistant
           </p>
         </div>
@@ -389,38 +389,38 @@ export default function PatientMessagesScreen() {
                 onClick={() => handleSelectChat(chat.id)}
                 className={`p-3.5 rounded-2xl flex items-start gap-3 cursor-pointer transition-all ${
                   isSelected
-                    ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
-                    : "text-slate-700 hover:bg-slate-200/50 hover:text-slate-900"
+                    ? "bg-surface text-fg shadow-sm border border-line/60"
+                    : "text-fg-secondary hover:bg-surface-strong/50 hover:text-fg"
                 }`}
               >
                 {/* Soft Rounded Avatar */}
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-slate-900 text-white"
-                      : "bg-slate-200/80 text-slate-700"
+                      ? "bg-emphasis text-fg-on-emphasis"
+                      : "bg-surface-strong/80 text-fg-secondary"
                   }`}
                 >
                   {isBot ? (
-                    <Bot className="w-4 h-4 text-blue-500" />
+                    <Bot className="w-4 h-4 text-primary-fg-500" />
                   ) : isGroup ? (
-                    <Users className="w-4 h-4 text-slate-600" />
+                    <Users className="w-4 h-4 text-fg-tertiary" />
                   ) : (
-                    <Stethoscope className="w-4 h-4 text-emerald-600" />
+                    <Stethoscope className="w-4 h-4 text-success-fg-600" />
                   )}
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <h3 className="text-xs font-bold text-slate-900 truncate">
+                    <h3 className="text-xs font-bold text-fg truncate">
                       {chat.contactName}
                     </h3>
-                    <span className="text-[10px] text-slate-400 font-mono tabular-nums shrink-0">
+                    <span className="text-[10px] text-fg-subtle font-mono tabular-nums shrink-0">
                       {formatTimestamp(chat.timestamp)}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 truncate leading-snug">
+                  <p className="text-xs text-fg-muted truncate leading-snug">
                     {chat.lastMessage}
                   </p>
                 </div>
@@ -444,39 +444,39 @@ export default function PatientMessagesScreen() {
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="md:hidden -ml-1 p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors cursor-pointer shrink-0"
+                className="md:hidden -ml-1 p-2 rounded-xl text-fg-tertiary hover:text-fg hover:bg-surface-strong/60 transition-colors cursor-pointer shrink-0"
                 aria-label="Back to messages list"
                 title="Back to messages list"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
 
-              <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                 {(activeChat as any)?.isBot ? (
-                  <Bot className="w-5 h-5 text-blue-400" />
+                  <Bot className="w-5 h-5 text-primary-fg-400" />
                 ) : activeChat.isGroup ? (
-                  <Users className="w-5 h-5 text-slate-200" />
+                  <Users className="w-5 h-5 text-fg-on-emphasis-muted" />
                 ) : (
-                  <Stethoscope className="w-5 h-5 text-emerald-400" />
+                  <Stethoscope className="w-5 h-5 text-success-fg-400" />
                 )}
               </div>
 
               <div className="min-w-0">
                 <h3
-                  className="text-sm sm:text-base font-bold text-slate-900 truncate"
+                  className="text-sm sm:text-base font-bold text-fg truncate"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {activeChat.contactName}
                 </h3>
-                <p className="text-xs text-slate-500 font-mono tabular-nums truncate">
+                <p className="text-xs text-fg-muted font-mono tabular-nums truncate">
                   {activeChat.phoneNumber}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-fg-muted font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
                 <span className="hidden sm:inline">Encrypted Channel</span>
               </span>
 
@@ -485,7 +485,7 @@ export default function PatientMessagesScreen() {
                   <button
                     type="button"
                     onClick={() => setIsGroupInfoOpen(true)}
-                    className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 active:scale-95 transition-all cursor-pointer ml-1"
+                    className="p-2 rounded-xl text-fg-tertiary hover:text-fg hover:bg-surface-strong/60 active:scale-95 transition-all cursor-pointer ml-1"
                     aria-label="Open group menu"
                   >
                     <Menu className="w-5 h-5" />
@@ -506,7 +506,7 @@ export default function PatientMessagesScreen() {
               return (
                 <div key={msg.id} className={`group flex flex-col ${isMe ? "items-end" : "items-start"}`}>
                   {!isMe && msg.senderName && (
-                    <span className="text-[11px] font-bold text-slate-600 mb-1 px-1 flex items-center gap-1">
+                    <span className="text-[11px] font-bold text-fg-tertiary mb-1 px-1 flex items-center gap-1">
                       {msg.senderName}
                     </span>
                   )}
@@ -517,7 +517,7 @@ export default function PatientMessagesScreen() {
                         <button
                           type="button"
                           onClick={() => setReplyingTo(msg)}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-200/60 rounded-lg transition-opacity cursor-pointer shrink-0"
+                          className="opacity-0 group-hover:opacity-100 p-1.5 text-fg-subtle hover:text-fg-soft hover:bg-surface-strong/60 rounded-lg transition-opacity cursor-pointer shrink-0"
                         >
                           <Reply className="w-3.5 h-3.5" />
                         </button>
@@ -528,8 +528,8 @@ export default function PatientMessagesScreen() {
                     <div
                       className={`rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-xs ${
                         isMe
-                          ? "bg-[#1456f0] text-white border border-blue-600"
-                          : "bg-white text-slate-900 border border-slate-200/80"
+                          ? "bg-brand text-fg-on-emphasis border border-primary-600"
+                          : "bg-surface text-fg border border-line/80"
                       }`}
                     >
                       {/* Reply quote banner */}
@@ -537,8 +537,8 @@ export default function PatientMessagesScreen() {
                         <div
                           className={`mb-2 p-2 rounded-xl text-xs border-l-2 ${
                             isMe
-                              ? "bg-white/15 border-white/80 text-white"
-                              : "bg-slate-50 border-[#1456f0] text-slate-700"
+                              ? "bg-fg-on-emphasis/15 border-line-surface/80 text-fg-on-emphasis"
+                              : "bg-surface-subtle border-brand text-fg-secondary"
                           }`}
                         >
                           <p className="font-bold text-[11px] mb-0.5">{msg.replyTo.senderName}</p>
@@ -550,14 +550,14 @@ export default function PatientMessagesScreen() {
                       {msg.attachment && (
                         <div
                           className={`mb-2 p-2 rounded-xl flex items-center justify-between gap-3 border ${
-                            isMe ? "bg-white/15 border-white/30 text-white" : "bg-slate-50 border-gray-200 text-slate-900"
+                            isMe ? "bg-fg-on-emphasis/15 border-line-on-emphasis/30 text-fg-on-emphasis" : "bg-surface-subtle border-line-alt text-fg"
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText className={`w-4 h-4 shrink-0 ${isMe ? "text-white" : "text-[#1456f0]"}`} />
+                            <FileText className={`w-4 h-4 shrink-0 ${isMe ? "text-fg-on-emphasis" : "text-brand-fg"}`} />
                             <div className="min-w-0">
                               <p className="text-xs font-bold truncate">{msg.attachment.name}</p>
-                              <p className={`text-[10px] font-mono tabular-nums ${isMe ? "text-blue-100" : "text-slate-400"}`}>
+                              <p className={`text-[10px] font-mono tabular-nums ${isMe ? "text-primary-fg-100" : "text-fg-subtle"}`}>
                                 {msg.attachment.size}
                               </p>
                             </div>
@@ -567,7 +567,7 @@ export default function PatientMessagesScreen() {
                               type="button"
                               onClick={() => alert(`Downloading ${msg.attachment?.name}`)}
                               className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
-                                isMe ? "hover:bg-white/20 text-white" : "hover:bg-slate-200 text-slate-600"
+                                isMe ? "hover:bg-fg-on-emphasis/20 text-fg-on-emphasis" : "hover:bg-surface-strong text-fg-tertiary"
                               }`}
                             >
                               <Download className="w-3.5 h-3.5" />
@@ -588,13 +588,13 @@ export default function PatientMessagesScreen() {
                                 key={sc.id}
                                 type="button"
                                 onClick={() => handleOptionClick(sc.inquiry)}
-                                className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-blue-50/70 hover:border-blue-300 text-slate-800 hover:text-blue-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
+                                className="w-full px-3 py-2 rounded-xl border border-line-alt bg-surface hover:bg-primary-50/70 hover:border-primary-300 text-fg-soft hover:text-primary-fg-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
                               >
                                 <div className="flex items-center gap-2">
-                                  <Icon className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 shrink-0" />
+                                  <Icon className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 shrink-0" />
                                   <span>{sc.label}</span>
                                 </div>
-                                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                                <ChevronRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all shrink-0" />
                               </button>
                             );
                           })}
@@ -604,11 +604,11 @@ export default function PatientMessagesScreen() {
                       {/* Formatted Timestamp */}
                       <div
                         className={`flex items-center justify-end gap-1 mt-1 text-[10px] font-mono tabular-nums ${
-                          isMe ? "text-blue-100/90" : "text-slate-400"
+                          isMe ? "text-primary-fg-100/90" : "text-fg-subtle"
                         }`}
                       >
                         <span>{formatTimestamp(msg.timestamp)}</span>
-                        {isMe && <CheckCheck className="w-3.5 h-3.5 text-blue-200" />}
+                        {isMe && <CheckCheck className="w-3.5 h-3.5 text-primary-fg-200" />}
                       </div>
                     </div>
 
@@ -617,7 +617,7 @@ export default function PatientMessagesScreen() {
                         <button
                           type="button"
                           onClick={() => setReplyingTo(msg)}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-200/60 rounded-lg transition-opacity cursor-pointer shrink-0"
+                          className="opacity-0 group-hover:opacity-100 p-1.5 text-fg-subtle hover:text-fg-soft hover:bg-surface-strong/60 rounded-lg transition-opacity cursor-pointer shrink-0"
                         >
                           <Reply className="w-3.5 h-3.5" />
                         </button>
@@ -631,13 +631,13 @@ export default function PatientMessagesScreen() {
             {/* Care Bot Typing Animation */}
             {isBotTyping && (
               <div className="flex items-start gap-3 justify-start animate-in fade-in duration-150">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0 mt-0.5 shadow-2xs">
-                  <Bot className="w-4 h-4 text-blue-600" />
+                <div className="w-8 h-8 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0 mt-0.5 shadow-2xs">
+                  <Bot className="w-4 h-4 text-primary-fg-600" />
                 </div>
-                <div className="bg-white border border-gray-200 rounded-2xl px-4 py-3 shadow-2xs flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+                <div className="bg-surface border border-line-alt rounded-2xl px-4 py-3 shadow-2xs flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-bounce" style={{ animationDelay: "300ms" }} />
                 </div>
               </div>
             )}
@@ -649,20 +649,20 @@ export default function PatientMessagesScreen() {
           <div className="max-w-[760px] mx-auto w-full space-y-2">
             {/* Floating Reply Quote Strip */}
             {replyingTo && (
-              <div className="flex items-center justify-between p-2 px-3 bg-white/95 backdrop-blur-xs border border-slate-200/90 rounded-xl text-xs shadow-xs animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="flex items-center justify-between p-2 px-3 bg-surface/95 backdrop-blur-xs border border-line/90 rounded-xl text-xs shadow-xs animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Reply className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                  <Reply className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                   <div className="min-w-0">
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-fg-soft">
                       Replying to {replyingTo.senderName || activeChat.contactName}:
                     </span>{" "}
-                    <span className="text-slate-500 truncate italic">"{replyingTo.text}"</span>
+                    <span className="text-fg-muted truncate italic">"{replyingTo.text}"</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setReplyingTo(null)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                  className="p-1 text-fg-subtle hover:text-fg-secondary rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -671,18 +671,18 @@ export default function PatientMessagesScreen() {
 
             {/* Floating Attached File Strip */}
             {attachedFile && (
-              <div className="flex items-center justify-between p-2 px-3 bg-blue-50/90 border border-blue-200/90 rounded-xl text-xs shadow-xs animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="flex items-center justify-between p-2 px-3 bg-primary-50/90 border border-primary-200/90 rounded-xl text-xs shadow-xs animate-in fade-in slide-in-from-bottom-2 duration-150">
                 <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                  <FileText className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                   <div className="min-w-0">
-                    <span className="font-bold text-slate-900 truncate block">{attachedFile.name}</span>
-                    <span className="text-[10px] text-slate-500 font-mono tabular-nums">{attachedFile.size}</span>
+                    <span className="font-bold text-fg truncate block">{attachedFile.name}</span>
+                    <span className="text-[10px] text-fg-muted font-mono tabular-nums">{attachedFile.size}</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setAttachedFile(null)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+                  className="p-1 text-fg-subtle hover:text-fg-secondary rounded-lg transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -690,22 +690,22 @@ export default function PatientMessagesScreen() {
             )}
 
             {/* Rounded Floating Input Bar with Shadow */}
-            <div className="flex items-center gap-2 bg-white border border-slate-200/90 rounded-2xl p-1.5 pl-2.5 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center gap-2 bg-surface border border-line/90 rounded-2xl p-1.5 pl-2.5 shadow-sm hover:shadow-md transition-shadow">
               {/* Plus Menu Trigger */}
               <div className="relative" ref={plusMenuRef}>
                 <Tooltip content="Quick Care Actions">
                   <button
                     type="button"
                     onClick={() => setIsPlusMenuOpen((prev) => !prev)}
-                    className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-xl bg-surface-subtle hover:bg-surface-muted text-fg-tertiary flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
                 </Tooltip>
 
                 {isPlusMenuOpen && (
-                  <div className="absolute bottom-full mb-2 left-0 w-64 bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 py-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100">
-                    <div className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-gray-100">
+                  <div className="absolute bottom-full mb-2 left-0 w-64 bg-surface border border-line/90 rounded-2xl shadow-xl z-50 py-1.5 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100">
+                    <div className="px-3.5 py-1.5 text-[10px] font-bold text-fg-subtle uppercase tracking-wider border-b border-line-subtle-alt">
                       Quick Patient Inquiries
                     </div>
                     {CARE_BOT_SHORTCUTS.map((sc) => {
@@ -715,9 +715,9 @@ export default function PatientMessagesScreen() {
                           key={sc.id}
                           type="button"
                           onClick={() => handleOptionClick(sc.inquiry)}
-                          className="w-full text-left px-3.5 py-2 flex items-center gap-2.5 hover:bg-slate-50 text-slate-800 transition-colors cursor-pointer"
+                          className="w-full text-left px-3.5 py-2 flex items-center gap-2.5 hover:bg-surface-subtle text-fg-soft transition-colors cursor-pointer"
                         >
-                          <Icon className="w-3.5 h-3.5 text-slate-500" />
+                          <Icon className="w-3.5 h-3.5 text-fg-muted" />
                           <span>{sc.label}</span>
                         </button>
                       );
@@ -731,7 +731,7 @@ export default function PatientMessagesScreen() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-xl bg-surface-subtle hover:bg-surface-muted text-fg-tertiary flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Paperclip className="w-4 h-4" />
                 </button>
@@ -749,7 +749,7 @@ export default function PatientMessagesScreen() {
                   }
                 }}
                 placeholder={`Message ${activeChat.contactName}...`}
-                className="flex-1 text-xs sm:text-sm p-1.5 px-2 bg-transparent focus:outline-none resize-none text-slate-900 leading-normal placeholder:text-slate-400"
+                className="flex-1 text-xs sm:text-sm p-1.5 px-2 bg-transparent focus:outline-none resize-none text-fg leading-normal placeholder:text-fg-subtle"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               />
 
@@ -758,7 +758,7 @@ export default function PatientMessagesScreen() {
                 type="button"
                 onClick={() => handleSend()}
                 disabled={!inputText.trim() && !attachedFile}
-                className="w-9 h-9 bg-[#1E293B] hover:bg-slate-900 disabled:opacity-30 text-white rounded-xl shadow-xs transition-all flex items-center justify-center cursor-pointer shrink-0"
+                className="w-9 h-9 bg-emphasis-soft-alt3 hover:bg-emphasis disabled:opacity-30 text-fg-on-emphasis rounded-xl shadow-xs transition-all flex items-center justify-center cursor-pointer shrink-0"
                 aria-label="Send message"
               >
                 <Send className="w-4 h-4" />

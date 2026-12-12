@@ -66,7 +66,7 @@ function InfoTip({ text }: { text: string }) {
         tabIndex={0}
         role="button"
         aria-label={text}
-        className="inline-flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus:text-slate-600 cursor-help transition-colors ml-1.5"
+        className="inline-flex items-center text-fg-subtle hover:text-fg-muted focus:outline-none focus:text-fg-muted cursor-help transition-colors ml-1.5"
       >
         <Info className="w-3.5 h-3.5" />
       </span>
@@ -90,23 +90,23 @@ function AccordionSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border border-slate-200 rounded-lg bg-white">
+    <div className="border border-line rounded-lg bg-surface">
       <button
         type="button"
         onClick={onToggle}
-        className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+        className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
           isOpen ? "rounded-t-lg" : "rounded-lg"
         }`}
       >
-        <span className="text-sm font-bold text-slate-900">
+        <span className="text-sm font-bold text-fg">
           {index}. {title}
         </span>
         <div className="flex items-center gap-2">
           {isValid && <Check className="w-4 h-4 text-emerald-600" />}
-          {isOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+          {isOpen ? <ChevronUp className="w-4 h-4 text-fg-subtle" /> : <ChevronDown className="w-4 h-4 text-fg-subtle" />}
         </div>
       </button>
-      {isOpen && <div className="px-4 py-4 border-t border-slate-100 space-y-4">{children}</div>}
+      {isOpen && <div className="px-4 py-4 border-t border-line-subtle space-y-4">{children}</div>}
     </div>
   );
 }
@@ -123,14 +123,14 @@ function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-      <label className="flex items-center text-[13px] font-medium text-slate-700 cursor-pointer">
+    <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+      <label className="flex items-center text-[13px] font-medium text-fg-secondary cursor-pointer">
         <span>{label}</span>
         <InfoTip text={tip} />
       </label>
       <label className="relative inline-flex items-center cursor-pointer">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only peer" />
-        <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900"></div>
+        <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900"></div>
       </label>
     </div>
   );
@@ -139,9 +139,9 @@ function ToggleRow({
 type PromptField = "greeting" | "systemPrompt" | "signOff";
 
 const inputClass =
-  "w-full h-10 px-3 py-2 text-sm rounded-lg border bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors";
+  "w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors";
 const textareaClass =
-  "w-full p-3 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-y";
+  "w-full p-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-y";
 
 export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelete, isAdminMode = false, scopingRules = [], onScopingRulesChange }: CallAgentDrawerProps) {
   const isEditing = Boolean(rule);
@@ -376,7 +376,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
   const renderPromptField = (field: PromptField, label: string, tip: string, placeholder: string, rows: number) => (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="flex items-center text-[13px] font-medium text-slate-700">
+        <label className="flex items-center text-[13px] font-medium text-fg-secondary">
           <span>{label}</span>
           <InfoTip text={tip} />
         </label>
@@ -386,7 +386,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
             setActiveVariableTarget({ type: "prompt", field });
             setVariableModalOpen(true);
           }}
-          className="text-xs font-medium text-slate-500 hover:text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="text-xs font-medium text-fg-muted hover:text-fg-secondary flex items-center gap-1.5 transition-colors cursor-pointer"
           title="Select and insert field placeholder variables"
         >
           <Sparkles className="w-3 h-3" />
@@ -435,7 +435,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg text-fg-muted hover:bg-surface-muted border border-line transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -456,7 +456,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
         {/* ── 1. NAME ── */}
         <AccordionSection index={1} title="Name" isOpen={openSection === 1} isValid={isSection1Valid} onToggle={() => toggleSection(1)}>
           <div>
-            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+            <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Agent name</span>
               <span className="text-red-500 ml-0.5">*</span>
               <InfoTip text="Shown in the agent list and in call history." />
@@ -469,13 +469,13 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                 if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
               }}
               placeholder="e.g. Inbound receptionist"
-              className={`${inputClass} ${errors.name ? "border-red-400 bg-red-50/20" : "border-slate-200 text-slate-900"}`}
+              className={`${inputClass} ${errors.name ? "border-red-400 bg-red-50/20" : "border-line text-fg"}`}
             />
             {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
           </div>
 
           <div>
-            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+            <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Description</span>
               <InfoTip text="Optional description describing the role and purpose of this agent." />
             </label>
@@ -484,12 +484,12 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Answers incoming calls and books appointments"
-              className="w-full p-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+              className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
             />
           </div>
 
           <div>
-            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+            <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Call Direction</span>
               <span className="text-red-500 ml-0.5">*</span>
               <InfoTip text="Outbound agents place calls. Inbound agents answer calls to their phone numbers." />
@@ -509,7 +509,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
           </div>
 
           <div>
-            <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+            <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Phone Number(s)</span>
               <InfoTip
                 text={
@@ -520,7 +520,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               />
             </label>
             {isAdminMode ? (
-              <p className="text-xs text-slate-500">Numbers are added by the client.</p>
+              <p className="text-xs text-fg-muted">Numbers are added by the client.</p>
             ) : direction ? (
               <MultiSelectNumberDropdown
                 key={direction}
@@ -534,7 +534,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                 emptyText={`No ${direction} numbers found in Telephony.`}
               />
             ) : (
-              <div className="h-10 px-3 flex items-center text-sm rounded-lg border border-dashed border-slate-200 text-slate-400 bg-slate-50/50">
+              <div className="h-10 px-3 flex items-center text-sm rounded-lg border border-dashed border-line text-fg-subtle bg-surface-subtle/50">
                 Select a call direction first
               </div>
             )}
@@ -641,14 +641,14 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
           />
           {useKb && (
             <div className="relative">
-              <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+              <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                 <span>Knowledge base</span>
                 <InfoTip text="Choose the knowledge base sources this agent can use." />
               </label>
               <button
                 type="button"
                 onClick={() => setShowKbDropdown((v) => !v)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 flex items-center justify-between gap-2 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg flex items-center justify-between gap-2 hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
               >
                 <span className="truncate">
                   {kbIds.length === 0
@@ -657,14 +657,14 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                       ? kbSources.find((k: any) => k.id === kbIds[0])?.name || "1 source selected"
                       : `${kbIds.length} sources selected`}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${showKbDropdown ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${showKbDropdown ? "rotate-180" : ""}`} />
               </button>
               {showKbDropdown && (
                 <>
                   <div className="fixed inset-0 z-20" onClick={() => setShowKbDropdown(false)} />
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-1.5 space-y-0.5 max-h-56 overflow-y-auto">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-30 p-1.5 space-y-0.5 max-h-56 overflow-y-auto">
                     {kbSources.length === 0 ? (
-                      <div className="p-3 text-center text-xs text-slate-400">No knowledge base sources found.</div>
+                      <div className="p-3 text-center text-xs text-fg-subtle">No knowledge base sources found.</div>
                     ) : (
                       kbSources.map((src: any) => {
                         const isChecked = kbIds.includes(src.id);
@@ -676,13 +676,13 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                               setKbIds((prev) => (prev.includes(src.id) ? prev.filter((id) => id !== src.id) : [...prev, src.id]))
                             }
                             className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                              isChecked ? "bg-slate-100 text-slate-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                              isChecked ? "bg-surface-muted text-fg font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
                           >
                             <span className="truncate">{src.name}</span>
                             <span
                               className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                                isChecked ? "bg-[#1456f0] border-[#1456f0] text-white" : "border-slate-300 bg-white"
+                                isChecked ? "bg-[#1456f0] border-[#1456f0] text-white" : "border-line-strong bg-surface"
                               }`}
                             >
                               {isChecked && <Check className="w-3 h-3" />}
@@ -700,12 +700,12 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
 
         {/* ── 6. CRM SETTINGS ── */}
         <AccordionSection index={6} title="CRM Settings" isOpen={openSection === 6} isValid={isSection6Valid} onToggle={() => toggleSection(6)}>
-          {!direction && <p className="text-xs text-slate-500">Select a call direction in section 1 to see CRM settings.</p>}
+          {!direction && <p className="text-xs text-fg-muted">Select a call direction in section 1 to see CRM settings.</p>}
 
           {direction === "inbound" && (
             <>
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Create contact</span>
                   <InfoTip text="Creates a contact from the caller's number if no existing contact matches." />
                 </label>
@@ -724,7 +724,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                 />
               </div>
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Contact type</span>
                   {crm.create_contact_enabled && <span className="text-red-500 ml-0.5">*</span>}
                   <InfoTip text="Type assigned to newly created contacts." />
@@ -749,7 +749,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
           {direction && (
             <>
               <div>
-                <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Default process and stage</span>
                   <InfoTip text="Used when no process is mapped for the caller." />
                 </label>

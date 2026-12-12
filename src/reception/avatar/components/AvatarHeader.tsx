@@ -47,40 +47,40 @@ export const AvatarHeader: React.FC<AvatarHeaderProps> = ({
   }, []);
 
   return (
-    <header className="w-full bg-slate-900/80 border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between backdrop-blur-md z-40">
+    <header className="w-full bg-emphasis/80 border-b border-emphasis-soft/80 px-4 sm:px-8 py-3.5 flex items-center justify-between backdrop-blur-md z-40">
       {/* Clinic Logo & Brand */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 border border-blue-400/30">
-          <Activity className="w-5 h-5 text-white" />
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-600 to-accent-indigo-500 flex items-center justify-center shadow-lg shadow-primary-500/20 border border-primary-400/30">
+          <Activity className="w-5 h-5 text-fg-on-emphasis" />
         </div>
         <div>
-          <h1 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2 font-['Outfit']">
+          <h1 className="text-sm sm:text-base font-bold text-fg-on-emphasis tracking-tight flex items-center gap-2 font-['Outfit']">
             {clinicName}
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30 font-medium">
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary-500/20 text-primary-fg-400 border border-primary-500/30 font-medium">
               AI Receptionist
             </span>
           </h1>
-          <p className="text-xs text-slate-400 hidden sm:block">AI Virtual Concierge</p>
+          <p className="text-xs text-fg-subtle hidden sm:block">AI Virtual Concierge</p>
         </div>
       </div>
 
       {/* Center / Right controls */}
       <div className="flex items-center gap-3 sm:gap-4">
         {/* Live Clock */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-slate-300 text-xs font-medium">
-          <Clock className="w-3.5 h-3.5 text-blue-400" />
+        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emphasis-soft/80 border border-emphasis-muted/60 text-fg-faint text-xs font-medium">
+          <Clock className="w-3.5 h-3.5 text-primary-fg-400" />
           <span>{currentDate}</span>
-          <span className="text-slate-500">|</span>
-          <span className="font-bold text-white">{currentTime}</span>
+          <span className="text-fg-muted">|</span>
+          <span className="font-bold text-fg-on-emphasis">{currentTime}</span>
         </div>
 
         {/* 60s Inactivity Countdown Warning */}
         {inactivityRemainingSeconds !== null && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-amber-300 text-xs font-semibold animate-pulse">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-warning-950/40 border border-warning-500/30 text-warning-fg-300 text-xs font-semibold animate-pulse">
             <span>Reset in {inactivityRemainingSeconds}s</span>
             <button
               onClick={onResetSession}
-              className="p-1 hover:bg-amber-500/20 rounded-md transition-colors"
+              className="p-1 hover:bg-warning-500/20 rounded-md transition-colors"
               title="Reset session now"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -89,8 +89,8 @@ export const AvatarHeader: React.FC<AvatarHeaderProps> = ({
         )}
 
         {/* Language Selector */}
-        <div className="flex items-center gap-1 bg-slate-800/80 border border-slate-700/60 rounded-xl p-1 text-xs">
-          <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 hidden sm:inline" />
+        <div className="flex items-center gap-1 bg-emphasis-soft/80 border border-emphasis-muted/60 rounded-xl p-1 text-xs">
+          <Globe className="w-3.5 h-3.5 text-fg-subtle ml-1.5 hidden sm:inline" />
           {[
             { code: 'en', label: 'EN' },
             { code: 'hi', label: 'हिन्दी' },
@@ -101,8 +101,8 @@ export const AvatarHeader: React.FC<AvatarHeaderProps> = ({
               onClick={() => onLanguageChange(lang.code)}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 currentLanguage === lang.code
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-primary-600 text-fg-on-emphasis shadow-sm'
+                  : 'text-fg-subtle hover:text-fg-on-emphasis-muted'
               }`}
             >
               {lang.label}
@@ -114,7 +114,7 @@ export const AvatarHeader: React.FC<AvatarHeaderProps> = ({
         {inactivityRemainingSeconds === null && (
           <button
             onClick={onResetSession}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/60 text-slate-300 hover:text-white text-xs font-semibold transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emphasis-soft/80 hover:bg-emphasis-muted border border-emphasis-muted/60 text-fg-faint hover:text-fg-on-emphasis text-xs font-semibold transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Start Over</span>

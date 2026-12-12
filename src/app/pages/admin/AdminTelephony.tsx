@@ -354,7 +354,7 @@ export default function AdminTelephony() {
       key: "number",
       header: "NUMBER",
       render: (row) => (
-        <span className="font-mono font-bold text-gray-900 text-xs tabular-nums whitespace-nowrap">
+        <span className="font-mono font-bold text-fg-alt text-xs tabular-nums whitespace-nowrap">
           {row.number}
         </span>
       ),
@@ -364,7 +364,7 @@ export default function AdminTelephony() {
       header: "COUNTRY",
       width: "80px",
       render: (row) => (
-        <span className="text-xs font-semibold text-slate-700 uppercase">
+        <span className="text-xs font-semibold text-fg-secondary uppercase">
           {row.country}
         </span>
       ),
@@ -373,7 +373,7 @@ export default function AdminTelephony() {
       key: "provider",
       header: "PROVIDER",
       render: (row) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-muted text-fg-secondary border border-line/80">
           {row.provider}
         </span>
       ),
@@ -383,7 +383,7 @@ export default function AdminTelephony() {
       header: "ORG ID",
       width: "110px",
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
+        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
           {row.assignedOrgCode || "—"}
         </span>
       ),
@@ -393,7 +393,7 @@ export default function AdminTelephony() {
       header: "ORGANIZATION",
       render: (row) => (
         <span
-          className="text-xs font-medium text-gray-900 truncate max-w-[170px] block"
+          className="text-xs font-medium text-fg-alt truncate max-w-[170px] block"
           title={row.assignedOrgName || "Unassigned"}
         >
           {row.assignedOrgName || "—"}
@@ -413,14 +413,14 @@ export default function AdminTelephony() {
             {visible.map((c) => (
               <span
                 key={c}
-                className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60 font-mono text-[10px] font-bold"
+                className="px-1.5 py-0.5 rounded bg-primary-50 text-primary-fg-700 border border-primary-200/60 font-mono text-[10px] font-bold"
               >
                 {c}
               </span>
             ))}
             {overflow > 0 && (
               <Tooltip text={`Target countries: ${countries.join(", ")}`}>
-                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono text-[10px] font-bold cursor-help">
+                <span className="px-1.5 py-0.5 rounded bg-surface-muted text-fg-tertiary border border-line font-mono text-[10px] font-bold cursor-help">
                   +{overflow}
                 </span>
               </Tooltip>
@@ -434,7 +434,7 @@ export default function AdminTelephony() {
   const numberRowActions: TableRowAction<PhoneNumberItem>[] = [
     {
       label: "Assign Organization",
-      icon: <Building2 className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Building2 className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => {
         setNumberToAssign(item);
         setTargetOrgId(item.assignedOrgId || organizations[0]?.id || "");
@@ -442,7 +442,7 @@ export default function AdminTelephony() {
     },
     {
       label: "Edit Target Countries",
-      icon: <Globe className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <Globe className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       onClick: (item) => {
         setNumberForTargetCountries(item);
         setSelectedCountries(item.targetCountries || [item.country]);
@@ -450,13 +450,13 @@ export default function AdminTelephony() {
     },
     {
       label: "Release Number",
-      icon: <X className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <X className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       onClick: (item) => handleReleaseNumber(item),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       {/* ── Top Bar Header ── */}
       <PageHeader
         title="Telephony"
@@ -492,13 +492,13 @@ export default function AdminTelephony() {
                 <select
                   value={activeTab}
                   onChange={(e) => setTab(e.target.value as "providers" | "numbers")}
-                  className="h-[34px] px-3 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
+                  className="h-[34px] px-3 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-bold text-fg focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="providers">Providers</option>
                   <option value="numbers">Numbers</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Numbers filters only on numbers tab with compact widths */}
@@ -509,7 +509,7 @@ export default function AdminTelephony() {
                     <select
                       value={providerFilter}
                       onChange={(e) => setProviderFilter(e.target.value)}
-                      className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                      className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                     >
                       <option value="all">All Providers</option>
                       <option value="Twilio">Twilio</option>
@@ -517,7 +517,7 @@ export default function AdminTelephony() {
                       <option value="Plivo">Plivo</option>
                       <option value="Telnyx">Telnyx</option>
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
                   {/* Organization filter */}
@@ -525,7 +525,7 @@ export default function AdminTelephony() {
                     <select
                       value={orgFilter}
                       onChange={(e) => setOrgFilter(e.target.value)}
-                      className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors truncate"
+                      className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors truncate"
                     >
                       <option value="all">All Organizations</option>
                       <option value="unassigned">Unassigned Only</option>
@@ -535,7 +535,7 @@ export default function AdminTelephony() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
 
                   {/* Country filter */}
@@ -543,7 +543,7 @@ export default function AdminTelephony() {
                     <select
                       value={countryFilter}
                       onChange={(e) => setCountryFilter(e.target.value)}
-                      className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
+                      className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
                     >
                       <option value="all">All Countries</option>
                       {uniqueCountries.map((c) => (
@@ -552,7 +552,7 @@ export default function AdminTelephony() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 </>
               )}
@@ -580,23 +580,23 @@ export default function AdminTelephony() {
                 return (
                   <div
                     key={prov.id}
-                    className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-slate-300 transition-all"
+                    className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-line-strong transition-all"
                   >
                     <div className="space-y-4">
                       {/* 1. Header: Name with Initials Avatar & Numbers in Use */}
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
                             {prov.name.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
                             <h3
-                              className="text-base font-bold text-slate-900 leading-tight"
+                              className="text-base font-bold text-fg leading-tight"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               {prov.name}
                             </h3>
-                            <div className="text-xs text-slate-500 font-medium">
+                            <div className="text-xs text-fg-muted font-medium">
                               {prov.numbersCount} {prov.numbersCount === 1 ? "number" : "numbers"} in use
                             </div>
                           </div>
@@ -607,10 +607,10 @@ export default function AdminTelephony() {
                           <div
                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                               dueInfo.isOverdue
-                                ? "bg-rose-50 text-rose-700 border-rose-200"
+                                ? "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200"
                                 : dueInfo.isWarning
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : "bg-slate-50 text-slate-600 border-slate-200"
+                                ? "bg-warning-50 text-warning-fg-800 border-warning-200"
+                                : "bg-surface-subtle text-fg-tertiary border-line"
                             }`}
                           >
                             <Calendar className="w-3 h-3 shrink-0" />
@@ -622,38 +622,38 @@ export default function AdminTelephony() {
                       {/* 2. SIP Trunk Credentials: LiveKit & Dograh Blocks */}
                       <div className="space-y-3 pt-1">
                         {/* LiveKit Block */}
-                        <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        <div className="bg-surface-subtle/80 rounded-xl p-3 border border-line/70 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-fg-tertiary">
                             <span>LiveKit SIP Trunk</span>
-                            <span className="text-[10px] font-semibold text-slate-400 lowercase">voice engine</span>
+                            <span className="text-[10px] font-semibold text-fg-subtle lowercase">voice engine</span>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            <div className="bg-white rounded-lg px-2.5 py-1.5 border border-slate-200 flex items-center justify-between min-w-0">
+                            <div className="bg-surface rounded-lg px-2.5 py-1.5 border border-line flex items-center justify-between min-w-0">
                               <div className="min-w-0 pr-1">
-                                <span className="text-[10px] font-bold text-slate-400 block uppercase">Username</span>
-                                <span className="font-mono text-slate-800 truncate block text-[11px]">
+                                <span className="text-[10px] font-bold text-fg-subtle block uppercase">Username</span>
+                                <span className="font-mono text-fg-soft truncate block text-[11px]">
                                   {prov.livekitCredentials?.username || `sip_livekit_${prov.name.toLowerCase()}_trunk`}
                                 </span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleCopy(prov.livekitCredentials?.username || `sip_livekit_${prov.name.toLowerCase()}_trunk`, `${prov.name} LiveKit User`)}
-                                className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer shrink-0"
+                                className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer shrink-0"
                                 title="Copy Username"
                               >
                                 {copiedKey === `${prov.name} LiveKit User` ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <Check className="w-3.5 h-3.5 text-success-fg-600" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
                               </button>
                             </div>
 
-                            <div className="bg-white rounded-lg px-2.5 py-1.5 border border-slate-200 flex items-center justify-between min-w-0">
+                            <div className="bg-surface rounded-lg px-2.5 py-1.5 border border-line flex items-center justify-between min-w-0">
                               <div className="min-w-0 pr-1">
-                                <span className="text-[10px] font-bold text-slate-400 block uppercase">Secret</span>
-                                <span className="font-mono text-slate-800 truncate block text-[11px]">
+                                <span className="text-[10px] font-bold text-fg-subtle block uppercase">Secret</span>
+                                <span className="font-mono text-fg-soft truncate block text-[11px]">
                                   {isLkRevealed ? lkSecret : "••••••••••••••••"}
                                 </span>
                               </div>
@@ -661,7 +661,7 @@ export default function AdminTelephony() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleSecret(prov, "LiveKit")}
-                                  className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                                  className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer"
                                   title={isLkRevealed ? "Hide Secret" : "Reveal Secret"}
                                 >
                                   {isLkRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -670,11 +670,11 @@ export default function AdminTelephony() {
                                   <button
                                     type="button"
                                     onClick={() => handleCopy(lkSecret, `${prov.name} LiveKit Secret`)}
-                                    className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                                    className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer"
                                     title="Copy Secret"
                                   >
                                     {copiedKey === `${prov.name} LiveKit Secret` ? (
-                                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                      <Check className="w-3.5 h-3.5 text-success-fg-600" />
                                     ) : (
                                       <Copy className="w-3.5 h-3.5" />
                                     )}
@@ -686,38 +686,38 @@ export default function AdminTelephony() {
                         </div>
 
                         {/* Dograh Block */}
-                        <div className="bg-slate-50/80 rounded-xl p-3 border border-slate-200/70 space-y-2">
-                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                        <div className="bg-surface-subtle/80 rounded-xl p-3 border border-line/70 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-fg-tertiary">
                             <span>Dograh SIP Trunk</span>
-                            <span className="text-[10px] font-semibold text-slate-400 lowercase">media gateway</span>
+                            <span className="text-[10px] font-semibold text-fg-subtle lowercase">media gateway</span>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                            <div className="bg-white rounded-lg px-2.5 py-1.5 border border-slate-200 flex items-center justify-between min-w-0">
+                            <div className="bg-surface rounded-lg px-2.5 py-1.5 border border-line flex items-center justify-between min-w-0">
                               <div className="min-w-0 pr-1">
-                                <span className="text-[10px] font-bold text-slate-400 block uppercase">Username</span>
-                                <span className="font-mono text-slate-800 truncate block text-[11px]">
+                                <span className="text-[10px] font-bold text-fg-subtle block uppercase">Username</span>
+                                <span className="font-mono text-fg-soft truncate block text-[11px]">
                                   {prov.dograhCredentials?.username || `sip_dograh_${prov.name.toLowerCase()}_gw`}
                                 </span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleCopy(prov.dograhCredentials?.username || `sip_dograh_${prov.name.toLowerCase()}_gw`, `${prov.name} Dograh User`)}
-                                className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer shrink-0"
+                                className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer shrink-0"
                                 title="Copy Username"
                               >
                                 {copiedKey === `${prov.name} Dograh User` ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                  <Check className="w-3.5 h-3.5 text-success-fg-600" />
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
                               </button>
                             </div>
 
-                            <div className="bg-white rounded-lg px-2.5 py-1.5 border border-slate-200 flex items-center justify-between min-w-0">
+                            <div className="bg-surface rounded-lg px-2.5 py-1.5 border border-line flex items-center justify-between min-w-0">
                               <div className="min-w-0 pr-1">
-                                <span className="text-[10px] font-bold text-slate-400 block uppercase">Secret</span>
-                                <span className="font-mono text-slate-800 truncate block text-[11px]">
+                                <span className="text-[10px] font-bold text-fg-subtle block uppercase">Secret</span>
+                                <span className="font-mono text-fg-soft truncate block text-[11px]">
                                   {isDgrRevealed ? dgrSecret : "••••••••••••••••"}
                                 </span>
                               </div>
@@ -725,7 +725,7 @@ export default function AdminTelephony() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleSecret(prov, "Dograh")}
-                                  className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                                  className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer"
                                   title={isDgrRevealed ? "Hide Secret" : "Reveal Secret"}
                                 >
                                   {isDgrRevealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -734,11 +734,11 @@ export default function AdminTelephony() {
                                   <button
                                     type="button"
                                     onClick={() => handleCopy(dgrSecret, `${prov.name} Dograh Secret`)}
-                                    className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                                    className="text-fg-subtle hover:text-fg-secondary p-1 cursor-pointer"
                                     title="Copy Secret"
                                   >
                                     {copiedKey === `${prov.name} Dograh Secret` ? (
-                                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                      <Check className="w-3.5 h-3.5 text-success-fg-600" />
                                     ) : (
                                       <Copy className="w-3.5 h-3.5" />
                                     )}
@@ -791,13 +791,13 @@ export default function AdminTelephony() {
         {configuringProvider && (
           <form onSubmit={handleSaveConfigure} className="space-y-5">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label className="text-xs font-semibold text-fg-secondary block mb-1">
                 Provider Name
               </label>
               <select
                 value={editProviderName}
                 onChange={(e) => setEditProviderName(e.target.value as TelephonyProviderName)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none focus:ring-1 focus:ring-line-stronger"
               >
                 <option value="Twilio">Twilio</option>
                 <option value="Exotel">Exotel</option>
@@ -806,12 +806,12 @@ export default function AdminTelephony() {
               </select>
             </div>
 
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+            <div className="p-3.5 bg-surface-subtle rounded-xl border border-line/80 space-y-3">
+              <div className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                 LiveKit SIP Trunk Credentials
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                   SIP Username
                 </label>
                 <input
@@ -819,11 +819,11 @@ export default function AdminTelephony() {
                   value={editLkUser}
                   onChange={(e) => setEditLkUser(e.target.value)}
                   placeholder="e.g. sip_livekit_trunk"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                   SIP Secret
                 </label>
                 <input
@@ -831,17 +831,17 @@ export default function AdminTelephony() {
                   value={editLkSecret}
                   onChange={(e) => setEditLkSecret(e.target.value)}
                   placeholder="e.g. lk_sec_..."
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                 />
               </div>
             </div>
 
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+            <div className="p-3.5 bg-surface-subtle rounded-xl border border-line/80 space-y-3">
+              <div className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                 Dograh SIP Trunk Credentials
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                   SIP Username
                 </label>
                 <input
@@ -849,11 +849,11 @@ export default function AdminTelephony() {
                   value={editDgrUser}
                   onChange={(e) => setEditDgrUser(e.target.value)}
                   placeholder="e.g. sip_dograh_core"
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                 />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                   SIP Secret
                 </label>
                 <input
@@ -861,37 +861,37 @@ export default function AdminTelephony() {
                   value={editDgrSecret}
                   onChange={(e) => setEditDgrSecret(e.target.value)}
                   placeholder="e.g. dgr_sec_..."
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label className="text-xs font-semibold text-fg-secondary block mb-1">
                 Subscription Due Date
               </label>
               <input
                 type="date"
                 value={editDueDate}
                 onChange={(e) => setEditDueDate(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-fg-subtle mt-1">
                 A warning badge is rendered if renewal is due within 7 days or overdue.
               </p>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+            <div className="pt-4 border-t border-line flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfiguringProvider(null)}
-                className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-slate-900 hover:bg-black rounded-xl text-xs font-semibold text-white cursor-pointer shadow-xs"
+                className="px-4 py-2 bg-emphasis hover:bg-scrim rounded-xl text-xs font-semibold text-fg-on-emphasis cursor-pointer shadow-xs"
               >
                 Save Configuration
               </button>
@@ -912,13 +912,13 @@ export default function AdminTelephony() {
       >
         <form onSubmit={handleSaveNewProvider} className="space-y-5">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Carrier Provider
             </label>
             <select
               value={newProvName}
               onChange={(e) => setNewProvName(e.target.value as TelephonyProviderName)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
             >
               <option value="Twilio">Twilio</option>
               <option value="Exotel">Exotel</option>
@@ -927,12 +927,12 @@ export default function AdminTelephony() {
             </select>
           </div>
 
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          <div className="p-3.5 bg-surface-subtle rounded-xl border border-line/80 space-y-3">
+            <div className="text-xs font-bold text-fg-soft uppercase tracking-wider">
               LiveKit SIP Credentials
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                 SIP Username
               </label>
               <input
@@ -941,11 +941,11 @@ export default function AdminTelephony() {
                 value={newLkUser}
                 onChange={(e) => setNewLkUser(e.target.value)}
                 placeholder="e.g. sip_livekit_username"
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                 SIP Secret
               </label>
               <input
@@ -954,17 +954,17 @@ export default function AdminTelephony() {
                 value={newLkSecret}
                 onChange={(e) => setNewLkSecret(e.target.value)}
                 placeholder="e.g. lk_sec_..."
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
               />
             </div>
           </div>
 
-          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+          <div className="p-3.5 bg-surface-subtle rounded-xl border border-line/80 space-y-3">
+            <div className="text-xs font-bold text-fg-soft uppercase tracking-wider">
               Dograh SIP Credentials
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                 SIP Username
               </label>
               <input
@@ -973,11 +973,11 @@ export default function AdminTelephony() {
                 value={newDgrUser}
                 onChange={(e) => setNewDgrUser(e.target.value)}
                 placeholder="e.g. sip_dograh_username"
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                 SIP Secret
               </label>
               <input
@@ -986,13 +986,13 @@ export default function AdminTelephony() {
                 value={newDgrSecret}
                 onChange={(e) => setNewDgrSecret(e.target.value)}
                 placeholder="e.g. dgr_sec_..."
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Subscription Due Date
             </label>
             <input
@@ -1000,21 +1000,21 @@ export default function AdminTelephony() {
               required
               value={newDueDate}
               onChange={(e) => setNewDueDate(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
             />
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsAddProviderOpen(false)}
-              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-slate-900 hover:bg-black rounded-xl text-xs font-semibold text-white cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-emphasis hover:bg-scrim rounded-xl text-xs font-semibold text-fg-on-emphasis cursor-pointer shadow-xs"
             >
               Add Provider
             </button>
@@ -1032,18 +1032,18 @@ export default function AdminTelephony() {
         maxWidth="md"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600">
-            Assign <span className="font-mono font-bold text-slate-900">{numberToAssign?.number}</span> ({numberToAssign?.provider}) to a tenant workspace.
+          <p className="text-xs text-fg-tertiary">
+            Assign <span className="font-mono font-bold text-fg">{numberToAssign?.number}</span> ({numberToAssign?.provider}) to a tenant workspace.
           </p>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Target Organization
             </label>
             <select
               value={targetOrgId}
               onChange={(e) => setTargetOrgId(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
             >
               {organizations.map((org) => (
                 <option key={org.id} value={org.id}>
@@ -1053,18 +1053,18 @@ export default function AdminTelephony() {
             </select>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setNumberToAssign(null)}
-              className="px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmAssignment}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Confirm Assignment
             </button>
@@ -1082,9 +1082,9 @@ export default function AdminTelephony() {
         maxWidth="md"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-fg-tertiary">
             Select the destination countries allowed for outbound and inbound routing on{" "}
-            <span className="font-mono font-bold text-slate-900">{numberForTargetCountries?.number}</span>.
+            <span className="font-mono font-bold text-fg">{numberForTargetCountries?.number}</span>.
           </p>
 
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
@@ -1101,29 +1101,29 @@ export default function AdminTelephony() {
                   }}
                   className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
                     isSelected
-                      ? "bg-blue-50 border-blue-300 text-blue-800"
-                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 border-primary-300 text-primary-fg-800"
+                      : "bg-surface border-line text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <span className="font-mono">{c}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                 </button>
               );
             })}
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <div className="pt-3 border-t border-line flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setNumberForTargetCountries(null)}
-              className="px-3.5 py-1.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmTargetCountries}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
+              className="px-3.5 py-1.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold cursor-pointer shadow-xs"
             >
               Save Countries
             </button>
@@ -1143,7 +1143,7 @@ export default function AdminTelephony() {
       >
         <form onSubmit={handleSaveNewNumber} className="space-y-5">
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Phone Number (E.164)
             </label>
             <input
@@ -1152,19 +1152,19 @@ export default function AdminTelephony() {
               value={newNumNumber}
               onChange={(e) => setNewNumNumber(e.target.value)}
               placeholder="e.g. +1 (415) 555-0199"
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-mono text-fg focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label className="text-xs font-semibold text-fg-secondary block mb-1">
                 Carrier Provider
               </label>
               <select
                 value={newNumProvider}
                 onChange={(e) => setNewNumProvider(e.target.value as TelephonyProviderName)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
               >
                 <option value="Twilio">Twilio</option>
                 <option value="Exotel">Exotel</option>
@@ -1174,13 +1174,13 @@ export default function AdminTelephony() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label className="text-xs font-semibold text-fg-secondary block mb-1">
                 Country
               </label>
               <select
                 value={newNumCountry}
                 onChange={(e) => setNewNumCountry(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+                className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
               >
                 <option value="US">US</option>
                 <option value="GB">GB</option>
@@ -1192,13 +1192,13 @@ export default function AdminTelephony() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Number Type
             </label>
             <select
               value={newNumType}
               onChange={(e) => setNewNumType(e.target.value as PhoneNumberType)}
-              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+              className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft focus:outline-none"
             >
               <option value="Local">Local</option>
               <option value="Toll-free">Toll-free</option>
@@ -1207,7 +1207,7 @@ export default function AdminTelephony() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label className="text-xs font-semibold text-fg-secondary block mb-1">
               Target Countries
             </label>
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1224,8 +1224,8 @@ export default function AdminTelephony() {
                     }}
                     className={`px-2 py-1 rounded-lg border text-xs font-mono font-bold transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-blue-50 border-blue-300 text-blue-800"
-                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                        ? "bg-primary-50 border-primary-300 text-primary-fg-800"
+                        : "bg-surface border-line text-fg-tertiary hover:bg-surface-subtle"
                     }`}
                   >
                     {c}
@@ -1235,17 +1235,17 @@ export default function AdminTelephony() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsAddNumberOpen(false)}
-              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 border border-line rounded-xl text-xs font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-slate-900 hover:bg-black rounded-xl text-xs font-semibold text-white cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-emphasis hover:bg-scrim rounded-xl text-xs font-semibold text-fg-on-emphasis cursor-pointer shadow-xs"
             >
               Add Number
             </button>

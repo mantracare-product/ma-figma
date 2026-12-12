@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -50,8 +50,7 @@ import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
 import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
 import ActivitySidebarShell from "../activity/ActivitySidebarShell";
-import DocumentsTab from "../profile/DocumentsTab";
-import { ClaimSentDocs } from "./ClaimDocSlots";
+import ClaimDocumentsTab from "./ClaimDocumentsTab";
 import {
   useFieldRegistry,
   FieldDefinition,
@@ -72,13 +71,29 @@ import {
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
 import { toast } from "sonner";
+import { claimFieldValues, commitFieldValues } from "../../../lib/claimStageRules";
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
 import { withRaisedStage } from "../../../lib/claimRaise";
 import ClaimTeamPanel from "./ClaimTeamPanel";
 import ClaimCodingCard from "./ClaimCodingCard";
-import ClaimSelfPanel from "./ClaimSelfPanel";
-import { workflowOfClaim, isMantraWorkflow } from "../../../lib/claimWorkflows";
+import { ClaimCard, SegToggle } from "./ClaimUi";
+import { CardBody, MoneyStrip, NextStepCard, preauthCount, CARD_TITLES, DEFAULT_ORDER, visibleCards, type CardId, type CardsCtx } from "./ClaimOverviewCards";
+import ClaimPaymentsTab from "./ClaimPaymentsTab";
+import ClaimFooter, { footerActionFor } from "./ClaimFooter";
+import { getClaimPayments } from "../../../lib/claimPayments";
+import { applyInvoice, applyAppointment, claimTitle as titleOf, claimSubtitle } from "../../../lib/claimLinking";
+import { runClaimAction } from "../../../lib/claimActions";
+import { CREDITS_CHANGED_EVENT, getCredits, isActionEnabled } from "../../../lib/claimCredits";
+import { useInvoices } from "../../context/InvoiceContext";
+import { appointmentService } from "../../../lib/appointmentService";
+import type { Payment } from "../../types/invoiceTypes";
+import { workflowOfClaim, isMantraWorkflow, defaultWorkflowFor, getClaimWorkflows } from "../../../lib/claimWorkflows";
+import { currentRegion, INDIA_PAYERS, POPULAR_PAYERS } from "../../../lib/claimsStore";
+import { claimReadiness, raiseClaim } from "../../../lib/claimRaise";
+import { useClients } from "../../../lib/clientsStore";
+import { getPoliciesForClient } from "../../../lib/clientInsuranceStore";
+import { Grid, SelectField } from "./ClaimUi";
 
 
 export interface ClaimDetailDrawerProps {
@@ -86,9 +101,17 @@ export interface ClaimDetailDrawerProps {
   onClose: () => void;
   claim: Claim | null;
   isCreateMode?: boolean;
+  /** Tab to open on (the Next step column opens the tab where the action is). */
+  initialTab?: "overview" | "payments" | "documents";
   onEditClaim?: (claim: Claim) => void;
   onOpenCMS1500?: (claim: Claim) => void;
-  onClaimCreated?: (createdClaim: Claim) => void;
+  onClaimCreated?: (createdClaim: Claim, autoOpenSubmitModal?: boolean) => void;
+  initialAppointmentId?: string;
+  initialClientId?: string;
+  initialInvoiceId?: string;
+  initialPatientName?: string;
+  initialInsurance?: { payerId: string; policyNo: string; region: "IN" | "US" };
+  initialWorkflowId?: string;
 }
 
 const DEFAULT_CLAIM_SECTIONS: OverviewSection[] = [
@@ -140,10 +163,27 @@ const DEFAULT_CLAIM_SECTIONS: OverviewSection[] = [
   },
 ];
 
-const createEmptyClaim = (): Claim => {
+/** Fields added from Configure Sections need a section to live in. */
+const withExtraSection = (list: OverviewSection[]): OverviewSection[] =>
+  list.length > 0
+    ? [...list]
+    : [{ id: "sec-clm-extra", title: "Custom fields", description: "", iconName: "layers" as any, source: "custom", module: "claim", fieldKeys: [], isCustom: true }];
+
+const createEmptyClaim = (seedRegion?: "IN" | "US", seedWorkflowId?: string): Claim => {
+  const r = seedRegion || currentRegion();
+  const defaultPayer = (r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0];
+  const claimType = r === "IN" ? "Cashless" : undefined;
+  const wf = seedWorkflowId
+    ? getClaimWorkflows().find((w) => w.id === seedWorkflowId) || defaultWorkflowFor(claimType, getClaimWorkflows(), "mantra")
+    : defaultWorkflowFor(claimType, getClaimWorkflows(), "mantra");
+  const today = new Date().toISOString().slice(0, 10);
+
   return {
     id: `clm-${Date.now()}`,
     claimNumber: generateClaimNumber(),
+    region: r,
+    claimType,
+    workflowId: wf?.id,
     patientId: "",
     patientName: "",
     patientDob: "",
@@ -153,26 +193,37 @@ const createEmptyClaim = (): Claim => {
     insuredId: "",
     groupNumber: "",
     payer: {
-      id: "payer-1",
-      name: "",
-      payerId: "",
-      type: "Commercial",
+      id: defaultPayer.id,
+      name: defaultPayer.name,
+      payerId: defaultPayer.payerId,
+      type: defaultPayer.type,
     },
-    serviceDate: new Date().toISOString().slice(0, 10),
+    serviceDate: today,
     placeOfService: "11 - Office",
     submissionMethod: "clearinghouse",
     status: "Draft",
-    statusLabel: "Draft & Intake",
+    statusLabel: "Draft",
     totalCharge: 0,
     amountPaid: 0,
-    lines: [],
-    diagnosisCodes: [],
-    renderingProviderName: "",
-    renderingProviderNpi: "",
-    billingProviderName: "",
-    billingProviderNpi: "",
+    lines: [
+      {
+        id: `line-${Date.now()}`,
+        serviceDate: today,
+        cptCode: "",
+        description: "",
+        modifier: "",
+        diagnosisPointer: "A",
+        units: 1,
+        chargeAmount: 0,
+      },
+    ],
+    diagnosisCodes: [{ pointer: "A", code: "", description: "" }],
+    renderingProviderName: "Dr. Priya Sharma",
+    renderingProviderNpi: "1487920194",
+    billingProviderName: "MantraCare Health Center LLC",
+    billingProviderNpi: "1932840192",
     billingProviderTaxId: "XX-XXX4912",
-    billingProviderAddress: "100 Medical Center Way, Suite 400, Chicago, IL 60601",
+    billingProviderAddress: "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -183,12 +234,21 @@ export default function ClaimDetailDrawer({
   onClose,
   claim,
   isCreateMode = false,
+  initialTab,
   onEditClaim,
   onOpenCMS1500,
   onClaimCreated,
+  initialAppointmentId,
+  initialClientId,
+  initialInvoiceId,
+  initialPatientName,
+  initialInsurance,
+  initialWorkflowId,
 }: ClaimDetailDrawerProps) {
   const navigate = useNavigate();
   const { activeOrganization } = useOrganization();
+  const { clients } = useClients();
+  const { invoices, updateInvoice } = useInvoices();
   const { getSectionsForOrg, getFieldsForOrg, getAllFields, addCustomSection, updateCustomSection } = useFieldRegistry();
 
   const [requiredFieldsModalState, setRequiredFieldsModalState] = useState<{
@@ -202,7 +262,7 @@ export default function ClaimDetailDrawer({
   });
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"overview" | "documents">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "payments" | "documents">("overview");
   const [copiedId, setCopiedId] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
@@ -214,28 +274,110 @@ export default function ClaimDetailDrawer({
   const [editingSection, setEditingSection] = useState<SectionDefinition | null>(null);
 
   // Live Claim state
+  const [savedClaimId, setSavedClaimId] = useState<string | null>(null);
   const [liveClaim, setLiveClaim] = useState<Claim | null>(() => {
     if (claim) return claim;
-    if (isCreateMode) return createEmptyClaim();
+    if (isCreateMode) return createEmptyClaim(initialInsurance?.region, initialWorkflowId);
     return null;
   });
 
+  const isSaved = Boolean(claim || savedClaimId);
+  const effectiveCreateMode = !isSaved;
+
   useEffect(() => {
+    if (!isOpen) return;
+    setActiveTab(initialTab || "overview");
     if (claim) {
+      setSavedClaimId(null);
       setLiveClaim(claim);
-    } else if (isOpen && isCreateMode) {
-      setLiveClaim(createEmptyClaim());
+      return;
+    }
+    if (isCreateMode) {
+      setSavedClaimId(null);
+      let draft = createEmptyClaim(initialInsurance?.region, initialWorkflowId);
+
+      if (initialClientId || initialPatientName) {
+        const matchedClient = clients.find(
+          (c) =>
+            (initialClientId && String(c.id) === String(initialClientId)) ||
+            (initialPatientName && c.name.toLowerCase() === initialPatientName.toLowerCase())
+        );
+        if (matchedClient) {
+          draft = {
+            ...draft,
+            patientId: matchedClient.id,
+            patientName: matchedClient.name,
+            patientPhone: matchedClient.phone || "",
+            patientEmail: matchedClient.email || "",
+          };
+          const pols = getPoliciesForClient(matchedClient.id);
+          if (pols.length > 0) {
+            const p = pols[0];
+            const payer = [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === p.insurerId);
+            draft = {
+              ...draft,
+              insuranceId: p.id,
+              payer: payer || { id: p.insurerId, name: p.insurerName, payerId: p.insurerId, type: "Private" },
+              insuredId: p.policyNo,
+              tpaName: p.tpaName,
+              groupNumber: p.groupNo || "",
+            };
+          }
+        } else if (initialPatientName) {
+          draft = { ...draft, patientId: initialClientId || "", patientName: initialPatientName };
+        }
+      }
+
+      if (initialInsurance) {
+        const payers = initialInsurance.region === "IN" ? INDIA_PAYERS : POPULAR_PAYERS;
+        const p = payers.find((x) => x.id === initialInsurance.payerId);
+        draft = {
+          ...draft,
+          region: initialInsurance.region,
+          payer: p || draft.payer,
+          insuredId: initialInsurance.policyNo || draft.insuredId,
+        };
+      }
+
+      if (initialAppointmentId) {
+        const apt = appointmentService.getAppointments().find((a) => String(a.id) === String(initialAppointmentId));
+        if (apt) draft = applyAppointment(draft, apt);
+      }
+
+      if (initialInvoiceId) {
+        const inv = invoices.find((i) => String(i.id) === String(initialInvoiceId));
+        if (inv) {
+          draft = applyInvoice(draft, inv);
+          if (inv.insuranceId && inv.clientId) {
+            const pol = getPoliciesForClient(inv.clientId).find((p) => p.id === inv.insuranceId);
+            if (pol) {
+              const payer = [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId);
+              draft = {
+                ...draft,
+                insuranceId: pol.id,
+                payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" },
+                insuredId: pol.policyNo,
+                tpaName: pol.tpaName,
+              };
+            }
+          }
+        }
+      }
+
+      setLiveClaim(draft);
     } else {
       setLiveClaim(null);
     }
-  }, [claim, isOpen, isCreateMode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claim?.id, isOpen, isCreateMode, initialClientId, initialAppointmentId, initialInvoiceId, initialPatientName]);
 
   // Sync when claim is modified elsewhere
   useEffect(() => {
     const handleClaimsChange = () => {
-      if (!claim?.id) return;
+      const targetId = savedClaimId || claim?.id;
+      if (!targetId) return;
       const all = getStoredClaims();
-      const found = all.find((c) => c.id === claim.id);
+      const found = all.find((c) => c.id === targetId);
       if (found) setLiveClaim(found);
     };
     window.addEventListener(CLAIMS_CHANGED_EVENT, handleClaimsChange);
@@ -244,7 +386,7 @@ export default function ClaimDetailDrawer({
       window.removeEventListener(CLAIMS_CHANGED_EVENT, handleClaimsChange);
       window.removeEventListener("storage", handleClaimsChange);
     };
-  }, [claim?.id]);
+  }, [claim?.id, savedClaimId]);
 
   // Insurance Process & Stages
   // The workflow this claim follows (clinic-managed or Mantra-managed) decides its stages
@@ -277,6 +419,13 @@ export default function ClaimDetailDrawer({
     return matchCat || claimStages[0];
   }, [liveClaim, claimStages]);
 
+  // Preauth details start closed, and open by themselves while the claim is at Docs or Preauth
+  const [preauthOverride, setPreauthOverride] = useState<boolean | undefined>(undefined);
+  useEffect(() => { setPreauthOverride(undefined); }, [currentClaimStage?.id, liveClaim?.id]);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { bodyRef.current?.scrollTo?.(0, 0); }, [activeTab]);
+  const preauthOpen = preauthOverride ?? ["docs_pending", "preauth"].includes(currentClaimStage?.systemCategory || "");
+
   // Client ID fallback
   const effectiveClientId = useMemo(() => {
     if (!liveClaim) return "client-default";
@@ -295,7 +444,8 @@ export default function ClaimDetailDrawer({
 
   // Local storage key for custom section configuration
   const claimSectionsStorageKey = useMemo(() => {
-    return `mantra_claim_sections_${activeOrganization?.id || "default"}`;
+    // v3: the built-in cards replaced the old default sections in both create and view modes
+    return `mantra_claim_sections_v3_${activeOrganization?.id || "default"}`;
   }, [activeOrganization?.id]);
 
   // Load custom sections without sec-clm-custom
@@ -308,7 +458,7 @@ export default function ClaimDetailDrawer({
         if (filtered.length > 0) return filtered;
       }
     } catch { }
-    return DEFAULT_CLAIM_SECTIONS;
+    return [];
   });
 
   // Re-sync registered sections
@@ -319,6 +469,7 @@ export default function ClaimDetailDrawer({
         setClaimSections((prev) => {
           const merged = prev.filter((s) => s.id !== "sec-clm-custom");
           registeredSecs.forEach((rs) => {
+            if (!isCreateMode && rs.source !== "custom") return;
             if (rs.id !== "sec-clm-custom" && !merged.some((s) => s.id === rs.id)) {
               merged.push({
                 id: rs.id,
@@ -345,6 +496,125 @@ export default function ClaimDetailDrawer({
       localStorage.setItem(claimSectionsStorageKey, JSON.stringify(cleaned));
     } catch { }
   };
+
+  // ── Overview cards: edits save straight onto the claim (or draft in create mode) ──
+  const cardsKey = `mantra_claim_cards_v2_${activeOrganization?.id || "default"}`;
+  const [cardsState, setCardsState] = useState<{ order: CardId[]; collapsed: Partial<Record<CardId, boolean>> }>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cardsKey) || "null");
+      if (saved && Array.isArray(saved.order)) {
+        // New cards added later still appear: append any that the saved order does not know
+        const known: CardId[] = saved.order.filter((id: CardId) => DEFAULT_ORDER.includes(id));
+        return { order: [...known, ...DEFAULT_ORDER.filter((id) => !known.includes(id))], collapsed: saved.collapsed || {} };
+      }
+    } catch { }
+    return { order: DEFAULT_ORDER, collapsed: {} };
+  });
+  const saveCards = (next: typeof cardsState) => {
+    setCardsState(next);
+    try { localStorage.setItem(cardsKey, JSON.stringify(next)); } catch { }
+  };
+  const [dragging, setDragging] = useState<CardId | null>(null);
+  const dropOn = (target: CardId) => {
+    if (!dragging || dragging === target) return;
+    const order = cardsState.order.filter((id) => id !== dragging);
+    order.splice(order.indexOf(target), 0, dragging);
+    saveCards({ ...cardsState, order });
+    setDragging(null);
+  };
+
+  const [payments, setPayments] = useState<Payment[]>([]);
+  useEffect(() => {
+    if (!liveClaim || isCreateMode) { setPayments([]); return; }
+    const load = () => setPayments(getClaimPayments(liveClaim.id));
+    load();
+    window.addEventListener("mantra_payments_changed", load);
+    window.addEventListener("storage", load);
+    return () => {
+      window.removeEventListener("mantra_payments_changed", load);
+      window.removeEventListener("storage", load);
+    };
+  }, [liveClaim?.id, isCreateMode]);
+
+  const [credits, setCredits] = useState(getCredits());
+  useEffect(() => {
+    const sync = () => setCredits(getCredits());
+    window.addEventListener(CREDITS_CHANGED_EVENT, sync);
+    return () => window.removeEventListener(CREDITS_CHANGED_EVENT, sync);
+  }, []);
+  const [stepBusy, setStepBusy] = useState(false);
+
+  /** Save a change onto the stored claim (or draft state before first save). */
+  // New claim: the header shows no insurer or claim type until one is chosen
+  const [pickedInsurance, setPickedInsurance] = useState(false);
+  useEffect(() => { if (isOpen) setPickedInsurance(false); }, [isOpen, claim?.id]);
+  const patchClaim = (p: Partial<Claim>) => {
+    if (!liveClaim) return;
+    if (effectiveCreateMode) {
+      if ("payer" in p || "insuranceId" in p || "claimType" in p) setPickedInsurance(true);
+      setLiveClaim((prev) => (prev ? { ...prev, ...p } : prev));
+      return;
+    }
+    const base = getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim;
+    const next = { ...base, ...p };
+    saveClaim(next);
+    setLiveClaim(next);
+  };
+
+  const runStep = (id: "eligibility" | "preauth" | "submit") => {
+    if (!liveClaim) return;
+    setStepBusy(true);
+    // The real integration is a network call; the prototype pretends it takes a moment.
+    setTimeout(() => {
+      const r = runClaimAction(liveClaim.id, id);
+      setStepBusy(false);
+      if (r.ok === true) { setLiveClaim(r.claim); toast.success(`Done. ${r.cost} credits used, ${r.balance} left.`); }
+      else toast.error((r as { error: string }).error);
+    }, 700);
+  };
+
+  const linkInvoice = (invoiceId: string) => {
+    const inv = invoices.find((i) => i.id === invoiceId);
+    if (!inv || !liveClaim) return;
+    const base = effectiveCreateMode ? liveClaim : (getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim);
+    let next = applyInvoice(base, inv);
+    if (inv.insuranceId && inv.clientId) {
+      const pol = getPoliciesForClient(inv.clientId).find((p) => p.id === inv.insuranceId);
+      if (pol) {
+        const payer = [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId);
+        next = {
+          ...next,
+          insuranceId: pol.id,
+          payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" },
+          insuredId: pol.policyNo,
+          tpaName: pol.tpaName,
+        };
+      }
+    }
+    if (!effectiveCreateMode) {
+      saveClaim(next);
+      updateInvoice(inv.id, { billingType: "insurance", claimIds: Array.from(new Set([...(inv.claimIds || []), next.id])) });
+    }
+    setLiveClaim(next);
+    toast.success(`Linked ${next.invoiceNumber}`);
+  };
+  const linkAppointment = (id: string) => {
+    const a = appointmentService.getAppointments().find((x) => String(x.id) === id);
+    if (!a || !liveClaim) return;
+    const base = effectiveCreateMode ? liveClaim : (getStoredClaims().find((c) => c.id === liveClaim.id) ?? liveClaim);
+    const next = applyAppointment(base, a);
+    if (!effectiveCreateMode) saveClaim(next);
+    setLiveClaim(next);
+  };
+  const clientInvoices = useMemo(
+    () => invoices.filter((i) => liveClaim?.patientId && String(i.clientId) === String(liveClaim.patientId)),
+    [invoices, liveClaim?.patientId],
+  );
+  const clientAppointments = useMemo(
+    () => (liveClaim ? appointmentService.getAppointments().filter((a) => (a.clientId && a.clientId === liveClaim.patientId) || (!!liveClaim.patientName && a.clientName === liveClaim.patientName)) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [liveClaim?.patientId, liveClaim?.patientName],
+  );
 
   // Field Values state
   const [fieldValues, setFieldValues] = useState<Record<string, any>>({});
@@ -430,7 +700,7 @@ export default function ClaimDetailDrawer({
     if (!liveClaim) return;
 
     try {
-      const updated = moveClaimToStage(liveClaim.id, targetStage.id, targetStage.name);
+      const updated = moveClaimToStage(liveClaim.id, targetStage.id, targetStage.name, targetStage.systemCategory);
       if (updated) {
         setLiveClaim(updated);
       }
@@ -469,22 +739,10 @@ export default function ClaimDetailDrawer({
     }
 
     const allClaimFields = getAllFields("claim");
-    const mergedValues = {
-      ...fieldValues,
-      client_name: liveClaim.patientName,
-      patient_name: liveClaim.patientName,
-      claim_number: liveClaim.claimNumber,
-      service_date: liveClaim.serviceDate,
-      billed_amount: liveClaim.totalCharge,
-      patient_phone: liveClaim.patientPhone,
-      patient_dob: liveClaim.patientDob,
-      policy_number: liveClaim.insuredId,
-      group_number: liveClaim.groupNumber,
-      payer_name: liveClaim.payer?.name,
-    };
+    const mergedValues = claimFieldValues(liveClaim, fieldValues);
     const missing = getMissingRequiredProcessFields({
       module: "claim",
-      currentStageName: targetStage.name,
+      currentStageName: targetStage.fullName || targetStage.name,
       allFields: allClaimFields,
       fieldValues: mergedValues,
     });
@@ -514,7 +772,7 @@ export default function ClaimDetailDrawer({
     ].filter(Boolean) as string[];
 
     const load = () => {
-      if (isCreateMode) {
+      if (effectiveCreateMode) {
         setActivities([]);
         return;
       }
@@ -543,7 +801,7 @@ export default function ClaimDetailDrawer({
           timestamp: new Date(baseTime).toISOString(),
           details: {
             primary: `Claim ${liveClaim.claimNumber} prepared for ${liveClaim.patientName}`,
-            secondary: `Payer: ${liveClaim.payer?.name} · Total Billed: $${(liveClaim.totalCharge || 0).toFixed(2)}`,
+            secondary: `Payer: ${liveClaim.payer?.name} · Total Billed: ${claimMoney(liveClaim, liveClaim.totalCharge || 0)}`,
           },
         });
 
@@ -582,7 +840,7 @@ export default function ClaimDetailDrawer({
       appointmentId: liveClaim.appointmentId ? String(liveClaim.appointmentId) : undefined,
     });
     return unsub;
-  }, [liveClaim?.id, liveClaim?.status, liveClaim?.currentStageId, effectiveClientId, insuranceProcess.name, currentClaimStage?.name, isCreateMode]);
+  }, [liveClaim?.id, liveClaim?.status, liveClaim?.currentStageId, effectiveClientId, insuranceProcess.name, currentClaimStage?.name, effectiveCreateMode]);
 
   if (!isOpen || !liveClaim) return null;
 
@@ -593,89 +851,88 @@ export default function ClaimDetailDrawer({
     setTimeout(() => setCopiedId(false), 2000);
   };
 
-  const handleSaveClaim = (initialStatus: ClaimStatus = "Draft") => {
+  const handleSaveClaim = (mode: "draft" | "create" = "create") => {
     if (!liveClaim) return;
-    const clientName = (fieldValues.client_name || "").trim();
+    if (!liveClaim.patientName?.trim()) {
+      toast.error("Please select or enter a client");
+      return;
+    }
 
-    // Parse diagnosis codes
-    const diagString = fieldValues.diagnosis_codes || "";
-    const diagCodes: ClaimDiagnosisCode[] = diagString
-      ? diagString.split(",").map((c: string, idx: number) => ({
-        pointer: (["A", "B", "C", "D"][idx] || "A") as any,
-        code: c.trim(),
-        description: `ICD-10 Code ${c.trim()}`,
-      }))
-      : [];
+    const allClmFields = getAllFields("claim");
+    const targetStage = mode === "draft" ? claimStages[0] : (claimStages[1] || claimStages[0]);
+    const missing = getMissingRequiredProcessFields({
+      module: "claim",
+      currentStageName: targetStage?.name || "Draft",
+      allFields: allClmFields,
+      fieldValues: {
+        ...fieldValues,
+        client_name: liveClaim.patientName,
+        payer_name: liveClaim.payer?.name,
+        policy_number: liveClaim.insuredId,
+        billed_amount: liveClaim.totalCharge,
+      },
+    });
+    if (missing.length > 0) {
+      toast.error(`Missing required fields: ${missing.map((m) => m.label).join(", ")}`);
+      return;
+    }
 
-    // Parse procedure codes
-    const procString = fieldValues.procedure_codes || "";
-    const billedAmt = parseFloat(fieldValues.billed_amount) || 0;
-    const procList = procString ? procString.split(",") : [];
-    const serviceLines: ClaimServiceLine[] = procList.length > 0
-      ? procList.map((p: string, idx: number) => ({
-        id: `line-${Date.now()}-${idx}`,
-        serviceDate: fieldValues.service_date || liveClaim.serviceDate,
-        cptCode: p.trim(),
-        description: `CPT Procedure ${p.trim()}`,
-        diagnosisPointer: "A",
-        chargeAmount: billedAmt / procList.length,
-        units: 1,
-      }))
-      : [];
+    const totalCharge =
+      liveClaim.lines && liveClaim.lines.length > 0
+        ? liveClaim.lines.reduce((s, l) => s + (Number(l.chargeAmount) || 0) * (Number(l.units) || 1), 0)
+        : liveClaim.totalCharge || 0;
 
-    const newClaim: Claim = {
+    const firstStage = claimStages[0];
+    let saved: Claim = {
       ...liveClaim,
       id: liveClaim.id || `clm-${Date.now()}`,
       claimNumber: liveClaim.claimNumber || generateClaimNumber(),
-      patientName: clientName || "Unnamed Client",
-      patientPhone: fieldValues.client_phone || "",
-      patientDob: fieldValues.patient_dob || "",
-      patientAddress: "",
-      insuredId: fieldValues.policy_number || "",
-      groupNumber: fieldValues.group_number || "",
-      payer: {
-        id: "payer-1",
-        name: fieldValues.payer_name || "Self-Pay / Commercial",
-        payerId: "PAY-001",
-        type: "Commercial",
-      },
-      serviceDate: fieldValues.service_date || new Date().toISOString().slice(0, 10),
-      placeOfService: fieldValues.place_of_service || "11 - Office",
-      totalCharge: billedAmt,
-      amountPaid: parseFloat(fieldValues.paid_amount) || 0,
-      lines: serviceLines,
-      diagnosisCodes: diagCodes,
-      billingProviderNpi: fieldValues.provider_npi || "",
-      status: initialStatus,
-      statusLabel: initialStatus === "Draft" ? "Draft & Intake" : initialStatus,
-      currentStageId: initialStatus === "Draft" ? claimStages[0]?.id : claimStages[1]?.id,
-      createdAt: new Date().toISOString(),
+      totalCharge,
+      status: mode === "draft" ? "Draft" : "Ready to Submit",
+      statusLabel: firstStage?.name || "Draft",
+      currentStageId: firstStage?.id,
+      createdAt: liveClaim.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    saveClaim(newClaim);
+    if (mode === "create" && isMantraWorkflow(insuranceProcess)) {
+      saved = raiseClaim(saved);
+    } else {
+      saveClaim(saved);
+    }
+
+    if (saved.invoiceId) {
+      const inv = invoices.find((i) => i.id === saved.invoiceId);
+      if (inv) {
+        updateInvoice(inv.id, {
+          billingType: "insurance",
+          claimIds: Array.from(new Set([...(inv.claimIds || []), saved.id])),
+        });
+      }
+    }
 
     appendActivity({
-      clientId: newClaim.patientId || newClaim.id,
-      claimId: newClaim.id,
+      clientId: saved.patientId || saved.id,
+      claimId: saved.id,
       processId: insuranceProcess.id,
       processName: insuranceProcess.name,
       type: "status_change" as any,
-      refId: newClaim.id,
+      refId: saved.id,
       status: "completed",
       createdBy: "user",
       timestamp: new Date().toISOString(),
       details: {
-        primary: `Claim ${newClaim.claimNumber} created for ${newClaim.patientName}`,
-        secondary: `Status: ${newClaim.status} · Billed: $${newClaim.totalCharge.toFixed(2)}`,
+        primary: `Claim ${saved.claimNumber} ${mode === "draft" ? "saved as draft" : "created"} for ${saved.patientName}`,
+        secondary: `Status: ${saved.status} · Billed: ${claimMoney(saved, saved.totalCharge)}`,
       },
     });
 
-    toast.success(`Claim ${newClaim.claimNumber} created successfully! ✓`);
+    setSavedClaimId(saved.id);
+    setLiveClaim(saved);
+    toast.success(mode === "draft" ? `Draft claim ${saved.claimNumber} saved` : `Claim ${saved.claimNumber} created!`);
     if (onClaimCreated) {
-      onClaimCreated(newClaim);
+      onClaimCreated(saved, false);
     }
-    onClose();
   };
 
   const handleSaveExistingChanges = () => {
@@ -722,21 +979,53 @@ export default function ClaimDetailDrawer({
     }
   };
 
+  const stageCat = currentClaimStage?.systemCategory;
+  const stageIsLost = currentClaimStage?.stageCategory === "lost";
+  const moveToCategory = (category: string) => {
+    const st = claimStages.find((x) => x.systemCategory === category);
+    if (!st) return false;
+    executeStageSelect(st);
+    return true;
+  };
+  const selfManaged = !mantraManaged && !liveClaim.raisedAt;
+  const readiness = claimReadiness(liveClaim);
+  const cardsCtx: CardsCtx = {
+    claim: liveClaim, payments, readOnly: effectiveCreateMode ? false : mantraManaged, patch: patchClaim,
+    canCheckEligibility: !effectiveCreateMode && selfManaged && claimAccess.canSpendCredits && isActionEnabled("eligibility") && credits >= 5 && !stepBusy,
+    onCheckEligibility: () => runStep("eligibility"),
+    moveToCategory, stageCategory: stageCat, stageIsLost,
+  };
+  const footerAction = selfManaged && !effectiveCreateMode
+    ? footerActionFor(liveClaim, currentClaimStage?.id, {
+        signedMissing: !liveClaim.signedPreauth, allowed: claimAccess.canSpendCredits,
+        enabled: isActionEnabled, low: (n) => credits < n,
+      })
+    : null;
+  const downloadForm = () => (liveClaim.region === "IN" ? exportIndiaClaimPdf(liveClaim) : exportCms1500Pdf(liveClaim));
+  const mailForm = () => {
+    const subject = encodeURIComponent(`Claim ${liveClaim.claimNumber} · ${liveClaim.patientName}`);
+    window.location.href = `mailto:?subject=${subject}`;
+    toast.info("Attach the downloaded file");
+  };
+  const docCount = liveClaim.claimDocuments?.length || 0;
+  const visible = visibleCards(liveClaim, stageIsLost);
+  const wide: CardId[] = ["coding", "preauth", "queries"];
+
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full bg-white h-full shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
+        data-drawer-panel className="w-full bg-surface h-full shadow-2xl flex flex-col border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
         style={{
-          width: "86vw",
-          minWidth: "900px",
-          maxWidth: "1500px",
+          width: "68vw",
+          minWidth: "780px",
+          maxWidth: "1150px",
         }}
       >
         {/* Floating Outside-Left Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close drawer"
         >
@@ -744,49 +1033,47 @@ export default function ClaimDetailDrawer({
         </button>
 
         {/* ── Pearl-White Top Header ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h1
-              className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
+              className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
               style={{ fontFamily: "Outfit, sans-serif" }}
+              data-testid="claim-title"
             >
-              {(liveClaim as any).title || (isCreateMode ? "New Insurance Claim" : `${liveClaim.patientName || "Client"}_Claim_${liveClaim.serviceDate || (liveClaim.createdAt ? liveClaim.createdAt.slice(0, 10) : "2026-10-15")}`)}
+              {effectiveCreateMode && !liveClaim.patientId && !liveClaim.patientName ? "New claim" : titleOf(liveClaim)}
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
-              #{liveClaim.claimNumber.replace(/^#/, "")} · Insurance &amp; Claims
+            <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }} data-testid="claim-subtitle">
+              {effectiveCreateMode && !pickedInsurance ? `#${liveClaim.claimNumber.replace(/^#/, "")}` : claimSubtitle(liveClaim)}
             </p>
           </div>
-          {!isCreateMode && liveClaim.region !== "IN" && claimAccess.canExport && (
-            <button
-              type="button"
-              onClick={() => exportCms1500Pdf(liveClaim)}
-              title="Download the CMS-1500 form as a PDF"
-              data-testid="export-cms1500"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          <div className="flex shrink-0 items-center gap-2">
+            <span
+              className="inline-flex h-7 items-center rounded-full border border-line bg-surface-subtle px-2.5 text-[11px] font-semibold text-fg-tertiary"
+              data-testid="claim-readiness-chip"
             >
-              <FileDown className="h-3.5 w-3.5" /> CMS-1500
-            </button>
-          )}
-          {!isCreateMode && liveClaim.region === "IN" && claimAccess.canExport && (
-            <button
-              type="button"
-              onClick={() => exportIndiaClaimPdf(liveClaim)}
-              title="Download a claim summary PDF for the insurer or TPA"
-              data-testid="export-india-claim"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              <FileDown className="h-3.5 w-3.5" /> Claim form
-            </button>
-          )}
+              {readiness.done}/{readiness.total} details
+            </span>
+            <LinkChip
+              label="Invoice" value={liveClaim.invoiceNumber || liveClaim.invoiceId} addLabel="Link invoice" disabled={!effectiveCreateMode && mantraManaged}
+              options={clientInvoices.map((i) => ({ value: i.id, label: `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}` }))}
+              onPick={linkInvoice}
+            />
+            <LinkChip
+              label="Appointment" value={liveClaim.appointmentTitle || liveClaim.appointmentId} addLabel="Link appointment" disabled={!effectiveCreateMode && mantraManaged}
+              options={clientAppointments.map((a) => ({ value: String(a.id), label: `${a.title || a.serviceName || "Visit"} · ${a.date}` }))}
+              onPick={linkAppointment}
+            />
+          </div>
         </div>
 
         {/* ── Stage Progression Ribbon (Interactive Chevron) ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 py-2">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 py-2">
           <ChevronStageRibbon
             stages={claimStages}
-            activeStageId={currentClaimStage.id}
-            activeStageName={currentClaimStage.name}
+            activeStageId={effectiveCreateMode ? claimStages[0]?.id : currentClaimStage.id}
+            activeStageName={effectiveCreateMode ? claimStages[0]?.name : currentClaimStage.name}
             onStageClick={(stg) => {
+              if (effectiveCreateMode) return;
               const matched = claimStages.find(
                 (s) => String(s.id) === String(stg.id) || s.name.toLowerCase() === stg.name.toLowerCase()
               );
@@ -796,32 +1083,45 @@ export default function ClaimDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Navigation Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] border-b border-slate-100 px-7 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt border-b border-line-subtle px-7 flex items-center justify-between">
           <div className="flex items-center gap-7">
             <button
               type="button"
               onClick={() => setActiveTab("overview")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "overview"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Overview
-              {activeTab === "overview" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
+              {activeTab === "overview" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("documents")}
-              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "documents"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+              onClick={() => setActiveTab("payments")}
+              data-testid="tab-payments"
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "payments"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              Documents
-              {activeTab === "documents" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
+              Payments{!effectiveCreateMode && ` (${payments.length})`}
+              {activeTab === "payments" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("documents")}
+              className={`py-3 text-[13px] relative transition-colors cursor-pointer ${activeTab === "documents"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
+                }`}
+              style={{ fontFamily: "Outfit, sans-serif" }}
+            >
+              Documents{!effectiveCreateMode && ` (${docCount})`}
+              {activeTab === "documents" && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
             </button>
           </div>
 
@@ -831,22 +1131,22 @@ export default function ClaimDetailDrawer({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="h-7 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="h-7 px-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  <Settings className="w-3 h-3 text-slate-500" />
+                  <Settings className="w-3 h-3 text-fg-muted" />
                   <span>Configure Sections</span>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48 bg-white border border-slate-200 shadow-lg rounded-xl py-1">
+              <DropdownMenuContent align="end" className="w-48 bg-surface border border-line shadow-lg rounded-xl py-1">
                 <DropdownMenuItem
                   onClick={() => {
                     setFieldManagerMode("select");
                     setFieldManagerOpen(true);
                   }}
-                  className="text-xs px-3 py-2 cursor-pointer text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
                 >
-                  <Plus className="w-3.5 h-3.5 text-blue-600" />
+                  <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                   <span>Add Registered Fields</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -854,20 +1154,20 @@ export default function ClaimDetailDrawer({
                     setFieldManagerMode("create");
                     setFieldManagerOpen(true);
                   }}
-                  className="text-xs px-3 py-2 cursor-pointer text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
                 >
-                  <Plus className="w-3.5 h-3.5 text-emerald-600" />
+                  <Plus className="w-3.5 h-3.5 text-success-fg-600" />
                   <span>Create Custom Field</span>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="my-1 border-slate-100" />
+                <DropdownMenuSeparator className="my-1 border-line-subtle" />
                 <DropdownMenuItem
                   onClick={() => {
                     setEditingSection(null);
                     setSectionDrawerOpen(true);
                   }}
-                  className="text-xs px-3 py-2 cursor-pointer text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+                  className="text-xs px-3 py-2 cursor-pointer text-fg-secondary hover:bg-surface-subtle flex items-center gap-2"
                 >
-                  <Layers className="w-3.5 h-3.5 text-purple-600" />
+                  <Layers className="w-3.5 h-3.5 text-accent-purple-fg-600" />
                   <span>Add New Section</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -876,7 +1176,7 @@ export default function ClaimDetailDrawer({
         </div>
 
         {/* ── Scrollable Body Area ── */}
-        <div className="flex-1 overflow-y-auto bg-slate-50/50">
+        <div ref={bodyRef} className="flex-1 overflow-y-auto bg-surface-subtle/50">
           {/* ─────────────────────────────────────────────────────────────
               TAB 1: OVERVIEW (Animated Collapsible Activity Shutter)
              ───────────────────────────────────────────────────────────── */}
@@ -889,9 +1189,99 @@ export default function ClaimDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
-                  {!isCreateMode && liveClaim && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
-                  {!isCreateMode && liveClaim && !mantraManaged && !liveClaim.raisedAt && <ClaimSelfPanel claim={liveClaim} stages={claimStages} currentStage={currentClaimStage} />}
-                  {!isCreateMode && liveClaim && <ClaimCodingCard claim={liveClaim} readOnly={mantraManaged} onSaved={setLiveClaim} />}
+                  {effectiveCreateMode && (
+                    <ClaimCard id="start-from" title="Start from">
+                      <Grid>
+                        <SelectField
+                          label="Client"
+                          value={liveClaim.patientId}
+                          placeholder="Choose client"
+                          options={clients.map((c) => ({
+                            value: c.id,
+                            label: `${c.name}${c.phone ? ` · ${c.phone}` : ""}`,
+                          }))}
+                          onCommit={(cid) => {
+                            const c = clients.find((x) => String(x.id) === String(cid));
+                            if (!c) return;
+                            const pols = getPoliciesForClient(c.id);
+                            const pol = pols[0];
+                            const payer = pol ? [...INDIA_PAYERS, ...POPULAR_PAYERS].find((x) => x.id === pol.insurerId) : undefined;
+                            patchClaim({
+                              patientId: c.id,
+                              patientName: c.name,
+                              patientPhone: c.phone || "",
+                              patientEmail: c.email || "",
+                              ...(pol
+                                ? {
+                                    insuranceId: pol.id,
+                                    payer: payer || { id: pol.insurerId, name: pol.insurerName, payerId: pol.insurerId, type: "Private" },
+                                    insuredId: pol.policyNo,
+                                    tpaName: pol.tpaName,
+                                  }
+                                : {}),
+                            });
+                          }}
+                        />
+                        <SelectField
+                          label="Appointment"
+                          value={liveClaim.appointmentId}
+                          placeholder="Optional"
+                          options={clientAppointments.map((a) => ({
+                            value: String(a.id),
+                            label: `${a.title || a.serviceName || "Visit"} · ${a.date}`,
+                          }))}
+                          onCommit={linkAppointment}
+                        />
+                        <SelectField
+                          label="Invoice"
+                          value={liveClaim.invoiceId}
+                          placeholder="Optional"
+                          options={clientInvoices.map((i) => ({
+                            value: i.id,
+                            label: `${i.invoiceNumber || i.id} · ${claimMoney(liveClaim, i.total)}`,
+                          }))}
+                          onCommit={linkInvoice}
+                        />
+                        <SegToggle<"IN" | "US"> label="Region" value={liveClaim.region as "IN" | "US"} testId="region-toggle"
+                          options={[{ value: "IN", label: "India · ₹" }, { value: "US", label: "US · $" }]}
+                          onPick={(r) => {
+                            const nextPayer = (r === "IN" ? INDIA_PAYERS : POPULAR_PAYERS)[0];
+                            patchClaim({
+                              region: r,
+                              claimType: r === "IN" ? (liveClaim.claimType || "Cashless") : undefined,
+                              payer: { id: nextPayer.id, name: nextPayer.name, payerId: nextPayer.payerId, type: nextPayer.type },
+                            });
+                            setPickedInsurance(false);
+                          }} />
+                        <SegToggle<"mantra" | "self"> label="Handled by" testId="handled-by" value={mantraManaged ? "mantra" : "self"}
+                          options={[{ value: "mantra", label: "Mantra" }, { value: "self", label: "You" }]}
+                          onPick={(hb) => {
+                            const wf = defaultWorkflowFor(liveClaim.region === "IN" ? liveClaim.claimType : undefined, getClaimWorkflows(), hb);
+                            if (wf) patchClaim({ workflowId: wf.id });
+                          }} />
+                      </Grid>
+                    </ClaimCard>
+                  )}
+                  {!effectiveCreateMode && (mantraManaged || liveClaim.raisedAt) && <ClaimTeamPanel claim={liveClaim} stages={claimStages} />}
+                  {!effectiveCreateMode && <NextStepCard claim={liveClaim} payments={payments} stage={currentClaimStage} mantra={mantraManaged} />}
+                  <MoneyStrip claim={liveClaim} payments={payments} />
+                  <div className={`grid gap-5 ${isActivityCollapsed ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {cardsState.order.filter((id) => visible.includes(id)).map((id) => (
+                      <div key={id} className={wide.includes(id) ? "col-span-full" : ""}>
+                        <ClaimCard
+                          id={id}
+                          title={CARD_TITLES[id]}
+                          collapsed={id === "preauth" ? !preauthOpen : cardsState.collapsed[id] === true}
+                          right={id === "preauth" ? <span className="text-xs font-semibold tabular-nums text-fg-muted" data-testid="preauth-count">{preauthCount(liveClaim).join("/")}</span> : undefined}
+                          onToggle={() => (id === "preauth" ? setPreauthOverride(!preauthOpen) : saveCards({ ...cardsState, collapsed: { ...cardsState.collapsed, [id]: !cardsState.collapsed[id] } }))}
+                          drag={{ onStart: () => setDragging(id), onOver: () => {}, onDrop: () => dropOn(id) }}
+                        >
+                          <CardBody id={id} ctx={cardsCtx} />
+                        </ClaimCard>
+                      </div>
+                    ))}
+                  </div>
+                  {claimSections.some((s) => s.fieldKeys.length > 0) && (
                   <DraggableOverviewSections
                     mode="claim"
                     customFieldsModule="claim"
@@ -908,6 +1298,7 @@ export default function ClaimDetailDrawer({
                     }}
                     columns={isActivityCollapsed ? 2 : 1}
                   />
+                  )}
                 </motion.div>
 
                 {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
@@ -923,8 +1314,9 @@ export default function ClaimDetailDrawer({
                   processName="Insurance and Claims"
                   exportFilenamePrefix={liveClaim.patientName || "claim"}
                   motionKeyPrefix="claim"
+                  sticky
                 >
-                  <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                  <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs lg:max-h-[calc(100vh-330px)] overflow-y-auto" data-testid="claim-activity-panel">
                     <ActivityTab
                       activity={activities}
                       clientId={effectiveClientId}
@@ -934,7 +1326,7 @@ export default function ClaimDetailDrawer({
                       processId={insuranceProcess.id}
                       processName="Insurance and Claims"
                       onCloseParentDrawer={onClose}
-                      emptyMessage={isCreateMode ? "No activity logs yet for this new claim. Save the claim to start tracking workflow history." : "No activity logs yet for this claim"}
+                      emptyMessage={effectiveCreateMode ? "No activity logs yet for this new claim. Save the claim to start tracking workflow history." : "No activity logs yet for this claim"}
                     />
                   </div>
                 </ActivitySidebarShell>
@@ -942,47 +1334,76 @@ export default function ClaimDetailDrawer({
             </div>
           )}
 
+          {activeTab === "payments" && (
+            effectiveCreateMode ? (
+              <div className="p-6">
+                <div className="rounded-xl border border-line bg-surface p-10 text-center text-xs font-medium text-fg-muted">
+                  Save the claim to add payments.
+                </div>
+              </div>
+            ) : (
+              <ClaimPaymentsTab
+                claim={liveClaim}
+                payments={payments}
+                readOnly={mantraManaged}
+                canFetch={selfManaged && claimAccess.canSpendCredits && isActionEnabled("remittance") && credits >= 5}
+                onChanged={() => setPayments(getClaimPayments(liveClaim.id))}
+                alreadyPaid={stageCat === "paid"}
+                onMoveToPaid={() => { const st = claimStages.find((x) => x.systemCategory === "paid"); if (st) handleStageSelect(st); }}
+              />
+            )
+          )}
+
           {/* ─────────────────────────────────────────────────────────────
               TAB 2: DOCUMENTS (Templates, CMS-1500, EOB, Scoped Tab)
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "documents" && (
             <div className="p-6 space-y-6">
-              <ClaimSentDocs claim={liveClaim} />
-              <DocumentsTab
-                client={{
-                  id: effectiveClientId,
-                  name: liveClaim.patientName || "Patient",
-                  email: "patient@example.com",
-                  phone: liveClaim.patientPhone || "",
-                }}
-                processName="Insurance and Claims"
-                title="Claim Documents & EDI"
-                entityType="claim"
-                entityId={liveClaim.id}
-                claimData={liveClaim}
-                hideClientDefaultDocs={true}
-              />
+              {effectiveCreateMode ? (
+                <div className="rounded-xl border border-line bg-surface p-10 text-center text-xs font-medium text-fg-muted">
+                  Save the claim to manage documents.
+                </div>
+              ) : (
+                <>
+                  <ClaimDocumentsTab claim={liveClaim} readOnly={mantraManaged} />
+                </>
+              )}
             </div>
           )}
 
         </div>
 
-        {isCreateMode && (
-          <div className="flex-shrink-0 bg-white border-t border-slate-200 px-7 py-3 flex items-center justify-end gap-2.5">
+        {!effectiveCreateMode && (
+          <ClaimFooter
+            claim={liveClaim} mantra={!selfManaged} credits={credits} action={footerAction} busy={stepBusy}
+            canExport={claimAccess.canExport} onRun={(id) => runStep(id)} onDownload={downloadForm} onMail={mailForm}
+          />
+        )}
+        {effectiveCreateMode && (
+          <div className="flex-shrink-0 bg-surface border-t border-line px-7 py-3 flex items-center justify-end gap-2.5" data-testid="claim-create-footer">
             <button
               type="button"
-              onClick={() => handleSaveClaim("Draft")}
-              className="h-9 px-4 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              onClick={onClose}
+              className="h-9 px-4 rounded-lg border border-line hover:bg-surface-subtle text-fg-secondary text-xs font-semibold transition-colors cursor-pointer"
             >
-              Save as Draft
+              Cancel
             </button>
             <button
               type="button"
-              onClick={() => handleSaveClaim("Ready to Submit")}
-              className="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+              onClick={() => handleSaveClaim("draft")}
+              data-testid="save-draft-claim"
+              className="h-9 px-4 rounded-lg border border-line hover:bg-surface-subtle text-fg-secondary text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            >
+              Save draft
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSaveClaim("create")}
+              data-testid="create-claim-submit"
+              className="h-9 px-4 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Create Claim</span>
+              <span>Create claim</span>
             </button>
           </div>
         )}
@@ -995,7 +1416,7 @@ export default function ClaimDetailDrawer({
             onClose={() => setFieldManagerOpen(false)}
             onApply={(selectedKeys) => {
               setClaimSections((prev) => {
-                const updated = [...prev];
+                const updated = withExtraSection(prev);
                 let targetSec = updated[0];
                 if (targetSec) {
                   const existing = new Set(targetSec.fieldKeys);
@@ -1018,7 +1439,7 @@ export default function ClaimDetailDrawer({
             onClose={() => setFieldManagerOpen(false)}
             onCreated={(newField) => {
               setClaimSections((prev) => {
-                const updated = [...prev];
+                const updated = withExtraSection(prev);
                 let targetSec = updated[0];
                 if (targetSec) {
                   targetSec.fieldKeys = Array.from(new Set([...(targetSec.fieldKeys || []), newField.key]));
@@ -1082,7 +1503,10 @@ export default function ClaimDetailDrawer({
           initialValues={fieldValues}
           onConfirm={(filledValues) => {
             if (!liveClaim) return;
-            const updated = { ...fieldValues, ...filledValues };
+            // Files and amounts go onto the claim itself; only plain values stay in the free-form field values
+            commitFieldValues(liveClaim.id, filledValues);
+            const plain = Object.fromEntries(Object.entries(filledValues).filter(([, v]) => v === null || typeof v !== "object"));
+            const updated = { ...fieldValues, ...plain };
             setFieldValues(updated);
             try {
               localStorage.setItem(`mantra_claim_fieldvalues_${liveClaim.id}`, JSON.stringify(updated));
@@ -1094,6 +1518,40 @@ export default function ClaimDetailDrawer({
           }}
         />
       </div>
+    </div>
+  );
+}
+
+/** `Invoice: INV-1042` when linked, `+ Link invoice` when not. Picking from the list links it. */
+function LinkChip({ label, value, addLabel, options, onPick, disabled }: {
+  label: string; value?: string; addLabel: string; options: Array<{ value: string; label: string }>; onPick: (v: string) => void; disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const linked = !!value;
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((o) => !o)}
+                data-testid={`link-${label.toLowerCase()}`}
+        className={`inline-flex h-7 items-center rounded-full border px-3 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
+          linked ? "border-line bg-surface text-fg-secondary hover:bg-surface-subtle" : "border-primary-200 bg-primary-50 text-primary-fg-700 hover:bg-primary-100 hover:border-primary-300"
+        }`}
+      >
+        {linked ? `${label}: ${value}` : `+ ${addLabel}`}
+      </button>
+      {open && (
+        <div className="absolute right-0 top-8 z-30 w-64 rounded-xl border border-line bg-surface py-1 shadow-lg">
+          {options.length === 0 ? (
+            <p className="px-3 py-2 text-xs text-fg-subtle">None for this client</p>
+          ) : options.map((o) => (
+            <button key={o.value} type="button" onClick={() => { onPick(o.value); setOpen(false); }} className="block w-full truncate px-3 py-2 text-left text-xs text-fg-secondary hover:bg-surface-subtle cursor-pointer">
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

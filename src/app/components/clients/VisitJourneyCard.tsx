@@ -116,9 +116,9 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-          <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />
+      <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+        <div className="flex items-center gap-2 text-xs text-fg-muted font-medium">
+          <RefreshCw className="w-4 h-4 animate-spin text-primary-fg-500" />
           <span>Checking active visit journey...</span>
         </div>
       </div>
@@ -127,20 +127,20 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
 
   if (!activeTicket) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500">
+            <div className="w-8 h-8 rounded-lg bg-surface-muted flex items-center justify-center text-fg-muted">
               <Ticket className="w-4 h-4" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-slate-900 font-['Outfit']">Reception Visit Status</h4>
-              <p className="text-[11px] text-slate-500">No active clinic visit or queue token today.</p>
+              <h4 className="text-xs font-bold text-fg font-['Outfit']">Reception Visit Status</h4>
+              <p className="text-[11px] text-fg-muted">No active clinic visit or queue token today.</p>
             </div>
           </div>
           <button
             onClick={loadVisitData}
-            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-subtle hover:text-fg-tertiary transition-colors"
             title="Refresh status"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -151,25 +151,25 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
   }
 
   return (
-    <div className="rounded-xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/50 via-white to-indigo-50/30 p-5 shadow-xs font-['Outfit']">
+    <div className="rounded-xl border-2 border-primary-200 bg-gradient-to-br from-primary-50/50 via-surface to-accent-indigo-50/30 p-5 shadow-xs font-['Outfit']">
       {/* Header with Token */}
-      <div className="flex items-center justify-between pb-3 border-b border-blue-100 mb-3">
+      <div className="flex items-center justify-between pb-3 border-b border-primary-100 mb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-500/20">
+          <div className="w-9 h-9 rounded-xl bg-primary-600 text-fg-on-emphasis flex items-center justify-center font-bold text-sm shadow-sm shadow-primary-500/20">
             <Ticket className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                 Active Clinic Visit
               </h4>
-              <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-bold border border-blue-200">
+              <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-fg-700 text-[10px] font-bold border border-primary-200">
                 Token: {activeTicket.tokenLabel}
               </span>
             </div>
-            <p className="text-xs text-slate-600 flex items-center gap-1.5 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-blue-600" />
-              <span className="font-semibold text-slate-800">{activeTicket.stationName}</span>
+            <p className="text-xs text-fg-tertiary flex items-center gap-1.5 mt-0.5">
+              <MapPin className="w-3.5 h-3.5 text-primary-fg-600" />
+              <span className="font-semibold text-fg-soft">{activeTicket.stationName}</span>
               <span>•</span>
               <span className="capitalize">{activeTicket.status}</span>
             </p>
@@ -178,7 +178,7 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
 
         <button
           onClick={loadVisitData}
-          className="p-1.5 rounded-lg hover:bg-blue-100/60 text-blue-600 transition-colors"
+          className="p-1.5 rounded-lg hover:bg-primary-100/60 text-primary-fg-600 transition-colors"
           title="Refresh visit state"
         >
           <RefreshCw className="w-3.5 h-3.5" />
@@ -187,40 +187,40 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
 
       {/* Quick Stage Progression Timeline */}
       <div className="py-2 mb-3">
-        <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
+        <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-2">
           Visit Journey Stages
         </p>
         <div className="grid grid-cols-4 gap-2 text-center text-xs">
-          <div className="p-2 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold">
-            <CheckCircle2 className="w-3.5 h-3.5 mx-auto mb-1 text-emerald-600" />
+          <div className="p-2 rounded-lg bg-success-100 border border-success-300 text-success-fg-800 font-bold">
+            <CheckCircle2 className="w-3.5 h-3.5 mx-auto mb-1 text-success-fg-600" />
             <span>Check-in</span>
           </div>
 
-          <div className="p-2 rounded-lg bg-blue-100 border border-blue-300 text-blue-800 font-bold">
-            <Stethoscope className="w-3.5 h-3.5 mx-auto mb-1 text-blue-600" />
+          <div className="p-2 rounded-lg bg-primary-100 border border-primary-300 text-primary-fg-800 font-bold">
+            <Stethoscope className="w-3.5 h-3.5 mx-auto mb-1 text-primary-fg-600" />
             <span>Doctor</span>
           </div>
 
-          <div className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600">
-            <Pill className="w-3.5 h-3.5 mx-auto mb-1 text-slate-400" />
+          <div className="p-2 rounded-lg bg-surface-muted border border-line text-fg-tertiary">
+            <Pill className="w-3.5 h-3.5 mx-auto mb-1 text-fg-subtle" />
             <span>Pharmacy</span>
           </div>
 
-          <div className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-600">
-            <CreditCard className="w-3.5 h-3.5 mx-auto mb-1 text-slate-400" />
+          <div className="p-2 rounded-lg bg-surface-muted border border-line text-fg-tertiary">
+            <CreditCard className="w-3.5 h-3.5 mx-auto mb-1 text-fg-subtle" />
             <span>Completed</span>
           </div>
         </div>
       </div>
 
       {/* Staff Actions to Advance Stage */}
-      <div className="pt-2 border-t border-blue-100 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-slate-600 font-medium">Staff Actions:</span>
+      <div className="pt-2 border-t border-primary-100 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-fg-tertiary font-medium">Staff Actions:</span>
         <div className="flex items-center gap-2">
           <button
             onClick={() => handleAdvanceStage('pharmacy')}
             disabled={advancing}
-            className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors disabled:opacity-50"
           >
             <Pill className="w-3.5 h-3.5" />
             <span>Send to Pharmacy</span>
@@ -229,7 +229,7 @@ export const VisitJourneyCard: React.FC<VisitJourneyCardProps> = ({
           <button
             onClick={() => handleAdvanceStage('completed')}
             disabled={advancing}
-            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-success-600 hover:bg-success-700 text-fg-on-emphasis text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors disabled:opacity-50"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Complete Visit</span>

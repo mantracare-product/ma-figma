@@ -95,7 +95,7 @@ export default function FlowBuilderDrawer({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-scrim/40 backdrop-blur-xs"
             onClick={handleRequestClose}
             aria-hidden="true"
           />
@@ -111,7 +111,7 @@ export default function FlowBuilderDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="relative h-screen bg-white shadow-2xl flex flex-col z-50 border-l border-gray-200 outline-none"
+            className="relative h-screen bg-surface shadow-2xl flex flex-col z-50 border-l border-line-alt outline-none"
             style={{
               width: "75vw",
               minWidth: "75vw",
@@ -120,20 +120,20 @@ export default function FlowBuilderDrawer({
             }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-3.5 border-b border-gray-200 bg-white flex-shrink-0">
+            <div className="flex items-center justify-between px-6 py-3.5 border-b border-line-alt bg-surface flex-shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center font-bold flex-shrink-0">
-                  <GitBranch className="w-4 h-4 text-blue-600" />
+                <div className="w-8 h-8 rounded-xl bg-primary-50 border border-primary-200 text-primary-fg-600 flex items-center justify-center font-bold flex-shrink-0">
+                  <GitBranch className="w-4 h-4 text-primary-fg-600" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h2
-                      className="text-sm font-bold text-gray-900 truncate"
+                      className="text-sm font-bold text-fg-alt truncate"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Flow Builder · {stageName}
                     </h2>
-                    <span className="text-[10px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full border border-gray-200 truncate">
+                    <span className="text-[10px] font-semibold bg-surface-muted-alt text-fg-tertiary-alt px-2 py-0.5 rounded-full border border-line-alt truncate">
                       {processName}
                     </span>
                   </div>
@@ -144,7 +144,7 @@ export default function FlowBuilderDrawer({
                 <button
                   type="button"
                   onClick={handleRequestClose}
-                  className="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 transition-colors cursor-pointer focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="w-8 h-8 rounded-lg hover:bg-surface-muted-alt flex items-center justify-center text-fg-muted-alt hover:text-fg-alt transition-colors cursor-pointer focus:ring-2 focus:ring-primary-500 focus:outline-none"
                   title="Close (Esc)"
                   aria-label="Close Flow Builder drawer"
                 >
@@ -155,15 +155,15 @@ export default function FlowBuilderDrawer({
 
             {/* Unsaved Changes Banner Modal */}
             {showDiscardConfirm && (
-              <div className="absolute inset-x-0 top-14 z-50 p-4 bg-amber-50 border-b border-amber-200 shadow-md flex items-center justify-between gap-4 animate-in fade-in duration-150">
-                <div className="text-xs text-amber-900 font-medium">
+              <div className="absolute inset-x-0 top-14 z-50 p-4 bg-warning-50 border-b border-warning-200 shadow-md flex items-center justify-between gap-4 animate-in fade-in duration-150">
+                <div className="text-xs text-warning-fg-900 font-medium">
                   <strong>Unsaved changes:</strong> You modified steps in this stage. Do you want to keep editing or close?
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowDiscardConfirm(false)}
-                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 cursor-pointer"
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-surface border border-line-alt text-fg-secondary-alt hover:bg-surface-subtle cursor-pointer"
                   >
                     Keep Editing
                   </button>
@@ -173,7 +173,7 @@ export default function FlowBuilderDrawer({
                       setShowDiscardConfirm(false);
                       onClose();
                     }}
-                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer"
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-danger-600 text-fg-on-emphasis hover:bg-danger-700 cursor-pointer"
                   >
                     Close Anyway
                   </button>
@@ -182,7 +182,7 @@ export default function FlowBuilderDrawer({
             )}
 
             {/* Full-canvas Body */}
-            <div className="flex-1 relative overflow-hidden bg-gray-50">
+            <div className="flex-1 relative overflow-hidden bg-surface-subtle">
               <FlowBuilderTab
                 processName={processName}
                 stageName={stageName}

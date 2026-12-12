@@ -47,12 +47,12 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
   if (maxWidth === "voice-lib") {
     return (
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 bg-scrim/50 backdrop-blur-sm"
         style={{ zIndex }}
         onClick={onClose}
       >
         <div
-          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-lg overflow-hidden flex flex-col"
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface rounded-xl shadow-lg overflow-hidden flex flex-col"
           style={{ width: "min(720px, 90vw)", height: "min(85vh, 800px)" }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -63,7 +63,7 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
               {headerAction}
               <button
                 onClick={onClose}
-                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-slate-100"
+                className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-surface-muted"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -88,29 +88,30 @@ export function Modal({ isOpen, onClose, title, headerAction, children, footer, 
   // Standard modal behavior for other sizes
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 flex items-center justify-center max-sm:items-end max-sm:p-0 bg-scrim/50 backdrop-blur-sm p-4 overflow-y-auto"
       style={{ zIndex }}
       onClick={onClose}
     >
       <div
-        className={`bg-card rounded-xl shadow-lg ${maxWidthClasses[maxWidth]} w-full my-auto`}
+        className={`bg-card rounded-xl shadow-lg ${maxWidthClasses[maxWidth]} w-full my-auto max-sm:my-0 max-sm:rounded-b-none max-sm:max-h-[92dvh] max-sm:flex max-sm:flex-col`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-6 border-b border-border gap-4">
+        <div className="flex items-center justify-between p-6 max-sm:p-4 border-b border-border gap-4 max-sm:shrink-0">
           <h2 className="text-xl font-semibold text-foreground">{title}</h2>
           <div className="flex items-center gap-3">
             {headerAction}
             <button
               onClick={onClose}
-              className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-slate-100"
+              aria-label="Close dialog"
+              className="text-muted-foreground hover:text-foreground transition-colors p-1 max-sm:p-2.5 rounded-lg hover:bg-surface-muted"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-6 max-sm:p-4 max-sm:flex-1 max-sm:overflow-y-auto max-sm:min-h-0">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-6 border-t border-border">
+          <div className="flex items-center justify-end gap-3 p-6 max-sm:p-4 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom))] max-sm:shrink-0 border-t border-border">
             {footer}
           </div>
         )}

@@ -100,7 +100,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "ORG ID",
       width: "110px",
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
+        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
           {row.orgCode}
         </span>
       ),
@@ -109,7 +109,7 @@ export default function AdminAnalyticsOrgUsage() {
       key: "orgName",
       header: "ORGANIZATION",
       render: (row) => (
-        <span className="text-xs font-semibold text-gray-900 truncate max-w-[170px] block" title={row.orgName}>
+        <span className="text-xs font-semibold text-fg-alt truncate max-w-[170px] block" title={row.orgName}>
           {row.orgName}
         </span>
       ),
@@ -118,14 +118,14 @@ export default function AdminAnalyticsOrgUsage() {
       key: "industry",
       header: "INDUSTRY",
       render: (row) => (
-        <span className="text-xs text-gray-600 truncate max-w-[150px] inline-block">{row.industry}</span>
+        <span className="text-xs text-fg-tertiary-alt truncate max-w-[150px] inline-block">{row.industry}</span>
       ),
     },
     {
       key: "planName",
       header: "PLAN TIER",
       render: (row) => (
-        <span className="text-xs font-medium text-slate-800">{row.planName}</span>
+        <span className="text-xs font-medium text-fg-soft">{row.planName}</span>
       ),
     },
     {
@@ -133,7 +133,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "USERS",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono text-gray-800 tabular-nums">{row.activeUsers}</span>
+        <span className="text-xs font-mono text-fg-soft-alt2 tabular-nums">{row.activeUsers}</span>
       ),
     },
     {
@@ -141,7 +141,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "NUMBERS",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono text-gray-800 tabular-nums">{row.phoneNumbersCount}</span>
+        <span className="text-xs font-mono text-fg-soft-alt2 tabular-nums">{row.phoneNumbersCount}</span>
       ),
     },
     {
@@ -149,7 +149,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "CALLS (30D)",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono font-bold text-gray-900 tabular-nums">
+        <span className="text-xs font-mono font-bold text-fg-alt tabular-nums">
           {(row.callsLast30Days || 0).toLocaleString()}
         </span>
       ),
@@ -159,7 +159,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "STORAGE",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono text-gray-700 tabular-nums">
+        <span className="text-xs font-mono text-fg-secondary-alt tabular-nums">
           {(row.storageMb || 0) > 1024 ? `${((row.storageMb || 0) / 1024).toFixed(1)} GB` : `${row.storageMb} MB`}
         </span>
       ),
@@ -169,7 +169,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "TASKS/MO",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono text-gray-800 tabular-nums">
+        <span className="text-xs font-mono text-fg-soft-alt2 tabular-nums">
           {(row.taskThroughput || 0).toLocaleString()}
         </span>
       ),
@@ -179,7 +179,7 @@ export default function AdminAnalyticsOrgUsage() {
       header: "AI ACCURACY",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono font-bold text-emerald-700 tabular-nums">
+        <span className="text-xs font-mono font-bold text-success-fg-700 tabular-nums">
           {row.aiAccuracyScore}%
         </span>
       ),
@@ -190,21 +190,21 @@ export default function AdminAnalyticsOrgUsage() {
       render: (row) => {
         if (row.status === "Active") {
           return (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500" />
               Active
             </span>
           );
         }
         if (row.status === "Trial") {
           return (
-            <span className="inline-flex items-center text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60">
+            <span className="inline-flex items-center text-[11px] font-semibold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-200/60">
               Trial
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200/60">
+          <span className="inline-flex items-center text-[11px] font-semibold text-accent-rose-fg-700 bg-accent-rose-50 px-2 py-0.5 rounded-full border border-accent-rose-200/60">
             {row.status}
           </span>
         );
@@ -216,13 +216,13 @@ export default function AdminAnalyticsOrgUsage() {
   const rowActions: TableRowAction<OrgUsageItem>[] = [
     {
       label: "View Usage Details",
-      icon: <Activity className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Activity className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => setSelectedOrg(item),
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       <PageHeader
         title="Organization Usage Matrix"
         subtitle="Multi-tenant utilization benchmarking, telephony traffic consumption, and storage metrics"
@@ -241,14 +241,14 @@ export default function AdminAnalyticsOrgUsage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                 >
                   <option value="all">All Statuses</option>
                   <option value="Active">Active</option>
                   <option value="Trial">Trial</option>
                   <option value="Past due">Past due</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -272,65 +272,65 @@ export default function AdminAnalyticsOrgUsage() {
         title={selectedOrg?.orgName || "Organization Usage"}
         subtitle={`${selectedOrg?.orgCode} · ${selectedOrg?.industry}`}
         width="max-w-xl"
-        icon={<Building2 className="w-5 h-5 text-blue-600" />}
+        icon={<Building2 className="w-5 h-5 text-primary-fg-600" />}
       >
         {selectedOrg && (
           <div className="p-6 space-y-6">
-            <div className="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-3">
+            <div className="bg-surface-subtle rounded-2xl border border-line/90 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">Subscription Plan</span>
-                  <div className="text-base font-bold text-slate-900 mt-0.5">{selectedOrg.planName}</div>
+                  <span className="text-[11px] font-bold text-fg-muted uppercase">Subscription Plan</span>
+                  <div className="text-base font-bold text-fg mt-0.5">{selectedOrg.planName}</div>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-success-50 text-success-fg-700 border border-success-200/60">
                   {selectedOrg.status}
                 </span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-                <div className="text-[11px] text-slate-500 font-semibold uppercase">Calls Processed (30d)</div>
-                <div className="text-xl font-bold font-mono text-slate-900 mt-1">
+              <div className="p-3.5 bg-surface rounded-xl border border-line/80">
+                <div className="text-[11px] text-fg-muted font-semibold uppercase">Calls Processed (30d)</div>
+                <div className="text-xl font-bold font-mono text-fg mt-1">
                   {selectedOrg.callsLast30Days.toLocaleString()}
                 </div>
               </div>
 
-              <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-                <div className="text-[11px] text-slate-500 font-semibold uppercase">AI Accuracy Score</div>
-                <div className="text-xl font-bold font-mono text-emerald-700 mt-1">
+              <div className="p-3.5 bg-surface rounded-xl border border-line/80">
+                <div className="text-[11px] text-fg-muted font-semibold uppercase">AI Accuracy Score</div>
+                <div className="text-xl font-bold font-mono text-success-fg-700 mt-1">
                   {selectedOrg.aiAccuracyScore}%
                 </div>
               </div>
 
-              <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-                <div className="text-[11px] text-slate-500 font-semibold uppercase">Allocated Phone Numbers</div>
-                <div className="text-xl font-bold font-mono text-blue-600 mt-1">
+              <div className="p-3.5 bg-surface rounded-xl border border-line/80">
+                <div className="text-[11px] text-fg-muted font-semibold uppercase">Allocated Phone Numbers</div>
+                <div className="text-xl font-bold font-mono text-primary-fg-600 mt-1">
                   {selectedOrg.phoneNumbersCount} DIDs
                 </div>
               </div>
 
-              <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-                <div className="text-[11px] text-slate-500 font-semibold uppercase">Active Team Seats</div>
-                <div className="text-xl font-bold font-mono text-slate-900 mt-1">
+              <div className="p-3.5 bg-surface rounded-xl border border-line/80">
+                <div className="text-[11px] text-fg-muted font-semibold uppercase">Active Team Seats</div>
+                <div className="text-xl font-bold font-mono text-fg mt-1">
                   {selectedOrg.activeUsers} Users
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <div className="bg-surface rounded-2xl border border-line/90 p-4 space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
                 Storage & Document Quotas
               </h4>
-              <div className="flex justify-between text-xs py-1 border-b border-slate-100">
-                <span className="text-slate-500">Storage Ingestion</span>
-                <span className="font-mono text-slate-900 font-medium">
+              <div className="flex justify-between text-xs py-1 border-b border-line-subtle">
+                <span className="text-fg-muted">Storage Ingestion</span>
+                <span className="font-mono text-fg font-medium">
                   {selectedOrg.storageMb} MB / 10,000 MB
                 </span>
               </div>
               <div className="flex justify-between text-xs py-1">
-                <span className="text-slate-500">Last Telephony Activity</span>
-                <span className="font-mono text-slate-900 font-medium">
+                <span className="text-fg-muted">Last Telephony Activity</span>
+                <span className="font-mono text-fg font-medium">
                   {new Date(selectedOrg.lastActive).toLocaleString()}
                 </span>
               </div>

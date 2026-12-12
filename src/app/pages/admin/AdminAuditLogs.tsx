@@ -34,18 +34,18 @@ import {
 import { toast } from "sonner";
 
 const ACTION_COLORS: Record<AuditAction, { bg: string; text: string; border: string }> = {
-  created: { bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200/60" },
-  updated: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200/60" },
-  deleted: { bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200/60" },
-  suspended: { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200/60" },
-  reactivated: { bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200/60" },
-  login: { bg: "bg-purple-50", text: "text-purple-700", border: "border-purple-200/60" },
-  export: { bg: "bg-indigo-50", text: "text-indigo-700", border: "border-indigo-200/60" },
-  assigned: { bg: "bg-sky-50", text: "text-sky-700", border: "border-sky-200/60" },
-  unassigned: { bg: "bg-slate-100", text: "text-slate-700", border: "border-slate-200" },
-  reset_password: { bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200/60" },
-  invite_sent: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200/60" },
-  refunded: { bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200/60" },
+  created: { bg: "bg-success-50", text: "text-success-fg-700", border: "border-success-200/60" },
+  updated: { bg: "bg-primary-50", text: "text-primary-fg-700", border: "border-primary-200/60" },
+  deleted: { bg: "bg-accent-rose-50", text: "text-accent-rose-fg-700", border: "border-accent-rose-200/60" },
+  suspended: { bg: "bg-warning-50", text: "text-warning-fg-700", border: "border-warning-200/60" },
+  reactivated: { bg: "bg-success-50", text: "text-success-fg-700", border: "border-success-200/60" },
+  login: { bg: "bg-accent-purple-50", text: "text-accent-purple-fg-700", border: "border-accent-purple-200/60" },
+  export: { bg: "bg-accent-indigo-50", text: "text-accent-indigo-fg-700", border: "border-accent-indigo-200/60" },
+  assigned: { bg: "bg-info-50", text: "text-info-fg-700", border: "border-info-200/60" },
+  unassigned: { bg: "bg-surface-muted", text: "text-fg-secondary", border: "border-line" },
+  reset_password: { bg: "bg-warning-50", text: "text-warning-fg-700", border: "border-warning-200/60" },
+  invite_sent: { bg: "bg-primary-50", text: "text-primary-fg-700", border: "border-primary-200/60" },
+  refunded: { bg: "bg-accent-rose-50", text: "text-accent-rose-fg-700", border: "border-accent-rose-200/60" },
 };
 
 function formatIsoTime(iso: string): string {
@@ -178,7 +178,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "170px",
       render: (log) => (
-        <span className="font-mono text-[11px] text-slate-600 tabular-nums">
+        <span className="font-mono text-[11px] text-fg-tertiary tabular-nums">
           {formatIsoTime(log.timestamp)}
         </span>
       ),
@@ -189,7 +189,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "180px",
       render: (log) => (
-        <span className="text-xs font-semibold text-slate-900 truncate block" title={log.actorName}>
+        <span className="text-xs font-semibold text-fg truncate block" title={log.actorName}>
           {log.actorName}
         </span>
       ),
@@ -200,7 +200,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "center",
       width: "115px",
       render: (log) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-100 text-slate-700 border-slate-200">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-surface-muted text-fg-secondary border-line">
           {log.action.replace("_", " ")}
         </span>
       ),
@@ -211,7 +211,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "140px",
       render: (log) => (
-        <span className="text-xs font-semibold text-slate-700 truncate block">
+        <span className="text-xs font-semibold text-fg-secondary truncate block">
           {log.module}
         </span>
       ),
@@ -222,7 +222,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "190px",
       render: (log) => (
-        <span className="text-xs font-semibold text-slate-900 truncate block" title={log.targetName}>
+        <span className="text-xs font-semibold text-fg truncate block" title={log.targetName}>
           {log.targetName}
         </span>
       ),
@@ -233,7 +233,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       render: (log) => (
         <Tooltip text={log.summary} placement="top">
-          <span className="text-xs text-slate-700 truncate max-w-[440px] block cursor-default">
+          <span className="text-xs text-fg-secondary truncate max-w-[440px] block cursor-default">
             {log.summary}
           </span>
         </Tooltip>
@@ -245,7 +245,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
       align: "left",
       width: "110px",
       render: (log) => (
-        <span className="font-mono text-xs text-slate-500 tabular-nums">
+        <span className="font-mono text-xs text-fg-muted tabular-nums">
           {log.ip}
         </span>
       ),
@@ -267,7 +267,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
               <select
                 value={filterModule}
                 onChange={(e) => setFilterModule(e.target.value)}
-                className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
               >
                 <option value="all">All Modules</option>
                 {uniqueModules.map((m) => (
@@ -276,7 +276,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {/* Action Filter */}
@@ -284,7 +284,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
               <select
                 value={filterAction}
                 onChange={(e) => setFilterAction(e.target.value)}
-                className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
+                className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
               >
                 <option value="all">All Actions</option>
                 <option value="created">Created</option>
@@ -296,7 +296,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
                 <option value="invite_sent">Invite Sent</option>
                 <option value="reset_password">Reset Pass</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {/* Actor Filter */}
@@ -304,7 +304,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
               <select
                 value={filterActor}
                 onChange={(e) => setFilterActor(e.target.value)}
-                className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors truncate"
+                className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors truncate"
               >
                 <option value="all">All Actors</option>
                 {uniqueActors.map((a) => (
@@ -313,7 +313,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {/* Date Range Filter */}
@@ -321,14 +321,14 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
               <select
                 value={dateRangeFilter}
                 onChange={(e) => setDateRangeFilter(e.target.value as any)}
-                className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
+                className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[120px] transition-colors"
               >
                 <option value="all">All Time</option>
                 <option value="today">Today</option>
                 <option value="7d">Last 7 Days</option>
                 <option value="30d">Last 30 Days</option>
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
         }
@@ -353,7 +353,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
   );
 
   return (
-    <div className={isSettingsTab ? "" : "min-h-screen bg-[#fafafa]"}>
+    <div className={isSettingsTab ? "" : "min-h-screen bg-canvas"}>
       {!isSettingsTab && (
         <PageHeader
           title="Audit Logs"
@@ -371,11 +371,11 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
           selectedLog && (
             <div className="flex items-center gap-2.5">
               <span
-                className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-100 text-slate-700 border-slate-200"
+                className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-surface-muted text-fg-secondary border-line"
               >
                 {selectedLog.action}
               </span>
-              <h3 className="text-sm font-bold text-slate-900 truncate">
+              <h3 className="text-sm font-bold text-fg truncate">
                 Audit Event: {selectedLog.id}
               </h3>
             </div>
@@ -385,14 +385,14 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
         {selectedLog && (
           <div className="space-y-5 pb-16 text-xs">
             {/* Summary Banner */}
-            <div className="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="bg-surface-subtle rounded-xl border border-line p-4 space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                 Summary of Action
               </p>
-              <p className="text-sm font-bold text-slate-900 leading-relaxed">
+              <p className="text-sm font-bold text-fg leading-relaxed">
                 {selectedLog.summary}
               </p>
-              <p className="text-[11px] text-slate-500 font-mono tabular-nums pt-1">
+              <p className="text-[11px] text-fg-muted font-mono tabular-nums pt-1">
                 Occurred: {formatIsoTime(selectedLog.timestamp)}
               </p>
             </div>
@@ -400,30 +400,30 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
             {/* Actor & Entity Metadata Cards */}
             <div className="grid grid-cols-2 gap-4">
               {/* Actor Card */}
-              <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-400 uppercase tracking-wider font-bold text-[10px]">
+              <div className="bg-surface rounded-xl border border-line p-3.5 space-y-2">
+                <div className="flex items-center gap-1.5 text-fg-subtle uppercase tracking-wider font-bold text-[10px]">
                   <User className="w-3.5 h-3.5" />
                   <span>Actor / Admin</span>
                 </div>
                 <div>
-                  <p className="font-bold text-slate-900">{selectedLog.actorName}</p>
-                  <p className="text-[11px] text-slate-500">{selectedLog.actorEmail}</p>
-                  <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
+                  <p className="font-bold text-fg">{selectedLog.actorName}</p>
+                  <p className="text-[11px] text-fg-muted">{selectedLog.actorEmail}</p>
+                  <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-[10px] font-semibold bg-surface-muted text-fg-secondary">
                     {selectedLog.actorRole}
                   </span>
                 </div>
               </div>
 
               {/* Entity Target Card */}
-              <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
-                <div className="flex items-center gap-1.5 text-slate-400 uppercase tracking-wider font-bold text-[10px]">
+              <div className="bg-surface rounded-xl border border-line p-3.5 space-y-2">
+                <div className="flex items-center gap-1.5 text-fg-subtle uppercase tracking-wider font-bold text-[10px]">
                   <Layers className="w-3.5 h-3.5" />
                   <span>Target Entity</span>
                 </div>
                 <div>
-                  <p className="font-bold text-slate-900">{selectedLog.targetName}</p>
-                  <p className="text-[11px] text-slate-500">{selectedLog.entityType}</p>
-                  <span className="font-mono text-[10px] text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded mt-1 inline-block">
+                  <p className="font-bold text-fg">{selectedLog.targetName}</p>
+                  <p className="text-[11px] text-fg-muted">{selectedLog.entityType}</p>
+                  <span className="font-mono text-[10px] text-fg-tertiary bg-surface-muted px-1.5 py-0.5 rounded mt-1 inline-block">
                     {selectedLog.entityId}
                   </span>
                 </div>
@@ -431,20 +431,20 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
             </div>
 
             {/* Request Context (IP, UA) */}
-            <div className="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="bg-surface rounded-xl border border-line p-3.5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                 Network &amp; Client Context
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                 <div>
-                  <span className="text-slate-400 block">IP Address:</span>
-                  <span className="font-mono font-semibold text-slate-800">
+                  <span className="text-fg-subtle block">IP Address:</span>
+                  <span className="font-mono font-semibold text-fg-soft">
                     {selectedLog.ip}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">User Agent:</span>
-                  <span className="font-mono text-[10px] text-slate-700 break-all">
+                  <span className="text-fg-subtle block">User Agent:</span>
+                  <span className="font-mono text-[10px] text-fg-secondary break-all">
                     {selectedLog.userAgent}
                   </span>
                 </div>
@@ -453,18 +453,18 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
 
             {/* Before vs After Diff View */}
             <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                <FileCode className="w-3.5 h-3.5 text-slate-500" />
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-soft flex items-center gap-1.5">
+                <FileCode className="w-3.5 h-3.5 text-fg-muted" />
                 <span>State Change Diff (Before &amp; After)</span>
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {/* Before Box */}
-                <div className="rounded-xl border border-rose-200/80 bg-rose-50/20 overflow-hidden">
-                  <div className="px-3 py-1.5 bg-rose-50 border-b border-rose-200/60 text-rose-700 font-bold text-[10px] uppercase tracking-wider">
+                <div className="rounded-xl border border-accent-rose-200/80 bg-accent-rose-50/20 overflow-hidden">
+                  <div className="px-3 py-1.5 bg-accent-rose-50 border-b border-accent-rose-200/60 text-accent-rose-fg-700 font-bold text-[10px] uppercase tracking-wider">
                     - Previous Value
                   </div>
-                  <pre className="p-3 text-[11px] font-mono text-slate-800 overflow-x-auto max-h-60 leading-relaxed">
+                  <pre className="p-3 text-[11px] font-mono text-fg-soft overflow-x-auto max-h-60 leading-relaxed">
                     {selectedLog.before
                       ? JSON.stringify(selectedLog.before, null, 2)
                       : "(None / Initial Creation)"}
@@ -472,11 +472,11 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
                 </div>
 
                 {/* After Box */}
-                <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/20 overflow-hidden">
-                  <div className="px-3 py-1.5 bg-emerald-50 border-b border-emerald-200/60 text-emerald-700 font-bold text-[10px] uppercase tracking-wider">
+                <div className="rounded-xl border border-success-200/80 bg-success-50/20 overflow-hidden">
+                  <div className="px-3 py-1.5 bg-success-50 border-b border-success-200/60 text-success-fg-700 font-bold text-[10px] uppercase tracking-wider">
                     + New Value
                   </div>
-                  <pre className="p-3 text-[11px] font-mono text-slate-800 overflow-x-auto max-h-60 leading-relaxed">
+                  <pre className="p-3 text-[11px] font-mono text-fg-soft overflow-x-auto max-h-60 leading-relaxed">
                     {selectedLog.after
                       ? JSON.stringify(selectedLog.after, null, 2)
                       : "(None / Entity Deleted)"}
@@ -486,7 +486,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
             </div>
 
             {/* Entity Navigation Button */}
-            <div className="pt-3 border-t border-gray-100 flex justify-end">
+            <div className="pt-3 border-t border-line-subtle-alt flex justify-end">
               <Link
                 to={
                   selectedLog.module === "Organizations"
@@ -502,7 +502,7 @@ export default function AdminAuditLogs({ isSettingsTab = false }: AdminAuditLogs
                     : "/admin/custom-fields"
                 }
                 onClick={() => setSelectedLog(null)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 <span>Navigate to {selectedLog.module}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

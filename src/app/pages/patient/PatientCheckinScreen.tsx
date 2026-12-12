@@ -178,56 +178,56 @@ export default function PatientCheckinScreen() {
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200/80 text-cyan-800 text-xs font-semibold">
-          <Scan className="w-3.5 h-3.5 text-cyan-600" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-cyan-50 border border-accent-cyan-200/80 text-accent-cyan-fg-800 text-xs font-semibold">
+          <Scan className="w-3.5 h-3.5 text-accent-cyan-fg-600" />
           <span>Hospital Arrival Check-In</span>
         </div>
         <h1
-          className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900"
+          className="text-2xl sm:text-3xl font-bold tracking-tight text-fg"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           Check-In QR Scanner
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs sm:text-sm text-fg-muted max-w-md mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
           Scan the QR code displayed at the clinic reception desk or kiosk to verify your arrival.
         </p>
       </div>
 
       {/* Main Scanner Container Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-8 shadow-xs space-y-6">
         {confirmed ? (
           /* Confirmed State: shows success and button to return to overview (no next step buttons) */
           <div className="text-center py-6 space-y-6">
-            <div className="w-20 h-20 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner border border-emerald-200">
+            <div className="w-20 h-20 rounded-3xl bg-success-50 text-success-fg-600 flex items-center justify-center mx-auto shadow-inner border border-success-200">
               <CheckCircle2 className="w-12 h-12" />
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              <span className="text-xs font-bold uppercase tracking-wider text-success-fg-600">
                 Arrival Verified
               </span>
-              <h2 className="text-2xl font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h2 className="text-2xl font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 Welcome, {activeClient?.name}!
               </h2>
-              <p className="text-xs text-slate-500 max-w-md mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs text-fg-muted max-w-md mx-auto" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Your check-in has been recorded and synchronized with MantraAssist. You are now active in the care journey.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 max-w-sm mx-auto text-left text-xs space-y-2">
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-line/70 max-w-sm mx-auto text-left text-xs space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-400">Patient:</span>
-                <span className="font-semibold text-slate-800">{activeClient?.name}</span>
+                <span className="text-fg-subtle">Patient:</span>
+                <span className="font-semibold text-fg-soft">{activeClient?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Status:</span>
-                <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="text-fg-subtle">Status:</span>
+                <span className="font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded">
                   Checked In
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Time:</span>
-                <span className="text-slate-600">{new Date().toLocaleTimeString()}</span>
+                <span className="text-fg-subtle">Time:</span>
+                <span className="text-fg-tertiary">{new Date().toLocaleTimeString()}</span>
               </div>
             </div>
 
@@ -235,7 +235,7 @@ export default function PatientCheckinScreen() {
               <button
                 type="button"
                 onClick={() => navigate(overviewPath)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer active:scale-98"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-sm shadow-sm transition-all cursor-pointer active:scale-98"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -245,7 +245,7 @@ export default function PatientCheckinScreen() {
               <button
                 type="button"
                 onClick={() => setConfirmed(false)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-surface-muted hover:bg-surface-strong text-fg-secondary font-semibold text-sm transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Scan Again</span>
@@ -256,10 +256,10 @@ export default function PatientCheckinScreen() {
           /* Live Scanner Viewfinder */
           <div className="space-y-6">
             {/* Camera Viewfinder Viewport */}
-            <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full bg-slate-950 rounded-2xl overflow-hidden shadow-inner flex flex-col items-center justify-center border border-slate-800">
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full bg-emphasis-deep rounded-2xl overflow-hidden shadow-inner flex flex-col items-center justify-center border border-emphasis-soft">
               {/* Flash effect on scan complete */}
               {scanFlash && (
-                <div className="absolute inset-0 bg-white z-50 animate-out fade-out duration-300 pointer-events-none" />
+                <div className="absolute inset-0 bg-surface z-50 animate-out fade-out duration-300 pointer-events-none" />
               )}
 
               {/* Subtle camera lens glare simulation */}
@@ -267,40 +267,40 @@ export default function PatientCheckinScreen() {
 
               {/* HUD Header Bar */}
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/80 text-[11px] font-semibold text-slate-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emphasis/80 backdrop-blur-md border border-emphasis-muted/80 text-[11px] font-semibold text-fg-faint">
+                  <span className="w-2 h-2 rounded-full bg-success-400 animate-pulse" />
                   <span>CAMERA LIVE</span>
                 </div>
-                <div className="px-2.5 py-1 rounded-md bg-slate-900/70 border border-slate-800 text-[10px] font-mono text-slate-400">
+                <div className="px-2.5 py-1 rounded-md bg-emphasis/70 border border-emphasis-soft text-[10px] font-mono text-fg-subtle">
                   HD 1080P
                 </div>
               </div>
 
               {/* Central Target Square with Scanning Crosshairs & Laser Beam */}
-              <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl border border-dashed border-emerald-400/40 flex items-center justify-center z-10">
+              <div className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl border border-dashed border-success-400/40 flex items-center justify-center z-10">
                 {/* 4 Corner Targeting Brackets */}
-                <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-emerald-400 rounded-tl-2xl" />
-                <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-emerald-400 rounded-tr-2xl" />
-                <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-emerald-400 rounded-bl-2xl" />
-                <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-emerald-400 rounded-br-2xl" />
+                <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-success-400 rounded-tl-2xl" />
+                <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-success-400 rounded-tr-2xl" />
+                <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-success-400 rounded-bl-2xl" />
+                <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-success-400 rounded-br-2xl" />
 
                 {/* Vertical Scanning Animated Laser */}
                 <div
-                  className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] z-20"
+                  className="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-success-400 to-transparent shadow-[0_0_12px_#34d399] z-20"
                   style={{
                     animation: "scannerLaser 2.2s ease-in-out infinite alternate",
                   }}
                 />
 
                 {/* Center Camera / Target Focus Reticle */}
-                <div className="w-16 h-16 rounded-full border border-emerald-400/30 flex items-center justify-center bg-emerald-500/5">
-                  <Camera className="w-7 h-7 text-emerald-400/80" />
+                <div className="w-16 h-16 rounded-full border border-success-400/30 flex items-center justify-center bg-success-500/5">
+                  <Camera className="w-7 h-7 text-success-fg-400/80" />
                 </div>
               </div>
 
               {/* Bottom Instructions inside Viewfinder */}
               <div className="absolute bottom-4 left-4 right-4 text-center z-20">
-                <span className="inline-block px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md text-[11px] font-medium text-slate-300 border border-slate-700/60">
+                <span className="inline-block px-3 py-1 rounded-full bg-emphasis/80 backdrop-blur-md text-[11px] font-medium text-fg-faint border border-emphasis-muted/60">
                   Align clinic reception QR code within the frame
                 </span>
               </div>
@@ -332,8 +332,8 @@ export default function PatientCheckinScreen() {
                 disabled={isScanningActive}
                 className={`w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl text-sm font-bold shadow-md transition-all cursor-pointer ${
                   isScanningActive
-                    ? "bg-emerald-600 text-white animate-pulse"
-                    : "bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white hover:shadow-blue-500/25"
+                    ? "bg-success-600 text-fg-on-emphasis animate-pulse"
+                    : "bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-fg-on-emphasis hover:shadow-primary-500/25"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -350,8 +350,8 @@ export default function PatientCheckinScreen() {
                 )}
               </button>
 
-              <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-                Clicking <span className="font-semibold text-slate-600">Done (QR Scanned)</span> records your hospital arrival, runs the check-in automation, and moves you into the active care stage.
+              <p className="text-[11px] text-fg-subtle text-center leading-relaxed">
+                Clicking <span className="font-semibold text-fg-tertiary">Done (QR Scanned)</span> records your hospital arrival, runs the check-in automation, and moves you into the active care stage.
               </p>
             </div>
           </div>

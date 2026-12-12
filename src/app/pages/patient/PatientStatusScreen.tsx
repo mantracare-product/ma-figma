@@ -409,12 +409,12 @@ export default function PatientStatusScreen() {
   if (!activeClient) {
     return (
       <div className="max-w-md mx-auto py-16 text-center space-y-4">
-        <User className="w-12 h-12 text-slate-300 mx-auto" />
-        <h2 className="text-lg font-bold text-slate-800">No Patient Profile Active</h2>
-        <p className="text-xs text-slate-500">Please sign in or select a patient to continue.</p>
+        <User className="w-12 h-12 text-fg-faint mx-auto" />
+        <h2 className="text-lg font-bold text-fg-soft">No Patient Profile Active</h2>
+        <p className="text-xs text-fg-muted">Please sign in or select a patient to continue.</p>
         <Link
           to="/patient/login"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-bold text-xs rounded-xl shadow-xs"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 text-fg-on-emphasis font-bold text-xs rounded-xl shadow-xs"
         >
           <span>Sign In</span>
           <ArrowRight className="w-4 h-4" />
@@ -563,10 +563,10 @@ export default function PatientStatusScreen() {
       {/* ── 1. CLEAN APP HEADER (Calm, Minimal, Zero AI Slop) ── */}
       <div className="px-1 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-fg">
             Hello, {clientFirstName}
           </h1>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-xs text-fg-muted font-medium mt-0.5">
             {new Date().toLocaleDateString("en-US", {
               weekday: "long",
               month: "short",
@@ -577,10 +577,10 @@ export default function PatientStatusScreen() {
 
         {/* Clean Appointment Pill (if visit today) */}
         {(todayAppt || roomDisplay) && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs text-xs font-semibold text-slate-700">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-line/90 shadow-2xs text-xs font-semibold text-fg-secondary">
             {todayAppt?.time && <span>{todayAppt.time}</span>}
             {todayAppt?.employeeName && <span>• {todayAppt.employeeName}</span>}
-            {roomDisplay && <span className="text-emerald-700 font-bold">• {roomDisplay}</span>}
+            {roomDisplay && <span className="text-success-fg-700 font-bold">• {roomDisplay}</span>}
           </div>
         )}
       </div>
@@ -589,33 +589,33 @@ export default function PatientStatusScreen() {
       {/* ── 1.5 TASKS SECTION (Portal Clean Card - 6a) ───────────── */}
       {/* ─────────────────────────────────────────────────────────── */}
       {recentPatientTasks.length > 0 && (
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div className="bg-surface rounded-3xl border border-line/90 shadow-xs overflow-hidden">
           {/* Header */}
-          <div className="p-5 sm:px-6 sm:py-5 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div className="p-5 sm:px-6 sm:py-5 border-b border-line-subtle flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+              <div className="w-9 h-9 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0">
                 <CheckSquare className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span
-                    className="text-xs font-bold uppercase tracking-wider text-slate-900"
+                    className="text-xs font-bold uppercase tracking-wider text-fg"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Tasks
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100/80 text-blue-700">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-100/80 text-primary-fg-700">
                     {patientTasks.length}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                <p className="text-xs text-fg-muted font-medium mt-0.5">
                   Active assigned tasks and clinical deliverables
                 </p>
               </div>
             </div>
             <Link
               to="/patient/tasks"
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline shrink-0 group transition-all"
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:underline shrink-0 group transition-all"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span>View all</span>
@@ -624,7 +624,7 @@ export default function PatientStatusScreen() {
           </div>
 
           {/* Task Rows (Max 3 most recent) */}
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line-subtle">
             {recentPatientTasks.map((task) => {
               const cleanTitle = task.title.replace(/^\[[^\]]+\]\s*/, "").replace(/^TSK-\d+:\s*/i, "");
               const prog = getPersonTaskProgress(task, patientId) || getPersonTaskProgress(task, patientName);
@@ -634,7 +634,7 @@ export default function PatientStatusScreen() {
                 <div
                   key={task.id}
                   onClick={() => navigate(`/patient/tasks/${task.id}`)}
-                  className="py-3.5 px-4 sm:px-6 hover:bg-slate-50/80 transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                  className="py-3.5 px-4 sm:px-6 hover:bg-surface-subtle/80 transition-all cursor-pointer flex items-center justify-between gap-3 group"
                 >
                   {/* Left: Progress Ring + Star + Title & Due Date */}
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
@@ -651,13 +651,13 @@ export default function PatientStatusScreen() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         {task.isImportant && (
-                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                          <Star className="w-3.5 h-3.5 text-warning-fg-500 fill-warning-fg-500 shrink-0" />
                         )}
                         <span
                           className={`text-sm font-bold truncate transition-colors ${
                             isDone
-                              ? "line-through text-slate-400"
-                              : "text-slate-900 group-hover:text-blue-600"
+                              ? "line-through text-fg-subtle"
+                              : "text-fg group-hover:text-primary-fg-600"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -665,10 +665,10 @@ export default function PatientStatusScreen() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5 font-medium">
+                      <div className="flex items-center gap-2 text-xs text-fg-muted mt-0.5 font-medium">
                         {task.deadline && (
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-slate-400" />
+                            <Calendar className="w-3 h-3 text-fg-subtle" />
                             <span>{task.deadline}</span>
                           </span>
                         )}
@@ -686,13 +686,13 @@ export default function PatientStatusScreen() {
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                         isDone
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
-                          : "bg-blue-50 text-blue-700 border border-blue-200/80"
+                          ? "bg-success-50 text-success-fg-700 border border-success-200/80"
+                          : "bg-primary-50 text-primary-fg-700 border border-primary-200/80"
                       }`}
                     >
                       {isDone ? "Completed" : "In Progress"}
                     </span>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all" />
                   </div>
                 </div>
               );
@@ -721,10 +721,10 @@ export default function PatientStatusScreen() {
         return (
           <div className="space-y-3">
             {/* Main Primary Hero Pipeline Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs relative overflow-hidden transition-all hover:border-slate-300 space-y-4">
+            <div className="bg-surface rounded-3xl border border-line/90 p-5 sm:p-7 shadow-xs relative overflow-hidden transition-all hover:border-line-strong space-y-4">
               {/* Top Bar: Pipeline Title on Left, Contiguous Stepper Blocks on Right */}
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                <span className="text-xs sm:text-sm font-bold text-slate-800 tracking-tight truncate">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-line-subtle">
+                <span className="text-xs sm:text-sm font-bold text-fg-soft tracking-tight truncate">
                   {primaryProcessState.process.name}
                 </span>
 
@@ -739,14 +739,14 @@ export default function PatientStatusScreen() {
 
               {/* Main Stage Headline & Description (sleek, zero preview banners) */}
               <div className="space-y-1.5 pt-1">
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-fg">
                   {displayedStage.portalReceptionSettings?.cardTitle || displayedStage.name}
                 </h2>
 
                 {(displayedStage.portalReceptionSettings?.cardDescription ||
                   displayedStage.portalReceptionSettings?.text ||
                   displayedStage.description) && (
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-fg-tertiary leading-relaxed">
                     {displayedStage.portalReceptionSettings?.cardDescription ||
                       displayedStage.portalReceptionSettings?.text ||
                       displayedStage.description}
@@ -764,7 +764,7 @@ export default function PatientStatusScreen() {
                         href={vid.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-muted hover:bg-surface-strong text-fg-secondary text-xs font-semibold transition-colors"
                       >
                         <span>📺 {vid.title || "Watch Video Guide"}</span>
                       </a>
@@ -781,7 +781,7 @@ export default function PatientStatusScreen() {
                     <button
                       type="button"
                       onClick={() => navigate("/patient/bill")}
-                      className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
+                      className="w-full py-3 rounded-2xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.99]"
                     >
                       <FileText className="w-4 h-4" />
                       <span>View Paid Receipt</span>
@@ -790,7 +790,7 @@ export default function PatientStatusScreen() {
                     <button
                       type="button"
                       onClick={() => navigate(`/patient/pay?invoiceId=${matchedInvoice?.id || ""}`)}
-                      className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-blue-500/25 active:scale-[0.99]"
+                      className="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-primary-500/25 active:scale-[0.99]"
                     >
                       <CreditCard className="w-4 h-4" />
                       <span>Pay Invoice (${(matchedInvoice?.total || 78.75).toFixed(2)})</span>
@@ -805,7 +805,7 @@ export default function PatientStatusScreen() {
                         processName: primaryProcessState.process.name,
                       })
                     }
-                    className="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-blue-500/25 active:scale-[0.99]"
+                    className="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-primary-500/25 active:scale-[0.99]"
                   >
                     <FileText className="w-4 h-4" />
                     <span>View Details</span>
@@ -817,21 +817,21 @@ export default function PatientStatusScreen() {
 
             {/* ── 2b. OTHER PLANNED PIPELINES (Sleek Collapsible Dropdown) ── */}
             {otherProcesses.length > 0 && (
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all">
+              <div className="bg-surface rounded-3xl border border-line/90 shadow-2xs overflow-hidden transition-all">
                 <button
                   type="button"
                   onClick={() => setIsOtherPipelinesOpen((prev) => !prev)}
-                  className="w-full px-5 py-3.5 sm:py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition-colors cursor-pointer"
+                  className="w-full px-5 py-3.5 sm:py-4 flex items-center justify-between text-left hover:bg-surface-subtle/70 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="text-xs sm:text-sm font-bold text-slate-800">
+                    <span className="text-xs sm:text-sm font-bold text-fg-soft">
                       Other Care Pathways
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/60 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-fg-muted bg-surface-muted border border-line/60 px-2 py-0.5 rounded-full">
                       {otherProcesses.length}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
                     <span>{isOtherPipelinesOpen ? "Collapse" : "View"}</span>
                     <ChevronDown
                       className={`w-4 h-4 transition-transform duration-200 ${
@@ -842,7 +842,7 @@ export default function PatientStatusScreen() {
                 </button>
 
                 {isOtherPipelinesOpen && (
-                  <div className="px-5 pb-5 pt-1 border-t border-slate-100 space-y-3">
+                  <div className="px-5 pb-5 pt-1 border-t border-line-subtle space-y-3">
                     {otherProcesses.map((pState) => {
                       const pId = pState.process.id;
                       const pCurrentIdx = pState.currentStageIndex;
@@ -856,12 +856,12 @@ export default function PatientStatusScreen() {
                       return (
                         <div
                           key={pState.process.id}
-                          className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-slate-300 transition-all space-y-3"
+                          className="p-4 rounded-2xl bg-surface-subtle/70 border border-line/80 hover:border-line-strong transition-all space-y-3"
                         >
                           {/* Pipeline Title + Mini Stepper */}
                           <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                              <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                              <h3 className="text-xs sm:text-sm font-bold text-fg truncate">
                                 {pState.process.name}
                               </h3>
                             </div>
@@ -875,12 +875,12 @@ export default function PatientStatusScreen() {
 
                           {/* Stage Title & Short Description */}
                           <div>
-                            <h4 className="text-xs sm:text-sm font-semibold text-slate-800">
+                            <h4 className="text-xs sm:text-sm font-semibold text-fg-soft">
                               {pDisplayedStage.portalReceptionSettings?.cardTitle || pDisplayedStage.name}
                             </h4>
                             {(pDisplayedStage.portalReceptionSettings?.cardDescription ||
                               pDisplayedStage.description) && (
-                              <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
+                              <p className="text-xs text-fg-muted line-clamp-2 mt-0.5 leading-relaxed">
                                 {pDisplayedStage.portalReceptionSettings?.cardDescription ||
                                   pDisplayedStage.description}
                               </p>
@@ -897,7 +897,7 @@ export default function PatientStatusScreen() {
                                   processName: pState.process.name,
                                 })
                               }
-                              className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.99]"
+                              className="w-full py-2.5 px-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-[0.99]"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span>View Details</span>
@@ -940,11 +940,11 @@ export default function PatientStatusScreen() {
               right={
                 isOnline ? (
                   payLock.isLocked ? (
-                    <span className="inline-flex items-center gap-1 text-amber-700 font-semibold">
+                    <span className="inline-flex items-center gap-1 text-warning-fg-700 font-semibold">
                       <Lock className="w-3 h-3" /> Pay to Join
                     </span>
                   ) : nextAppt.meetingUrl ? (
-                    <span className="inline-flex items-center gap-1 text-blue-600 font-semibold">
+                    <span className="inline-flex items-center gap-1 text-primary-fg-600 font-semibold">
                       <Video className="w-3 h-3" /> Join Call
                     </span>
                   ) : (

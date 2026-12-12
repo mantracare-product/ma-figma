@@ -15,7 +15,7 @@ import {
 } from "./referralShareTypes";
 
 // ─── Style constants ──────────────────────────────────────────────────────────
-const SELECT_STYLE = "px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer w-full";
+const SELECT_STYLE = "px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer w-full";
 const SELECT_INLINE: React.CSSProperties = { fontFamily: "Outfit, sans-serif", color: "#64748B" };
 
 const LABEL_STYLE: React.CSSProperties = { fontFamily: "DM Sans, sans-serif", color: "#020817" };
@@ -91,7 +91,7 @@ function SmsPanel({ link }: { link: string }) {
           onChange={e => setMessage(e.target.value)}
           rows={5}
           placeholder="Type your SMS message..."
-          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-white resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
         <p className="text-xs mt-1 text-right" style={MUTED_STYLE}>
@@ -126,7 +126,7 @@ function EmailPanel({ link, code }: { link: string; code: string }) {
           value={subject}
           onChange={e => setSubject(e.target.value)}
           placeholder="Email subject..."
-          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
       </div>
@@ -147,7 +147,7 @@ function EmailPanel({ link, code }: { link: string; code: string }) {
           onChange={e => setBody(e.target.value)}
           rows={7}
           placeholder="Hello {{contact_name}}, ..."
-          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-white resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="w-full px-3 py-2.5 text-sm rounded-lg border border-border bg-surface resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
       </div>
@@ -173,12 +173,12 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
   return (
     <div className="space-y-4">
       {templates.length === 0 ? (
-        <div className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg border border-dashed border-gray-200 space-y-2">
+        <div className="text-sm text-fg-muted-alt p-4 bg-surface-subtle rounded-lg border border-dashed border-line-alt space-y-2">
           <p style={{ fontFamily: "Outfit, sans-serif" }}>No templates yet — create one below to get started.</p>
           <button
             type="button"
             onClick={handleNavigateToCreateTemplate}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 transition-colors"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             <Plus className="w-3.5 h-3.5" /> Create new template
@@ -204,7 +204,7 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
           <button
             type="button"
             onClick={handleNavigateToCreateTemplate}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 transition-colors"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             <Plus className="w-3.5 h-3.5" /> Create new template
@@ -279,10 +279,10 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />
+      <div className="fixed inset-0 z-40 bg-scrim/40" onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-white shadow-2xl flex flex-col">
+      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex-shrink-0">
           <div className="flex items-start justify-between gap-4">
@@ -296,7 +296,7 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0 mt-0.5"
+              className="p-2 rounded-lg hover:bg-surface-muted-alt transition-colors flex-shrink-0 mt-0.5"
             >
               <X className="w-4 h-4 text-muted-foreground" />
             </button>
@@ -310,24 +310,24 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
             <p className="text-xs font-semibold uppercase tracking-wide" style={MUTED_STYLE}>
               REFERRAL LINK
             </p>
-            <div className="flex items-center gap-3 px-3 py-2.5 bg-white border border-border rounded-lg">
+            <div className="flex items-center gap-3 px-3 py-2.5 bg-surface border border-border rounded-lg">
               <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <span className="text-xs font-mono truncate flex-1" style={{ color: "#64748B" }}>
+              <span className="text-xs font-mono truncate flex-1" style={{ color: "var(--fg-muted-alt2)" }}>
                 {target.link}
               </span>
               <button
                 type="button"
                 onClick={() => { navigator.clipboard.writeText(target.link); toast.success("Link copied to clipboard"); }}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary hover:bg-blue-50 rounded-lg border border-border shrink-0 transition-colors"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-50 rounded-lg border border-border shrink-0 transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Copy className="w-3 h-3" />
                 Copy
               </button>
             </div>
-            <div className="flex items-center justify-between text-xs font-medium px-1 text-[#64748B]" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <span>Code: <span className="font-mono text-[#020817] font-semibold">{target.code}</span></span>
-              <span>Commission Rate: <span className="text-[#4F8EF7] font-semibold">{target.rate}</span></span>
+            <div className="flex items-center justify-between text-xs font-medium px-1 text-fg-muted-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span>Code: <span className="font-mono text-fg-max-alt font-semibold">{target.code}</span></span>
+              <span>Commission Rate: <span className="text-link-alt font-semibold">{target.rate}</span></span>
             </div>
           </div>
 
@@ -389,12 +389,12 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
         </div>
 
         {/* Sticky footer */}
-        <div className="border-t border-border px-6 py-4 flex items-center justify-between flex-shrink-0 bg-white">
+        <div className="border-t border-border px-6 py-4 flex items-center justify-between flex-shrink-0 bg-surface">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-gray-50 transition-colors"
-            style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+            className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-surface-subtle transition-colors"
+            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
           >
             Cancel
           </button>
@@ -402,7 +402,7 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
             type="button"
             onClick={handlePrimaryAction}
             disabled={isSendDisabled}
-            className="px-5 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-black/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-5 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             {channelLabels[channel]}

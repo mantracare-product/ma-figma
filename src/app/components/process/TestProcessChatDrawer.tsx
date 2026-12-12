@@ -217,21 +217,21 @@ export default function TestProcessChatDrawer({
 
   return (
     <div
-      className="fixed top-0 left-0 h-full w-[420px] bg-white z-50 flex flex-col border-r border-gray-200"
+      className="fixed top-0 left-0 h-full w-[420px] bg-surface z-50 flex flex-col border-r border-line-alt"
       style={{ boxShadow: "4px 0 24px rgba(0,0,0,0.12)" }}
     >
-      <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50 flex-shrink-0">
-        <h2 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+      <div className="px-5 py-4 border-b border-line-alt flex items-center justify-between bg-surface-subtle flex-shrink-0">
+        <h2 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
           Test Process Conversation
         </h2>
-        <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors">
-          <X className="w-4 h-4 text-gray-600" />
+        <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-muted-alt hover:bg-surface-strong-alt transition-colors">
+          <X className="w-4 h-4 text-fg-tertiary-alt" />
         </button>
       </div>
 
-      <div className="p-4 space-y-3 border-b border-gray-200 flex-shrink-0">
+      <div className="p-4 space-y-3 border-b border-line-alt flex-shrink-0">
         <div>
-          <label className="block text-xs font-semibold text-gray-500 mb-1">Number</label>
+          <label className="block text-xs font-semibold text-fg-muted-alt mb-1">Number</label>
           <select
             value={selectedNumber}
             onChange={(e) => {
@@ -242,7 +242,7 @@ export default function TestProcessChatDrawer({
               setResolvedContact(null);
               setTranscript([]);
             }}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+            className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm"
           >
             <option value="">Select a number...</option>
             {numbers.map((n) => <option key={n} value={n}>{n}</option>)}
@@ -250,13 +250,13 @@ export default function TestProcessChatDrawer({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-500 mb-1">Source</label>
+          <label className="block text-xs font-semibold text-fg-muted-alt mb-1">Source</label>
           <div className="flex gap-2">
             {(["whatsapp", "sms"] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setSource(s)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border ${source === s ? "bg-blue-600 text-white border-blue-600" : "bg-white text-gray-600 border-gray-200"}`}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border ${source === s ? "bg-primary-600 text-fg-on-emphasis border-primary-600" : "bg-surface text-fg-tertiary-alt border-line-alt"}`}
               >
                 {s === "whatsapp" ? "WhatsApp" : "SMS"}
               </button>
@@ -265,7 +265,7 @@ export default function TestProcessChatDrawer({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-gray-500 mb-1">Client</label>
+          <label className="block text-xs font-semibold text-fg-muted-alt mb-1">Client</label>
           <select
             value={selectedClientId}
             onChange={(e) => {
@@ -276,7 +276,7 @@ export default function TestProcessChatDrawer({
               setResolvedContact(null);
               setTranscript([]);
             }}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm"
+            className="w-full px-3 py-2 border border-line-alt rounded-lg text-sm"
           >
             <option value="">+ New Client (simulate first-time contact)</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -289,24 +289,24 @@ export default function TestProcessChatDrawer({
               value={newClientName}
               onChange={(e) => setNewClientName(e.target.value)}
               placeholder="Simulated name"
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm"
+              className="px-3 py-2 border border-line-alt rounded-lg text-sm"
             />
             <input
               value={newClientPhone}
               onChange={(e) => setNewClientPhone(e.target.value)}
               placeholder="Simulated phone"
-              className="px-3 py-2 border border-gray-200 rounded-lg text-sm"
+              className="px-3 py-2 border border-line-alt rounded-lg text-sm"
             />
           </div>
         )}
 
         {selectedNumber && (
           routing ? (
-            <div className="text-xs bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 text-blue-700">
+            <div className="text-xs bg-primary-50 border border-primary-100 rounded-lg px-3 py-2 text-primary-fg-700">
               Routes to: <strong>{routing.processName} → {routing.stageName}</strong>
             </div>
           ) : (
-            <div className="text-xs bg-amber-50 border border-amber-100 rounded-lg px-3 py-2 text-amber-700">
+            <div className="text-xs bg-warning-50 border border-warning-100 rounded-lg px-3 py-2 text-warning-fg-700">
               This number isn't assigned to any stage yet. Assign it under a stage's "Choose the inbound source" first.
             </div>
           )
@@ -321,7 +321,7 @@ export default function TestProcessChatDrawer({
           if (isSystem) {
             return (
               <div key={i} className="flex justify-start">
-                <div className="max-w-[80%] px-3 py-2 rounded-xl text-xs italic bg-gray-100 text-gray-500">
+                <div className="max-w-[80%] px-3 py-2 rounded-xl text-xs italic bg-surface-muted-alt text-fg-muted-alt">
                   {turn.text}
                 </div>
               </div>
@@ -334,8 +334,8 @@ export default function TestProcessChatDrawer({
                 <div
                   className={`px-4 py-2.5 rounded-2xl text-sm shadow-sm ${
                     isContact
-                      ? "bg-blue-600 text-white rounded-tr-none"
-                      : "bg-white text-gray-800 border border-gray-100 rounded-tl-none"
+                      ? "bg-primary-600 text-fg-on-emphasis rounded-tr-none"
+                      : "bg-surface text-fg-soft-alt2 border border-line-subtle-alt rounded-tl-none"
                   }`}
                 >
                   {turn.header?.type && turn.header.type !== "none" && (
@@ -344,17 +344,17 @@ export default function TestProcessChatDrawer({
                         <p className="font-bold text-sm leading-tight">{turn.header.text}</p>
                       )}
                       {turn.header.type === "image" && (
-                        <div className="w-full h-20 bg-gray-100 rounded flex items-center justify-center text-xs text-gray-400 mb-1">
+                        <div className="w-full h-20 bg-surface-muted-alt rounded flex items-center justify-center text-xs text-fg-subtle-alt mb-1">
                           Image{turn.header.fileName ? `: ${turn.header.fileName}` : ""}
                         </div>
                       )}
                       {turn.header.type === "video" && (
-                        <div className="w-full h-20 bg-gray-900 rounded flex items-center justify-center text-xs text-white mb-1">
+                        <div className="w-full h-20 bg-emphasis-alt rounded flex items-center justify-center text-xs text-fg-on-emphasis mb-1">
                           Video{turn.header.fileName ? `: ${turn.header.fileName}` : ""}
                         </div>
                       )}
                       {turn.header.type === "document" && (
-                        <div className="flex items-center gap-1.5 bg-gray-100 rounded px-2 py-1 text-xs text-gray-700 mb-1">
+                        <div className="flex items-center gap-1.5 bg-surface-muted-alt rounded px-2 py-1 text-xs text-fg-secondary-alt mb-1">
                           📄 {turn.header.fileName || "document"}
                         </div>
                       )}
@@ -364,19 +364,19 @@ export default function TestProcessChatDrawer({
                   <p className="whitespace-pre-wrap leading-relaxed">{turn.text}</p>
 
                   {turn.footerText && (
-                    <p className="text-xs text-gray-400 mt-1">{turn.footerText}</p>
+                    <p className="text-xs text-fg-subtle-alt mt-1">{turn.footerText}</p>
                   )}
                 </div>
 
                 {turn.buttons && turn.buttons.length > 0 && (
-                  <div className="bg-white rounded-b-xl shadow-sm border border-t-0 border-gray-100 overflow-hidden">
+                  <div className="bg-surface rounded-b-xl shadow-sm border border-t-0 border-line-subtle-alt overflow-hidden">
                     {turn.buttons.map((btn, bi) => (
                       <button
                         key={bi}
                         type="button"
                         onClick={() => setDraft(btn.label)}
-                        className={`w-full px-3 py-2 text-xs font-semibold text-center text-blue-600 hover:bg-blue-50 transition-colors ${
-                          bi > 0 ? "border-t border-gray-100" : ""
+                        className={`w-full px-3 py-2 text-xs font-semibold text-center text-primary-fg-600 hover:bg-primary-50 transition-colors ${
+                          bi > 0 ? "border-t border-line-subtle-alt" : ""
                         }`}
                       >
                         {btn.label}
@@ -390,19 +390,19 @@ export default function TestProcessChatDrawer({
         })}
       </div>
 
-      <div className="p-3 border-t border-gray-200 flex gap-2 flex-shrink-0">
+      <div className="p-3 border-t border-line-alt flex gap-2 flex-shrink-0">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSend()}
           disabled={!selectedNumber || !routing}
           placeholder="Type a message..."
-          className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm disabled:opacity-50"
+          className="flex-1 px-3 py-2 border border-line-alt rounded-lg text-sm disabled:opacity-50"
         />
         <button
           onClick={handleSend}
           disabled={!selectedNumber || !routing}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+          className="px-4 py-2 bg-primary-600 text-fg-on-emphasis rounded-lg text-sm font-semibold disabled:opacity-50"
         >
           Send
         </button>

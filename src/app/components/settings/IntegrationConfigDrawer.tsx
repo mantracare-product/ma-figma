@@ -540,21 +540,21 @@ export default function IntegrationConfigDrawer({
   const filteredLogs = logs.filter((log) => (logFilter === "all" ? true : log.status === logFilter));
 
   const moduleGroups: { key: SyncCapability["module"]; title: string; icon: React.ReactNode }[] = [
-    { key: "appointments", title: "Appointments", icon: <Calendar className="w-4 h-4 text-slate-600" /> },
-    { key: "leads", title: "Contacts & Leads", icon: <Users className="w-4 h-4 text-slate-600" /> },
-    { key: "rcm", title: "Billing & RCM", icon: <DollarSign className="w-4 h-4 text-slate-600" /> },
-    { key: "clinical", title: "Clinical", icon: <FileText className="w-4 h-4 text-slate-600" /> },
+    { key: "appointments", title: "Appointments", icon: <Calendar className="w-4 h-4 text-fg-tertiary" /> },
+    { key: "leads", title: "Contacts & Leads", icon: <Users className="w-4 h-4 text-fg-tertiary" /> },
+    { key: "rcm", title: "Billing & RCM", icon: <DollarSign className="w-4 h-4 text-fg-tertiary" /> },
+    { key: "clinical", title: "Clinical", icon: <FileText className="w-4 h-4 text-fg-tertiary" /> },
   ];
 
   return (
-    <div className="fixed inset-0 z-[1100] overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-white h-full shadow-2xl flex flex-col justify-between border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
+    <div className="fixed inset-0 z-[1100] overflow-hidden bg-emphasis/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
+      <div data-drawer-panel className="relative w-full max-w-3xl bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
         {/* Floating Outside-Left Action Rail */}
         <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -565,7 +565,7 @@ export default function IntegrationConfigDrawer({
               href={integration.docsUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-10 h-10 rounded-l-full bg-white hover:bg-slate-50 text-slate-600 border border-r-0 border-slate-200 shadow-md flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-l-full bg-surface hover:bg-surface-subtle text-fg-tertiary border border-r-0 border-line shadow-md flex items-center justify-center transition-colors"
               title="Open Documentation"
               aria-label="Open Documentation"
             >
@@ -575,17 +575,17 @@ export default function IntegrationConfigDrawer({
         </div>
 
         {/* ── PEARL-WHITE TOP HEADER ── */}
-        <div className="px-7 pt-5 pb-3 flex items-center justify-between gap-3 shrink-0 bg-[#FCFCFD]">
+        <div className="px-7 pt-5 pb-3 flex items-center justify-between gap-3 shrink-0 bg-surface-subtle-alt">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
-              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0"
+              className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-fg-on-emphasis text-sm shrink-0"
               style={{ backgroundColor: integration.brandColor || "#0F172A" }}
             >
               {integration.name.charAt(0)}
             </div>
             <div className="min-w-0">
-              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug">{integration.name}</h2>
-              <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{integration.description}</p>
+              <h2 className="text-[17px] font-bold text-fg truncate leading-snug">{integration.name}</h2>
+              <p className="text-xs text-fg-subtle mt-0.5 line-clamp-1">{integration.description}</p>
             </div>
           </div>
           {hasHowItWorksCms && (
@@ -597,20 +597,20 @@ export default function IntegrationConfigDrawer({
         </div>
 
         {/* ── CLEAN SAAS TAB NAVIGATION ── */}
-        <div className="px-7 border-b border-slate-100 flex items-center gap-7 shrink-0 bg-[#FCFCFD]">
+        <div className="px-7 border-b border-line-subtle flex items-center gap-7 shrink-0 bg-surface-subtle-alt">
           <button
             type="button"
             onClick={() => setActiveTab("connection")}
             className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "connection"
-                ? "text-[#1456f0] font-semibold"
-                : "text-slate-400 hover:text-slate-700 font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Connection
             {activeTab === "connection" && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
             )}
           </button>
 
@@ -619,14 +619,14 @@ export default function IntegrationConfigDrawer({
             onClick={() => setActiveTab("configs")}
             className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "configs"
-                ? "text-[#1456f0] font-semibold"
-                : "text-slate-400 hover:text-slate-700 font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Sync Settings ({enabledCount}/{totalCapabilities})
             {activeTab === "configs" && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
             )}
           </button>
 
@@ -635,14 +635,14 @@ export default function IntegrationConfigDrawer({
             onClick={() => setActiveTab("mapping")}
             className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "mapping"
-                ? "text-[#1456f0] font-semibold"
-                : "text-slate-400 hover:text-slate-700 font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Field Mapping ({Object.keys(currentMappings).length})
             {activeTab === "mapping" && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
             )}
           </button>
 
@@ -651,26 +651,26 @@ export default function IntegrationConfigDrawer({
             onClick={() => setActiveTab("logs")}
             className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
               activeTab === "logs"
-                ? "text-[#1456f0] font-semibold"
-                : "text-slate-400 hover:text-slate-700 font-medium"
+                ? "text-brand-fg font-semibold"
+                : "text-fg-subtle hover:text-fg-secondary font-medium"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Logs ({logs.length})
             {activeTab === "logs" && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
             )}
           </button>
         </div>
 
         {/* ── TAB CONTENT SCROLL AREA (Full Width — Zero Blank Margin) ── */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-slate-50/40">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5 bg-surface-subtle/40">
           {/* ═════════ TAB 1: CONNECTION & SYNC SCHEDULE ═════════ */}
           {activeTab === "connection" && (
             <div className="space-y-5 w-full">
               {/* 1. API Credentials */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="p-5 rounded-xl border border-line bg-surface space-y-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                   Credentials
                 </h3>
 
@@ -681,10 +681,10 @@ export default function IntegrationConfigDrawer({
                       className={`space-y-1.5 ${field.type === "select" || integration.fields.length === 1 ? "sm:col-span-2" : ""}`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <label className="text-xs font-medium text-slate-700">{field.label}</label>
+                        <label className="text-xs font-medium text-fg-secondary">{field.label}</label>
                         {field.tooltip && (
                           <Tooltip text={field.tooltip}>
-                            <HelpCircle className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                            <HelpCircle className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                           </Tooltip>
                         )}
                       </div>
@@ -693,7 +693,7 @@ export default function IntegrationConfigDrawer({
                         <select
                           value={config.credentials[field.name] || field.defaultValue || ""}
                           onChange={(e) => handleCredentialChange(field.name, e.target.value)}
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full px-3 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft focus:bg-surface focus:outline-none focus:ring-1 focus:ring-emphasis"
                         >
                           {field.options?.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -708,7 +708,7 @@ export default function IntegrationConfigDrawer({
                             value={config.credentials[field.name] || ""}
                             onChange={(e) => handleCredentialChange(field.name, e.target.value)}
                             placeholder={field.placeholder}
-                            className="w-full px-3 py-2 pr-9 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                            className="w-full px-3 py-2 pr-9 bg-surface-subtle border border-line rounded-lg text-xs font-mono text-fg-soft placeholder:text-fg-subtle focus:bg-surface focus:outline-none focus:ring-1 focus:ring-emphasis"
                           />
                           {field.type === "password" && (
                             <button
@@ -716,7 +716,7 @@ export default function IntegrationConfigDrawer({
                               onClick={() =>
                                 setVisibleFields({ ...visibleFields, [field.name]: !visibleFields[field.name] })
                               }
-                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary"
                             >
                               {visibleFields[field.name] ? (
                                 <EyeOff className="w-3.5 h-3.5" />
@@ -733,14 +733,14 @@ export default function IntegrationConfigDrawer({
               </div>
 
               {/* 2. Sync Mode & Schedule (Manual + Automatic Presets + Custom Time) */}
-              <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
+              <div className="p-5 rounded-xl border border-line bg-surface space-y-4">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                     Sync Schedule
                   </h4>
 
                   {/* Manual vs Automatic Switch */}
-                  <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/70">
+                  <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line/70">
                     <button
                       type="button"
                       onClick={() =>
@@ -751,8 +751,8 @@ export default function IntegrationConfigDrawer({
                       }
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                         !isManualMode
-                          ? "bg-white text-slate-900 shadow-2xs"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-surface text-fg shadow-2xs"
+                          : "text-fg-muted hover:text-fg-soft"
                       }`}
                     >
                       Automatic
@@ -762,8 +762,8 @@ export default function IntegrationConfigDrawer({
                       onClick={() => setConfig({ ...config, syncInterval: "manual" })}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
                         isManualMode
-                          ? "bg-white text-slate-900 shadow-2xs"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-surface text-fg shadow-2xs"
+                          : "text-fg-muted hover:text-fg-soft"
                       }`}
                     >
                       Manual Only
@@ -772,8 +772,8 @@ export default function IntegrationConfigDrawer({
                 </div>
 
                 {isManualMode ? (
-                  <div className="flex items-center justify-between p-3.5 rounded-lg bg-slate-50 border border-slate-200/80">
-                    <span className="text-xs text-slate-600">
+                  <div className="flex items-center justify-between p-3.5 rounded-lg bg-surface-subtle border border-line/80">
+                    <span className="text-xs text-fg-tertiary">
                       Background polling is off. Trigger sync manually when needed.
                     </span>
                     <Button
@@ -782,7 +782,7 @@ export default function IntegrationConfigDrawer({
                       size="sm"
                       loading={isSyncingNow}
                       onClick={handleTriggerSyncNow}
-                      className="text-xs font-semibold shrink-0 flex items-center gap-1.5 bg-white"
+                      className="text-xs font-semibold shrink-0 flex items-center gap-1.5 bg-surface"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingNow ? "animate-spin" : ""}`} />
                       <span>Sync Now</span>
@@ -804,8 +804,8 @@ export default function IntegrationConfigDrawer({
                           onClick={() => setConfig({ ...config, syncInterval: opt.id as any })}
                           className={`py-2 px-3 rounded-lg border text-xs font-medium transition-all cursor-pointer text-center ${
                             config.syncInterval === opt.id
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-200 bg-slate-50/70 hover:bg-slate-100 text-slate-700"
+                              ? "border-emphasis bg-emphasis text-fg-on-emphasis"
+                              : "border-line bg-surface-subtle/70 hover:bg-surface-muted text-fg-secondary"
                           }`}
                         >
                           {opt.label}
@@ -814,8 +814,8 @@ export default function IntegrationConfigDrawer({
                     </div>
 
                     {config.syncInterval === "custom" && (
-                      <div className="flex items-center gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <span className="text-xs font-medium text-slate-600">Sync every</span>
+                      <div className="flex items-center gap-2.5 p-3 rounded-lg bg-surface-subtle border border-line">
+                        <span className="text-xs font-medium text-fg-tertiary">Sync every</span>
                         <input
                           type="number"
                           min={1}
@@ -827,7 +827,7 @@ export default function IntegrationConfigDrawer({
                               customSyncValue: Math.max(1, parseInt(e.target.value, 10) || 1),
                             })
                           }
-                          className="w-20 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-20 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs font-mono text-fg focus:outline-none focus:ring-1 focus:ring-emphasis"
                         />
                         <select
                           value={config.customSyncUnit || "minutes"}
@@ -837,7 +837,7 @@ export default function IntegrationConfigDrawer({
                               customSyncUnit: e.target.value as "minutes" | "hours",
                             })
                           }
-                          className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:ring-1 focus:ring-emphasis"
                         >
                           <option value="minutes">Minutes</option>
                           <option value="hours">Hours</option>
@@ -850,30 +850,30 @@ export default function IntegrationConfigDrawer({
 
               {/* 3. Inbound Webhook & Test Connection (Compact 2-Column Row) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                <div className="p-4 rounded-xl border border-line bg-surface space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700">Webhook Endpoint</span>
+                    <span className="text-xs font-semibold text-fg-secondary">Webhook Endpoint</span>
                     <button
                       type="button"
                       onClick={handleCopyWebhook}
-                      className="text-[11px] font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-slate-50 cursor-pointer"
+                      className="text-[11px] font-medium text-fg-tertiary hover:text-fg flex items-center gap-1 px-2 py-0.5 rounded border border-line bg-surface-subtle cursor-pointer"
                     >
                       {copiedWebhook ? (
-                        <Check className="w-3 h-3 text-emerald-600" />
+                        <Check className="w-3 h-3 text-success-fg-600" />
                       ) : (
                         <Copy className="w-3 h-3" />
                       )}
                       <span>{copiedWebhook ? "Copied" : "Copy"}</span>
                     </button>
                   </div>
-                  <div className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-[11px] font-mono text-slate-600 truncate select-all">
+                  <div className="px-2.5 py-1.5 bg-surface-subtle border border-line rounded-md text-[11px] font-mono text-fg-tertiary truncate select-all">
                     {webhookUrl}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl border border-slate-200 bg-white flex flex-col justify-between gap-2">
+                <div className="p-4 rounded-xl border border-line bg-surface flex flex-col justify-between gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700">Connection Check</span>
+                    <span className="text-xs font-semibold text-fg-secondary">Connection Check</span>
                     <Button
                       type="button"
                       variant="outline"
@@ -887,17 +887,17 @@ export default function IntegrationConfigDrawer({
                   </div>
 
                   {testStatus === "success" && testResult ? (
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-success-fg-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600 shrink-0" />
                       <span className="truncate">{testResult.message}</span>
                     </div>
                   ) : testStatus === "error" && testResult ? (
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-rose-700">
-                      <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-accent-rose-fg-700">
+                      <AlertCircle className="w-3.5 h-3.5 text-accent-rose-fg-600 shrink-0" />
                       <span className="truncate">{testResult.message}</span>
                     </div>
                   ) : (
-                    <span className="text-[11px] text-slate-400">Verify API credentials</span>
+                    <span className="text-[11px] text-fg-subtle">Verify API credentials</span>
                   )}
                 </div>
               </div>
@@ -909,16 +909,16 @@ export default function IntegrationConfigDrawer({
             <div className="space-y-5 w-full">
               <div className="flex items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-xs">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
                   <input
                     type="text"
                     value={capabilitySearch}
                     onChange={(e) => setCapabilitySearch(e.target.value)}
                     placeholder="Filter features..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full pl-8 pr-3 py-1.5 bg-surface border border-line rounded-lg text-xs placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis"
                   />
                 </div>
-                <span className="text-xs font-mono text-slate-500">
+                <span className="text-xs font-mono text-fg-muted">
                   {enabledCount} / {totalCapabilities} enabled
                 </span>
               </div>
@@ -942,20 +942,20 @@ export default function IntegrationConfigDrawer({
                     <div className="flex items-center justify-between px-1">
                       <div className="flex items-center gap-2">
                         {group.icon}
-                        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                        <h4 className="text-xs font-semibold uppercase tracking-wider text-fg-secondary">
                           {group.title}
                         </h4>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleToggleModuleAll(group.key, !allModuleEnabled)}
-                        className="text-[11px] font-medium text-slate-500 hover:text-slate-900 cursor-pointer"
+                        className="text-[11px] font-medium text-fg-muted hover:text-fg cursor-pointer"
                       >
                         {allModuleEnabled ? "Disable all" : "Enable all"}
                       </button>
                     </div>
 
-                    <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white overflow-hidden">
+                    <div className="border border-line rounded-xl divide-y divide-line-subtle bg-surface overflow-hidden">
                       {groupCaps.map((cap) => {
                         const featureConfig = config.features[cap.id] || { enabled: false };
                         const isEnabled = featureConfig.enabled;
@@ -964,17 +964,17 @@ export default function IntegrationConfigDrawer({
                           <div
                             key={cap.id}
                             className={`px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                              isEnabled ? "bg-white" : "bg-slate-50/50"
+                              isEnabled ? "bg-surface" : "bg-surface-subtle/50"
                             }`}
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-slate-900">{cap.label}</span>
-                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">
+                                <span className="text-xs font-semibold text-fg">{cap.label}</span>
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-muted text-fg-muted">
                                   {cap.direction === "two-way" ? "2-Way" : cap.direction}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">{cap.description}</p>
+                              <p className="text-[11px] text-fg-muted mt-0.5 line-clamp-1">{cap.description}</p>
                             </div>
 
                             <div className="flex items-center gap-3 shrink-0">
@@ -983,7 +983,7 @@ export default function IntegrationConfigDrawer({
                                   disabled={!isEnabled}
                                   value={featureConfig.workflowId || ""}
                                   onChange={(e) => handleSelectWorkflow(cap.id, e.target.value, cap)}
-                                  className="w-48 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-slate-900"
+                                  className="w-48 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-emphasis"
                                 >
                                   <option value="">Select Workflow...</option>
                                   {processes.map((proc) => (
@@ -991,7 +991,7 @@ export default function IntegrationConfigDrawer({
                                       {proc.name}
                                     </option>
                                   ))}
-                                  <option value="__AUTO_CREATE__" className="text-blue-600 font-semibold">
+                                  <option value="__AUTO_CREATE__" className="text-primary-fg-600 font-semibold">
                                     + Auto-create Workflow
                                   </option>
                                 </select>
@@ -1004,7 +1004,7 @@ export default function IntegrationConfigDrawer({
                                   onChange={() => handleToggleFeature(cap.id)}
                                   className="sr-only peer"
                                 />
-                                <div className="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900" />
+                                <div className="w-9 h-5 bg-surface-strong rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emphasis" />
                               </label>
                             </div>
                           </div>
@@ -1021,18 +1021,18 @@ export default function IntegrationConfigDrawer({
           {activeTab === "mapping" && (
             <div className="space-y-4 w-full">
               {/* Reference Header Notice Box */}
-              <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-2">
+              <div className="p-4 rounded-2xl bg-surface border border-line/90 shadow-2xs space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                    The placeholders below were pre-filled from <span className="font-semibold text-slate-800">{integration.name}&apos;s</span> incoming payload. You can manually edit any field value:
+                  <p className="text-xs text-fg-muted font-medium leading-relaxed">
+                    The placeholders below were pre-filled from <span className="font-semibold text-fg-soft">{integration.name}&apos;s</span> incoming payload. You can manually edit any field value:
                   </p>
                   <button
                     type="button"
                     onClick={handleResetMappings}
-                    className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1.5 font-medium transition-colors cursor-pointer shrink-0 py-1 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50"
+                    className="text-xs text-fg-muted hover:text-fg-soft flex items-center gap-1.5 font-medium transition-colors cursor-pointer shrink-0 py-1 px-2.5 rounded-lg border border-line hover:bg-surface-subtle"
                     title="Reset to recommended mappings"
                   >
-                    <RotateCcw className="w-3 h-3 text-slate-400" />
+                    <RotateCcw className="w-3 h-3 text-fg-subtle" />
                     <span>Reset defaults</span>
                   </button>
                 </div>
@@ -1042,19 +1042,19 @@ export default function IntegrationConfigDrawer({
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
                     <input
                       type="text"
                       value={mappingSearchQuery}
                       onChange={(e) => setMappingSearchQuery(e.target.value)}
                       placeholder="Search field name or {variable}..."
-                      className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-all shadow-2xs"
+                      className="w-full pl-9 pr-8 py-2 bg-surface border border-line rounded-xl text-xs font-medium placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis transition-all shadow-2xs"
                     />
                     {mappingSearchQuery && (
                       <button
                         type="button"
                         onClick={() => setMappingSearchQuery("")}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary p-0.5"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -1088,8 +1088,8 @@ export default function IntegrationConfigDrawer({
                       onClick={() => setMappingModuleFilter(filter.id as any)}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                         mappingModuleFilter === filter.id
-                          ? "bg-slate-900 text-white shadow-2xs font-semibold"
-                          : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                          ? "bg-emphasis text-fg-on-emphasis shadow-2xs font-semibold"
+                          : "bg-surface text-fg-tertiary border border-line/80 hover:bg-surface-subtle"
                       }`}
                     >
                       {filter.label} <span className="opacity-70 font-mono text-[11px] ml-1">({filter.count})</span>
@@ -1099,10 +1099,10 @@ export default function IntegrationConfigDrawer({
 
                 {/* Quick Payload Variables Palette */}
                 {knownVariables.length > 0 && (
-                  <div className="p-3 rounded-xl border border-dashed border-slate-200 bg-white/70 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+                  <div className="p-3 rounded-xl border border-dashed border-line bg-surface/70 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-fg-muted font-medium">
                       <span>Available API payload variables for {integration.name} (click to copy):</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{knownVariables.length} keys</span>
+                      <span className="text-[10px] text-fg-subtle font-mono">{knownVariables.length} keys</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                       {knownVariables.map((v) => (
@@ -1110,11 +1110,11 @@ export default function IntegrationConfigDrawer({
                           key={v.key}
                           type="button"
                           onClick={() => handleCopyVariableToken(v.token)}
-                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200/60 transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-surface-muted hover:bg-primary-50 hover:text-primary-fg-700 text-fg-secondary border border-line/60 transition-colors cursor-pointer flex items-center gap-1"
                           title={`Click to copy ${v.token} (maps ${v.key})`}
                         >
                           <span>{v.token}</span>
-                          {copiedToken === v.token && <Check className="w-2.5 h-2.5 text-emerald-600" />}
+                          {copiedToken === v.token && <Check className="w-2.5 h-2.5 text-success-fg-600" />}
                         </button>
                       ))}
                     </div>
@@ -1124,18 +1124,18 @@ export default function IntegrationConfigDrawer({
 
               {/* Add Custom Field Mapping Inline Modal */}
               {showAddCustomModal && (
-                <div className="p-5 bg-white rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/20 space-y-4 shadow-sm animate-in fade-in duration-150">
-                  <div className="flex items-center justify-between border-b border-blue-100 pb-2.5">
+                <div className="p-5 bg-surface rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/20 space-y-4 shadow-sm animate-in fade-in duration-150">
+                  <div className="flex items-center justify-between border-b border-primary-100 pb-2.5">
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">Add Field Mapping</h4>
-                      <p className="text-[11px] text-slate-500">
+                      <h4 className="text-xs font-bold text-fg">Add Field Mapping</h4>
+                      <p className="text-[11px] text-fg-muted">
                         Map an incoming API variable or payload path to a MantraAssist field.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowAddCustomModal(false)}
-                      className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                      className="text-fg-subtle hover:text-fg-tertiary p-1 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1143,7 +1143,7 @@ export default function IntegrationConfigDrawer({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-700">MantraAssist Field Label *</label>
+                      <label className="text-[11px] font-semibold text-fg-secondary">MantraAssist Field Label *</label>
                       <input
                         type="text"
                         value={newCustomLabel}
@@ -1154,16 +1154,16 @@ export default function IntegrationConfigDrawer({
                           }
                         }}
                         placeholder="e.g. VIP Tier, Insurance ID..."
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-700">Target Entity / Module</label>
+                      <label className="text-[11px] font-semibold text-fg-secondary">Target Entity / Module</label>
                       <select
                         value={newCustomModule}
                         onChange={(e) => setNewCustomModule(e.target.value as any)}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:ring-1 focus:ring-emphasis"
                       >
                         <option value="client">Contact / Client</option>
                         <option value="appointment">Appointment</option>
@@ -1173,31 +1173,31 @@ export default function IntegrationConfigDrawer({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-700">Incoming API Variable Key *</label>
+                      <label className="text-[11px] font-semibold text-fg-secondary">Incoming API Variable Key *</label>
                       <input
                         type="text"
                         value={newCustomVariable}
                         onChange={(e) => setNewCustomVariable(e.target.value)}
                         placeholder="e.g. client.custom_status or {{vip_tier}}"
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-700">Default / Sample Value</label>
+                      <label className="text-[11px] font-semibold text-fg-secondary">Default / Sample Value</label>
                       <input
                         type="text"
                         value={newCustomSample}
                         onChange={(e) => setNewCustomSample(e.target.value)}
                         placeholder="e.g. Active, Standard..."
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis"
                       />
                     </div>
                   </div>
 
                   {availableCustomFields.length > 0 && (
                     <div className="space-y-1 pt-1">
-                      <span className="text-[11px] text-slate-500 font-medium">Or pick an existing custom field from your registry:</span>
+                      <span className="text-[11px] text-fg-muted font-medium">Or pick an existing custom field from your registry:</span>
                       <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">
                         {availableCustomFields.slice(0, 12).map((cf: any) => (
                           <button
@@ -1209,7 +1209,7 @@ export default function IntegrationConfigDrawer({
                               setNewCustomVariable(`client.${cf.key}`);
                               setNewCustomModule(cf.moduleType || "client");
                             }}
-                            className="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 transition-colors text-slate-700 cursor-pointer"
+                            className="text-[11px] px-2 py-0.5 rounded bg-surface border border-line hover:border-primary-400 hover:text-primary-fg-600 transition-colors text-fg-secondary cursor-pointer"
                           >
                             + {cf.label || cf.key}
                           </button>
@@ -1218,7 +1218,7 @@ export default function IntegrationConfigDrawer({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-blue-100">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-primary-100">
                     <Button
                       type="button"
                       variant="outline"
@@ -1245,9 +1245,9 @@ export default function IntegrationConfigDrawer({
               {/* Field Cards Stack (Exact Reference Format) */}
               <div className="space-y-3">
                 {filteredMappingsList.length === 0 ? (
-                  <div className="p-8 text-center bg-white border border-dashed border-slate-200 rounded-2xl space-y-2">
-                    <p className="text-xs font-semibold text-slate-700">No field mappings match your filter</p>
-                    <p className="text-xs text-slate-400">
+                  <div className="p-8 text-center bg-surface border border-dashed border-line rounded-2xl space-y-2">
+                    <p className="text-xs font-semibold text-fg-secondary">No field mappings match your filter</p>
+                    <p className="text-xs text-fg-subtle">
                       Try clearing your search query or reset back to default integration mappings.
                     </p>
                     <button
@@ -1256,7 +1256,7 @@ export default function IntegrationConfigDrawer({
                         setMappingSearchQuery("");
                         setMappingModuleFilter("all");
                       }}
-                      className="text-xs font-semibold text-slate-900 underline hover:no-underline mt-1 cursor-pointer"
+                      className="text-xs font-semibold text-fg underline hover:no-underline mt-1 cursor-pointer"
                     >
                       Clear search filter
                     </button>
@@ -1265,32 +1265,32 @@ export default function IntegrationConfigDrawer({
                   filteredMappingsList.map((mapping) => (
                     <div
                       key={mapping.id}
-                      className="p-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs space-y-2.5 hover:border-slate-300 transition-all"
+                      className="p-4 bg-surface rounded-2xl border border-line/90 shadow-2xs space-y-2.5 hover:border-line-strong transition-all"
                     >
                       {/* Top Row: Field Label & {placeholder} */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-800 tracking-tight font-sans">
+                          <span className="text-xs font-bold text-fg-soft tracking-tight font-sans">
                             {mapping.targetFieldLabel}
                           </span>
                           {mapping.isCustom && (
-                            <span className="text-[10px] uppercase font-semibold px-1.5 py-0.2 rounded bg-blue-50 text-blue-600 border border-blue-200/60">
+                            <span className="text-[10px] uppercase font-semibold px-1.5 py-0.2 rounded bg-primary-50 text-primary-fg-600 border border-primary-200/60">
                               Custom Field
                             </span>
                           )}
-                          <span className="text-[10px] text-slate-400 capitalize">
+                          <span className="text-[10px] text-fg-subtle capitalize">
                             ({mapping.module === "client" ? "Contact" : mapping.module === "appointment" ? "Appointment" : mapping.module})
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleCopyVariableToken(mapping.placeholderToken)}
-                          className="font-mono text-xs text-slate-400 hover:text-blue-600 transition-colors flex items-center gap-1 cursor-pointer"
+                          className="font-mono text-xs text-fg-subtle hover:text-primary-fg-600 transition-colors flex items-center gap-1 cursor-pointer"
                           title="Click to copy token"
                         >
                           <span>{mapping.placeholderToken}</span>
                           {copiedToken === mapping.placeholderToken ? (
-                            <Check className="w-3 h-3 text-emerald-600" />
+                            <Check className="w-3 h-3 text-success-fg-600" />
                           ) : (
                             <Copy className="w-3 h-3 opacity-60" />
                           )}
@@ -1304,13 +1304,13 @@ export default function IntegrationConfigDrawer({
                           value={mapping.sampleValue ?? ""}
                           onChange={(e) => handleUpdateMapping(mapping.id, { sampleValue: e.target.value })}
                           placeholder={`Enter mapped value or formula (e.g. ${mapping.incomingVariable})`}
-                          className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 transition-all shadow-2xs"
+                          className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-xs font-medium text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis transition-all shadow-2xs"
                         />
                         {mapping.isCustom && (
                           <button
                             type="button"
                             onClick={() => handleDeleteMapping(mapping.id)}
-                            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                            className="p-2 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
                             title="Remove mapping"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1319,14 +1319,14 @@ export default function IntegrationConfigDrawer({
                       </div>
 
                       {/* Bottom Subtext Row */}
-                      <div className="flex items-center justify-between pt-0.5 text-[11px] text-slate-400">
+                      <div className="flex items-center justify-between pt-0.5 text-[11px] text-fg-subtle">
                         <span className="truncate">
-                          Incoming API variable: <code className="text-slate-600 font-mono font-medium">{mapping.incomingVariable}</code>
+                          Incoming API variable: <code className="text-fg-tertiary font-mono font-medium">{mapping.incomingVariable}</code>
                         </span>
                         <button
                           type="button"
                           onClick={() => handleUpdateMapping(mapping.id, { sampleValue: mapping.incomingVariable })}
-                          className="text-[11px] font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer shrink-0 ml-2"
+                          className="text-[11px] font-medium text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer shrink-0 ml-2"
                         >
                           Use variable key
                         </button>
@@ -1341,32 +1341,32 @@ export default function IntegrationConfigDrawer({
           {/* ═════════ TAB 4: SYNC LOGS ═════════ */}
           {activeTab === "logs" && (
             <div className="space-y-4 w-full">
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-line bg-surface">
                 <div className="flex items-center gap-2.5">
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      isManualMode ? "bg-slate-400" : "bg-emerald-500 animate-pulse"
+                      isManualMode ? "bg-neutral-solid-muted" : "bg-success-500 animate-pulse"
                     }`}
                   />
                   <div>
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-fg">
                       {formatSyncSchedule(config)}
                     </div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-[11px] text-fg-muted font-mono">
                       Last sync: {config.lastSyncAt ? new Date(config.lastSyncAt).toLocaleTimeString() : "Never"}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                  <div className="flex items-center rounded-lg border border-line bg-surface-subtle p-0.5">
                     {(["all", "success", "failed"] as const).map((filter) => (
                       <button
                         key={filter}
                         type="button"
                         onClick={() => setLogFilter(filter)}
                         className={`px-2.5 py-1 rounded text-xs font-medium capitalize cursor-pointer ${
-                          logFilter === filter ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500"
+                          logFilter === filter ? "bg-surface text-fg shadow-2xs" : "text-fg-muted"
                         }`}
                       >
                         {filter}
@@ -1388,16 +1388,16 @@ export default function IntegrationConfigDrawer({
                 </div>
               </div>
 
-              <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white overflow-hidden">
+              <div className="border border-line rounded-xl divide-y divide-line-subtle bg-surface overflow-hidden">
                 {filteredLogs.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-slate-400">No sync logs found.</div>
+                  <div className="p-8 text-center text-xs text-fg-subtle">No sync logs found.</div>
                 ) : (
                   filteredLogs.map((log) => {
                     const isExpanded = expandedLogId === log.id;
                     const isSuccess = log.status === "success";
 
                     return (
-                      <div key={log.id} className="hover:bg-slate-50/50">
+                      <div key={log.id} className="hover:bg-surface-subtle/50">
                         <div
                           onClick={() => setExpandedLogId(isExpanded ? null : log.id)}
                           className="p-3.5 flex items-center justify-between gap-4 cursor-pointer"
@@ -1405,36 +1405,36 @@ export default function IntegrationConfigDrawer({
                           <div className="flex items-center gap-3 min-w-0 flex-1">
                             <span
                               className={`w-2 h-2 rounded-full shrink-0 ${
-                                isSuccess ? "bg-emerald-500" : "bg-rose-500"
+                                isSuccess ? "bg-success-500" : "bg-accent-rose-500"
                               }`}
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-slate-900">{log.action}</span>
-                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600">
+                                <span className="text-xs font-semibold text-fg">{log.action}</span>
+                                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-muted text-fg-tertiary">
                                   {log.module}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-500 mt-0.5 truncate">{log.message}</p>
+                              <p className="text-xs text-fg-muted mt-0.5 truncate">{log.message}</p>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-3 shrink-0 text-right">
                             <div>
-                              <div className="text-xs font-mono text-slate-700">{log.itemsCount} items</div>
-                              <div className="text-[10px] font-mono text-slate-400">{log.timestamp}</div>
+                              <div className="text-xs font-mono text-fg-secondary">{log.itemsCount} items</div>
+                              <div className="text-[10px] font-mono text-fg-subtle">{log.timestamp}</div>
                             </div>
                             {isExpanded ? (
-                              <ChevronDown className="w-4 h-4 text-slate-400" />
+                              <ChevronDown className="w-4 h-4 text-fg-subtle" />
                             ) : (
-                              <ChevronRight className="w-4 h-4 text-slate-400" />
+                              <ChevronRight className="w-4 h-4 text-fg-subtle" />
                             )}
                           </div>
                         </div>
 
                         {isExpanded && (
-                          <div className="px-4 pb-3.5 pt-2 bg-slate-50 border-t border-slate-100 space-y-2">
-                            <div className="flex items-center justify-between text-[11px] font-mono text-slate-600">
+                          <div className="px-4 pb-3.5 pt-2 bg-surface-subtle border-t border-line-subtle space-y-2">
+                            <div className="flex items-center justify-between text-[11px] font-mono text-fg-tertiary">
                               <span>
                                 HTTP {log.httpStatus || 200}
                                 {log.latencyMs ? ` · ${log.latencyMs}ms` : ""}
@@ -1447,10 +1447,10 @@ export default function IntegrationConfigDrawer({
                                     e.stopPropagation();
                                     handleCopyPayload(log.id, log.payload);
                                   }}
-                                  className="text-slate-600 hover:text-slate-900 flex items-center gap-1 px-2 py-0.5 rounded border border-slate-200 bg-white cursor-pointer"
+                                  className="text-fg-tertiary hover:text-fg flex items-center gap-1 px-2 py-0.5 rounded border border-line bg-surface cursor-pointer"
                                 >
                                   {copiedPayloadId === log.id ? (
-                                    <Check className="w-3 h-3 text-emerald-600" />
+                                    <Check className="w-3 h-3 text-success-fg-600" />
                                   ) : (
                                     <Copy className="w-3 h-3" />
                                   )}
@@ -1459,7 +1459,7 @@ export default function IntegrationConfigDrawer({
                               )}
                             </div>
                             {log.payload && (
-                              <pre className="p-2.5 bg-slate-900 text-slate-200 rounded-lg text-[11px] font-mono overflow-x-auto leading-relaxed">
+                              <pre className="p-2.5 bg-emphasis text-fg-on-emphasis-muted rounded-lg text-[11px] font-mono overflow-x-auto leading-relaxed">
                                 {JSON.stringify(log.payload, null, 2)}
                               </pre>
                             )}
@@ -1475,13 +1475,13 @@ export default function IntegrationConfigDrawer({
         </div>
 
         {/* ── FOOTER ── */}
-        <div className="px-6 py-4 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-t border-line bg-surface flex items-center justify-between shrink-0">
           <div>
             {config.connected && (
               <button
                 type="button"
                 onClick={handleDisconnect}
-                className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1.5 cursor-pointer py-1 px-2 rounded hover:bg-rose-50"
+                className="text-xs font-medium text-accent-rose-fg-600 hover:text-accent-rose-fg-700 flex items-center gap-1.5 cursor-pointer py-1 px-2 rounded hover:bg-accent-rose-50"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Disconnect</span>

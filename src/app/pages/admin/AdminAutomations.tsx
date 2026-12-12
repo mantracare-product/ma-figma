@@ -242,13 +242,13 @@ export default function AdminAutomations() {
       render: (rule) => (
         <div className="flex flex-col py-0.5 min-w-0">
           <span
-            className="font-semibold text-gray-900 hover:text-black transition-colors cursor-pointer text-xs sm:text-sm truncate"
+            className="font-semibold text-fg-alt hover:text-black transition-colors cursor-pointer text-xs sm:text-sm truncate"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {rule.name}
           </span>
           {rule.description && (
-            <span className="text-[11px] text-gray-500 truncate max-w-md">
+            <span className="text-[11px] text-fg-muted-alt truncate max-w-md">
               {rule.description}
             </span>
           )}
@@ -271,11 +271,11 @@ export default function AdminAutomations() {
           : catalogEvt?.label || rule.trigger.label || rule.trigger.event || "Custom Trigger";
         return (
           <div className="flex flex-col py-0.5 min-w-0">
-            <span className="text-xs font-medium text-gray-900 truncate">
+            <span className="text-xs font-medium text-fg-alt truncate">
               {primaryLabel}
             </span>
             {stageName && (catalogEvt?.label || rule.trigger.label) && (
-              <span className="text-[11px] text-gray-500 truncate">
+              <span className="text-[11px] text-fg-muted-alt truncate">
                 {catalogEvt?.label || rule.trigger.label}
               </span>
             )}
@@ -298,14 +298,14 @@ export default function AdminAutomations() {
 
         if (categories.length === 0 || categories.includes("All")) {
           return (
-            <span className="text-xs font-medium text-gray-700">
+            <span className="text-xs font-medium text-fg-secondary-alt">
               All Orgs (Global)
             </span>
           );
         }
 
         return (
-          <span className="text-xs font-medium text-gray-800 truncate">
+          <span className="text-xs font-medium text-fg-soft-alt2 truncate">
             {categories.join(", ")}
           </span>
         );
@@ -320,10 +320,10 @@ export default function AdminAutomations() {
         const runCount = (rule as any).runCount ?? (rule.lastRunAt ? 1 : 0);
         return (
           <div className="flex flex-col py-0.5">
-            <span className="text-xs font-semibold text-gray-900 tabular-nums">
+            <span className="text-xs font-semibold text-fg-alt tabular-nums">
               {runCount} {runCount === 1 ? "run" : "runs"}
             </span>
-            <span className="text-[11px] text-gray-500">
+            <span className="text-[11px] text-fg-muted-alt">
               {rule.lastRunAt
                 ? `Last: ${new Date(rule.lastRunAt).toLocaleDateString([], {
                     month: "short",
@@ -344,7 +344,7 @@ export default function AdminAutomations() {
       render: (rule) => {
         const ts = rule.updatedAt || rule.createdAt;
         return (
-          <span className="text-xs text-gray-700 font-medium tabular-nums">
+          <span className="text-xs text-fg-secondary-alt font-medium tabular-nums">
             {ts
               ? new Date(ts).toLocaleDateString([], {
                   month: "short",
@@ -372,11 +372,11 @@ export default function AdminAutomations() {
             toggleRule(rule.id);
           }}
           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none ${
-            rule.enabled ? "bg-gray-900" : "bg-gray-200 hover:bg-gray-300"
+            rule.enabled ? "bg-emphasis-alt" : "bg-surface-strong-alt hover:bg-surface-stronger-alt"
           }`}
         >
           <span
-            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface shadow-xs transition-transform ${
               rule.enabled ? "translate-x-[18px]" : "translate-x-[3px]"
             }`}
           />
@@ -388,7 +388,7 @@ export default function AdminAutomations() {
   const ruleRowActions: TableRowAction<AutomationRule>[] = [
     {
       label: "Configure Scope Rules",
-      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (rule) => {
         setScopingTargetRuleId(rule.id);
         setPendingScopingRules(rule.scopingRules ? [...rule.scopingRules] : []);
@@ -407,7 +407,7 @@ export default function AdminAutomations() {
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
       isDanger: true,
       onClick: (rule) => {
         if (confirm(`Delete rule "${rule.name}"?`)) {
@@ -433,14 +433,14 @@ export default function AdminAutomations() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
           title="Automations"
           subtitle="Visual rule engine connecting lifecycle events directly to pipeline actions across tenant organizations."
           badge={
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Admin Global Rules
             </span>
           }
@@ -460,7 +460,7 @@ export default function AdminAutomations() {
                   setSelectedCategoryFilter(e.target.value);
                   setSelectedIndustryFilter("All");
                 }}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Categories</option>
@@ -475,7 +475,7 @@ export default function AdminAutomations() {
               <select
                 value={selectedIndustryFilter}
                 onChange={(e) => setSelectedIndustryFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Industries</option>
@@ -490,7 +490,7 @@ export default function AdminAutomations() {
               <select
                 value={selectedLocationFilter}
                 onChange={(e) => setSelectedLocationFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Locations</option>
@@ -754,18 +754,18 @@ export default function AdminAutomations() {
 
       {/* New Automation Rule Modal (Name, Description, Admin Scope) */}
       {showNewRuleModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[88vh]">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-blue-50/50 to-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-2xs p-4">
+          <div className="bg-surface rounded-2xl shadow-2xl max-w-lg w-full border border-line-alt overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[88vh]">
+            <div className="p-5 border-b border-line-subtle-alt flex items-center justify-between bg-gradient-to-r from-primary-50/50 to-surface">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-fg-600 flex items-center justify-center">
                   <Zap className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Create New Automation Rule
                   </h3>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-fg-muted-alt">
                     Define rule details and admin scope before building the workflow.
                   </p>
                 </div>
@@ -776,7 +776,7 @@ export default function AdminAutomations() {
                   setShowNewRuleModal(false);
                   setNewRuleNameError("");
                 }}
-                className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                className="text-fg-subtle-alt hover:text-fg-tertiary-alt p-1.5 rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -785,8 +785,8 @@ export default function AdminAutomations() {
             <div className="p-5 space-y-4 overflow-y-auto flex-1">
               {/* Rule Name */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Rule Name <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                  Rule Name <span className="text-danger-fg-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -803,32 +803,32 @@ export default function AdminAutomations() {
                   }}
                   placeholder="e.g. Client Intake & Follow-up Workflow"
                   autoFocus
-                  className={`w-full px-3.5 py-2 text-xs text-gray-900 bg-white border ${
-                    newRuleNameError ? "border-red-500 focus:ring-red-200" : "border-gray-300 focus:border-blue-500 focus:ring-blue-100"
+                  className={`w-full px-3.5 py-2 text-xs text-fg-alt bg-surface border ${
+                    newRuleNameError ? "border-danger-500 focus:ring-danger-200" : "border-line-strong-alt focus:border-primary-500 focus:ring-primary-100"
                   } rounded-xl shadow-2xs outline-none focus:ring-2 transition-all`}
                 />
                 {newRuleNameError && (
-                  <p className="text-[11px] text-red-500 mt-1 font-medium">{newRuleNameError}</p>
+                  <p className="text-[11px] text-danger-fg-500 mt-1 font-medium">{newRuleNameError}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Description <span className="text-gray-400 font-normal">(Optional)</span>
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                  Description <span className="text-fg-subtle-alt font-normal">(Optional)</span>
                 </label>
                 <textarea
                   rows={2}
                   value={newRuleDescription}
                   onChange={(e) => setNewRuleDescription(e.target.value)}
                   placeholder="Explain what this automation accomplishes..."
-                  className="w-full px-3.5 py-2 text-xs text-gray-900 bg-white border border-gray-300 rounded-xl shadow-2xs outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all resize-none"
+                  className="w-full px-3.5 py-2 text-xs text-fg-alt bg-surface border border-line-strong-alt rounded-xl shadow-2xs outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all resize-none"
                 />
               </div>
 
               {/* Admin Scope */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                   Admin Scope
                 </label>
                 <AdminControlAccordion
@@ -843,21 +843,21 @@ export default function AdminAutomations() {
               </div>
             </div>
 
-            <div className="p-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-end gap-2.5">
+            <div className="p-4 bg-surface-subtle/70 border-t border-line-subtle-alt flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setShowNewRuleModal(false);
                   setNewRuleNameError("");
                 }}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200/60 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-strong-alt/60 rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmNewRuleModal}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
+                className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-xl transition-colors cursor-pointer shadow-xs flex items-center gap-1.5"
               >
                 <span>Continue to Builder</span>
                 <span>→</span>
@@ -869,19 +869,19 @@ export default function AdminAutomations() {
 
       {/* Admin Scope Rules Configuration Modal */}
       {showScopeConfigModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-2xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-gray-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-blue-50/50 to-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-2xs p-4">
+          <div className="bg-surface rounded-2xl shadow-2xl max-w-lg w-full border border-line-alt overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-line-subtle-alt flex items-center justify-between bg-gradient-to-r from-primary-50/50 to-surface">
               <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <Globe className="w-5 h-5 text-primary-fg-600" />
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Configure Admin Scope Rules
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowScopeConfigModal(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                className="text-fg-subtle-alt hover:text-fg-tertiary-alt p-1 rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -899,18 +899,18 @@ export default function AdminAutomations() {
               />
             </div>
 
-            <div className="p-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-end gap-2.5">
+            <div className="p-4 bg-surface-subtle/70 border-t border-line-subtle-alt flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowScopeConfigModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200/60 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-strong-alt/60 rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveScopeModal}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Save Scope Rules
               </button>

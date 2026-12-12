@@ -375,16 +375,17 @@ export interface ChartAggregationResult {
   yAxisLabel: string;
 }
 
+// Theme tokens (Classic keeps the original hues; other presets use a colour-blind-safe set).
 export const CHART_PALETTE = [
-  "#3B82F6", // blue-500
-  "#10B981", // emerald-500
-  "#F59E0B", // amber-500
-  "#8B5CF6", // purple-500
-  "#EC4899", // pink-500
-  "#06B6D4", // cyan-500
-  "#6366F1", // indigo-500
-  "#F97316", // orange-500
-  "#14B8A6", // teal-500
+  "var(--series-1)",
+  "var(--series-2)",
+  "var(--series-3)",
+  "var(--series-4)",
+  "var(--series-5)",
+  "var(--series-6)",
+  "var(--series-7)",
+  "var(--series-8)",
+  "var(--series-9)",
 ];
 
 export function aggregateChartData(

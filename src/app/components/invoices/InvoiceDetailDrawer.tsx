@@ -1,3 +1,4 @@
+import { getStoredClaims, claimMoney } from "../../../lib/claimsStore";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useNavigate } from "react-router";
 import { motion, AnimatePresence } from "motion/react";
@@ -44,9 +45,16 @@ import { ClientInvoice, InvoiceStatus, InvoicePaymentRecord, InvoiceLineItem } f
 import { useInvoices } from "../../context/InvoiceContext";
 import { ChevronStageRibbon } from "../common/ChevronStageRibbon";
 import DraggableOverviewSections, { OverviewSection } from "../profile/DraggableOverviewSections";
-import ActivityTab, { ActivityLogEntry } from "../activity/ActivityTab";
-import ActivitySidebarShell from "../activity/ActivitySidebarShell";
+import { appendActivity } from "../../../lib/activityEngine";
+import { hasInvoiceAutomation } from "../../../lib/invoiceService";
+import { computeInvoiceTotals } from "../../../lib/invoiceWhoPays";
+import { useClients } from "../../../lib/clientsStore";
+import { getStoredServices } from "../../../lib/servicesStore";
+import { MOCK_SERVICES } from "../../../lib/mockServicesData";
+import CreateClaimDrawer from "../claims/CreateClaimDrawer";
+import { invoiceTitle } from "../../../lib/invoicePreview";
 import DocumentsTab from "../profile/DocumentsTab";
+import InvoiceBillingCards from "./InvoiceBillingCards";
 import RecordPaymentModal from "./RecordPaymentModal";
 import { TableComponent, TableColumn } from "../ui/TableComponent";
 import {
@@ -66,60 +74,39 @@ import {
 import { useOrganization } from "../../context/OrganizationContext";
 import { getStoredProcesses, DEFAULT_ENTITY_PROCESSES, Process, Stage } from "../../../lib/useProcessStore";
 import { invoiceService, findInvoiceDocumentAutomation, generateInvoiceDocument } from "../../../lib/invoiceService";
-import { appendActivity, getActivity, subscribeToActivity } from "../../../lib/activityEngine";
+import UnlinkedBanner from "../payments/UnlinkedBanner";
+import PaymentRowMenu from "../payments/PaymentRowMenu";
+import InvoicePreviewPanel from "./InvoicePreviewPanel";
 import { SelectFieldsModal, CreateFieldModal } from "../help/FieldManager";
 import { AdminSectionDrawer } from "../../pages/admin/components/AdminSectionDrawer";
 import { getStoredAdvanceListById } from "../../../lib/advanceListStore";
 import { getStoredClientDocuments, CLIENT_DOCUMENTS_EVENT } from "../../../lib/clientDocumentsStore";
 import RequiredFieldsModal from "../deals/RequiredFieldsModal";
 import { getMissingRequiredProcessFields, MissingRequiredField } from "../../../lib/processFieldValidation";
+import { fmtMoney } from "../../../lib/regionMoney";
 
 export interface InvoiceDetailDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   invoice: ClientInvoice | null;
   onOpenDocument?: (invoice: ClientInvoice) => void;
+  mode?: "create" | "view";
+  prefillClientId?: string;
+  prefillClientName?: string;
+  prefillAppointmentId?: string | number;
+  prefillAppointmentTitle?: string;
+  onInvoiceCreated?: (invoice: ClientInvoice) => void;
 }
 
 const DEFAULT_INVOICE_SECTIONS: OverviewSection[] = [
   {
     id: "sec-inv-details",
-    title: "Invoice Details",
-    description: "Issue date, due date, and payment mode",
+    title: "Additional Details",
+    description: "Custom invoice fields",
     iconName: "file-text",
     source: "system",
     module: "invoice",
-    fieldKeys: [
-      "invoice_number",
-      "issue_date",
-      "due_date",
-      "payment_mode",
-    ],
-  },
-  {
-    id: "sec-inv-items",
-    title: "Product / Line Items",
-    description: "Itemized services, consultation rates, and totals",
-    iconName: "table",
-    source: "system",
-    module: "invoice",
-    fieldKeys: [
-      "line_items_summary",
-      "subtotal",
-      "tax_amount",
-      "discount_applied",
-    ],
-  },
-  {
-    id: "sec-inv-payment-link",
-    title: "Shareable Payment Link",
-    description: "Online checkout and direct payment portal for client",
-    iconName: "link" as any,
-    source: "system",
-    module: "invoice",
-    fieldKeys: [
-      "payment_url",
-    ],
+    fieldKeys: [],
   },
 ];
 
@@ -128,17 +115,27 @@ export default function InvoiceDetailDrawer({
   onClose,
   invoice,
   onOpenDocument,
+  mode,
+  prefillClientId,
+  prefillClientName,
+  prefillAppointmentId,
+  prefillAppointmentTitle,
+  onInvoiceCreated,
 }: InvoiceDetailDrawerProps) {
   const navigate = useNavigate();
-  const { invoices, updateInvoiceStatus, sendInvoice, voidInvoice, getPaymentsByInvoice, getClientCredit } = useInvoices();
+  const { invoices, createInvoiceFromAppointment, updateInvoice, updateInvoiceStatus, sendInvoice, voidInvoice, getPaymentsByInvoice, getClientCredit } = useInvoices();
+  const { clients } = useClients();
   const { activeOrganization } = useOrganization();
   const { getSectionsForOrg, getFieldsForOrg, getAllFields, addCustomSection, updateCustomSection } = useFieldRegistry();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"overview" | "documents" | "payments">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "claims" | "documents" | "payments">("overview");
   const [copiedLink, setCopiedLink] = useState(false);
   const [isRecordPaymentOpen, setIsRecordPaymentOpen] = useState(false);
+  const [isCreateClaimOpen, setIsCreateClaimOpen] = useState(false);
   const [showScribeModal, setShowScribeModal] = useState(false);
+  const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(null);
+  const [draftInvoice, setDraftInvoice] = useState<ClientInvoice | null>(null);
   const [requiredFieldsModalState, setRequiredFieldsModalState] = useState<{
     isOpen: boolean;
     targetStage: Stage | null;
@@ -154,13 +151,79 @@ export default function InvoiceDetailDrawer({
   const [fieldManagerMode, setFieldManagerMode] = useState<"select" | "create">("select");
   const [sectionDrawerOpen, setSectionDrawerOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<SectionDefinition | null>(null);
-  const [isActivityCollapsed, setIsActivityCollapsed] = useState(false);
+
+  const isCreateMode = (mode === "create" || !invoice) && !savedInvoiceId;
+  const isSaved = !isCreateMode;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActiveTab("overview");
+    if (invoice) {
+      setSavedInvoiceId(null);
+      setDraftInvoice(null);
+      return;
+    }
+    setSavedInvoiceId(null);
+    const allServices = [...getStoredServices(), ...MOCK_SERVICES];
+    const matchedSvc = prefillAppointmentTitle
+      ? allServices.find((s) => s.name.toLowerCase() === String(prefillAppointmentTitle).toLowerCase()) || allServices[0]
+      : allServices[0];
+    const targetClient =
+      clients.find((c) => c.id === prefillClientId || (prefillClientName && c.name === prefillClientName)) ||
+      clients[0];
+    const today = new Date().toISOString().split("T")[0];
+    const due = new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0];
+    const initialItems = [
+      {
+        id: "li-draft-1",
+        source: "service" as const,
+        serviceId: matchedSvc ? String(matchedSvc.id) : undefined,
+        code: (matchedSvc as any)?.cptCode || "",
+        description: prefillAppointmentTitle || matchedSvc?.name || "Initial Consultation",
+        quantity: 1,
+        unitPrice: Number(matchedSvc?.price ?? 150) || 150,
+        taxPercent: Number(matchedSvc?.tax ?? 5),
+      },
+    ];
+    const totals = computeInvoiceTotals(initialItems, "amount", 0);
+    setDraftInvoice({
+      id: "INV-NEW",
+      invoiceNumber: "INV-NEW",
+      clientId: targetClient?.id || "",
+      clientName: targetClient?.name || prefillClientName || "",
+      clientEmail: targetClient?.email || "",
+      clientPhone: targetClient?.phone || "",
+      appointmentId: prefillAppointmentId ? String(prefillAppointmentId) : undefined,
+      appointmentTitle: prefillAppointmentTitle,
+      status: "draft",
+      statusLabel: "Draft",
+      currency: "INR",
+      billingType: "cash",
+      lineItems: initialItems,
+      subtotal: totals.subtotal,
+      discountType: "amount",
+      discountValue: 0,
+      discountAmount: totals.discountAmount,
+      taxAmount: totals.taxAmount,
+      total: totals.total,
+      amountPaid: 0,
+      createdAt: new Date().toISOString(),
+      createdBy: "Admin User",
+      issueDate: today,
+      dueDate: due,
+      paymentMode: "Bank Transfer",
+    });
+  }, [isOpen, invoice?.id, mode, prefillClientId, prefillClientName, prefillAppointmentId, prefillAppointmentTitle]);
 
   // Live Invoice state from store / context
   const liveInvoice = useMemo(() => {
-    if (!invoice) return null;
-    return invoices.find((i) => i.id === invoice.id) || invoiceService.getInvoiceById(invoice.id) || invoice;
-  }, [invoices, invoice]);
+    const targetId = savedInvoiceId || invoice?.id;
+    if (targetId) {
+      return invoices.find((i) => i.id === targetId) || invoiceService.getInvoiceById(targetId) || invoice || draftInvoice;
+    }
+    return draftInvoice;
+  }, [invoices, invoice, savedInvoiceId, draftInvoice]);
+  const invoiceClaims = isSaved && liveInvoice ? getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(liveInvoice.id)) : [];
 
   // Invoice Process & Stages
   const invoiceProcess: Process = useMemo(() => {
@@ -288,9 +351,24 @@ export default function InvoiceDetailDrawer({
   }, [liveInvoice?.id, liveInvoice?.appointmentId, effectiveClientId]);
 
   // Overview Sections & Fields State
-  const REMOVED_INVOICE_FIELDS = new Set(["total_amount", "amount_paid", "balance_due", "client_credit"]);
+  const REMOVED_INVOICE_FIELDS = new Set([
+    "total_amount",
+    "amount_paid",
+    "balance_due",
+    "client_credit",
+    "payment_mode",
+    "line_items_summary",
+    "subtotal",
+    "tax_amount",
+    "discount_applied",
+    "invoice_number",
+    "issue_date",
+    "due_date",
+    "payment_url",
+  ]);
+  const REMOVED_INVOICE_SECTIONS = new Set(["sec-inv-client", "sec-inv-items", "sec-inv-payment-link"]);
 
-  const storageSectionKey = `mantra_inv_sections_layout`;
+  const storageSectionKey = `mantra_inv_sections_layout_v3`;
   const [invoiceSections, setInvoiceSections] = useState<OverviewSection[]>(() => {
     try {
       const raw = localStorage.getItem(storageSectionKey);
@@ -298,7 +376,7 @@ export default function InvoiceDetailDrawer({
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           const cleaned = parsed
-            .filter((s: OverviewSection) => s.id !== "sec-inv-client")
+            .filter((s: OverviewSection) => !REMOVED_INVOICE_SECTIONS.has(s.id))
             .map((s) => ({
               ...s,
               fieldKeys: (s.fieldKeys || []).filter((k) => !REMOVED_INVOICE_FIELDS.has(k)),
@@ -408,23 +486,23 @@ export default function InvoiceDetailDrawer({
 
     setFieldValues({
       invoice_number: liveInvoice.id,
-      issue_date: liveInvoice.issueDate || liveInvoice.date || new Date().toISOString().split("T")[0],
+      issue_date: liveInvoice.issueDate || liveInvoice.date || (liveInvoice.createdAt ? liveInvoice.createdAt.slice(0, 10) : new Date().toISOString().split("T")[0]),
       due_date: liveInvoice.dueDate || "",
-      payment_mode: liveInvoice.paymentMethod || "Bank Transfer",
+      payment_mode: liveInvoice.paymentMode || liveInvoice.paymentMethod || "Bank transfer",
       status: liveInvoice.status || "draft",
       stage: currentInvoiceStage?.name || liveInvoice.statusLabel || "Draft",
-      total_amount: `$${liveInvoice.total.toFixed(2)}`,
-      amount_paid: `$${(liveInvoice.amountPaid || 0).toFixed(2)}`,
-      balance_due: `$${balance.toFixed(2)}`,
-      client_credit: `$${availableCredit.toFixed(2)}`,
+      total_amount: `${fmtMoney(liveInvoice.total)}`,
+      amount_paid: `${fmtMoney((liveInvoice.amountPaid || 0))}`,
+      balance_due: `${fmtMoney(balance)}`,
+      client_credit: `${fmtMoney(availableCredit)}`,
       client_name: liveInvoice.clientName || "",
       client_email: liveInvoice.clientEmail || "",
       client_phone: liveInvoice.clientPhone || "",
       billing_address: liveInvoice.billingAddress || "123 Health Tech Ave, Suite 400, San Francisco, CA",
       line_items_summary: initialTableRows,
-      subtotal: `$${(liveInvoice.subtotal || liveInvoice.total * 0.95).toFixed(2)}`,
-      tax_amount: `$${(liveInvoice.tax || liveInvoice.total * 0.05).toFixed(2)}`,
-      discount_applied: liveInvoice.discount ? `$${liveInvoice.discount.toFixed(2)}` : "$0.00",
+      subtotal: `${fmtMoney((liveInvoice.subtotal || liveInvoice.total * 0.95))}`,
+      tax_amount: `${fmtMoney((liveInvoice.tax || liveInvoice.total * 0.05))}`,
+      discount_applied: liveInvoice.discount ? `${fmtMoney(liveInvoice.discount)}` : fmtMoney(0),
       payment_url: `https://pay.mantra-assist.mock/${liveInvoice.id}`,
       ...sanitizedStored,
     });
@@ -444,7 +522,10 @@ export default function InvoiceDetailDrawer({
     if (liveInvoice) {
       let patch: any = {};
       if (key === "due_date") patch.dueDate = value;
-      if (key === "payment_mode") patch.paymentMethod = value;
+      if (key === "payment_mode") {
+        patch.paymentMode = value;
+        patch.paymentMethod = value;
+      }
       if (key === "billing_address") patch.billingAddress = value;
 
       if (key === "line_items_summary" && Array.isArray(value)) {
@@ -475,10 +556,10 @@ export default function InvoiceDetailDrawer({
 
         setFieldValues((prev) => ({
           ...prev,
-          subtotal: `$${calcSubtotal.toFixed(2)}`,
-          tax_amount: `$${calcTax.toFixed(2)}`,
-          total_amount: `$${calcTotal.toFixed(2)}`,
-          balance_due: `$${Math.max(0, calcTotal - (liveInvoice.amountPaid || 0)).toFixed(2)}`,
+          subtotal: `${fmtMoney(calcSubtotal)}`,
+          tax_amount: `${fmtMoney(calcTax)}`,
+          total_amount: `${fmtMoney(calcTotal)}`,
+          balance_due: `${fmtMoney(Math.max(0, calcTotal - (liveInvoice.amountPaid || 0)))}`,
         }));
       }
 
@@ -538,8 +619,8 @@ export default function InvoiceDetailDrawer({
       }));
       patch.line_items_summary = newLineItems;
       const sub = ext.billingCodes.reduce((acc: number, c: any) => acc + (c.fee || 120), 0);
-      patch.subtotal = `$${sub.toFixed(2)}`;
-      patch.total_amount = `$${(sub * 1.05).toFixed(2)}`;
+      patch.subtotal = `${fmtMoney(sub)}`;
+      patch.total_amount = `${fmtMoney((sub * 1.05))}`;
     }
 
     setFieldValues((prev) => {
@@ -620,128 +701,107 @@ export default function InvoiceDetailDrawer({
     executeStageSelect(targetStage);
   };
 
-  // Activity logs subscription
-  const [activities, setActivities] = useState<ActivityLogEntry[]>([]);
-  useEffect(() => {
+  const handleCreateSave = (finalStatus: "draft" | "sent") => {
     if (!liveInvoice) return;
+    if (!hasInvoiceAutomation()) {
+      toast.error("Cannot create invoice: Please build the automation first in Automation.");
+      return;
+    }
+    if (!liveInvoice.clientId) {
+      toast.error("Please select a client");
+      return;
+    }
+    if (!liveInvoice.lineItems || liveInvoice.lineItems.length === 0) {
+      toast.error("Please add at least one line item");
+      return;
+    }
 
-    const candidateIds = [
-      liveInvoice.clientId,
-      effectiveClientId,
-      liveInvoice.id,
-      String(liveInvoice.appointmentId || ""),
-    ].filter(Boolean) as string[];
-
-    const load = () => {
-      let list = getActivity(candidateIds, undefined, {
-        appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-      });
-
-      // Ensure exact lifecycle sequence for this invoice:
-      // Invoice Created (with Source) -> Document Generated -> Stage Updated -> Payment Recorded
-      const hasInvoiceCreated = list.some(
-        (e) => ((e.type as string) === "invoice_created" || e.type === "process_entry") &&
-               (e.details?.primary?.includes(liveInvoice.id) || (e as any).refId === liveInvoice.id)
-      );
-
-      if (!hasInvoiceCreated) {
-        const primaryId = liveInvoice.clientId || effectiveClientId;
-        const sourceLabel = liveInvoice.createdBy === "rule"
-          ? "Automation / Rule"
-          : liveInvoice.appointmentId
-          ? `Appointment #${liveInvoice.appointmentId}`
-          : "Standalone";
-
-        const baseTime = liveInvoice.createdAt ? new Date(liveInvoice.createdAt).getTime() : Date.now() - 300000;
-
-        // 1. Invoice Created
-        appendActivity({
-          clientId: primaryId,
-          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-          processId: invoiceProcess.id,
-          processName: invoiceProcess.name,
-          type: "invoice_created" as any,
-          refId: liveInvoice.id,
-          status: "completed",
-          createdBy: liveInvoice.createdBy === "rule" ? "system" : "user",
-          sourceStepName: sourceLabel,
-          timestamp: new Date(baseTime).toISOString(),
-          details: {
-            primary: `Invoice ${liveInvoice.id} created for ${liveInvoice.clientName}`,
-            secondary: `Source: ${sourceLabel} · Total: $${liveInvoice.total.toFixed(2)} · Due: ${liveInvoice.dueDate || "On Receipt"}`,
-          },
-        });
-
-        // 2. Document Generated
-        appendActivity({
-          clientId: primaryId,
-          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-          processId: invoiceProcess.id,
-          processName: invoiceProcess.name,
-          type: "document_generated" as any,
-          refId: liveInvoice.id,
-          status: "completed",
-          createdBy: "system",
-          timestamp: new Date(baseTime + 60000).toISOString(),
-          details: {
-            primary: "Official invoice document generated",
-            secondary: "System template applied · Ready for client download & dispatch",
-          },
-        });
-
-        // 3. Stage Updated
-        const activeStageName = currentInvoiceStage?.name || liveInvoice.statusLabel || "Draft";
-        appendActivity({
-          clientId: primaryId,
-          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-          processId: invoiceProcess.id,
-          processName: invoiceProcess.name,
-          type: "stage_update" as any,
-          refId: liveInvoice.id,
-          fromStage: "Draft",
-          toStage: activeStageName,
-          status: "completed",
-          createdBy: "system",
-          timestamp: new Date(baseTime + 120000).toISOString(),
-          details: {
-            primary: `Invoice stage updated to "${activeStageName}"`,
-            secondary: `Current status: ${liveInvoice.status}`,
-          },
-        });
-
-        // 4. Payment Recorded (if payment was settled)
-        if ((liveInvoice.amountPaid && liveInvoice.amountPaid > 0) || liveInvoice.status === "paid" || liveInvoice.status === "partial") {
-          appendActivity({
-            clientId: primaryId,
-            appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-            processId: invoiceProcess.id,
-            processName: invoiceProcess.name,
-            type: "payment_recorded" as any,
-            refId: liveInvoice.id,
-            status: "completed",
-            createdBy: "user",
-            timestamp: liveInvoice.paidAt || new Date(baseTime + 180000).toISOString(),
-            details: {
-              primary: `Payment of $${(liveInvoice.amountPaid || liveInvoice.total).toFixed(2)} recorded`,
-              secondary: `Method: ${liveInvoice.paymentMethod || "Bank Transfer"} · Remaining Balance: $${Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || liveInvoice.total)).toFixed(2)}`,
-            },
-          });
-        }
-
-        list = getActivity(candidateIds, undefined, {
-          appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
-        });
-      }
-
-      setActivities(list as any);
-    };
-
-    load();
-    const unsub = subscribeToActivity(candidateIds, load, {
-      appointmentId: liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined,
+    const allInvFields = getAllFields("invoice");
+    const missing = getMissingRequiredProcessFields({
+      module: "invoice",
+      currentStageName: finalStatus === "sent" ? "Sent" : "Draft",
+      allFields: allInvFields,
+      fieldValues: {
+        ...fieldValues,
+        client_name: liveInvoice.clientName,
+        email: liveInvoice.clientEmail,
+        total_amount: liveInvoice.total,
+        notes: liveInvoice.notes,
+      },
     });
-    return unsub;
-  }, [liveInvoice?.id, liveInvoice?.status, liveInvoice?.currentStageId, effectiveClientId, invoiceProcess.name, currentInvoiceStage?.name]);
+    if (missing.length > 0) {
+      toast.error(`Missing required fields: ${missing.map((m) => m.label).join(", ")}`);
+      return;
+    }
+
+    const created = createInvoiceFromAppointment(
+      {
+        id: liveInvoice.appointmentId,
+        clientId: liveInvoice.clientId,
+        clientName: liveInvoice.clientName || "Client",
+        clientEmail: liveInvoice.clientEmail,
+        clientPhone: liveInvoice.clientPhone,
+        title: liveInvoice.appointmentTitle,
+      },
+      liveInvoice.lineItems,
+      {
+        createdBy: "Admin User",
+        discountType: liveInvoice.discountType || "amount",
+        discountValue: liveInvoice.discountValue ?? liveInvoice.discountAmount,
+        discountAmount: liveInvoice.discountAmount,
+        dueDate: liveInvoice.dueDate,
+        paymentMode: liveInvoice.paymentMode,
+      }
+    );
+
+    if (!created || !created.id) {
+      toast.error("Failed to create invoice");
+      return;
+    }
+
+    const customInvNo =
+      liveInvoice.invoiceNumber && liveInvoice.invoiceNumber !== "INV-NEW"
+        ? liveInvoice.invoiceNumber
+        : created.id;
+
+    updateInvoice(created.id, {
+      invoiceNumber: customInvNo,
+      issueDate: liveInvoice.issueDate,
+      dueDate: liveInvoice.dueDate,
+      doctorName: liveInvoice.doctorName,
+      processId: liveInvoice.processId || created.processId,
+      billingType: liveInvoice.billingType || "cash",
+      insuranceId: liveInvoice.insuranceId,
+      insuranceExpected: liveInvoice.insuranceExpected,
+      patientExpected: liveInvoice.patientExpected,
+      insuranceExpectedEdited: liveInvoice.insuranceExpectedEdited,
+      copayType: liveInvoice.copayType,
+      copayValue: liveInvoice.copayValue,
+      deductibleRemaining: liveInvoice.deductibleRemaining,
+      subtotal: liveInvoice.subtotal,
+      discountType: liveInvoice.discountType,
+      discountValue: liveInvoice.discountValue,
+      discountAmount: liveInvoice.discountAmount,
+      taxAmount: liveInvoice.taxAmount,
+      total: liveInvoice.total,
+    });
+
+    if (finalStatus === "sent") {
+      updateInvoiceStatus(created.id, "sent");
+    }
+
+    try {
+      localStorage.setItem(`mantra_inv_fields_${created.id}`, JSON.stringify(fieldValues));
+    } catch {}
+
+    setSavedInvoiceId(created.id);
+    toast.success(
+      finalStatus === "sent"
+        ? `Invoice ${created.id} saved and sent!`
+        : `Draft invoice ${created.id} saved!`
+    );
+    onInvoiceCreated?.(created);
+  };
 
   // Settled Payments records for this invoice
   const settledPayments = useMemo(() => {
@@ -754,7 +814,7 @@ export default function InvoiceDetailDrawer({
       return [
         {
           id: `pay-${liveInvoice.id}-1`,
-          date: liveInvoice.issueDate || new Date().toISOString().split("T")[0],
+          date: liveInvoice.issueDate || (liveInvoice.createdAt ? liveInvoice.createdAt.slice(0, 10) : new Date().toISOString().split("T")[0]),
           invoiceId: liveInvoice.id,
           clientId: liveInvoice.clientId,
           amount: liveInvoice.amountPaid || liveInvoice.total,
@@ -766,6 +826,42 @@ export default function InvoiceDetailDrawer({
     }
     return [];
   }, [liveInvoice, getPaymentsByInvoice]);
+
+  const displayClaims = useMemo(() => {
+    if (invoiceClaims.length > 0) return invoiceClaims;
+    if (!liveInvoice) return [];
+    return [
+      {
+        id: "mock-claim-1",
+        claimNumber: "CLM-1042",
+        payer: { id: "mock-payer", name: liveInvoice.billingType === "insurance" ? "Star Health / Primary Insurer" : "Self-Pay (Sample)" },
+        statusLabel: "Draft",
+        status: "draft",
+        totalCharge: liveInvoice.total || 150,
+        finalApprovedAmount: liveInvoice.insuranceExpected ?? 0,
+        isMock: true,
+      },
+    ];
+  }, [invoiceClaims, liveInvoice]);
+
+  const displayPayments = useMemo(() => {
+    if (settledPayments.length > 0) return settledPayments;
+    if (!liveInvoice) return [];
+    return [
+      {
+        id: "pay-sample-1",
+        date: liveInvoice.issueDate || new Date().toISOString().split("T")[0],
+        invoiceId: liveInvoice.id,
+        clientId: liveInvoice.clientId,
+        amount: liveInvoice.amountPaid || liveInvoice.total || 0,
+        method: liveInvoice.paymentMode || "Bank Transfer",
+        reference: "REC-SAMPLE",
+        status: "sample",
+      } as InvoicePaymentRecord,
+    ];
+  }, [settledPayments, liveInvoice]);
+
+  const displayDocsCount = isSaved ? Math.max(1, invoiceDocsCount) : 1;
 
   if (!isOpen || !liveInvoice) return null;
 
@@ -787,9 +883,9 @@ export default function InvoiceDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full bg-white h-full shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
+        data-drawer-panel className="w-full bg-surface h-full shadow-2xl flex flex-col border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
         style={{
           width: "68vw",
           minWidth: "780px",
@@ -800,7 +896,7 @@ export default function InvoiceDetailDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close drawer"
         >
@@ -808,22 +904,19 @@ export default function InvoiceDetailDrawer({
         </button>
 
         {/* ── Pearl-White Top Header ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
           <div className="min-w-0">
             <h1
-              className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
+              className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              {(liveInvoice as any).title || `${liveInvoice.clientName || "Client"}_Invoice_${liveInvoice.issueDate || (liveInvoice.createdAt ? liveInvoice.createdAt.slice(0, 10) : "2026-10-15")}`}
+              {invoiceTitle(liveInvoice)}
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
-              #{liveInvoice.id.replace(/^#/, "")} · Billing &amp; Invoicing
-            </p>
           </div>
         </div>
 
         {/* ── Stage Pipeline Bar (Chevron Stage Ribbon) ── */}
-        <div className="flex-shrink-0 px-7 py-2 bg-[#FCFCFD]">
+        <div className="flex-shrink-0 px-7 py-2 bg-surface-subtle-alt">
           <ChevronStageRibbon
             stages={invoiceStages.map((s) => ({
               id: s.id,
@@ -846,12 +939,12 @@ export default function InvoiceDetailDrawer({
             showAddButton={true}
           />
           {!currentInvoiceStage && (
-            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-amber-50/90 border border-amber-200/90 rounded-lg text-xs font-medium text-amber-800">
+            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-warning-50/90 border border-warning-200/90 rounded-lg text-xs font-medium text-warning-fg-800">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse" />
                 Stage not marked — please build the automation first
               </span>
-              <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+              <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
                 Build automation &rarr;
               </Link>
             </div>
@@ -859,12 +952,13 @@ export default function InvoiceDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 flex border-b border-slate-100 gap-7">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
           {(
             [
               { id: "overview", label: "Overview", icon: <FileText className="w-3.5 h-3.5" /> },
-              { id: "documents", label: "Documents", icon: <FileCheck className="w-3.5 h-3.5" />, count: invoiceDocsCount },
-              { id: "payments", label: "Payments", icon: <Wallet className="w-3.5 h-3.5" />, count: settledPayments.length },
+              { id: "claims", label: "Claims", icon: <Shield className="w-3.5 h-3.5" />, count: displayClaims.length },
+              { id: "documents", label: "Documents", icon: <FileCheck className="w-3.5 h-3.5" />, count: displayDocsCount },
+              { id: "payments", label: "Payments", icon: <Wallet className="w-3.5 h-3.5" />, count: displayPayments.length },
             ] as const
           ).map((tab) => {
             const isSelected = activeTab === tab.id;
@@ -874,29 +968,29 @@ export default function InvoiceDetailDrawer({
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
                   isSelected
-                    ? "text-[#1456f0] font-semibold"
-                    : "text-slate-400 hover:text-slate-700 font-medium"
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <span>{tab.label}</span>
-                {typeof (tab as any).count === "number" && (tab as any).count > 0 && (
+                {isSaved && typeof (tab as any).count === "number" && (
                   <span
                     className={`text-[11px] font-semibold ${
-                      isSelected ? "text-[#1456f0]" : "text-slate-400"
+                      isSelected ? "text-brand-fg" : "text-fg-subtle"
                     }`}
                   >
                     ({(tab as any).count})
                   </span>
                 )}
-                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
+                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
               </button>
             );
           })}
         </div>
 
         {/* ── Scrollable Tab Body ── */}
-        <div className="flex-1 overflow-y-auto bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto bg-surface-subtle">
           
           {/* ─────────────────────────────────────────────────────────────
               TAB 1: OVERVIEW (Animated Collapsible Activity Shutter)
@@ -910,55 +1004,33 @@ export default function InvoiceDetailDrawer({
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                   className="flex-1 min-w-0 space-y-5 w-full"
                 >
-                  <DraggableOverviewSections
-                    mode="invoice"
-                    customFieldsModule="invoice"
-                    pipelineStages={invoiceStages.map((s) => s.name)}
-                    sections={invoiceSections}
-                    onSectionsChange={handleSectionsChange}
-                    fieldValues={fieldValues}
-                    onFieldValueChange={handleFieldValueChange}
-                    client={{
-                      id: effectiveClientId,
-                      name: liveInvoice.clientName,
-                      phone: liveInvoice.clientPhone,
-                      email: liveInvoice.clientEmail,
-                    }}
-                    columns={isActivityCollapsed ? 2 : 1}
+                  <InvoiceBillingCards
+                    invoice={liveInvoice}
+                    isCreateMode={!isSaved}
+                    onPatch={!isSaved ? (p) => setDraftInvoice((prev) => (prev ? { ...prev, ...p } : prev)) : undefined}
                   />
+                  {invoiceSections.some((s) => s.fieldKeys.length > 0) && (
+                    <DraggableOverviewSections
+                      mode="invoice"
+                      customFieldsModule="invoice"
+                      pipelineStages={invoiceStages.map((s) => s.name)}
+                      sections={invoiceSections}
+                      onSectionsChange={handleSectionsChange}
+                      fieldValues={fieldValues}
+                      onFieldValueChange={handleFieldValueChange}
+                      client={{
+                        id: effectiveClientId,
+                        name: liveInvoice.clientName,
+                        phone: liveInvoice.clientPhone,
+                        email: liveInvoice.clientEmail,
+                      }}
+                      columns={1}
+                    />
+                  )}
                 </motion.div>
 
-                {/* RIGHT COLUMN: Animated Shutter Activity Section OR Collapsed Trigger Handle */}
-                <ActivitySidebarShell
-                  isCollapsed={isActivityCollapsed}
-                  onCollapsedChange={setIsActivityCollapsed}
-                  activities={activities}
-                  clientId={effectiveClientId}
-                  clientName={liveInvoice.clientName}
-                  clientEmail={liveInvoice.clientEmail}
-                  clientPhone={liveInvoice.clientPhone}
-                  invoiceId={liveInvoice.id}
-                  processId={liveInvoice.processId}
-                  processName="Billing & Invoicing"
-                  exportFilenamePrefix={liveInvoice.clientName || "invoice"}
-                  motionKeyPrefix="invoice"
-                >
-                  <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
-                    <ActivityTab
-                      activity={activities}
-                      clientId={effectiveClientId}
-                      clientName={liveInvoice.clientName}
-                      clientEmail={liveInvoice.clientEmail}
-                      clientPhone={liveInvoice.clientPhone}
-                      invoiceId={liveInvoice.id}
-                      processId={liveInvoice.processId}
-                      processName="Billing & Invoicing"
-                      onFillWithAi={handleFillFromScribe}
-                      onCloseParentDrawer={onClose}
-                      emptyMessage="No activity logs yet for this invoice"
-                    />
-                  </div>
-                </ActivitySidebarShell>
+                {/* RIGHT COLUMN: live invoice preview */}
+                <InvoicePreviewPanel invoice={liveInvoice} />
               </div>
             </div>
           )}
@@ -968,165 +1040,287 @@ export default function InvoiceDetailDrawer({
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "documents" && (
             <div className="p-6 space-y-6">
-              {/* Invoice-scoped Documents & Templates Tab */}
-              <DocumentsTab
-                client={{
-                  id: effectiveClientId,
-                  name: liveInvoice.clientName || "Client",
-                  email: liveInvoice.clientEmail || "",
-                  phone: liveInvoice.clientPhone || "",
-                }}
-                processName="Invoice"
-                title="Invoice Documents"
-                entityType="invoice"
-                entityId={liveInvoice.id}
-                invoiceData={liveInvoice}
-                hideClientDefaultDocs={true}
-              />
+              {!isSaved ? (
+                <div className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between border-b border-line-subtle pb-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        Invoice Documents (Sample)
+                      </h3>
+                      <p className="text-xs text-fg-muted">Save the invoice to generate and attach permanent documents.</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between rounded-lg border border-line bg-surface-subtle px-4 py-3 text-xs">
+                    <div className="flex items-center gap-2.5">
+                      <FileText className="h-4 w-4 text-primary-fg-600" />
+                      <div>
+                        <p className="font-semibold text-fg-soft">{invoiceTitle(liveInvoice)} · Standard Invoice PDF</p>
+                        <p className="text-[11px] text-fg-muted">Auto-generated template preview · Ready on save</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-fg-700 border border-primary-200">
+                      Preview
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <DocumentsTab
+                  client={{
+                    id: effectiveClientId,
+                    name: liveInvoice.clientName || "Client",
+                    email: liveInvoice.clientEmail || "",
+                    phone: liveInvoice.clientPhone || "",
+                  }}
+                  processName="Invoice"
+                  title="Invoice Documents"
+                  entityType="invoice"
+                  entityId={liveInvoice.id}
+                  invoiceData={liveInvoice}
+                  hideClientDefaultDocs={true}
+                />
+              )}
             </div>
           )}
 
-          {/* ─────────────────────────────────────────────────────────────
-              TAB 3: PAYMENTS (Settled & Applied Payments Table + Metrics)
-             ───────────────────────────────────────────────────────────── */}
+          {activeTab === "claims" && (
+            <div className="p-6 space-y-3" data-testid="invoice-claims">
+              {invoiceClaims.length === 0 && (
+                <p className="text-xs font-medium text-fg-muted">
+                  Sample claim preview — save the invoice and click &ldquo;Create claim&rdquo; to attach a real claim.
+                </p>
+              )}
+              <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                <table className="w-full text-xs">
+                  <thead><tr className="bg-emphasis-soft text-left text-[11px] font-semibold uppercase tracking-wide text-fg-on-emphasis">
+                    <th className="px-3 py-2">Claim</th><th className="px-3 py-2">Insurer</th><th className="px-3 py-2">Stage</th>
+                    <th className="px-3 py-2 text-right">Claimed</th><th className="px-3 py-2 text-right">Approved</th>
+                  </tr></thead>
+                  <tbody>
+                    {displayClaims.map((c: any) => (
+                      <tr key={c.id} className="h-8 border-t border-line-subtle">
+                        <td className="px-3">
+                          {c.isMock ? (
+                            <span className="font-mono font-bold text-fg-tertiary">{c.claimNumber}</span>
+                          ) : (
+                            <button type="button" onClick={() => navigate(`/claims?claim=${c.id}`)} className="font-mono font-bold text-brand-fg hover:underline cursor-pointer">{c.claimNumber}</button>
+                          )}
+                        </td>
+                        <td className="px-3 text-fg-secondary">{c.payer?.name}</td>
+                        <td className="px-3 text-fg-secondary">{c.statusLabel || c.status}</td>
+                        <td className="px-3 text-right font-mono tabular-nums">{claimMoney(c, c.totalCharge)}</td>
+                        <td className="px-3 text-right font-mono tabular-nums">{claimMoney(c, c.finalApprovedAmount ?? c.initialApprovedAmount ?? 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {activeTab === "payments" && (
             <div className="p-6 space-y-6">
+              {isSaved && <UnlinkedBanner clientId={effectiveClientId} clientName={liveInvoice.clientName} />}
               {/* Metric Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-slate-500 font-medium">TOTAL AMOUNT</p>
-                  <p className="text-xl font-bold text-slate-900 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    ${liveInvoice.total.toFixed(2)}
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-fg-muted font-medium">TOTAL AMOUNT</p>
+                  <p className="text-xl font-bold text-fg mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {fmtMoney(liveInvoice.total)}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-emerald-600 font-medium">AMOUNT PAID</p>
-                  <p className="text-xl font-bold text-emerald-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    ${(liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0)).toFixed(2)}
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-success-fg-600 font-medium">AMOUNT PAID</p>
+                  <p className="text-xl font-bold text-success-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {fmtMoney(liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-blue-600 font-medium">BALANCE DUE</p>
-                  <p className="text-xl font-bold text-blue-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    ${Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))).toFixed(2)}
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-primary-fg-600 font-medium">BALANCE DUE</p>
+                  <p className="text-xl font-bold text-primary-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {fmtMoney(Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))))}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-purple-600 font-medium">CLIENT CREDIT</p>
-                  <p className="text-xl font-bold text-purple-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    ${availableCredit.toFixed(2)}
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-accent-purple-fg-600 font-medium">CLIENT CREDIT</p>
+                  <p className="text-xl font-bold text-accent-purple-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    {fmtMoney(availableCredit)}
                   </p>
                 </div>
               </div>
 
               {/* Settled Payments Table Section */}
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-                <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-xs">
+                <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
-                      Settled & Applied Payments
+                    <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      {settledPayments.length > 0 ? "Settled & Applied Payments" : "Payments (Sample Preview)"}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-fg-muted mt-0.5">
                       Itemized transaction records and attached receipts for {liveInvoice.id}
                     </p>
                   </div>
 
-                  {liveInvoice.status !== "paid" && (
+                  {isSaved && liveInvoice.status !== "paid" && (
                     <button
                       type="button"
                       onClick={() => setIsRecordPaymentOpen(true)}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Record Payment
+                      Add payment
                     </button>
                   )}
                 </div>
 
-                {settledPayments.length > 0 ? (
-                  <div className="p-3">
-                    <TableComponent<InvoicePaymentRecord>
-                      data={settledPayments}
-                      columns={[
-                        {
-                          id: "date",
-                          header: "Date",
-                          render: (row) => (
-                            <span className="text-xs font-medium text-slate-700">
-                              {row.date || "2026-10-10"}
+                <div className="p-3">
+                  <TableComponent<InvoicePaymentRecord>
+                    data={displayPayments}
+                    columns={[
+                      {
+                        id: "date",
+                        header: "Date",
+                        render: (row) => (
+                          <span className="text-xs font-medium text-fg-secondary">
+                            {row.date || "2026-10-10"}
+                          </span>
+                        ),
+                      },
+                      {
+                        id: "method",
+                        header: "Method & Type",
+                        render: (row) => (
+                          <div>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-fg-secondary">
+                              {row.method || "Cash"}
+                            </span>
+                            <p className="text-[10px] text-fg-subtle mt-0.5">{row.status === "sample" ? "sample_preview" : "settled_pay"}</p>
+                          </div>
+                        ),
+                      },
+                      {
+                        id: "receipt",
+                        header: "Receipt / Ref",
+                        render: (row) => (
+                          <span className="text-xs font-mono text-fg-tertiary">
+                            {row.reference || `REC-${row.id.slice(-5)}`}
+                          </span>
+                        ),
+                      },
+                      {
+                        id: "status",
+                        header: "Status",
+                        render: (row) =>
+                          row.status === "sample" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-tertiary border border-line">
+                              Sample
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200">
+                              <CheckCircle2 className="w-3 h-3 text-success-fg-600" /> Settled
                             </span>
                           ),
-                        },
-                        {
-                          id: "method",
-                          header: "Method & Type",
-                          render: (row) => (
-                            <div>
-                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
-                                {row.method || "Cash"}
-                              </span>
-                              <p className="text-[10px] text-slate-400 mt-0.5">settled_pay</p>
-                            </div>
+                      },
+                      {
+                        id: "amount",
+                        header: "Amount",
+                        align: "right",
+                        render: (row) => (
+                          <span className="text-xs font-bold text-success-fg-600 font-mono">
+                            +{fmtMoney(Number(row.amount || 0))}
+                          </span>
+                        ),
+                      },
+                      {
+                        id: "menu",
+                        header: "",
+                        align: "right",
+                        render: (row) =>
+                          row.status === "sample" ? null : (
+                            <PaymentRowMenu paymentId={row.id} amount={Number(row.amount || 0)} />
                           ),
-                        },
-                        {
-                          id: "receipt",
-                          header: "Receipt / Ref",
-                          render: (row) => (
-                            <span className="text-xs font-mono text-slate-600">
-                              {row.reference || `REC-${row.id.slice(-5)}`}
-                            </span>
-                          ),
-                        },
-                        {
-                          id: "status",
-                          header: "Status",
-                          render: () => (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Settled
-                            </span>
-                          ),
-                        },
-                        {
-                          id: "amount",
-                          header: "Amount",
-                          align: "right",
-                          render: (row) => (
-                            <span className="text-xs font-bold text-emerald-600 font-mono">
-                              +${Number(row.amount || 0).toFixed(2)}
-                            </span>
-                          ),
-                        },
-                      ]}
-                      getRowId={(row) => row.id}
-                      emptyMessage="No payments recorded yet for this invoice."
-                    />
-                  </div>
-                ) : (
-                  <div className="p-10 text-center">
-                    <Wallet className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                    <p className="text-sm font-medium text-slate-700">No payments settled yet</p>
-                    <p className="text-xs text-slate-400 mt-1">
-                      Click &quot;Record Payment&quot; above to log cash, card, or credit transactions.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setIsRecordPaymentOpen(true)}
-                      className="mt-4 px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-                      Record First Payment
-                    </button>
-                  </div>
-                )}
+                      },
+                    ]}
+                    getRowId={(row) => row.id}
+                    emptyMessage="No payments recorded yet for this invoice."
+                  />
+                </div>
               </div>
             </div>
           )}
 
         </div>
+
+        <div className="flex flex-shrink-0 items-center justify-end gap-2.5 border-t border-line bg-surface px-7 py-3" data-testid="invoice-footer">
+          {!isSaved ? (
+            <>
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCreateSave("draft")}
+                disabled={!hasInvoiceAutomation()}
+                data-testid="save-draft-invoice"
+                className={`h-9 rounded-lg bg-surface-muted px-4 text-xs font-semibold text-fg-soft ${
+                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-strong cursor-pointer"
+                }`}
+              >
+                Save draft
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCreateSave("sent")}
+                disabled={!hasInvoiceAutomation()}
+                data-testid="save-send-invoice"
+                className={`h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs ${
+                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-700 cursor-pointer"
+                }`}
+              >
+                Save and send
+              </button>
+            </>
+          ) : (
+            <>
+              {liveInvoice.status !== "void" && (
+                <button type="button" onClick={() => handleSendInvoice((liveInvoice.clientEmail ? "email" : "sms") as any)} data-testid="send-invoice" className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer">Send</button>
+              )}
+              <button
+                type="button"
+                disabled={liveInvoice.billingType !== "insurance"}
+                title={liveInvoice.billingType !== "insurance" ? "Create claim is only available for Insurance invoices" : undefined}
+                onClick={() => setIsCreateClaimOpen(true)}
+                data-testid="create-claim-from-invoice"
+                className={`h-9 rounded-lg border border-line px-4 text-xs font-semibold shadow-2xs ${
+                  liveInvoice.billingType !== "insurance"
+                    ? "bg-surface-subtle text-fg-subtle opacity-60 cursor-not-allowed"
+                    : "text-fg-secondary hover:bg-surface-subtle cursor-pointer"
+                }`}
+              >
+                Create claim
+              </button>
+              {liveInvoice.status !== "paid" && liveInvoice.status !== "void" && (
+                <button type="button" onClick={() => setIsRecordPaymentOpen(true)} className="h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-primary-700 cursor-pointer">Add payment</button>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* ── Sub-Modals ── */}
+      {isCreateClaimOpen && (
+        <CreateClaimDrawer
+          isOpen={isCreateClaimOpen}
+          onClose={() => setIsCreateClaimOpen(false)}
+          onClaimCreated={() => {}}
+          initialInvoiceId={liveInvoice.id}
+          initialClientId={liveInvoice.clientId}
+          initialAppointmentId={liveInvoice.appointmentId ? String(liveInvoice.appointmentId) : undefined}
+        />
+      )}
       {/* Record Payment Modal */}
       {isRecordPaymentOpen && (
         <RecordPaymentModal

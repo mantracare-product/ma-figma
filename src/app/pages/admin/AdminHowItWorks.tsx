@@ -150,7 +150,7 @@ export default function AdminHowItWorks() {
       key: "title",
       header: "Title",
       render: (item) => (
-        <span className="text-xs font-semibold text-slate-900 truncate block max-w-xs">
+        <span className="text-xs font-semibold text-fg truncate block max-w-xs">
           {item.title}
         </span>
       ),
@@ -159,7 +159,7 @@ export default function AdminHowItWorks() {
       key: "page",
       header: "Page",
       render: (item) => (
-        <span className="text-xs font-medium text-slate-700">{item.page}</span>
+        <span className="text-xs font-medium text-fg-secondary">{item.page}</span>
       ),
     },
     {
@@ -172,12 +172,12 @@ export default function AdminHowItWorks() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-xs text-[#1456f0] hover:underline truncate block max-w-[200px]"
+            className="text-xs text-brand-fg hover:underline truncate block max-w-[200px]"
           >
             {item.videoUrl}
           </a>
         ) : (
-          <span className="text-xs text-slate-400">Placeholder</span>
+          <span className="text-xs text-fg-subtle">Placeholder</span>
         ),
     },
     {
@@ -185,18 +185,18 @@ export default function AdminHowItWorks() {
       header: "Resource Link",
       render: (item) =>
         item.resourceLink ? (
-          <span className="text-xs text-slate-700 truncate block max-w-[200px]">
+          <span className="text-xs text-fg-secondary truncate block max-w-[200px]">
             {item.resourceLink}
           </span>
         ) : (
-          <span className="text-xs text-slate-400">None</span>
+          <span className="text-xs text-fg-subtle">None</span>
         ),
     },
     {
       key: "scopingRules",
       header: "Admin Scope",
       render: (item) => (
-        <span className="text-xs text-slate-700">
+        <span className="text-xs text-fg-secondary">
           {formatScopeSummary(item.scopingRules)}
         </span>
       ),
@@ -234,7 +234,7 @@ export default function AdminHowItWorks() {
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       onClick: (item) => {
         deletePopup(item.id);
         toast.success(`Deleted "${item.title}"`);
@@ -243,7 +243,7 @@ export default function AdminHowItWorks() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-16">
+    <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
           title="How It Works Popups"
@@ -259,7 +259,7 @@ export default function AdminHowItWorks() {
               <select
                 value={pageFilter}
                 onChange={(e) => setPageFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Pages</option>
@@ -273,7 +273,7 @@ export default function AdminHowItWorks() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Status</option>
@@ -312,21 +312,21 @@ export default function AdminHowItWorks() {
         onClose={() => setIsDrawerOpen(false)}
         title={editingItem ? "Edit How It Works Popup" : "Add How It Works Popup"}
         subtitle="Configure the popup content, video tutorial URL, resource link, and tenant scope."
-        icon={<PlayCircle className="w-4 h-4 text-[#1456f0]" />}
+        icon={<PlayCircle className="w-4 h-4 text-brand-fg" />}
         width="max-w-2xl"
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <button
               type="button"
               onClick={() => setIsDrawerOpen(false)}
-              className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
             >
               {editingItem ? "Save Changes" : "Create Popup"}
             </button>
@@ -337,7 +337,7 @@ export default function AdminHowItWorks() {
           {/* Page & Title */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Page *</label>
+              <label className="block text-xs font-bold text-fg-secondary">Page *</label>
               <select
                 value={page}
                 onChange={(e) => {
@@ -347,7 +347,7 @@ export default function AdminHowItWorks() {
                     setTitle(`How ${nextPage} Works`);
                   }
                 }}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
               >
                 {HOW_IT_WORKS_PAGES.map((p) => (
                   <option key={p} value={p}>
@@ -358,57 +358,57 @@ export default function AdminHowItWorks() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Title *</label>
+              <label className="block text-xs font-bold text-fg-secondary">Title *</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. How Tasks Works"
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand"
               />
             </div>
           </div>
 
           {/* Description */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">Description</label>
+            <label className="block text-xs font-bold text-fg-secondary">Description</label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="1-2 sentence overview shown in the How It Works popup..."
-              className="w-full p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+              className="w-full p-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand resize-y"
             />
           </div>
 
           {/* Video URL & Resource Link */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Video URL</label>
+              <label className="block text-xs font-bold text-fg-secondary">Video URL</label>
               <input
                 type="url"
                 value={videoUrl}
                 onChange={(e) => setVideoUrl(e.target.value)}
                 placeholder="https://www.youtube.com/embed/..."
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Resource Link</label>
+              <label className="block text-xs font-bold text-fg-secondary">Resource Link</label>
               <input
                 type="text"
                 value={resourceLink}
                 onChange={(e) => setResourceLink(e.target.value)}
                 placeholder="/guide/tasks or https://docs..."
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand"
               />
             </div>
           </div>
 
           {/* Thumbnail URL or Upload */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-fg-secondary">
               Thumbnail Image (Optional)
             </label>
             <div className="flex items-center gap-2">
@@ -417,9 +417,9 @@ export default function AdminHowItWorks() {
                 value={thumbnailUrl}
                 onChange={(e) => setThumbnailUrl(e.target.value)}
                 placeholder="https://... or upload an image"
-                className="flex-1 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                className="flex-1 h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand"
               />
-              <label className="h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center cursor-pointer shrink-0">
+              <label className="h-9 px-3 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-fg-secondary inline-flex items-center cursor-pointer shrink-0">
                 <span>Upload</span>
                 <input
                   type="file"
@@ -443,7 +443,7 @@ export default function AdminHowItWorks() {
                 <button
                   type="button"
                   onClick={() => setThumbnailUrl("")}
-                  className="h-9 px-2.5 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-500 cursor-pointer shrink-0"
+                  className="h-9 px-2.5 rounded-lg border border-line text-fg-subtle hover:text-accent-rose-fg-500 cursor-pointer shrink-0"
                   title="Clear thumbnail"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -451,7 +451,7 @@ export default function AdminHowItWorks() {
               )}
             </div>
             {thumbnailUrl && (
-              <div className="mt-2 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 max-w-xs aspect-video">
+              <div className="mt-2 rounded-lg overflow-hidden border border-line bg-surface-subtle max-w-xs aspect-video">
                 <img
                   src={thumbnailUrl}
                   alt="Thumbnail preview"
@@ -463,7 +463,7 @@ export default function AdminHowItWorks() {
 
           {/* Key Highlights (Bullets) */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-fg-secondary">
               Highlights / Checklist Points
             </label>
             <div className="flex items-center gap-2">
@@ -478,12 +478,12 @@ export default function AdminHowItWorks() {
                   }
                 }}
                 placeholder="Add a highlight point..."
-                className="flex-1 h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                className="flex-1 h-9 px-3 rounded-lg border border-line bg-surface text-xs text-fg-soft outline-none focus:border-brand"
               />
               <button
                 type="button"
                 onClick={handleAddBullet}
-                className="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
+                className="h-9 px-3 rounded-lg bg-surface-muted hover:bg-surface-strong text-xs font-semibold text-fg-secondary cursor-pointer"
               >
                 Add
               </button>
@@ -493,13 +493,13 @@ export default function AdminHowItWorks() {
                 {bullets.map((b, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs text-slate-700"
+                    className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-surface-subtle border border-line/80 text-xs text-fg-secondary"
                   >
                     <span className="truncate">{b}</span>
                     <button
                       type="button"
                       onClick={() => setBullets((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-slate-400 hover:text-rose-500 cursor-pointer shrink-0"
+                      className="text-fg-subtle hover:text-accent-rose-fg-500 cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -510,10 +510,10 @@ export default function AdminHowItWorks() {
           </div>
 
           {/* Active Toggle */}
-          <label className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/50 cursor-pointer">
+          <label className="flex items-center justify-between p-3 rounded-lg border border-line bg-surface-subtle/50 cursor-pointer">
             <div>
-              <span className="block text-xs font-bold text-slate-800">Active</span>
-              <span className="block text-[11px] text-slate-500">
+              <span className="block text-xs font-bold text-fg-soft">Active</span>
+              <span className="block text-[11px] text-fg-muted">
                 Enable this popup configuration for matching pages and scopes
               </span>
             </div>
@@ -521,7 +521,7 @@ export default function AdminHowItWorks() {
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-300 text-[#1456f0] cursor-pointer"
+              className="w-4 h-4 rounded border-line-strong text-brand-fg cursor-pointer"
             />
           </label>
 

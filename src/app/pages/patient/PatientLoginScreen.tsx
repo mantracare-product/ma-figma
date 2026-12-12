@@ -235,7 +235,7 @@ export default function PatientLoginScreen() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-white relative overflow-hidden">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-surface relative overflow-hidden">
       {/* ── LEFT COLUMN: Companion Brand & Showcase (50% Width) ── */}
       <div
         className="hidden lg:flex w-full lg:w-1/2 relative overflow-hidden flex-col justify-between"
@@ -244,8 +244,8 @@ export default function PatientLoginScreen() {
         }}
       >
         {/* Subtle Ambient Glow Overlays */}
-        <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-[#3B82F6]/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#3B82F6]/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-primary-500-alt/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary-500-alt/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
         <div className="relative z-10 flex flex-col justify-between p-8 xl:p-12 2xl:p-14 w-full h-full">
           {/* 1. Logo with Companion Text in Front */}
@@ -259,9 +259,9 @@ export default function PatientLoginScreen() {
                 e.currentTarget.style.display = "none";
               }}
             />
-            <div className="h-4 w-px bg-white/25" />
+            <div className="h-4 w-px bg-fg-on-emphasis/25" />
             <span
-              className="text-white/80 font-bold text-sm tracking-tight"
+              className="text-fg-on-emphasis/80 font-bold text-sm tracking-tight"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Companion
@@ -271,11 +271,11 @@ export default function PatientLoginScreen() {
           {/* 2 & 3. Main Content: Headline & Subtext */}
           <div className="my-auto py-6 max-w-2xl">
             <h1
-              className="font-bold text-white text-3xl sm:text-4xl xl:text-[46px] 2xl:text-[52px] leading-[1.15] tracking-tight mb-4"
+              className="font-bold text-fg-on-emphasis text-3xl sm:text-4xl xl:text-[46px] 2xl:text-[52px] leading-[1.15] tracking-tight mb-4"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 800 }}
             >
               Your AI Care{" "}
-              <span className="text-[#3B82F6] underline decoration-2 underline-offset-8 decoration-[#3B82F6]">
+              <span className="text-primary-fg-500-alt underline decoration-2 underline-offset-8 decoration-primary-fg-500-alt">
                 Companion
               </span>
               <br />
@@ -283,7 +283,7 @@ export default function PatientLoginScreen() {
             </h1>
 
             <p
-              className="text-[#D6DCE5] text-sm sm:text-base leading-relaxed mb-8 max-w-xl"
+              className="text-fg-faint-alt3 text-sm sm:text-base leading-relaxed mb-8 max-w-xl"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               From booking appointments to reviewing lab reports and digital prescriptions, MantraAssist Companion empowers patients with a seamless, 24/7 personalized care experience.
@@ -293,27 +293,27 @@ export default function PatientLoginScreen() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-8">
               {/* Card 1 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <Calendar className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <Calendar className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     APPOINTMENTS
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Smart Scheduling
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Book, reschedule, and check in to doctor visits dynamically in real-time.
@@ -323,27 +323,27 @@ export default function PatientLoginScreen() {
 
               {/* Card 2 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <FileText className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <FileText className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     HEALTH RECORDS
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Records & Forms
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Access prescriptions, lab results, and pre-visit intake forms with total privacy.
@@ -353,27 +353,27 @@ export default function PatientLoginScreen() {
 
               {/* Card 3 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <CreditCard className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <CreditCard className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     FINANCIAL
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Digital Billing
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     View itemized clinic charges, insurance claims, and settle copays instantly.
@@ -384,45 +384,45 @@ export default function PatientLoginScreen() {
 
             {/* 5. Bottom Wide Glass Stats Bar */}
             <div
-              className="p-4 px-5 rounded-[20px] border border-white/8 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4"
+              className="p-4 px-5 rounded-[20px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4"
               style={{
                 background: "rgba(255, 255, 255, 0.06)",
                 boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
               }}
             >
               <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#3B82F6]/15 border border-[#3B82F6]/20 shrink-0">
-                  <TrendingUp className="w-4.5 h-4.5 text-[#3B82F6]" />
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary-500-alt/15 border border-primary-500-alt/20 shrink-0">
+                  <TrendingUp className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                 </div>
 
                 <div className="flex items-center gap-4 sm:gap-6">
                   <div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#8E9EB5]">
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle-alt5">
                       CARE RESPONSE
                     </div>
-                    <div className="text-lg font-extrabold text-white flex items-center gap-1 leading-tight">
-                      &lt; 2 min <span className="text-[#3B82F6] text-sm">↑</span>
+                    <div className="text-lg font-extrabold text-fg-on-emphasis flex items-center gap-1 leading-tight">
+                      &lt; 2 min <span className="text-primary-fg-500-alt text-sm">↑</span>
                     </div>
                   </div>
 
-                  <div className="h-7 w-px bg-white/10 shrink-0" />
+                  <div className="h-7 w-px bg-fg-on-emphasis/10 shrink-0" />
 
                   <div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#8E9EB5]">
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle-alt5">
                       CLINIC CONNECTIVITY
                     </div>
-                    <div className="text-lg font-extrabold text-white leading-tight">
-                      24/7 <span className="text-xs font-normal text-[#D6DCE5]">AI Assist</span>
+                    <div className="text-lg font-extrabold text-fg-on-emphasis leading-tight">
+                      24/7 <span className="text-xs font-normal text-fg-faint-alt3">AI Assist</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div
-                className="text-white/70 text-xs font-medium flex items-center gap-1.5"
+                className="text-fg-on-emphasis/70 text-xs font-medium flex items-center gap-1.5"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-success-fg-400" />
                 <span>HIPAA Compliant</span>
               </div>
             </div>
@@ -430,18 +430,18 @@ export default function PatientLoginScreen() {
 
           {/* 6. Footer Links */}
           <div
-            className="flex items-center gap-3 text-xs text-[#8E9EB5]"
+            className="flex items-center gap-3 text-xs text-fg-subtle-alt5"
             style={{ fontFamily: "Inter, sans-serif" }}
           >
-            <button type="button" className="hover:text-white transition-colors cursor-pointer">
+            <button type="button" className="hover:text-fg-on-emphasis transition-colors cursor-pointer">
               English
             </button>
-            <span className="text-white/20">•</span>
-            <button type="button" className="hover:text-white transition-colors cursor-pointer">
+            <span className="text-fg-on-emphasis/20">•</span>
+            <button type="button" className="hover:text-fg-on-emphasis transition-colors cursor-pointer">
               Accessibility
             </button>
-            <span className="text-white/20">•</span>
-            <button type="button" className="hover:text-white transition-colors cursor-pointer">
+            <span className="text-fg-on-emphasis/20">•</span>
+            <button type="button" className="hover:text-fg-on-emphasis transition-colors cursor-pointer">
               Privacy & Security
             </button>
           </div>
@@ -449,14 +449,14 @@ export default function PatientLoginScreen() {
       </div>
 
       {/* ── RIGHT COLUMN: Clean Authentication Flow (50% Equal Width) ── */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-16 bg-gradient-to-br from-gray-50 to-white min-h-screen overflow-y-auto">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 sm:p-10 lg:p-12 xl:p-16 bg-gradient-to-br from-surface-subtle to-surface min-h-screen overflow-y-auto">
         {/* Mobile Logo Bar - Clean without organization text */}
-        <div className="lg:hidden flex items-center justify-start mb-8 pb-4 border-b border-slate-100">
+        <div className="lg:hidden flex items-center justify-start mb-8 pb-4 border-b border-line-subtle">
           <div className="flex items-center gap-2.5">
             <img src={maLogo} alt="MantraAssist" className="h-6 w-auto object-contain" />
-            <div className="h-4 w-px bg-slate-300" />
+            <div className="h-4 w-px bg-surface-stronger" />
             <span
-              className="text-slate-600 font-bold text-sm tracking-tight"
+              className="text-fg-tertiary font-bold text-sm tracking-tight"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Companion
@@ -469,7 +469,7 @@ export default function PatientLoginScreen() {
           {/* Header */}
           <div className="mb-8">
             <h2
-              className="text-3xl sm:text-4xl font-bold mb-2 text-gray-900 tracking-tight"
+              className="text-3xl sm:text-4xl font-bold mb-2 text-fg-alt tracking-tight"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 700 }}
             >
               {step === "identifier" && "Get started"}
@@ -479,7 +479,7 @@ export default function PatientLoginScreen() {
             </h2>
 
             <p
-              className="text-sm sm:text-base text-gray-600"
+              className="text-sm sm:text-base text-fg-tertiary-alt"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 400 }}
             >
               {step === "identifier" && "Log in with your phone number or email address"}
@@ -491,8 +491,8 @@ export default function PatientLoginScreen() {
 
           {/* Error Notice */}
           {error && (
-            <div className="mb-6 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2.5 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+            <div className="mb-6 p-3.5 rounded-xl bg-danger-50 border border-danger-200 text-xs text-danger-fg-700 flex items-start gap-2.5 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 text-danger-fg-500 shrink-0 mt-0.5" />
               <p className="leading-relaxed font-medium">{error}</p>
             </div>
           )}
@@ -502,7 +502,7 @@ export default function PatientLoginScreen() {
             <form onSubmit={handleIdentifierSubmit} className="space-y-6">
               <div>
                 <label
-                  className="block text-sm font-bold mb-2.5 text-gray-900"
+                  className="block text-sm font-bold mb-2.5 text-fg-alt"
                   style={{ fontFamily: "Inter, sans-serif", fontWeight: 600 }}
                 >
                   Email or Phone Number
@@ -512,7 +512,7 @@ export default function PatientLoginScreen() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="e.g. 5551234567 or sarah.j@email.com"
-                  className="w-full px-5 py-4 bg-white border-2 border-gray-200 rounded-xl text-base focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-xs hover:border-gray-300 font-medium text-slate-900"
+                  className="w-full px-5 py-4 bg-surface border-2 border-line-alt rounded-xl text-base focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-xs hover:border-line-strong-alt font-medium text-fg"
                   style={{ fontFamily: "Inter, sans-serif" }}
                   autoFocus
                 />
@@ -521,11 +521,11 @@ export default function PatientLoginScreen() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl transition-all shadow-md shadow-blue-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
+                className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-base rounded-xl transition-all shadow-md shadow-primary-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-line-surface border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Continue</span>
@@ -553,7 +553,7 @@ export default function PatientLoginScreen() {
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       onPaste={handleOtpPaste}
-                      className="w-full h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono text-slate-900 shadow-2xs"
+                      className="w-full h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-surface border-2 border-line-alt rounded-xl focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-mono text-fg shadow-2xs"
                     />
                   ))}
                 </div>
@@ -562,11 +562,11 @@ export default function PatientLoginScreen() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl transition-all shadow-md shadow-blue-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
+                className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-base rounded-xl transition-all shadow-md shadow-primary-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-line-surface border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Verify & Continue</span>
@@ -583,7 +583,7 @@ export default function PatientLoginScreen() {
               {/* Full Name */}
               <div>
                 <label
-                  className="block text-sm font-bold mb-1.5 text-gray-900"
+                  className="block text-sm font-bold mb-1.5 text-fg-alt"
                   style={{ fontFamily: "Inter, sans-serif", fontWeight: 600 }}
                 >
                   Full Name
@@ -593,7 +593,7 @@ export default function PatientLoginScreen() {
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   placeholder="e.g. Sarah Jenkins"
-                  className="w-full px-5 py-3.5 bg-white border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900 shadow-2xs"
+                  className="w-full px-5 py-3.5 bg-surface border-2 border-line-alt rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium text-fg shadow-2xs"
                   style={{ fontFamily: "Inter, sans-serif" }}
                   autoFocus
                   required
@@ -603,7 +603,7 @@ export default function PatientLoginScreen() {
               {/* Phone Number */}
               <div>
                 <label
-                  className="block text-sm font-bold mb-1.5 text-gray-900"
+                  className="block text-sm font-bold mb-1.5 text-fg-alt"
                   style={{ fontFamily: "Inter, sans-serif", fontWeight: 600 }}
                 >
                   Phone Number
@@ -613,7 +613,7 @@ export default function PatientLoginScreen() {
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
                   placeholder="+1 (555) 123-4567"
-                  className="w-full px-5 py-3.5 bg-white border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900 shadow-2xs"
+                  className="w-full px-5 py-3.5 bg-surface border-2 border-line-alt rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium text-fg shadow-2xs"
                   style={{ fontFamily: "Inter, sans-serif" }}
                   required
                 />
@@ -622,7 +622,7 @@ export default function PatientLoginScreen() {
               {/* Email Address */}
               <div>
                 <label
-                  className="block text-sm font-bold mb-1.5 text-gray-900"
+                  className="block text-sm font-bold mb-1.5 text-fg-alt"
                   style={{ fontFamily: "Inter, sans-serif", fontWeight: 600 }}
                 >
                   Email Address
@@ -632,7 +632,7 @@ export default function PatientLoginScreen() {
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="sarah@example.com"
-                  className="w-full px-5 py-3.5 bg-white border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-slate-900 shadow-2xs"
+                  className="w-full px-5 py-3.5 bg-surface border-2 border-line-alt rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium text-fg shadow-2xs"
                   style={{ fontFamily: "Inter, sans-serif" }}
                   required
                 />
@@ -642,11 +642,11 @@ export default function PatientLoginScreen() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl transition-all shadow-md shadow-blue-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
+                  className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-base rounded-xl transition-all shadow-md shadow-primary-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   {loading ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-line-surface border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
                       <span>Continue</span>
@@ -675,7 +675,7 @@ export default function PatientLoginScreen() {
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       onPaste={handleOtpPaste}
-                      className="w-full h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-mono text-slate-900 shadow-2xs"
+                      className="w-full h-13 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-surface border-2 border-line-alt rounded-xl focus:outline-none focus:ring-4 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-mono text-fg shadow-2xs"
                     />
                   ))}
                 </div>
@@ -684,11 +684,11 @@ export default function PatientLoginScreen() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl transition-all shadow-md shadow-blue-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
+                className="w-full py-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-base rounded-xl transition-all shadow-md shadow-primary-600/20 active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-line-surface border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Verify & Complete Registration</span>

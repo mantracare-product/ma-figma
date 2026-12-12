@@ -123,14 +123,14 @@ export default function ReferAndEarn() {
   });
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="p-6 sm:p-8 max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <PageHeader
           title="Refer & Earn"
           subtitle="Invite colleagues and healthcare practices to MantraAssist and earn recurring rewards"
           badge={
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Rewards
             </span>
           }
@@ -147,14 +147,14 @@ export default function ReferAndEarn() {
             <div className="space-y-8">
               {/* Hero Banner */}
               <div
-                className="rounded-xl p-6 md:p-8 text-white shadow-md space-y-4"
-                style={{ backgroundColor: "#1F2937" }}
+                className="rounded-xl p-6 md:p-8 text-fg-on-emphasis shadow-md space-y-4"
+                style={{ backgroundColor: "var(--emphasis-soft-alt)" }}
               >
                 <div className="max-w-2xl space-y-2">
                   <h2 className="text-2xl md:text-3xl font-bold leading-tight" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Earn credits every time a practice signs up through you
                   </h2>
-                  <p className="text-blue-50 text-sm leading-relaxed">
+                  <p className="text-primary-fg-50 text-sm leading-relaxed">
                     MantraAssist partner program rewards you for helping businesses double their growth — from converting every lead to bringing customers back.
                   </p>
 
@@ -162,7 +162,7 @@ export default function ReferAndEarn() {
                     <button
                       type="button"
                       onClick={() => setActiveTab("referrals")}
-                      className="px-5 py-2.5 bg-white text-[#4F8EF7] hover:bg-blue-50 font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-colors"
+                      className="px-5 py-2.5 bg-surface text-link-alt hover:bg-primary-50 font-bold rounded-xl text-xs flex items-center gap-2 shadow-md transition-colors"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       View My Referrals <ArrowRight className="w-4 h-4" />
@@ -172,49 +172,49 @@ export default function ReferAndEarn() {
               </div>
 
               {/* 3-Step Explainer */}
-              <div className="bg-white border border-gray-200 p-6 md:p-8 rounded-xl space-y-6 shadow-sm">
+              <div className="bg-surface border border-line-alt p-6 md:p-8 rounded-xl space-y-6 shadow-sm">
                 <div className="text-center max-w-xl mx-auto space-y-1">
-                  <h3 className="text-xl font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-xl font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     How Referral Rewards Work
                   </h3>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-fg-muted-alt2">
                     3 simple steps to earn recurring rewards for growing our healthcare automation network.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="bg-gray-50/70 border border-gray-200/80 p-5 rounded-xl space-y-2">
-                    <div className="w-7 h-7 rounded-full bg-[#E8F0FE] text-[#4F8EF7] flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
+                  <div className="bg-surface-subtle/70 border border-line-alt/80 p-5 rounded-xl space-y-2">
+                    <div className="w-7 h-7 rounded-full bg-accent-indigo-50-alt2 text-link-alt flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
                       1
                     </div>
-                    <h4 className="text-sm font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <h4 className="text-sm font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Select Plan & Share Link
                     </h4>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-fg-muted-alt2">
                       Pick a plan tier, get your unique link.
                     </p>
                   </div>
 
-                  <div className="bg-gray-50/70 border border-gray-200/80 p-5 rounded-xl space-y-2">
-                    <div className="w-7 h-7 rounded-full bg-[#E8F0FE] text-[#4F8EF7] flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
+                  <div className="bg-surface-subtle/70 border border-line-alt/80 p-5 rounded-xl space-y-2">
+                    <div className="w-7 h-7 rounded-full bg-accent-indigo-50-alt2 text-link-alt flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
                       2
                     </div>
-                    <h4 className="text-sm font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <h4 className="text-sm font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Friend Signs Up
                     </h4>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-fg-muted-alt2">
                       Your contact registers on any paid plan.
                     </p>
                   </div>
 
-                  <div className="bg-gray-50/70 border border-gray-200/80 p-5 rounded-xl space-y-2">
-                    <div className="w-7 h-7 rounded-full bg-[#E8F0FE] text-[#4F8EF7] flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
+                  <div className="bg-surface-subtle/70 border border-line-alt/80 p-5 rounded-xl space-y-2">
+                    <div className="w-7 h-7 rounded-full bg-accent-indigo-50-alt2 text-link-alt flex items-center justify-center text-xs font-extrabold font-mono shrink-0">
                       3
                     </div>
-                    <h4 className="text-sm font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <h4 className="text-sm font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Earn Commission Rate
                     </h4>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-fg-muted-alt2">
                       Reward hits your balance within 24 hrs.
                     </p>
                   </div>
@@ -222,12 +222,12 @@ export default function ReferAndEarn() {
               </div>
 
                 {/* Commission by Plan Section (Compact Table) */}
-                <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <div className="bg-surface p-6 rounded-xl border border-line-alt shadow-sm space-y-4">
                   <div>
-                    <h3 className="text-lg font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <h3 className="text-lg font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Commission by Plan
                     </h3>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs text-fg-muted-alt2 mt-0.5">
                       Your reward scales with the plan your referral signs up for — bigger accounts, bigger payouts.
                     </p>
                   </div>
@@ -240,10 +240,10 @@ export default function ReferAndEarn() {
                       { id: "enterprise", tier: "Enterprise", firstPayment: "Custom", rate: "~7% Rate", payout: "Scales with deal" },
                     ];
                     const tierColumns: TableColumn<typeof tierData[0]>[] = [
-                      { key: "tier", header: "Plan Tier", render: (item) => <span className="font-bold text-[#020817]">{item.tier}</span> },
-                      { key: "firstPayment", header: "First Payment", align: "center", render: (item) => <span className="text-[#64748B]">{item.firstPayment}</span> },
-                      { key: "rate", header: "Commission Rate", align: "center", render: (item) => <span className="font-semibold text-[#4F8EF7]">{item.rate}</span> },
-                      { key: "payout", header: "Estimated Payout", align: "right", render: (item) => <span className="font-bold text-[#020817]">{item.payout}</span> },
+                      { key: "tier", header: "Plan Tier", render: (item) => <span className="font-bold text-fg-max-alt">{item.tier}</span> },
+                      { key: "firstPayment", header: "First Payment", align: "center", render: (item) => <span className="text-fg-muted-alt2">{item.firstPayment}</span> },
+                      { key: "rate", header: "Commission Rate", align: "center", render: (item) => <span className="font-semibold text-link-alt">{item.rate}</span> },
+                      { key: "payout", header: "Estimated Payout", align: "right", render: (item) => <span className="font-bold text-fg-max-alt">{item.payout}</span> },
                     ];
                     return (
                       <TableComponent
@@ -254,18 +254,18 @@ export default function ReferAndEarn() {
                     );
                   })()}
 
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-fg-muted-alt2">
                     * Referrals who choose annual billing earn you a further boosted rate.
                   </p>
                 </div>
 
                 {/* FAQ Accordion Section */}
-                <div className="bg-white p-6 md:p-8 rounded-xl border border-gray-200 shadow-sm space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#4F8EF7] uppercase tracking-wider">
+                <div className="bg-surface p-6 md:p-8 rounded-xl border border-line-alt shadow-sm space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-bold text-link-alt uppercase tracking-wider">
                     <HelpCircle className="w-4 h-4" /> Frequently Asked Questions
                   </div>
 
-                  <div className="divide-y divide-gray-100 border-t border-gray-100">
+                  <div className="divide-y divide-line-subtle-alt border-t border-line-subtle-alt">
                     {FAQ_ITEMS.map((item, idx) => {
                       const isOpen = openFaqIndex === idx;
                       return (
@@ -273,19 +273,19 @@ export default function ReferAndEarn() {
                           <button
                             type="button"
                             onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                            className="w-full flex items-center justify-between text-left py-1 hover:text-[#4F8EF7] transition-colors"
+                            className="w-full flex items-center justify-between text-left py-1 hover:text-link-alt transition-colors"
                           >
-                            <span className="text-xs font-semibold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                            <span className="text-xs font-semibold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                               {item.q}
                             </span>
                             <ChevronDown
                               className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
-                                isOpen ? "rotate-180 text-[#4F8EF7]" : "text-gray-400"
+                                isOpen ? "rotate-180 text-link-alt" : "text-fg-subtle-alt"
                               }`}
                             />
                           </button>
                           {isOpen && (
-                            <div className="pt-1.5 pb-1 text-xs text-[#64748B]">
+                            <div className="pt-1.5 pb-1 text-xs text-fg-muted-alt2">
                               {item.a}
                             </div>
                           )}
@@ -307,7 +307,7 @@ export default function ReferAndEarn() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("overview")}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#4F8EF7] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-fg-muted-alt2 hover:text-link-alt transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back to Overview</span>
@@ -315,15 +315,15 @@ export default function ReferAndEarn() {
                 </div>
 
                 {/* Merged Plan Selector & Link Output Card */}
-                <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
+                <div className="bg-surface p-5 rounded-xl border border-line-alt shadow-sm space-y-4">
                   {/* Plan Selector */}
                   <div className="space-y-2">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt2">
                       Select Target Plan Tier
                     </label>
 
                     {/* Desktop Segmented Control */}
-                    <div className="hidden sm:inline-flex bg-gray-100 p-1 rounded-xl gap-1 border border-gray-200/60">
+                    <div className="hidden sm:inline-flex bg-surface-muted-alt p-1 rounded-xl gap-1 border border-line-alt/60">
                       {PLANS.map((plan) => {
                         const isSelected = selectedPlan === plan;
                         return (
@@ -333,8 +333,8 @@ export default function ReferAndEarn() {
                             onClick={() => setSelectedPlan(plan)}
                             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                               isSelected
-                                ? "bg-[#4F8EF7] text-white shadow-xs"
-                                : "text-[#64748B] hover:bg-gray-200/70 hover:text-[#020817]"
+                                ? "bg-link-alt text-fg-on-emphasis shadow-xs"
+                                : "text-fg-muted-alt2 hover:bg-surface-strong-alt/70 hover:text-fg-max-alt"
                             }`}
                           >
                             {plan} <span className="opacity-80 font-normal">· {PLAN_RATES[plan]}</span>
@@ -345,7 +345,7 @@ export default function ReferAndEarn() {
 
                     {/* Mobile Dropdown Control */}
                     <select
-                      className="sm:hidden w-full bg-gray-50 text-[#020817] rounded-xl px-3 py-2 text-xs font-bold border border-gray-200 focus:outline-none"
+                      className="sm:hidden w-full bg-surface-subtle text-fg-max-alt rounded-xl px-3 py-2 text-xs font-bold border border-line-alt focus:outline-none"
                       value={selectedPlan}
                       onChange={(e) => setSelectedPlan(e.target.value as PlanTier)}
                     >
@@ -358,25 +358,25 @@ export default function ReferAndEarn() {
                   </div>
 
                   {/* Link Output Header & Input */}
-                  <div className="pt-2 border-t border-gray-100 space-y-3">
+                  <div className="pt-2 border-t border-line-subtle-alt space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <span className="text-xs font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         {selectedPlan} Plan Link
                       </span>
-                      <span className="text-[11px] text-[#64748B] font-mono">Code: {currentCode}</span>
+                      <span className="text-[11px] text-fg-muted-alt2 font-mono">Code: {currentCode}</span>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2 pl-3 border border-gray-200">
+                    <div className="flex items-center gap-2 bg-surface-subtle rounded-lg p-2 pl-3 border border-line-alt">
                       <input
                         type="text"
                         readOnly
                         value={currentLink}
-                        className="w-full text-xs font-mono text-gray-700 bg-transparent truncate focus:outline-none"
+                        className="w-full text-xs font-mono text-fg-secondary-alt bg-transparent truncate focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={handleCopyCurrentLink}
-                        className="shrink-0 px-3.5 py-1.5 bg-[#4F8EF7] hover:bg-[#3B7ADF] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                        className="shrink-0 px-3.5 py-1.5 bg-link-alt hover:bg-[#3B7ADF] text-fg-on-emphasis rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
                       >
                         {isCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                         {isCopied ? "Copied" : "Copy"}
@@ -384,10 +384,10 @@ export default function ReferAndEarn() {
                       <button
                         type="button"
                         onClick={handleOpenShareDrawer}
-                        className="shrink-0 p-1.5 bg-white hover:bg-gray-100 border border-[#CBD5E1] text-gray-700 rounded-lg text-xs font-semibold transition-colors"
+                        className="shrink-0 p-1.5 bg-surface hover:bg-surface-muted-alt border border-line-strong text-fg-secondary-alt rounded-lg text-xs font-semibold transition-colors"
                         title="Share Link"
                       >
-                        <Share2 className="w-3.5 h-3.5 text-[#4F8EF7]" />
+                        <Share2 className="w-3.5 h-3.5 text-link-alt" />
                       </button>
                     </div>
                   </div>
@@ -395,83 +395,83 @@ export default function ReferAndEarn() {
 
                 {/* 4 Metric Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                  <div className="bg-surface p-6 rounded-xl border border-line-alt shadow-sm flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-medium text-[#64748B]">Total Earned</p>
-                      <h3 className="text-2xl font-extrabold text-[#020817] mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <p className="text-xs font-medium text-fg-muted-alt2">Total Earned</p>
+                      <h3 className="text-2xl font-extrabold text-fg-max-alt mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         $1,250.00
                       </h3>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#16A34A] mt-1">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent-green-fg-600-alt mt-1">
                         <TrendingUp className="w-3 h-3" /> Historical payouts
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-[rgba(22,163,74,0.10)] text-[#16A34A] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[rgba(22,163,74,0.10)] text-accent-green-fg-600-alt flex items-center justify-center shrink-0">
                       <DollarSign className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                  <div className="bg-surface p-6 rounded-xl border border-line-alt shadow-sm flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-medium text-[#64748B]">Successful Referrals</p>
-                      <h3 className="text-2xl font-extrabold text-[#020817] mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <p className="text-xs font-medium text-fg-muted-alt2">Successful Referrals</p>
+                      <h3 className="text-2xl font-extrabold text-fg-max-alt mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         18
                       </h3>
-                      <span className="text-xs font-medium text-[#64748B] mt-1 block">
+                      <span className="text-xs font-medium text-fg-muted-alt2 mt-1 block">
                         10 Starter · 5 Growth · 3 Scale
                       </span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-[#E8F0FE] text-[#4F8EF7] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-accent-indigo-50-alt2 text-link-alt flex items-center justify-center shrink-0">
                       <Users className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                  <div className="bg-surface p-6 rounded-xl border border-line-alt shadow-sm flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-medium text-[#64748B]">Pending Referrals</p>
-                      <h3 className="text-2xl font-extrabold text-[#020817] mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <p className="text-xs font-medium text-fg-muted-alt2">Pending Referrals</p>
+                      <h3 className="text-2xl font-extrabold text-fg-max-alt mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         7 Referrals
                       </h3>
-                      <span className="text-xs font-medium text-amber-700 mt-1 block">7–14% Commission Rate</span>
+                      <span className="text-xs font-medium text-warning-fg-700 mt-1 block">7–14% Commission Rate</span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/60 text-amber-600 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-warning-50 border border-warning-200/60 text-warning-fg-600 flex items-center justify-center shrink-0">
                       <Gift className="w-5 h-5" />
                     </div>
                   </div>
 
-                  <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+                  <div className="bg-surface p-6 rounded-xl border border-line-alt shadow-sm flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-medium text-[#64748B]">Conversion Rate</p>
-                      <h3 className="text-2xl font-extrabold text-[#020817] mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <p className="text-xs font-medium text-fg-muted-alt2">Conversion Rate</p>
+                      <h3 className="text-2xl font-extrabold text-fg-max-alt mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         72.0%
                       </h3>
-                      <span className="text-xs font-medium text-[#64748B] mt-1 block">Above average conversion</span>
+                      <span className="text-xs font-medium text-fg-muted-alt2 mt-1 block">Above average conversion</span>
                     </div>
-                    <div className="w-10 h-10 rounded-xl bg-[#E8F0FE] text-[#4F8EF7] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-accent-indigo-50-alt2 text-link-alt flex items-center justify-center shrink-0">
                       <Award className="w-5 h-5" />
                     </div>
                   </div>
                 </div>
 
                 {/* Referral Activity Log Table */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden space-y-4 p-6">
+                <div className="bg-surface rounded-xl border border-line-alt shadow-sm overflow-hidden space-y-4 p-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                      <h3 className="text-base font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <h3 className="text-base font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Referral Activity Log
                       </h3>
-                      <p className="text-xs text-[#64748B]">Track status and commission rates for all your invited contacts</p>
+                      <p className="text-xs text-fg-muted-alt2">Track status and commission rates for all your invited contacts</p>
                     </div>
 
                     <div className="flex items-center gap-3">
                       {/* Search Input */}
                       <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Search referrals..."
-                          className="pl-9 pr-3 py-1.5 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#4F8EF7]/20 bg-white"
+                          className="pl-9 pr-3 py-1.5 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-link-alt/20 bg-surface"
                         />
                       </div>
 
@@ -479,7 +479,7 @@ export default function ReferAndEarn() {
                       <select
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value as any)}
-                        className="px-3 py-1.5 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#4F8EF7]/20 text-[#020817] bg-white"
+                        className="px-3 py-1.5 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-link-alt/20 text-fg-max-alt bg-surface"
                       >
                         <option value="all">All Statuses</option>
                         <option value="paid">Paid</option>
@@ -497,7 +497,7 @@ export default function ReferAndEarn() {
                         header: "CONTACT NAME",
                         align: "left",
                         render: (item) => (
-                          <span className="font-bold text-[#020817]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          <span className="font-bold text-fg-max-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                             {item.name}
                           </span>
                         ),
@@ -506,21 +506,21 @@ export default function ReferAndEarn() {
                         id: "contact",
                         header: "EMAIL / PHONE",
                         align: "left",
-                        render: (item) => <span className="text-[#64748B] font-mono text-xs">{item.contact}</span>,
+                        render: (item) => <span className="text-fg-muted-alt2 font-mono text-xs">{item.contact}</span>,
                       },
                       {
                         id: "date",
                         header: "INVITED DATE",
                         align: "center",
-                        render: (item) => <span className="text-[#64748B]">{item.date}</span>,
+                        render: (item) => <span className="text-fg-muted-alt2">{item.date}</span>,
                       },
                       {
                         id: "plan",
                         header: "PLAN",
                         align: "center",
                         render: (item) => (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200">
-                            <PackageCheck className="w-3 h-3 text-[#4F8EF7]" /> {item.plan}
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-surface-muted-alt text-fg-secondary-alt border border-line-alt">
+                            <PackageCheck className="w-3 h-3 text-link-alt" /> {item.plan}
                           </span>
                         ),
                       },
@@ -530,15 +530,15 @@ export default function ReferAndEarn() {
                         align: "center",
                         render: (item) => (
                           item.status === "paid" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[rgba(22,163,74,0.10)] text-[#16A34A] border border-green-200/60">
-                              <Check className="w-3 h-3 text-[#16A34A]" /> Paid
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[rgba(22,163,74,0.10)] text-accent-green-fg-600-alt border border-accent-green-200/60">
+                              <Check className="w-3 h-3 text-accent-green-fg-600-alt" /> Paid
                             </span>
                           ) : item.status === "pending" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200/60">
                               Pending Approval
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8F0FE] text-[#4F8EF7] border border-blue-200/60">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-accent-indigo-50-alt2 text-link-alt border border-primary-200/60">
                               Signed Up (Trial)
                             </span>
                           )
@@ -549,9 +549,9 @@ export default function ReferAndEarn() {
                         header: "COMMISSION RATE",
                         align: "right",
                         render: (item) => (
-                          <span className="inline-flex items-center gap-1 font-bold text-[#020817]">
-                            <span className="text-[#4F8EF7]">{item.rate} Rate</span>
-                            {item.status === "paid" && <span className="text-gray-400 font-normal">(${item.reward.toFixed(2)})</span>}
+                          <span className="inline-flex items-center gap-1 font-bold text-fg-max-alt">
+                            <span className="text-link-alt">{item.rate} Rate</span>
+                            {item.status === "paid" && <span className="text-fg-subtle-alt font-normal">(${item.reward.toFixed(2)})</span>}
                           </span>
                         ),
                       },

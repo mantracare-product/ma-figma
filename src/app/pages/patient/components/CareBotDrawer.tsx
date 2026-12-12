@@ -206,32 +206,32 @@ export default function CareBotDrawer({
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+        className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
         onClick={onClose}
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-md sm:max-w-lg bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 ease-out select-none">
+      <div data-drawer-panel className="relative w-full max-w-md sm:max-w-lg bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 ease-out select-none">
         {/* Drawer Header */}
         <div
-          className="p-4 text-white flex items-center justify-between shadow-xs shrink-0 transition-colors"
+          className="p-4 text-fg-on-emphasis flex items-center justify-between shadow-xs shrink-0 transition-colors"
           style={{ backgroundColor: themeColor }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center font-bold text-white shadow-2xs">
-              <Bot className="w-5 h-5 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-fg-on-emphasis/20 backdrop-blur-xs flex items-center justify-center font-bold text-fg-on-emphasis shadow-2xs">
+              <Bot className="w-5 h-5 text-fg-on-emphasis" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm font-bold text-fg-on-emphasis" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {config.botName || "Care Bot"}
                 </span>
-                <span className="flex items-center gap-1 text-[10px] font-semibold bg-emerald-500/80 text-white px-1.5 py-0.2 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span className="flex items-center gap-1 text-[10px] font-semibold bg-success-500/80 text-fg-on-emphasis px-1.5 py-0.2 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-surface animate-pulse" />
                   Online
                 </span>
               </div>
-              <span className="text-xs text-white/80 block mt-0.5">
+              <span className="text-xs text-fg-on-emphasis/80 block mt-0.5">
                 MantraCare Companion • 24/7 Clinical Assistant
               </span>
             </div>
@@ -240,7 +240,7 @@ export default function CareBotDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-fg-on-emphasis/80 hover:text-fg-on-emphasis hover:bg-fg-on-emphasis/20 transition-colors cursor-pointer"
             aria-label="Close Care Bot"
           >
             <X className="w-5 h-5" />
@@ -248,23 +248,23 @@ export default function CareBotDrawer({
         </div>
 
         {/* Patient Status Strip */}
-        <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600 shrink-0">
+        <div className="px-4 py-2 bg-surface-subtle border-b border-line-subtle flex items-center justify-between text-xs text-fg-tertiary shrink-0">
           <div className="flex items-center gap-1.5 truncate">
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
             <span className="truncate">
               Assisting <b>{activeClient.name}</b>
             </span>
-            <span className="text-[10px] font-mono text-slate-400">#{activeClient.id}</span>
+            <span className="text-[10px] font-mono text-fg-subtle">#{activeClient.id}</span>
           </div>
-          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-bold border border-emerald-200/60 shrink-0">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-success-fg-700 bg-success-50 px-2 py-0.5 rounded font-bold border border-success-200/60 shrink-0">
             Authenticated
           </span>
         </div>
 
         {/* Messages Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-surface-subtle">
           {messages.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 text-xs">
+            <div className="p-8 text-center text-fg-subtle text-xs">
               Connecting with Care Bot...
             </div>
           ) : (
@@ -278,8 +278,8 @@ export default function CareBotDrawer({
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs shadow-2xs leading-relaxed ${
                       isPatient
-                        ? "bg-slate-900 text-white rounded-tr-xs"
-                        : "bg-white text-slate-800 border border-slate-200/90 rounded-tl-xs"
+                        ? "bg-emphasis text-fg-on-emphasis rounded-tr-xs"
+                        : "bg-surface text-fg-soft border border-line/90 rounded-tl-xs"
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -298,15 +298,15 @@ export default function CareBotDrawer({
                               navigate(btn.actionValue);
                             }
                           }}
-                          className="w-full p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-blue-200/80 shadow-2xs flex items-center justify-between gap-2 text-xs font-bold text-slate-800 transition-all cursor-pointer group"
+                          className="w-full p-2.5 rounded-xl bg-surface hover:bg-surface-subtle border border-primary-200/80 shadow-2xs flex items-center justify-between gap-2 text-xs font-bold text-fg-soft transition-all cursor-pointer group"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <div className="flex items-center gap-2">
-                            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                            <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>{btn.label}</span>
                           </div>
                           <span
-                            className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-white shadow-2xs group-hover:scale-105 transition-transform"
+                            className="px-2.5 py-1 rounded-lg text-[10px] font-bold text-fg-on-emphasis shadow-2xs group-hover:scale-105 transition-transform"
                             style={{ backgroundColor: themeColor }}
                           >
                             Open &rarr;
@@ -316,7 +316,7 @@ export default function CareBotDrawer({
                     </div>
                   )}
 
-                  <span className="text-[10px] text-slate-400 mt-1 px-1 font-mono">
+                  <span className="text-[10px] text-fg-subtle mt-1 px-1 font-mono">
                     {msg.timestamp}
                   </span>
                 </div>
@@ -327,7 +327,7 @@ export default function CareBotDrawer({
           {/* Requirement Options (Pre-Chat Requirement selector like website widget) */}
           {config.requirements && config.requirements.length > 0 && (
             <div className="pt-2 space-y-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block px-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle block px-1">
                 Select Your Requirement
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -336,11 +336,11 @@ export default function CareBotDrawer({
                     key={req.id}
                     type="button"
                     onClick={() => handleSelectRequirement(req)}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100/90 border border-slate-200 text-xs font-semibold text-slate-700 transition-all shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 text-left flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-muted/90 border border-line text-xs font-semibold text-fg-secondary transition-all shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 text-left flex items-center gap-1.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <span>{req.label}</span>
-                    <ChevronRight className="w-3 h-3 text-slate-400" />
+                    <ChevronRight className="w-3 h-3 text-fg-subtle" />
                   </button>
                 ))}
               </div>
@@ -351,16 +351,16 @@ export default function CareBotDrawer({
         </div>
 
         {/* Composer Bar with Requirement Mapping Selector */}
-        <div className="p-3 bg-white border-t border-slate-200 shrink-0 space-y-2">
+        <div className="p-3 bg-surface border-t border-line shrink-0 space-y-2">
           {config.requirements && config.requirements.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle shrink-0">
                 Requirement:
               </span>
               <select
                 value={selectedReqId}
                 onChange={(e) => setSelectedReqId(e.target.value)}
-                className="flex-1 text-xs font-semibold px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                className="flex-1 text-xs font-semibold px-2 py-1 rounded-lg bg-surface-subtle border border-line text-fg-secondary outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {config.requirements.map((req) => {
@@ -387,19 +387,19 @@ export default function CareBotDrawer({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Type your message or inquiry..."
-              className="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 text-slate-800 transition-all"
+              className="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-surface-subtle border border-line focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/30 text-fg-soft transition-all"
             />
             <button
               type="submit"
               disabled={!inputText.trim()}
-              className="w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-2xs hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed"
+              className="w-9 h-9 rounded-xl text-fg-on-emphasis flex items-center justify-center shrink-0 shadow-2xs hover:opacity-95 disabled:opacity-40 transition-all cursor-pointer disabled:cursor-not-allowed"
               style={{ backgroundColor: themeColor }}
               title="Send message"
             >
               <Send className="w-4 h-4" />
             </button>
           </form>
-          <div className="flex items-center justify-between text-[10px] text-slate-400 px-1">
+          <div className="flex items-center justify-between text-[10px] text-fg-subtle px-1">
             <span>Powered by MantraAssist Care Engine</span>
             <span>Auto-mapped to clinic workflow</span>
           </div>

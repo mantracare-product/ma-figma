@@ -1183,15 +1183,15 @@ export default function Appointments() {
   const getStatusColor = (status: Appointment["status"]) => {
     switch (status) {
       case "scheduled":
-        return "bg-blue-100 text-blue-700 border-blue-200";
+        return "bg-primary-100 text-primary-fg-700 border-primary-200";
       case "completed":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "bg-accent-green-100 text-accent-green-fg-700 border-accent-green-200";
       case "cancelled":
-        return "bg-red-100 text-red-700 border-red-200";
+        return "bg-danger-100 text-danger-fg-700 border-danger-200";
       case "no-show":
-        return "bg-orange-100 text-orange-700 border-orange-200";
+        return "bg-accent-orange-100 text-accent-orange-fg-700 border-accent-orange-200";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-200";
+        return "bg-surface-muted-alt text-fg-secondary-alt border-line-alt";
     }
   };
 
@@ -1220,13 +1220,13 @@ export default function Appointments() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title={isProcessFixed && appointmentProcess.name ? appointmentProcess.name : "Appointments"}
           subtitle={isProcessFixed && appointmentProcess.name ? `Schedule and manage ${appointmentProcess.name}` : "Schedule and manage appointments with your clients"}
           badge={
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Schedule
             </span>
           }
@@ -1237,12 +1237,12 @@ export default function Appointments() {
         </PageHeader>
 
         {!hasAppointmentAutomation(selectedProcessFilter) && (
-          <div className="flex items-center justify-between px-4 py-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs font-medium text-amber-800 shadow-2xs">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 shadow-2xs">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
               Automated Appointment Booking is locked — please build the automation first in Automation to enable booking appointments and stage workflows.
             </span>
-            <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+            <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
               Build automation &rarr;
             </Link>
           </div>
@@ -1256,11 +1256,11 @@ export default function Appointments() {
               <div className="relative shrink-0">
                 {isProcessFixed ? (
                   <div
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 select-none cursor-default"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 select-none cursor-default"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                     title={`Fixed workflow: ${appointmentProcess.name}`}
                   >
-                    <span className="truncate max-w-[160px] font-semibold text-gray-800">
+                    <span className="truncate max-w-[160px] font-semibold text-fg-soft-alt2">
                       {appointmentProcess.name}
                     </span>
                   </div>
@@ -1269,14 +1269,14 @@ export default function Appointments() {
                     <button
                       type="button"
                       onClick={() => setShowProcessesDropdown(!showProcessesDropdown)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors cursor-pointer"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                       title="Select Appointment Process"
                     >
-                      <span className="truncate max-w-[160px] font-semibold text-gray-800">
+                      <span className="truncate max-w-[160px] font-semibold text-fg-soft-alt2">
                         {appointmentProcesses.find((p) => p.id === selectedProcessFilter)?.name || appointmentProcesses[0]?.name || "Appointment Flow"}
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                     </button>
 
                     {showProcessesDropdown && (
@@ -1285,7 +1285,7 @@ export default function Appointments() {
                           className="fixed inset-0 z-40"
                           onClick={() => setShowProcessesDropdown(false)}
                         />
-                        <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                        <div className="absolute top-full left-0 mt-1.5 w-64 bg-surface border border-line-alt rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
                           {appointmentProcesses.map((proc) => (
                             <button
                               key={proc.id}
@@ -1296,13 +1296,13 @@ export default function Appointments() {
                                 setShowProcessesDropdown(false);
                               }}
                               className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                                selectedProcessFilter === proc.id ? "bg-blue-50/80 text-blue-600 font-semibold" : "text-gray-700 hover:bg-gray-50"
+                                selectedProcessFilter === proc.id ? "bg-primary-50/80 text-primary-fg-600 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                               }`}
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <span className="truncate">{proc.name}</span>
                               {selectedProcessFilter === proc.id && (
-                                <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />
+                                <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />
                               )}
                             </button>
                           ))}
@@ -1376,7 +1376,7 @@ export default function Appointments() {
               entityType="appointment"
               processId={selectedProcessFilter || appointmentProcess.id}
               processName={appointmentProcess.name}
-              buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+              buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
             />
           }
         />
@@ -1385,7 +1385,7 @@ export default function Appointments() {
         {showImportModal && (
           <>
             <div
-              className="fixed inset-0 bg-black/30 z-40 animate-fade-in"
+              className="fixed inset-0 bg-scrim/30 z-40 animate-fade-in"
               onClick={() => {
                 setShowImportModal(false);
                 setSelectedImportFile(null);
@@ -1393,16 +1393,16 @@ export default function Appointments() {
               }}
             />
 
-            <div className="fixed right-0 top-0 h-full w-[540px] max-w-full bg-white z-50 shadow-2xl flex flex-col animate-slide-in-right">
+            <div data-drawer-panel className="fixed right-0 top-0 h-full w-[540px] max-w-full bg-surface z-50 shadow-2xl flex flex-col animate-slide-in-right">
               {/* Header */}
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle-alt">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
                     <Upload className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-gray-900 leading-tight">Import Appointments</h2>
-                    <p className="text-xs text-gray-500 mt-0.5">Bulk CSV onboarding, webhooks, or integration sync</p>
+                    <h2 className="text-base font-bold text-fg-alt leading-tight">Import Appointments</h2>
+                    <p className="text-xs text-fg-muted-alt mt-0.5">Bulk CSV onboarding, webhooks, or integration sync</p>
                   </div>
                 </div>
                 <button
@@ -1412,7 +1412,7 @@ export default function Appointments() {
                     setSelectedImportFile(null);
                     setImportMethod("csv");
                   }}
-                  className="w-7 h-7 rounded-full bg-[#EF4444] hover:bg-[#DC2626] flex items-center justify-center text-white transition-colors shadow-xs cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-danger-500-alt hover:bg-danger-600-alt flex items-center justify-center text-fg-on-emphasis transition-colors shadow-xs cursor-pointer"
                   title="Close"
                 >
                   <X className="w-4 h-4" />
@@ -1422,14 +1422,14 @@ export default function Appointments() {
               {/* Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-5">
                 {/* CSV / Webhook / Integration Pill Switcher */}
-                <div className="inline-flex items-center p-1 bg-slate-100 rounded-full">
+                <div className="inline-flex items-center p-1 bg-surface-muted rounded-full">
                   <button
                     type="button"
                     onClick={() => setImportMethod("csv")}
                     className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all cursor-pointer ${
                       importMethod === "csv"
-                        ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                        : "text-slate-500 hover:text-slate-800 font-medium"
+                        ? "bg-surface text-fg-soft shadow-xs border border-line/60 font-semibold"
+                        : "text-fg-muted hover:text-fg-soft font-medium"
                     }`}
                   >
                     <FileText className="w-3.5 h-3.5" />
@@ -1440,8 +1440,8 @@ export default function Appointments() {
                     onClick={() => setImportMethod("webhook")}
                     className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all cursor-pointer ${
                       importMethod === "webhook"
-                        ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                        : "text-slate-500 hover:text-slate-800 font-medium"
+                        ? "bg-surface text-fg-soft shadow-xs border border-line/60 font-semibold"
+                        : "text-fg-muted hover:text-fg-soft font-medium"
                     }`}
                   >
                     <Webhook className="w-3.5 h-3.5" />
@@ -1452,8 +1452,8 @@ export default function Appointments() {
                     onClick={() => setImportMethod("integration")}
                     className={`rounded-full px-4 py-1.5 text-xs flex items-center gap-2 transition-all cursor-pointer ${
                       importMethod === "integration"
-                        ? "bg-white text-slate-800 shadow-xs border border-slate-200/60 font-semibold"
-                        : "text-slate-500 hover:text-slate-800 font-medium"
+                        ? "bg-surface text-fg-soft shadow-xs border border-line/60 font-semibold"
+                        : "text-fg-muted hover:text-fg-soft font-medium"
                     }`}
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -1464,23 +1464,23 @@ export default function Appointments() {
                 {/* CSV Tab */}
                 {importMethod === "csv" && (
                   <div className="space-y-4">
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-xs text-fg-muted leading-relaxed">
                       Upload a CSV file to import appointments. Make sure your file follows the correct format.
                     </p>
 
-                    <div className="p-4 bg-blue-50/50 border border-blue-100 rounded-2xl flex items-center justify-between">
+                    <div className="p-4 bg-primary-50/50 border border-primary-100 rounded-2xl flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">Need a template?</p>
-                        <p className="text-xs text-slate-500 mt-0.5">Download our sample CSV file</p>
+                        <p className="text-sm font-semibold text-fg">Need a template?</p>
+                        <p className="text-xs text-fg-muted mt-0.5">Download our sample CSV file</p>
                       </div>
-                      <Button variant="outline" size="sm" onClick={handleDownloadAppointmentTemplate} className="gap-1.5 bg-white shadow-xs">
+                      <Button variant="outline" size="sm" onClick={handleDownloadAppointmentTemplate} className="gap-1.5 bg-surface shadow-xs">
                         <Download className="w-3.5 h-3.5" />
                         Template
                       </Button>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-fg-secondary uppercase tracking-wider mb-2">
                         Upload CSV File
                       </label>
                       <div
@@ -1501,8 +1501,8 @@ export default function Appointments() {
                         }}
                         className={`relative border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
                           isDraggingImport
-                            ? "border-blue-500 bg-blue-50/20"
-                            : "border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                            ? "border-primary-500 bg-primary-50/20"
+                            : "border-line bg-surface-subtle/50 hover:bg-surface-subtle"
                         }`}
                       >
                         <input
@@ -1516,30 +1516,30 @@ export default function Appointments() {
                           id="apt-csv-upload"
                         />
                         <div className="flex flex-col items-center gap-2">
-                          <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+                          <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center text-fg-muted">
                             <Upload className="w-5 h-5" />
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-slate-700">
-                              <label htmlFor="apt-csv-upload" className="text-blue-600 font-semibold cursor-pointer hover:underline">
+                            <p className="text-sm font-medium text-fg-secondary">
+                              <label htmlFor="apt-csv-upload" className="text-primary-fg-600 font-semibold cursor-pointer hover:underline">
                                 Click to upload
                               </label>{" "}
                               or drag and drop
                             </p>
-                            <p className="text-xs text-slate-400 mt-1">CSV files only</p>
+                            <p className="text-xs text-fg-subtle mt-1">CSV files only</p>
                           </div>
                         </div>
                       </div>
                       {selectedImportFile && (
-                        <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                        <div className="mt-3 p-3 bg-surface-subtle border border-line rounded-xl flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <FileText className="w-4 h-4 text-blue-600" />
-                            <span className="text-xs font-medium text-slate-800">{selectedImportFile.name}</span>
+                            <FileText className="w-4 h-4 text-primary-fg-600" />
+                            <span className="text-xs font-medium text-fg-soft">{selectedImportFile.name}</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setSelectedImportFile(null)}
-                            className="text-slate-400 hover:text-red-500 transition-colors p-1"
+                            className="text-fg-subtle hover:text-danger-fg-500 transition-colors p-1"
                             title="Remove file"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1553,13 +1553,13 @@ export default function Appointments() {
                 {/* Webhook Tab */}
                 {importMethod === "webhook" && (
                   <div className="space-y-4">
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-fg-tertiary leading-relaxed">
                       Send POST requests with booking details to this endpoint to automatically create appointments.
                     </p>
 
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                    <div className="p-4 rounded-xl border border-line bg-surface-subtle/70 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-800">Endpoint URL</span>
+                        <span className="text-xs font-semibold text-fg-soft">Endpoint URL</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -1568,20 +1568,20 @@ export default function Appointments() {
                             setTimeout(() => setCopiedAptWebhook(false), 2000);
                             toast.success("Copied webhook URL");
                           }}
-                          className="text-xs font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white cursor-pointer"
+                          className="text-xs font-medium text-fg-secondary hover:text-fg flex items-center gap-1 px-2.5 py-1 rounded-lg border border-line bg-surface cursor-pointer"
                         >
-                          {copiedAptWebhook ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedAptWebhook ? <Check className="w-3.5 h-3.5 text-success-fg-600" /> : <Copy className="w-3.5 h-3.5" />}
                           <span>{copiedAptWebhook ? "Copied" : "Copy"}</span>
                         </button>
                       </div>
-                      <div className="p-2.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700 break-all select-all">
+                      <div className="p-2.5 bg-surface border border-line rounded-lg text-xs font-mono text-fg-secondary break-all select-all">
                         {aptWebhookEndpoint}
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
-                      <span className="text-xs font-semibold text-slate-700">Sample Payload</span>
-                      <pre className="p-3 bg-slate-900 text-slate-200 rounded-lg text-[11px] font-mono overflow-x-auto">
+                    <div className="p-4 rounded-xl border border-line bg-surface space-y-2">
+                      <span className="text-xs font-semibold text-fg-secondary">Sample Payload</span>
+                      <pre className="p-3 bg-emphasis text-fg-on-emphasis-muted rounded-lg text-[11px] font-mono overflow-x-auto">
 {`{
   "clientName": "Jane Doe",
   "clientPhone": "+447911123456",
@@ -1604,7 +1604,7 @@ export default function Appointments() {
               </div>
 
               {/* Footer */}
-              <div className="border-t border-gray-100 px-6 py-4 bg-slate-50/50 flex items-center justify-end gap-3">
+              <div className="border-t border-line-subtle-alt px-6 py-4 bg-surface-subtle/50 flex items-center justify-end gap-3">
                 {importMethod === "csv" ? (
                   <>
                     <Button
@@ -1735,7 +1735,7 @@ export default function Appointments() {
                           setSelectedAppointmentForDrawer(apt);
                           setIsDetailDrawerOpen(true);
                         }}
-                        className="font-mono text-xs font-semibold text-[#1456f0] hover:text-[#1d4ed8] hover:underline cursor-pointer tracking-tight"
+                        className="font-mono text-xs font-semibold text-brand-fg hover:text-primary-fg-700-alt hover:underline cursor-pointer tracking-tight"
                         style={{ fontFamily: "JetBrains Mono, monospace" }}
                         title="Open appointment details"
                       >
@@ -1755,7 +1755,7 @@ export default function Appointments() {
                     const titleStr = `${clientName}_Appointment_${dateStr}`;
                     return (
                       <span
-                        className="font-medium text-xs text-slate-800"
+                        className="font-medium text-xs text-fg-soft"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title={titleStr}
                       >
@@ -1787,10 +1787,10 @@ export default function Appointments() {
                       return (
                         <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                           <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80 tracking-tight"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-warning-50 text-warning-fg-700 border border-warning-200/80 tracking-tight"
                             title="No stage marked — please build the automation first"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse" />
                             Please build the automation first
                           </span>
                         </div>
@@ -1838,7 +1838,7 @@ export default function Appointments() {
                         setSelectedAppointmentForDrawer(apt);
                         setIsDetailDrawerOpen(true);
                       }}
-                      className="font-medium text-xs text-slate-900 cursor-pointer hover:text-blue-600 hover:underline"
+                      className="font-medium text-xs text-fg cursor-pointer hover:text-primary-fg-600 hover:underline"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       {apt.clientName}
@@ -1863,7 +1863,7 @@ export default function Appointments() {
                       // ignore
                     }
                     return (
-                      <span className="text-xs text-slate-800 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <span className="text-xs text-fg-soft font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         {dateText}
                       </span>
                     );
@@ -1875,7 +1875,7 @@ export default function Appointments() {
                   align: "left",
                   width: 125,
                   render: (apt) => (
-                    <span className="text-xs text-slate-600 tabular-nums" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <span className="text-xs text-fg-tertiary tabular-nums" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       {apt.time ? `${apt.time} (${apt.duration || 60}m)` : "—"}
                     </span>
                   ),
@@ -1888,7 +1888,7 @@ export default function Appointments() {
                   render: (apt) => {
                     const emp = employees.find((e) => String(e.id) === String(apt.employeeId));
                     return (
-                      <span className="text-xs text-slate-700 font-medium truncate">
+                      <span className="text-xs text-fg-secondary font-medium truncate">
                         {emp?.name || "Unassigned"}
                       </span>
                     );
@@ -1902,7 +1902,7 @@ export default function Appointments() {
                   render: (apt) => {
                     const svc = services.find((s) => s.id === apt.serviceId);
                     return (
-                      <span className="text-xs font-semibold text-slate-800 truncate">
+                      <span className="text-xs font-semibold text-fg-soft truncate">
                         {svc?.name || apt.title || "Consultation"}
                       </span>
                     );
@@ -1920,7 +1920,7 @@ export default function Appointments() {
                         <button
                           type="button"
                           onClick={() => setJoinPopupAppt(apt)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 hover:bg-blue-100 hover:border-blue-300 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/80 hover:bg-primary-100 hover:border-primary-300 transition-colors cursor-pointer"
                           title="Open teleconsultation join popup"
                         >
                           <Video className="w-3 h-3" />
@@ -1928,7 +1928,7 @@ export default function Appointments() {
                         </button>
                       </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-muted text-fg-tertiary">
                         <Building2 className="w-3 h-3" />
                         <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
                       </span>
@@ -1967,7 +1967,7 @@ export default function Appointments() {
                 rowActions={[
                   {
                     label: "Join Call",
-                    icon: <Video className="w-3.5 h-3.5 text-blue-600" />,
+                    icon: <Video className="w-3.5 h-3.5 text-primary-fg-600" />,
                     hidden: (apt) => !isOnlineAppointment(apt) || !apt.meetingUrl,
                     onClick: (apt) => {
                       setJoinPopupAppt(apt);
@@ -1975,7 +1975,7 @@ export default function Appointments() {
                   },
                   {
                     label: "View Details",
-                    icon: <CalendarIcon className="w-3.5 h-3.5 text-blue-600" />,
+                    icon: <CalendarIcon className="w-3.5 h-3.5 text-primary-fg-600" />,
                     onClick: (apt) => {
                       setSelectedAppointmentForDrawer(apt);
                       setIsDetailDrawerOpen(true);
@@ -1983,7 +1983,7 @@ export default function Appointments() {
                   },
                   {
                     label: "Edit Details",
-                    icon: <Edit className="w-3.5 h-3.5 text-indigo-600" />,
+                    icon: <Edit className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
                     onClick: (apt) => {
                       setSelectedAppointmentForDrawer(apt);
                       setIsDetailDrawerOpen(true);
@@ -1991,12 +1991,12 @@ export default function Appointments() {
                   },
                   {
                     label: "Reschedule",
-                    icon: <Clock className="w-3.5 h-3.5 text-amber-600" />,
+                    icon: <Clock className="w-3.5 h-3.5 text-warning-fg-600" />,
                     onClick: (apt) => openBookingDrawerForReschedule(apt),
                   },
                   {
                     label: "Mark as Complete",
-                    icon: <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />,
+                    icon: <CheckCircle className="w-3.5 h-3.5 text-success-fg-600" />,
                     hidden: (apt) => apt.status === "completed",
                     onClick: (apt) => {
                       try {
@@ -2011,7 +2011,7 @@ export default function Appointments() {
                   },
                   {
                     label: "No Show",
-                    icon: <UserX className="w-3.5 h-3.5 text-slate-600" />,
+                    icon: <UserX className="w-3.5 h-3.5 text-fg-tertiary" />,
                     hidden: (apt) => apt.status === "no-show" || (apt.status as any) === "no_show" || apt.status === "cancelled",
                     onClick: (apt) => {
                       try {
@@ -2026,7 +2026,7 @@ export default function Appointments() {
                   },
                   {
                     label: "Cancel / Delete",
-                    icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+                    icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
                     isDanger: true,
                     onClick: (apt) => {
                       try {

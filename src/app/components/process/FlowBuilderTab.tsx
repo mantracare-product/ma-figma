@@ -454,44 +454,44 @@ export const getTriggerCatalogItems = (scope: "stage" | "global", stageName: str
 // ─── Node visual config ───────────────────────────────────────────────────────
 
 const NODE_STYLE: Record<string, { bg: string; border: string; text: string; icon?: string }> = {
-  "create-appointment": { bg: "bg-teal-50 dark:bg-teal-900/20", border: "border-teal-400", text: "text-teal-700 dark:text-teal-400" },
-  "create-contact":     { bg: "bg-sky-50 dark:bg-sky-900/20", border: "border-sky-400", text: "text-sky-700 dark:text-sky-400" },
-  "create-process":     { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "duplicate-process":  { bg: "bg-indigo-50 dark:bg-indigo-900/20", border: "border-indigo-400", text: "text-indigo-700 dark:text-indigo-400" },
-  "create-task":        { bg: "bg-fuchsia-50 dark:bg-fuchsia-900/20", border: "border-fuchsia-400", text: "text-fuchsia-700 dark:text-fuchsia-400" },
-  start:                 { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  end:                   { bg: "bg-red-50 dark:bg-red-900/20",     border: "border-red-400",     text: "text-red-700 dark:text-red-400" },
-  condition:             { bg: "bg-violet-50 dark:bg-violet-900/20", border: "border-violet-400", text: "text-violet-700 dark:text-violet-400" },
-  wait:                  { bg: "bg-slate-50 dark:bg-slate-900/20",   border: "border-slate-400",   text: "text-slate-700 dark:text-slate-400" },
-  parallel:              { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "empty-branch":        { bg: "bg-purple-50/20 dark:bg-purple-950/20", border: "border-purple-300 border-dashed", text: "text-purple-700 dark:text-purple-400" },
-  "call-transfer":       { bg: "bg-blue-50 dark:bg-blue-900/20",     border: "border-blue-400",   text: "text-blue-700 dark:text-blue-400" },
-  "call-transfer-human": { bg: "bg-blue-50 dark:bg-blue-900/20",     border: "border-blue-400",   text: "text-blue-700 dark:text-blue-400" },
-  "call-transfer-ai":    { bg: "bg-blue-50 dark:bg-blue-900/20",     border: "border-blue-400",   text: "text-blue-700 dark:text-blue-400" },
-  "call-hangup":         { bg: "bg-rose-50 dark:bg-rose-900/20",     border: "border-rose-400",   text: "text-rose-700 dark:text-rose-400" },
-  "fetch-availability":  { bg: "bg-teal-50 dark:bg-teal-900/20",     border: "border-teal-400",   text: "text-teal-700 dark:text-teal-400" },
-  "fetch-field-value":   { bg: "bg-cyan-50 dark:bg-cyan-900/20",     border: "border-cyan-400",   text: "text-cyan-700 dark:text-cyan-400" },
-  "send-email":          { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  "send-sms":            { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  "send-whatsapp":       { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  "trigger-call":        { bg: "bg-blue-50 dark:bg-blue-900/20", border: "border-blue-400", text: "text-blue-700 dark:text-blue-400" },
-  "send-app-notification": { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  "field-update":        { bg: "bg-amber-50 dark:bg-amber-900/20",   border: "border-amber-400",  text: "text-amber-700 dark:text-amber-400" },
-  "assign-responsible":  { bg: "bg-indigo-50 dark:bg-indigo-900/20", border: "border-indigo-400", text: "text-indigo-700 dark:text-indigo-400" },
-  "move-stage":          { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "move-process":        { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "move-new-process":    { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "update-stage":        { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "book-appointment":    { bg: "bg-teal-50 dark:bg-teal-900/20",     border: "border-teal-400",   text: "text-teal-700 dark:text-teal-400" },
-  "reschedule-appointment": { bg: "bg-teal-50 dark:bg-teal-900/20", border: "border-teal-400",   text: "text-teal-700 dark:text-teal-400" },
-  "cancel-appointment":  { bg: "bg-rose-50 dark:bg-rose-900/20",     border: "border-rose-400",   text: "text-rose-700 dark:text-rose-400" },
-  "generate-invoice":    { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  "generate-document":   { bg: "bg-blue-50 dark:bg-blue-900/20",     border: "border-blue-400",   text: "text-blue-700 dark:text-blue-400" },
-  "send-payment":        { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-400", text: "text-emerald-700 dark:text-emerald-400" },
-  "send-invoice":        { bg: "bg-purple-50 dark:bg-purple-900/20", border: "border-purple-400", text: "text-purple-700 dark:text-purple-400" },
-  webhook:               { bg: "bg-orange-50 dark:bg-orange-900/20", border: "border-orange-400", text: "text-orange-700 dark:text-orange-400" },
-  api:                   { bg: "bg-orange-50 dark:bg-orange-900/20", border: "border-orange-400", text: "text-orange-700 dark:text-orange-400" },
-  "idle-messages":       { bg: "bg-sky-50 dark:bg-sky-900/20", border: "border-sky-400", text: "text-sky-700 dark:text-sky-400" },
+  "create-appointment": { bg: "bg-accent-teal-50 dark:bg-accent-teal-900/20", border: "border-accent-teal-400", text: "text-accent-teal-fg-700 dark:text-accent-teal-fg-400" },
+  "create-contact":     { bg: "bg-info-50 dark:bg-info-900/20", border: "border-info-400", text: "text-info-fg-700 dark:text-info-fg-400" },
+  "create-process":     { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "duplicate-process":  { bg: "bg-accent-indigo-50 dark:bg-accent-indigo-900/20", border: "border-accent-indigo-400", text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400" },
+  "create-task":        { bg: "bg-accent-fuchsia-50 dark:bg-accent-fuchsia-900/20", border: "border-accent-fuchsia-400", text: "text-accent-fuchsia-fg-700 dark:text-accent-fuchsia-fg-400" },
+  start:                 { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  end:                   { bg: "bg-danger-50 dark:bg-danger-900/20",     border: "border-danger-400",     text: "text-danger-fg-700 dark:text-danger-fg-400" },
+  condition:             { bg: "bg-accent-violet-50 dark:bg-accent-violet-900/20", border: "border-accent-violet-400", text: "text-accent-violet-fg-700 dark:text-accent-violet-fg-400" },
+  wait:                  { bg: "bg-surface-subtle dark:bg-emphasis/20",   border: "border-line-stronger",   text: "text-fg-secondary dark:text-fg-subtle" },
+  parallel:              { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "empty-branch":        { bg: "bg-accent-purple-50/20 dark:bg-accent-purple-950/20", border: "border-accent-purple-300 border-dashed", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "call-transfer":       { bg: "bg-primary-50 dark:bg-primary-900/20",     border: "border-primary-400",   text: "text-primary-fg-700 dark:text-primary-fg-400" },
+  "call-transfer-human": { bg: "bg-primary-50 dark:bg-primary-900/20",     border: "border-primary-400",   text: "text-primary-fg-700 dark:text-primary-fg-400" },
+  "call-transfer-ai":    { bg: "bg-primary-50 dark:bg-primary-900/20",     border: "border-primary-400",   text: "text-primary-fg-700 dark:text-primary-fg-400" },
+  "call-hangup":         { bg: "bg-accent-rose-50 dark:bg-accent-rose-900/20",     border: "border-accent-rose-400",   text: "text-accent-rose-fg-700 dark:text-accent-rose-fg-400" },
+  "fetch-availability":  { bg: "bg-accent-teal-50 dark:bg-accent-teal-900/20",     border: "border-accent-teal-400",   text: "text-accent-teal-fg-700 dark:text-accent-teal-fg-400" },
+  "fetch-field-value":   { bg: "bg-accent-cyan-50 dark:bg-accent-cyan-900/20",     border: "border-accent-cyan-400",   text: "text-accent-cyan-fg-700 dark:text-accent-cyan-fg-400" },
+  "send-email":          { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  "send-sms":            { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  "send-whatsapp":       { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  "trigger-call":        { bg: "bg-primary-50 dark:bg-primary-900/20", border: "border-primary-400", text: "text-primary-fg-700 dark:text-primary-fg-400" },
+  "send-app-notification": { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  "field-update":        { bg: "bg-warning-50 dark:bg-warning-900/20",   border: "border-warning-400",  text: "text-warning-fg-700 dark:text-warning-fg-400" },
+  "assign-responsible":  { bg: "bg-accent-indigo-50 dark:bg-accent-indigo-900/20", border: "border-accent-indigo-400", text: "text-accent-indigo-fg-700 dark:text-accent-indigo-fg-400" },
+  "move-stage":          { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "move-process":        { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "move-new-process":    { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "update-stage":        { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "book-appointment":    { bg: "bg-accent-teal-50 dark:bg-accent-teal-900/20",     border: "border-accent-teal-400",   text: "text-accent-teal-fg-700 dark:text-accent-teal-fg-400" },
+  "reschedule-appointment": { bg: "bg-accent-teal-50 dark:bg-accent-teal-900/20", border: "border-accent-teal-400",   text: "text-accent-teal-fg-700 dark:text-accent-teal-fg-400" },
+  "cancel-appointment":  { bg: "bg-accent-rose-50 dark:bg-accent-rose-900/20",     border: "border-accent-rose-400",   text: "text-accent-rose-fg-700 dark:text-accent-rose-fg-400" },
+  "generate-invoice":    { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  "generate-document":   { bg: "bg-primary-50 dark:bg-primary-900/20",     border: "border-primary-400",   text: "text-primary-fg-700 dark:text-primary-fg-400" },
+  "send-payment":        { bg: "bg-success-50 dark:bg-success-900/20", border: "border-success-400", text: "text-success-fg-700 dark:text-success-fg-400" },
+  "send-invoice":        { bg: "bg-accent-purple-50 dark:bg-accent-purple-900/20", border: "border-accent-purple-400", text: "text-accent-purple-fg-700 dark:text-accent-purple-fg-400" },
+  webhook:               { bg: "bg-accent-orange-50 dark:bg-accent-orange-900/20", border: "border-accent-orange-400", text: "text-accent-orange-fg-700 dark:text-accent-orange-fg-400" },
+  api:                   { bg: "bg-accent-orange-50 dark:bg-accent-orange-900/20", border: "border-accent-orange-400", text: "text-accent-orange-fg-700 dark:text-accent-orange-fg-400" },
+  "idle-messages":       { bg: "bg-info-50 dark:bg-info-900/20", border: "border-info-400", text: "text-info-fg-700 dark:text-info-fg-400" },
 };
 
 interface CrystalNodeTheme {
@@ -506,7 +506,7 @@ interface CrystalNodeTheme {
 
 function getCrystalTriggerTheme(triggerType?: string): CrystalNodeTheme {
   const baseCard =
-    "bg-white border-slate-200/90 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.04)]";
+    "bg-surface border-line/90 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.04)]";
   switch (triggerType) {
     case "process":
       return {
@@ -595,7 +595,7 @@ function resolveCanonicalType(rawType: string, stepKey?: string): NodeType {
 function getCrystalNodeTheme(type: string, triggerType?: string, stepKey?: string): CrystalNodeTheme {
   const cType = resolveCanonicalType(type, stepKey);
   const baseCard =
-    "bg-white border-slate-200/90 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.04)]";
+    "bg-surface border-line/90 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.10),0_1px_4px_rgba(15,23,42,0.04)]";
 
   if (cType === "start") {
     return getCrystalTriggerTheme(triggerType);
@@ -672,7 +672,7 @@ function CrystalOrbIcon({
   const sizeCls = size === "sm" ? "w-9 h-9" : "w-10 h-10";
   return (
     <div
-      className={`${sizeCls} rounded-full ${gradient ? `bg-gradient-to-br ${gradient}` : ""} flex items-center justify-center shrink-0 text-white shadow-[0_4px_10px_-2px_rgba(15,23,42,0.16),inset_0_0_0_1px_rgba(255,255,255,0.28),inset_0_1px_1.5px_rgba(255,255,255,0.6),inset_0_-2px_4px_rgba(15,23,42,0.18)] relative overflow-hidden`}
+      className={`${sizeCls} rounded-full ${gradient ? `bg-gradient-to-br ${gradient}` : ""} flex items-center justify-center shrink-0 text-fg-on-emphasis shadow-[0_4px_10px_-2px_rgba(15,23,42,0.16),inset_0_0_0_1px_rgba(255,255,255,0.28),inset_0_1px_1.5px_rgba(255,255,255,0.6),inset_0_-2px_4px_rgba(15,23,42,0.18)] relative overflow-hidden`}
       style={orbStyle ? { background: orbStyle } : undefined}
     >
       <span
@@ -682,7 +682,7 @@ function CrystalOrbIcon({
             "radial-gradient(115% 78% at 50% 6%, rgba(255,255,255,0.44) 0%, rgba(255,255,255,0.18) 44%, rgba(255,255,255,0) 48%)",
         }}
       />
-      <span className="relative z-10 flex items-center justify-center text-white [&_svg]:text-white">{children}</span>
+      <span className="relative z-10 flex items-center justify-center text-fg-on-emphasis [&_svg]:text-fg-on-emphasis">{children}</span>
     </div>
   );
 }
@@ -2138,7 +2138,7 @@ export default function FlowBuilderTab({
         type: "process",
         label: "Process Triggers",
         desc: "Created or updated",
-        icon: <Workflow className="w-4 h-4 text-indigo-600" />,
+        icon: <Workflow className="w-4 h-4 text-accent-indigo-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "process" && t.triggerEvent === "process.created") || allTriggers[0],
       },
       {
@@ -2146,7 +2146,7 @@ export default function FlowBuilderTab({
         type: "client",
         label: "Client Triggers",
         desc: "Created or updated",
-        icon: <User className="w-4 h-4 text-emerald-600" />,
+        icon: <User className="w-4 h-4 text-success-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "client" && t.triggerEvent === "client.created") || allTriggers[0],
       },
       {
@@ -2154,7 +2154,7 @@ export default function FlowBuilderTab({
         type: "appointment",
         label: "Appointment Triggers",
         desc: "Created or updated",
-        icon: <Calendar className="w-4 h-4 text-purple-600" />,
+        icon: <Calendar className="w-4 h-4 text-accent-purple-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "appointment" && t.triggerEvent === "appointment.created") || allTriggers[0],
       },
       {
@@ -2162,7 +2162,7 @@ export default function FlowBuilderTab({
         type: "invoice",
         label: "Invoice Triggers",
         desc: "Created or updated",
-        icon: <Receipt className="w-4 h-4 text-amber-600" />,
+        icon: <Receipt className="w-4 h-4 text-warning-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "invoice" && t.triggerEvent === "invoice.created") || allTriggers[0],
       },
       {
@@ -2170,7 +2170,7 @@ export default function FlowBuilderTab({
         type: "call",
         label: "Call Triggers",
         desc: "Created or updated",
-        icon: <Phone className="w-4 h-4 text-blue-600" />,
+        icon: <Phone className="w-4 h-4 text-primary-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "call" && t.triggerEvent === "call.created") || allTriggers[0],
       },
       {
@@ -2178,7 +2178,7 @@ export default function FlowBuilderTab({
         type: "task",
         label: "Task Triggers",
         desc: "Created or updated",
-        icon: <CheckSquare className="w-4 h-4 text-fuchsia-600" />,
+        icon: <CheckSquare className="w-4 h-4 text-accent-fuchsia-fg-600" />,
         defaultTrigger: allTriggers.find((t) => t.triggerType === "task" && t.triggerEvent === "task.created") || allTriggers[0],
       },
 
@@ -2605,8 +2605,8 @@ export default function FlowBuilderTab({
                     }}
                     className={`w-full text-left flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer group ${
                       isActiveCategory
-                        ? "bg-slate-50 border-slate-400 shadow-[0_4px_14px_rgba(15,23,42,0.08)]"
-                        : "bg-white border-slate-200/90 hover:border-slate-300 shadow-[0_2px_8px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_16px_rgba(15,23,42,0.06)]"
+                        ? "bg-surface-subtle border-line-stronger shadow-[0_4px_14px_rgba(15,23,42,0.08)]"
+                        : "bg-surface border-line/90 hover:border-line-strong shadow-[0_2px_8px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_16px_rgba(15,23,42,0.06)]"
                     }`}
                   >
                     <div className="group-hover:scale-105 transition-transform">
@@ -2616,7 +2616,7 @@ export default function FlowBuilderTab({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1.5">
-                        <p className="text-[13px] font-semibold text-slate-900 truncate leading-tight">
+                        <p className="text-[13px] font-semibold text-fg truncate leading-tight">
                           {cat.label}
                         </p>
                         {isActiveCategory && (
@@ -2628,7 +2628,7 @@ export default function FlowBuilderTab({
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500 line-clamp-2 leading-snug mt-0.5">
+                      <p className="text-[11px] text-fg-muted line-clamp-2 leading-snug mt-0.5">
                         {cat.desc}
                       </p>
                     </div>
@@ -2645,7 +2645,7 @@ export default function FlowBuilderTab({
                   setHasChosenTrigger(true);
                   setOpenActionCategoryId("crm-entities");
                 }}
-                className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] active:scale-[0.99] text-white font-semibold text-xs flex items-center justify-center gap-2 border border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 active:scale-[0.99] text-fg-on-emphasis font-semibold text-xs flex items-center justify-center gap-2 border border-emphasis-muted/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
               >
                 <span>Proceed to Add Actions</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2706,7 +2706,7 @@ export default function FlowBuilderTab({
                               key={node.type}
                               type="button"
                               onClick={() => addNode(node.type)}
-                              className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-slate-200/90 bg-white hover:border-slate-300 shadow-[0_2px_8px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.07)] transition-all cursor-pointer group"
+                              className="w-full text-left flex items-center gap-3 p-3 rounded-lg border border-line/90 bg-surface hover:border-line-strong shadow-[0_2px_8px_rgba(15,23,42,0.03)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.07)] transition-all cursor-pointer group"
                             >
                               <div className="group-hover:scale-105 transition-transform">
                                 <CrystalOrbIcon orbStyle={nodeTheme.orbStyle} size="md">
@@ -2714,10 +2714,10 @@ export default function FlowBuilderTab({
                                 </CrystalOrbIcon>
                               </div>
                               <div className="min-w-0 flex-1">
-                                <p className="text-[13px] font-semibold text-slate-900 leading-tight truncate">
+                                <p className="text-[13px] font-semibold text-fg leading-tight truncate">
                                   {node.label}
                                 </p>
-                                <p className="text-[11px] text-slate-500 line-clamp-2 leading-snug mt-0.5">
+                                <p className="text-[11px] text-fg-muted line-clamp-2 leading-snug mt-0.5">
                                   {node.desc}
                                 </p>
                               </div>
@@ -2739,7 +2739,7 @@ export default function FlowBuilderTab({
                   setHasChosenTrigger(false);
                   if (sidebarRef.current) sidebarRef.current.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer"
+                className="w-full py-2.5 px-3 rounded-xl border border-line bg-surface hover:bg-surface-subtle active:scale-[0.99] text-fg-soft font-semibold text-xs flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer"
               >
                 <span>← Change Trigger</span>
               </button>
@@ -2756,8 +2756,7 @@ export default function FlowBuilderTab({
         {/* Canvas area */}
         <div
           ref={canvasRef}
-          className={`flex-1 relative overflow-hidden ${(isHandToolActive || isSpacePressed) ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`}
-          style={{ background: "radial-gradient(circle, #e5e7eb 1px, transparent 1px) 0 0 / 24px 24px" }}
+          className={`flow-canvas flex-1 relative overflow-hidden ${(isHandToolActive || isSpacePressed) ? (isPanning ? "cursor-grabbing" : "cursor-grab") : "cursor-default"}`}
           onMouseDown={handleCanvasMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
@@ -2766,24 +2765,24 @@ export default function FlowBuilderTab({
         >
           {/* Floating Canvas Controls Bar (Undo, Redo, Zoom, Max View, Tidy Up, Hand Tool) */}
           <div
-            className="absolute top-3.5 right-4 z-30 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_4px_16px_rgba(15,23,42,0.08)] pointer-events-auto"
+            className="absolute top-3.5 right-4 z-30 flex items-center gap-1 px-2 py-1.5 rounded-xl bg-surface/95 backdrop-blur-md border border-line/90 shadow-[0_4px_16px_rgba(15,23,42,0.08)] pointer-events-auto"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <button onClick={undo} disabled={!history.length} title="Undo" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer">
+            <button onClick={undo} disabled={!history.length} title="Undo" className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-tertiary disabled:opacity-30 transition-colors cursor-pointer">
               <Undo2 className="w-4 h-4" />
             </button>
-            <button onClick={redo} disabled={!future.length} title="Redo" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 disabled:opacity-30 transition-colors cursor-pointer">
+            <button onClick={redo} disabled={!future.length} title="Redo" className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-tertiary disabled:opacity-30 transition-colors cursor-pointer">
               <Redo2 className="w-4 h-4" />
             </button>
-            <div className="w-px h-4 bg-slate-200 mx-0.5" />
-            <button onClick={() => setZoom((z) => Math.min(2, z * 1.2))} title="Zoom In" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer">
+            <div className="w-px h-4 bg-surface-strong mx-0.5" />
+            <button onClick={() => setZoom((z) => Math.min(2, z * 1.2))} title="Zoom In" className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-tertiary transition-colors cursor-pointer">
               <ZoomIn className="w-4 h-4" />
             </button>
-            <span className="text-xs text-slate-600 font-medium w-10 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom((z) => Math.max(0.25, z * 0.8))} title="Zoom Out" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer">
+            <span className="text-xs text-fg-tertiary font-medium w-10 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+            <button onClick={() => setZoom((z) => Math.max(0.25, z * 0.8))} title="Zoom Out" className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-tertiary transition-colors cursor-pointer">
               <ZoomOut className="w-4 h-4" />
             </button>
-            <button onClick={fitToScreen} title="Max View / Fit to Screen" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer">
+            <button onClick={fitToScreen} title="Max View / Fit to Screen" className="p-1.5 rounded-lg hover:bg-surface-muted text-fg-tertiary transition-colors cursor-pointer">
               <Maximize2 className="w-4 h-4" />
             </button>
             <button
@@ -2791,24 +2790,24 @@ export default function FlowBuilderTab({
               title="Hand Tool (Space to temporarily activate)"
               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                 isHandToolActive
-                  ? "bg-slate-900 text-white"
-                  : "hover:bg-slate-100 text-slate-600"
+                  ? "bg-emphasis text-fg-on-emphasis"
+                  : "hover:bg-surface-muted text-fg-tertiary"
               }`}
             >
               <Hand className="w-4 h-4" />
             </button>
-            <div className="w-px h-4 bg-slate-200 mx-0.5" />
+            <div className="w-px h-4 bg-surface-strong mx-0.5" />
             <button
               onClick={tidyUpFlow}
               title="Tidy up the flow layout"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] text-white border border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 text-fg-on-emphasis border border-emphasis-muted/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Tidy Up</span>
             </button>
             {!hideCanvasSave && onSave && (
               <>
-                <div className="w-px h-4 bg-slate-200 mx-0.5" />
+                <div className="w-px h-4 bg-surface-strong mx-0.5" />
                 <Button
                   variant="primary"
                   size="sm"
@@ -2824,7 +2823,7 @@ export default function FlowBuilderTab({
           {/* Active connection mode banner */}
           {drawingConn && (
             <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 bg-card/95 backdrop-blur-md text-foreground border border-primary/40 px-3.5 py-1.5 rounded-full shadow-lg text-xs font-medium pointer-events-auto">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-success-500 animate-pulse" />
               <span>
                 Connecting from <span className="font-semibold text-primary">{nodes.find(n => n.id === drawingConn.fromId)?.label || "selected node"}</span> — Click target node or port
               </span>
@@ -2930,7 +2929,7 @@ export default function FlowBuilderTab({
                   onMouseLeave={() => setHoveredConnId(null)}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white border border-slate-200 shadow-sm transition-all">
+                  <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-surface border border-line shadow-sm transition-all">
                     {/* Plus button: clean white, no blue accent */}
                     <button
                       type="button"
@@ -2939,13 +2938,13 @@ export default function FlowBuilderTab({
                         setInsertBetweenConn({ conn, x: midX, y: midY });
                         setInsertSearch("");
                       }}
-                      className="w-5 h-5 flex items-center justify-center rounded-full bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                      className="w-5 h-5 flex items-center justify-center rounded-full bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg transition-colors cursor-pointer"
                       title="Add a node between these steps (+)"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
 
-                    <span className="w-px h-3 bg-slate-200" />
+                    <span className="w-px h-3 bg-surface-strong" />
 
                     {/* Delete connection button: clean white */}
                     <button
@@ -2954,7 +2953,7 @@ export default function FlowBuilderTab({
                         e.stopPropagation();
                         deleteConnection(conn.id);
                       }}
-                      className="w-5 h-5 flex items-center justify-center rounded-full bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                      className="w-5 h-5 flex items-center justify-center rounded-full bg-surface text-fg-tertiary hover:bg-surface-muted hover:text-fg transition-colors cursor-pointer"
                       title="Delete connection (keeps nodes)"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -3152,7 +3151,7 @@ export default function FlowBuilderTab({
                           border: `1.5px solid ${isTargetNode ? "#64748b" : "#94a3b8"}`,
                           transition: "all 0.15s ease",
                         }}
-                        className={isTargetNode ? "ring-2 ring-slate-300 shadow-sm scale-110" : "hover:scale-125"}
+                        className={isTargetNode ? "ring-2 ring-line-strong shadow-sm scale-110" : "hover:scale-125"}
                       />
                     </div>
                   )}
@@ -3163,20 +3162,20 @@ export default function FlowBuilderTab({
                       const isElse = Boolean(node.config.isElse || node.config.branchName === "Else");
                       const isCase = Boolean(node.config.isConditionCase);
                       const activeTheme = isElse
-                        ? "border-amber-500 bg-amber-50/80 ring-2 ring-amber-300 shadow-md"
+                        ? "border-warning-500 bg-warning-50/80 ring-2 ring-warning-300 shadow-md"
                         : isCase
-                        ? "border-violet-500 bg-violet-50/80 ring-2 ring-violet-300 shadow-md"
-                        : "border-purple-500 bg-purple-50/70 ring-2 ring-purple-300 shadow-md";
+                        ? "border-accent-violet-500 bg-accent-violet-50/80 ring-2 ring-accent-violet-300 shadow-md"
+                        : "border-accent-purple-500 bg-accent-purple-50/70 ring-2 ring-accent-purple-300 shadow-md";
                       const defaultTheme = isElse
-                        ? "border-amber-300/80 bg-amber-50/20 hover:border-amber-400 hover:bg-amber-50/40 shadow-xs"
+                        ? "border-warning-300/80 bg-warning-50/20 hover:border-warning-400 hover:bg-warning-50/40 shadow-xs"
                         : isCase
-                        ? "border-violet-300/80 bg-violet-50/20 hover:border-violet-400 hover:bg-violet-50/40 shadow-xs"
-                        : "border-purple-300/80 bg-purple-50/20 hover:border-purple-400 hover:bg-purple-50/40 shadow-xs";
+                        ? "border-accent-violet-300/80 bg-accent-violet-50/20 hover:border-accent-violet-400 hover:bg-accent-violet-50/40 shadow-xs"
+                        : "border-accent-purple-300/80 bg-accent-purple-50/20 hover:border-accent-purple-400 hover:bg-accent-purple-50/40 shadow-xs";
 
-                      const dotColor = isElse ? "bg-amber-500" : isCase ? "bg-violet-500" : "bg-purple-500";
-                      const headerTextColor = isElse ? "text-amber-800" : isCase ? "text-violet-800" : "text-purple-800";
-                      const actionTextColor = isElse ? "text-amber-700" : isCase ? "text-violet-700" : "text-purple-700";
-                      const iconColor = isElse ? "text-amber-600" : isCase ? "text-violet-600" : "text-purple-600";
+                      const dotColor = isElse ? "bg-warning-500" : isCase ? "bg-accent-violet-500" : "bg-accent-purple-500";
+                      const headerTextColor = isElse ? "text-warning-fg-800" : isCase ? "text-accent-violet-fg-800" : "text-accent-purple-fg-800";
+                      const actionTextColor = isElse ? "text-warning-fg-700" : isCase ? "text-accent-violet-fg-700" : "text-accent-purple-fg-700";
+                      const iconColor = isElse ? "text-warning-fg-600" : isCase ? "text-accent-violet-fg-600" : "text-accent-purple-fg-600";
 
                       return (
                         <div
@@ -3199,7 +3198,7 @@ export default function FlowBuilderTab({
                               </span>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="text-[9px] text-gray-400 font-medium">(Empty)</span>
+                              <span className="text-[9px] text-fg-subtle-alt font-medium">(Empty)</span>
                               {!isElse && node.config?.sourceParallelStepId && node.config?.branchId && (
                                 <button
                                   type="button"
@@ -3207,7 +3206,7 @@ export default function FlowBuilderTab({
                                     e.stopPropagation();
                                     handleRemoveBranch(node.config.sourceParallelStepId, node.config.branchId);
                                   }}
-                                  className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  className="p-1 rounded text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
                                   title="Delete branch"
                                   aria-label="Delete branch"
                                 >
@@ -3217,7 +3216,7 @@ export default function FlowBuilderTab({
                             </div>
                           </div>
                           {isElse && (
-                            <p className="text-[9px] text-amber-600/90 font-medium mb-1 truncate">
+                            <p className="text-[9px] text-warning-fg-600/90 font-medium mb-1 truncate">
                               Runs if no cases match
                             </p>
                           )}
@@ -3242,17 +3241,17 @@ export default function FlowBuilderTab({
                     <div
                       className={`relative rounded-lg border transition-all select-none overflow-hidden ${crystalTheme.cardSurface} ${
                         isTargetNode
-                          ? "ring-1 ring-slate-400 border-slate-400 shadow-md cursor-pointer scale-[1.01]"
+                          ? "ring-1 ring-line-stronger border-line-stronger shadow-md cursor-pointer scale-[1.01]"
                           : isStart
                           ? "cursor-pointer hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
                           : "cursor-move hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.14)]"
                       } ${
-                        isSelected ? "ring-1 ring-slate-400 border-slate-400" : ""
+                        isSelected ? "ring-1 ring-line-stronger border-line-stronger" : ""
                       }`}
                       style={{ minHeight: NODE_H }}
                     >
                       {/* Specular crystal top shine */}
-                      <div className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
+                      <div className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-surface to-transparent opacity-95" />
 
                       <div className="px-3.5 py-3 space-y-2.5">
                         {/* Header row: Glossy Orb + Title + Delete */}
@@ -3268,13 +3267,13 @@ export default function FlowBuilderTab({
                           </CrystalOrbIcon>
 
                           <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                            <p className="text-[13px] font-bold text-slate-900 truncate leading-tight">
+                            <p className="text-[13px] font-bold text-fg truncate leading-tight">
                               {nodeTitle}
                             </p>
                             {node.config?.conditionsEnabled && node.type !== "condition" && (
                               <span
                                 title="Conditions are active for this step"
-                                className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 leading-none shrink-0"
+                                className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-surface-muted text-fg-secondary leading-none shrink-0"
                               >
                                 COND
                               </span>
@@ -3289,7 +3288,7 @@ export default function FlowBuilderTab({
                                 e.stopPropagation();
                                 deleteNode(node.id);
                               }}
-                              className="flex-shrink-0 p-1 rounded bg-white text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                              className="flex-shrink-0 p-1 rounded bg-surface text-fg-subtle hover:text-fg-soft hover:bg-surface-muted transition-colors cursor-pointer"
                               title="Delete node"
                               aria-label="Delete node"
                             >
@@ -3301,12 +3300,12 @@ export default function FlowBuilderTab({
                         {/* Crystal context pill */}
                         <div className="flex items-center justify-between gap-2">
                           {subtitleText && (
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50/90 border border-slate-200/75 max-w-full min-w-0">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-subtle/90 border border-line/75 max-w-full min-w-0">
                               <span
                                 className="w-1.5 h-1.5 rounded-full shrink-0"
                                 style={{ backgroundColor: crystalTheme.dotColor }}
                               />
-                              <span className="text-[11px] font-medium text-slate-700 truncate">
+                              <span className="text-[11px] font-medium text-fg-secondary truncate">
                                 {subtitleText}
                               </span>
                             </div>
@@ -3318,7 +3317,7 @@ export default function FlowBuilderTab({
                                 e.stopPropagation();
                                 handleAddBranch(node.id);
                               }}
-                              className="w-6 h-6 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/70 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                              className="w-6 h-6 rounded-lg bg-accent-violet-50 hover:bg-accent-violet-100 text-accent-violet-fg-700 border border-accent-violet-200/70 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                               title="Add branch"
                               aria-label="Add branch"
                             >
@@ -3331,7 +3330,7 @@ export default function FlowBuilderTab({
                       {/* Start node proceed to action hint */}
                       {isStart && !hasChosenTrigger && (
                         <div
-                          className="px-3.5 pb-2.5 text-[10px] text-slate-600 hover:text-slate-900 font-semibold cursor-pointer hover:underline flex items-center gap-1"
+                          className="px-3.5 pb-2.5 text-[10px] text-fg-tertiary hover:text-fg font-semibold cursor-pointer hover:underline flex items-center gap-1"
                           onClick={(e) => {
                             e.stopPropagation();
                             setHasChosenTrigger(true);
@@ -3343,7 +3342,7 @@ export default function FlowBuilderTab({
                         </div>
                       )}
                       {node.type === "parallel" && isSelected && (
-                        <div className="px-3.5 pb-2.5 text-[10px] text-violet-600 font-medium">
+                        <div className="px-3.5 pb-2.5 text-[10px] text-accent-violet-fg-600 font-medium">
                           Select a branch below, then click an action from sidebar to add to it →
                         </div>
                       )}
@@ -3418,7 +3417,7 @@ export default function FlowBuilderTab({
                                 border: `1.5px solid ${isHighlighted ? "#0f172a" : "#94a3b8"}`,
                                 transition: "all 0.15s ease",
                               }}
-                              className={isHighlighted ? "ring-2 ring-slate-300 shadow-sm scale-110" : "hover:scale-125 hover:border-slate-600"}
+                              className={isHighlighted ? "ring-2 ring-line-strong shadow-sm scale-110" : "hover:scale-125 hover:border-neutral-solid-strong"}
                             />
                             {p.label && (
                               <span
@@ -3432,8 +3431,8 @@ export default function FlowBuilderTab({
                                 }}
                                 className={`px-1.5 py-0.5 rounded text-[9px] font-semibold leading-none border shadow-2xs transition-colors ${
                                   isHighlighted
-                                    ? "bg-slate-900 text-white border-slate-900"
-                                    : "bg-white/95 text-slate-600 border-slate-200/90"
+                                    ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                    : "bg-surface/95 text-fg-tertiary border-line/90"
                                 }`}
                               >
                                 {p.label}

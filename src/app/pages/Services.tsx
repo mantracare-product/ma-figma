@@ -385,7 +385,7 @@ export default function Services() {
   const paginatedServices = filteredServices.slice(startIndex, endIndex);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Product / Services"
@@ -497,18 +497,18 @@ export default function Services() {
                         e.stopPropagation();
                         openEdit(service);
                       }}
-                      className="text-xs font-bold text-slate-900 hover:text-blue-600 transition-colors text-left truncate cursor-pointer"
+                      className="text-xs font-bold text-fg hover:text-primary-fg-600 transition-colors text-left truncate cursor-pointer"
                       style={{ fontFamily: 'DM Sans, sans-serif' }}
                     >
                       {service.name}
                     </button>
                     {service.availableForAppointment && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200/80 shrink-0">
                         Appointment
                       </span>
                     )}
                     {service.availableForAppointment && service.isPrepaid && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0" title={`Prepaid ${service.prepaidDepositType === 'deposit' ? `Deposit: $${service.prepaidDepositAmount}` : 'Full Amount'}`}>
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/80 shrink-0" title={`Prepaid ${service.prepaidDepositType === 'deposit' ? `Deposit: $${service.prepaidDepositAmount}` : 'Full Amount'}`}>
                         <CreditCard className="w-2.5 h-2.5" />
                         Prepaid
                       </span>
@@ -522,11 +522,11 @@ export default function Services() {
               align: "left",
               render: (service) => (
                 service.cptCode ? (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-none text-[10px] font-mono font-bold bg-cyan-50 text-cyan-800 border border-cyan-200/80">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-none text-[10px] font-mono font-bold bg-accent-cyan-50 text-accent-cyan-fg-800 border border-accent-cyan-200/80">
                     {service.cptCode}
                   </span>
                 ) : (
-                  <span className="text-xs text-slate-400 italic font-sans">—</span>
+                  <span className="text-xs text-fg-subtle italic font-sans">—</span>
                 )
               ),
             },
@@ -535,7 +535,7 @@ export default function Services() {
               header: "Category",
               align: "left",
               render: (service) => (
-                <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <span className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {service.category || "General"}
                 </span>
               ),
@@ -545,7 +545,7 @@ export default function Services() {
               header: "Duration",
               align: "left",
               render: (service) => (
-                <span className="text-xs font-semibold text-slate-700" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   {service.duration} min
                 </span>
               ),
@@ -555,7 +555,7 @@ export default function Services() {
               header: "Price",
               align: "left",
               render: (service) => (
-                <span className="text-xs font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-xs font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   {getCurrencySymbol(service.currency)} {service.price}
                 </span>
               ),
@@ -566,11 +566,11 @@ export default function Services() {
               align: "left",
               render: (service) => (
                 Boolean(service.tax && service.tax > 0) ? (
-                  <span className="text-xs font-medium text-slate-700" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-xs font-medium text-fg-secondary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     {service.tax}%
                   </span>
                 ) : (
-                  <span className="text-xs text-slate-400 italic font-sans">—</span>
+                  <span className="text-xs text-fg-subtle italic font-sans">—</span>
                 )
               ),
             },
@@ -587,7 +587,7 @@ export default function Services() {
                     {assignedEmps.map((emp) => (
                       <span
                         key={emp.id}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-none text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200/80"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-none text-[10px] font-semibold bg-surface-muted text-fg-secondary border border-line/80"
                         style={{ fontFamily: 'Outfit, sans-serif' }}
                       >
                         {emp.name}
@@ -595,7 +595,7 @@ export default function Services() {
                     ))}
                   </div>
                 ) : (
-                  <span className="text-xs text-slate-400 italic" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                  <span className="text-xs text-fg-subtle italic" style={{ fontFamily: 'Outfit, sans-serif' }}>
                     Unassigned
                   </span>
                 );
@@ -606,7 +606,7 @@ export default function Services() {
               header: "Created",
               align: "left",
               render: (service) => (
-                <span className="text-xs text-slate-600 font-medium" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <span className="text-xs text-fg-tertiary font-medium" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   {service.createdAt || "2024-04-12"}
                 </span>
               ),
@@ -616,7 +616,7 @@ export default function Services() {
               header: "Activity",
               align: "left",
               render: (service) => (
-                <span className="text-xs text-slate-500 font-normal" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <span className="text-xs text-fg-muted font-normal" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {service.activity || "Apr 12"}
                 </span>
               ),

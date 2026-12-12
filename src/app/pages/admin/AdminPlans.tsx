@@ -1155,7 +1155,7 @@ export default function AdminPlans() {
         render: (plan) => (
           <span
             onClick={() => handleOpenEditPlan(plan)}
-            className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+            className="font-semibold text-fg-alt text-xs sm:text-[13px] hover:text-primary-fg-600 transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {plan.name}
@@ -1168,7 +1168,7 @@ export default function AdminPlans() {
         align: "left",
         width: "12%",
         render: (plan) => (
-          <span className="text-xs font-medium text-slate-700">
+          <span className="text-xs font-medium text-fg-secondary">
             {isFreeTrialTier(plan.tier) ? "—" : plan.category || "—"}
           </span>
         ),
@@ -1179,7 +1179,7 @@ export default function AdminPlans() {
         align: "left",
         width: "10%",
         render: (plan) => (
-          <span className="text-xs font-semibold text-slate-800">
+          <span className="text-xs font-semibold text-fg-soft">
             {normalizeTier(plan.tier)}
           </span>
         ),
@@ -1191,11 +1191,11 @@ export default function AdminPlans() {
         width: "10%",
         render: (plan) => {
           const mode = getPricingMode(plan.tier);
-          if (mode === "free") return <span className="text-xs font-semibold text-emerald-700">Free</span>;
-          if (mode === "custom") return <span className="text-xs font-semibold text-amber-700">Custom</span>;
+          if (mode === "free") return <span className="text-xs font-semibold text-success-fg-700">Free</span>;
+          if (mode === "custom") return <span className="text-xs font-semibold text-warning-fg-700">Custom</span>;
           const cp = plan.countryPricing?.find((c) => c.currency === "INR") || plan.countryPricing?.[0];
           return (
-            <span className="text-xs font-medium text-slate-800 tabular-nums">
+            <span className="text-xs font-medium text-fg-soft tabular-nums">
               {cp ? `${cp.currencySymbol}${cp.monthlyPrice.toLocaleString()} / mo` : "—"}
             </span>
           );
@@ -1208,11 +1208,11 @@ export default function AdminPlans() {
         width: "14%",
         render: (plan) => (
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-medium text-slate-700">
+            <span className="text-xs font-medium text-fg-secondary">
               {plan.industryCategory || plan.targetCategory || "All"}
             </span>
             {isEnterpriseTier(plan.tier) && plan.organizationName && (
-              <span className="text-[11px] font-medium text-amber-700">
+              <span className="text-[11px] font-medium text-warning-fg-700">
                 Org: {plan.organizationName}
               </span>
             )}
@@ -1226,11 +1226,11 @@ export default function AdminPlans() {
         width: "10%",
         render: (plan) =>
           plan.trial?.enabled ? (
-            <span className="text-xs font-medium text-emerald-700">
+            <span className="text-xs font-medium text-success-fg-700">
               {plan.trial.durationDays}-day trial
             </span>
           ) : (
-            <span className="text-xs text-slate-400">—</span>
+            <span className="text-xs text-fg-subtle">—</span>
           ),
       },
       {
@@ -1242,10 +1242,10 @@ export default function AdminPlans() {
           const isPop = plan.isPopular === true || (plan.isPopular as any) === "true";
           return isPop ? (
             <span className="inline-flex items-center justify-center" title="Popular plan">
-              <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
+              <Star className="w-4 h-4 fill-warning-fg-400 text-warning-fg-500" />
             </span>
           ) : (
-            <span className="inline-flex items-center justify-center text-slate-300" title="Standard">
+            <span className="inline-flex items-center justify-center text-fg-faint" title="Standard">
               <Star className="w-4 h-4" />
             </span>
           );
@@ -1257,7 +1257,7 @@ export default function AdminPlans() {
         align: "left",
         width: "14%",
         render: (plan) => (
-          <span className="text-xs text-slate-800 font-bold">
+          <span className="text-xs text-fg-soft font-bold">
             {plan.includedSeats || 2} Seats
           </span>
         ),
@@ -1270,17 +1270,17 @@ export default function AdminPlans() {
         render: (plan) =>
           isFreeTrialTier(plan.tier) ? (
             <div className="flex flex-col text-xs leading-snug">
-              <span className="font-bold text-gray-900">
+              <span className="font-bold text-fg-alt">
                 {(plan.monthlyCredits || 0).toLocaleString()} credits
               </span>
-              <span className="text-[11px] text-gray-400">₹0 / $0</span>
+              <span className="text-[11px] text-fg-subtle-alt">₹0 / $0</span>
             </div>
           ) : (
             <div className="flex flex-col text-xs leading-snug">
-              <span className="font-bold text-gray-900">
+              <span className="font-bold text-fg-alt">
                 {(plan.monthlyCredits || 0).toLocaleString()} / mo
               </span>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-[11px] text-fg-subtle-alt">
                 {(plan.yearlyCredits || 0).toLocaleString()} / yr
               </span>
             </div>
@@ -1302,11 +1302,11 @@ export default function AdminPlans() {
               handleTogglePlanActive(plan);
             }}
             className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-              plan.isActive ? "bg-[#1E293B]" : "bg-slate-200"
+              plan.isActive ? "bg-emphasis-soft-alt3" : "bg-surface-strong"
             }`}
           >
             <span
-              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                 plan.isActive ? "translate-x-4" : "translate-x-0"
               }`}
             />
@@ -1321,22 +1321,22 @@ export default function AdminPlans() {
     () => [
       {
         label: "Edit Plan",
-        icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+        icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
         onClick: (plan) => handleOpenEditPlan(plan),
       },
       {
         label: "Duplicate Plan",
-        icon: <Copy className="w-3.5 h-3.5 text-gray-600" />,
+        icon: <Copy className="w-3.5 h-3.5 text-fg-tertiary-alt" />,
         onClick: (plan) => handleDuplicatePlan(plan),
       },
       {
         label: "Toggle Active",
-        icon: <Eye className="w-3.5 h-3.5 text-gray-600" />,
+        icon: <Eye className="w-3.5 h-3.5 text-fg-tertiary-alt" />,
         onClick: (plan) => handleTogglePlanActive(plan),
       },
       {
         label: "Delete Plan",
-        icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+        icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
         isDanger: true,
         onClick: (plan) => handleDeletePlanConfirm(plan.id, plan.name),
       },
@@ -1357,14 +1357,14 @@ export default function AdminPlans() {
             <div className="flex items-center gap-2">
               <span
                 onClick={() => handleOpenEditCategory(cat)}
-                className="font-bold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+                className="font-bold text-fg-alt text-xs sm:text-[13px] hover:text-primary-fg-600 transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {cat.name}
               </span>
             </div>
             {cat.description && (
-              <span className="text-[11px] text-gray-500 line-clamp-1">
+              <span className="text-[11px] text-fg-muted-alt line-clamp-1">
                 {cat.description}
               </span>
             )}
@@ -1377,8 +1377,8 @@ export default function AdminPlans() {
         align: "left",
         width: "35%",
         render: (cat) => (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-50 text-slate-700 border border-slate-200/80">
-            <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface-subtle text-fg-secondary border border-line/80">
+            <Globe className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
             <span>{getScopingSummary(cat.scopingRules)}</span>
           </span>
         ),
@@ -1391,7 +1391,7 @@ export default function AdminPlans() {
         render: (cat) => {
           const count = plans.filter((p) => isCategoryMatch(p.category, cat.name)).length;
           return (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-50 text-primary-fg-700 border border-primary-200">
               {count} {count === 1 ? "plan" : "plans"}
             </span>
           );
@@ -1406,13 +1406,13 @@ export default function AdminPlans() {
           <span
             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
               cat.isActive !== false
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-gray-100 text-gray-600 border border-gray-200"
+                ? "bg-success-50 text-success-fg-700 border border-success-200"
+                : "bg-surface-muted-alt text-fg-tertiary-alt border border-line-alt"
             }`}
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
-                cat.isActive !== false ? "bg-emerald-500" : "bg-gray-400"
+                cat.isActive !== false ? "bg-success-500" : "bg-neutral-solid-muted-alt"
               }`}
             />
             {cat.isActive !== false ? "Active" : "Inactive"}
@@ -1427,17 +1427,17 @@ export default function AdminPlans() {
     () => [
       {
         label: "Edit Category",
-        icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+        icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
         onClick: (cat) => handleOpenEditCategory(cat),
       },
       {
         label: "Toggle Active",
-        icon: <Eye className="w-3.5 h-3.5 text-gray-600" />,
+        icon: <Eye className="w-3.5 h-3.5 text-fg-tertiary-alt" />,
         onClick: (cat) => handleToggleCategoryActive(cat),
       },
       {
         label: "Delete Category",
-        icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+        icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
         isDanger: true,
         onClick: (cat) => handleDeleteCategoryConfirm(cat.id, cat.name),
       },
@@ -1456,7 +1456,7 @@ export default function AdminPlans() {
         render: (pkg) => (
           <span
             onClick={() => handleOpenEditPackage(pkg)}
-            className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+            className="font-semibold text-fg-alt text-xs sm:text-[13px] hover:text-primary-fg-600 transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {pkg.name}
@@ -1469,7 +1469,7 @@ export default function AdminPlans() {
         align: "left",
         width: "18%",
         render: (pkg) => (
-          <span className="font-semibold text-gray-900 text-xs">
+          <span className="font-semibold text-fg-alt text-xs">
             +{pkg.credits.toLocaleString()} credits
           </span>
         ),
@@ -1480,7 +1480,7 @@ export default function AdminPlans() {
         align: "left",
         width: "18%",
         render: (pkg) => (
-          <span className="font-bold text-gray-900 text-xs font-mono">
+          <span className="font-bold text-fg-alt text-xs font-mono">
             {pkg.currencySymbol}{pkg.totalPrice.toLocaleString()}
           </span>
         ),
@@ -1493,7 +1493,7 @@ export default function AdminPlans() {
         render: (pkg) => {
           const count = pkg.countryPricing?.length || 0;
           return (
-            <span className="text-xs text-gray-600 font-medium">
+            <span className="text-xs text-fg-tertiary-alt font-medium">
               {count > 0 ? `${count} countries (US, IN, UK...)` : "Standard USD"}
             </span>
           );
@@ -1508,11 +1508,11 @@ export default function AdminPlans() {
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
               pkg.isActive
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-gray-100 text-gray-500 border border-gray-200"
+                ? "bg-success-50 text-success-fg-700 border border-success-200"
+                : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${pkg.isActive ? "bg-emerald-500" : "bg-gray-400"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${pkg.isActive ? "bg-success-500" : "bg-neutral-solid-muted-alt"}`} />
             {pkg.isActive ? "Active" : "Inactive"}
           </span>
         ),
@@ -1525,12 +1525,12 @@ export default function AdminPlans() {
     () => [
       {
         label: "Edit Package",
-        icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+        icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
         onClick: (pkg) => handleOpenEditPackage(pkg),
       },
       {
         label: "Delete Package",
-        icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+        icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
         isDanger: true,
         onClick: (pkg) => handleDeletePackageConfirm(pkg.id, pkg.name),
       },
@@ -1549,7 +1549,7 @@ export default function AdminPlans() {
         render: (pack) => (
           <span
             onClick={() => handleOpenEditTeamPack(pack)}
-            className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+            className="font-semibold text-fg-alt text-xs sm:text-[13px] hover:text-primary-fg-600 transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {pack.name}
@@ -1562,7 +1562,7 @@ export default function AdminPlans() {
         align: "left",
         width: "18%",
         render: (pack) => (
-          <span className="font-semibold text-gray-900 text-xs">
+          <span className="font-semibold text-fg-alt text-xs">
             +{pack.members} Seats
           </span>
         ),
@@ -1573,7 +1573,7 @@ export default function AdminPlans() {
         align: "left",
         width: "18%",
         render: (pack) => (
-          <span className="font-bold text-gray-900 text-xs font-mono">
+          <span className="font-bold text-fg-alt text-xs font-mono">
             {pack.currencySymbol}{pack.totalPrice.toLocaleString()} / mo
           </span>
         ),
@@ -1586,7 +1586,7 @@ export default function AdminPlans() {
         render: (pack) => {
           const count = pack.countryPricing?.length || 0;
           return (
-            <span className="text-xs text-gray-600 font-medium">
+            <span className="text-xs text-fg-tertiary-alt font-medium">
               {count > 0 ? `${count} countries (US, IN, UK...)` : "Standard USD"}
             </span>
           );
@@ -1601,11 +1601,11 @@ export default function AdminPlans() {
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
               pack.isActive
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-gray-100 text-gray-500 border border-gray-200"
+                ? "bg-success-50 text-success-fg-700 border border-success-200"
+                : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${pack.isActive ? "bg-emerald-500" : "bg-gray-400"}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${pack.isActive ? "bg-success-500" : "bg-neutral-solid-muted-alt"}`} />
             {pack.isActive ? "Active" : "Inactive"}
           </span>
         ),
@@ -1618,12 +1618,12 @@ export default function AdminPlans() {
     () => [
       {
         label: "Edit Pack",
-        icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+        icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
         onClick: (p) => handleOpenEditTeamPack(p),
       },
       {
         label: "Delete Pack",
-        icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+        icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
         isDanger: true,
         onClick: (p) => handleDeleteTeamPackConfirm(p.id, p.name),
       },
@@ -1642,7 +1642,7 @@ export default function AdminPlans() {
         render: (act) => (
           <span
             onClick={() => handleOpenEditAction(act)}
-            className="font-semibold text-gray-900 text-xs sm:text-[13px] hover:text-blue-600 transition-colors cursor-pointer"
+            className="font-semibold text-fg-alt text-xs sm:text-[13px] hover:text-primary-fg-600 transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {act.name}
@@ -1655,7 +1655,7 @@ export default function AdminPlans() {
         align: "left",
         width: "22%",
         render: (act) => (
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+          <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface-muted-alt text-fg-secondary-alt border border-line-alt">
             {act.linkedFeature}
           </span>
         ),
@@ -1665,7 +1665,7 @@ export default function AdminPlans() {
         header: "UNIT BASIS",
         align: "left",
         width: "20%",
-        render: (act) => <span className="text-xs text-gray-600 font-medium">{act.unitLabel}</span>,
+        render: (act) => <span className="text-xs text-fg-tertiary-alt font-medium">{act.unitLabel}</span>,
       },
       {
         id: "creditsDeducted",
@@ -1673,7 +1673,7 @@ export default function AdminPlans() {
         align: "left",
         width: "18%",
         render: (act) => (
-          <span className="text-xs font-bold text-slate-900 font-mono">
+          <span className="text-xs font-bold text-fg font-mono">
             {act.creditsDeducted} {act.creditsDeducted === 1 ? "credit" : "credits"}
           </span>
         ),
@@ -1686,7 +1686,7 @@ export default function AdminPlans() {
     () => [
       {
         label: "Edit Rate",
-        icon: <Edit2 className="w-3.5 h-3.5 text-blue-600" />,
+        icon: <Edit2 className="w-3.5 h-3.5 text-primary-fg-600" />,
         onClick: (act) => handleOpenEditAction(act),
       },
     ],
@@ -1694,7 +1694,7 @@ export default function AdminPlans() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7 animate-in fade-in duration-200">
         {/* Top Header - Portals directly into the topbar */}
         <PageHeader
@@ -1717,18 +1717,18 @@ export default function AdminPlans() {
                     setActiveTab(e.target.value as AdminBillingTab);
                     setSearchQuery("");
                   }}
-                  className="h-[36px] pl-3 pr-8 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 outline-none cursor-pointer shadow-2xs hover:border-gray-300 appearance-none"
+                  className="h-[36px] pl-3 pr-8 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-soft-alt2 outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt appearance-none"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="plans">Industry Plans</option>
                   <option value="packed-pricing">Packed Pricing</option>
                   <option value="credit-actions">Credit Actions</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {(activeTab === "packed-pricing" || activeTab === "credit-pricing" || activeTab === "team-pricing") && (
-                <div className="inline-flex items-center p-0.5 bg-gray-100 border border-gray-200 rounded-xl gap-0.5 shrink-0">
+                <div className="inline-flex items-center p-0.5 bg-surface-muted-alt border border-line-alt rounded-xl gap-0.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -1737,8 +1737,8 @@ export default function AdminPlans() {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                       packedPricingMode === "team"
-                        ? "bg-white text-gray-900 shadow-2xs font-bold"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
+                        ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                        : "text-fg-muted-alt hover:text-fg-alt hover:bg-surface/50"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -1747,8 +1747,8 @@ export default function AdminPlans() {
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                         packedPricingMode === "team"
-                          ? "bg-purple-100 text-purple-700"
-                          : "bg-gray-200/80 text-gray-600"
+                          ? "bg-accent-purple-100 text-accent-purple-fg-700"
+                          : "bg-surface-strong-alt/80 text-fg-tertiary-alt"
                       }`}
                     >
                       {filteredTeamPacks.length}
@@ -1763,8 +1763,8 @@ export default function AdminPlans() {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                       packedPricingMode === "credits"
-                        ? "bg-white text-gray-900 shadow-2xs font-bold"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
+                        ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                        : "text-fg-muted-alt hover:text-fg-alt hover:bg-surface/50"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -1773,8 +1773,8 @@ export default function AdminPlans() {
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                         packedPricingMode === "credits"
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-200/80 text-gray-600"
+                          ? "bg-primary-100 text-primary-fg-700"
+                          : "bg-surface-strong-alt/80 text-fg-tertiary-alt"
                       }`}
                     >
                       {filteredPackages.length}
@@ -1804,7 +1804,7 @@ export default function AdminPlans() {
                   <select
                     value={tierFilter}
                     onChange={(e) => setTierFilter(e.target.value)}
-                    className="h-[36px] pl-3 pr-7 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 appearance-none"
+                    className="h-[36px] pl-3 pr-7 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt appearance-none"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <option value="All">All Tiers</option>
@@ -1813,14 +1813,14 @@ export default function AdminPlans() {
                     <option value="Growth">Growth</option>
                     <option value="Enterprise">Enterprise</option>
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 <div className="relative">
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="h-[36px] pl-3 pr-7 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 appearance-none"
+                    className="h-[36px] pl-3 pr-7 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt appearance-none"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <option value="All">All Scopes</option>
@@ -1831,7 +1831,7 @@ export default function AdminPlans() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
               </div>
@@ -1890,7 +1890,7 @@ export default function AdminPlans() {
         {activeTab === "plan-categories" && (
           <div className="space-y-4">
             {filteredPlanCategories.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-2xl p-10 text-center text-sm text-gray-500">
+              <div className="bg-surface border border-line-alt rounded-2xl p-10 text-center text-sm text-fg-muted-alt">
                 No plan categories found. Click &apos;Create Plan Category&apos; to add one.
               </div>
             ) : (
@@ -1905,47 +1905,47 @@ export default function AdminPlans() {
                   return (
                     <div
                       key={cat.id}
-                      className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between gap-4"
+                      className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-2xs hover:border-line-strong transition-all flex flex-col justify-between gap-4"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="text-[15px] font-bold text-slate-900">{cat.name}</h3>
-                            <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                            <h3 className="text-[15px] font-bold text-fg">{cat.name}</h3>
+                            <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70">
                               {cat.industryCategory || "All Industries"}
                             </span>
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                               cat.isActive !== false
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : "bg-slate-100 text-slate-500 border-slate-200"
+                                ? "bg-success-50 text-success-fg-700 border-success-200"
+                                : "bg-surface-muted text-fg-muted border-line"
                             }`}
                           >
                             {cat.isActive !== false ? "Active" : "Inactive"}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 leading-relaxed">
+                        <p className="text-xs text-fg-tertiary leading-relaxed">
                           {cat.description || "No description provided."}
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-500">
+                      <div className="pt-3 border-t border-line-subtle flex items-center justify-between">
+                        <span className="text-xs font-semibold text-fg-muted">
                           {plansCount} {plansCount === 1 ? "plan" : "plans"}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => handleOpenEditCategory(cat)}
-                            className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold text-fg-secondary bg-surface-muted hover:bg-surface-strong rounded-lg transition-colors cursor-pointer"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteCategoryConfirm(cat.id, cat.name)}
-                            className="px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer"
                           >
                             Delete
                           </button>
@@ -1965,24 +1965,24 @@ export default function AdminPlans() {
             {packedPricingMode === "team" && (
               <div className="space-y-6 animate-in fade-in duration-150">
                 {/* Global Per-Member Rate Card (FR-8) */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="bg-surface border border-line-alt rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-200">
                         Base Rate
                       </span>
-                      <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Cost Per Extra Team Member
                       </h3>
                     </div>
-                    <p className="text-xs text-gray-500 max-w-xl">
+                    <p className="text-xs text-fg-muted-alt max-w-xl">
                       Monthly price charged per additional seat beyond included plan members.
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
-                      <span className="text-sm font-bold text-gray-700">{globalSettings.currencySymbol}</span>
+                    <div className="flex items-center gap-1.5 bg-surface-subtle border border-line-alt rounded-xl px-3 py-1.5">
+                      <span className="text-sm font-bold text-fg-secondary-alt">{globalSettings.currencySymbol}</span>
                       <input
                         type="number"
                         step={1}
@@ -1991,31 +1991,31 @@ export default function AdminPlans() {
                         onChange={(e) =>
                           handleSaveGlobalPricing(globalSettings.defaultPricePerCredit, parseFloat(e.target.value) || 20)
                         }
-                        className="w-20 bg-transparent text-sm font-bold text-gray-900 outline-none font-mono"
+                        className="w-20 bg-transparent text-sm font-bold text-fg-alt outline-none font-mono"
                       />
-                      <span className="text-xs text-gray-400">/ member / mo</span>
+                      <span className="text-xs text-fg-subtle-alt">/ member / mo</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Team Member Packs Cards */}
                 {filteredTeamPacks.length === 0 ? (
-                  <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto">
+                  <div className="bg-surface border border-dashed border-line-alt rounded-2xl p-12 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-accent-purple-50 text-accent-purple-fg-600 flex items-center justify-center mx-auto">
                       <Users className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h4 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         No team member packs found
                       </h4>
-                      <p className="text-xs text-gray-500 max-w-sm mx-auto mt-1">
+                      <p className="text-xs text-fg-muted-alt max-w-sm mx-auto mt-1">
                         Create team seat bundles so client organizations can add seats in bulk at discounted rates.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleOpenCreateTeamPack}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
                     >
                       <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Create Team Pack</span>
@@ -2028,20 +2028,20 @@ export default function AdminPlans() {
                       return (
                         <div
                           key={pack.id}
-                          className={`bg-white rounded-2xl border transition-all duration-200 p-5.5 flex flex-col justify-between hover:shadow-md relative group ${
-                            pack.isActive ? "border-slate-200/90 shadow-2xs" : "border-slate-200/60 opacity-75 bg-slate-50/50"
+                          className={`bg-surface rounded-2xl border transition-all duration-200 p-5.5 flex flex-col justify-between hover:shadow-md relative group ${
+                            pack.isActive ? "border-line/90 shadow-2xs" : "border-line/60 opacity-75 bg-surface-subtle/50"
                           }`}
                         >
                           {/* Card Top: Badges & Status */}
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-3">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/60">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200/60">
                                   <Users className="w-3 h-3" />
                                   <span>+{pack.members} {pack.members === 1 ? "Member" : "Members"}</span>
                                 </span>
                                 {pack.badge && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-warning-50 text-warning-fg-700 border border-warning-200">
                                     {pack.badge}
                                   </span>
                                 )}
@@ -2051,67 +2051,67 @@ export default function AdminPlans() {
                                 onClick={() => handleToggleTeamPackActive(pack)}
                                 className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
                                   pack.isActive
-                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                                    : "bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200"
+                                    ? "bg-success-50 text-success-fg-700 border border-success-200 hover:bg-success-100"
+                                    : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt hover:bg-surface-strong-alt"
                                 }`}
                                 title="Click to toggle active status"
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full ${pack.isActive ? "bg-emerald-500" : "bg-gray-400"}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${pack.isActive ? "bg-success-500" : "bg-neutral-solid-muted-alt"}`} />
                                 <span>{pack.isActive ? "Active" : "Inactive"}</span>
                               </button>
                             </div>
 
                             {/* Pack Title & Meta */}
                             <h4
-                              className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors cursor-pointer"
+                              className="text-base font-bold text-fg group-hover:text-primary-fg-600 transition-colors cursor-pointer"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                               onClick={() => handleOpenEditTeamPack(pack)}
                             >
                               {pack.name}
                             </h4>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-fg-muted mt-1">
                               Bundle of {pack.members} additional team member {pack.members === 1 ? "seat" : "seats"} with priority provisioning.
                             </p>
 
                             {/* Price section */}
-                            <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-baseline justify-between">
+                            <div className="mt-4 pt-3.5 border-t border-line-subtle flex items-baseline justify-between">
                               <div>
-                                <span className="text-2xl font-black text-slate-900 font-mono" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-2xl font-black text-fg font-mono" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {pack.currencySymbol || "$"}{pack.totalPrice.toLocaleString()}
                                 </span>
-                                <span className="text-xs text-slate-500 font-medium ml-1">/ pack / mo</span>
+                                <span className="text-xs text-fg-muted font-medium ml-1">/ pack / mo</span>
                               </div>
                               <div className="text-right">
-                                <span className="text-xs font-semibold text-slate-600 font-mono">
+                                <span className="text-xs font-semibold text-fg-tertiary font-mono">
                                   {pack.currencySymbol || "$"}{perMember}
                                 </span>
-                                <span className="text-[11px] text-slate-400 block">/ member / mo</span>
+                                <span className="text-[11px] text-fg-subtle block">/ member / mo</span>
                               </div>
                             </div>
 
                             {/* Country localized pricing pill */}
                             {(pack.countryPricing?.length || 0) > 1 && (
-                              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
-                                <Globe className="w-3 h-3 text-slate-400" />
+                              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-fg-muted">
+                                <Globe className="w-3 h-3 text-fg-subtle" />
                                 <span>Available in {pack.countryPricing?.length} currencies</span>
                               </div>
                             )}
                           </div>
 
                           {/* Card Bottom: Quick Actions */}
-                          <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <div className="mt-5 pt-3 border-t border-line-subtle flex items-center justify-between gap-2">
                             <button
                               type="button"
                               onClick={() => handleOpenEditTeamPack(pack)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-fg-secondary bg-surface-muted hover:bg-surface-strong rounded-xl transition-colors cursor-pointer"
                             >
-                              <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+                              <Edit2 className="w-3.5 h-3.5 text-fg-muted" />
                               <span>Edit Pack</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeleteTeamPackConfirm(pack.id, pack.name)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                               title="Delete pack"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2128,24 +2128,24 @@ export default function AdminPlans() {
             {packedPricingMode === "credits" && (
               <div className="space-y-6 animate-in fade-in duration-150">
                 {/* Global Per-Credit Price Card (FR-5) */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="bg-surface border border-line-alt rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-200">
                         Base Rate
                       </span>
-                      <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Price Per Custom Credit
                       </h3>
                     </div>
-                    <p className="text-xs text-gray-500 max-w-xl">
+                    <p className="text-xs text-fg-muted-alt max-w-xl">
                       Base price charged per credit for custom credit purchases.
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5">
-                      <span className="text-sm font-bold text-gray-700">{globalSettings.currencySymbol}</span>
+                    <div className="flex items-center gap-1.5 bg-surface-subtle border border-line-alt rounded-xl px-3 py-1.5">
+                      <span className="text-sm font-bold text-fg-secondary-alt">{globalSettings.currencySymbol}</span>
                       <input
                         type="number"
                         step={0.005}
@@ -2154,31 +2154,31 @@ export default function AdminPlans() {
                         onChange={(e) =>
                           handleSaveGlobalPricing(parseFloat(e.target.value) || 0.05, globalSettings.defaultPricePerExtraMember)
                         }
-                        className="w-20 bg-transparent text-sm font-bold text-gray-900 outline-none font-mono"
+                        className="w-20 bg-transparent text-sm font-bold text-fg-alt outline-none font-mono"
                       />
-                      <span className="text-xs text-gray-400">/ credit</span>
+                      <span className="text-xs text-fg-subtle-alt">/ credit</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Credit Packs Cards (FR-6) */}
                 {filteredPackages.length === 0 ? (
-                  <div className="bg-white border border-dashed border-gray-200 rounded-2xl p-12 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                  <div className="bg-surface border border-dashed border-line-alt rounded-2xl p-12 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-warning-50 text-warning-fg-600 flex items-center justify-center mx-auto">
                       <Coins className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h4 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         No credit packs found
                       </h4>
-                      <p className="text-xs text-gray-500 max-w-sm mx-auto mt-1">
+                      <p className="text-xs text-fg-muted-alt max-w-sm mx-auto mt-1">
                         Create pre-packaged credit bundles for AI voice minutes, transcription, and workflow automation.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={handleOpenCreatePackage}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
                     >
                       <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Create Credit Pack</span>
@@ -2191,25 +2191,25 @@ export default function AdminPlans() {
                       return (
                         <div
                           key={pkg.id}
-                          className={`bg-white rounded-2xl border transition-all duration-200 p-5.5 flex flex-col justify-between hover:shadow-md relative group ${
-                            pkg.isActive ? "border-slate-200/90 shadow-2xs" : "border-slate-200/60 opacity-75 bg-slate-50/50"
+                          className={`bg-surface rounded-2xl border transition-all duration-200 p-5.5 flex flex-col justify-between hover:shadow-md relative group ${
+                            pkg.isActive ? "border-line/90 shadow-2xs" : "border-line/60 opacity-75 bg-surface-subtle/50"
                           }`}
                         >
                           {/* Card Top: Badges & Status */}
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-3">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
-                                  <Coins className="w-3 h-3 text-amber-500" />
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-warning-50 text-warning-fg-700 border border-warning-200/60">
+                                  <Coins className="w-3 h-3 text-warning-fg-500" />
                                   <span>{pkg.credits.toLocaleString()} Credits</span>
                                 </span>
                                 {pkg.badge && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-fg-700 border border-primary-200">
                                     {pkg.badge}
                                   </span>
                                 )}
                                 {pkg.isInternalStaffOnly && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-fg-secondary border border-line">
                                     Internal Only
                                   </span>
                                 )}
@@ -2219,67 +2219,67 @@ export default function AdminPlans() {
                                 onClick={() => handleTogglePackageActive(pkg)}
                                 className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
                                   pkg.isActive
-                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                                    : "bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200"
+                                    ? "bg-success-50 text-success-fg-700 border border-success-200 hover:bg-success-100"
+                                    : "bg-surface-muted-alt text-fg-muted-alt border border-line-alt hover:bg-surface-strong-alt"
                                 }`}
                                 title="Click to toggle active status"
                               >
-                                <span className={`w-1.5 h-1.5 rounded-full ${pkg.isActive ? "bg-emerald-500" : "bg-gray-400"}`} />
+                                <span className={`w-1.5 h-1.5 rounded-full ${pkg.isActive ? "bg-success-500" : "bg-neutral-solid-muted-alt"}`} />
                                 <span>{pkg.isActive ? "Active" : "Inactive"}</span>
                               </button>
                             </div>
 
                             {/* Pack Title & Meta */}
                             <h4
-                              className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors cursor-pointer"
+                              className="text-base font-bold text-fg group-hover:text-primary-fg-600 transition-colors cursor-pointer"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                               onClick={() => handleOpenEditPackage(pkg)}
                             >
                               {pkg.name}
                             </h4>
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-fg-muted mt-1">
                               Top-up package of {pkg.credits.toLocaleString()} modular workspace credits with instant provisioning.
                             </p>
 
                             {/* Price Section */}
-                            <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-baseline justify-between">
+                            <div className="mt-4 pt-3.5 border-t border-line-subtle flex items-baseline justify-between">
                               <div>
-                                <span className="text-2xl font-black text-slate-900 font-mono" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-2xl font-black text-fg font-mono" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   {pkg.currencySymbol || "$"}{pkg.totalPrice.toLocaleString()}
                                 </span>
-                                <span className="text-xs text-slate-500 font-medium ml-1">/ one-time</span>
+                                <span className="text-xs text-fg-muted font-medium ml-1">/ one-time</span>
                               </div>
                               <div className="text-right">
-                                <span className="text-xs font-semibold text-slate-600 font-mono">
+                                <span className="text-xs font-semibold text-fg-tertiary font-mono">
                                   {pkg.currencySymbol || "$"}{perCredit}
                                 </span>
-                                <span className="text-[11px] text-slate-400 block">/ credit</span>
+                                <span className="text-[11px] text-fg-subtle block">/ credit</span>
                               </div>
                             </div>
 
                             {/* Country localized pricing pill */}
                             {(pkg.countryPricing?.length || 0) > 1 && (
-                              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
-                                <Globe className="w-3 h-3 text-slate-400" />
+                              <div className="mt-3 flex items-center gap-1.5 text-[11px] text-fg-muted">
+                                <Globe className="w-3 h-3 text-fg-subtle" />
                                 <span>Available in {pkg.countryPricing?.length} currencies</span>
                               </div>
                             )}
                           </div>
 
                           {/* Card Bottom: Quick Actions */}
-                          <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <div className="mt-5 pt-3 border-t border-line-subtle flex items-center justify-between gap-2">
                             <button
                               type="button"
                               onClick={() => handleOpenEditPackage(pkg)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-fg-secondary bg-surface-muted hover:bg-surface-strong rounded-xl transition-colors cursor-pointer"
                             >
-                              <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+                              <Edit2 className="w-3.5 h-3.5 text-fg-muted" />
                               <span>Edit Pack</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleDeletePackageConfirm(pkg.id, pkg.name)}
-                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                               title="Delete pack"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2300,10 +2300,10 @@ export default function AdminPlans() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Credit Deduction Actions &amp; Unit Rates
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-fg-muted-alt">
                   Credit deduction rates for voice calls, SMS, workflows, and AI services.
                 </p>
               </div>
@@ -2345,10 +2345,10 @@ export default function AdminPlans() {
                   onClick={() => reachable && setPlanDrawerTab(t.id)}
                   className={`pb-2.5 pt-1 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
                     isActive
-                      ? "border-[#1456f0] text-[#1456f0] cursor-pointer"
+                      ? "border-brand text-brand-fg cursor-pointer"
                       : reachable
-                      ? "border-transparent text-slate-500 hover:text-slate-900 cursor-pointer"
-                      : "border-transparent text-slate-300 cursor-not-allowed"
+                      ? "border-transparent text-fg-muted hover:text-fg cursor-pointer"
+                      : "border-transparent text-fg-faint cursor-not-allowed"
                   }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
@@ -2360,16 +2360,16 @@ export default function AdminPlans() {
         }
         footer={
           <div className="flex items-center justify-between gap-3 w-full">
-            <span className="text-[11px] text-slate-500 font-medium">
-              Included Seats: <strong className="text-slate-900">{planForm.includedSeats || 2}</strong> · Credits:{" "}
-              <strong className="text-slate-900">{(planForm.monthlyCredits || 0).toLocaleString()}</strong>
+            <span className="text-[11px] text-fg-muted font-medium">
+              Included Seats: <strong className="text-fg">{planForm.includedSeats || 2}</strong> · Credits:{" "}
+              <strong className="text-fg">{(planForm.monthlyCredits || 0).toLocaleString()}</strong>
             </span>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsPlanDrawerOpen(false)}
-                className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-100 cursor-pointer"
+                className="px-4 py-2 border border-line text-fg-secondary rounded-xl text-xs font-semibold hover:bg-surface-muted cursor-pointer"
               >
                 Cancel
               </button>
@@ -2377,7 +2377,7 @@ export default function AdminPlans() {
                 <button
                   type="button"
                   onClick={handleGoBack}
-                  className="px-4 py-2 border border-slate-200 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-100 cursor-pointer"
+                  className="px-4 py-2 border border-line text-fg-secondary rounded-xl text-xs font-semibold hover:bg-surface-muted cursor-pointer"
                 >
                   Back
                 </button>
@@ -2387,7 +2387,7 @@ export default function AdminPlans() {
                   key="plan-submit"
                   type="submit"
                   form="plan-form"
-                  className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                  className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {editingPlan ? "Save changes" : "Create Industry Plan"}
@@ -2399,7 +2399,7 @@ export default function AdminPlans() {
                       key="plan-save-quick"
                       type="button"
                       onClick={persistCurrentPlan}
-                      className="px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 rounded-xl text-xs font-bold shadow-2xs cursor-pointer"
+                      className="px-4 py-2 border border-line-strong bg-surface hover:bg-surface-subtle text-fg rounded-xl text-xs font-bold shadow-2xs cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Save changes
@@ -2409,7 +2409,7 @@ export default function AdminPlans() {
                     key="plan-next"
                     type="button"
                     onClick={handleGoNext}
-                    className="px-5 py-2 bg-[#1E293B] hover:bg-slate-900 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                    className="px-5 py-2 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Next →
@@ -2425,21 +2425,21 @@ export default function AdminPlans() {
               {planDrawerTab === "general" && (
                 <div className="space-y-4">
                   {/* Plan Identity & Category (Vertically Stacked) */}
-                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                  <div className="border border-line rounded-xl bg-surface p-4 space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Plan Name *</label>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Plan Name *</label>
                       <input
                         type="text"
                         required
                         value={planForm.name}
                         onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })}
                         placeholder="e.g. Starter Health Suite"
-                        className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-lg text-sm"
+                        className="w-full h-10 px-3.5 bg-surface border border-line rounded-lg text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Tier *</label>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Tier *</label>
                       <PremiumSelect
                         ariaLabel="Tier"
                         value={planForm.tier}
@@ -2464,7 +2464,7 @@ export default function AdminPlans() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Industry Category *</label>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Industry Category *</label>
                       <PremiumSelect
                         ariaLabel="Industry Category"
                         value={planForm.industryCategory || "Healthcare"}
@@ -2487,11 +2487,11 @@ export default function AdminPlans() {
                     {!isFreeTrialTier(planForm.tier) ? (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <label className="block text-xs font-bold text-gray-700">Plan Category *</label>
+                          <label className="block text-xs font-bold text-fg-secondary-alt">Plan Category *</label>
                           <button
                             type="button"
                             onClick={() => setShowInlineCategoryInput((v) => !v)}
-                            className="text-[11px] font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
+                            className="text-[11px] font-semibold text-fg-secondary hover:text-fg cursor-pointer"
                           >
                             {showInlineCategoryInput ? "Cancel" : "+ Add category"}
                           </button>
@@ -2504,7 +2504,7 @@ export default function AdminPlans() {
                               value={newInlineCategoryName}
                               onChange={(e) => setNewInlineCategoryName(e.target.value)}
                               placeholder={`New category for ${planForm.industryCategory || "Healthcare"}...`}
-                              className="flex-1 h-9 px-3 bg-white border border-slate-200 rounded-lg text-xs"
+                              className="flex-1 h-9 px-3 bg-surface border border-line rounded-lg text-xs"
                             />
                             <button
                               type="button"
@@ -2526,7 +2526,7 @@ export default function AdminPlans() {
                                 setShowInlineCategoryInput(false);
                                 toast.success(`Added "${trimmed}" to ${indCat}`);
                               }}
-                              className="h-9 px-3 bg-[#1E293B] hover:bg-slate-900 text-white rounded-lg text-xs font-semibold cursor-pointer"
+                              className="h-9 px-3 bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis rounded-lg text-xs font-semibold cursor-pointer"
                             >
                               Add
                             </button>
@@ -2544,17 +2544,17 @@ export default function AdminPlans() {
                         />
                       </div>
                     ) : (
-                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
-                        <div className="text-xs font-bold text-slate-900">Free plan — priced at ₹0 / $0</div>
-                        <div className="text-[11px] text-slate-600">
+                      <div className="p-3.5 bg-surface-subtle border border-line rounded-xl">
+                        <div className="text-xs font-bold text-fg">Free plan — priced at ₹0 / $0</div>
+                        <div className="text-[11px] text-fg-tertiary">
                           Price is 0 in every country. No Country Pricing step and no free-trial settings apply.
                         </div>
                       </div>
                     )}
 
                     {isEnterpriseTier(planForm.tier) && (
-                      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                        <label className="block text-xs font-bold text-slate-800">
+                      <div className="p-3.5 bg-surface-subtle border border-line rounded-xl space-y-2">
+                        <label className="block text-xs font-bold text-fg-soft">
                           Target Organization (Enterprise Custom Plan) *
                         </label>
                         <PremiumSelect
@@ -2574,34 +2574,34 @@ export default function AdminPlans() {
                             }));
                           }}
                         />
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-fg-muted">
                           Custom pricing and features on this Enterprise plan apply only to the selected organization.
                         </p>
                       </div>
                     )}
 
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Description</label>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Description</label>
                       <textarea
                         rows={2}
                         value={planForm.description}
                         onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
                         placeholder="Short summary of this tier's target audience and benefits..."
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-sm"
                       />
                     </div>
                   </div>
 
                   {/* Quotas Section: Included Seats + Credits (White Rectangular Card) */}
-                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                      <Users className="w-4 h-4 text-slate-700" />
+                  <div className="p-4 bg-surface rounded-xl border border-line space-y-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                      <Users className="w-4 h-4 text-fg-secondary" />
                       <span>Included Quotas &amp; Capacity</span>
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">
                           Included Seats (Team Members) *
                         </label>
                         <input
@@ -2612,13 +2612,13 @@ export default function AdminPlans() {
                           onChange={(e) =>
                             setPlanForm({ ...planForm, includedSeats: parseInt(e.target.value) || 1 })
                           }
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                          className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-sm font-semibold text-fg"
                         />
-                        <p className="text-[11px] text-slate-500 mt-1">Allowed with plan at no extra charge</p>
+                        <p className="text-[11px] text-fg-muted mt-1">Allowed with plan at no extra charge</p>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Monthly Credits *</label>
+                        <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Monthly Credits *</label>
                         <input
                           type="number"
                           min={0}
@@ -2631,48 +2631,48 @@ export default function AdminPlans() {
                               yearlyCredits: m * 12,
                             });
                           }}
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                          className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-sm font-semibold text-fg"
                         />
                         {!isFreeTrialTier(planForm.tier) ? (
-                          <p className="text-[11px] text-[#64748b] mt-1 tabular-nums">
+                          <p className="text-[11px] text-fg-muted-alt2 mt-1 tabular-nums">
                             {((planForm.monthlyCredits || 0) * 12).toLocaleString()} credits / year, calculated automatically
                           </p>
                         ) : (
-                          <p className="text-[11px] text-[#64748b] mt-1">Renewed every month</p>
+                          <p className="text-[11px] text-fg-muted-alt2 mt-1">Renewed every month</p>
                         )}
                       </div>
                     </div>
                   </div>
 
                   {/* Visibility & Status Flags */}
-                  <div className="p-4 bg-white rounded-xl border border-slate-200 space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Visibility &amp; Highlight</h4>
+                  <div className="p-4 bg-surface rounded-xl border border-line space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg">Visibility &amp; Highlight</h4>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={planForm.isActive}
                         onChange={(e) => setPlanForm({ ...planForm, isActive: e.target.checked })}
-                        className="w-4 h-4 accent-[#1E293B] rounded border-slate-300"
+                        className="w-4 h-4 accent-emphasis-soft-alt3 rounded border-line-strong"
                       />
-                      <span className="text-xs font-semibold text-slate-900">Active (Visible to organizations)</span>
+                      <span className="text-xs font-semibold text-fg">Active (Visible to organizations)</span>
                     </label>
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={planForm.isPopular}
                         onChange={(e) => setPlanForm({ ...planForm, isPopular: e.target.checked })}
-                        className="w-4 h-4 accent-[#1E293B] rounded border-slate-300"
+                        className="w-4 h-4 accent-emphasis-soft-alt3 rounded border-line-strong"
                       />
-                      <span className="text-xs font-semibold text-slate-900">Highlight as Popular (Ribbon on pricing card)</span>
+                      <span className="text-xs font-semibold text-fg">Highlight as Popular (Ribbon on pricing card)</span>
                     </label>
                   </div>
 
                   {tierSupportsTrial(planForm.tier) && (
-                    <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-4">
+                    <div className="p-4 bg-surface border border-line rounded-xl space-y-4">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <span className="block text-xs font-bold text-slate-900">Free trial</span>
-                          <span className="block text-[11px] text-slate-500">Allow organizations to try this plan before paying.</span>
+                          <span className="block text-xs font-bold text-fg">Free trial</span>
+                          <span className="block text-[11px] text-fg-muted">Allow organizations to try this plan before paying.</span>
                         </div>
                         <button
                           type="button"
@@ -2686,11 +2686,11 @@ export default function AdminPlans() {
                             })
                           }
                           className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                            planForm.trial?.enabled ? "bg-[#1E293B]" : "bg-slate-200"
+                            planForm.trial?.enabled ? "bg-emphasis-soft-alt3" : "bg-surface-strong"
                           }`}
                         >
                           <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                               planForm.trial?.enabled ? "translate-x-4" : "translate-x-0"
                             }`}
                           />
@@ -2698,11 +2698,11 @@ export default function AdminPlans() {
                       </div>
 
                       {planForm.trial?.enabled && (
-                        <div className="space-y-4 pt-3 border-t border-slate-100">
+                        <div className="space-y-4 pt-3 border-t border-line-subtle">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                             <div>
-                              <label className="block text-xs font-bold text-gray-700 mb-1.5">Trial duration *</label>
-                              <div className="flex items-center h-10 bg-white border border-slate-200 rounded-lg overflow-hidden">
+                              <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Trial duration *</label>
+                              <div className="flex items-center h-10 bg-surface border border-line rounded-lg overflow-hidden">
                                 <input
                                   type="number"
                                   min={TRIAL_MIN_DAYS}
@@ -2715,16 +2715,16 @@ export default function AdminPlans() {
                                       trial: { ...planForm.trial!, durationDays: Math.min(TRIAL_MAX_DAYS, n) },
                                     });
                                   }}
-                                  className="flex-1 min-w-0 h-full px-3 text-sm font-semibold text-slate-900 outline-none"
+                                  className="flex-1 min-w-0 h-full px-3 text-sm font-semibold text-fg outline-none"
                                 />
-                                <span className="px-3 h-full flex items-center bg-slate-50 border-l border-slate-200 text-xs font-semibold text-slate-600 shrink-0">
+                                <span className="px-3 h-full flex items-center bg-surface-subtle border-l border-line text-xs font-semibold text-fg-tertiary shrink-0">
                                   Days
                                 </span>
                               </div>
                             </div>
 
                             <div>
-                              <label className="flex items-center gap-1 text-xs font-bold text-gray-700 mb-1.5">
+                              <label className="flex items-center gap-1 text-xs font-bold text-fg-secondary-alt mb-1.5">
                                 <span>Trial credits *</span>
                                 <InfoTooltip
                                   text="Credits granted for the duration of the trial"
@@ -2745,12 +2745,12 @@ export default function AdminPlans() {
                                     },
                                   })
                                 }
-                                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                                className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-sm font-semibold text-fg"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-xs font-bold text-gray-700 mb-1.5">Trial seats *</label>
+                              <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5">Trial seats *</label>
                               <input
                                 type="number"
                                 min={1}
@@ -2764,14 +2764,14 @@ export default function AdminPlans() {
                                     },
                                   })
                                 }
-                                className="w-full h-10 px-3 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-900"
+                                className="w-full h-10 px-3 bg-surface border border-line rounded-lg text-sm font-semibold text-fg"
                               />
                             </div>
                           </div>
 
-                          <div className="border border-slate-200 rounded-lg bg-slate-50/40 p-3 space-y-3">
+                          <div className="border border-line rounded-lg bg-surface-subtle/40 p-3 space-y-3">
                             <div className="flex items-center justify-between gap-3">
-                              <span className="text-xs font-semibold text-slate-800">
+                              <span className="text-xs font-semibold text-fg-soft">
                                 Ask for a payment method to start the trial
                               </span>
                               <button
@@ -2790,11 +2790,11 @@ export default function AdminPlans() {
                                   });
                                 }}
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                                  planForm.trial.requirePaymentMethod ? "bg-[#1E293B]" : "bg-slate-200"
+                                  planForm.trial.requirePaymentMethod ? "bg-emphasis-soft-alt3" : "bg-surface-strong"
                                 }`}
                               >
                                 <span
-                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                                     planForm.trial.requirePaymentMethod ? "translate-x-4" : "translate-x-0"
                                   }`}
                                 />
@@ -2802,9 +2802,9 @@ export default function AdminPlans() {
                             </div>
 
                             {planForm.trial.requirePaymentMethod && (
-                              <div className="pt-3 border-t border-slate-200/80 space-y-1">
+                              <div className="pt-3 border-t border-line/80 space-y-1">
                                 <div className="flex items-center justify-between gap-3">
-                                  <span className="text-xs font-semibold text-slate-800">Auto-charge when the trial ends</span>
+                                  <span className="text-xs font-semibold text-fg-soft">Auto-charge when the trial ends</span>
                                   <button
                                     type="button"
                                     role="switch"
@@ -2816,24 +2816,24 @@ export default function AdminPlans() {
                                       })
                                     }
                                     className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                                      planForm.trial.autoChargeOnEnd ? "bg-[#1E293B]" : "bg-slate-200"
+                                      planForm.trial.autoChargeOnEnd ? "bg-emphasis-soft-alt3" : "bg-surface-strong"
                                     }`}
                                   >
                                     <span
-                                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                                         planForm.trial.autoChargeOnEnd ? "translate-x-4" : "translate-x-0"
                                       }`}
                                     />
                                   </button>
                                 </div>
-                                <p className="text-[11px] text-slate-500">
+                                <p className="text-[11px] text-fg-muted">
                                   The saved payment method is charged the plan price when the trial ends, unless the user cancels first.
                                 </p>
                               </div>
                             )}
                           </div>
 
-                          <p className="text-[11px] text-slate-500 italic">
+                          <p className="text-[11px] text-fg-muted italic">
                             Note: Users can cancel their trial any time before it ends.
                           </p>
                         </div>
@@ -2846,13 +2846,13 @@ export default function AdminPlans() {
               {/* TAB 2: Modules & Features (FR-2 & FR-3) */}
               {planDrawerTab === "features" && (
                 <div className="space-y-4">
-                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+                  <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                        <Layers className="w-4 h-4 text-slate-700" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                        <Layers className="w-4 h-4 text-fg-secondary" />
                         <span>Assign Modules &amp; Module Features</span>
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
+                      <p className="text-[11px] text-fg-muted mt-0.5">
                         Controls functional system access. An organisation with this plan only gets access to enabled modules and features.
                       </p>
                     </div>
@@ -2874,10 +2874,10 @@ export default function AdminPlans() {
                   </div>
 
                   {/* FR-3: Plan Display Text */}
-                  <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+                  <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
                     <div className="flex items-center gap-1.5">
-                      <FileText className="w-4 h-4 text-slate-700" />
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                      <FileText className="w-4 h-4 text-fg-secondary" />
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
                         Plan Display Content
                       </h4>
                       <InfoTooltip
@@ -2893,7 +2893,7 @@ export default function AdminPlans() {
                         value={rawFeaturesText}
                         onChange={(e) => handleRawFeaturesChange(e.target.value)}
                         placeholder="e.g. 2 team members, 1,000 credits/mo, 24/7 AI Receptionist"
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-mono"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-mono"
                       />
                     </div>
 
@@ -2906,12 +2906,12 @@ export default function AdminPlans() {
                               value={feat}
                               onChange={(e) => handleFeatureItemChange(idx, e.target.value)}
                               placeholder={`Feature #${idx + 1}`}
-                              className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs"
+                              className="flex-1 px-3 py-1.5 bg-surface border border-line rounded-lg text-xs"
                             />
                             <button
                               type="button"
                               onClick={() => handleRemoveFeatureItem(idx)}
-                              className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-accent-rose-fg-600 cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -2925,13 +2925,13 @@ export default function AdminPlans() {
 
               {/* TAB 3: Templates (FR-4) */}
               {planDrawerTab === "templates" && (
-                <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                <div className="border border-line rounded-xl bg-surface p-4 space-y-4">
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                      <Workflow className="w-4 h-4 text-slate-700" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                      <Workflow className="w-4 h-4 text-fg-secondary" />
                       <span>Provisioned Industry Templates</span>
                     </h4>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
+                    <p className="text-[11px] text-fg-muted mt-0.5">
                       Attach templates across all categories provisioned automatically with this plan.
                     </p>
                   </div>
@@ -2984,7 +2984,7 @@ export default function AdminPlans() {
                       searchPlaceholder="Search template name..."
                     />
 
-                  <div className="border border-slate-200 rounded-none overflow-hidden">
+                  <div className="border border-line rounded-none overflow-hidden">
                     <TableComponent
                       data={filteredDrawerTemplates}
                       getRowId={(row) => row.id}
@@ -3018,7 +3018,7 @@ export default function AdminPlans() {
                           key: "name",
                           header: "Template Name",
                           render: (tpl) => (
-                            <span className="text-xs font-semibold text-slate-900">{tpl.name}</span>
+                            <span className="text-xs font-semibold text-fg">{tpl.name}</span>
                           ),
                         },
                         {
@@ -3026,7 +3026,7 @@ export default function AdminPlans() {
                           header: "Category",
                           width: "150px",
                           render: (tpl) => (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-slate-100 text-slate-700">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase bg-surface-muted text-fg-secondary">
                               {tpl.type.replace("_", " ")}
                             </span>
                           ),
@@ -3036,7 +3036,7 @@ export default function AdminPlans() {
                           header: "Industry",
                           width: "150px",
                           render: (tpl) => (
-                            <span className="text-xs text-slate-600">{tpl.industry}</span>
+                            <span className="text-xs text-fg-tertiary">{tpl.industry}</span>
                           ),
                         },
                         {
@@ -3057,11 +3057,11 @@ export default function AdminPlans() {
                                   handleToggleTemplate(tpl);
                                 }}
                                 className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                                  isSelected ? "bg-[#1E293B]" : "bg-slate-200"
+                                  isSelected ? "bg-emphasis-soft-alt3" : "bg-surface-strong"
                                 }`}
                               >
                                 <span
-                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                                     isSelected ? "translate-x-4" : "translate-x-0"
                                   }`}
                                 />
@@ -3078,9 +3078,9 @@ export default function AdminPlans() {
               {/* TAB 4: Country Pricing or Enterprise Custom Pricing */}
               {planDrawerTab === "pricing" && (
                 isFreeTrialTier(planForm.tier) ? (
-                  <div className="p-6 bg-emerald-50/60 border border-emerald-200 rounded-2xl text-center space-y-1.5">
-                    <div className="text-sm font-bold text-emerald-900">Free Trial — Priced at ₹0 / $0</div>
-                    <p className="text-xs text-emerald-700">
+                  <div className="p-6 bg-success-50/60 border border-success-200 rounded-2xl text-center space-y-1.5">
+                    <div className="text-sm font-bold text-success-fg-900">Free Trial — Priced at ₹0 / $0</div>
+                    <p className="text-xs text-success-fg-700">
                       Free Trial plans have no monthly or yearly quotes and are allocated one-time for {planForm.trialDurationDays || 14} days on signup.
                     </p>
                   </div>
@@ -3134,15 +3134,15 @@ export default function AdminPlans() {
                     };
 
                     return (
-                      <div className="p-5 bg-white border border-[#E8ECF1] rounded-2xl space-y-5">
+                      <div className="p-5 bg-surface border border-line-alt3 rounded-2xl space-y-5">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900">
+                            <h4 className="text-xs font-bold uppercase tracking-wider text-fg-alt">
                               Custom Organization Pricing
                             </h4>
-                            <p className="text-xs text-[#64748b] mt-0.5">
+                            <p className="text-xs text-fg-muted-alt2 mt-0.5">
                               Set the custom country and billing price for{" "}
-                              <strong className="text-slate-900">
+                              <strong className="text-fg">
                                 {selectedOrg ? selectedOrg.name : "this organization"}
                               </strong>
                               .
@@ -3152,7 +3152,7 @@ export default function AdminPlans() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                               Country / Currency
                             </label>
                             <PremiumSelect
@@ -3167,11 +3167,11 @@ export default function AdminPlans() {
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                               Monthly Price ({countryMeta.symbol})
                             </label>
                             <div className="relative flex items-center">
-                              <span className="absolute left-3 text-xs font-bold text-slate-500">
+                              <span className="absolute left-3 text-xs font-bold text-fg-muted">
                                 {countryMeta.symbol}
                               </span>
                               <input
@@ -3183,17 +3183,17 @@ export default function AdminPlans() {
                                     monthlyPrice: parseFloat(e.target.value) || 0,
                                   })
                                 }
-                                className="w-full h-11 pl-8 pr-3 bg-white border border-[#E8ECF1] rounded-md text-xs font-semibold text-slate-900 outline-none focus:border-[#1456f0]"
+                                className="w-full h-11 pl-8 pr-3 bg-surface border border-line-alt3 rounded-md text-xs font-semibold text-fg outline-none focus:border-brand"
                               />
                             </div>
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
                               Yearly Price ({countryMeta.symbol})
                             </label>
                             <div className="relative flex items-center">
-                              <span className="absolute left-3 text-xs font-bold text-slate-500">
+                              <span className="absolute left-3 text-xs font-bold text-fg-muted">
                                 {countryMeta.symbol}
                               </span>
                               <input
@@ -3205,7 +3205,7 @@ export default function AdminPlans() {
                                     yearlyPrice: parseFloat(e.target.value) || 0,
                                   })
                                 }
-                                className="w-full h-11 pl-8 pr-3 bg-white border border-[#E8ECF1] rounded-md text-xs font-semibold text-slate-900 outline-none focus:border-[#1456f0]"
+                                className="w-full h-11 pl-8 pr-3 bg-surface border border-line-alt3 rounded-md text-xs font-semibold text-fg outline-none focus:border-brand"
                               />
                             </div>
                           </div>
@@ -3214,13 +3214,13 @@ export default function AdminPlans() {
                     );
                   })()
                 ) : (
-                <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+                <div className="border border-line rounded-xl bg-surface p-4 space-y-4">
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
-                      <Globe className="w-4 h-4 text-slate-700" />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-1.5">
+                      <Globe className="w-4 h-4 text-fg-secondary" />
                       <span>Country Pricing Matrix</span>
                     </h4>
-                    <p className="text-xs text-[#64748b] mt-0.5">
+                    <p className="text-xs text-fg-muted-alt2 mt-0.5">
                       Configure pricing in each supported country. Mark one row as Default (fallback) for unlisted regions.
                     </p>
                   </div>
@@ -3246,7 +3246,7 @@ export default function AdminPlans() {
                     }
                   />
 
-                  <div className="border border-slate-200 rounded-none overflow-hidden">
+                  <div className="border border-line rounded-none overflow-hidden">
                     <TableComponent
                       data={planForm.countryPricing}
                       getRowId={(row) => row.country}
@@ -3259,7 +3259,7 @@ export default function AdminPlans() {
                           key: "country",
                           header: "Country",
                           render: (cp) => (
-                            <span className="text-xs font-semibold text-slate-800">{cp.country}</span>
+                            <span className="text-xs font-semibold text-fg-soft">{cp.country}</span>
                           ),
                         },
                         {
@@ -3267,7 +3267,7 @@ export default function AdminPlans() {
                           header: "Currency",
                           width: "96px",
                           render: (cp) => (
-                            <span className="text-xs font-medium text-slate-600">
+                            <span className="text-xs font-medium text-fg-tertiary">
                               {cp.currency} ({cp.currencySymbol})
                             </span>
                           ),
@@ -3284,7 +3284,7 @@ export default function AdminPlans() {
                               onChange={(e) =>
                                 handleUpdateCountryPrice(idx, "monthlyPrice", parseFloat(e.target.value) || 0)
                               }
-                              className="w-20 h-8 px-2 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                              className="w-20 h-8 px-2 bg-surface border border-line rounded-md text-xs font-semibold"
                             />
                           ),
                         },
@@ -3300,7 +3300,7 @@ export default function AdminPlans() {
                               onChange={(e) =>
                                 handleUpdateCountryPrice(idx, "yearlyPrice", parseFloat(e.target.value) || 0)
                               }
-                              className="w-20 h-8 px-2 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                              className="w-20 h-8 px-2 bg-surface border border-line rounded-md text-xs font-semibold"
                             />
                           ),
                         },
@@ -3315,9 +3315,9 @@ export default function AdminPlans() {
                                 name="defaultCountryPricing"
                                 checked={Boolean(cp.isDefault)}
                                 onChange={() => handleSetDefaultCountryPrice(cp.country)}
-                                className="accent-[#1E293B] cursor-pointer"
+                                className="accent-emphasis-soft-alt3 cursor-pointer"
                               />
-                              <span className="text-[11px] font-medium text-slate-700">
+                              <span className="text-[11px] font-medium text-fg-secondary">
                                 {cp.isDefault ? "Default" : "Set default"}
                               </span>
                             </label>
@@ -3332,7 +3332,7 @@ export default function AdminPlans() {
                             <button
                               type="button"
                               onClick={() => handleRemoveCountryPrice(cp.country)}
-                              className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                              className="text-fg-subtle hover:text-accent-rose-fg-600 cursor-pointer"
                               title="Delete country rate"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3350,19 +3350,19 @@ export default function AdminPlans() {
 
       {/* ── CREATE / EDIT CREDIT PACKAGE DRAWER ── */}
       {isCreditDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
-            <div className="p-5 border-b border-gray-200 flex items-center justify-between shrink-0 bg-gray-50/50">
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+            <div className="p-5 border-b border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle/50">
               <div>
-                <h2 className="text-lg font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {editingPackage ? `Edit Credit Pack: ${editingPackage.name}` : "Create Credit Pack"}
                 </h2>
-                <p className="text-xs text-gray-500">Configure fixed credit bundle, costs, and country rates</p>
+                <p className="text-xs text-fg-muted-alt">Configure fixed credit bundle, costs, and country rates</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCreditDrawerOpen(false)}
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl cursor-pointer"
+                className="p-2 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt rounded-xl cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3370,65 +3370,65 @@ export default function AdminPlans() {
 
             <form id="pkg-form" onSubmit={handleSavePackageSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Package Name *</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Package Name *</label>
                 <input
                   type="text"
                   required
                   value={packageForm.name}
                   onChange={(e) => setPackageForm({ ...packageForm, name: e.target.value })}
                   placeholder="e.g. 10,000 Credits Pack"
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Credits Included *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Credits Included *</label>
                   <input
                     type="number"
                     min={100}
                     step={100}
                     value={packageForm.credits}
                     onChange={(e) => setPackageForm({ ...packageForm, credits: parseInt(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-semibold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Base Cost (USD $) *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Base Cost (USD $) *</label>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-gray-500 font-bold">$</span>
+                    <span className="text-fg-muted-alt font-bold">$</span>
                     <input
                       type="number"
                       step={0.01}
                       value={packageForm.totalPrice}
                       onChange={(e) => setPackageForm({ ...packageForm, totalPrice: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold font-mono"
+                      className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-bold font-mono"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Badge (Optional)</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Badge (Optional)</label>
                 <input
                   type="text"
                   value={packageForm.badge || ""}
                   onChange={(e) => setPackageForm({ ...packageForm, badge: e.target.value })}
                   placeholder="e.g. Most Popular, Save 15%"
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                 />
               </div>
 
               {/* Country-wise Pricing Table */}
-              <div className="pt-3 border-t border-gray-200 space-y-3">
+              <div className="pt-3 border-t border-line-alt space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-blue-600" />
+                    <h4 className="text-xs font-bold text-fg-alt flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-primary-fg-600" />
                       <span>Country-wise Pricing</span>
                     </h4>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-fg-muted-alt">
                       Workspaces automatically see pricing in their localized currency
                     </p>
                   </div>
@@ -3440,7 +3440,7 @@ export default function AdminPlans() {
                         e.target.value = "";
                       }
                     }}
-                    className="px-2 py-1 text-xs font-bold border border-blue-300 text-blue-700 rounded-lg bg-blue-50 cursor-pointer"
+                    className="px-2 py-1 text-xs font-bold border border-primary-300 text-primary-fg-700 rounded-lg bg-primary-50 cursor-pointer"
                   >
                     <option value="">+ Add Country</option>
                     {SUPPORTED_COUNTRIES.map((c) => (
@@ -3451,24 +3451,24 @@ export default function AdminPlans() {
                   </select>
                 </div>
 
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                <div className="border border-line-alt rounded-xl overflow-hidden">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+                    <thead className="bg-surface-subtle text-fg-tertiary-alt font-semibold border-b border-line-alt">
                       <tr>
                         <th className="p-2.5">Country / Currency</th>
                         <th className="p-2.5">Pack Cost</th>
                         <th className="p-2.5 w-8"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line-subtle-alt">
                       {(packageForm.countryPricing || []).map((cp, idx) => (
                         <tr key={cp.country}>
-                          <td className="p-2.5 font-semibold text-gray-800">
+                          <td className="p-2.5 font-semibold text-fg-soft-alt2">
                             {cp.country} ({cp.currency} {cp.currencySymbol})
                           </td>
                           <td className="p-2.5">
                             <div className="flex items-center gap-1">
-                              <span className="text-gray-500 font-bold">{cp.currencySymbol}</span>
+                              <span className="text-fg-muted-alt font-bold">{cp.currencySymbol}</span>
                               <input
                                 type="number"
                                 min={0}
@@ -3476,7 +3476,7 @@ export default function AdminPlans() {
                                 onChange={(e) =>
                                   handleUpdateCreditPackageCountryPrice(idx, parseFloat(e.target.value) || 0)
                                 }
-                                className="w-24 px-2 py-1 bg-white border border-gray-200 rounded text-xs font-semibold font-mono"
+                                className="w-24 px-2 py-1 bg-surface border border-line-alt rounded text-xs font-semibold font-mono"
                               />
                             </div>
                           </td>
@@ -3484,7 +3484,7 @@ export default function AdminPlans() {
                             <button
                               type="button"
                               onClick={() => handleRemoveCreditPackageCountryPrice(cp.country)}
-                              className="text-gray-400 hover:text-red-600 p-1 rounded cursor-pointer"
+                              className="text-fg-subtle-alt hover:text-danger-fg-600 p-1 rounded cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -3502,25 +3502,25 @@ export default function AdminPlans() {
                     type="checkbox"
                     checked={packageForm.isActive}
                     onChange={(e) => setPackageForm({ ...packageForm, isActive: e.target.checked })}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                    className="w-4 h-4 text-primary-fg-600 rounded border-line-strong-alt"
                   />
-                  <span className="text-xs font-bold text-gray-900">Active (Visible in client top-up modal)</span>
+                  <span className="text-xs font-bold text-fg-alt">Active (Visible in client top-up modal)</span>
                 </label>
               </div>
             </form>
 
-            <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-3 shrink-0">
+            <div className="p-4 bg-surface-subtle border-t border-line-alt flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsCreditDrawerOpen(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-100 cursor-pointer"
+                className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-xl text-xs font-semibold hover:bg-surface-muted-alt cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 form="pkg-form"
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
               >
                 {editingPackage ? "Save Pack" : "Create Credit Pack"}
               </button>
@@ -3531,19 +3531,19 @@ export default function AdminPlans() {
 
       {/* ── CREATE / EDIT TEAM MEMBER PACK DRAWER ── */}
       {isTeamPackDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
-            <div className="p-5 border-b border-gray-200 flex items-center justify-between shrink-0 bg-gray-50/50">
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+            <div className="p-5 border-b border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle/50">
               <div>
-                <h2 className="text-lg font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {editingTeamPack ? `Edit Team Pack: ${editingTeamPack.name}` : "Create Team Member Pack"}
                 </h2>
-                <p className="text-xs text-gray-500">Configure seat bundle, monthly cost, and country rates</p>
+                <p className="text-xs text-fg-muted-alt">Configure seat bundle, monthly cost, and country rates</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTeamPackDrawerOpen(false)}
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl cursor-pointer"
+                className="p-2 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt rounded-xl cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3551,64 +3551,64 @@ export default function AdminPlans() {
 
             <form id="team-form" onSubmit={handleSaveTeamPackSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Pack Name *</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Pack Name *</label>
                 <input
                   type="text"
                   required
                   value={teamPackForm.name}
                   onChange={(e) => setTeamPackForm({ ...teamPackForm, name: e.target.value })}
                   placeholder="e.g. 5 Team Members Pack"
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Extra Members (Seats) *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Extra Members (Seats) *</label>
                   <input
                     type="number"
                     min={1}
                     value={teamPackForm.members}
                     onChange={(e) => setTeamPackForm({ ...teamPackForm, members: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-semibold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Base Monthly Cost (USD $) *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Base Monthly Cost (USD $) *</label>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-gray-500 font-bold">$</span>
+                    <span className="text-fg-muted-alt font-bold">$</span>
                     <input
                       type="number"
                       step={1}
                       value={teamPackForm.totalPrice}
                       onChange={(e) => setTeamPackForm({ ...teamPackForm, totalPrice: parseFloat(e.target.value) || 0 })}
-                      className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold font-mono"
+                      className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-bold font-mono"
                     />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Badge (Optional)</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Badge (Optional)</label>
                 <input
                   type="text"
                   value={teamPackForm.badge || ""}
                   onChange={(e) => setTeamPackForm({ ...teamPackForm, badge: e.target.value })}
                   placeholder="e.g. Most Popular (Save 10%)"
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                 />
               </div>
 
               {/* Country-wise Pricing Table */}
-              <div className="pt-3 border-t border-gray-200 space-y-3">
+              <div className="pt-3 border-t border-line-alt space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-blue-600" />
+                    <h4 className="text-xs font-bold text-fg-alt flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-primary-fg-600" />
                       <span>Country-wise Pricing</span>
                     </h4>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-fg-muted-alt">
                       Workspaces automatically see pricing in their localized currency
                     </p>
                   </div>
@@ -3620,7 +3620,7 @@ export default function AdminPlans() {
                         e.target.value = "";
                       }
                     }}
-                    className="px-2 py-1 text-xs font-bold border border-blue-300 text-blue-700 rounded-lg bg-blue-50 cursor-pointer"
+                    className="px-2 py-1 text-xs font-bold border border-primary-300 text-primary-fg-700 rounded-lg bg-primary-50 cursor-pointer"
                   >
                     <option value="">+ Add Country</option>
                     {SUPPORTED_COUNTRIES.map((c) => (
@@ -3631,24 +3631,24 @@ export default function AdminPlans() {
                   </select>
                 </div>
 
-                <div className="border border-gray-200 rounded-xl overflow-hidden">
+                <div className="border border-line-alt rounded-xl overflow-hidden">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200">
+                    <thead className="bg-surface-subtle text-fg-tertiary-alt font-semibold border-b border-line-alt">
                       <tr>
                         <th className="p-2.5">Country / Currency</th>
                         <th className="p-2.5">Pack Cost / mo</th>
                         <th className="p-2.5 w-8"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-line-subtle-alt">
                       {(teamPackForm.countryPricing || []).map((cp, idx) => (
                         <tr key={cp.country}>
-                          <td className="p-2.5 font-semibold text-gray-800">
+                          <td className="p-2.5 font-semibold text-fg-soft-alt2">
                             {cp.country} ({cp.currency} {cp.currencySymbol})
                           </td>
                           <td className="p-2.5">
                             <div className="flex items-center gap-1">
-                              <span className="text-gray-500 font-bold">{cp.currencySymbol}</span>
+                              <span className="text-fg-muted-alt font-bold">{cp.currencySymbol}</span>
                               <input
                                 type="number"
                                 min={0}
@@ -3656,7 +3656,7 @@ export default function AdminPlans() {
                                 onChange={(e) =>
                                   handleUpdateTeamPackCountryPrice(idx, parseFloat(e.target.value) || 0)
                                 }
-                                className="w-24 px-2 py-1 bg-white border border-gray-200 rounded text-xs font-semibold font-mono"
+                                className="w-24 px-2 py-1 bg-surface border border-line-alt rounded text-xs font-semibold font-mono"
                               />
                             </div>
                           </td>
@@ -3664,7 +3664,7 @@ export default function AdminPlans() {
                             <button
                               type="button"
                               onClick={() => handleRemoveTeamPackCountryPrice(cp.country)}
-                              className="text-gray-400 hover:text-red-600 p-1 rounded cursor-pointer"
+                              className="text-fg-subtle-alt hover:text-danger-fg-600 p-1 rounded cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>
@@ -3682,25 +3682,25 @@ export default function AdminPlans() {
                     type="checkbox"
                     checked={teamPackForm.isActive}
                     onChange={(e) => setTeamPackForm({ ...teamPackForm, isActive: e.target.checked })}
-                    className="w-4 h-4 text-blue-600 rounded border-gray-300"
+                    className="w-4 h-4 text-primary-fg-600 rounded border-line-strong-alt"
                   />
-                  <span className="text-xs font-bold text-gray-900">Active (Visible in client add seats drawer)</span>
+                  <span className="text-xs font-bold text-fg-alt">Active (Visible in client add seats drawer)</span>
                 </label>
               </div>
             </form>
 
-            <div className="p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-3 shrink-0">
+            <div className="p-4 bg-surface-subtle border-t border-line-alt flex items-center justify-end gap-3 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsTeamPackDrawerOpen(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold hover:bg-gray-100 cursor-pointer"
+                className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-xl text-xs font-semibold hover:bg-surface-muted-alt cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 form="team-form"
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+                className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer"
               >
                 {editingTeamPack ? "Save Pack" : "Create Team Pack"}
               </button>
@@ -3711,19 +3711,19 @@ export default function AdminPlans() {
 
       {/* ── EDIT CREDIT ACTION MODAL (FR-13) ── */}
       {isActionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+          <div className="bg-surface rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-line-subtle-alt pb-3">
               <div>
-                <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Edit Credit Rate for Action
                 </h3>
-                <p className="text-xs text-gray-500">Configure credits deducted per unit event</p>
+                <p className="text-xs text-fg-muted-alt">Configure credits deducted per unit event</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsActionModalOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg cursor-pointer"
+                className="p-1.5 text-fg-subtle-alt hover:text-fg-secondary-alt rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3731,45 +3731,45 @@ export default function AdminPlans() {
 
             <form onSubmit={handleSaveActionSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Action Name</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Action Name</label>
                 <input
                   type="text"
                   required
                   value={actionForm.name}
                   onChange={(e) => setActionForm({ ...actionForm, name: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Credits Deducted</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Credits Deducted</label>
                   <input
                     type="number"
                     min={1}
                     value={actionForm.creditsDeducted}
                     onChange={(e) => setActionForm({ ...actionForm, creditsDeducted: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-900 font-mono"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-bold text-fg-alt font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Unit Basis</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Unit Basis</label>
                   <input
                     type="text"
                     value={actionForm.unitLabel}
                     onChange={(e) => setActionForm({ ...actionForm, unitLabel: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Linked Feature Category</label>
+                <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Linked Feature Category</label>
                 <select
                   value={actionForm.linkedFeature}
                   onChange={(e) => setActionForm({ ...actionForm, linkedFeature: e.target.value as any })}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold"
+                  className="w-full px-3 py-2 bg-surface border border-line-alt rounded-xl text-sm font-semibold"
                 >
                   <option value="Calls">Calls (Voice & Telephony)</option>
                   <option value="SMS">SMS (Two-Way Messaging)</option>
@@ -3779,17 +3779,17 @@ export default function AdminPlans() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-line-subtle-alt">
                 <button
                   type="button"
                   onClick={() => setIsActionModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-xl text-xs font-semibold"
+                  className="px-4 py-2 border border-line-strong-alt text-fg-secondary-alt rounded-xl text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold"
+                  className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold"
                 >
                   Save Rate
                 </button>
@@ -3801,23 +3801,23 @@ export default function AdminPlans() {
 
       {/* ── CREATE / EDIT PLAN CATEGORY DRAWER ── */}
       {isCategoryDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-gray-200 shrink-0 bg-gray-50/70">
+            <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {editingCategory ? `Edit Category: ${editingCategory.name}` : "Create Plan Category"}
                   </h2>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-fg-muted-alt">
                     Configure the plan category name, description, and assign its Admin Scope.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsCategoryDrawerOpen(false)}
-                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl cursor-pointer"
+                  className="p-2 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt rounded-xl cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3828,34 +3828,34 @@ export default function AdminPlans() {
             <form id="category-form" onSubmit={handleSaveCategorySubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Category Name *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Category Name *</label>
                   <input
                     type="text"
                     required
                     value={categoryForm.name}
                     onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
                     placeholder="e.g. AI Scribe, EHR, Fleet Telematics..."
-                    className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2 bg-surface border border-line-alt rounded-xl text-sm font-semibold outline-none focus:border-primary-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Description</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Description</label>
                   <textarea
                     rows={2}
                     value={categoryForm.description}
                     onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
                     placeholder="Summary of this category and what plans under it represent..."
-                    className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2 bg-surface border border-line-alt rounded-xl text-sm outline-none focus:border-primary-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Industry Category *</label>
+                  <label className="block text-xs font-bold text-fg-secondary-alt mb-1">Industry Category *</label>
                   <select
                     value={categoryForm.industryCategory || "Healthcare"}
                     onChange={(e) => setCategoryForm({ ...categoryForm, industryCategory: e.target.value })}
-                    className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-sm font-semibold outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2 bg-surface border border-line-alt rounded-xl text-sm font-semibold outline-none focus:border-primary-500"
                   >
                     {INITIAL_CATEGORIES.map((ind) => (
                       <option key={ind.id} value={ind.name}>
@@ -3866,34 +3866,34 @@ export default function AdminPlans() {
                 </div>
 
                 {/* Active Toggle */}
-                <div className="pt-2 flex items-center justify-between p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl">
+                <div className="pt-2 flex items-center justify-between p-3.5 bg-surface-subtle border border-line/80 rounded-xl">
                   <div>
-                    <span className="text-xs font-bold text-slate-800 block">Active Status</span>
-                    <span className="text-[11px] text-slate-500">Allow plans to use this category</span>
+                    <span className="text-xs font-bold text-fg-soft block">Active Status</span>
+                    <span className="text-[11px] text-fg-muted">Allow plans to use this category</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={categoryForm.isActive}
                     onChange={(e) => setCategoryForm({ ...categoryForm, isActive: e.target.checked })}
-                    className="w-4 h-4 rounded text-blue-600 border-gray-300 cursor-pointer"
+                    className="w-4 h-4 rounded text-primary-fg-600 border-line-strong-alt cursor-pointer"
                   />
                 </div>
               </div>
             </form>
 
             {/* Drawer Footer */}
-            <div className="p-4 border-t border-gray-200 shrink-0 bg-white flex items-center justify-end gap-3">
+            <div className="p-4 border-t border-line-alt shrink-0 bg-surface flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setIsCategoryDrawerOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 form="category-form"
-                className="px-5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-5 py-2 text-xs font-semibold text-fg-on-emphasis bg-emphasis hover:bg-emphasis-soft rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Save Category</span>

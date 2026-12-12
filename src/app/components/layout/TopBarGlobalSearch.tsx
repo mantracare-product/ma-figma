@@ -164,11 +164,11 @@ export default function TopBarGlobalSearch() {
       <div
         className={`flex items-center gap-2 h-8 w-44 sm:w-56 md:w-64 rounded-full border px-3 transition-all ${
           isOpen
-            ? "bg-white border-[#1456f0] ring-2 ring-blue-500/15 shadow-xs"
-            : "bg-slate-50/90 hover:bg-slate-100/80 border-slate-200/90"
+            ? "bg-surface border-brand ring-2 ring-primary-500/15 shadow-xs"
+            : "bg-surface-subtle/90 hover:bg-surface-muted/80 border-line/90"
         }`}
       >
-        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
         <input
           ref={inputRef}
           type="text"
@@ -199,7 +199,7 @@ export default function TopBarGlobalSearch() {
             }
           }}
           placeholder="Search pages, tabs..."
-          className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 outline-none min-w-0"
+          className="w-full bg-transparent text-xs text-fg-soft placeholder:text-fg-subtle outline-none min-w-0"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
         {query ? (
@@ -209,13 +209,13 @@ export default function TopBarGlobalSearch() {
               setQuery("");
               inputRef.current?.focus();
             }}
-            className="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+            className="text-fg-subtle hover:text-fg-secondary cursor-pointer shrink-0"
             aria-label="Clear search"
           >
             <X className="w-3 h-3" />
           </button>
         ) : (
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-medium text-slate-400 shrink-0">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-line text-[10px] font-medium text-fg-subtle shrink-0">
             Ctrl K
           </kbd>
         )}
@@ -223,18 +223,18 @@ export default function TopBarGlobalSearch() {
 
       {/* Results Popover (only when user types a search query) */}
       {isOpen && query.trim().length > 0 && (
-        <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-[120] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-2xl bg-surface border border-line shadow-xl py-1.5 z-[120] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="px-3 py-1.5 border-b border-line-subtle flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
               {query.trim() ? "Matching Pages & Tabs" : "Quick Jump"}
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-fg-subtle">
               {results.length} {results.length === 1 ? "result" : "results"}
             </span>
           </div>
 
           {results.length === 0 ? (
-            <div className="px-4 py-6 text-center text-xs text-slate-400">
+            <div className="px-4 py-6 text-center text-xs text-fg-subtle">
               No matching pages or tabs for &ldquo;{query}&rdquo;
             </div>
           ) : (
@@ -249,25 +249,25 @@ export default function TopBarGlobalSearch() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => handleSelect(item)}
                     className={`w-full px-3 py-2 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer ${
-                      isSelected ? "bg-blue-50/80 text-[#1456f0]" : "hover:bg-slate-50 text-slate-700"
+                      isSelected ? "bg-primary-50/80 text-brand-fg" : "hover:bg-surface-subtle text-fg-secondary"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                           isSelected
-                            ? "bg-[#1456f0] text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-brand text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold truncate">{item.label}</p>
-                        <p className="text-[10px] text-slate-400 truncate">{item.path}</p>
+                        <p className="text-[10px] text-fg-subtle truncate">{item.path}</p>
                       </div>
                     </div>
-                    <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium shrink-0">
+                    <span className="px-1.5 py-0.5 rounded-md bg-surface-muted text-fg-muted text-[10px] font-medium shrink-0">
                       {item.category}
                     </span>
                   </button>

@@ -553,29 +553,29 @@ export default function NoteTemplateBuilderDrawer({
 
   return createPortal(
     <div
-      className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] flex justify-end transition-opacity"
+      className="fixed inset-0 bg-emphasis/45 backdrop-blur-[2px] flex justify-end transition-opacity"
       style={{ zIndex }}
       onClick={onClose}
     >
       <div
-        className="w-full md:w-[76vw] md:min-w-[820px] md:max-w-[1260px] h-full bg-[#F8FAFC] shadow-2xl border-l border-[#E2E8F0] flex flex-col overflow-hidden"
+        data-drawer-panel className="w-full md:w-[76vw] md:min-w-[820px] md:max-w-[1260px] h-full bg-surface-subtle shadow-2xl border-l border-line flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── TOP HEADER BAR (FormBuilder style) ── */}
-        <div className="h-[64px] shrink-0 bg-white border-b border-[#E2E8F0] px-5 flex items-center justify-between gap-4">
+        <div className="h-[64px] shrink-0 bg-surface border-b border-line px-5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Note Template Name..."
-              className="text-base font-bold text-[#0F172A] bg-transparent border border-transparent hover:border-[#E2E8F0] focus:border-[#2563EB] focus:bg-white rounded-lg px-2.5 py-1 focus:outline-none min-w-[200px] max-w-[320px] truncate transition-colors"
+              className="text-base font-bold text-fg bg-transparent border border-transparent hover:border-line focus:border-primary-600-alt focus:bg-surface rounded-lg px-2.5 py-1 focus:outline-none min-w-[200px] max-w-[320px] truncate transition-colors"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             />
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-semibold text-slate-600 shrink-0">
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-surface-muted text-[11px] font-semibold text-fg-tertiary shrink-0">
               {shortName.trim() || "NOTE"}
             </span>
-            <span className="hidden md:inline text-xs text-slate-400 shrink-0">
+            <span className="hidden md:inline text-xs text-fg-subtle shrink-0">
               {sections.length} {sections.length === 1 ? "block" : "blocks"}
               {includeVitals ? " · Vitals included" : ""}
             </span>
@@ -590,8 +590,8 @@ export default function NoteTemplateBuilderDrawer({
               }}
               className={`h-9 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
                 sidebarTab === "template" && !selectedSection
-                  ? "border-[#2563EB] bg-blue-50 text-[#2563EB]"
-                  : "border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-primary-600-alt bg-primary-50 text-primary-fg-600-alt"
+                  : "border-line bg-surface text-fg-secondary hover:bg-surface-subtle"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
@@ -604,7 +604,7 @@ export default function NoteTemplateBuilderDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-3.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="h-9 px-3.5 rounded-lg border border-line bg-surface text-xs font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               Cancel
@@ -613,7 +613,7 @@ export default function NoteTemplateBuilderDrawer({
             <button
               type="button"
               onClick={handleSave}
-              className="h-9 px-4 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+              className="h-9 px-4 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               <Check className="w-3.5 h-3.5" />
@@ -623,7 +623,7 @@ export default function NoteTemplateBuilderDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
               title="Close"
             >
               <X className="w-4 h-4" />
@@ -637,7 +637,7 @@ export default function NoteTemplateBuilderDrawer({
           <div className="flex-1 min-w-0 h-full overflow-y-auto pr-1">
             <div className="max-w-3xl mx-auto space-y-4 pb-8">
               {/* Template Banner Card on Canvas */}
-              <div className="bg-white rounded-xl border border-[#E2E8F0] p-5 shadow-2xs">
+              <div className="bg-surface rounded-xl border border-line p-5 shadow-2xs">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -646,13 +646,13 @@ export default function NoteTemplateBuilderDrawer({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Untitled Note Template"
-                        className="flex-1 min-w-[200px] text-lg font-bold text-[#0F172A] bg-transparent border-b border-transparent hover:border-slate-200 focus:border-[#2563EB] focus:outline-none py-0.5 transition-colors"
+                        className="flex-1 min-w-[200px] text-lg font-bold text-fg bg-transparent border-b border-transparent hover:border-line focus:border-primary-600-alt focus:outline-none py-0.5 transition-colors"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       />
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200/70 text-slate-600 border border-transparent focus:border-[#2563EB] focus:outline-none cursor-pointer shrink-0 transition-colors"
+                        className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-surface-muted hover:bg-surface-strong/70 text-fg-tertiary border border-transparent focus:border-primary-600-alt focus:outline-none cursor-pointer shrink-0 transition-colors"
                       >
                         {NOTE_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -666,7 +666,7 @@ export default function NoteTemplateBuilderDrawer({
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Add a brief description for clinicians using this template..."
-                      className="w-full text-xs text-slate-500 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-[#2563EB] focus:outline-none py-0.5"
+                      className="w-full text-xs text-fg-muted bg-transparent border-b border-transparent hover:border-line focus:border-primary-600-alt focus:outline-none py-0.5"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
                   </div>
@@ -681,16 +681,16 @@ export default function NoteTemplateBuilderDrawer({
                 }}
                 onDragLeave={() => setIsCanvasDropActive(false)}
                 onDrop={handleCanvasDrop}
-                className={`border-2 border-dashed rounded-xl p-4 bg-white transition-colors min-h-[340px] space-y-3 ${
-                  isCanvasDropActive ? "border-[#2563EB] bg-blue-50/30" : "border-gray-300"
+                className={`border-2 border-dashed rounded-xl p-4 bg-surface transition-colors min-h-[340px] space-y-3 ${
+                  isCanvasDropActive ? "border-primary-600-alt bg-primary-50/30" : "border-line-strong-alt"
                 }`}
               >
                 {sections.length === 0 ? (
                   <div className="h-[280px] flex flex-col items-center justify-center text-center px-6">
-                    <p className="text-sm font-medium text-slate-600" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <p className="text-sm font-medium text-fg-tertiary" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Your note template canvas is empty
                     </p>
-                    <p className="text-xs text-slate-400 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <p className="text-xs text-fg-subtle mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Click or drag elements from the right panel to add sections
                     </p>
                   </div>
@@ -733,16 +733,16 @@ export default function NoteTemplateBuilderDrawer({
 
                 {/* Optional Vitals Preview Card inside Canvas */}
                 {includeVitals && (
-                  <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50/70 flex items-center justify-between gap-3">
+                  <div className="border border-line rounded-lg p-3.5 bg-surface-subtle/70 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-md bg-white border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+                      <div className="w-7 h-7 rounded-md bg-surface border border-line flex items-center justify-center text-fg-tertiary shrink-0">
                         <Activity className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-800">
+                        <p className="text-xs font-semibold text-fg-soft">
                           Vitals Strip Enabled
                         </p>
-                        <p className="text-[11px] text-slate-500 truncate">
+                        <p className="text-[11px] text-fg-muted truncate">
                           Captures BP, Heart Rate, Temp, SpO2, and Pain (0–10) in Session Note drawer
                         </p>
                       </div>
@@ -750,7 +750,7 @@ export default function NoteTemplateBuilderDrawer({
                     <button
                       type="button"
                       onClick={() => setIncludeVitals(false)}
-                      className="text-[11px] font-medium text-slate-500 hover:text-red-600 px-2 py-1 rounded hover:bg-white cursor-pointer shrink-0"
+                      className="text-[11px] font-medium text-fg-muted hover:text-danger-fg-600 px-2 py-1 rounded hover:bg-surface cursor-pointer shrink-0"
                     >
                       Remove
                     </button>
@@ -761,26 +761,26 @@ export default function NoteTemplateBuilderDrawer({
           </div>
 
           {/* RIGHT: FIXED 320px SIDEBAR (Exact FormBuilder right panel) */}
-          <div className="w-[320px] shrink-0 h-full bg-white border border-[#E2E8F0] rounded-xl shadow-2xs flex flex-col overflow-hidden">
+          <div className="w-[320px] shrink-0 h-full bg-surface border border-line rounded-xl shadow-2xs flex flex-col overflow-hidden">
             {selectedSection ? (
               /* ── FIELD PROPERTIES INSPECTOR ── */
               <div className="flex flex-col h-full">
-                <div className="shrink-0 p-3.5 border-b border-[#E2E8F0] bg-slate-50/70 flex items-center justify-between">
+                <div className="shrink-0 p-3.5 border-b border-line bg-surface-subtle/70 flex items-center justify-between">
                   <div className="min-w-0 pr-2">
                     <h3
-                      className="text-xs font-bold text-[#0F172A] truncate"
+                      className="text-xs font-bold text-fg truncate"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       {selectedSection.label || "Untitled Section"}
                     </h3>
-                    <span className="text-[10px] font-mono text-slate-500 uppercase">
+                    <span className="text-[10px] font-mono text-fg-muted uppercase">
                       {selectedSection.inputType || "textarea"} properties
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedKey(null)}
-                    className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition-colors cursor-pointer shrink-0"
+                    className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 rounded-md transition-colors cursor-pointer shrink-0"
                     title="Close Properties"
                   >
                     <X className="w-4 h-4" />
@@ -791,7 +791,7 @@ export default function NoteTemplateBuilderDrawer({
                   {/* Label */}
                   <div>
                     <label
-                      className="block text-xs font-medium text-[#64748B] mb-1.5"
+                      className="block text-xs font-medium text-fg-muted-alt2 mb-1.5"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Section Label
@@ -800,7 +800,7 @@ export default function NoteTemplateBuilderDrawer({
                       type="text"
                       value={selectedSection.label}
                       onChange={(e) => updateSelectedSection({ label: e.target.value })}
-                      className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB]"
+                      className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20 focus:border-primary-600-alt"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
                   </div>
@@ -808,7 +808,7 @@ export default function NoteTemplateBuilderDrawer({
                   {/* Block Input Type */}
                   <div>
                     <label
-                      className="block text-xs font-medium text-[#64748B] mb-1.5"
+                      className="block text-xs font-medium text-fg-muted-alt2 mb-1.5"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Field Type
@@ -828,7 +828,7 @@ export default function NoteTemplateBuilderDrawer({
                           rows: nextType === "textarea" ? selectedSection.rows || 4 : undefined,
                         });
                       }}
-                      className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                      className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <option value="textarea">Long Text / Narrative</option>
@@ -843,7 +843,7 @@ export default function NoteTemplateBuilderDrawer({
                   {selectedSection.inputType !== "checkbox" && selectedSection.inputType !== "yes_no" && (
                     <div>
                       <label
-                        className="block text-xs font-medium text-[#64748B] mb-1.5"
+                        className="block text-xs font-medium text-fg-muted-alt2 mb-1.5"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Placeholder
@@ -852,7 +852,7 @@ export default function NoteTemplateBuilderDrawer({
                         type="text"
                         value={selectedSection.placeholder}
                         onChange={(e) => updateSelectedSection({ placeholder: e.target.value })}
-                        className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                        className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
@@ -861,10 +861,10 @@ export default function NoteTemplateBuilderDrawer({
                   {/* Options Editor for select / checkbox */}
                   {(selectedSection.inputType === "select" ||
                     selectedSection.inputType === "checkbox") && (
-                    <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <div className="pt-2 border-t border-line-subtle space-y-2">
                       <div className="flex items-center justify-between">
                         <label
-                          className="text-xs font-medium text-[#64748B]"
+                          className="text-xs font-medium text-fg-muted-alt2"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           Options
@@ -879,7 +879,7 @@ export default function NoteTemplateBuilderDrawer({
                               ],
                             })
                           }
-                          className="text-xs font-medium text-[#2563EB] hover:underline flex items-center gap-0.5 cursor-pointer"
+                          className="text-xs font-medium text-primary-fg-600-alt hover:underline flex items-center gap-0.5 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" /> Add
                         </button>
@@ -895,7 +895,7 @@ export default function NoteTemplateBuilderDrawer({
                                 next[idx] = e.target.value;
                                 updateSelectedSection({ options: next });
                               }}
-                              className="flex-1 px-2.5 py-1.5 border border-[#E2E8F0] rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                              className="flex-1 px-2.5 py-1.5 border border-line rounded-md text-xs focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                             />
                             <button
                               type="button"
@@ -903,7 +903,7 @@ export default function NoteTemplateBuilderDrawer({
                                 const next = (selectedSection.options || []).filter((_, i) => i !== idx);
                                 updateSelectedSection({ options: next });
                               }}
-                              className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-danger-fg-600 rounded cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -917,7 +917,7 @@ export default function NoteTemplateBuilderDrawer({
                   {(selectedSection.inputType || "textarea") === "textarea" && (
                     <div>
                       <label
-                        className="block text-xs font-medium text-[#64748B] mb-1.5"
+                        className="block text-xs font-medium text-fg-muted-alt2 mb-1.5"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Editor Height (Rows)
@@ -925,7 +925,7 @@ export default function NoteTemplateBuilderDrawer({
                       <select
                         value={selectedSection.rows || 4}
                         onChange={(e) => updateSelectedSection({ rows: Number(e.target.value) })}
-                        className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                        className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                       >
                         <option value={2}>Compact (2 rows)</option>
                         <option value={3}>Standard (3 rows)</option>
@@ -936,15 +936,15 @@ export default function NoteTemplateBuilderDrawer({
                   )}
 
                   {/* Required Toggle */}
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between pt-2 border-t border-line-subtle">
                     <div>
                       <span
-                        className="block text-xs font-medium text-[#0F172A]"
+                        className="block text-xs font-medium text-fg"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Required to Sign
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-fg-subtle">
                         Clinician must fill before locking
                       </span>
                     </div>
@@ -954,11 +954,11 @@ export default function NoteTemplateBuilderDrawer({
                         updateSelectedSection({ required: !selectedSection.required })
                       }
                       className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-                        selectedSection.required ? "bg-[#0F172A]" : "bg-slate-200"
+                        selectedSection.required ? "bg-emphasis" : "bg-surface-strong"
                       }`}
                     >
                       <span
-                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
                           selectedSection.required ? "translate-x-5" : "translate-x-0.5"
                         }`}
                       />
@@ -966,9 +966,9 @@ export default function NoteTemplateBuilderDrawer({
                   </div>
 
                   {/* AI Scribe Mapping Hint */}
-                  <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                      <Sparkles className="w-3.5 h-3.5 text-slate-500" />
+                  <div className="pt-2 border-t border-line-subtle space-y-1.5">
+                    <label className="flex items-center gap-1.5 text-xs font-medium text-fg-muted-alt2">
+                      <Sparkles className="w-3.5 h-3.5 text-fg-muted" />
                       <span>AI Scribe Auto-Fill Hint</span>
                     </label>
                     <textarea
@@ -976,31 +976,31 @@ export default function NoteTemplateBuilderDrawer({
                       onChange={(e) => updateSelectedSection({ scribeHint: e.target.value })}
                       rows={2}
                       placeholder="Describe what AI Scribe should extract into this section..."
-                      className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 resize-none"
+                      className="w-full px-2.5 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20 resize-none"
                     />
                   </div>
 
                   {/* Conditional Logic Summary */}
-                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                  <div className="pt-2 border-t border-line-subtle space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
-                        <Zap className="w-3.5 h-3.5 text-amber-500" />
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-fg-muted-alt2">
+                        <Zap className="w-3.5 h-3.5 text-warning-fg-500" />
                         <span>Conditional Logic</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => openConditionalModal(selectedSection.key)}
-                        className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-primary-fg-600-alt hover:underline cursor-pointer"
                       >
                         {selectedSection.conditionalRule ? "Edit Rule" : "Add Rule"}
                       </button>
                     </div>
                     {selectedSection.conditionalRule ? (
-                      <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-900">
+                      <div className="p-2.5 rounded-lg bg-warning-50/70 border border-warning-200/80 text-[11px] text-warning-fg-900">
                         {formatConditionSummary(selectedSection.conditionalRule, sections)}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-fg-subtle">
                         Always visible unless a condition is configured.
                       </p>
                     )}
@@ -1008,11 +1008,11 @@ export default function NoteTemplateBuilderDrawer({
                 </div>
 
                 {/* Pinned Done Footer */}
-                <div className="shrink-0 p-3 border-t border-[#E2E8F0] bg-white">
+                <div className="shrink-0 p-3 border-t border-line bg-surface">
                   <button
                     type="button"
                     onClick={() => setSelectedKey(null)}
-                    className="w-full h-10 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-lg transition-colors text-[13px] font-medium flex items-center justify-center cursor-pointer shadow-2xs"
+                    className="w-full h-10 bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis rounded-lg transition-colors text-[13px] font-medium flex items-center justify-center cursor-pointer shadow-2xs"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     Done
@@ -1023,14 +1023,14 @@ export default function NoteTemplateBuilderDrawer({
               /* ── ELEMENTS PALETTE & TEMPLATE SETTINGS ── */
               <div className="flex flex-col h-full">
                 {/* Sidebar Sub-Tabs */}
-                <div className="shrink-0 grid grid-cols-2 border-b border-[#E2E8F0] bg-slate-50/70 p-1 gap-1">
+                <div className="shrink-0 grid grid-cols-2 border-b border-line bg-surface-subtle/70 p-1 gap-1">
                   <button
                     type="button"
                     onClick={() => setSidebarTab("elements")}
                     className={`py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                       sidebarTab === "elements"
-                        ? "bg-white text-[#0F172A] shadow-2xs"
-                        : "text-slate-500 hover:text-slate-800"
+                        ? "bg-surface text-fg shadow-2xs"
+                        : "text-fg-muted hover:text-fg-soft"
                     }`}
                   >
                     Elements
@@ -1040,8 +1040,8 @@ export default function NoteTemplateBuilderDrawer({
                     onClick={() => setSidebarTab("template")}
                     className={`py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                       sidebarTab === "template"
-                        ? "bg-white text-[#0F172A] shadow-2xs"
-                        : "text-slate-500 hover:text-slate-800"
+                        ? "bg-surface text-fg shadow-2xs"
+                        : "text-fg-muted hover:text-fg-soft"
                     }`}
                   >
                     {isAdmin ? "Details & Rules" : "Template Details"}
@@ -1052,13 +1052,13 @@ export default function NoteTemplateBuilderDrawer({
                   <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-5">
                     <div>
                       <h3
-                        className="text-xs font-bold text-[#0F172A]"
+                        className="text-xs font-bold text-fg"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         Note Elements
                       </h3>
                       <p
-                        className="text-[11px] text-[#64748B] mt-0.5"
+                        className="text-[11px] text-fg-muted-alt2 mt-0.5"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Click or drag elements to canvas
@@ -1075,13 +1075,13 @@ export default function NoteTemplateBuilderDrawer({
                               setDraggedFieldKey(null);
                             }}
                             onClick={() => addSectionFromType(item.inputType)}
-                            className="group flex flex-col items-center gap-1.5 p-2.5 bg-white border border-[#E2E8F0] rounded-lg hover:border-[#2563EB] hover:shadow-2xs hover:bg-blue-50/20 transition-all cursor-grab active:cursor-grabbing text-center"
+                            className="group flex flex-col items-center gap-1.5 p-2.5 bg-surface border border-line rounded-lg hover:border-primary-600-alt hover:shadow-2xs hover:bg-primary-50/20 transition-all cursor-grab active:cursor-grabbing text-center"
                           >
-                            <div className="w-6 h-6 rounded bg-slate-50 flex items-center justify-center text-[#64748B] group-hover:bg-blue-100 group-hover:text-[#2563EB] transition-colors">
+                            <div className="w-6 h-6 rounded bg-surface-subtle flex items-center justify-center text-fg-muted-alt2 group-hover:bg-primary-100 group-hover:text-primary-fg-600-alt transition-colors">
                               <item.icon className="w-3.5 h-3.5" />
                             </div>
                             <span
-                              className="text-[11px] font-medium leading-tight truncate w-full text-[#0F172A]"
+                              className="text-[11px] font-medium leading-tight truncate w-full text-fg"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               {item.label}
@@ -1095,21 +1095,21 @@ export default function NoteTemplateBuilderDrawer({
                           onClick={() => setIncludeVitals((v) => !v)}
                           className={`group flex flex-col items-center gap-1.5 p-2.5 border rounded-lg transition-all cursor-pointer text-center ${
                             includeVitals
-                              ? "border-[#2563EB] bg-blue-50/40"
-                              : "border-[#E2E8F0] bg-white hover:border-[#2563EB] hover:bg-blue-50/20"
+                              ? "border-primary-600-alt bg-primary-50/40"
+                              : "border-line bg-surface hover:border-primary-600-alt hover:bg-primary-50/20"
                           }`}
                         >
                           <div
                             className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${
                               includeVitals
-                                ? "bg-blue-100 text-[#2563EB]"
-                                : "bg-slate-50 text-[#64748B] group-hover:bg-blue-100 group-hover:text-[#2563EB]"
+                                ? "bg-primary-100 text-primary-fg-600-alt"
+                                : "bg-surface-subtle text-fg-muted-alt2 group-hover:bg-primary-100 group-hover:text-primary-fg-600-alt"
                             }`}
                           >
                             <Activity className="w-3.5 h-3.5" />
                           </div>
                           <span
-                            className="text-[11px] font-medium leading-tight truncate w-full text-[#0F172A]"
+                            className="text-[11px] font-medium leading-tight truncate w-full text-fg"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {includeVitals ? "Vitals: On" : "Vitals Strip"}
@@ -1119,9 +1119,9 @@ export default function NoteTemplateBuilderDrawer({
                     </div>
 
                     {/* Quick Clinical Section Presets (analogous to Existing Fields) */}
-                    <div className="pt-4 border-t border-[#E2E8F0] space-y-2">
+                    <div className="pt-4 border-t border-line space-y-2">
                       <span
-                        className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]"
+                        className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-muted-alt2"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         QUICK SECTION PRESETS
@@ -1132,9 +1132,9 @@ export default function NoteTemplateBuilderDrawer({
                             key={preset.label}
                             type="button"
                             onClick={() => addSectionFromPreset(preset)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#E2E8F0] bg-slate-50/80 hover:bg-blue-50/50 hover:border-[#2563EB] text-[11px] font-medium text-slate-700 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-line bg-surface-subtle/80 hover:bg-primary-50/50 hover:border-primary-600-alt text-[11px] font-medium text-fg-secondary transition-colors cursor-pointer"
                           >
-                            <Plus className="w-3 h-3 text-slate-400" />
+                            <Plus className="w-3 h-3 text-fg-subtle" />
                             <span>{preset.label}</span>
                           </button>
                         ))}
@@ -1144,7 +1144,7 @@ export default function NoteTemplateBuilderDrawer({
                 ) : (
                   <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#64748B] mb-1.5">
+                      <label className="block text-xs font-medium text-fg-muted-alt2 mb-1.5">
                         Short Badge
                       </label>
                       <input
@@ -1152,18 +1152,18 @@ export default function NoteTemplateBuilderDrawer({
                         value={shortName}
                         onChange={(e) => setShortName(e.target.value)}
                         placeholder="e.g. SOAP, PT, ORTHO"
-                        className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                        className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#64748B] mb-1.5">
+                      <label className="block text-xs font-medium text-fg-muted-alt2 mb-1.5">
                         Category
                       </label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                        className="w-full px-2.5 py-1.5 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                       >
                         {NOTE_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -1174,7 +1174,7 @@ export default function NoteTemplateBuilderDrawer({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#64748B] mb-1.5">
+                      <label className="block text-xs font-medium text-fg-muted-alt2 mb-1.5">
                         Description
                       </label>
                       <textarea
@@ -1182,16 +1182,16 @@ export default function NoteTemplateBuilderDrawer({
                         onChange={(e) => setDescription(e.target.value)}
                         rows={3}
                         placeholder="When clinicians should use this template..."
-                        className="w-full px-2.5 py-1.5 border border-[#E2E8F0] rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 resize-none"
+                        className="w-full px-2.5 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20 resize-none"
                       />
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                    <div className="flex items-center justify-between pt-2 border-t border-line-subtle">
                       <div>
-                        <span className="block text-xs font-medium text-[#0F172A]">
+                        <span className="block text-xs font-medium text-fg">
                           Include Vitals Strip
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-fg-subtle">
                           Show BP, HR, Temp, SpO2, Pain fields
                         </span>
                       </div>
@@ -1199,11 +1199,11 @@ export default function NoteTemplateBuilderDrawer({
                         type="button"
                         onClick={() => setIncludeVitals((v) => !v)}
                         className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors cursor-pointer ${
-                          includeVitals ? "bg-[#0F172A]" : "bg-slate-200"
+                          includeVitals ? "bg-emphasis" : "bg-surface-strong"
                         }`}
                       >
                         <span
-                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-surface transition-transform ${
                             includeVitals ? "translate-x-5" : "translate-x-0.5"
                           }`}
                         />
@@ -1211,7 +1211,7 @@ export default function NoteTemplateBuilderDrawer({
                     </div>
 
                     {isAdmin && (
-                      <div className="pt-3 border-t border-slate-200">
+                      <div className="pt-3 border-t border-line">
                         <AdminScopingRulesEditor
                           rules={scopingRules}
                           onChange={setScopingRules}
@@ -1231,7 +1231,7 @@ export default function NoteTemplateBuilderDrawer({
       {/* ── CONDITIONAL LOGIC RULE MODAL ── */}
       {conditionalTargetSection && (
         <div
-          className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-emphasis/50 flex items-center justify-center p-4"
           style={{ zIndex: zIndex + 20 }}
           onClick={(e) => {
             e.stopPropagation();
@@ -1239,20 +1239,20 @@ export default function NoteTemplateBuilderDrawer({
           }}
         >
           <div
-            className="w-full max-w-md bg-white rounded-xl border border-[#E2E8F0] shadow-2xl overflow-hidden"
+            className="w-full max-w-md bg-surface rounded-xl border border-line shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between bg-slate-50/70">
+            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between bg-surface-subtle/70">
               <div className="flex items-center gap-2 min-w-0">
-                <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+                <Zap className="w-4 h-4 text-warning-fg-500 shrink-0" />
                 <div className="min-w-0">
                   <h4
-                    className="text-sm font-bold text-[#0F172A] truncate"
+                    className="text-sm font-bold text-fg truncate"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     Conditional Visibility
                   </h4>
-                  <p className="text-[11px] text-slate-500 truncate">
+                  <p className="text-[11px] text-fg-muted truncate">
                     Block: {conditionalTargetSection.label || "Untitled Section"}
                   </p>
                 </div>
@@ -1260,19 +1260,19 @@ export default function NoteTemplateBuilderDrawer({
               <button
                 type="button"
                 onClick={() => setConditionalModalKey(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md cursor-pointer"
+                className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 rounded-md cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-5 space-y-4">
-              <p className="text-xs text-slate-500">
-                Show <span className="font-semibold text-slate-800">{conditionalTargetSection.label}</span> in notes only when:
+              <p className="text-xs text-fg-muted">
+                Show <span className="font-semibold text-fg-soft">{conditionalTargetSection.label}</span> in notes only when:
               </p>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#64748B]">
+                <label className="block text-xs font-medium text-fg-muted-alt2">
                   Trigger Block
                 </label>
                 <select
@@ -1281,7 +1281,7 @@ export default function NoteTemplateBuilderDrawer({
                     setCondDependsOn(e.target.value);
                     setCondValue("");
                   }}
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                 >
                   {triggerCandidates.map((sec) => (
                     <option key={sec.key} value={sec.key}>
@@ -1292,7 +1292,7 @@ export default function NoteTemplateBuilderDrawer({
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-[#64748B]">
+                <label className="block text-xs font-medium text-fg-muted-alt2">
                   Condition
                 </label>
                 <select
@@ -1300,7 +1300,7 @@ export default function NoteTemplateBuilderDrawer({
                   onChange={(e) =>
                     setCondOperator(e.target.value as NoteSectionCondition["operator"])
                   }
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                 >
                   <option value="equals">Equals</option>
                   <option value="not_equals">Does not equal</option>
@@ -1311,7 +1311,7 @@ export default function NoteTemplateBuilderDrawer({
 
               {condOperator !== "is_filled" && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-[#64748B]">
+                  <label className="block text-xs font-medium text-fg-muted-alt2">
                     Expected Value
                   </label>
                   {selectedTriggerSection?.inputType === "yes_no" ? (
@@ -1323,8 +1323,8 @@ export default function NoteTemplateBuilderDrawer({
                           onClick={() => setCondValue(opt)}
                           className={`flex-1 py-2 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                             condValue === opt
-                              ? "bg-[#0F172A] text-white border-[#0F172A]"
-                              : "bg-white text-slate-700 border-[#E2E8F0] hover:bg-slate-50"
+                              ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                              : "bg-surface text-fg-secondary border-line hover:bg-surface-subtle"
                           }`}
                         >
                           {opt}
@@ -1337,7 +1337,7 @@ export default function NoteTemplateBuilderDrawer({
                     <select
                       value={condValue}
                       onChange={(e) => setCondValue(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                      className="w-full px-3 py-2 border border-line rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                     >
                       <option value="">Choose option...</option>
                       {(selectedTriggerSection.options || []).map((opt) => (
@@ -1352,19 +1352,19 @@ export default function NoteTemplateBuilderDrawer({
                       value={condValue}
                       onChange={(e) => setCondValue(e.target.value)}
                       placeholder="Enter expected value..."
-                      className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+                      className="w-full px-3 py-2 border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-600-alt/20"
                     />
                   )}
                 </div>
               )}
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[#E2E8F0] bg-slate-50/70 flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 border-t border-line bg-surface-subtle/70 flex items-center justify-between gap-2">
               {conditionalTargetSection.conditionalRule ? (
                 <button
                   type="button"
                   onClick={handleClearConditionalRule}
-                  className="text-xs font-medium text-red-600 hover:underline cursor-pointer"
+                  className="text-xs font-medium text-danger-fg-600 hover:underline cursor-pointer"
                 >
                   Remove Rule
                 </button>
@@ -1375,14 +1375,14 @@ export default function NoteTemplateBuilderDrawer({
                 <button
                   type="button"
                   onClick={() => setConditionalModalKey(null)}
-                  className="h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="h-8 px-3 rounded-lg border border-line bg-surface text-xs font-medium text-fg-secondary hover:bg-surface-subtle cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveConditionalRule}
-                  className="h-8 px-3.5 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+                  className="h-8 px-3.5 rounded-lg bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer"
                 >
                   Save Rule
                 </button>

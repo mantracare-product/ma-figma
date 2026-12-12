@@ -138,7 +138,7 @@ export default function VerifyNumberModal({
       onClick={onClose}
     >
       <div
-        className="bg-white relative"
+        className="bg-surface relative"
         style={{
           width: "800px",
           maxWidth: "90vw",
@@ -150,7 +150,7 @@ export default function VerifyNumberModal({
       >
         {/* Header */}
         <div
-          className="sticky top-0 bg-white z-10"
+          className="sticky top-0 bg-surface z-10"
           style={{
             padding: "24px 24px 16px",
             borderBottom: "1px solid #E5E7EB",
@@ -161,7 +161,7 @@ export default function VerifyNumberModal({
               style={{
                 fontSize: "20px",
                 fontWeight: "bold",
-                color: "#111827",
+                color: "var(--fg-alt)",
               }}
             >
               Verify Phone Number
@@ -169,13 +169,13 @@ export default function VerifyNumberModal({
             <button
               onClick={onClose}
               className="hover:opacity-70 transition-opacity"
-              style={{ color: "#6B7280" }}
+              style={{ color: "var(--fg-muted-alt4)" }}
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div style={{ fontSize: "14px", color: "#6B7280", marginBottom: "20px" }}>
+          <div style={{ fontSize: "14px", color: "var(--fg-muted-alt4)", marginBottom: "20px" }}>
             {phoneNumber}
           </div>
 
@@ -190,7 +190,7 @@ export default function VerifyNumberModal({
                       width: "32px",
                       height: "32px",
                       borderRadius: "50%",
-                      backgroundColor: step.number <= currentStep ? "#4F8EF7" : "#E5E7EB",
+                      backgroundColor: step.number <= currentStep ? "var(--link-alt)" : "#E5E7EB",
                       color: step.number <= currentStep ? "#FFFFFF" : "#6B7280",
                       fontWeight: "bold",
                       fontSize: "14px",
@@ -206,7 +206,7 @@ export default function VerifyNumberModal({
                   <div
                     style={{
                       fontSize: "11px",
-                      color: step.number === currentStep ? "#4F8EF7" : "#6B7280",
+                      color: step.number === currentStep ? "var(--link-alt)" : "#6B7280",
                       fontWeight: step.number === currentStep ? "600" : "400",
                       textAlign: "center",
                       whiteSpace: "nowrap",
@@ -220,7 +220,7 @@ export default function VerifyNumberModal({
                     style={{
                       flex: 1,
                       height: "2px",
-                      backgroundColor: step.number < currentStep ? "#4F8EF7" : "#E5E7EB",
+                      backgroundColor: step.number < currentStep ? "var(--link-alt)" : "#E5E7EB",
                       marginBottom: "30px",
                       marginLeft: "4px",
                       marginRight: "4px",
@@ -235,14 +235,14 @@ export default function VerifyNumberModal({
           <div
             className="flex items-start gap-3"
             style={{
-              backgroundColor: "#EFF6FF",
+              backgroundColor: "var(--primary-50)",
               border: "1px solid #BFDBFE",
               borderRadius: "8px",
               padding: "12px",
             }}
           >
-            <Info className="w-4 h-4" style={{ color: "#4F8EF7", flexShrink: 0, marginTop: "2px" }} />
-            <p style={{ fontSize: "13px", color: "#374151", lineHeight: "1.5" }}>
+            <Info className="w-4 h-4" style={{ color: "var(--link-alt)", flexShrink: 0, marginTop: "2px" }} />
+            <p style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", lineHeight: "1.5" }}>
               🇺🇸 US numbers only — Business Verification, Spam Call Protection, and Caller ID are only applicable for US phone numbers.
             </p>
           </div>
@@ -257,7 +257,7 @@ export default function VerifyNumberModal({
                 style={{
                   fontSize: "16px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   marginBottom: "20px",
                 }}
               >
@@ -271,12 +271,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Business Name <span style={{ color: "#DC2626" }}>*</span>
+                    Business Name <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -302,12 +302,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Business Type <span style={{ color: "#DC2626" }}>*</span>
+                      Business Type <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <div className="relative">
                       <button
@@ -319,7 +319,7 @@ export default function VerifyNumberModal({
                           borderRadius: "6px",
                           fontSize: "14px",
                           textAlign: "left",
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "var(--surface)",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
@@ -328,7 +328,7 @@ export default function VerifyNumberModal({
                         <span style={{ color: businessProfile.businessType ? "#111827" : "#9CA3AF" }}>
                           {businessProfile.businessType || "Select type"}
                         </span>
-                        <ChevronDown className="w-4 h-4" style={{ color: "#6B7280" }} />
+                        <ChevronDown className="w-4 h-4" style={{ color: "var(--fg-muted-alt4)" }} />
                       </button>
                       {showBusinessTypeDropdown && (
                         <>
@@ -338,7 +338,7 @@ export default function VerifyNumberModal({
                             onClick={() => setShowBusinessTypeDropdown(false)}
                           />
                           <div
-                            className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                            className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                             style={{ maxHeight: "200px", overflowY: "auto" }}
                           >
                             {businessTypes.map((type) => (
@@ -365,12 +365,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Business Industry <span style={{ color: "#DC2626" }}>*</span>
+                      Business Industry <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <div className="relative">
                       <button
@@ -382,7 +382,7 @@ export default function VerifyNumberModal({
                           borderRadius: "6px",
                           fontSize: "14px",
                           textAlign: "left",
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "var(--surface)",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
@@ -391,7 +391,7 @@ export default function VerifyNumberModal({
                         <span style={{ color: businessProfile.businessIndustry ? "#111827" : "#9CA3AF" }}>
                           {businessProfile.businessIndustry || "Select industry"}
                         </span>
-                        <ChevronDown className="w-4 h-4" style={{ color: "#6B7280" }} />
+                        <ChevronDown className="w-4 h-4" style={{ color: "var(--fg-muted-alt4)" }} />
                       </button>
                       {showIndustryDropdown && (
                         <>
@@ -401,7 +401,7 @@ export default function VerifyNumberModal({
                             onClick={() => setShowIndustryDropdown(false)}
                           />
                           <div
-                            className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                            className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                             style={{ maxHeight: "200px", overflowY: "auto" }}
                           >
                             {industries.map((industry) => (
@@ -430,12 +430,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Business Regions of Operations <span style={{ color: "#DC2626" }}>*</span>
+                      Business Regions of Operations <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <div className="relative">
                       <button
@@ -447,7 +447,7 @@ export default function VerifyNumberModal({
                           borderRadius: "6px",
                           fontSize: "14px",
                           textAlign: "left",
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "var(--surface)",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
@@ -456,7 +456,7 @@ export default function VerifyNumberModal({
                         <span style={{ color: businessProfile.businessRegions ? "#111827" : "#9CA3AF" }}>
                           {businessProfile.businessRegions || "Select regions"}
                         </span>
-                        <ChevronDown className="w-4 h-4" style={{ color: "#6B7280" }} />
+                        <ChevronDown className="w-4 h-4" style={{ color: "var(--fg-muted-alt4)" }} />
                       </button>
                       {showRegionsDropdown && (
                         <>
@@ -466,7 +466,7 @@ export default function VerifyNumberModal({
                             onClick={() => setShowRegionsDropdown(false)}
                           />
                           <div
-                            className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                            className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                             style={{ maxHeight: "200px", overflowY: "auto" }}
                           >
                             {regions.map((region) => (
@@ -493,12 +493,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Business Registration ID Type <span style={{ color: "#DC2626" }}>*</span>
+                      Business Registration ID Type <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <div className="relative">
                       <button
@@ -510,7 +510,7 @@ export default function VerifyNumberModal({
                           borderRadius: "6px",
                           fontSize: "14px",
                           textAlign: "left",
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "var(--surface)",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
@@ -519,7 +519,7 @@ export default function VerifyNumberModal({
                         <span style={{ color: businessProfile.registrationIdType ? "#111827" : "#9CA3AF" }}>
                           {businessProfile.registrationIdType || "Select ID type"}
                         </span>
-                        <ChevronDown className="w-4 h-4" style={{ color: "#6B7280" }} />
+                        <ChevronDown className="w-4 h-4" style={{ color: "var(--fg-muted-alt4)" }} />
                       </button>
                       {showIdTypeDropdown && (
                         <>
@@ -529,7 +529,7 @@ export default function VerifyNumberModal({
                             onClick={() => setShowIdTypeDropdown(false)}
                           />
                           <div
-                            className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                            className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                             style={{ maxHeight: "200px", overflowY: "auto" }}
                           >
                             {idTypes.map((type) => (
@@ -557,12 +557,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Business Registration Number <span style={{ color: "#DC2626" }}>*</span>
+                    Business Registration Number <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -587,12 +587,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Website URL <span style={{ color: "#DC2626" }}>*</span>
+                    Website URL <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -617,12 +617,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Social Media Profile URL <span style={{ color: "#9CA3AF", fontWeight: "400" }}>(optional)</span>
+                    Social Media Profile URL <span style={{ color: "var(--fg-subtle-alt3)", fontWeight: "400" }}>(optional)</span>
                   </label>
                   <input
                     type="text"
@@ -651,7 +651,7 @@ export default function VerifyNumberModal({
                 style={{
                   fontSize: "16px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   marginBottom: "20px",
                 }}
               >
@@ -676,7 +676,7 @@ export default function VerifyNumberModal({
                           position: "absolute",
                           top: "12px",
                           right: "12px",
-                          color: "#DC2626",
+                          color: "var(--danger-fg-600-alt)",
                         }}
                         className="hover:opacity-70 transition-opacity"
                       >
@@ -688,7 +688,7 @@ export default function VerifyNumberModal({
                       style={{
                         fontSize: "14px",
                         fontWeight: "600",
-                        color: "#6B7280",
+                        color: "var(--fg-muted-alt4)",
                         marginBottom: "12px",
                       }}
                     >
@@ -702,12 +702,12 @@ export default function VerifyNumberModal({
                             style={{
                               display: "block",
                               fontSize: "13px",
-                              color: "#374151",
+                              color: "var(--fg-secondary-alt2)",
                               marginBottom: "6px",
                               fontWeight: "500",
                             }}
                           >
-                            First Name <span style={{ color: "#DC2626" }}>*</span>
+                            First Name <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                           </label>
                           <input
                             type="text"
@@ -728,12 +728,12 @@ export default function VerifyNumberModal({
                             style={{
                               display: "block",
                               fontSize: "13px",
-                              color: "#374151",
+                              color: "var(--fg-secondary-alt2)",
                               marginBottom: "6px",
                               fontWeight: "500",
                             }}
                           >
-                            Last Name <span style={{ color: "#DC2626" }}>*</span>
+                            Last Name <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                           </label>
                           <input
                             type="text"
@@ -756,12 +756,12 @@ export default function VerifyNumberModal({
                           style={{
                             display: "block",
                             fontSize: "13px",
-                            color: "#374151",
+                            color: "var(--fg-secondary-alt2)",
                             marginBottom: "6px",
                             fontWeight: "500",
                           }}
                         >
-                          Email <span style={{ color: "#DC2626" }}>*</span>
+                          Email <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                         </label>
                         <input
                           type="email"
@@ -783,12 +783,12 @@ export default function VerifyNumberModal({
                           style={{
                             display: "block",
                             fontSize: "13px",
-                            color: "#374151",
+                            color: "var(--fg-secondary-alt2)",
                             marginBottom: "6px",
                             fontWeight: "500",
                           }}
                         >
-                          Phone Number <span style={{ color: "#DC2626" }}>*</span>
+                          Phone Number <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                         </label>
                         <div className="flex gap-2">
                           <div className="relative" style={{ width: "100px" }}>
@@ -805,14 +805,14 @@ export default function VerifyNumberModal({
                                 borderRadius: "6px",
                                 fontSize: "14px",
                                 textAlign: "left",
-                                backgroundColor: "#FFFFFF",
+                                backgroundColor: "var(--surface)",
                                 display: "flex",
                                 justifyContent: "space-between",
                                 alignItems: "center",
                               }}
                             >
                               <span>{rep.countryCode}</span>
-                              <ChevronDown className="w-3 h-3" style={{ color: "#6B7280" }} />
+                              <ChevronDown className="w-3 h-3" style={{ color: "var(--fg-muted-alt4)" }} />
                             </button>
                             {showCountryCodeDropdown === rep.id && (
                               <>
@@ -822,7 +822,7 @@ export default function VerifyNumberModal({
                                   onClick={() => setShowCountryCodeDropdown(null)}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                                  className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                                   style={{ maxHeight: "200px", overflowY: "auto" }}
                                 >
                                   {countryCodes.map((code) => (
@@ -863,12 +863,12 @@ export default function VerifyNumberModal({
                             style={{
                               display: "block",
                               fontSize: "13px",
-                              color: "#374151",
+                              color: "var(--fg-secondary-alt2)",
                               marginBottom: "6px",
                               fontWeight: "500",
                             }}
                           >
-                            Business Title <span style={{ color: "#DC2626" }}>*</span>
+                            Business Title <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                           </label>
                           <input
                             type="text"
@@ -889,12 +889,12 @@ export default function VerifyNumberModal({
                             style={{
                               display: "block",
                               fontSize: "13px",
-                              color: "#374151",
+                              color: "var(--fg-secondary-alt2)",
                               marginBottom: "6px",
                               fontWeight: "500",
                             }}
                           >
-                            Job Position <span style={{ color: "#DC2626" }}>*</span>
+                            Job Position <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                           </label>
                           <div className="relative">
                             <button
@@ -910,7 +910,7 @@ export default function VerifyNumberModal({
                                 borderRadius: "6px",
                                 fontSize: "14px",
                                 textAlign: "left",
-                                backgroundColor: "#FFFFFF",
+                                backgroundColor: "var(--surface)",
                                 display: "flex",
                                 justifyContent: "space-between",
                                 alignItems: "center",
@@ -919,7 +919,7 @@ export default function VerifyNumberModal({
                               <span style={{ color: rep.jobPosition ? "#111827" : "#9CA3AF" }}>
                                 {rep.jobPosition || "Select position"}
                               </span>
-                              <ChevronDown className="w-3 h-3" style={{ color: "#6B7280" }} />
+                              <ChevronDown className="w-3 h-3" style={{ color: "var(--fg-muted-alt4)" }} />
                             </button>
                             {showJobPositionDropdown === rep.id && (
                               <>
@@ -929,7 +929,7 @@ export default function VerifyNumberModal({
                                   onClick={() => setShowJobPositionDropdown(null)}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                                  className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                                   style={{ maxHeight: "200px", overflowY: "auto" }}
                                 >
                                   {jobPositions.map((position) => (
@@ -960,7 +960,7 @@ export default function VerifyNumberModal({
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
-                    color: "#4F8EF7",
+                    color: "var(--link-alt)",
                     fontSize: "14px",
                     fontWeight: "500",
                   }}
@@ -980,7 +980,7 @@ export default function VerifyNumberModal({
                 style={{
                   fontSize: "16px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   marginBottom: "20px",
                 }}
               >
@@ -993,12 +993,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Customer Name <span style={{ color: "#DC2626" }}>*</span>
+                    Customer Name <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1020,12 +1020,12 @@ export default function VerifyNumberModal({
                     style={{
                       display: "block",
                       fontSize: "13px",
-                      color: "#374151",
+                      color: "var(--fg-secondary-alt2)",
                       marginBottom: "6px",
                       fontWeight: "500",
                     }}
                   >
-                    Street <span style={{ color: "#DC2626" }}>*</span>
+                    Street <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -1048,12 +1048,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      City <span style={{ color: "#DC2626" }}>*</span>
+                      City <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -1075,12 +1075,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Region <span style={{ color: "#DC2626" }}>*</span>
+                      Region <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -1104,12 +1104,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Postal Code <span style={{ color: "#DC2626" }}>*</span>
+                      Postal Code <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -1131,12 +1131,12 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
                     >
-                      Country <span style={{ color: "#DC2626" }}>*</span>
+                      Country <span style={{ color: "var(--danger-fg-600-alt)" }}>*</span>
                     </label>
                     <div className="relative">
                       <button
@@ -1148,7 +1148,7 @@ export default function VerifyNumberModal({
                           borderRadius: "6px",
                           fontSize: "14px",
                           textAlign: "left",
-                          backgroundColor: "#FFFFFF",
+                          backgroundColor: "var(--surface)",
                           display: "flex",
                           justifyContent: "space-between",
                           alignItems: "center",
@@ -1157,7 +1157,7 @@ export default function VerifyNumberModal({
                         <span style={{ color: address.country ? "#111827" : "#9CA3AF" }}>
                           {address.country || "Select country"}
                         </span>
-                        <ChevronDown className="w-4 h-4" style={{ color: "#6B7280" }} />
+                        <ChevronDown className="w-4 h-4" style={{ color: "var(--fg-muted-alt4)" }} />
                       </button>
                       {showCountryDropdown && (
                         <>
@@ -1167,7 +1167,7 @@ export default function VerifyNumberModal({
                             onClick={() => setShowCountryDropdown(false)}
                           />
                           <div
-                            className="absolute left-0 top-full mt-1 w-full bg-white border border-border rounded-lg shadow-lg z-10 py-1"
+                            className="absolute left-0 top-full mt-1 w-full bg-surface border border-border rounded-lg shadow-lg z-10 py-1"
                             style={{ maxHeight: "200px", overflowY: "auto" }}
                           >
                             {countries.map((country) => (
@@ -1199,7 +1199,7 @@ export default function VerifyNumberModal({
                 style={{
                   fontSize: "16px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   marginBottom: "12px",
                 }}
               >
@@ -1209,14 +1209,14 @@ export default function VerifyNumberModal({
               <div
                 className="flex items-start gap-3 mb-5"
                 style={{
-                  backgroundColor: "#EFF6FF",
+                  backgroundColor: "var(--primary-50)",
                   border: "1px solid #BFDBFE",
                   borderRadius: "8px",
                   padding: "12px",
                 }}
               >
-                <Info className="w-4 h-4" style={{ color: "#4F8EF7", flexShrink: 0, marginTop: "2px" }} />
-                <p style={{ fontSize: "13px", color: "#374151", lineHeight: "1.5" }}>
+                <Info className="w-4 h-4" style={{ color: "var(--link-alt)", flexShrink: 0, marginTop: "2px" }} />
+                <p style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", lineHeight: "1.5" }}>
                   🇺🇸 US numbers only — Only US phone numbers are shown here. Add a US number to assign display names.
                 </p>
               </div>
@@ -1229,7 +1229,7 @@ export default function VerifyNumberModal({
                     borderRadius: "8px",
                   }}
                 >
-                  <div style={{ fontSize: "14px", fontWeight: "600", color: "#374151", marginBottom: "12px" }}>
+                  <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--fg-secondary-alt2)", marginBottom: "12px" }}>
                     {phoneNumber}
                   </div>
                   <div>
@@ -1237,7 +1237,7 @@ export default function VerifyNumberModal({
                       style={{
                         display: "block",
                         fontSize: "13px",
-                        color: "#374151",
+                        color: "var(--fg-secondary-alt2)",
                         marginBottom: "6px",
                         fontWeight: "500",
                       }}
@@ -1270,7 +1270,7 @@ export default function VerifyNumberModal({
                 style={{
                   fontSize: "16px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   marginBottom: "20px",
                 }}
               >
@@ -1284,7 +1284,7 @@ export default function VerifyNumberModal({
                     style={{
                       fontSize: "14px",
                       fontWeight: "bold",
-                      color: "#6B7280",
+                      color: "var(--fg-muted-alt4)",
                       marginBottom: "12px",
                       textTransform: "uppercase",
                       letterSpacing: "0.5px",
@@ -1295,43 +1295,43 @@ export default function VerifyNumberModal({
                   <div
                     style={{
                       padding: "16px",
-                      backgroundColor: "#F9FAFB",
+                      backgroundColor: "var(--surface-subtle)",
                       borderRadius: "8px",
                     }}
                   >
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Business Name</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.businessName || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Business Name</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.businessName || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Business Type</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.businessType || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Business Type</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.businessType || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Industry</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.businessIndustry || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Industry</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.businessIndustry || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Regions</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.businessRegions || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Regions</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.businessRegions || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>ID Type</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.registrationIdType || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>ID Type</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.registrationIdType || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Registration Number</div>
-                        <div style={{ fontSize: "14px", color: "#111827" }}>{businessProfile.registrationNumber || "—"}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Registration Number</div>
+                        <div style={{ fontSize: "14px", color: "var(--fg-alt)" }}>{businessProfile.registrationNumber || "—"}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Website URL</div>
-                        <div style={{ fontSize: "14px", color: "#4F8EF7" }}>{businessProfile.websiteUrl}</div>
+                        <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Website URL</div>
+                        <div style={{ fontSize: "14px", color: "var(--link-alt)" }}>{businessProfile.websiteUrl}</div>
                       </div>
                       {businessProfile.socialMediaUrl !== "https://" && (
                         <div>
-                          <div style={{ fontSize: "12px", color: "#6B7280", marginBottom: "4px" }}>Social Media</div>
-                          <div style={{ fontSize: "14px", color: "#4F8EF7" }}>{businessProfile.socialMediaUrl}</div>
+                          <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Social Media</div>
+                          <div style={{ fontSize: "14px", color: "var(--link-alt)" }}>{businessProfile.socialMediaUrl}</div>
                         </div>
                       )}
                     </div>
@@ -1344,7 +1344,7 @@ export default function VerifyNumberModal({
                     style={{
                       fontSize: "14px",
                       fontWeight: "bold",
-                      color: "#6B7280",
+                      color: "var(--fg-muted-alt4)",
                       marginBottom: "12px",
                       textTransform: "uppercase",
                       letterSpacing: "0.5px",
@@ -1358,33 +1358,33 @@ export default function VerifyNumberModal({
                         key={rep.id}
                         style={{
                           padding: "12px",
-                          backgroundColor: "#F9FAFB",
+                          backgroundColor: "var(--surface-subtle)",
                           borderRadius: "8px",
                         }}
                       >
-                        <div style={{ fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "8px" }}>
+                        <div style={{ fontSize: "13px", fontWeight: "600", color: "var(--fg-secondary-alt2)", marginBottom: "8px" }}>
                           Representative {index + 1}
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-sm">
                           <div>
-                            <span style={{ color: "#6B7280" }}>Name: </span>
-                            <span style={{ color: "#111827" }}>{rep.firstName} {rep.lastName}</span>
+                            <span style={{ color: "var(--fg-muted-alt4)" }}>Name: </span>
+                            <span style={{ color: "var(--fg-alt)" }}>{rep.firstName} {rep.lastName}</span>
                           </div>
                           <div>
-                            <span style={{ color: "#6B7280" }}>Email: </span>
-                            <span style={{ color: "#111827" }}>{rep.email || "—"}</span>
+                            <span style={{ color: "var(--fg-muted-alt4)" }}>Email: </span>
+                            <span style={{ color: "var(--fg-alt)" }}>{rep.email || "—"}</span>
                           </div>
                           <div>
-                            <span style={{ color: "#6B7280" }}>Phone: </span>
-                            <span style={{ color: "#111827" }}>{rep.countryCode} {rep.phoneNumber || "—"}</span>
+                            <span style={{ color: "var(--fg-muted-alt4)" }}>Phone: </span>
+                            <span style={{ color: "var(--fg-alt)" }}>{rep.countryCode} {rep.phoneNumber || "—"}</span>
                           </div>
                           <div>
-                            <span style={{ color: "#6B7280" }}>Title: </span>
-                            <span style={{ color: "#111827" }}>{rep.businessTitle || "—"}</span>
+                            <span style={{ color: "var(--fg-muted-alt4)" }}>Title: </span>
+                            <span style={{ color: "var(--fg-alt)" }}>{rep.businessTitle || "—"}</span>
                           </div>
                           <div>
-                            <span style={{ color: "#6B7280" }}>Position: </span>
-                            <span style={{ color: "#111827" }}>{rep.jobPosition || "—"}</span>
+                            <span style={{ color: "var(--fg-muted-alt4)" }}>Position: </span>
+                            <span style={{ color: "var(--fg-alt)" }}>{rep.jobPosition || "—"}</span>
                           </div>
                         </div>
                       </div>
@@ -1398,7 +1398,7 @@ export default function VerifyNumberModal({
                     style={{
                       fontSize: "14px",
                       fontWeight: "bold",
-                      color: "#6B7280",
+                      color: "var(--fg-muted-alt4)",
                       marginBottom: "12px",
                       textTransform: "uppercase",
                       letterSpacing: "0.5px",
@@ -1409,34 +1409,34 @@ export default function VerifyNumberModal({
                   <div
                     style={{
                       padding: "16px",
-                      backgroundColor: "#F9FAFB",
+                      backgroundColor: "var(--surface-subtle)",
                       borderRadius: "8px",
                     }}
                   >
                     <div className="space-y-2 text-sm">
                       <div>
-                        <span style={{ color: "#6B7280" }}>Customer Name: </span>
-                        <span style={{ color: "#111827" }}>{address.customerName || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Customer Name: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.customerName || "—"}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>Street: </span>
-                        <span style={{ color: "#111827" }}>{address.street || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Street: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.street || "—"}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>City: </span>
-                        <span style={{ color: "#111827" }}>{address.city || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>City: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.city || "—"}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>Region: </span>
-                        <span style={{ color: "#111827" }}>{address.region || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Region: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.region || "—"}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>Postal Code: </span>
-                        <span style={{ color: "#111827" }}>{address.postalCode || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Postal Code: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.postalCode || "—"}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>Country: </span>
-                        <span style={{ color: "#111827" }}>{address.country || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Country: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{address.country || "—"}</span>
                       </div>
                     </div>
                   </div>
@@ -1448,7 +1448,7 @@ export default function VerifyNumberModal({
                     style={{
                       fontSize: "14px",
                       fontWeight: "bold",
-                      color: "#6B7280",
+                      color: "var(--fg-muted-alt4)",
                       marginBottom: "12px",
                       textTransform: "uppercase",
                       letterSpacing: "0.5px",
@@ -1459,18 +1459,18 @@ export default function VerifyNumberModal({
                   <div
                     style={{
                       padding: "16px",
-                      backgroundColor: "#F9FAFB",
+                      backgroundColor: "var(--surface-subtle)",
                       borderRadius: "8px",
                     }}
                   >
                     <div className="space-y-2 text-sm">
                       <div>
-                        <span style={{ color: "#6B7280" }}>Number: </span>
-                        <span style={{ color: "#111827" }}>{phoneNumber}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Number: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{phoneNumber}</span>
                       </div>
                       <div>
-                        <span style={{ color: "#6B7280" }}>Display Name: </span>
-                        <span style={{ color: "#111827" }}>{displayNames[phoneNumber] || "—"}</span>
+                        <span style={{ color: "var(--fg-muted-alt4)" }}>Display Name: </span>
+                        <span style={{ color: "var(--fg-alt)" }}>{displayNames[phoneNumber] || "—"}</span>
                       </div>
                     </div>
                   </div>
@@ -1482,7 +1482,7 @@ export default function VerifyNumberModal({
 
         {/* Footer */}
         <div
-          className="sticky bottom-0 bg-white"
+          className="sticky bottom-0 bg-surface"
           style={{
             padding: "16px 24px",
             borderTop: "1px solid #E5E7EB",
@@ -1500,10 +1500,10 @@ export default function VerifyNumberModal({
                 borderRadius: "6px",
                 fontSize: "14px",
                 fontWeight: "500",
-                color: "#374151",
-                backgroundColor: "#FFFFFF",
+                color: "var(--fg-secondary-alt2)",
+                backgroundColor: "var(--surface)",
               }}
-              className="hover:bg-gray-50 transition-colors"
+              className="hover:bg-surface-subtle transition-colors"
             >
               Back
             </button>
@@ -1519,14 +1519,14 @@ export default function VerifyNumberModal({
                 }}
                 style={{
                   padding: "10px 20px",
-                  border: "1px solid #4F8EF7",
+                  border: "1px solid var(--link-alt)",
                   borderRadius: "6px",
                   fontSize: "14px",
                   fontWeight: "500",
-                  color: "#4F8EF7",
-                  backgroundColor: "#FFFFFF",
+                  color: "var(--link-alt)",
+                  backgroundColor: "var(--surface)",
                 }}
-                className="hover:bg-blue-50 transition-colors"
+                className="hover:bg-primary-50 transition-colors"
               >
                 Verify
               </button>
@@ -1539,8 +1539,8 @@ export default function VerifyNumberModal({
                   borderRadius: "6px",
                   fontSize: "14px",
                   fontWeight: "500",
-                  color: "#FFFFFF",
-                  backgroundColor: "#4F8EF7",
+                  color: "var(--fg-on-emphasis)",
+                  backgroundColor: "var(--link-alt)",
                 }}
                 className="hover:opacity-90 transition-opacity"
               >
@@ -1555,8 +1555,8 @@ export default function VerifyNumberModal({
                 borderRadius: "6px",
                 fontSize: "14px",
                 fontWeight: "500",
-                color: "#FFFFFF",
-                backgroundColor: "#4F8EF7",
+                color: "var(--fg-on-emphasis)",
+                backgroundColor: "var(--link-alt)",
               }}
               className="hover:opacity-90 transition-opacity"
             >

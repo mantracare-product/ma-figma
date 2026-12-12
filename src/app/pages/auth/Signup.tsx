@@ -252,17 +252,17 @@ export default function Signup() {
         className="ma-auth-btn-primary"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
         ) : (
           <span>Continue</span>
         )}
       </button>
 
-      <p className="mt-4 text-sm text-[#475569] text-center">
+      <p className="mt-4 text-sm text-fg-tertiary-alt2 text-center">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="text-[#0F172A] font-semibold hover:underline"
+          className="text-fg font-semibold hover:underline"
         >
           Sign in
         </Link>
@@ -345,7 +345,7 @@ export default function Signup() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A] transition-colors p-1 cursor-pointer flex items-center justify-center"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-tertiary-alt2 hover:text-fg transition-colors p-1 cursor-pointer flex items-center justify-center"
                 title={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (

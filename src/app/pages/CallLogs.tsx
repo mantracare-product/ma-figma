@@ -170,9 +170,9 @@ const initialCallLogs: (Omit<CallLog, "process"> & { process?: string })[] = [
 type MetricTone = "success" | "warning" | "neutral";
 
 const metricToneStyles: Record<MetricTone, { bg: string; text: string }> = {
-  success: { bg: "bg-emerald-50", text: "text-emerald-800" },
-  warning: { bg: "bg-amber-50", text: "text-amber-800" },
-  neutral: { bg: "bg-slate-50", text: "text-slate-900" },
+  success: { bg: "bg-success-50", text: "text-success-fg-800" },
+  warning: { bg: "bg-warning-50", text: "text-warning-fg-800" },
+  neutral: { bg: "bg-surface-subtle", text: "text-fg" },
 };
 
 function MetricTile({
@@ -188,7 +188,7 @@ function MetricTile({
   tooltip?: string;
 }) {
   const { bg, text } = metricToneStyles[tone];
-  const mutedLabel = tone === "neutral" ? "text-slate-500" : text;
+  const mutedLabel = tone === "neutral" ? "text-fg-muted" : text;
 
   return (
     <div className={`min-w-0 rounded-xl p-3.5 ${bg} h-full flex flex-col justify-between`}>
@@ -200,7 +200,7 @@ function MetricTile({
           {label}
         </p>
         <Tooltip text={tooltip || label}>
-          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
         </Tooltip>
       </div>
       <p
@@ -234,13 +234,13 @@ function MetricGroup({
         aria-expanded={open}
       >
         <p
-          className="text-[12px] text-slate-400 group-hover:text-slate-600 transition-colors"
+          className="text-[12px] text-fg-subtle group-hover:text-fg-tertiary transition-colors"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {label}
         </p>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? "rotate-180" : ""
+          className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${open ? "rotate-180" : ""
             }`}
         />
       </button>
@@ -270,7 +270,7 @@ function MetricSection({
   return (
     <div>
       <p
-        className="text-[12px] text-slate-400 mb-2"
+        className="text-[12px] text-fg-subtle mb-2"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {label}
@@ -556,7 +556,7 @@ export default function CallLogs() {
           ...log,
           process: log.process || deriveProcessFromStage(log.currentStage)
         })));
-      } catch {}
+      } catch { }
     };
 
     const handleVisibility = () => {
@@ -1387,13 +1387,13 @@ export default function CallLogs() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Calls"
           subtitle="View and manage calls, recordings and call agents"
           badge={
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Telephony
             </span>
           }
@@ -1443,21 +1443,21 @@ export default function CallLogs() {
                 <button
                   type="button"
                   onClick={() => setShowCallAgentFilterDropdown((prev) => !prev)}
-                  className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                  className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title="Filter Call Agent Rules"
                 >
-                  <Filter className="w-3.5 h-3.5 text-slate-400" />
+                  <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                   <span>{callAgentFilterLabel}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${showCallAgentFilterDropdown ? "rotate-180" : ""}`}
+                    className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${showCallAgentFilterDropdown ? "rotate-180" : ""}`}
                   />
                 </button>
                 {showCallAgentFilterDropdown && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShowCallAgentFilterDropdown(false)} />
                     <div
-                      className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                      className="absolute left-0 mt-1 w-64 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {([
@@ -1473,12 +1473,11 @@ export default function CallLogs() {
                             setCallAgentFilter(opt.id);
                             setShowCallAgentFilterDropdown(false);
                           }}
-                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                            callAgentFilter === opt.id ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
-                          }`}
+                          className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${callAgentFilter === opt.id ? "text-primary-fg-600 font-bold bg-primary-50/40" : "text-fg"
+                            }`}
                         >
                           <span>{opt.label}</span>
-                          <span className="text-slate-400 font-mono text-[11px]">({opt.count})</span>
+                          <span className="text-fg-subtle font-mono text-[11px]">({opt.count})</span>
                         </button>
                       ))}
                     </div>
@@ -1495,11 +1494,10 @@ export default function CallLogs() {
                       setCallDirectionTab(tab);
                       setSelectedRows(new Set());
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      callDirectionTab === tab
-                        ? "bg-white text-gray-900 shadow-2xs font-bold"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
-                    }`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${callDirectionTab === tab
+                        ? "bg-surface text-fg shadow-2xs font-bold"
+                        : "text-fg-muted hover:text-fg hover:bg-surface/50"
+                      }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {tab === "Inbound" ? (
@@ -1522,392 +1520,392 @@ export default function CallLogs() {
           primaryAction={
             activeView === "agents"
               ? {
-                  label: "New Rule",
-                  icon: <Plus className="w-3.5 h-3.5" />,
-                  onClick: () => {
-                    setEditingCallAgent(null);
-                    setShowCallAgentDrawer(true);
-                  },
-                }
+                label: "New Rule",
+                icon: <Plus className="w-3.5 h-3.5" />,
+                onClick: () => {
+                  setEditingCallAgent(null);
+                  setShowCallAgentDrawer(true);
+                },
+              }
               : {
-                  label: "Schedule Call",
-                  icon: <CalendarClock className="w-3.5 h-3.5" />,
-                  onClick: () => setShowScheduleCallDrawer(true),
-                }
+                label: "Schedule Call",
+                icon: <CalendarClock className="w-3.5 h-3.5" />,
+                onClick: () => setShowScheduleCallDrawer(true),
+              }
           }
-          customFilterModalContent={activeView === "agents" ? undefined : 
+          customFilterModalContent={activeView === "agents" ? undefined :
             <div className="flex" style={{ maxHeight: '700px' }}>
-                      {/* Left Sidebar - Saved Searches */}
-                      <div className="w-56 border-r border-border p-4 overflow-y-auto bg-muted/30">
-                        <div className="space-y-1">
-                          <button className="w-full text-left px-3 py-2 text-sm rounded-lg bg-primary/10 text-primary font-medium">
-                            Deals in progress
-                          </button>
-                          <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
-                            Test deals
-                          </button>
-                          <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
-                            Closed deals
-                          </button>
-                          <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
-                            MC EAP
-                          </button>
-                        </div>
-                        <div className="mt-4 pt-4 border-t border-border">
-                          <button className="w-full text-left px-3 py-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-2">
-                            <span className="text-base">+</span> Save filter
-                          </button>
-                        </div>
+              {/* Left Sidebar - Saved Searches */}
+              <div className="w-56 border-r border-border p-4 overflow-y-auto bg-muted/30">
+                <div className="space-y-1">
+                  <button className="w-full text-left px-3 py-2 text-sm rounded-lg bg-primary/10 text-primary font-medium">
+                    Deals in progress
+                  </button>
+                  <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
+                    Test deals
+                  </button>
+                  <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
+                    Closed deals
+                  </button>
+                  <button className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-foreground">
+                    MC EAP
+                  </button>
+                </div>
+                <div className="mt-4 pt-4 border-t border-border">
+                  <button className="w-full text-left px-3 py-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-2">
+                    <span className="text-base">+</span> Save filter
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Side - Filter Fields */}
+              <div className="flex-1 p-6 overflow-y-auto">
+                <div className="space-y-4">
+                  {/* Client Name */}
+                  {visibleFields.name && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter client name"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {/* Responsible Person - Multi-select */}
+                  {visibleFields.responsiblePerson && (
+                    <div className="relative">
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Responsible person
+                      </label>
+                      <div
+                        onClick={() => setShowResponsibleDropdown(!showResponsibleDropdown)}
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
+                      >
+                        {selectedResponsible.length === 0 ? (
+                          <span className="text-muted-foreground">Select person(s)</span>
+                        ) : (
+                          selectedResponsible.map((person) => (
+                            <span
+                              key={person}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs"
+                            >
+                              {person}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedResponsible(selectedResponsible.filter(p => p !== person));
+                                }}
+                                className="hover:text-primary-foreground"
+                              >
+                                &times;
+                              </button>
+                            </span>
+                          ))
+                        )}
                       </div>
-
-                      {/* Right Side - Filter Fields */}
-                      <div className="flex-1 p-6 overflow-y-auto">
-                        <div className="space-y-4">
-                          {/* Client Name */}
-                          {visibleFields.name && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Name
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Enter client name"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              />
-                            </div>
-                          )}
-
-                          {/* Responsible Person - Multi-select */}
-                          {visibleFields.responsiblePerson && (
-                            <div className="relative">
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Responsible person
-                              </label>
-                              <div
-                                onClick={() => setShowResponsibleDropdown(!showResponsibleDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
-                              >
-                                {selectedResponsible.length === 0 ? (
-                                  <span className="text-muted-foreground">Select person(s)</span>
-                                ) : (
-                                  selectedResponsible.map((person) => (
-                                    <span
-                                      key={person}
-                                      className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs"
-                                    >
-                                      {person}
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedResponsible(selectedResponsible.filter(p => p !== person));
-                                        }}
-                                        className="hover:text-primary-foreground"
-                                      >
-                                        &times;
-                                      </button>
-                                    </span>
-                                  ))
-                                )}
-                              </div>
-                              {showResponsibleDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
-                                  {teamMembers.map((member) => (
-                                    <label
-                                      key={member}
-                                      className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer"
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedResponsible.includes(member)}
-                                        onChange={(e) => {
-                                          if (e.target.checked) {
-                                            setSelectedResponsible([...selectedResponsible, member]);
-                                          } else {
-                                            setSelectedResponsible(selectedResponsible.filter(p => p !== member));
-                                          }
-                                        }}
-                                        className="w-4 h-4"
-                                      />
-                                      <span className="text-sm">{member}</span>
-                                    </label>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Stage Group - Multi-select */}
-                          {visibleFields.stageGroup && (
-                            <div className="relative">
-                              <div className="flex items-center gap-1 mb-2">
-                                <label className="block text-xs font-medium text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                  Stage group
-                                </label>
-                                <InfoTooltip text="Filter to calls currently sitting in this pipeline stage." />
-                              </div>
-                              <div
-                                onClick={() => setShowStageDropdown(!showStageDropdown)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-white min-h-[38px] flex items-center flex-wrap gap-1"
-                              >
-                                {selectedStages.length === 0 ? (
-                                  <span className="text-muted-foreground">Select stage(s)</span>
-                                ) : (
-                                  selectedStages.map((stage) => (
-                                    <span
-                                      key={stage}
-                                      className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs"
-                                    >
-                                      {stage}
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setSelectedStages(selectedStages.filter(s => s !== stage));
-                                        }}
-                                        className="hover:text-primary-foreground"
-                                      >
-                                        &times;
-                                      </button>
-                                    </span>
-                                  ))
-                                )}
-                              </div>
-                              {showStageDropdown && (
-                                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
-                                  {stages.map((stage) => (
-                                    <label
-                                      key={stage}
-                                      className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer"
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        checked={selectedStages.includes(stage)}
-                                        onChange={(e) => {
-                                          if (e.target.checked) {
-                                            setSelectedStages([...selectedStages, stage]);
-                                          } else {
-                                            setSelectedStages(selectedStages.filter(s => s !== stage));
-                                          }
-                                        }}
-                                        className="w-4 h-4"
-                                      />
-                                      <span className="text-sm">{stage}</span>
-                                    </label>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Comment */}
-                          {visibleFields.comment && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Comment
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Enter comment"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              />
-                            </div>
-                          )}
-
-                          {/* Created On */}
-                          {visibleFields.createdOn && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Created on
-                              </label>
-                              <select
-                                value={createdOnFilter}
-                                onChange={(e) => setCreatedOnFilter(e.target.value)}
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              >
-                                <option>Any date</option>
-                                <option>Today</option>
-                                <option>Yesterday</option>
-                                <option>Last 7 days</option>
-                                <option>Last 30 days</option>
-                                <option>Custom range</option>
-                              </select>
-
-                              {/* Custom Date Range Inputs */}
-                              {createdOnFilter === "Custom range" && (
-                                <div className="mt-3 grid grid-cols-2 gap-3">
-                                  <div>
-                                    <label className="block text-xs font-medium mb-1 text-muted-foreground">
-                                      From
-                                    </label>
-                                    <input
-                                      type="date"
-                                      value={filterStartDate}
-                                      onChange={(e) => setFilterStartDate(e.target.value)}
-                                      className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                  </div>
-                                  <div>
-                                    <label className="block text-xs font-medium mb-1 text-muted-foreground">
-                                      To
-                                    </label>
-                                    <input
-                                      type="date"
-                                      value={filterEndDate}
-                                      onChange={(e) => setFilterEndDate(e.target.value)}
-                                      className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                    />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Call Type */}
-                          {visibleFields.callType && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Call type
-                              </label>
-                              <select className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                                <option>All types</option>
-                                <option>Outbound</option>
-                                <option>Inbound</option>
-                              </select>
-                            </div>
-                          )}
-
-                          {/* Status */}
-                          {visibleFields.status && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Status
-                              </label>
-                              <select className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary">
-                                <option>All statuses</option>
-                                <option>Completed</option>
-                                <option>Failed</option>
-                                <option>Pending</option>
-                              </select>
-                            </div>
-                          )}
-
-                          {/* Duration */}
-                          {visibleFields.duration && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Duration
-                              </label>
-                              <div className="grid grid-cols-2 gap-3">
-                                <input
-                                  type="number"
-                                  placeholder="Min (seconds)"
-                                  className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                />
-                                <input
-                                  type="number"
-                                  placeholder="Max (seconds)"
-                                  className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                />
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Client */}
-                          {visibleFields.client && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Client name
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Enter client name"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              />
-                            </div>
-                          )}
-
-                          {/* Phone */}
-                          {visibleFields.phone && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Phone
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="Enter phone number"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              />
-                            </div>
-                          )}
-
-                          {/* Email */}
-                          {visibleFields.email && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Email
-                              </label>
-                              <input
-                                type="email"
-                                placeholder="Enter email"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                              />
-                            </div>
-                          )}
-
-                          {/* Notes */}
-                          {visibleFields.notes && (
-                            <div>
-                              <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                Notes
-                              </label>
-                              <textarea
-                                placeholder="Enter notes"
-                                className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                                rows={3}
-                              />
-                            </div>
-                          )}
-
-                          {/* Add Field Link */}
-                          <div className="flex items-center gap-4 pt-2">
-                            <button
-                              onClick={() => setShowAddFieldModal(true)}
-                              className="text-xs text-primary hover:underline"
-                              style={{ fontFamily: 'Outfit, sans-serif' }}
+                      {showResponsibleDropdown && (
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                          {teamMembers.map((member) => (
+                            <label
+                              key={member}
+                              className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer"
                             >
-                              Add field
-                            </button>
-                            <button
-                              onClick={handleRestoreDefaultFields}
-                              className="text-xs text-muted-foreground hover:underline"
-                              style={{ fontFamily: 'Outfit, sans-serif' }}
+                              <input
+                                type="checkbox"
+                                checked={selectedResponsible.includes(member)}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedResponsible([...selectedResponsible, member]);
+                                  } else {
+                                    setSelectedResponsible(selectedResponsible.filter(p => p !== member));
+                                  }
+                                }}
+                                className="w-4 h-4"
+                              />
+                              <span className="text-sm">{member}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Stage Group - Multi-select */}
+                  {visibleFields.stageGroup && (
+                    <div className="relative">
+                      <div className="flex items-center gap-1 mb-2">
+                        <label className="block text-xs font-medium text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          Stage group
+                        </label>
+                        <InfoTooltip text="Filter to calls currently sitting in this pipeline stage." />
+                      </div>
+                      <div
+                        onClick={() => setShowStageDropdown(!showStageDropdown)}
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer bg-surface min-h-[38px] flex items-center flex-wrap gap-1"
+                      >
+                        {selectedStages.length === 0 ? (
+                          <span className="text-muted-foreground">Select stage(s)</span>
+                        ) : (
+                          selectedStages.map((stage) => (
+                            <span
+                              key={stage}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded text-xs"
                             >
-                              Restore default fields
-                            </button>
+                              {stage}
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedStages(selectedStages.filter(s => s !== stage));
+                                }}
+                                className="hover:text-primary-foreground"
+                              >
+                                &times;
+                              </button>
+                            </span>
+                          ))
+                        )}
+                      </div>
+                      {showStageDropdown && (
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto">
+                          {stages.map((stage) => (
+                            <label
+                              key={stage}
+                              className="flex items-center gap-2 px-3 py-2 hover:bg-muted cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={selectedStages.includes(stage)}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedStages([...selectedStages, stage]);
+                                  } else {
+                                    setSelectedStages(selectedStages.filter(s => s !== stage));
+                                  }
+                                }}
+                                className="w-4 h-4"
+                              />
+                              <span className="text-sm">{stage}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Comment */}
+                  {visibleFields.comment && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Comment
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter comment"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {/* Created On */}
+                  {visibleFields.createdOn && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Created on
+                      </label>
+                      <select
+                        value={createdOnFilter}
+                        onChange={(e) => setCreatedOnFilter(e.target.value)}
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      >
+                        <option>Any date</option>
+                        <option>Today</option>
+                        <option>Yesterday</option>
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Custom range</option>
+                      </select>
+
+                      {/* Custom Date Range Inputs */}
+                      {createdOnFilter === "Custom range" && (
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium mb-1 text-muted-foreground">
+                              From
+                            </label>
+                            <input
+                              type="date"
+                              value={filterStartDate}
+                              onChange={(e) => setFilterStartDate(e.target.value)}
+                              className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium mb-1 text-muted-foreground">
+                              To
+                            </label>
+                            <input
+                              type="date"
+                              value={filterEndDate}
+                              onChange={(e) => setFilterEndDate(e.target.value)}
+                              className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                            />
                           </div>
                         </div>
+                      )}
+                    </div>
+                  )}
 
-                        {/* Search and Reset Buttons */}
-                        <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-border">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleRestoreDefaultFields}
-                          >
-                            Reset
-                          </Button>
-                          <Button
-                            variant="primary"
-                            size="sm"
-                            onClick={() => {
-                              setShowSearchModal(false);
-                              // Apply filters here
-                            }}
-                          >
-                            <Search className="w-4 h-4" />
-                            Search
-                          </Button>
-                        </div>
+                  {/* Call Type */}
+                  {visibleFields.callType && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Call type
+                      </label>
+                      <select className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option>All types</option>
+                        <option>Outbound</option>
+                        <option>Inbound</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Status */}
+                  {visibleFields.status && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Status
+                      </label>
+                      <select className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        <option>All statuses</option>
+                        <option>Completed</option>
+                        <option>Failed</option>
+                        <option>Pending</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Duration */}
+                  {visibleFields.duration && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Duration
+                      </label>
+                      <div className="grid grid-cols-2 gap-3">
+                        <input
+                          type="number"
+                          placeholder="Min (seconds)"
+                          className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
+                        <input
+                          type="number"
+                          placeholder="Max (seconds)"
+                          className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        />
                       </div>
+                    </div>
+                  )}
+
+                  {/* Client */}
+                  {visibleFields.client && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Client name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter client name"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {/* Phone */}
+                  {visibleFields.phone && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Phone
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter phone number"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {/* Email */}
+                  {visibleFields.email && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="Enter email"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  )}
+
+                  {/* Notes */}
+                  {visibleFields.notes && (
+                    <div>
+                      <label className="block text-xs font-medium mb-2 text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        Notes
+                      </label>
+                      <textarea
+                        placeholder="Enter notes"
+                        className="w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        rows={3}
+                      />
+                    </div>
+                  )}
+
+                  {/* Add Field Link */}
+                  <div className="flex items-center gap-4 pt-2">
+                    <button
+                      onClick={() => setShowAddFieldModal(true)}
+                      className="text-xs text-primary hover:underline"
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                    >
+                      Add field
+                    </button>
+                    <button
+                      onClick={handleRestoreDefaultFields}
+                      className="text-xs text-muted-foreground hover:underline"
+                      style={{ fontFamily: 'Outfit, sans-serif' }}
+                    >
+                      Restore default fields
+                    </button>
+                  </div>
+                </div>
+
+                {/* Search and Reset Buttons */}
+                <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-border">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRestoreDefaultFields}
+                  >
+                    Reset
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setShowSearchModal(false);
+                      // Apply filters here
+                    }}
+                  >
+                    <Search className="w-4 h-4" />
+                    Search
+                  </Button>
+                </div>
+              </div>
             </div>
           }
         />
@@ -1922,563 +1920,562 @@ export default function CallLogs() {
             }}
           />
         ) : (
-        <>
-        {/* Unified DataExportModal */}
-        <DataExportModal
-          isOpen={showExportModal}
-          onClose={() => setShowExportModal(false)}
-          title="Export Calls"
-          subtitle="Export inbound & outbound calls, recordings, stages, and metrics"
-          data={callLogs}
-          filenamePrefix="call_logs"
-          dateFieldKey="date"
-          dateLabel="Call Date"
-          statusFieldKey="status"
-          statusLabel="Call Status"
-          statusOptions={[
-            { label: "Completed", value: "Completed" },
-            { label: "Failed", value: "Failed" },
-            { label: "Pending", value: "Pending" },
-          ]}
-          allFields={[
-            { key: "id", label: "Call ID", getValue: (c) => c.id },
-            { key: "client", label: "Client Name", getValue: (c) => c.client },
-            { key: "type", label: "Call Type", getValue: (c) => getCallDirection(c) },
-            { key: "status", label: "Status", getValue: (c) => c.status },
-            { key: "process", label: "Process", getValue: (c) => c.process },
-            { key: "currentStage", label: "Stage", getValue: (c) => c.currentStage },
-            { key: "duration", label: "Duration", getValue: (c) => c.duration },
-            { key: "date", label: "Date & Time", getValue: (c) => c.date },
-          ]}
-        />
+          <>
+            {/* Unified DataExportModal */}
+            <DataExportModal
+              isOpen={showExportModal}
+              onClose={() => setShowExportModal(false)}
+              title="Export Calls"
+              subtitle="Export inbound & outbound calls, recordings, stages, and metrics"
+              data={callLogs}
+              filenamePrefix="call_logs"
+              dateFieldKey="date"
+              dateLabel="Call Date"
+              statusFieldKey="status"
+              statusLabel="Call Status"
+              statusOptions={[
+                { label: "Completed", value: "Completed" },
+                { label: "Failed", value: "Failed" },
+                { label: "Pending", value: "Pending" },
+              ]}
+              allFields={[
+                { key: "id", label: "Call ID", getValue: (c) => c.id },
+                { key: "client", label: "Client Name", getValue: (c) => c.client },
+                { key: "type", label: "Call Type", getValue: (c) => getCallDirection(c) },
+                { key: "status", label: "Status", getValue: (c) => c.status },
+                { key: "process", label: "Process", getValue: (c) => c.process },
+                { key: "currentStage", label: "Stage", getValue: (c) => c.currentStage },
+                { key: "duration", label: "Duration", getValue: (c) => c.duration },
+                { key: "date", label: "Date & Time", getValue: (c) => c.date },
+              ]}
+            />
 
-        {/* Add Field Modal */}
-        {showAddFieldModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
-              {/* Modal Header */}
-              <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-                <h2 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
-                  Filter field settings
-                </h2>
-                <button
-                  onClick={() => setShowAddFieldModal(false)}
-                  className="p-1 hover:bg-muted rounded-lg transition-colors"
-                >
-                  <span className="text-2xl text-muted-foreground">&times;</span>
-                </button>
-              </div>
+            {/* Add Field Modal */}
+            {showAddFieldModal && (
+              <div className="fixed inset-0 bg-scrim/50 z-50 flex items-center justify-center p-4">
+                <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-hidden flex flex-col">
+                  {/* Modal Header */}
+                  <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+                    <h2 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
+                      Filter field settings
+                    </h2>
+                    <button
+                      onClick={() => setShowAddFieldModal(false)}
+                      className="p-1 hover:bg-muted rounded-lg transition-colors"
+                    >
+                      <span className="text-2xl text-muted-foreground">&times;</span>
+                    </button>
+                  </div>
 
-              {/* Search */}
-              <div className="px-6 py-4 border-b border-border">
-                <div className="relative max-w-xs">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input
-                    type="text"
-                    placeholder="Find field"
-                    value={searchFieldQuery}
-                    onChange={(e) => setSearchFieldQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
+                  {/* Search */}
+                  <div className="px-6 py-4 border-b border-border">
+                    <div className="relative max-w-xs">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <input
+                        type="text"
+                        placeholder="Find field"
+                        value={searchFieldQuery}
+                        onChange={(e) => setSearchFieldQuery(e.target.value)}
+                        className="w-full pl-9 pr-4 py-2 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Fields List - All Categories */}
+                  <div className="flex-1 overflow-y-auto p-6">
+                    <div className="space-y-6">
+                      {/* Group fields by category */}
+                      {["Call", "Client", "Details"].map((category) => {
+                        const categoryFields = allAvailableFields
+                          .filter(field => field.category === category)
+                          .filter(field =>
+                            field.label.toLowerCase().includes(searchFieldQuery.toLowerCase())
+                          );
+
+                        if (categoryFields.length === 0) return null;
+
+                        return (
+                          <div key={category}>
+                            <h3 className="text-sm font-medium mb-3 text-muted-foreground">{category}</h3>
+                            <div className="grid grid-cols-4 gap-4">
+                              {categoryFields.map((field) => (
+                                <label
+                                  key={field.id}
+                                  className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 p-2 rounded transition-colors"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={visibleFields[field.id as keyof typeof visibleFields]}
+                                    onChange={(e) => {
+                                      setVisibleFields({
+                                        ...visibleFields,
+                                        [field.id]: e.target.checked,
+                                      });
+                                    }}
+                                    className="w-4 h-4"
+                                  />
+                                  <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                    {field.label}
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Modal Footer */}
+                  <div className="px-6 py-4 border-t border-border flex items-center justify-between">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Object.values(visibleFields).every(v => v)}
+                        onChange={(e) => toggleAllFields(e.target.checked)}
+                        className="w-4 h-4"
+                      />
+                      <span className="text-sm text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        select all
+                      </span>
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => {
+                          setVisibleFields({
+                            name: true,
+                            responsiblePerson: true,
+                            stageGroup: true,
+                            comment: true,
+                            createdOn: true,
+                            callType: false,
+                            status: false,
+                            duration: false,
+                            client: false,
+                            phone: false,
+                            email: false,
+                            notes: false,
+                          });
+                        }}
+                        className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-2"
+                        style={{ fontFamily: 'Outfit, sans-serif' }}
+                      >
+                        <span className="text-lg">↻</span> default
+                      </button>
+                      <Button
+                        variant="outline"
+                        onClick={() => setShowAddFieldModal(false)}
+                      >
+                        CANCEL
+                      </Button>
+                      <Button
+                        variant="primary"
+                        onClick={handleApplyFields}
+                      >
+                        APPLY
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
+            )}
 
-              {/* Fields List - All Categories */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <div className="space-y-6">
-                  {/* Group fields by category */}
-                  {["Call", "Client", "Details"].map((category) => {
-                    const categoryFields = allAvailableFields
-                      .filter(field => field.category === category)
-                      .filter(field =>
-                        field.label.toLowerCase().includes(searchFieldQuery.toLowerCase())
-                      );
+            {/* Bulk Action Bar */}
+            {selectedRows.size > 0 && (
+              <div className="bg-card rounded-xl border border-border shadow-sm">
+                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-foreground">
+                      {selectedRows.size} selected
+                    </span>
+                    <button
+                      onClick={handleClearSelection}
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      Clear selection
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setShowTriggerCallsModal(true)}
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      Trigger Calls
+                    </Button>
+                    <Tooltip text={hasScheduledCalls ? "Cancel scheduled calls" : "No scheduled calls selected"}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowCancelCallsModal(true)}
+                        disabled={!hasScheduledCalls}
+                        className="text-destructive hover:bg-destructive/10 disabled:text-muted-foreground disabled:hover:bg-transparent"
+                      >
+                        <StopCircle className="w-3.5 h-3.5" />
+                        Cancel Scheduled
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </div>
+              </div>
+            )}
 
-                    if (categoryFields.length === 0) return null;
-
+            {/* ─── Calls Table with TableComponent ─────────────────────── */}
+            {(() => {
+              const callColumns: TableColumn<CallLog>[] = [
+                {
+                  id: "callId",
+                  header: "Call ID",
+                  render: (log) => (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCallForDetails(log);
+                        setShowCallDetailsDrawer(true);
+                      }}
+                      className="hover:underline font-medium cursor-pointer text-link-alt3"
+                      style={{ fontFamily: "DM Sans, sans-serif" }}
+                    >
+                      {log.id ? `#${log.id}` : "—"}
+                    </button>
+                  ),
+                },
+                {
+                  id: "client",
+                  header: "Name",
+                  render: (log) => (
+                    <span
+                      className="block max-w-[140px] truncate font-medium text-fg-alt"
+                      style={{ fontFamily: "DM Sans, sans-serif" }}
+                      title={log.client || undefined}
+                    >
+                      {log.client || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  id: "phone",
+                  header: "Phone Number",
+                  render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallPhone(log)}</span>,
+                },
+                ...(callDirectionTab === "Outbound"
+                  ? [
+                    {
+                      id: "scheduledAt",
+                      header: "Scheduled At",
+                      render: (log: CallLog) => (
+                        <span className="text-[#64748B] text-xs whitespace-nowrap">
+                          {log.scheduledAt || (log.hasScheduledCall ? log.date : "—")}
+                        </span>
+                      ),
+                    } as TableColumn<CallLog>,
+                  ]
+                  : []),
+                {
+                  id: "agent",
+                  header: "Agent",
+                  render: (log) => (
+                    <span
+                      className="block max-w-[140px] truncate text-xs text-fg-alt"
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                      title={getCallAgentName(log)}
+                    >
+                      {getCallAgentName(log)}
+                    </span>
+                  ),
+                },
+                {
+                  id: "action",
+                  header: "Action",
+                  render: (log) => {
+                    const actions = getCallActions(log);
+                    if (actions.length === 0) return <span className="text-xs text-[#94A3B8]">—</span>;
                     return (
-                      <div key={category}>
-                        <h3 className="text-sm font-medium mb-3 text-muted-foreground">{category}</h3>
-                        <div className="grid grid-cols-4 gap-4">
-                          {categoryFields.map((field) => (
-                            <label
-                              key={field.id}
-                              className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 p-2 rounded transition-colors"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={visibleFields[field.id as keyof typeof visibleFields]}
-                                onChange={(e) => {
-                                  setVisibleFields({
-                                    ...visibleFields,
-                                    [field.id]: e.target.checked,
-                                  });
-                                }}
-                                className="w-4 h-4"
-                              />
-                              <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                {field.label}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
+                      <div className="flex flex-wrap gap-1 max-w-[170px] py-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        {actions.map((a, i) => (
+                          <span
+                            key={i}
+                            className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap bg-slate-100 text-slate-700"
+                            title={a.type === "stage_update" && a.stage ? `Moved to ${a.stage}` : undefined}
+                          >
+                            {a.type === "stage_update"
+                              ? "Stage update"
+                              : a.type === "appointment_booked"
+                                ? `Appointment booked · ${a.appointmentId}`
+                                : "Transfer to human"}
+                          </span>
+                        ))}
                       </div>
                     );
-                  })}
-                </div>
-              </div>
+                  },
+                },
+                {
+                  id: "status",
+                  header: "Call Status",
+                  render: (log) => (
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-none text-[10px] font-semibold whitespace-nowrap ${log.status === "Completed"
+                          ? "bg-success-bg text-success"
+                          : log.status === "Pending"
+                            ? "bg-warning/10 text-warning"
+                            : "bg-error-bg text-error"
+                        }`}
+                      style={{ fontFamily: "Outfit, sans-serif" }}
+                    >
+                      {log.status || "—"}
+                    </span>
+                  ),
+                },
+                {
+                  id: "duration",
+                  header: "Duration",
+                  render: (log) => <span className="text-fg-muted-alt2 text-xs tabular-nums">{log.duration || "—"}</span>,
+                },
+                {
+                  id: "date",
+                  header: "Timestamp",
+                  render: (log) => <span className="text-fg-muted-alt2 text-xs whitespace-nowrap">{log.date || "—"}</span>,
+                },
+                {
+                  id: "retry",
+                  header: "Retry",
+                  render: (log) => <span className="text-fg-muted-alt2 text-xs whitespace-nowrap">{getCallRetry(log)}</span>,
+                },
+              ];
 
-              {/* Modal Footer */}
-              <div className="px-6 py-4 border-t border-border flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={Object.values(visibleFields).every(v => v)}
-                    onChange={(e) => toggleAllFields(e.target.checked)}
-                    className="w-4 h-4"
-                  />
-                  <span className="text-sm text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    select all
-                  </span>
-                </label>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => {
-                      setVisibleFields({
-                        name: true,
-                        responsiblePerson: true,
-                        stageGroup: true,
-                        comment: true,
-                        createdOn: true,
-                        callType: false,
-                        status: false,
-                        duration: false,
-                        client: false,
-                        phone: false,
-                        email: false,
-                        notes: false,
-                      });
-                    }}
-                    className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-2"
-                    style={{ fontFamily: 'Outfit, sans-serif' }}
-                  >
-                    <span className="text-lg">↻</span> default
-                  </button>
+              const callRowActions: TableRowAction<CallLog>[] = [
+                {
+                  label: "View",
+                  icon: <Eye className="w-3.5 h-3.5" />,
+                  onClick: (log) => {
+                    setSelectedCallForDetails(log);
+                    setShowCallDetailsDrawer(true);
+                  },
+                },
+                {
+                  label: "Call",
+                  icon: <Phone className="w-3.5 h-3.5" />,
+                  onClick: () => {
+                    toast.info("Call feature coming soon");
+                  },
+                },
+                {
+                  label: "Delete",
+                  icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
+                  isDanger: true,
+                  onClick: (log) => {
+                    toast.success(`Call log ${log.id} deleted`);
+                  },
+                },
+              ];
+
+              return (
+                <TableComponent
+                  key={`calls-table-${callDirectionTab}`}
+                  data={filteredLogs}
+                  columns={callColumns}
+                  getRowId={(log) => log.id}
+                  rowActions={callRowActions}
+                  selectedIds={selectedRows}
+                  onSelectionChange={setSelectedRows}
+                  bulkActions={[
+                    {
+                      label: "Delete Selected",
+                      icon: <Trash2 className="w-3.5 h-3.5" />,
+                      variant: "danger",
+                      onClick: (ids) => {
+                        toast.success(`${ids.size} calls deleted`);
+                        setSelectedRows(new Set());
+                      },
+                    },
+                  ]}
+                  defaultRowsPerPage={20}
+                  tableId={`calls_table_${callDirectionTab.toLowerCase()}`}
+                  emptyMessage="No calls found matching your filters."
+                />
+              );
+            })()}
+
+            {/* Trigger Calls Modal */}
+            <Modal
+              isOpen={showTriggerCallsModal}
+              onClose={() => {
+                setShowTriggerCallsModal(false);
+                setScheduleOption("immediate");
+                setScheduledDate("");
+                setScheduledTime("");
+              }}
+              title="Trigger Calls"
+              footer={
+                <>
                   <Button
                     variant="outline"
-                    onClick={() => setShowAddFieldModal(false)}
+                    onClick={() => {
+                      setShowTriggerCallsModal(false);
+                      setScheduleOption("immediate");
+                      setScheduledDate("");
+                      setScheduledTime("");
+                    }}
                   >
-                    CANCEL
+                    Cancel
                   </Button>
                   <Button
                     variant="primary"
-                    onClick={handleApplyFields}
+                    onClick={handleBulkTriggerCalls}
+                    disabled={scheduleOption === "scheduled" && (!scheduledDate || !scheduledTime)}
                   >
-                    APPLY
+                    Confirm
                   </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+                </>
+              }
+            >
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  You are about to trigger calls for <span className="font-semibold text-foreground">{selectedRows.size}</span> item{selectedRows.size > 1 ? 's' : ''}
+                </p>
 
-        {/* Bulk Action Bar */}
-        {selectedRows.size > 0 && (
-          <div className="bg-card rounded-xl border border-border shadow-sm">
-            <div className="flex items-center justify-between px-4 py-2.5 border-b border-border">
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-foreground">
-                  {selectedRows.size} selected
-                </span>
-                <button
-                  onClick={handleClearSelection}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  Clear selection
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setShowTriggerCallsModal(true)}
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  Trigger Calls
-                </Button>
-                <Tooltip text={hasScheduledCalls ? "Cancel scheduled calls" : "No scheduled calls selected"}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowCancelCallsModal(true)}
-                    disabled={!hasScheduledCalls}
-                    className="text-destructive hover:bg-destructive/10 disabled:text-muted-foreground disabled:hover:bg-transparent"
-                  >
-                    <StopCircle className="w-3.5 h-3.5" />
-                    Cancel Scheduled
-                  </Button>
-                </Tooltip>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ─── Calls Table with TableComponent ─────────────────────── */}
-        {(() => {
-          const callColumns: TableColumn<CallLog>[] = [
-            {
-              id: "callId",
-              header: "Call ID",
-              render: (log) => (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCallForDetails(log);
-                    setShowCallDetailsDrawer(true);
-                  }}
-                  className="hover:underline font-medium cursor-pointer text-[#1A73E8]"
-                  style={{ fontFamily: "DM Sans, sans-serif" }}
-                >
-                  {log.id ? `#${log.id}` : "—"}
-                </button>
-              ),
-            },
-            {
-              id: "client",
-              header: "Name",
-              render: (log) => (
-                <span
-                  className="block max-w-[140px] truncate font-medium text-[#111827]"
-                  style={{ fontFamily: "DM Sans, sans-serif" }}
-                  title={log.client || undefined}
-                >
-                  {log.client || "—"}
-                </span>
-              ),
-            },
-            {
-              id: "phone",
-              header: "Phone Number",
-              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallPhone(log)}</span>,
-            },
-            ...(callDirectionTab === "Outbound"
-              ? [
-                  {
-                    id: "scheduledAt",
-                    header: "Scheduled At",
-                    render: (log: CallLog) => (
-                      <span className="text-[#64748B] text-xs whitespace-nowrap">
-                        {log.scheduledAt || (log.hasScheduledCall ? log.date : "—")}
-                      </span>
-                    ),
-                  } as TableColumn<CallLog>,
-                ]
-              : []),
-            {
-              id: "agent",
-              header: "Agent",
-              render: (log) => (
-                <span
-                  className="block max-w-[140px] truncate text-xs text-[#111827]"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                  title={getCallAgentName(log)}
-                >
-                  {getCallAgentName(log)}
-                </span>
-              ),
-            },
-            {
-              id: "action",
-              header: "Action",
-              render: (log) => {
-                const actions = getCallActions(log);
-                if (actions.length === 0) return <span className="text-xs text-[#94A3B8]">—</span>;
-                return (
-                  <div className="flex flex-wrap gap-1 max-w-[170px] py-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    {actions.map((a, i) => (
-                      <span
-                        key={i}
-                        className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap bg-slate-100 text-slate-700"
-                        title={a.type === "stage_update" && a.stage ? `Moved to ${a.stage}` : undefined}
-                      >
-                        {a.type === "stage_update"
-                          ? "Stage update"
-                          : a.type === "appointment_booked"
-                            ? `Appointment booked · ${a.appointmentId}`
-                            : "Transfer to human"}
-                      </span>
-                    ))}
-                  </div>
-                );
-              },
-            },
-            {
-              id: "status",
-              header: "Call Status",
-              render: (log) => (
-                <span
-                  className={`inline-block px-2 py-0.5 rounded-none text-[10px] font-semibold whitespace-nowrap ${
-                    log.status === "Completed"
-                      ? "bg-success-bg text-success"
-                      : log.status === "Pending"
-                      ? "bg-warning/10 text-warning"
-                      : "bg-error-bg text-error"
-                  }`}
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  {log.status || "—"}
-                </span>
-              ),
-            },
-            {
-              id: "duration",
-              header: "Duration",
-              render: (log) => <span className="text-[#64748B] text-xs tabular-nums">{log.duration || "—"}</span>,
-            },
-            {
-              id: "date",
-              header: "Timestamp",
-              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{log.date || "—"}</span>,
-            },
-            {
-              id: "retry",
-              header: "Retry",
-              render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallRetry(log)}</span>,
-            },
-          ];
-
-          const callRowActions: TableRowAction<CallLog>[] = [
-            {
-              label: "View",
-              icon: <Eye className="w-3.5 h-3.5" />,
-              onClick: (log) => {
-                setSelectedCallForDetails(log);
-                setShowCallDetailsDrawer(true);
-              },
-            },
-            {
-              label: "Call",
-              icon: <Phone className="w-3.5 h-3.5" />,
-              onClick: () => {
-                toast.info("Call feature coming soon");
-              },
-            },
-            {
-              label: "Delete",
-              icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
-              isDanger: true,
-              onClick: (log) => {
-                toast.success(`Call log ${log.id} deleted`);
-              },
-            },
-          ];
-
-          return (
-            <TableComponent
-              key={`calls-table-${callDirectionTab}`}
-              data={filteredLogs}
-              columns={callColumns}
-              getRowId={(log) => log.id}
-              rowActions={callRowActions}
-              selectedIds={selectedRows}
-              onSelectionChange={setSelectedRows}
-              bulkActions={[
-                {
-                  label: "Delete Selected",
-                  icon: <Trash2 className="w-3.5 h-3.5" />,
-                  variant: "danger",
-                  onClick: (ids) => {
-                    toast.success(`${ids.size} calls deleted`);
-                    setSelectedRows(new Set());
-                  },
-                },
-              ]}
-              defaultRowsPerPage={20}
-              tableId={`calls_table_${callDirectionTab.toLowerCase()}`}
-              emptyMessage="No calls found matching your filters."
-            />
-          );
-        })()}
-
-        {/* Trigger Calls Modal */}
-        <Modal
-          isOpen={showTriggerCallsModal}
-          onClose={() => {
-            setShowTriggerCallsModal(false);
-            setScheduleOption("immediate");
-            setScheduledDate("");
-            setScheduledTime("");
-          }}
-          title="Trigger Calls"
-          footer={
-            <>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowTriggerCallsModal(false);
-                  setScheduleOption("immediate");
-                  setScheduledDate("");
-                  setScheduledTime("");
-                }}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleBulkTriggerCalls}
-                disabled={scheduleOption === "scheduled" && (!scheduledDate || !scheduledTime)}
-              >
-                Confirm
-              </Button>
-            </>
-          }
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              You are about to trigger calls for <span className="font-semibold text-foreground">{selectedRows.size}</span> item{selectedRows.size > 1 ? 's' : ''}
-            </p>
-
-            <div className="space-y-3">
-              <label className="flex items-center gap-3 p-4 border border-border rounded-xl cursor-pointer hover:bg-muted transition-colors">
-                <input
-                  type="radio"
-                  name="schedule"
-                  checked={scheduleOption === "immediate"}
-                  onChange={() => setScheduleOption("immediate")}
-                  className="w-4 h-4"
-                />
-                <div>
-                  <p className="font-medium">Start Immediately</p>
-                  <p className="text-xs text-muted-foreground">Calls will be triggered right away</p>
-                </div>
-              </label>
-
-              <label className="flex items-center gap-3 p-4 border border-border rounded-xl cursor-pointer hover:bg-muted transition-colors">
-                <input
-                  type="radio"
-                  name="schedule"
-                  checked={scheduleOption === "scheduled"}
-                  onChange={() => setScheduleOption("scheduled")}
-                  className="w-4 h-4"
-                />
-                <div className="flex-1">
-                  <p className="font-medium">Schedule for Later</p>
-                  <p className="text-xs text-muted-foreground mb-3">Choose a specific date and time</p>
-
-                  {scheduleOption === "scheduled" && (
-                    <div className="grid grid-cols-2 gap-3 mt-3">
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Date</label>
-                        <div className="relative">
-                          <input
-                            type="date"
-                            value={scheduledDate}
-                            onChange={(e) => setScheduledDate(e.target.value)}
-                            className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
-                          />
-                          <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-2">Time</label>
-                        <input
-                          type="time"
-                          value={scheduledTime}
-                          onChange={(e) => setScheduledTime(e.target.value)}
-                          className="w-full px-3 py-2 bg-input-background border border-input rounded-xl text-sm"
-                        />
-                      </div>
+                <div className="space-y-3">
+                  <label className="flex items-center gap-3 p-4 border border-border rounded-xl cursor-pointer hover:bg-muted transition-colors">
+                    <input
+                      type="radio"
+                      name="schedule"
+                      checked={scheduleOption === "immediate"}
+                      onChange={() => setScheduleOption("immediate")}
+                      className="w-4 h-4"
+                    />
+                    <div>
+                      <p className="font-medium">Start Immediately</p>
+                      <p className="text-xs text-muted-foreground">Calls will be triggered right away</p>
                     </div>
-                  )}
-                </div>
-              </label>
-            </div>
-          </div>
-        </Modal>
+                  </label>
 
-        {/* Cancel Scheduled Calls Modal */}
-        <Modal
-          isOpen={showCancelCallsModal}
-          onClose={() => setShowCancelCallsModal(false)}
-          title="Cancel Scheduled Calls"
-          footer={
-            <>
-              <Button variant="outline" onClick={() => setShowCancelCallsModal(false)}>
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleBulkCancelCalls}
-                className="bg-destructive hover:bg-destructive/90 text-white"
-              >
-                Confirm
-              </Button>
-            </>
-          }
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              You are about to cancel <span className="font-semibold text-foreground">{selectedRows.size}</span> scheduled call{selectedRows.size > 1 ? 's' : ''}
-            </p>
-            <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-destructive">Warning</p>
-                <p className="text-sm text-destructive/80 mt-1">This action cannot be undone</p>
-              </div>
-            </div>
-          </div>
-        </Modal>
+                  <label className="flex items-center gap-3 p-4 border border-border rounded-xl cursor-pointer hover:bg-muted transition-colors">
+                    <input
+                      type="radio"
+                      name="schedule"
+                      checked={scheduleOption === "scheduled"}
+                      onChange={() => setScheduleOption("scheduled")}
+                      className="w-4 h-4"
+                    />
+                    <div className="flex-1">
+                      <p className="font-medium">Schedule for Later</p>
+                      <p className="text-xs text-muted-foreground mb-3">Choose a specific date and time</p>
 
-        {/* Custom Date Range Modal */}
-        <Modal
-          isOpen={showCustomDateModal}
-          onClose={() => setShowCustomDateModal(false)}
-          title="Custom Date Range"
-          footer={
-            <>
-              <Button variant="outline" onClick={() => setShowCustomDateModal(false)}>
-                Cancel
-              </Button>
-              <Button variant="primary" onClick={handleApplyCustomDates}>
-                Apply
-              </Button>
-            </>
-          }
-        >
-          <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Select a custom date range to filter calls
-            </p>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Start Date</label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={customStartDate}
-                    onChange={(e) => setCustomStartDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
-                  />
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                      {scheduleOption === "scheduled" && (
+                        <div className="grid grid-cols-2 gap-3 mt-3">
+                          <div>
+                            <label className="block text-sm font-medium mb-2">Date</label>
+                            <div className="relative">
+                              <input
+                                type="date"
+                                value={scheduledDate}
+                                onChange={(e) => setScheduledDate(e.target.value)}
+                                className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
+                              />
+                              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium mb-2">Time</label>
+                            <input
+                              type="time"
+                              value={scheduledTime}
+                              onChange={(e) => setScheduledTime(e.target.value)}
+                              className="w-full px-3 py-2 bg-input-background border border-input rounded-xl text-sm"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </label>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">End Date</label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={customEndDate}
-                    onChange={(e) => setCustomEndDate(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
-                  />
-                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+            </Modal>
+
+            {/* Cancel Scheduled Calls Modal */}
+            <Modal
+              isOpen={showCancelCallsModal}
+              onClose={() => setShowCancelCallsModal(false)}
+              title="Cancel Scheduled Calls"
+              footer={
+                <>
+                  <Button variant="outline" onClick={() => setShowCancelCallsModal(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="primary"
+                    onClick={handleBulkCancelCalls}
+                    className="bg-destructive hover:bg-destructive/90 text-fg-on-emphasis"
+                  >
+                    Confirm
+                  </Button>
+                </>
+              }
+            >
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  You are about to cancel <span className="font-semibold text-foreground">{selectedRows.size}</span> scheduled call{selectedRows.size > 1 ? 's' : ''}
+                </p>
+                <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-xl flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-destructive">Warning</p>
+                    <p className="text-sm text-destructive/80 mt-1">This action cannot be undone</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </Modal>
-        </>
+            </Modal>
+
+            {/* Custom Date Range Modal */}
+            <Modal
+              isOpen={showCustomDateModal}
+              onClose={() => setShowCustomDateModal(false)}
+              title="Custom Date Range"
+              footer={
+                <>
+                  <Button variant="outline" onClick={() => setShowCustomDateModal(false)}>
+                    Cancel
+                  </Button>
+                  <Button variant="primary" onClick={handleApplyCustomDates}>
+                    Apply
+                  </Button>
+                </>
+              }
+            >
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Select a custom date range to filter calls
+                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-2">Start Date</label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={customStartDate}
+                        onChange={(e) => setCustomStartDate(e.target.value)}
+                        className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
+                      />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-2">End Date</label>
+                    <div className="relative">
+                      <input
+                        type="date"
+                        value={customEndDate}
+                        onChange={(e) => setCustomEndDate(e.target.value)}
+                        className="w-full pl-10 pr-3 py-2 bg-input-background border border-input rounded-xl text-sm"
+                      />
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Modal>
+          </>
         )}
       </div>
 

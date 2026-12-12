@@ -80,7 +80,7 @@ export function renderTextWithMentions(
   return parts.map((part, idx) => {
     if (part.startsWith("@") && candidateNames.some((n) => `@${n}`.toLowerCase() === part.toLowerCase())) {
       return (
-        <span key={idx} className="text-blue-600 font-semibold">
+        <span key={idx} className="text-primary-fg-600 font-semibold">
           {part}
         </span>
       );
@@ -255,7 +255,7 @@ export default function ReminderMentionInput({
     <div ref={containerRef} className="relative w-full">
       {multiline ? (
         showInsideMentionButton ? (
-          <div className="w-full bg-white border border-gray-200 rounded-lg focus-within:ring-1 focus-within:ring-[#1F2937]/15 focus-within:border-[#1F2937] transition-all overflow-hidden">
+          <div className="w-full bg-surface border border-line-alt rounded-lg focus-within:ring-1 focus-within:ring-emphasis-soft-alt/15 focus-within:border-emphasis-soft-alt transition-all overflow-hidden">
             <textarea
               ref={inputRef as React.RefObject<HTMLTextAreaElement>}
               rows={rows}
@@ -264,7 +264,7 @@ export default function ReminderMentionInput({
               onChange={handleChange}
               onKeyDown={handleKeyDown}
               onClick={(e) => evaluateTrigger(value, (e.target as HTMLTextAreaElement).selectionStart)}
-              className={`w-full text-xs p-2.5 pb-1.5 bg-transparent border-0 focus:outline-none focus:ring-0 text-gray-800 resize-none ${className}`}
+              className={`w-full text-xs p-2.5 pb-1.5 bg-transparent border-0 focus:outline-none focus:ring-0 text-fg-soft-alt2 resize-none ${className}`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <div className="px-2.5 pb-2 pt-1 flex items-center justify-between gap-1.5 flex-wrap">
@@ -276,14 +276,14 @@ export default function ReminderMentionInput({
                     handleInsideAtClick();
                   }}
                   title="Tag team member (@)"
-                  className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-50 hover:bg-blue-50 text-gray-500 hover:text-blue-600 border border-gray-200/80 hover:border-blue-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-surface-subtle hover:bg-primary-50 text-fg-muted-alt hover:text-primary-fg-600 border border-line-alt/80 hover:border-primary-200 transition-colors cursor-pointer"
                 >
                   <AtSign className="w-3.5 h-3.5" />
                 </button>
                 {assignedMembers.map((m) => (
                   <span
                     key={String(m.id || m.name)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 border border-primary-200/80 text-[11px] font-semibold"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <span>@{m.name}</span>
@@ -291,7 +291,7 @@ export default function ReminderMentionInput({
                       <button
                         type="button"
                         onClick={() => onRemoveMember(m)}
-                        className="hover:text-blue-900 cursor-pointer"
+                        className="hover:text-primary-fg-900 cursor-pointer"
                         aria-label={`Remove ${m.name}`}
                       >
                         <X className="w-3 h-3" />
@@ -311,7 +311,7 @@ export default function ReminderMentionInput({
             onChange={handleChange}
             onKeyDown={handleKeyDown}
             onClick={(e) => evaluateTrigger(value, (e.target as HTMLTextAreaElement).selectionStart)}
-            className={`w-full text-xs p-2.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/15 focus:border-[#1F2937] transition-all text-gray-800 ${className}`}
+            className={`w-full text-xs p-2.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/15 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2 ${className}`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         )
@@ -324,23 +324,23 @@ export default function ReminderMentionInput({
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           onClick={(e) => evaluateTrigger(value, (e.target as HTMLInputElement).selectionStart)}
-          className={`w-full text-xs px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1F2937]/15 focus:border-[#1F2937] transition-all text-gray-800 ${className}`}
+          className={`w-full text-xs px-2.5 py-1.5 bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-emphasis-soft-alt/15 focus:border-emphasis-soft-alt transition-all text-fg-soft-alt2 ${className}`}
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
       )}
 
       {trigger && (
         <div
-          className={`absolute left-0 ${dropdownPositionClass} w-72 max-w-full bg-white rounded-xl border border-gray-200 shadow-xl py-1.5 z-[120] overflow-hidden`}
+          className={`absolute left-0 ${dropdownPositionClass} w-72 max-w-full bg-surface rounded-xl border border-line-alt shadow-xl py-1.5 z-[120] overflow-hidden`}
           style={{ boxShadow: "0 12px 30px rgba(15, 23, 42, 0.14)" }}
         >
-          <div className="px-3 py-1 border-b border-gray-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
-              <AtSign className="w-3 h-3 text-blue-600" />
+          <div className="px-3 py-1 border-b border-line-subtle-alt flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle-alt flex items-center gap-1">
+              <AtSign className="w-3 h-3 text-primary-fg-600" />
               Select Team Member
             </span>
             {trigger.query && (
-              <span className="text-[10px] text-blue-600 font-medium truncate max-w-[110px]">
+              <span className="text-[10px] text-primary-fg-600 font-medium truncate max-w-[110px]">
                 @{trigger.query}
               </span>
             )}
@@ -348,7 +348,7 @@ export default function ReminderMentionInput({
 
           <div className="max-h-48 overflow-y-auto py-1">
             {filteredMembers.length === 0 ? (
-              <div className="px-3 py-3 text-xs text-gray-400 text-center">
+              <div className="px-3 py-3 text-xs text-fg-subtle-alt text-center">
                 No matching team member found
               </div>
             ) : (
@@ -367,28 +367,28 @@ export default function ReminderMentionInput({
                     }}
                     onMouseEnter={() => setActiveIndex(idx)}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors cursor-pointer ${
-                      isSelectedIdx ? "bg-blue-50/90" : "hover:bg-gray-50"
+                      isSelectedIdx ? "bg-primary-50/90" : "hover:bg-surface-subtle"
                     }`}
                   >
-                    <div className="w-7 h-7 rounded-full bg-[#1F2937] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-emphasis-soft-alt text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center shrink-0">
                       {getMemberInitials(member.name)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="text-xs font-semibold text-gray-900 truncate"
+                          className="text-xs font-semibold text-fg-alt truncate"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           {member.name}
                         </span>
                         {isYou && (
-                          <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-gray-100 text-gray-500">
+                          <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-surface-muted-alt text-fg-muted-alt">
                             You
                           </span>
                         )}
                       </div>
                       <p
-                        className="text-[11px] text-gray-500 truncate"
+                        className="text-[11px] text-fg-muted-alt truncate"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {member.role || member.department || member.email}

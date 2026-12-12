@@ -33,14 +33,14 @@ export interface MessageComposerBarProps {
 }
 
 const AVATAR_COLORS = [
-  "bg-blue-600 text-white",
-  "bg-emerald-600 text-white",
-  "bg-purple-600 text-white",
-  "bg-indigo-600 text-white",
-  "bg-amber-600 text-white",
-  "bg-rose-600 text-white",
-  "bg-teal-600 text-white",
-  "bg-cyan-600 text-white",
+  "bg-primary-600 text-fg-on-emphasis",
+  "bg-success-600 text-fg-on-emphasis",
+  "bg-accent-purple-600 text-fg-on-emphasis",
+  "bg-accent-indigo-600 text-fg-on-emphasis",
+  "bg-warning-600 text-fg-on-emphasis",
+  "bg-accent-rose-600 text-fg-on-emphasis",
+  "bg-accent-teal-600 text-fg-on-emphasis",
+  "bg-accent-cyan-600 text-fg-on-emphasis",
 ];
 
 function getInitials(name: string): string {
@@ -144,8 +144,8 @@ export default function MessageComposerBar({
     <div
       className={`shrink-0 relative ${
         isWhatsApp
-          ? "px-4 py-2.5 border-t border-[#e9edef] bg-[#f0f2f5]"
-          : "p-4 border-t border-gray-200 bg-white"
+          ? "px-4 py-2.5 border-t border-line-alt4 bg-[var(--chat-bar)]"
+          : "p-4 border-t border-line-alt bg-surface"
       }`}
     >
       {/* Hidden File Input */}
@@ -163,24 +163,24 @@ export default function MessageComposerBar({
           <div
             className={`flex items-center justify-between p-2 px-3 text-xs animate-in fade-in duration-100 ${
               isWhatsApp
-                ? "bg-white border-l-4 border-[#00a884] rounded-lg shadow-2xs"
-                : "bg-slate-50 border border-slate-200/90 rounded-xl"
+                ? "bg-surface border-l-4 border-[#00a884] rounded-lg shadow-2xs"
+                : "bg-surface-subtle border border-line/90 rounded-xl"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <Reply className={`w-3.5 h-3.5 shrink-0 ${isWhatsApp ? "text-[#00a884]" : "text-[#1456f0]"}`} />
+              <Reply className={`w-3.5 h-3.5 shrink-0 ${isWhatsApp ? "text-[#00a884]" : "text-brand-fg"}`} />
               <div className="min-w-0">
-                <span className="font-bold text-slate-800">
+                <span className="font-bold text-fg-soft">
                   Replying to {replyingTo.senderName || (replyingTo.sender === "me" ? "Me" : conversation?.contactName || "Contact")}:
                 </span>{" "}
-                <span className="text-slate-500 truncate italic">"{replyingTo.text}"</span>
+                <span className="text-fg-muted truncate italic">"{replyingTo.text}"</span>
               </div>
             </div>
             {onCancelReply && (
               <button
                 type="button"
                 onClick={onCancelReply}
-                className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-md transition-colors cursor-pointer shrink-0"
+                className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 rounded-md transition-colors cursor-pointer shrink-0"
                 title="Cancel reply"
               >
                 <X className="w-3.5 h-3.5" />
@@ -194,21 +194,21 @@ export default function MessageComposerBar({
           <div
             className={`flex items-center justify-between p-2 px-3 text-xs ${
               isWhatsApp
-                ? "bg-white border border-[#bbf7d0] rounded-lg"
-                : "bg-blue-50/60 border border-blue-200/80 rounded-xl"
+                ? "bg-surface border border-accent-green-200-alt rounded-lg"
+                : "bg-primary-50/60 border border-primary-200/80 rounded-xl"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <File className={`w-3.5 h-3.5 shrink-0 ${isWhatsApp ? "text-[#00a884]" : "text-[#1456f0]"}`} />
+              <File className={`w-3.5 h-3.5 shrink-0 ${isWhatsApp ? "text-[#00a884]" : "text-brand-fg"}`} />
               <div className="min-w-0">
-                <span className="font-bold text-slate-900 truncate block">{attachedFile.name}</span>
-                <span className="text-[10px] text-slate-500 font-mono tabular-nums">{attachedFile.size}</span>
+                <span className="font-bold text-fg truncate block">{attachedFile.name}</span>
+                <span className="text-[10px] text-fg-muted font-mono tabular-nums">{attachedFile.size}</span>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setAttachedFile(null)}
-              className="p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
+              className="p-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-md transition-colors cursor-pointer shrink-0"
               title="Remove attachment"
             >
               <X className="w-3.5 h-3.5" />
@@ -224,8 +224,8 @@ export default function MessageComposerBar({
               onClick={() => fileInputRef.current?.click()}
               className={`p-2 transition-colors cursor-pointer ${
                 isWhatsApp
-                  ? "text-[#54656f] hover:text-[#111b21] hover:bg-black/5 rounded-full"
-                  : "text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl"
+                  ? "text-[#54656f] hover:text-[#111b21] hover:bg-scrim/5 rounded-full"
+                  : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-xl"
               }`}
             >
               <Paperclip className="w-4 h-4" />
@@ -253,8 +253,8 @@ export default function MessageComposerBar({
             }
             className={
               isWhatsApp
-                ? "flex-1 text-sm py-2.5 px-4 bg-white border border-transparent focus:border-[#00a884]/40 rounded-full focus:outline-none resize-none text-[#111b21] placeholder:text-[#667781]"
-                : "flex-1 text-xs p-2.5 bg-slate-50/60 hover:bg-white focus:bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] resize-none text-[#1E293B]"
+                ? "flex-1 text-sm py-2.5 px-4 bg-surface border border-transparent focus:border-[#00a884]/40 rounded-full focus:outline-none resize-none text-[#111b21] placeholder:text-[#667781]"
+                : "flex-1 text-xs p-2.5 bg-surface-subtle/60 hover:bg-surface focus:bg-surface border border-line-alt rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand resize-none text-fg-soft-alt"
             }
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
@@ -264,7 +264,7 @@ export default function MessageComposerBar({
             <button
               type="button"
               onClick={() => setShowTemplateModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#e7fce3] hover:bg-[#d9fdd3] text-[#008069] border border-[#bbf7d0] text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#e7fce3] hover:bg-[#d9fdd3] text-[#008069] border border-accent-green-200-alt text-xs font-semibold transition-colors cursor-pointer shrink-0"
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Use template</span>
@@ -278,8 +278,8 @@ export default function MessageComposerBar({
             disabled={(!inputText.trim() && !attachedFile) || !canPost}
             className={
               isWhatsApp
-                ? "w-10 h-10 bg-[#00a884] hover:bg-[#008f72] disabled:opacity-45 text-white rounded-full shadow-xs transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                : "w-10 h-10 bg-[#1456f0] hover:bg-blue-700 disabled:opacity-40 text-white rounded-xl shadow-xs transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                ? "w-10 h-10 bg-[#00a884] hover:bg-success-600-alt disabled:opacity-45 text-fg-on-emphasis rounded-full shadow-xs transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                : "w-10 h-10 bg-brand hover:bg-primary-700 disabled:opacity-40 text-fg-on-emphasis rounded-xl shadow-xs transition-colors flex items-center justify-center cursor-pointer shrink-0"
             }
           >
             <Send className="w-4 h-4" />
@@ -289,12 +289,12 @@ export default function MessageComposerBar({
 
       {/* Share Template Modal */}
       {showTemplateModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
               Share Approved Template Message
             </h3>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-fg-muted-alt">
               Select an approved template to send to this contact.
             </p>
             <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -302,15 +302,15 @@ export default function MessageComposerBar({
                 <div
                   key={tpl.id}
                   onClick={() => handleSendTemplateFromModal(tpl)}
-                  className="p-3 border border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50/50 cursor-pointer transition-all space-y-1 text-xs"
+                  className="p-3 border border-line-alt rounded-xl hover:border-primary-500 hover:bg-primary-50/50 cursor-pointer transition-all space-y-1 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-900">{tpl.name}</span>
-                    <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-[10px] rounded-full font-medium">
+                    <span className="font-semibold text-fg-alt">{tpl.name}</span>
+                    <span className="px-2 py-0.5 bg-primary-100 text-primary-fg-700 text-[10px] rounded-full font-medium">
                       {tpl.category}
                     </span>
                   </div>
-                  <p className="text-gray-600 line-clamp-2">{tpl.bodyText}</p>
+                  <p className="text-fg-tertiary-alt line-clamp-2">{tpl.bodyText}</p>
                 </div>
               ))}
             </div>
@@ -318,7 +318,7 @@ export default function MessageComposerBar({
               <button
                 type="button"
                 onClick={() => setShowTemplateModal(false)}
-                className="px-4 py-2 text-xs font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                className="px-4 py-2 text-xs font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors"
               >
                 Cancel
               </button>

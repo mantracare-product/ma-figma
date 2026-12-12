@@ -4,7 +4,47 @@
 <head>
 
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fafafa" />
+  <script>
+    /* Apply the saved theme before first paint. Replays the cache written by ThemeProvider
+       (src/theme/boot.ts) and reads the mode from the config (or the v1 key). */
+    (function () {
+      try {
+        var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        var json = function (k) { try { return JSON.parse(get(k)); } catch (e) { return null; } };
+        var cfg = json("mantraassist-theme-config");
+        var p = (cfg && cfg.mode) || get("mantraassist-theme");
+        /* Before config v3 "system" was the untouched default; it now means light. */
+        var bg = (cfg && cfg.background) || {};
+        if (p === "system" && (!cfg || (cfg.version !== 3 && (cfg.preset || "classic") === "classic" && !cfg.primary && !cfg.secondary && (bg.type || "none") === "none" && !bg.blur && !bg.dim && !bg.glass))) p = "light";
+        if (p !== "dark" && p !== "system") p = "light";
+        var boot = json("mantraassist-theme-boot");
+        if (!boot || boot.v !== 2 || !/^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) boot = null;
+        var dark = p === "dark" || (p === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (boot && boot.only) dark = boot.only === "dark";
+        var r = document.documentElement;
+        r.setAttribute("data-theme", dark ? "dark" : "light");
+        if (dark) r.classList.add("dark");
+        r.style.colorScheme = dark ? "dark" : "light";
+        var color = dark ? "#0F172A" : "#fafafa";
+        if (boot && /^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) {
+          r.setAttribute("data-preset", boot.preset);
+          if (boot.glass) r.setAttribute("data-glass", "");
+          var m = boot[dark ? "dark" : "light"] || {};
+          for (var k in m.vars) {
+            var v = m.vars[k];
+            if (/^--[a-z0-9-]+$/.test(k) && typeof v === "string" && !/[;{}<]|url\(/i.test(v)) r.style.setProperty(k, v);
+          }
+          /* an uploaded image is applied after load by ThemeProvider */
+          if (/^(ambient|color|gradient|pattern)$/.test(m.bg)) r.setAttribute("data-bg", m.bg);
+          if (/^#[0-9a-f]{6}$/i.test(m.canvas)) color = m.canvas;
+        }
+        var meta = document.querySelector("meta[name=theme-color]");
+        if (meta) meta.setAttribute("content", color);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -23,6 +63,10 @@
 
     #root {
       height: 100%;
+    }
+
+    html[data-theme="dark"] {
+      background: var(--canvas, #0a0f1a);
     }
   </style>
 

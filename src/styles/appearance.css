@@ -1,0 +1,102 @@
+/* Canvas backgrounds, glass chrome and preset polish. Nothing here applies to Classic light without
+   a background, which must stay pixel-identical. */
+:root {
+  --bg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+/* ── Background: decoration + canvas-coloured scrim behind the app; surfaces stay opaque ── */
+html[data-bg] { background-color: var(--canvas) !important; }
+html[data-bg] body { background: transparent; }
+html[data-bg] body::before {
+  content: "";
+  position: fixed;
+  inset: calc(var(--app-blur, 0px) * -2);
+  z-index: -2;
+  pointer-events: none;
+  background: var(--app-bg);
+  filter: blur(var(--app-blur, 0px));
+}
+html[data-bg] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--canvas);
+  opacity: var(--app-scrim, 0);
+}
+html[data-bg] .app-shell,
+html[data-bg] .app-canvas,
+html[data-bg] .app-canvas .min-h-screen.bg-canvas {
+  background-color: transparent;
+}
+/* Faint text placed directly on the canvas is raised to the level the scrim guarantees. */
+html[data-bg] .app-canvas .min-h-screen.bg-canvas { --fg-subtle: var(--fg-secondary); --fg-muted: var(--fg-secondary); }
+
+/* High-contrast / forced colours: the system palette wins; no custom decoration. */
+@media (forced-colors: active) {
+  html[data-bg] body::before,
+  html[data-bg] body::after { display: none; }
+}
+@media print {
+  html[data-bg] body::before,
+  html[data-bg] body::after { display: none; }
+}
+
+/* ── Preset polish: every theme except Classic light (colour/elevation only, no sizing) ── */
+@layer base {
+  html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) ::selection {
+  background-color: var(--selection);
+}
+/* Neutral-bordered form controls get a 3:1 boundary. */
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) :is(input, select, textarea):is(.border-line, .border-line-alt, .border-line-strong, .border-line-strong-alt):not(:focus) {
+  border-color: var(--control-border);
+}
+/* Overlays separate from the canvas with a border ring + highlight rather than a heavy shadow. */
+html[data-theme="dark"] :is(.shadow-xl, .shadow-2xl) {
+  box-shadow: var(--shadow-lg);
+}
+/* Status words use the readable text shade, not the solid fill. */
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-error { color: var(--danger-fg); }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-success { color: var(--success-fg); }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-warning { color: var(--warning-fg); }
+/* Timestamps in incoming chat bubbles sit on a dark surface in dark mode. */
+html[data-theme="dark"] .rounded-tl-xs [class*="text-[#667781]"] { color: var(--fg-muted); }
+
+/* ── Chat wallpaper: the doodle pattern stays, its ground colour follows the theme ── */
+:root { --chat-wallpaper: #efeae2; --chat-bar: #f0f2f5; }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --chat-wallpaper: color-mix(in srgb, var(--primary) 9%, var(--surface-subtle));
+  --chat-bar: var(--surface-muted);
+}
+
+/* ── Workflow builder canvases (dot grid) ── */
+.flow-canvas { background: radial-gradient(circle, #e5e7eb 1px, transparent 1px) 0 0 / 24px 24px; }
+.flow-canvas-dense { background: radial-gradient(circle, #e2e8f0 1px, transparent 1px) 0 0 / 20px 20px; }
+/* Dark: faint, soft-edged dots so the grid recedes behind the nodes and connectors. */
+html[data-theme="dark"] .flow-canvas {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--fg-muted) 24%, transparent) 0, transparent 2px);
+}
+
+/* ── Appearance preview: shows the chosen canvas background inside the mock ── */
+html[data-bg] .preview-canvas::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--app-blur, 0px) * -2);
+  z-index: -2;
+  background: var(--app-bg);
+  filter: blur(var(--app-blur, 0px));
+}
+html[data-bg] .preview-canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--canvas);
+  opacity: var(--app-scrim, 0);
+}

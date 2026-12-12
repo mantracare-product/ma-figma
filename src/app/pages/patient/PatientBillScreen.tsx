@@ -118,21 +118,21 @@ export default function PatientBillScreen() {
     <div className="max-w-2xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
       {/* ── Page Header (Clean, Zero Subtext) ── */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Billing</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-fg">Billing</h1>
       </div>
 
       {/* ── Hero Balance Card (Single Visual Priority) ── */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
             Total Outstanding Balance
           </span>
-          <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 font-mono">
+          <div className="text-3xl sm:text-4xl font-extrabold tracking-tight text-fg font-mono">
             {totalOutstandingBalance > 0
               ? `$${totalOutstandingBalance.toFixed(2)}`
               : "$0.00"}
           </div>
-          <span className="text-xs font-semibold text-slate-500 block">
+          <span className="text-xs font-semibold text-fg-muted block">
             {totalOutstandingBalance > 0
               ? `${pendingInvoices.length} pending invoice${pendingInvoices.length > 1 ? "s" : ""}`
               : "All paid up — no balance due"}
@@ -143,14 +143,14 @@ export default function PatientBillScreen() {
           <button
             type="button"
             onClick={() => handleProceedToPayment()}
-            className="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 active:scale-95"
+            className="px-6 py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-xs shadow-sm shadow-primary-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 active:scale-95"
           >
             <CreditCard className="w-4 h-4" />
             <span>Pay Now (${totalOutstandingBalance.toFixed(2)})</span>
           </button>
         ) : (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 self-start sm:self-center">
-            <Check className="w-4 h-4 text-emerald-600" />
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-success-50 text-success-fg-700 text-xs font-bold border border-success-200 self-start sm:self-center">
+            <Check className="w-4 h-4 text-success-fg-600" />
             <span>Account in Good Standing</span>
           </div>
         )}
@@ -158,7 +158,7 @@ export default function PatientBillScreen() {
 
       {/* ── Itemized Invoices List ── */}
       <div className="space-y-3">
-        <div className="text-xs font-bold text-slate-400 uppercase tracking-wider px-1">
+        <div className="text-xs font-bold text-fg-subtle uppercase tracking-wider px-1">
           Statements &amp; Invoices
         </div>
 
@@ -170,48 +170,48 @@ export default function PatientBillScreen() {
             return (
               <div
                 key={inv.id}
-                className="bg-white rounded-3xl border border-slate-200/90 p-5 hover:border-slate-300 transition-all shadow-xs space-y-4"
+                className="bg-surface rounded-3xl border border-line/90 p-5 hover:border-line-strong transition-all shadow-xs space-y-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold font-mono text-slate-400">
+                      <span className="text-xs font-bold font-mono text-fg-subtle">
                         #{inv.invoiceNumber || inv.id}
                       </span>
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                           isPaid
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
+                            ? "bg-success-50 text-success-fg-700 border border-success-200"
+                            : "bg-warning-50 text-warning-fg-700 border border-warning-200"
                         }`}
                       >
                         {isPaid ? "Paid" : "Pending"}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-bold text-fg">
                       {inv.lineItems?.[0]?.description || inv.appointmentTitle || "Clinical Consultation Fee"}
                     </h3>
                   </div>
 
                   <div className="text-right">
-                    <span className="text-lg font-bold font-mono text-slate-900 block">
+                    <span className="text-lg font-bold font-mono text-fg block">
                       ${inv.total.toFixed(2)}
                     </span>
-                    <span className="text-[11px] text-slate-400 font-medium">
+                    <span className="text-[11px] text-fg-subtle font-medium">
                       {inv.issueDate ? new Date(inv.issueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent"}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                  <span className="text-slate-500 font-medium">
+                <div className="flex items-center justify-between pt-3 border-t border-line-subtle text-xs">
+                  <span className="text-fg-muted font-medium">
                     {isPaid ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
+                      <span className="inline-flex items-center gap-1 text-success-fg-600 font-semibold">
                         <Check className="w-3.5 h-3.5" /> Settled in full
                       </span>
                     ) : (
-                      <span className="text-amber-700 font-semibold">
+                      <span className="text-warning-fg-700 font-semibold">
                         Due: ${balance.toFixed(2)}
                       </span>
                     )}
@@ -222,7 +222,7 @@ export default function PatientBillScreen() {
                       <button
                         type="button"
                         onClick={() => handleProceedToPayment(inv.id)}
-                        className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl bg-surface-muted hover:bg-surface-strong text-fg-secondary text-xs font-bold transition-colors cursor-pointer"
                       >
                         Receipt
                       </button>
@@ -230,7 +230,7 @@ export default function PatientBillScreen() {
                       <button
                         type="button"
                         onClick={() => handleProceedToPayment(inv.id)}
-                        className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                        className="px-4 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold transition-all shadow-xs cursor-pointer"
                       >
                         Pay ${balance.toFixed(2)}
                       </button>

@@ -240,7 +240,7 @@ export default function Payments() {
               onClick={() => setBillingCycle("monthly")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 billingCycle === "monthly"
-                  ? "bg-white text-foreground shadow-sm"
+                  ? "bg-surface text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -250,7 +250,7 @@ export default function Payments() {
               onClick={() => setBillingCycle("annual")}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                 billingCycle === "annual"
-                  ? "bg-white text-foreground shadow-sm"
+                  ? "bg-surface text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -316,7 +316,7 @@ export default function Payments() {
               {/* Badge */}
               {plan.badge && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="inline-block px-3 py-1 bg-primary text-white text-xs font-semibold rounded-full">
+                  <span className="inline-block px-3 py-1 bg-primary text-fg-on-emphasis text-xs font-semibold rounded-full">
                     {plan.badge}
                   </span>
                 </div>
@@ -742,7 +742,7 @@ export default function Payments() {
                       {method.type} •••• {method.last4}
                     </p>
                     {method.isDefault && (
-                      <span className="bg-primary text-white text-xs px-2 py-0.5 rounded-full">
+                      <span className="bg-primary text-fg-on-emphasis text-xs px-2 py-0.5 rounded-full">
                         Default
                       </span>
                     )}
@@ -903,7 +903,7 @@ export default function Payments() {
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
                     activeTab === tab.id
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-fg-on-emphasis"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >

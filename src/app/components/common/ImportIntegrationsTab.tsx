@@ -75,26 +75,26 @@ export default function ImportIntegrationsTab({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-500 leading-relaxed">
+      <p className="text-xs text-fg-muted leading-relaxed">
         Pull {entityType} manually from your connected software or connect a new integration.
       </p>
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+        <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-fg-subtle" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search integrations (e.g. Phorest, Cliniko, Healthie)..."
-          className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 transition-all"
+          className="w-full pl-8 pr-3 py-2 bg-surface-subtle border border-line rounded-xl text-xs placeholder:text-fg-subtle focus:bg-surface focus:outline-none focus:ring-1 focus:ring-emphasis transition-all"
         />
       </div>
 
       {/* Simple Clean Integration List (No Flashy Badges) */}
-      <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white overflow-hidden">
+      <div className="border border-line rounded-xl divide-y divide-line-subtle bg-surface overflow-hidden">
         {sortedIntegrations.length === 0 ? (
-          <div className="p-8 text-center text-xs text-slate-400">
+          <div className="p-8 text-center text-xs text-fg-subtle">
             No integrations matching &quot;{searchQuery}&quot;.
           </div>
         ) : (
@@ -112,18 +112,18 @@ export default function ImportIntegrationsTab({
             return (
               <div
                 key={def.id}
-                className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors"
+                className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-surface-subtle/60 transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-fg-on-emphasis text-xs font-bold shrink-0"
                     style={{ backgroundColor: def.brandColor || "#0F172A" }}
                   >
                     {def.name.charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-900 truncate">{def.name}</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-xs font-semibold text-fg truncate">{def.name}</div>
+                    <div className="text-[11px] text-fg-muted truncate">
                       {isConnected
                         ? lastSyncLabel
                           ? `Connected · ${lastSyncLabel}`
@@ -141,7 +141,7 @@ export default function ImportIntegrationsTab({
                       size="sm"
                       loading={isSyncing}
                       onClick={() => handleManualSync(def)}
-                      className="text-xs font-semibold gap-1.5 h-8 px-3 bg-white"
+                      className="text-xs font-semibold gap-1.5 h-8 px-3 bg-surface"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
                       <span>Sync Now</span>
@@ -152,7 +152,7 @@ export default function ImportIntegrationsTab({
                       variant="outline"
                       size="sm"
                       onClick={() => setConfigDrawerDef(def)}
-                      className="text-xs font-medium gap-1.5 h-8 px-3 bg-white text-slate-700"
+                      className="text-xs font-medium gap-1.5 h-8 px-3 bg-surface text-fg-secondary"
                     >
                       <LinkIcon className="w-3 h-3" />
                       <span>Connect</span>

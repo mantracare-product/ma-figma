@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import type { Claim } from "./claimsStore";
+import { getPolicy } from "./clientInsuranceStore";
 
 /**
  * Download a claim as a CMS-1500 (02/12) style PDF. Preview only: it never changes the claim.
@@ -17,7 +18,27 @@ const dateText = (s?: string) => {
   return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
 };
 
+/** Boxes that are empty on the form; listed as a warning before generating. */
+export function cms1500Missing(claim: Claim): string[] {
+  const out: string[] = [];
+  const need: [string, unknown][] = [
+    ["Patient name", claim.patientName], ["Birth date", claim.patientDob], ["Sex", claim.patientGender],
+    ["Patient address", claim.patientAddress], ["Insured's ID number", claim.insuredId], ["Payer", claim.payer?.name],
+    ["Diagnosis codes", claim.diagnosisCodes?.length], ["Service lines", claim.lines?.length],
+    ["Rendering provider NPI", claim.renderingProviderNpi], ["Billing provider NPI", claim.billingProviderNpi],
+    ["Federal tax ID", claim.billingProviderTaxId], ["Place of service", claim.placeOfService],
+  ];
+  for (const [label, v] of need) if (!v) out.push(label);
+  if ((claim.lines || []).some((l) => !l.cptCode)) out.push("CPT code on every line");
+  return out;
+}
+
 export function exportCms1500Pdf(claim: Claim) {
+  buildCms1500Pdf(claim).save(`${claim.claimNumber}_CMS1500.pdf`);
+}
+
+/** Builds the PDF without saving it, so it can be previewed, stored or mailed. */
+export function buildCms1500Pdf(claim: Claim): jsPDF {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   const W = doc.internal.pageSize.getWidth();
   const M = 36;
@@ -72,6 +93,15 @@ export function exportCms1500Pdf(claim: Claim) {
   row([
     ["5. PATIENT'S ADDRESS AND PHONE", `${claim.patientAddress || ""}  ${claim.patientPhone || ""}`, 6],
     ["4 and 7. INSURED / GROUP NUMBER", `${claim.patientName || ""} (Self)   ${claim.groupNumber || ""}`, 6],
+  ]);
+  const secondary = getPolicy(claim.secondaryInsuranceId);
+  row([
+    ["9. OTHER INSURED / SECONDARY PLAN", secondary ? `${secondary.insurerName}  Policy ${secondary.policyNo}${secondary.groupNo ? "  Group " + secondary.groupNo : ""}` : "", 6],
+    ["11. INSURED'S POLICY GROUP OR FECA NUMBER", claim.groupNumber || "", 6],
+  ]);
+  row([
+    ["17. REFERRING / SUPERVISING PROVIDER", claim.referringProviderName || claim.supervisingProviderName || "", 6],
+    ["18. HOSPITALIZATION DATES (FROM / TO)", `${dateText(claim.admissionDate)}   ${dateText(claim.dischargeDate)}`, 6],
   ]);
   row([
     ["12. PATIENT'S SIGNATURE", "Signature on file", 6],
@@ -134,9 +164,9 @@ export function exportCms1500Pdf(claim: Claim) {
   ]);
   row([
     ["31. PHYSICIAN", `${claim.renderingProviderName || ""}\n${dateText(claim.serviceDate)}`, 4],
-    ["32. SERVICE FACILITY", `${claim.billingProviderName || ""}\n${claim.placeOfService || ""}`, 4],
+    ["32. SERVICE FACILITY", `${claim.facility || claim.billingProviderName || ""}\n${claim.placeOfService || ""}`, 4],
     ["33. BILLING PROVIDER", `${claim.billingProviderName || ""}\nNPI ${claim.billingProviderNpi || ""}`, 4],
   ], 44);
 
-  doc.save(`${claim.claimNumber}_CMS1500.pdf`);
+  return doc;
 }

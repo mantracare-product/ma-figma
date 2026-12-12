@@ -217,8 +217,8 @@ export function PageTopBar({
                       onClick={() => onModeChange?.(mode.id)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                         isActive
-                          ? "bg-white text-gray-900 shadow-2xs font-bold"
-                          : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
+                          ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                          : "text-fg-muted-alt hover:text-fg-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -229,7 +229,7 @@ export function PageTopBar({
                           className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
                             isActive
                               ? "bg-primary/10 text-primary"
-                              : "bg-gray-200/80 text-gray-600"
+                              : "bg-surface-strong-alt/80 text-fg-tertiary-alt"
                           }`}
                         >
                           {mode.badge}
@@ -252,7 +252,7 @@ export function PageTopBar({
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none z-10" />
 
             <div
-              className="w-full h-[36px] bg-input-background border border-input rounded-lg flex items-center cursor-text overflow-hidden hover:border-gray-300 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all"
+              className="w-full h-[36px] bg-input-background border border-input rounded-lg flex items-center cursor-text overflow-hidden hover:border-line-strong-alt focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all"
               onClick={() => {
                 if (hasModalContent) setModalOpen(true);
               }}
@@ -267,9 +267,9 @@ export function PageTopBar({
                     key={`${filter.field}-${index}`}
                     className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-medium whitespace-nowrap shrink-0 animate-in fade-in zoom-in-95 duration-100"
                     style={{
-                      backgroundColor: "#E8F0FE",
-                      borderColor: "#4F8EF7",
-                      color: "#4F8EF7",
+                      backgroundColor: "var(--accent-indigo-50-alt2)",
+                      borderColor: "var(--link-alt)",
+                      color: "var(--link-alt)",
                       fontFamily: "Outfit, sans-serif",
                       fontSize: "12.5px",
                     }}
@@ -308,7 +308,7 @@ export function PageTopBar({
                       setOpenDropdownFieldId(null);
                     }
                   }}
-                  className="flex-1 bg-transparent border-none outline-none min-w-[120px] h-full text-xs text-gray-800 placeholder-gray-400 focus:outline-none"
+                  className="flex-1 bg-transparent border-none outline-none min-w-[120px] h-full text-xs text-fg-soft-alt2 placeholder-fg-subtle-alt focus:outline-none"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
@@ -335,7 +335,7 @@ export function PageTopBar({
               <>
                 {/* Clickaway Backdrop */}
                 <div
-                  className="fixed inset-0 z-40 bg-black/5"
+                  className="fixed inset-0 z-40 bg-scrim/5"
                   onClick={() => {
                     setModalOpen(false);
                     setOpenDropdownFieldId(null);
@@ -344,7 +344,7 @@ export function PageTopBar({
 
                 {/* 720px Modal Panel Container */}
                 <div
-                  className="absolute top-full left-0 mt-2 bg-white rounded-xl shadow-2xl border border-border z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
+                  className="absolute top-full left-0 mt-2 bg-surface rounded-xl shadow-2xl border border-border z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
                   onClick={(e) => e.stopPropagation()}
                   style={{ minWidth: "720px", width: "720px" }}
                 >
@@ -373,7 +373,7 @@ export function PageTopBar({
                                   className={`w-full text-left px-3.5 py-2.5 text-xs rounded-lg transition-colors font-medium flex items-center justify-between cursor-pointer ${
                                     preset.isActive
                                       ? "bg-primary/10 text-primary font-bold shadow-2xs"
-                                      : "hover:bg-muted text-gray-700"
+                                      : "hover:bg-muted text-fg-secondary-alt"
                                   }`}
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
@@ -383,7 +383,7 @@ export function PageTopBar({
                                       className={`text-[10px] px-1.5 py-0.5 rounded-full ${
                                         preset.isActive
                                           ? "bg-primary/20 text-primary"
-                                          : "bg-gray-100 text-gray-500"
+                                          : "bg-surface-muted-alt text-fg-muted-alt"
                                       }`}
                                     >
                                       {preset.count}
@@ -427,7 +427,7 @@ export function PageTopBar({
                                     <select
                                       value={field.value || ""}
                                       onChange={(e) => field.onChange?.(e.target.value)}
-                                      className="w-full px-3 py-2 border border-border rounded-lg text-xs bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+                                      className="w-full px-3 py-2 border border-border rounded-lg text-xs bg-surface focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                                       style={{ fontFamily: "Outfit, sans-serif", height: "38px" }}
                                     >
                                       {field.options?.map((opt) => {
@@ -446,19 +446,19 @@ export function PageTopBar({
                                         onClick={() =>
                                           setOpenDropdownFieldId(isDropdownOpen ? null : field.id)
                                         }
-                                        className="w-full px-3 py-2 border border-border rounded-lg text-xs cursor-pointer bg-white min-h-[38px] flex items-center justify-between gap-1.5"
+                                        className="w-full px-3 py-2 border border-border rounded-lg text-xs cursor-pointer bg-surface min-h-[38px] flex items-center justify-between gap-1.5"
                                         style={{ fontFamily: "Outfit, sans-serif" }}
                                       >
-                                        <span className="truncate text-gray-700">
+                                        <span className="truncate text-fg-secondary-alt">
                                           {Array.isArray(field.value) && field.value.length > 0
                                             ? field.value.join(", ")
                                             : field.placeholder || `Select ${field.label.toLowerCase()}...`}
                                         </span>
-                                        <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                        <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                                       </div>
 
                                       {isDropdownOpen && (
-                                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
+                                        <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-xl z-50 max-h-48 overflow-y-auto p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
                                           {field.options?.map((opt) => {
                                             const val = typeof opt === "string" ? opt : opt.value;
                                             const lbl = typeof opt === "string" ? opt : opt.label;
@@ -468,7 +468,7 @@ export function PageTopBar({
                                             return (
                                               <label
                                                 key={val}
-                                                className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted/70 rounded-md cursor-pointer text-xs font-medium text-gray-700"
+                                                className="flex items-center gap-2 px-2.5 py-1.5 hover:bg-muted/70 rounded-md cursor-pointer text-xs font-medium text-fg-secondary-alt"
                                                 style={{ fontFamily: "Outfit, sans-serif" }}
                                               >
                                                 <input
@@ -498,7 +498,7 @@ export function PageTopBar({
                                       placeholder={field.placeholder || `Filter by ${field.label.toLowerCase()}...`}
                                       value={field.value || ""}
                                       onChange={(e) => field.onChange?.(e.target.value)}
-                                      className="w-full px-3 py-2 border border-border rounded-lg text-xs bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                                      className="w-full px-3 py-2 border border-border rounded-lg text-xs bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
                                       style={{ fontFamily: "Outfit, sans-serif", height: "38px" }}
                                     />
                                   )}
@@ -513,7 +513,7 @@ export function PageTopBar({
                                 <button
                                   type="button"
                                   onClick={() => setShowAddFieldDropdown((v) => !v)}
-                                  className="w-full h-[38px] border-2 border-dashed border-[#4F8EF7]/50 hover:border-[#4F8EF7] text-[#4F8EF7] bg-blue-50/30 hover:bg-blue-50/60 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                  className="w-full h-[38px] border-2 border-dashed border-link-alt/50 hover:border-link-alt text-link-alt bg-primary-50/30 hover:bg-primary-50/60 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <Plus className="w-3.5 h-3.5" />
@@ -521,7 +521,7 @@ export function PageTopBar({
                                 </button>
 
                                 {showAddFieldDropdown && (
-                                  <div className="absolute top-full left-0 mt-1 w-52 bg-white border border-border rounded-xl shadow-xl z-50 p-1 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
+                                  <div className="absolute top-full left-0 mt-1 w-52 bg-surface border border-border rounded-xl shadow-xl z-50 p-1 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
                                     <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground px-2.5 py-1">
                                       Available Fields
                                     </p>
@@ -538,13 +538,13 @@ export function PageTopBar({
                                           }}
                                           className={`w-full text-left px-2.5 py-1.5 text-xs rounded-lg transition-colors flex items-center justify-between ${
                                             isAdded
-                                              ? "opacity-50 text-gray-400 cursor-not-allowed"
-                                              : "text-gray-700 hover:bg-muted font-medium cursor-pointer"
+                                              ? "opacity-50 text-fg-subtle-alt cursor-not-allowed"
+                                              : "text-fg-secondary-alt hover:bg-muted font-medium cursor-pointer"
                                           }`}
                                           style={{ fontFamily: "Outfit, sans-serif" }}
                                         >
                                           <span>{name}</span>
-                                          {isAdded && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                          {isAdded && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                         </button>
                                       );
                                     })}
@@ -617,8 +617,8 @@ export function PageTopBar({
                   onClick={view.onClick}
                   className={`p-1.5 rounded-full text-xs font-medium transition-all cursor-pointer ${
                     view.isActive
-                      ? "bg-white text-gray-900 shadow-2xs"
-                      : "text-gray-500 hover:text-gray-900"
+                      ? "bg-surface text-fg-alt shadow-2xs"
+                      : "text-fg-muted-alt hover:text-fg-alt"
                   }`}
                   title={view.label}
                 >
@@ -635,8 +635,8 @@ export function PageTopBar({
               onClick={onToggleFilter}
               className={`h-[36px] px-3.5 border rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs shrink-0 ${
                 isFilterOpen
-                  ? "bg-blue-50 text-[#1456f0] border-blue-200"
-                  : "bg-white hover:bg-slate-50 text-slate-700 border-border"
+                  ? "bg-primary-50 text-brand-fg border-primary-200"
+                  : "bg-surface hover:bg-surface-subtle text-fg-secondary border-border"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -652,10 +652,10 @@ export function PageTopBar({
                 type="button"
                 onClick={onImport}
                 disabled={isImporting}
-                className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-700 border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0 disabled:opacity-60"
+                className="w-[36px] h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0 disabled:opacity-60"
                 aria-label="Import"
               >
-                <Upload className="w-3.5 h-3.5 text-slate-600" />
+                <Upload className="w-3.5 h-3.5 text-fg-tertiary" />
               </button>
             </Tooltip>
           )}
@@ -667,10 +667,10 @@ export function PageTopBar({
                 type="button"
                 onClick={onExport}
                 disabled={isExporting}
-                className="w-[36px] h-[36px] bg-white hover:bg-slate-50 text-slate-700 border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0 disabled:opacity-60"
+                className="w-[36px] h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-full flex items-center justify-center transition-all cursor-pointer shadow-2xs shrink-0 disabled:opacity-60"
                 aria-label="Export"
               >
-                <Download className="w-3.5 h-3.5 text-slate-600" />
+                <Download className="w-3.5 h-3.5 text-fg-tertiary" />
               </button>
             </Tooltip>
           )}
@@ -689,7 +689,7 @@ export function PageTopBar({
                   type="button"
                   onClick={(primaryAction as PrimaryActionConfig).onClick}
                   disabled={(primaryAction as PrimaryActionConfig).disabled}
-                  className={`h-[36px] px-4 bg-[#1E293B] hover:bg-black text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 disabled:opacity-60 ${(primaryAction as PrimaryActionConfig).className || ""}`}
+                  className={`h-[36px] px-4 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 disabled:opacity-60 ${(primaryAction as PrimaryActionConfig).className || ""}`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {(primaryAction as PrimaryActionConfig).icon || <Plus className="w-3.5 h-3.5" />}

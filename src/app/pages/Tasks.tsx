@@ -437,7 +437,7 @@ export default function Tasks() {
         minWidth: "110px",
         align: "left",
         render: (task) => (
-          <span className="font-mono text-xs font-semibold tabular-nums text-slate-700">
+          <span className="font-mono text-xs font-semibold tabular-nums text-fg-secondary">
             {task.code || "NA"}
           </span>
         ),
@@ -457,7 +457,7 @@ export default function Tasks() {
               <div className="min-w-0 pr-2">
                 <span
                   onClick={() => handleOpenTask(task)}
-                  className="font-bold text-xs text-slate-900 hover:text-[#1456f0] hover:underline cursor-pointer truncate block"
+                  className="font-bold text-xs text-fg hover:text-brand-fg hover:underline cursor-pointer truncate block"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   {task.title || "NA"}
@@ -480,7 +480,7 @@ export default function Tasks() {
                 : "NA");
             return (
               <Tooltip content={scopeDisplay}>
-                <span className="text-xs text-slate-700 font-medium truncate block cursor-default">
+                <span className="text-xs text-fg-secondary font-medium truncate block cursor-default">
                   {scopeDisplay}
                 </span>
               </Tooltip>
@@ -498,7 +498,7 @@ export default function Tasks() {
             return (
               <Tooltip content={roleOrAssignee}>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-xs font-semibold text-slate-800 truncate block cursor-default">
+                  <span className="text-xs font-semibold text-fg-soft truncate block cursor-default">
                     {roleOrAssignee}
                   </span>
                 </div>
@@ -518,8 +518,8 @@ export default function Tasks() {
               <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                   isPopup
-                    ? "bg-blue-50 text-[#1456f0] border-blue-200"
-                    : "bg-slate-100 text-slate-600 border-slate-200"
+                    ? "bg-primary-50 text-brand-fg border-primary-200"
+                    : "bg-surface-muted text-fg-tertiary border-line"
                 }`}
               >
                 {isPopup ? "Yes" : "No"}
@@ -547,10 +547,10 @@ export default function Tasks() {
                 ? studioItems.length
                 : (task.checklists || []).reduce((acc, c) => acc + (c.items?.length || 0), 0);
             if (checklistCount === 0 && itemCount === 0) {
-              return <span className="text-xs text-slate-400">—</span>;
+              return <span className="text-xs text-fg-subtle">—</span>;
             }
             return (
-              <span className="text-xs font-medium text-slate-700 tabular-nums">
+              <span className="text-xs font-medium text-fg-secondary tabular-nums">
                 {checklistCount} {checklistCount === 1 ? "checklist" : "checklists"} ({itemCount})
               </span>
             );
@@ -568,7 +568,7 @@ export default function Tasks() {
               const summary = summarizeNurtureResources(task);
               return (
                 <Tooltip content={summary}>
-                  <span className="text-xs text-slate-700 font-medium truncate block">
+                  <span className="text-xs text-fg-secondary font-medium truncate block">
                     {summary}
                   </span>
                 </Tooltip>
@@ -577,12 +577,12 @@ export default function Tasks() {
             const attachCount = task.attachments?.length || 0;
             if (attachCount > 0) {
               return (
-                <span className="text-xs text-slate-700 font-medium">
+                <span className="text-xs text-fg-secondary font-medium">
                   {attachCount} {attachCount === 1 ? "file" : "files"}
                 </span>
               );
             }
-            return <span className="text-xs text-slate-400">—</span>;
+            return <span className="text-xs text-fg-subtle">—</span>;
           },
         }
       );
@@ -602,7 +602,7 @@ export default function Tasks() {
                 : task.workflowName || task.project || "General Tasks";
             return (
               <Tooltip content={catName}>
-                <span className="text-xs font-medium text-slate-700 truncate block cursor-default">
+                <span className="text-xs font-medium text-fg-secondary truncate block cursor-default">
                   {catName}
                 </span>
               </Tooltip>
@@ -637,7 +637,7 @@ export default function Tasks() {
               <div className="min-w-0 pr-2">
                 <span
                   onClick={() => handleOpenTask(task)}
-                  className="font-bold text-xs text-slate-900 hover:text-[#1456f0] hover:underline cursor-pointer truncate block"
+                  className="font-bold text-xs text-fg hover:text-brand-fg hover:underline cursor-pointer truncate block"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   {task.title || "NA"}
@@ -693,7 +693,7 @@ export default function Tasks() {
               );
               return (
                 <Tooltip content={names}>
-                  <span className="text-xs font-semibold text-slate-800 truncate block cursor-default">
+                  <span className="text-xs font-semibold text-fg-soft truncate block cursor-default">
                     {firstName} +{task.assignees.length - 1} more
                   </span>
                 </Tooltip>
@@ -706,7 +706,7 @@ export default function Tasks() {
             return (
               <Tooltip content={responsibleName}>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-xs font-semibold text-slate-800 truncate block cursor-default">
+                  <span className="text-xs font-semibold text-fg-soft truncate block cursor-default">
                     {responsibleName}
                   </span>
                 </div>
@@ -724,7 +724,7 @@ export default function Tasks() {
             const creatorName = task.creator?.name || "Admin";
             return (
               <Tooltip content={`Assigned by ${creatorName}${task.creator?.role ? ` (${task.creator.role})` : ""}`}>
-                <span className="text-xs font-semibold text-slate-800 truncate block cursor-default">
+                <span className="text-xs font-semibold text-fg-soft truncate block cursor-default">
                   {creatorName}
                 </span>
               </Tooltip>
@@ -742,12 +742,12 @@ export default function Tasks() {
         align: "left",
         render: (task) => {
           if (!task.observers || task.observers.length === 0) {
-            return <span className="text-xs text-slate-700">NA</span>;
+            return <span className="text-xs text-fg-secondary">NA</span>;
           }
           const displayNames = task.observers.map((o) => o.name).join(", ");
           return (
             <Tooltip content={task.observers.map((o) => `${o.name}${o.role ? ` (${o.role})` : ""}`).join(", ")}>
-              <span className="text-xs text-slate-700 truncate block cursor-default">
+              <span className="text-xs text-fg-secondary truncate block cursor-default">
                 {displayNames}
               </span>
             </Tooltip>
@@ -765,7 +765,7 @@ export default function Tasks() {
         minWidth: "160px",
         align: "left",
         render: (task) => (
-          <span className="font-mono text-xs text-slate-700 tabular-nums truncate block">
+          <span className="font-mono text-xs text-fg-secondary tabular-nums truncate block">
             {task.deadline || "NA"}
           </span>
         ),
@@ -785,16 +785,16 @@ export default function Tasks() {
               .join(", ");
             return (
               <Tooltip content={tooltipContent}>
-                <span className="font-mono text-xs text-slate-700 tabular-nums cursor-default">
+                <span className="font-mono text-xs text-fg-secondary tabular-nums cursor-default">
                   {overall.finishedPeopleCount}/{overall.totalPeopleCount} finished
                 </span>
               </Tooltip>
             );
           }
           const prog = getPersonTaskProgress(task);
-          if (prog.total === 0) return <span className="font-mono text-xs text-slate-700 tabular-nums">NA</span>;
+          if (prog.total === 0) return <span className="font-mono text-xs text-fg-secondary tabular-nums">NA</span>;
           return (
-            <span className="font-mono text-xs text-slate-700 tabular-nums">
+            <span className="font-mono text-xs text-fg-secondary tabular-nums">
               {prog.completed}/{prog.total}
             </span>
           );
@@ -853,12 +853,12 @@ export default function Tasks() {
                   setShowQuickCreateModal(true);
                 }
               }}
-              className="font-bold text-xs text-slate-900 hover:text-[#1456f0] hover:underline cursor-pointer truncate block"
+              className="font-bold text-xs text-fg hover:text-brand-fg hover:underline cursor-pointer truncate block"
             >
               {tpl.title}
             </span>
             {tpl.description && (
-              <p className="text-[11px] text-slate-500 truncate mt-0.5">{tpl.description}</p>
+              <p className="text-[11px] text-fg-muted truncate mt-0.5">{tpl.description}</p>
             )}
           </div>
         ),
@@ -870,7 +870,7 @@ export default function Tasks() {
         minWidth: "160px",
         align: "left",
         render: (tpl) => (
-          <span className="text-xs font-medium text-slate-700">
+          <span className="text-xs font-medium text-fg-secondary">
             {tpl.categoryName || "General Tasks"}
           </span>
         ),
@@ -884,7 +884,7 @@ export default function Tasks() {
         render: (tpl) => {
           const itemCount = (tpl.checklists || []).reduce((acc, c) => acc + (c.items?.length || 0), 0);
           return (
-            <span className="text-xs text-slate-700 font-medium tabular-nums">
+            <span className="text-xs text-fg-secondary font-medium tabular-nums">
               {tpl.checklists?.length || 0} ({itemCount} items)
             </span>
           );
@@ -898,11 +898,11 @@ export default function Tasks() {
         align: "left",
         render: (tpl) => (
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-slate-700 font-medium truncate">
+            <span className="text-xs text-fg-secondary font-medium truncate">
               {tpl.createdBy?.name || "Admin"}
             </span>
             {tpl.scopeLevel === "admin" && (
-              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-blue-50 text-[#1456f0] border border-blue-200">
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-primary-50 text-brand-fg border border-primary-200">
                 Admin
               </span>
             )}
@@ -955,7 +955,7 @@ export default function Tasks() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title={
@@ -1002,18 +1002,18 @@ export default function Tasks() {
                   <button
                     type="button"
                     onClick={() => setShowWorkflowDropdown((prev) => !prev)}
-                    className="h-[36px] px-3.5 flex items-center gap-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 transition-colors shadow-2xs cursor-pointer shrink-0"
+                    className="h-[36px] px-3.5 flex items-center gap-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 transition-colors shadow-2xs cursor-pointer shrink-0"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Filter by Category"
                   >
-                    <span className="truncate max-w-[200px] font-semibold text-gray-800">
+                    <span className="truncate max-w-[200px] font-semibold text-fg-soft-alt2">
                       {selectedWorkflowId === "all"
                         ? "All Categories"
                         : activeTaskWorkflow.name === "Task Workflow"
                           ? "General Tasks"
                           : activeTaskWorkflow.name}
                     </span>
-                    <ChevronDown className={`w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform ${showWorkflowDropdown ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt shrink-0 transition-transform ${showWorkflowDropdown ? "rotate-180" : ""}`} />
                   </button>
 
                   {showWorkflowDropdown && (
@@ -1022,7 +1022,7 @@ export default function Tasks() {
                         className="fixed inset-0 z-40"
                         onClick={() => setShowWorkflowDropdown(false)}
                       />
-                      <div className="absolute top-full left-0 mt-1.5 w-60 bg-white border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                      <div className="absolute top-full left-0 mt-1.5 w-60 bg-surface border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
                         <button
                           type="button"
                           onClick={() => {
@@ -1030,7 +1030,7 @@ export default function Tasks() {
                             setShowWorkflowDropdown(false);
                           }}
                           className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                            selectedWorkflowId === "all" ? "bg-primary/10 text-primary font-semibold" : "text-gray-700 hover:bg-slate-50"
+                            selectedWorkflowId === "all" ? "bg-primary/10 text-primary font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -1049,7 +1049,7 @@ export default function Tasks() {
                                 setShowWorkflowDropdown(false);
                               }}
                               className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                                isSelected ? "bg-primary/10 text-primary font-semibold" : "text-gray-700 hover:bg-slate-50"
+                                isSelected ? "bg-primary/10 text-primary font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                               }`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >

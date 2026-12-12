@@ -146,33 +146,33 @@ export default function GenerateDocumentModal({
     <div className="fixed inset-0 z-[650] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+        className="fixed inset-0 bg-scrim/50 backdrop-blur-xs"
         onClick={onClose}
       />
 
       {/* Modal Box */}
       <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden z-[660] flex flex-col max-h-[90vh]"
+        className="relative bg-surface rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden z-[660] flex flex-col max-h-[90vh]"
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line-alt bg-surface-subtle flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-primary-100 text-primary-fg-700 flex items-center justify-center font-bold">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h2 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 Generate Document from Template
               </h2>
-              <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
-                Client: <strong className="text-gray-800">{client.name}</strong> • Select a template to extract and populate PDF fields
+              <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Client: <strong className="text-fg-soft-alt2">{client.name}</strong> • Select a template to extract and populate PDF fields
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors"
+            className="w-8 h-8 rounded-lg hover:bg-surface-strong-alt flex items-center justify-center text-fg-muted-alt transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -186,13 +186,13 @@ export default function GenerateDocumentModal({
               {/* Search & Filter Bar */}
               <div className="flex items-center justify-between gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-2.5 text-fg-subtle-alt" />
                   <input
                     type="text"
                     placeholder="Search templates by name or category..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-4 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:border-primary-500"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
@@ -200,7 +200,7 @@ export default function GenerateDocumentModal({
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-3 py-2 border border-gray-200 rounded-xl text-xs bg-white text-gray-700 focus:outline-none focus:border-blue-500"
+                  className="px-3 py-2 border border-line-alt rounded-xl text-xs bg-surface text-fg-secondary-alt focus:outline-none focus:border-primary-500"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">All Categories</option>
@@ -214,7 +214,7 @@ export default function GenerateDocumentModal({
                 <button
                   type="button"
                   onClick={() => setShowAddTemplateDrawer(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs rounded-xl transition-colors shadow-xs cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-medium text-xs rounded-xl transition-colors shadow-xs cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -225,7 +225,7 @@ export default function GenerateDocumentModal({
               {/* Available Templates Grid */}
               <div className="grid grid-cols-2 gap-4">
                 {filteredTemplates.length === 0 ? (
-                  <div className="col-span-2 text-center py-12 text-gray-400 italic text-sm">
+                  <div className="col-span-2 text-center py-12 text-fg-subtle-alt italic text-sm">
                     No matching document templates found. Click "+ Add Template" to upload one.
                   </div>
                 ) : (
@@ -233,33 +233,33 @@ export default function GenerateDocumentModal({
                     <div
                       key={tpl.id}
                       onClick={() => setSelectedTemplate(tpl)}
-                      className="p-4 border border-gray-200 hover:border-blue-500 rounded-xl bg-white hover:bg-blue-50/20 transition-all cursor-pointer shadow-xs flex flex-col justify-between group"
+                      className="p-4 border border-line-alt hover:border-primary-500 rounded-xl bg-surface hover:bg-primary-50/20 transition-all cursor-pointer shadow-xs flex flex-col justify-between group"
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <span
-                            className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-blue-50 text-blue-700"
+                            className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-primary-50 text-primary-fg-700"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {tpl.category}
                           </span>
-                          <span className="text-[11px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <span className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                             {tpl.extractedFields.length} {"{fields}"}
                           </span>
                         </div>
-                        <h4 className="font-bold text-sm text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                        <h4 className="font-bold text-sm text-fg-alt group-hover:text-primary-fg-600 transition-colors mb-1">
                           {tpl.name}
                         </h4>
-                        <p className="text-xs text-gray-500 line-clamp-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-xs text-fg-muted-alt line-clamp-2" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {tpl.fileName || "template.docx"}
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 mt-3 border-t border-gray-100 text-xs">
-                        <span className="text-gray-400 text-[11px]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <div className="flex items-center justify-between pt-3 mt-3 border-t border-line-subtle-alt text-xs">
+                        <span className="text-fg-subtle-alt text-[11px]" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Created {tpl.createdAt}
                         </span>
-                        <span className="flex items-center gap-1 font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                        <span className="flex items-center gap-1 font-semibold text-primary-fg-600 group-hover:translate-x-0.5 transition-transform">
                           Select Template <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -275,34 +275,34 @@ export default function GenerateDocumentModal({
                 <button
                   type="button"
                   onClick={() => setSelectedTemplate(null)}
-                  className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-primary-fg-600 hover:underline flex items-center gap-1"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   ← Choose a different template
                 </button>
 
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-semibold rounded-lg flex items-center gap-1">
+                  <span className="px-2.5 py-1 bg-success-50 text-success-fg-700 font-semibold rounded-lg flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" /> Verified Field Merge
                   </span>
-                  <span className="text-gray-400">|</span>
-                  <span className="text-gray-600 font-medium">{selectedTemplate.name}</span>
+                  <span className="text-fg-subtle-alt">|</span>
+                  <span className="text-fg-tertiary-alt font-medium">{selectedTemplate.name}</span>
                 </div>
               </div>
 
               {/* Styled Document Sheet */}
-              <div className="border border-gray-200 rounded-2xl bg-white shadow-md p-8 max-w-3xl mx-auto">
+              <div className="border border-line-alt rounded-2xl bg-surface shadow-md p-8 max-w-3xl mx-auto">
                 {/* Document Body as-is */}
                 <div className="overflow-x-auto max-w-full">
                   {/<[a-z][\s\S]*>/i.test(generateMergedText(selectedTemplate)) ? (
                     <div
-                      className="prose prose-slate max-w-full text-slate-900 leading-relaxed font-sans break-words [&_*]:max-w-full [&_table]:w-full [&_table]:table-auto [&_td]:break-all [&_th]:break-words [&_pre]:overflow-x-auto [&_code]:break-all"
+                      className="prose prose-slate max-w-full text-fg leading-relaxed font-sans break-words [&_*]:max-w-full [&_table]:w-full [&_table]:table-auto [&_td]:break-all [&_th]:break-words [&_pre]:overflow-x-auto [&_code]:break-all"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       dangerouslySetInnerHTML={{ __html: generateMergedText(selectedTemplate) }}
                     />
                   ) : (
                     <pre
-                      className="whitespace-pre-wrap text-sm text-gray-800 leading-relaxed font-sans break-words overflow-x-auto max-w-full"
+                      className="whitespace-pre-wrap text-sm text-fg-soft-alt2 leading-relaxed font-sans break-words overflow-x-auto max-w-full"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {generateMergedText(selectedTemplate)}
@@ -316,11 +316,11 @@ export default function GenerateDocumentModal({
 
         {/* Modal Footer */}
         {selectedTemplate && (
-          <div className="flex items-center justify-between p-4 border-t border-gray-200 bg-gray-50 flex-shrink-0">
+          <div className="flex items-center justify-between p-4 border-t border-line-alt bg-surface-subtle flex-shrink-0">
             <button
               type="button"
               onClick={() => setSelectedTemplate(null)}
-              className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+              className="px-4 py-2 border border-line-alt rounded-xl text-xs font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Back to Templates
@@ -330,7 +330,7 @@ export default function GenerateDocumentModal({
               <button
                 type="button"
                 onClick={() => toast.info(`Printing preview PDF for ${client.name}...`)}
-                className="flex items-center gap-1.5 px-3.5 py-2 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-medium rounded-xl transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 border border-line-strong-alt bg-surface hover:bg-surface-subtle text-fg-secondary-alt text-xs font-medium rounded-xl transition-colors cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -340,7 +340,7 @@ export default function GenerateDocumentModal({
               <button
                 type="button"
                 onClick={handleSaveGeneratedDocument}
-                className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-gray-800 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis text-xs font-semibold rounded-xl transition-colors shadow-xs cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <CheckCircle2 className="w-4 h-4" />

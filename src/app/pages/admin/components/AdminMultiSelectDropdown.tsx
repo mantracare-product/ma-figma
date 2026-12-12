@@ -129,7 +129,7 @@ export function AdminMultiSelectDropdown({
     <div className="relative w-full">
       {label && (
         <div className="flex items-center mb-1">
-          <label className="block text-[11px] font-medium text-gray-700">
+          <label className="block text-[11px] font-medium text-fg-secondary-alt">
             {label}
           </label>
           {tooltipText && <InfoTooltip text={tooltipText} size="sm" />}
@@ -142,23 +142,23 @@ export function AdminMultiSelectDropdown({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-lg text-xs bg-white flex items-center justify-between gap-2 transition-all text-left ${
+        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-lg text-xs bg-surface flex items-center justify-between gap-2 transition-all text-left ${
           disabled
-            ? "bg-gray-50 border-gray-200 cursor-not-allowed text-gray-400"
+            ? "bg-surface-subtle border-line-alt cursor-not-allowed text-fg-subtle-alt"
             : isOpen
-            ? "border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer"
-            : "border-gray-200 hover:border-gray-300 cursor-pointer"
+            ? "border-primary-500 ring-2 ring-primary-500/20 shadow-xs cursor-pointer"
+            : "border-line-alt hover:border-line-strong-alt cursor-pointer"
         }`}
       >
         <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
           {selected.length === 0 ? (
-            <span className="text-gray-400 font-normal italic">{placeholder}</span>
+            <span className="text-fg-subtle-alt font-normal italic">{placeholder}</span>
           ) : (
             <>
               {visibleSelected.map((item) => (
                 <span
                   key={item}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium text-[11px] border border-blue-200/60 max-w-[170px]"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 text-primary-fg-700 font-medium text-[11px] border border-primary-200/60 max-w-[170px]"
                 >
                   <span className="truncate">{item}</span>
                   {!disabled && (
@@ -167,7 +167,7 @@ export function AdminMultiSelectDropdown({
                         e.stopPropagation();
                         handleToggle(item);
                       }}
-                      className="hover:text-blue-900 cursor-pointer p-0.5"
+                      className="hover:text-primary-fg-900 cursor-pointer p-0.5"
                     >
                       <X className="w-2.5 h-2.5" />
                     </span>
@@ -175,7 +175,7 @@ export function AdminMultiSelectDropdown({
                 </span>
               ))}
               {remainingCount > 0 && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-700 font-semibold text-[10px] border border-gray-200">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-surface-muted-alt text-fg-secondary-alt font-semibold text-[10px] border border-line-alt">
                   +{remainingCount} more
                 </span>
               )}
@@ -184,8 +184,8 @@ export function AdminMultiSelectDropdown({
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ${
-            isOpen ? "rotate-180 text-blue-600" : ""
+          className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 shrink-0 ${
+            isOpen ? "rotate-180 text-primary-fg-600" : ""
           }`}
         />
       </button>
@@ -194,7 +194,7 @@ export function AdminMultiSelectDropdown({
       {isOpen && typeof document !== "undefined" && createPortal(
         <div
           ref={panelRef}
-          className="fixed bg-white border border-gray-200 rounded-xl shadow-2xl z-[99999] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
+          className="fixed bg-surface border border-line-alt rounded-xl shadow-2xl z-[99999] overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150"
           style={{
             top: coords.top,
             left: coords.left,
@@ -203,22 +203,22 @@ export function AdminMultiSelectDropdown({
           }}
         >
           {/* Search bar & Actions Header */}
-          <div className="p-2 border-b border-gray-100 bg-gray-50/80 space-y-2">
+          <div className="p-2 border-b border-line-subtle-alt bg-surface-subtle/80 space-y-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 autoFocus
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all font-medium"
+                className="w-full pl-8 pr-7 py-1.5 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 transition-all font-medium"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-fg-subtle-alt hover:text-fg-tertiary-alt cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -226,22 +226,22 @@ export function AdminMultiSelectDropdown({
             </div>
 
             <div className="flex items-center justify-between px-1 text-[11px]">
-              <span className="text-gray-500 font-medium">
+              <span className="text-fg-muted-alt font-medium">
                 {selected.length} of {allAvailableOptions.length} selected
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+                  className="text-primary-fg-600 hover:text-primary-fg-700 font-semibold cursor-pointer"
                 >
                   Select All
                 </button>
-                <span className="text-gray-300">|</span>
+                <span className="text-fg-faint-alt">|</span>
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="text-gray-500 hover:text-gray-700 cursor-pointer"
+                  className="text-fg-muted-alt hover:text-fg-secondary-alt cursor-pointer"
                 >
                   Clear
                 </button>
@@ -250,9 +250,9 @@ export function AdminMultiSelectDropdown({
           </div>
 
           {/* Options List */}
-          <div className="flex-1 overflow-y-auto p-1 max-h-48 divide-y divide-gray-50">
+          <div className="flex-1 overflow-y-auto p-1 max-h-48 divide-y divide-line-faint">
             {filteredOptions.length === 0 ? (
-              <div className="py-6 text-center text-xs text-gray-400 italic">
+              <div className="py-6 text-center text-xs text-fg-subtle-alt italic">
                 No matching options found
               </div>
             ) : (
@@ -263,19 +263,19 @@ export function AdminMultiSelectDropdown({
                     key={opt}
                     className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-xs cursor-pointer select-none transition-colors ${
                       isSelected
-                        ? "bg-blue-50/70 text-blue-900 font-medium"
-                        : "hover:bg-gray-50 text-gray-700"
+                        ? "bg-primary-50/70 text-primary-fg-900 font-medium"
+                        : "hover:bg-surface-subtle text-fg-secondary-alt"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => handleToggle(opt)}
-                      className="w-3.5 h-3.5 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                      className="w-3.5 h-3.5 rounded text-primary-fg-600 border-line-strong-alt focus:ring-primary-500 cursor-pointer"
                     />
                     <span className="truncate flex-1">{opt}</span>
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                     )}
                   </label>
                 );
@@ -285,7 +285,7 @@ export function AdminMultiSelectDropdown({
 
           {/* Custom item input */}
           {allowCustomInput && (
-            <div className="p-2 border-t border-gray-100 bg-gray-50/50 flex items-center gap-1.5">
+            <div className="p-2 border-t border-line-subtle-alt bg-surface-subtle/50 flex items-center gap-1.5">
               <input
                 type="text"
                 value={customInputValue}
@@ -297,13 +297,13 @@ export function AdminMultiSelectDropdown({
                   }
                 }}
                 placeholder={customInputPlaceholder}
-                className="flex-1 px-2.5 py-1 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:border-blue-500"
+                className="flex-1 px-2.5 py-1 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:border-primary-500"
               />
               <button
                 type="button"
                 onClick={handleAddCustom}
                 disabled={!customInputValue.trim()}
-                className="p-1 text-xs font-semibold bg-[#111827] text-white rounded-lg hover:bg-[#1f2937] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                className="p-1 text-xs font-semibold bg-emphasis-alt text-fg-on-emphasis rounded-lg hover:bg-emphasis-soft-alt disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
                 title="Add custom option"
               >
                 <Plus className="w-3.5 h-3.5" />

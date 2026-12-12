@@ -253,10 +253,10 @@ export function DepartmentDrawer({
       onClose={onClose}
       title={
         <div>
-          <div className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <div className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
             {initialEditDepartment ? "Edit Department" : "Create Department"}
           </div>
-          <div className="text-[11px] text-slate-400 font-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <div className="text-[11px] text-fg-subtle font-normal" style={{ fontFamily: "Outfit, sans-serif" }}>
             {initialEditDepartment
               ? "Update department details, assigned users, and permissions"
               : "Add a department and assign users and permissions to it"}
@@ -270,28 +270,28 @@ export function DepartmentDrawer({
         {/* Department Name & Description Form */}
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-              Department Name <span className="text-red-500">*</span>
+            <label className="block text-xs font-bold text-fg-soft uppercase tracking-wider mb-1.5">
+              Department Name <span className="text-danger-fg-500">*</span>
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Clinical Operations, Marketing, Finance..."
-              className="w-full h-10 px-3.5 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-colors shadow-2xs font-medium text-slate-900"
+              className="w-full h-10 px-3.5 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 transition-colors shadow-2xs font-medium text-fg"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
-              Description <span className="text-slate-400 font-normal lowercase">(optional)</span>
+            <label className="block text-xs font-bold text-fg-soft uppercase tracking-wider mb-1.5">
+              Description <span className="text-fg-subtle font-normal lowercase">(optional)</span>
             </label>
             <textarea
               rows={2}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               placeholder="Brief description of department scope and responsibilities..."
-              className="w-full px-3.5 py-2.5 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 transition-colors shadow-2xs text-slate-700 resize-none"
+              className="w-full px-3.5 py-2.5 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 transition-colors shadow-2xs text-fg-secondary resize-none"
             />
           </div>
         </div>
@@ -301,15 +301,15 @@ export function DepartmentDrawer({
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <p className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                   Assign Users
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-fg-subtle">
                   Select team members who belong to this department
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-                <User className="w-3 h-3 text-blue-500" />
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-100">
+                <User className="w-3 h-3 text-primary-fg-500" />
                 {selectedUserIds.size} assigned
               </span>
             </div>
@@ -317,21 +317,21 @@ export function DepartmentDrawer({
             {/* Quick Search for Users */}
             {users.length > 3 && (
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search team members..."
-                  className="w-full h-9 pl-9 pr-3 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 transition-colors"
+                  className="w-full h-9 pl-9 pr-3 text-xs border border-line rounded-xl bg-surface-subtle focus:bg-surface focus:outline-none focus:border-primary-500 transition-colors"
                 />
               </div>
             )}
 
             {/* Users List */}
-            <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs divide-y divide-slate-100 max-h-[220px] overflow-y-auto">
+            <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-2xs divide-y divide-line-subtle max-h-[220px] overflow-y-auto">
               {filteredUsers.length === 0 ? (
-                <div className="p-4 text-center text-xs text-slate-400">
+                <div className="p-4 text-center text-xs text-fg-subtle">
                   No users found.
                 </div>
               ) : (
@@ -349,31 +349,31 @@ export function DepartmentDrawer({
                     <label
                       key={uId}
                       className={`flex items-center gap-3 p-3 cursor-pointer transition-colors ${
-                        isSelected ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                        isSelected ? "bg-primary-50/40" : "hover:bg-surface-subtle/70"
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleUser(uId)}
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 cursor-pointer accent-blue-600 shrink-0"
+                        className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500/20 cursor-pointer accent-primary-600 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-900">{u.name}</span>
+                          <span className="text-xs font-bold text-fg">{u.name}</span>
                           {u.role && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-fg-tertiary font-medium">
                               {u.role}
                             </span>
                           )}
                           {otherDepts.length > 0 && !isSelected && (
-                            <span className="text-[10px] text-slate-400 font-medium">
+                            <span className="text-[10px] text-fg-subtle font-medium">
                               (in {otherDepts.join(", ")})
                             </span>
                           )}
                         </div>
                         {u.email && (
-                          <p className="text-[11px] text-slate-500 truncate">{u.email}</p>
+                          <p className="text-[11px] text-fg-muted truncate">{u.email}</p>
                         )}
                       </div>
                     </label>
@@ -388,15 +388,15 @@ export function DepartmentDrawer({
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <p className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                 Add Roles in the Department
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-fg-subtle">
                 Select roles that belong to this department
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-              <Shield className="w-3 h-3 text-blue-500" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-100">
+              <Shield className="w-3 h-3 text-primary-fg-500" />
               {selectedRoleIds.size} selected
             </span>
           </div>
@@ -404,21 +404,21 @@ export function DepartmentDrawer({
           {/* Quick Search */}
           {roles.length > 3 && (
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={roleSearch}
                 onChange={(e) => setRoleSearch(e.target.value)}
                 placeholder="Search available roles..."
-                className="w-full h-9 pl-9 pr-3 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full h-9 pl-9 pr-3 text-xs border border-line rounded-xl bg-surface-subtle focus:bg-surface focus:outline-none focus:border-primary-500 transition-colors"
               />
             </div>
           )}
 
           {/* Roles List */}
-          <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs divide-y divide-slate-100 max-h-[320px] overflow-y-auto">
+          <div className="border border-line rounded-2xl overflow-hidden bg-surface shadow-2xs divide-y divide-line-subtle max-h-[320px] overflow-y-auto">
             {filteredRoles.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400">
+              <div className="p-6 text-center text-xs text-fg-subtle">
                 No roles found.
               </div>
             ) : (
@@ -434,30 +434,30 @@ export function DepartmentDrawer({
                   <label
                     key={rId}
                     className={`flex items-start gap-3 p-3.5 cursor-pointer transition-colors ${
-                      isSelected ? "bg-blue-50/40" : "hover:bg-slate-50/70"
+                      isSelected ? "bg-primary-50/40" : "hover:bg-surface-subtle/70"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleRole(rId)}
-                      className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 cursor-pointer accent-blue-600 shrink-0"
+                      className="mt-0.5 w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500/20 cursor-pointer accent-primary-600 shrink-0"
                     />
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-900">{roleName}</span>
+                        <span className="text-xs font-bold text-fg">{roleName}</span>
                         {isAssignedElsewhere && !isSelected && (
-                          <span className="text-[10px] text-slate-400 font-medium">
+                          <span className="text-[10px] text-fg-subtle font-medium">
                             (Currently in {r.department})
                           </span>
                         )}
                       </div>
                       {r.description ? (
-                        <p className="text-[11px] text-slate-500 leading-snug line-clamp-2">
+                        <p className="text-[11px] text-fg-muted leading-snug line-clamp-2">
                           {r.description}
                         </p>
                       ) : (
-                        <p className="text-[11px] text-slate-300 italic">No description</p>
+                        <p className="text-[11px] text-fg-faint italic">No description</p>
                       )}
                     </div>
                   </label>
@@ -468,11 +468,11 @@ export function DepartmentDrawer({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line-subtle">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+            className="px-4 py-2.5 text-xs font-semibold text-fg-tertiary hover:text-fg rounded-xl hover:bg-surface-muted transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -480,7 +480,7 @@ export function DepartmentDrawer({
             type="button"
             onClick={handleSave}
             disabled={!name.trim()}
-            className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
+            className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold bg-emphasis text-fg-on-emphasis rounded-xl hover:bg-emphasis-soft transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
           >
             {initialEditDepartment ? (
               <>

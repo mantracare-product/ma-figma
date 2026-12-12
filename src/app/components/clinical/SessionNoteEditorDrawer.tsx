@@ -405,37 +405,37 @@ export default function SessionNoteEditorDrawer({
   return createPortal(
     <>
       <div
-        className="fixed inset-0 overflow-hidden bg-slate-900/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200"
+        className="fixed inset-0 overflow-hidden bg-emphasis/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200"
         style={{ zIndex }}
       >
         {/* 65-70% Desktop Side Drawer */}
-        <div className="w-full md:w-[68vw] md:min-w-[740px] md:max-w-[1180px] bg-white h-full shadow-2xl flex flex-col justify-between border-l border-slate-200 animate-in slide-in-from-right duration-250 ease-out">
+        <div data-drawer-panel className="w-full md:w-[68vw] md:min-w-[740px] md:max-w-[1180px] bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line animate-in slide-in-from-right duration-250 ease-out">
           {/* ── TOP HEADER ── */}
-          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+          <div className="px-6 py-4 border-b border-line flex items-center justify-between shrink-0 bg-surface">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-emphasis text-fg-on-emphasis flex items-center justify-center shrink-0">
                 <FileText className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-base font-semibold text-slate-900 truncate">
+                  <h2 className="text-base font-semibold text-fg truncate">
                     {initialNote ? "Note" : "New Note"}
                   </h2>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
+                  <span className="px-2 py-0.5 rounded bg-surface-muted text-fg-secondary font-mono text-[11px] font-semibold">
                     {currentSpec.shortName}
                   </span>
                   {isSigned ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-50 text-success-fg-700 border border-success-200">
                       <Lock className="w-3 h-3" />
                       Signed & Locked
                     </span>
                   ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-warning-50 text-warning-fg-700 border border-warning-200">
                       Draft
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                <p className="text-xs text-fg-muted mt-0.5 truncate">
                   {client.name}
                   {appointment?.title ? ` · ${appointment.title}` : ""}
                 </p>
@@ -445,38 +445,38 @@ export default function SessionNoteEditorDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           {/* ── 2-COLUMN WIDE EHR BODY ── */}
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/40">
+          <div className="flex-1 overflow-y-auto p-6 bg-surface-subtle/40">
             <div className="space-y-5">
               {/* Signed Status Strip */}
               {isSigned && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/70 text-xs text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-line/70 text-xs text-fg-muted">
                   <div className="flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Lock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                     <span>
-                      Signed by <span className="font-medium text-slate-700">{signedBy || providerName}</span>
+                      Signed by <span className="font-medium text-fg-secondary">{signedBy || providerName}</span>
                       {signedAt ? ` · ${new Date(signedAt).toLocaleString()}` : ""}
-                      <span className="text-slate-400"> · Locked</span>
+                      <span className="text-fg-subtle"> · Locked</span>
                     </span>
                   </div>
                   {sharedToPatient ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 shrink-0">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600/80" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-fg-muted shrink-0">
+                      <CheckCircle2 className="w-3 h-3 text-success-fg-600/80" />
                       Visit summary shared
                     </span>
                   ) : (
                     <button
                       type="button"
                       onClick={handleSharePatientSummary}
-                      className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+                      className="text-xs font-medium text-fg-tertiary hover:text-fg hover:underline flex items-center gap-1 cursor-pointer shrink-0"
                     >
-                      <Send className="w-3 h-3 text-slate-400" />
+                      <Send className="w-3 h-3 text-fg-subtle" />
                       Share visit summary
                     </button>
                   )}
@@ -487,11 +487,11 @@ export default function SessionNoteEditorDrawer({
                 {/* LEFT COLUMN (~65%): Template Selector + Chart Writing Sections + Addendums */}
                 <div className="lg:col-span-8 space-y-5">
                   {/* Template Selector Dropdown */}
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                  <div className="p-4 rounded-xl border border-line bg-surface space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="session-note-template-select"
-                        className="text-xs font-semibold uppercase tracking-wider text-slate-500"
+                        className="text-xs font-semibold uppercase tracking-wider text-fg-muted"
                       >
                         Note Template
                       </label>
@@ -499,7 +499,7 @@ export default function SessionNoteEditorDrawer({
                         <button
                           type="button"
                           onClick={() => setShowTemplateBuilder(true)}
-                          className="text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+                          className="text-xs font-medium text-fg-tertiary hover:text-fg flex items-center gap-1 px-2 py-1 rounded-md hover:bg-surface-muted transition-colors cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>New Template</span>
@@ -517,8 +517,8 @@ export default function SessionNoteEditorDrawer({
                             const chosen = templates.find((t) => t.id === e.target.value);
                             if (chosen) handleSelectTemplate(chosen);
                           }}
-                          className={`w-full appearance-none pl-3 pr-9 py-2 text-sm font-medium text-slate-800 bg-slate-50/70 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-colors ${
-                            isSigned ? "opacity-75 cursor-not-allowed" : "cursor-pointer hover:bg-white"
+                          className={`w-full appearance-none pl-3 pr-9 py-2 text-sm font-medium text-fg-soft bg-surface-subtle/70 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-line-stronger transition-colors ${
+                            isSigned ? "opacity-75 cursor-not-allowed" : "cursor-pointer hover:bg-surface"
                           }`}
                         >
                           {templates.map((tpl) => (
@@ -528,11 +528,11 @@ export default function SessionNoteEditorDrawer({
                             </option>
                           ))}
                         </select>
-                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                        <ChevronDown className="w-4 h-4 text-fg-subtle pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
                       </div>
                       {currentSpec.description && (
                         <span
-                          className="text-xs text-slate-400 truncate sm:max-w-[240px]"
+                          className="text-xs text-fg-subtle truncate sm:max-w-[240px]"
                           title={currentSpec.description}
                         >
                           {currentSpec.description}
@@ -542,24 +542,24 @@ export default function SessionNoteEditorDrawer({
                   </div>
 
                   {/* Structured Clinical Writing Sections */}
-                  <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
-                    <div className="space-y-1.5 pb-3 border-b border-slate-100">
-                      <label className="text-xs font-semibold text-slate-700">Note Title *</label>
+                  <div className="p-5 rounded-xl border border-line bg-surface space-y-4">
+                    <div className="space-y-1.5 pb-3 border-b border-line-subtle">
+                      <label className="text-xs font-semibold text-fg-secondary">Note Title *</label>
                       <input
                         type="text"
                         value={title}
                         disabled={isSigned}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="e.g. Initial Consultation & Care Plan"
-                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-line text-sm font-medium text-fg focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                       />
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                         {currentSpec.name}
                       </h3>
-                      <span className="text-[11px] text-slate-400">{currentSpec.description}</span>
+                      <span className="text-[11px] text-fg-subtle">{currentSpec.description}</span>
                     </div>
 
                     {currentSpec.sections
@@ -569,9 +569,9 @@ export default function SessionNoteEditorDrawer({
                       const inputType = sec.inputType || "textarea";
                       return (
                         <div key={sec.key} className="space-y-1.5">
-                          <label className="text-xs font-semibold text-slate-800 block">
+                          <label className="text-xs font-semibold text-fg-soft block">
                             {sec.label}
-                            {sec.required && <span className="text-rose-500 ml-0.5">*</span>}
+                            {sec.required && <span className="text-accent-rose-fg-500 ml-0.5">*</span>}
                           </label>
 
                           {inputType === "select" ? (
@@ -579,7 +579,7 @@ export default function SessionNoteEditorDrawer({
                               disabled={isSigned}
                               value={val}
                               onChange={(e) => setSections((prev) => ({ ...prev, [sec.key]: e.target.value }))}
-                              className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                              className="w-full px-3 py-2.5 rounded-lg border border-line text-xs text-fg-soft bg-surface focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                             >
                               <option value="">Select an option...</option>
                               {(sec.options || []).map((opt) => (
@@ -601,8 +601,8 @@ export default function SessionNoteEditorDrawer({
                                     onClick={() => toggleCheckboxOption(sec.key, opt)}
                                     className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                                       checked
-                                        ? "bg-slate-900 text-white border-slate-900"
-                                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                                        ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                        : "bg-surface-subtle text-fg-secondary border-line hover:bg-surface-muted"
                                     } ${isSigned ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}
                                   >
                                     {opt}
@@ -620,8 +620,8 @@ export default function SessionNoteEditorDrawer({
                                   onClick={() => setSections((prev) => ({ ...prev, [sec.key]: choice }))}
                                   className={`px-4 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
                                     val === choice
-                                      ? "bg-slate-900 text-white border-slate-900"
-                                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                                      ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                      : "bg-surface text-fg-secondary border-line hover:bg-surface-subtle"
                                   } ${isSigned ? "cursor-not-allowed opacity-80" : "cursor-pointer"}`}
                                 >
                                   {choice}
@@ -635,7 +635,7 @@ export default function SessionNoteEditorDrawer({
                               value={val}
                               onChange={(e) => setSections((prev) => ({ ...prev, [sec.key]: e.target.value }))}
                               placeholder={sec.placeholder}
-                              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                              className="w-full px-3.5 py-2.5 rounded-lg border border-line text-xs text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                             />
                           ) : (
                             <textarea
@@ -644,7 +644,7 @@ export default function SessionNoteEditorDrawer({
                               value={val}
                               onChange={(e) => setSections((prev) => ({ ...prev, [sec.key]: e.target.value }))}
                               placeholder={sec.placeholder}
-                              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                              className="w-full px-3.5 py-2.5 rounded-lg border border-line text-xs text-fg-soft placeholder:text-fg-subtle leading-relaxed focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                             />
                           )}
                         </div>
@@ -654,20 +654,20 @@ export default function SessionNoteEditorDrawer({
 
                   {/* Signed Addendums */}
                   {isSigned && (
-                    <div className="p-5 rounded-xl border border-slate-200 bg-white space-y-3">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <div className="p-5 rounded-xl border border-line bg-surface space-y-3">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                         Signed Note Addendums ({addendums.length})
                       </h3>
 
                       {addendums.length > 0 && (
                         <div className="space-y-2">
                           {addendums.map((add) => (
-                            <div key={add.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-                              <div className="flex items-center justify-between text-[11px] text-slate-500">
-                                <span className="font-semibold text-slate-700">{add.authorName}</span>
+                            <div key={add.id} className="p-3 rounded-lg bg-surface-subtle border border-line/80 space-y-1">
+                              <div className="flex items-center justify-between text-[11px] text-fg-muted">
+                                <span className="font-semibold text-fg-secondary">{add.authorName}</span>
                                 <span>{new Date(add.createdAt).toLocaleString()}</span>
                               </div>
-                              <p className="text-xs text-slate-800 whitespace-pre-line">{add.text}</p>
+                              <p className="text-xs text-fg-soft whitespace-pre-line">{add.text}</p>
                             </div>
                           ))}
                         </div>
@@ -679,7 +679,7 @@ export default function SessionNoteEditorDrawer({
                           value={addendumText}
                           onChange={(e) => setAddendumText(e.target.value)}
                           placeholder="Append an addendum to this signed clinical record..."
-                          className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="flex-1 px-3 py-2 rounded-lg border border-line text-xs text-fg-soft focus:outline-none focus:ring-1 focus:ring-emphasis"
                         />
                         <Button
                           type="button"
@@ -701,17 +701,17 @@ export default function SessionNoteEditorDrawer({
                 <div className="lg:col-span-4 space-y-4">
                   {/* AI Scribe Card */}
                   {!isSigned && (
-                    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                           AI Scribe Assist
                         </span>
-                        <Sparkles className="w-3.5 h-3.5 text-slate-500" />
+                        <Sparkles className="w-3.5 h-3.5 text-fg-muted" />
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowScribeRecorder(true)}
-                        className="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                        className="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>Dictate & Auto-Fill Sections</span>
@@ -722,7 +722,7 @@ export default function SessionNoteEditorDrawer({
                           onChange={(e) => {
                             if (e.target.value) handleApplyScribe(e.target.value);
                           }}
-                          className="w-full px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer focus:outline-none"
+                          className="w-full px-2.5 py-2 rounded-lg text-xs font-medium bg-surface-subtle border border-line text-fg-secondary hover:bg-surface-muted cursor-pointer focus:outline-none"
                         >
                           <option value="">Prefill from recording ({clientScribeSessions.length})...</option>
                           {clientScribeSessions.map((s) => (
@@ -737,21 +737,21 @@ export default function SessionNoteEditorDrawer({
                   )}
 
                   {/* Encounter Metadata Card */}
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                       Encounter Details
                     </h3>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                        <User className="w-3.5 h-3.5 text-slate-400" />
+                      <label className="text-xs font-medium text-fg-secondary flex items-center gap-1.5">
+                        <User className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>Clinician / Provider</span>
                       </label>
                       <select
                         value={providerName}
                         disabled={isSigned}
                         onChange={(e) => setProviderName(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-900 bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                        className="w-full px-3 py-2 rounded-lg border border-line text-xs font-medium text-fg bg-surface focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                       >
                         {teamMembers.map((m) => (
                           <option key={m.id} value={m.name}>
@@ -765,8 +765,8 @@ export default function SessionNoteEditorDrawer({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      <label className="text-xs font-medium text-fg-secondary flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>Session Date & Time</span>
                       </label>
                       <input
@@ -774,13 +774,13 @@ export default function SessionNoteEditorDrawer({
                         value={sessionDate}
                         disabled={isSigned}
                         onChange={(e) => setSessionDate(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                        className="w-full px-3 py-2 rounded-lg border border-line text-xs font-medium text-fg focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs font-medium text-slate-700 flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <label className="text-xs font-medium text-fg-secondary flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>Duration (minutes)</span>
                       </label>
                       <input
@@ -790,27 +790,27 @@ export default function SessionNoteEditorDrawer({
                         value={durationMinutes}
                         disabled={isSigned}
                         onChange={(e) => setDurationMinutes(Number(e.target.value) || 30)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                        className="w-full px-3 py-2 rounded-lg border border-line text-xs font-medium text-fg focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                       />
                     </div>
                   </div>
 
                   {/* Vitals & Measurements */}
-                  <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                  <div className="rounded-xl border border-line bg-surface overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setShowVitals((v) => !v)}
-                      className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-50/70 transition-colors cursor-pointer"
+                      className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-fg-secondary hover:bg-surface-subtle/70 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
-                        <Activity className="w-3.5 h-3.5 text-slate-500" />
+                        <Activity className="w-3.5 h-3.5 text-fg-muted" />
                         <span>Vitals (Optional)</span>
                       </span>
-                      {showVitals ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      {showVitals ? <ChevronUp className="w-4 h-4 text-fg-subtle" /> : <ChevronDown className="w-4 h-4 text-fg-subtle" />}
                     </button>
 
                     {showVitals && (
-                      <div className="px-4 pb-4 pt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                      <div className="px-4 pb-4 pt-2 border-t border-line-subtle grid grid-cols-2 gap-2.5">
                         {[
                           { key: "bloodPressure", label: "BP (mmHg)", ph: "120/80" },
                           { key: "pulse", label: "Pulse (bpm)", ph: "72" },
@@ -819,14 +819,14 @@ export default function SessionNoteEditorDrawer({
                           { key: "weight", label: "Weight", ph: "68 kg" },
                         ].map((vField) => (
                           <div key={vField.key} className="space-y-1">
-                            <label className="text-[11px] font-medium text-slate-500">{vField.label}</label>
+                            <label className="text-[11px] font-medium text-fg-muted">{vField.label}</label>
                             <input
                               type="text"
                               disabled={isSigned}
                               value={(vitals as any)[vField.key] || ""}
                               onChange={(e) => setVitals((prev) => ({ ...prev, [vField.key]: e.target.value }))}
                               placeholder={vField.ph}
-                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:bg-slate-50"
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-line text-xs font-mono text-fg-soft focus:outline-none focus:ring-1 focus:ring-emphasis disabled:bg-surface-subtle"
                             />
                           </div>
                         ))}
@@ -835,9 +835,9 @@ export default function SessionNoteEditorDrawer({
                   </div>
 
                   {/* External EHR Sync Card */}
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                  <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
                         External EHR Sync
                       </h3>
                       <Button
@@ -853,25 +853,25 @@ export default function SessionNoteEditorDrawer({
                       </Button>
                     </div>
 
-                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                    <p className="text-[11px] text-fg-muted leading-relaxed">
                       {connectedEhrs.length > 0
                         ? `Auto-syncs on Sign & Lock to: ${connectedEhrs.map((t) => t.integrationName).join(", ")}.`
                         : "Connect an EHR (Cliniko, Healthie, Epic, Athena, Phorest) in Settings -> Integrations to push signed notes automatically."}
                     </p>
 
                     {ehrSyncRecords.length > 0 && (
-                      <div className="border-t border-slate-100 pt-2.5 space-y-1.5">
+                      <div className="border-t border-line-subtle pt-2.5 space-y-1.5">
                         {ehrSyncRecords.map((rec) => (
                           <div
                             key={`${rec.integrationId}-${rec.externalNoteId}`}
-                            className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70 gap-2"
+                            className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-surface-subtle border border-line/70 gap-2"
                           >
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                              <span className="font-semibold text-slate-800">{rec.integrationName}</span>
-                              <span className="font-mono text-slate-500 truncate">{rec.externalNoteId}</span>
+                              <span className="w-1.5 h-1.5 rounded-full bg-success-500 shrink-0" />
+                              <span className="font-semibold text-fg-soft">{rec.integrationName}</span>
+                              <span className="font-mono text-fg-muted truncate">{rec.externalNoteId}</span>
                             </div>
-                            <span className="text-slate-400 font-mono shrink-0">
+                            <span className="text-fg-subtle font-mono shrink-0">
                               {new Date(rec.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                             </span>
                           </div>
@@ -885,8 +885,8 @@ export default function SessionNoteEditorDrawer({
           </div>
 
           {/* ── FOOTER ── */}
-          <div className="px-6 py-4 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
-            <div className="text-xs text-slate-500">
+          <div className="px-6 py-4 border-t border-line bg-surface flex items-center justify-between shrink-0">
+            <div className="text-xs text-fg-muted">
               {isSigned ? "Signed EHR chart record" : "Editable clinical draft"}
             </div>
 

@@ -252,14 +252,14 @@ export function SelectFieldsModal({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40"
+        className="fixed inset-0 bg-scrim/40"
         style={{ zIndex: 9999 }}
         onClick={onClose}
       />
 
       {/* Modal Container */}
       <div
-        className="fixed bg-white rounded-xl shadow-2xl flex flex-col"
+        className="fixed bg-surface rounded-xl shadow-2xl flex flex-col"
         style={{
           zIndex: 10000,
           width: "520px",
@@ -273,19 +273,19 @@ export function SelectFieldsModal({
         }}
       >
         {/* Header */}
-        <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="font-bold text-lg text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <div className="p-5 border-b border-line-subtle-alt flex items-center justify-between">
+          <h3 className="font-bold text-lg text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
             Select Fields
           </h3>
-          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100 transition-colors">
-            <X className="w-5 h-5 text-gray-400" />
+          <button onClick={onClose} className="p-1 rounded hover:bg-surface-muted-alt transition-colors">
+            <X className="w-5 h-5 text-fg-subtle-alt" />
           </button>
         </div>
 
         {/* Search */}
-        <div className="p-3.5 border-b border-gray-100 flex-shrink-0 bg-gray-50/40">
+        <div className="p-3.5 border-b border-line-subtle-alt flex-shrink-0 bg-surface-subtle/40">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
             <input
               type="text"
               value={fieldSearchQuery}
@@ -295,7 +295,7 @@ export function SelectFieldsModal({
                   ? `Search ${MODULE_NOUN[targetModules[0]]?.singular || targetModules[0]} fields...`
                   : "Search fields across categories..."
               }
-              className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-500 transition-colors shadow-2xs"
+              className="w-full pl-9 pr-3 py-2 bg-surface border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500 transition-colors shadow-2xs"
             />
           </div>
         </div>
@@ -306,26 +306,26 @@ export function SelectFieldsModal({
             const isCollapsed = collapsedSections[group.module];
 
             return (
-              <div key={group.module} className="border border-gray-100 rounded-xl overflow-hidden shadow-sm bg-white">
+              <div key={group.module} className="border border-line-subtle-alt rounded-xl overflow-hidden shadow-sm bg-surface">
                 {group.module === "client" ? (
                   /* 1. CONTACT: Shows Contact Category Dropdown */
-                  <div className="w-full flex items-center justify-between px-4 py-2.5 bg-gray-50/60 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left">
+                  <div className="w-full flex items-center justify-between px-4 py-2.5 bg-surface-subtle/60 hover:bg-surface-subtle transition-colors border-b border-line-subtle-alt text-left">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => toggleSection(group.module)}
-                        className="flex items-center gap-1.5 hover:text-blue-600 transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 hover:text-primary-fg-600 transition-colors cursor-pointer"
                       >
-                        <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                        <span className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
                           CONTACT
                         </span>
-                        <span className="text-xs font-bold text-gray-400">
+                        <span className="text-xs font-bold text-fg-subtle-alt">
                           ({group.fields.length})
                         </span>
-                        <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                       </button>
 
-                      <span className="text-gray-300 font-light text-xs">|</span>
+                      <span className="text-fg-faint-alt font-light text-xs">|</span>
 
                       {/* Contact Category Filter Dropdown */}
                       <div className="relative">
@@ -335,13 +335,13 @@ export function SelectFieldsModal({
                             e.stopPropagation();
                             setShowCategoryDropdown(!showCategoryDropdown);
                           }}
-                          className="h-7 px-2.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 flex items-center gap-1.5 hover:bg-gray-50 hover:border-gray-300 transition-colors cursor-pointer shadow-2xs"
+                          className="h-7 px-2.5 bg-surface border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt flex items-center gap-1.5 hover:bg-surface-subtle hover:border-line-strong-alt transition-colors cursor-pointer shadow-2xs"
                         >
-                          <span className="text-gray-400 font-normal text-[11px]">Category:</span>
-                          <span className="max-w-[120px] truncate text-blue-600 font-bold text-[11px]">
+                          <span className="text-fg-subtle-alt font-normal text-[11px]">Category:</span>
+                          <span className="max-w-[120px] truncate text-primary-fg-600 font-bold text-[11px]">
                             {selectedContactCategory === "all" ? "All Categories" : selectedContactCategory}
                           </span>
-                          <ChevronDown className={`w-3 h-3 text-gray-400 transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`w-3 h-3 text-fg-subtle-alt transition-transform ${showCategoryDropdown ? "rotate-180" : ""}`} />
                         </button>
 
                         {showCategoryDropdown && (
@@ -354,7 +354,7 @@ export function SelectFieldsModal({
                               }}
                             />
                             <div
-                              className="absolute left-0 top-full mt-1 w-48 bg-white border border-gray-200 rounded-xl shadow-xl z-[10002] py-1 max-h-56 overflow-y-auto"
+                              className="absolute left-0 top-full mt-1 w-48 bg-surface border border-line-alt rounded-xl shadow-xl z-[10002] py-1 max-h-56 overflow-y-auto"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <button
@@ -365,12 +365,12 @@ export function SelectFieldsModal({
                                 }}
                                 className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
                                   selectedContactCategory === "all"
-                                    ? "bg-blue-50 text-blue-600 font-bold"
-                                    : "text-gray-700 hover:bg-gray-50"
+                                    ? "bg-primary-50 text-primary-fg-600 font-bold"
+                                    : "text-fg-secondary-alt hover:bg-surface-subtle"
                                 }`}
                               >
                                 <span>All Categories</span>
-                                {selectedContactCategory === "all" && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                {selectedContactCategory === "all" && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                               </button>
                               {contactCategories.map((cat) => (
                                 <button
@@ -382,22 +382,22 @@ export function SelectFieldsModal({
                                   }}
                                   className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
                                     selectedContactCategory === cat
-                                      ? "bg-blue-50 text-blue-600 font-bold"
-                                      : "text-gray-700 hover:bg-gray-50"
+                                      ? "bg-primary-50 text-primary-fg-600 font-bold"
+                                      : "text-fg-secondary-alt hover:bg-surface-subtle"
                                   }`}
                                 >
                                   <span className="truncate">{cat}</span>
-                                  {selectedContactCategory === cat && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                  {selectedContactCategory === cat && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                 </button>
                               ))}
-                              <div className="my-1 border-t border-gray-100" />
+                              <div className="my-1 border-t border-line-subtle-alt" />
                               <button
                                 type="button"
                                 onClick={() => {
                                   setShowCategoryDropdown(false);
                                   setIsAddCategoryOpen(true);
                                 }}
-                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-primary-fg-600 hover:bg-primary-50 transition-colors cursor-pointer"
                               >
                                 <Plus className="w-3.5 h-3.5" />
                                 Add Category...
@@ -411,7 +411,7 @@ export function SelectFieldsModal({
                     <button
                       type="button"
                       onClick={() => toggleSection(group.module)}
-                      className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                      className="p-1 hover:bg-surface-muted-alt rounded text-fg-subtle-alt hover:text-fg-tertiary-alt transition-colors cursor-pointer"
                     >
                       <ChevronDown className={`w-4 h-4 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                     </button>
@@ -428,23 +428,23 @@ export function SelectFieldsModal({
                       : (currentWf?.name || currentWfId);
 
                     return (
-                      <div className="w-full flex items-center justify-between px-4 py-2.5 bg-gray-50/60 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left">
+                      <div className="w-full flex items-center justify-between px-4 py-2.5 bg-surface-subtle/60 hover:bg-surface-subtle transition-colors border-b border-line-subtle-alt text-left">
                         <div className="flex items-center gap-2 flex-wrap">
                           <button
                             type="button"
                             onClick={() => toggleSection(group.module)}
-                            className="flex items-center gap-1.5 hover:text-blue-600 transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 hover:text-primary-fg-600 transition-colors cursor-pointer"
                           >
-                            <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                            <span className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
                               {group.label}
                             </span>
-                            <span className="text-xs font-bold text-gray-400">
+                            <span className="text-xs font-bold text-fg-subtle-alt">
                               ({group.fields.length})
                             </span>
-                            <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                            <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                           </button>
 
-                          <span className="text-gray-300 font-light text-xs">|</span>
+                          <span className="text-fg-faint-alt font-light text-xs">|</span>
 
                           {/* Workflow Filter Dropdown */}
                           <div className="relative">
@@ -454,13 +454,13 @@ export function SelectFieldsModal({
                                 e.stopPropagation();
                                 setOpenWorkflowDropdownModule(openWorkflowDropdownModule === group.module ? null : group.module);
                               }}
-                              className="h-7 px-2.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 flex items-center gap-1.5 hover:bg-gray-50 hover:border-gray-300 transition-colors cursor-pointer shadow-2xs"
+                              className="h-7 px-2.5 bg-surface border border-line-alt rounded-lg text-xs font-semibold text-fg-secondary-alt flex items-center gap-1.5 hover:bg-surface-subtle hover:border-line-strong-alt transition-colors cursor-pointer shadow-2xs"
                             >
-                              <span className="text-gray-400 font-normal text-[11px]">{labelNoun}:</span>
-                              <span className="max-w-[140px] truncate text-blue-600 font-bold text-[11px]">
+                              <span className="text-fg-subtle-alt font-normal text-[11px]">{labelNoun}:</span>
+                              <span className="max-w-[140px] truncate text-primary-fg-600 font-bold text-[11px]">
                                 {displayWfName}
                               </span>
-                              <ChevronDown className={`w-3 h-3 text-gray-400 transition-transform ${openWorkflowDropdownModule === group.module ? "rotate-180" : ""}`} />
+                              <ChevronDown className={`w-3 h-3 text-fg-subtle-alt transition-transform ${openWorkflowDropdownModule === group.module ? "rotate-180" : ""}`} />
                             </button>
 
                             {openWorkflowDropdownModule === group.module && (
@@ -473,7 +473,7 @@ export function SelectFieldsModal({
                                   }}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 w-56 bg-white border border-gray-200 rounded-xl shadow-xl z-[10002] py-1 max-h-56 overflow-y-auto"
+                                  className="absolute left-0 top-full mt-1 w-56 bg-surface border border-line-alt rounded-xl shadow-xl z-[10002] py-1 max-h-56 overflow-y-auto"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
@@ -483,11 +483,11 @@ export function SelectFieldsModal({
                                       setOpenWorkflowDropdownModule(null);
                                     }}
                                     className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                      currentWfId === "all" ? "bg-blue-50 text-blue-600 font-bold" : "text-gray-700 hover:bg-gray-50"
+                                      currentWfId === "all" ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                                     }`}
                                   >
                                     <span>{group.module === "process" ? "All Processes" : "All Workflows"}</span>
-                                    {currentWfId === "all" && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                    {currentWfId === "all" && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                   </button>
 
                                   {workflows.map((wf) => {
@@ -501,11 +501,11 @@ export function SelectFieldsModal({
                                           setOpenWorkflowDropdownModule(null);
                                         }}
                                         className={`w-full text-left px-3 py-1.5 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                          isSel ? "bg-blue-50 text-blue-600 font-bold" : "text-gray-700 hover:bg-gray-50"
+                                          isSel ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                                         }`}
                                       >
                                         <span className="truncate">{wf.name}</span>
-                                        {isSel && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                        {isSel && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                       </button>
                                     );
                                   })}
@@ -518,7 +518,7 @@ export function SelectFieldsModal({
                         <button
                           type="button"
                           onClick={() => toggleSection(group.module)}
-                          className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                          className="p-1 hover:bg-surface-muted-alt rounded text-fg-subtle-alt hover:text-fg-tertiary-alt transition-colors cursor-pointer"
                         >
                           <ChevronDown className={`w-4 h-4 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                         </button>
@@ -530,12 +530,12 @@ export function SelectFieldsModal({
                   <button
                     type="button"
                     onClick={() => toggleSection(group.module)}
-                    className="w-full flex items-center justify-between px-4 py-2.5 bg-gray-50/50 hover:bg-gray-50 transition-colors border-b border-gray-100 text-left cursor-pointer"
+                    className="w-full flex items-center justify-between px-4 py-2.5 bg-surface-subtle/50 hover:bg-surface-subtle transition-colors border-b border-line-subtle-alt text-left cursor-pointer"
                   >
-                    <span className="text-xs font-bold text-gray-600 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-fg-tertiary-alt uppercase tracking-wider">
                       {group.label} ({group.fields.length})
                     </span>
-                    <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                   </button>
                 )}
 
@@ -547,7 +547,7 @@ export function SelectFieldsModal({
                         return (
                           <label
                             key={`${group.module}-${f.key}`}
-                            className="flex items-center gap-2.5 p-2 hover:bg-blue-50/30 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-gray-100/50"
+                            className="flex items-center gap-2.5 p-2 hover:bg-primary-50/30 rounded-lg cursor-pointer transition-colors border border-transparent hover:border-line-subtle-alt/50"
                           >
                             <input
                               type="checkbox"
@@ -559,20 +559,20 @@ export function SelectFieldsModal({
                                   setSelectedFieldsForModal(selectedFieldsForModal.filter(k => k !== f.key));
                                 }
                               }}
-                              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+                              className="w-4 h-4 rounded text-primary-fg-600 focus:ring-primary-500"
                               style={{ accentColor: "#1E88E5" }}
                             />
                             <div className="flex flex-col min-w-0">
                               <div className="flex items-center gap-1">
-                                <span className="text-xs font-semibold text-gray-700 truncate">{f.label}</span>
+                                <span className="text-xs font-semibold text-fg-secondary-alt truncate">{f.label}</span>
                                 {f.required && (
-                                  <span className="text-[10px] text-red-500 font-bold leading-none" title="Required field">
+                                  <span className="text-[10px] text-danger-fg-500 font-bold leading-none" title="Required field">
                                     *
                                   </span>
                                 )}
                               </div>
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[9px] text-gray-400 truncate capitalize">
+                                <span className="text-[9px] text-fg-subtle-alt truncate capitalize">
                                   {f.source === "system" ? "system" : f.inputType}
                                 </span>
                               </div>
@@ -582,7 +582,7 @@ export function SelectFieldsModal({
                       })}
                     </div>
 
-                    <div className="pt-2 border-t border-gray-100 flex justify-end">
+                    <div className="pt-2 border-t border-line-subtle-alt flex justify-end">
                       <button
                         type="button"
                         onClick={() => {
@@ -592,7 +592,7 @@ export function SelectFieldsModal({
                             setCreateFieldModalOpenFor(group.module as FieldModule);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50/80 rounded-md border border-dashed border-blue-200 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50/80 rounded-md border border-dashed border-primary-200 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Create Field
@@ -605,28 +605,28 @@ export function SelectFieldsModal({
           })}
 
           {totalFilteredCount === 0 && (
-            <div className="text-center py-8 text-sm text-gray-400">
+            <div className="text-center py-8 text-sm text-fg-subtle-alt">
               No fields found matching your search.
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-b-xl flex-shrink-0">
-          <span className="text-xs text-gray-500 font-semibold">
+        <div className="p-4 border-t border-line-subtle-alt flex items-center justify-between bg-surface-subtle/50 rounded-b-xl flex-shrink-0">
+          <span className="text-xs text-fg-muted-alt font-semibold">
             {selectedFieldsForModal.length} selected
           </span>
 
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-gray-200 hover:bg-gray-100 rounded-lg text-xs font-semibold text-gray-600 transition-colors cursor-pointer"
+              className="px-4 py-2 border border-line-alt hover:bg-surface-muted-alt rounded-lg text-xs font-semibold text-fg-tertiary-alt transition-colors cursor-pointer"
             >
               CANCEL
             </button>
             <button
               onClick={handleSelectApply}
-              className="px-4 py-2 rounded-lg text-xs font-bold text-white transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-bold text-fg-on-emphasis transition-colors cursor-pointer"
               style={{ backgroundColor: "#1E88E5" }}
             >
               APPLY
@@ -663,21 +663,21 @@ export function SelectFieldsModal({
 
       {/* Add Contact Category Modal Popup (only for Contact module) */}
       {isAddCategoryOpen && (
-        <div className="fixed inset-0 z-[10005] flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-xl shadow-2xl p-5 w-80 max-w-[90vw] space-y-4">
+        <div className="fixed inset-0 z-[10005] flex items-center justify-center bg-scrim/40">
+          <div className="bg-surface rounded-xl shadow-2xl p-5 w-80 max-w-[90vw] space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-gray-800">
+              <h3 className="text-sm font-bold text-fg-soft-alt2">
                 Add Contact Category
               </h3>
               <button
                 type="button"
                 onClick={() => setIsAddCategoryOpen(false)}
-                className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                className="text-fg-subtle-alt hover:text-fg-tertiary-alt cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-fg-muted-alt">
               Create a custom category to organize and filter your contact fields.
             </p>
             <input
@@ -695,7 +695,7 @@ export function SelectFieldsModal({
                   toast.success(`Contact category "${added}" added`);
                 }
               }}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs focus:outline-none focus:border-primary-500"
               autoFocus
             />
             <div className="flex justify-end gap-2">
@@ -705,7 +705,7 @@ export function SelectFieldsModal({
                   setIsAddCategoryOpen(false);
                   setNewCategoryName("");
                 }}
-                className="px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-100 rounded-lg cursor-pointer"
+                className="px-3 py-1.5 text-xs text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
@@ -722,7 +722,7 @@ export function SelectFieldsModal({
                   }
                 }}
                 disabled={!newCategoryName.trim()}
-                className="px-3 py-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg cursor-pointer"
+                className="px-3 py-1.5 text-xs font-bold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg cursor-pointer"
               >
                 Add Category
               </button>

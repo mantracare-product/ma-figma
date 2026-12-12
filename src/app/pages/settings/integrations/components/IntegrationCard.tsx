@@ -24,20 +24,20 @@ function renderCardStars(ratingStr?: string) {
   if (!Number.isFinite(numeric) || numeric <= 0) return null;
   const filledCount = Math.max(1, Math.min(5, Math.round(numeric)));
   return (
-    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 tabular-nums">
+    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning-fg-700 tabular-nums">
       <div className="inline-flex items-center gap-0.5" aria-label={`${numeric} out of 5 stars`}>
         {Array.from({ length: 5 }).map((_, idx) => (
           <Star
             key={idx}
             className={`w-3 h-3 ${
               idx < filledCount
-                ? "fill-amber-400 text-amber-500"
-                : "text-slate-200 fill-slate-200"
+                ? "fill-warning-fg-400 text-warning-fg-500"
+                : "text-fg-on-emphasis-muted fill-fg-on-emphasis-muted"
             }`}
           />
         ))}
       </div>
-      <span className="text-[#475569]">{ratingStr}</span>
+      <span className="text-fg-tertiary-alt2">{ratingStr}</span>
     </div>
   );
 }
@@ -68,17 +68,17 @@ export default function IntegrationCard({
   const displayDescription = headerDescription?.trim() || integration.description;
 
   return (
-    <div className="bg-gradient-to-b from-white to-[#f8fafc] border border-[#E2E8F0] rounded-xl flex flex-col justify-between overflow-hidden transition-all duration-150 hover:border-[#94a3b8] hover:shadow-[0_4px_14px_rgba(15,23,42,0.06)] h-full">
+    <div className="bg-gradient-to-b from-surface to-surface-subtle border border-line rounded-xl flex flex-col justify-between overflow-hidden transition-all duration-150 hover:border-line-stronger-alt2 hover:shadow-[0_4px_14px_rgba(15,23,42,0.06)] h-full">
       <button
         type="button"
         onClick={() => onOpenDetails(integration.id)}
-        className="border-0 bg-transparent text-left p-4 pb-2 flex flex-col gap-2.5 w-full text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1456f0]"
+        className="border-0 bg-transparent text-left p-4 pb-2 flex flex-col gap-2.5 w-full text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
       >
         <div className="flex items-start justify-between gap-3 w-full">
           <div className="flex items-center gap-3 min-w-0">
             <IntegrationLogo id={integration.id} name={displayTitle} size="md" />
             <span
-              className="text-[15px] font-semibold text-[#1E293B] truncate"
+              className="text-[15px] font-semibold text-fg-soft-alt truncate"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {displayTitle}
@@ -88,10 +88,10 @@ export default function IntegrationCard({
           <span
             className={`shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${
               unavailable && !connected
-                ? "bg-amber-50 text-amber-700"
+                ? "bg-warning-50 text-warning-fg-700"
                 : connected
-                  ? "bg-[#ecfdf5] text-[#047857]"
-                  : "bg-[#f1f5f9] text-[#64748b]"
+                  ? "bg-success-50 text-success-fg-700-alt"
+                  : "bg-surface-muted text-fg-muted-alt2"
             }`}
           >
             {unavailable && !connected
@@ -102,7 +102,7 @@ export default function IntegrationCard({
           </span>
         </div>
 
-        <p className="m-0 text-[12.5px] text-[#475569] leading-[1.45] line-clamp-2 min-h-[36px]">
+        <p className="m-0 text-[12.5px] text-fg-tertiary-alt2 leading-[1.45] line-clamp-2 min-h-[36px]">
           {displayDescription}
         </p>
 
@@ -112,12 +112,12 @@ export default function IntegrationCard({
       <div className="flex justify-between items-center gap-2 px-4 pt-2 pb-4 mt-auto">
         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
           {showRecommendedTag && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700-alt">
               Recommended
             </span>
           )}
           {showIncludedTag && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857]">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700-alt">
               Included in your plan
             </span>
           )}
@@ -127,7 +127,7 @@ export default function IntegrationCard({
           <button
             type="button"
             onClick={() => onManage(integration.id)}
-            className="h-8 px-4 rounded-lg text-xs font-semibold border border-[#CBD5E1] bg-white text-[#1E293B] hover:bg-slate-50 transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0]"
+            className="h-8 px-4 rounded-lg text-xs font-semibold border border-line-strong bg-surface text-fg-soft-alt hover:bg-surface-subtle transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             Manage
           </button>
@@ -137,10 +137,10 @@ export default function IntegrationCard({
             disabled={unavailable}
             title={unavailable ? "Temporarily unavailable" : undefined}
             onClick={() => !unavailable && onOpenDetails(integration.id)}
-            className={`h-8 px-4 rounded-lg text-xs font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] ${
+            className={`h-8 px-4 rounded-lg text-xs font-semibold border transition-all shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               unavailable
-                ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
-                : "border-[#1E293B] bg-[#1E293B] text-white hover:brightness-110 cursor-pointer"
+                ? "border-line bg-surface-muted text-fg-subtle cursor-not-allowed"
+                : "border-emphasis-soft-alt3 bg-emphasis-soft-alt3 text-fg-on-emphasis hover:brightness-110 cursor-pointer"
             }`}
           >
             View

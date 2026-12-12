@@ -155,7 +155,7 @@ export default function WebsiteTemplateDrawer({
         onClose={onClose}
         title={template ? "Edit Website Template" : "New Website Template"}
         subtitle="Build reusable live-chat quick replies and greeting messages for your website widget."
-        icon={<Globe className="w-4 h-4 text-[#1456f0]" />}
+        icon={<Globe className="w-4 h-4 text-brand-fg" />}
         width="max-w-4xl"
         zIndex={600}
         footer={
@@ -163,14 +163,14 @@ export default function WebsiteTemplateDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-fg-tertiary bg-surface border border-line rounded-xl hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-4 py-2 text-xs font-bold text-white bg-[#1456f0] hover:bg-blue-700 rounded-xl shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-bold text-fg-on-emphasis bg-brand hover:bg-primary-700 rounded-xl shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               {template ? "Save Changes" : "Save Template"}
@@ -181,22 +181,22 @@ export default function WebsiteTemplateDrawer({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
           {/* Left: Form fields stacked vertically */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-4">
+            <div className="border border-line rounded-xl bg-surface p-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Template Name <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
+                  Template Name <span className="text-danger-fg-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Appointment Booking Link"
-                  className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 text-sm border border-line rounded-lg bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
                   Slash Shortcut
                 </label>
                 <input
@@ -204,21 +204,21 @@ export default function WebsiteTemplateDrawer({
                   value={shortcut}
                   onChange={(e) => setShortcut(e.target.value)}
                   placeholder="e.g. /book"
-                  className="w-full h-10 px-3 text-sm font-mono border border-slate-200 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 text-sm font-mono border border-line rounded-lg bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-brand"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-[11px] text-fg-muted mt-1">
                   Type this shortcut inside live website conversations to insert quickly.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
                   Category
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 text-sm border border-line rounded-lg bg-surface text-fg cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-brand"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -229,13 +229,13 @@ export default function WebsiteTemplateDrawer({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
                   Website Channel
                 </label>
                 <select
                   value={channelId}
                   onChange={(e) => setChannelId(e.target.value)}
-                  className="w-full h-10 px-3 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 text-sm border border-line rounded-lg bg-surface text-fg cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-brand"
                 >
                   <option value="all">All Website Channels</option>
                   {channels.map((ch) => (
@@ -247,15 +247,15 @@ export default function WebsiteTemplateDrawer({
               </div>
             </div>
 
-            <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-2">
+            <div className="border border-line rounded-xl bg-surface p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Message Body <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-fg-secondary">
+                  Message Body <span className="text-danger-fg-500">*</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowSelectFieldsModal(true)}
-                  className="text-xs font-semibold text-[#1456f0] hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-brand-fg hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer"
                 >
                   <Code className="w-3.5 h-3.5" /> Insert Variable
                 </button>
@@ -266,47 +266,47 @@ export default function WebsiteTemplateDrawer({
                 value={bodyText}
                 onChange={(e) => setBodyText(e.target.value)}
                 placeholder="Hi {{client_name}}, here is the link to book your consultation: {{portal_url}}"
-                className="w-full p-3 text-sm border border-slate-200 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1456f0] resize-none"
+                className="w-full p-3 text-sm border border-line rounded-lg bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-brand resize-none"
               />
-              <p className="text-[11px] text-slate-500">
-                Supports dynamic variables like <code className="text-slate-700">{"{{client_name}}"}</code> and{" "}
-                <code className="text-slate-700">{"{{clinic_name}}"}</code>.
+              <p className="text-[11px] text-fg-muted">
+                Supports dynamic variables like <code className="text-fg-secondary">{"{{client_name}}"}</code> and{" "}
+                <code className="text-fg-secondary">{"{{clinic_name}}"}</code>.
               </p>
             </div>
           </div>
 
           {/* Right: Live Website Widget Preview */}
           <div className="lg:col-span-5">
-            <div className="sticky top-6 border border-slate-200 rounded-2xl bg-slate-50 p-4 space-y-3">
+            <div className="sticky top-6 border border-line rounded-2xl bg-surface-subtle p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                   Live Widget Preview
                 </span>
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="text-[11px] font-medium text-fg-muted">
                   {selectedChannel?.name || "All Websites"}
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white shadow-md overflow-hidden">
+              <div className="rounded-2xl border border-line bg-surface shadow-md overflow-hidden">
                 <div
-                  className="px-4 py-3 text-white flex items-center gap-2.5"
+                  className="px-4 py-3 text-fg-on-emphasis flex items-center gap-2.5"
                   style={{ backgroundColor: accentColor }}
                 >
-                  <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-                    <MessageSquare className="w-4 h-4 text-white" />
+                  <div className="w-8 h-8 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center shrink-0">
+                    <MessageSquare className="w-4 h-4 text-fg-on-emphasis" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold truncate">{widgetTitle}</p>
-                    <p className="text-[10px] text-white/80 truncate">
+                    <p className="text-[10px] text-fg-on-emphasis/80 truncate">
                       {selectedChannel?.botSubtitle || "Online · Ready to help"}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-3.5 space-y-3 bg-slate-50/70 min-h-[220px] flex flex-col justify-end">
+                <div className="p-3.5 space-y-3 bg-surface-subtle/70 min-h-[220px] flex flex-col justify-end">
                   <div className="flex justify-end">
                     <div
-                      className="max-w-[80%] px-3 py-2 rounded-2xl rounded-br-xs text-xs text-white shadow-2xs"
+                      className="max-w-[80%] px-3 py-2 rounded-2xl rounded-br-xs text-xs text-fg-on-emphasis shadow-2xs"
                       style={{ backgroundColor: accentColor }}
                     >
                       Hi, can you share details about booking an appointment?
@@ -314,7 +314,7 @@ export default function WebsiteTemplateDrawer({
                   </div>
 
                   <div className="flex justify-start">
-                    <div className="max-w-[85%] px-3 py-2.5 rounded-2xl rounded-bl-xs bg-white border border-slate-200 text-xs text-slate-800 shadow-2xs whitespace-pre-wrap leading-relaxed">
+                    <div className="max-w-[85%] px-3 py-2.5 rounded-2xl rounded-bl-xs bg-surface border border-line text-xs text-fg-soft shadow-2xs whitespace-pre-wrap leading-relaxed">
                       {bodyText.trim()
                         ? resolvePreviewVariables(bodyText)
                         : "Your website chat template reply will appear here..."}
@@ -322,12 +322,12 @@ export default function WebsiteTemplateDrawer({
                   </div>
                 </div>
 
-                <div className="p-2.5 border-t border-slate-100 bg-white flex items-center gap-2">
-                  <div className="flex-1 h-8 px-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center text-[11px] text-slate-400">
+                <div className="p-2.5 border-t border-line-subtle bg-surface flex items-center gap-2">
+                  <div className="flex-1 h-8 px-3 rounded-lg border border-line bg-surface-subtle flex items-center text-[11px] text-fg-subtle">
                     Type a message...
                   </div>
                   <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0"
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-fg-on-emphasis shrink-0"
                     style={{ backgroundColor: accentColor }}
                   >
                     <Send className="w-3.5 h-3.5" />

@@ -1,3 +1,4 @@
+import { fmtDate } from "../../lib/dateFmt";
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router";
 import {
@@ -32,10 +33,16 @@ import {
 } from "../../lib/claimsStore";
 import { DEFAULT_ENTITY_PROCESSES, getStoredProcesses, PROCESS_STORE_EVENT, Stage } from "../../lib/useProcessStore";
 import { needsYou } from "../../lib/claimRaise";
-import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim, migrateLegacyRaisedClaims } from "../../lib/claimWorkflows";
-import { getCredits, CREDITS_CHANGED_EVENT } from "../../lib/claimCredits";
+import { statusForStage } from "../../lib/claimStatus";
+import { claimFieldValues, commitFieldValues } from "../../lib/claimStageRules";
+import { getClaimWorkflows, isMantraWorkflow, workflowOfClaim, migrateLegacyRaisedClaims, WF_CASHLESS_SELF } from "../../lib/claimWorkflows";
+import { getAllClaimPayments } from "../../lib/claimPayments";
+import { claimAmounts } from "../../lib/claimAmounts";
+import { nextStep } from "../../lib/claimNextStep";
+import MetricCapsuleRow from "../components/ui/MetricCapsuleRow";
+import { ClinicSettingsDrawer, InsurerDirectoryDrawer } from "../components/claims/ClaimSettingsDrawers";
+import { SegmentedStageBar } from "../components/common/SegmentedStageBar";
 import CreateClaimDrawer from "../components/claims/CreateClaimDrawer";
-import ClaimCreditsDrawer from "../components/claims/ClaimCreditsDrawer";
 import ClaimSubmissionModal from "../components/claims/ClaimSubmissionModal";
 import ClaimStatusModal from "../components/claims/ClaimStatusModal";
 import CMS1500Modal from "../components/claims/CMS1500Modal";
@@ -116,15 +123,26 @@ export default function Claims() {
   // The clinic's own workflows (self-managed) plus Mantra's system workflows (Mantra-managed)
   const insuranceProcesses = useMemo(() => getClaimWorkflows(), [storeTick]);
   const [showWorkflowMenu, setShowWorkflowMenu] = useState(false);
-  const [showCredits, setShowCredits] = useState(false);
-  const [credits, setCredits] = useState(getCredits());
-  useEffect(() => {
-    const sync = () => setCredits(getCredits());
-    window.addEventListener(CREDITS_CHANGED_EVENT, sync);
-    return () => window.removeEventListener(CREDITS_CHANGED_EVENT, sync);
+  const [showClinic, setShowClinic] = useState(false);
+  const [showDirectory, setShowDirectory] = useState(false);
+
+  const workflowPrefKey = useMemo(() => {
+    try {
+      const uid = localStorage.getItem("user_id") || localStorage.getItem("user_email") || "default";
+      return `mantra_claims_workflow_${uid}`;
+    } catch {
+      return "mantra_claims_workflow_default";
+    }
   }, []);
 
-  const [selectedProcessFilter, setSelectedProcessFilter] = useState<string>("");
+  const [selectedProcessFilter, setSelectedProcessFilter] = useState<string>(() => {
+    try {
+      const uid = localStorage.getItem("user_id") || localStorage.getItem("user_email") || "default";
+      return localStorage.getItem(`mantra_claims_workflow_${uid}`) || "";
+    } catch {
+      return "";
+    }
+  });
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -138,10 +156,19 @@ export default function Claims() {
       );
       if (found) setSelectedProcessFilter(found.id);
     } else if (!procId && !procName && insuranceProcesses.length > 0) {
-      // Keep the user's pick; only fall back to the first workflow when nothing valid is selected
-      setSelectedProcessFilter((cur) => (cur && insuranceProcesses.some((p) => p.id === cur) ? cur : insuranceProcesses[0].id));
+      // Remember last choice per user; otherwise India opens on Cashless (You manage), US on legacy default
+      let savedChoice = "";
+      try { savedChoice = localStorage.getItem(workflowPrefKey) || ""; } catch {}
+      const preferred = (localStorage.getItem("mantra_claim_region") || "IN") === "IN"
+        ? insuranceProcesses.find((p) => p.id === WF_CASHLESS_SELF)
+        : insuranceProcesses.find((p) => p.mode === "self" && p.source !== "system");
+      setSelectedProcessFilter((cur) => {
+        if (cur && insuranceProcesses.some((p) => p.id === cur)) return cur;
+        if (savedChoice && insuranceProcesses.some((p) => p.id === savedChoice)) return savedChoice;
+        return (preferred || insuranceProcesses[0]).id;
+      });
     }
-  }, [location.search, insuranceProcesses]);
+  }, [location.search, insuranceProcesses, workflowPrefKey]);
 
   const insuranceProcess = useMemo(() => {
     if (selectedProcessFilter) {
@@ -166,6 +193,7 @@ export default function Claims() {
   const [showExportModal, setShowExportModal] = useState(false);
   const [selectedClaimForDetail, setSelectedClaimForDetail] = useState<Claim | null>(null);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<"overview" | "payments" | "documents">("overview");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createSeed, setCreateSeed] = useState<{ appointmentId?: string; clientId?: string; invoiceId?: string }>({});
 
@@ -183,6 +211,7 @@ export default function Claims() {
   }, []);
 
   const handleEditClaim = (claim: Claim) => {
+    setDrawerTab("overview");
     setSelectedClaimForDetail(claim);
     setIsCreateMode(false);
     setIsDetailDrawerOpen(true);
@@ -202,35 +231,24 @@ export default function Claims() {
 
   const executeStageChange = (target: Claim, stageId: string, stageName?: string, extraValues?: Record<string, any>) => {
     if (extraValues && Object.keys(extraValues).length > 0) {
+      // Files and amounts go onto the claim itself; only plain values are kept as free-form field values
+      commitFieldValues(target.id, extraValues);
       try {
         const storedKey = `mantra_claim_fieldvalues_${target.id}`;
         const raw = localStorage.getItem(storedKey);
         const existing = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(storedKey, JSON.stringify({ ...existing, ...extraValues }));
+        const plain = Object.fromEntries(Object.entries(extraValues).filter(([, v]) => v === null || typeof v !== "object"));
+        localStorage.setItem(storedKey, JSON.stringify({ ...existing, ...plain }));
       } catch {}
     }
+    const base = getStoredClaims().find((c) => c.id === target.id) ?? target;
 
     const stageObj = insuranceProcess.stages.find((s) => s.id === stageId);
     const name = stageName || stageObj?.name || stageId;
-
-    let newStatus: ClaimStatus = target.status;
-    const lower = name.toLowerCase();
-    const BY_CATEGORY: Record<string, ClaimStatus> = {
-      draft: "Draft", verified_coverage: "Accepted", preauth: "Ready to Submit", ready: "Ready to Submit",
-      submitted: "Submitted", in_review: "Under Review", paid: "Paid", denied: "Rejected", failed: "Rejected",
-    };
-    const byCat = stageObj?.systemCategory ? BY_CATEGORY[stageObj.systemCategory] : undefined;
-    if (byCat) newStatus = byCat;
-    else if (lower.includes("paid")) newStatus = "Paid";
-    else if (lower.includes("accept") || lower.includes("verified")) newStatus = "Accepted";
-    else if (lower.includes("submit")) newStatus = "Submitted";
-    else if (lower.includes("review")) newStatus = "Under Review";
-    else if (lower.includes("ready") || lower.includes("pending")) newStatus = "Ready to Submit";
-    else if (lower.includes("reject") || lower.includes("fail") || lower.includes("denied")) newStatus = "Rejected";
-    else if (lower.includes("draft")) newStatus = "Draft";
+    const newStatus = statusForStage(stageObj, base.status, name);
 
     const updated: Claim = {
-      ...target,
+      ...base,
       currentStageId: stageId,
       statusLabel: name,
       status: newStatus,
@@ -257,23 +275,11 @@ export default function Claims() {
       if (raw) storedFields = JSON.parse(raw);
     } catch {}
 
-    const mergedValues = {
-      ...storedFields,
-      client_name: target.patientName,
-      patient_name: target.patientName,
-      claim_number: target.claimNumber,
-      service_date: target.serviceDate,
-      billed_amount: target.totalCharge,
-      patient_phone: target.patientPhone,
-      patient_dob: target.patientDob,
-      policy_number: target.insuredId,
-      group_number: target.groupNumber,
-      payer_name: target.payer?.name,
-    };
+    const mergedValues = claimFieldValues(target, storedFields);
 
     const missing = getMissingRequiredProcessFields({
       module: "claim",
-      currentStageName: name,
+      currentStageName: stageObj?.fullName || name,
       allFields: getAllFields("claim"),
       fieldValues: mergedValues,
     });
@@ -305,9 +311,24 @@ export default function Claims() {
     return stages.find((s) => s.systemCategory === claim.status || s.name.toLowerCase() === (claim.status || "").toLowerCase()) || stages[0];
   };
 
+  // Clicking a metric capsule filters the list to what it counts
+  const [metricFilter, setMetricFilter] = useState<null | "open" | "query" | "unpaid" | "received">(null);
+  const metricMatch = (claim: Claim): boolean => {
+    if (!metricFilter) return true;
+    const st = stageOf(claim);
+    const closed = st?.stageCategory === "success" || st?.stageCategory === "lost";
+    const pays = getAllClaimPayments().filter((p) => p.claimId === claim.id);
+    if (metricFilter === "open") return !closed;
+    if (metricFilter === "query") return st?.systemCategory === "in_review" || st?.systemCategory === "final_query";
+    if (metricFilter === "unpaid") return !closed && claimAmounts(claim, pays).balance > 0;
+    const month = new Date().toISOString().slice(0, 7);
+    return pays.some((p) => (p.paymentDate || "").startsWith(month));
+  };
+
   // Filtered claims
   const filteredClaims = useMemo(() => {
     return claims.filter((claim) => {
+      if (!metricMatch(claim)) return false;
       // Tab filter
       if (selectedStatusTab === "needs_you" && !needsYou(claim)) return false;
       if (selectedStatusTab.startsWith("cat:") && (stageOf(claim)?.stageCategory || "in_progress") !== selectedStatusTab.slice(4)) return false;
@@ -336,7 +357,7 @@ export default function Claims() {
       return true;
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [claims, selectedStatusTab, selectedPayerFilter, searchQuery, insuranceProcess]);
+  }, [claims, selectedStatusTab, selectedPayerFilter, searchQuery, insuranceProcess, metricFilter, storeTick]);
 
   // Tab counts come from the selected workflow's own stages
   const catCount = (cat: string) => claims.filter((c) => (stageOf(c)?.stageCategory || "in_progress") === cat).length;
@@ -349,6 +370,36 @@ export default function Claims() {
     })),
   ];
 
+  // Metric capsules, for the claims in the selected workflow
+  const metrics = useMemo(() => {
+    const byClaim = new Map<string, ReturnType<typeof getAllClaimPayments>>();
+    for (const p of getAllClaimPayments()) byClaim.set(p.claimId!, [...(byClaim.get(p.claimId!) || []), p]);
+    const month = new Date().toISOString().slice(0, 7);
+    let open = 0, inQuery = 0, approvedUnpaid = 0, receivedMonth = 0;
+    for (const c of claims) {
+      const st = stageOf(c);
+      const pays = byClaim.get(c.id) || [];
+      const a = claimAmounts(c, pays);
+      const closed = st?.stageCategory === "success" || st?.stageCategory === "lost";
+      if (!closed) open++;
+      if (st?.systemCategory === "in_review" || st?.systemCategory === "final_query") inQuery++;
+      if (!closed) approvedUnpaid += a.balance;
+      receivedMonth += pays.filter((p) => (p.paymentDate || "").startsWith(month)).reduce((n, p) => n + p.amount, 0);
+    }
+    const m = (n: number) => claimMoney({ region: claims[0]?.region ?? "IN" }, n);
+    return [
+      { id: "open", label: "Open", value: open },
+      { id: "query", label: "In query", value: inQuery },
+      { id: "unpaid", label: "Approved, unpaid", value: m(approvedUnpaid) },
+      { id: "received", label: "Received this month", value: m(receivedMonth) },
+    ].map((it) => ({
+      ...it,
+      isActive: metricFilter === it.id,
+      onClick: () => { setMetricFilter((cur) => (cur === it.id ? null : (it.id as typeof metricFilter))); setCurrentPage(1); },
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claims, storeTick, allClaims, metricFilter]);
+
   // Unique payers for filter dropdown
   const uniquePayers = useMemo(() => {
     const set = new Set<string>();
@@ -359,21 +410,23 @@ export default function Claims() {
   const getStatusBadge = (status: ClaimStatus) => {
     switch (status) {
       case "Paid":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">Paid</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-fg-700 border border-success-200/80 whitespace-nowrap">Paid</span>;
       case "Accepted":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200/80 whitespace-nowrap">Accepted</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-fg-700 border border-primary-200/80 whitespace-nowrap">Accepted</span>;
       case "Submitted":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 whitespace-nowrap">Submitted (837P)</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-indigo-50 text-accent-indigo-fg-700 border border-accent-indigo-200/80 whitespace-nowrap">Submitted (837P)</span>;
       case "Ready to Submit":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 whitespace-nowrap">Ready to Submit</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-warning-50 text-warning-fg-700 border border-warning-200/80 whitespace-nowrap">Ready to Submit</span>;
       case "Under Review":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80 whitespace-nowrap">Under Review</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200/80 whitespace-nowrap">Under Review</span>;
       case "Draft":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">Draft</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-secondary border border-line whitespace-nowrap">Draft</span>;
       case "Rejected":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">Rejected</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-danger-50 text-danger-fg-700 border border-danger-200 whitespace-nowrap">Rejected</span>;
+      case "Cancelled":
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-tertiary border border-line whitespace-nowrap">Cancelled</span>;
       default:
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 whitespace-nowrap">{status}</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-secondary whitespace-nowrap">{status}</span>;
     }
   };
 
@@ -387,13 +440,14 @@ export default function Claims() {
   const paginatedClaims = filteredClaims.slice(startIndex, endIndex);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
           title={isProcessFixed && insuranceProcess.name ? insuranceProcess.name : "Insurance & Claims"}
-          subtitle={isProcessFixed && insuranceProcess.name ? `Manage ${insuranceProcess.name} lifecycle` : "Track every claim from visit to payment."}
         />
+
+        <MetricCapsuleRow items={metrics} />
 
         {/* Filter and Search Bar powered by PageTopBar */}
         <PageTopBar
@@ -403,97 +457,7 @@ export default function Claims() {
             setSearchQuery(v);
             setCurrentPage(1);
           }}
-          searchPlaceholder="Search by Claim #, Patient Name, Insurance Payer, ICD-10 or CPT code..."
-          filterPresets={[
-            {
-              id: "all",
-              label: "All claims",
-              count: claims.length,
-              isActive: selectedStatusTab === "all",
-              onClick: () => {
-                setSelectedStatusTab("all");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "needs_you",
-              label: "Needs you",
-              count: claims.filter(needsYou).length,
-              isActive: selectedStatusTab === "needs_you",
-              onClick: () => {
-                setSelectedStatusTab("needs_you");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "cat:in_progress",
-              label: "In progress",
-              count: catCount("in_progress"),
-              isActive: selectedStatusTab === "cat:in_progress",
-              onClick: () => {
-                setSelectedStatusTab("cat:in_progress");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "cat:success",
-              label: "Completed",
-              count: catCount("success"),
-              isActive: selectedStatusTab === "cat:success",
-              onClick: () => {
-                setSelectedStatusTab("cat:success");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "cat:lost",
-              label: "Rejected",
-              count: catCount("lost"),
-              isActive: selectedStatusTab === "cat:lost",
-              onClick: () => {
-                setSelectedStatusTab("cat:lost");
-                setCurrentPage(1);
-              },
-            },
-          ]}
-          filterFields={[
-            {
-              id: "query",
-              label: "Patient Name / Claim #",
-              type: "text",
-              placeholder: "Filter by patient or ID...",
-              value: searchQuery,
-              onChange: (val) => {
-                setSearchQuery(val || "");
-                setCurrentPage(1);
-              },
-            },
-            {
-              id: "status",
-              label: "Claim Status",
-              type: "select",
-              value: selectedStatusTab,
-              onChange: (val) => {
-                setSelectedStatusTab(val || "all");
-                setCurrentPage(1);
-              },
-              options: statusOptions,
-            },
-            {
-              id: "payer",
-              label: "Insurance Payer",
-              type: "select",
-              value: selectedPayerFilter,
-              onChange: (val) => {
-                setSelectedPayerFilter(val || "all");
-                setCurrentPage(1);
-              },
-              options: [
-                { label: "All Payers", value: "all" },
-                ...uniquePayers.map((p) => ({ label: p, value: p })),
-              ],
-            },
-          ]}
+          searchPlaceholder="Search"
           secondaryActions={
             <div className="flex items-center gap-2">
               <select
@@ -502,7 +466,7 @@ export default function Claims() {
                   setSelectedStatusTab(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {statusOptions.map((o) => (
@@ -516,7 +480,7 @@ export default function Claims() {
                   setSelectedPayerFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Payers</option>
@@ -532,7 +496,7 @@ export default function Claims() {
             <div className="relative shrink-0">
               {isProcessFixed ? (
                 <div
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 select-none cursor-default"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 select-none cursor-default"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Fixed workflow: ${insuranceProcess.name}`}
                 >
@@ -543,18 +507,18 @@ export default function Claims() {
                   <button
                     type="button"
                     onClick={() => setShowWorkflowMenu((v) => !v)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Select claim workflow"
                     data-testid="claim-workflow-select"
                   >
-                    <span className="truncate max-w-[220px] font-semibold text-gray-800">{insuranceProcess.name}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                    <span className="truncate max-w-[220px] font-semibold text-fg-soft-alt2">{insuranceProcess.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                   </button>
                   {showWorkflowMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowWorkflowMenu(false)} />
-                      <div className="absolute top-full left-0 mt-1.5 w-80 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                      <div className="absolute top-full left-0 mt-1.5 w-96 bg-surface border border-line-alt rounded-xl shadow-xl z-50 py-1.5 overflow-hidden" data-testid="workflow-dropdown-menu">
                         {insuranceProcesses.map((proc) => {
                           const active = proc.id === insuranceProcess.id;
                           const mantra = isMantraWorkflow(proc);
@@ -564,18 +528,19 @@ export default function Claims() {
                               type="button"
                               onClick={() => {
                                 setSelectedProcessFilter(proc.id);
+                                try { localStorage.setItem(workflowPrefKey, proc.id); } catch {}
                                 setSelectedStatusTab("all");
                                 setCurrentPage(1);
                                 setShowWorkflowMenu(false);
                               }}
-                              className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${active ? "bg-blue-50/80 text-blue-600 font-semibold" : "text-gray-700 hover:bg-gray-50"}`}
+                              className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${active ? "bg-primary-50/80 text-primary-fg-600 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"}`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
-                              <span className="truncate">{proc.name}</span>
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${mantra ? "bg-violet-50 text-violet-700" : "bg-slate-100 text-slate-600"}`}>
+                              <span className="leading-snug">{proc.name}</span>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${mantra ? "bg-accent-violet-50 text-accent-violet-fg-700" : "bg-surface-muted text-fg-tertiary"}`}>
                                 {mantra ? "Mantra managed" : "You manage"}
                               </span>
-                              {active && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                              {active && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
                             </button>
                           );
                         })}
@@ -587,7 +552,7 @@ export default function Claims() {
             </div>
           }
           primaryAction={{
-            label: "Create Claim",
+            label: "New claim",
             icon: <Plus className="w-4 h-4" />,
             onClick: () => {
               setCreateSeed({});
@@ -596,28 +561,16 @@ export default function Claims() {
           }}
           afterPrimaryAction={
             <div className="flex items-center gap-2">
-              {!mantraManaged && (
-                <Tooltip text="Credits pay for one-click steps like eligibility checks and claim submission">
-                  <button
-                    type="button"
-                    onClick={() => setShowCredits(true)}
-                    className="h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                    data-testid="credits-chip"
-                  >
-                    <Coins className="w-3.5 h-3.5 text-amber-500" /> {credits} credits
-                  </button>
-                </Tooltip>
-              )}
+              {!mantraManaged && null}
               <Tooltip text="Export Claims">
                 <button
                   type="button"
                   onClick={() => setShowExportModal(true)}
-                  className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+                  className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
                   aria-label="Export Claims"
                   title="Export Claims"
                 >
-                  <Download className="w-4 h-4 text-slate-600" />
+                  <Download className="w-4 h-4 text-fg-tertiary" />
                 </button>
               </Tooltip>
               <WorkflowGearDropdown
@@ -625,13 +578,18 @@ export default function Claims() {
                 processId={insuranceProcess.id}
                 processName={insuranceProcess.name}
                 readOnly={insuranceProcess.source === "system"}
-                buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+                extraItems={[
+                  { label: "Insurers", onClick: () => setShowDirectory(true), testId: "open-directory" },
+                  { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
+                ]}
+                buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
               />
             </div>
           }
         />
 
-        <ClaimCreditsDrawer isOpen={showCredits} onClose={() => setShowCredits(false)} />
+        {showClinic && <ClinicSettingsDrawer onClose={() => setShowClinic(false)} />}
+        {showDirectory && <InsurerDirectoryDrawer onClose={() => setShowDirectory(false)} />}
 
         {/* Unified DataExportModal */}
         <DataExportModal
@@ -656,7 +614,7 @@ export default function Claims() {
             { key: "patientName", label: "Client / Patient", getValue: (c) => c.patientName },
             { key: "insurancePayer", label: "Insurance Payer", getValue: (c) => c.payer?.name || "" },
             { key: "policyNumber", label: "Policy #", getValue: (c) => c.insuredId || "" },
-            { key: "serviceDate", label: "Service Date", getValue: (c) => c.serviceDate },
+            { key: "serviceDate", label: "Service Date", getValue: (c) => fmtDate(c.serviceDate) },
             { key: "totalAmount", label: "Total Billed", getValue: (c) => claimMoney(c, c.totalCharge) },
             { key: "status", label: "Status", getValue: (c) => c.status },
             { key: "cptCodes", label: "CPT Codes", getValue: (c) => (c.lines || []).map((x) => x.cptCode).join("; ") },
@@ -666,119 +624,82 @@ export default function Claims() {
 
         {/* Claims Table View Connected with TableComponent */}
         {(() => {
+          const payByClaim = new Map<string, ReturnType<typeof getAllClaimPayments>>();
+          for (const p of getAllClaimPayments()) payByClaim.set(p.claimId!, [...(payByClaim.get(p.claimId!) || []), p]);
+          const amounts = (c: Claim) => claimAmounts(c, payByClaim.get(c.id) || []);
+          // Below 1360px wide the two money columns that are empty most of the time start hidden (column menu brings them back)
+          const narrow = typeof window !== "undefined" && window.innerWidth < 1360;
+          const num = "font-mono tabular-nums text-[11px] text-fg-soft";
+          const dash = <span className="text-fg-faint">—</span>;
+          const age = (c: Claim) => Math.max(0, Math.floor((Date.now() - new Date(c.createdAt).getTime()) / 86400000));
           const claimColumns: TableColumn<Claim>[] = [
             {
-              id: "claimNumber",
-              header: "Claim ID",
-              align: "left",
+              id: "claimNumber", header: "Claim ID", align: "left", width: 104,
               render: (claim) => (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedClaimForDetail(claim);
-                    setIsDetailDrawerOpen(true);
-                  }}
-                  className="font-mono font-bold text-[#1456f0] hover:underline text-xs cursor-pointer text-left transition-colors"
-                  title="Click to view claim details, custom fields & activity"
-                >
+                <button type="button" onClick={() => { setDrawerTab("overview"); setSelectedClaimForDetail(claim); setIsDetailDrawerOpen(true); }}
+                  className="font-mono font-bold text-brand-fg hover:underline text-[11px] tracking-tighter cursor-pointer text-left transition-colors">
                   {claim.claimNumber}
                 </button>
               ),
             },
             {
-              id: "title",
-              header: "Title",
-              align: "left",
-              render: (claim) => {
-                const clientName = claim.patientName || "Client";
-                const dateStr = claim.serviceDate || (claim.createdAt ? claim.createdAt.slice(0, 10) : "2026-10-15");
-                const titleStr = `${clientName}_Claim_${dateStr}`;
-                return (
-                  <span
-                    className="font-medium text-xs text-slate-800 truncate max-w-[220px] inline-block"
-                    style={{ fontFamily: "Outfit, sans-serif" }}
-                    title={titleStr}
-                  >
-                    {titleStr}
-                  </span>
-                );
-              },
+              id: "patientName", header: "Patient", align: "left", maxWidth: 140,
+              render: (claim) => (
+                <button type="button" onClick={() => handleEditClaim(claim)} title={claim.patientName}
+                  className="max-w-[110px] truncate font-semibold text-brand-fg hover:underline text-xs cursor-pointer text-left" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  {claim.patientName}
+                </button>
+              ),
             },
             {
-              id: "stage",
-              header: "Stages",
-              align: "center",
+              id: "payer", header: "Insurer", align: "left", maxWidth: 130,
+              render: (claim) => <span className="inline-block max-w-[76px] truncate text-xs font-medium text-fg-secondary" title={claim.payer.name}>{claim.payer.name}</span>,
+            },
+            { id: "tpa", header: "TPA", align: "left", maxWidth: 110, defaultVisible: false, render: (claim) => (claim.tpaName ? <span className="inline-block max-w-[100px] truncate text-xs text-fg-secondary">{claim.tpaName}</span> : dash) },
+            {
+              id: "stage", header: "Stage", align: "left",
               render: (claim) => {
-                const stages = insuranceProcess.stages;
-                const stageKey = (claim.currentStageId || "").trim();
-                const matchedStage = stageKey
-                  ? stages.find(
-                      (s) =>
-                        s.id.toLowerCase() === stageKey.toLowerCase() ||
-                        s.name.toLowerCase() === stageKey.toLowerCase() ||
-                        (claim.statusLabel && s.name.toLowerCase() === claim.statusLabel.toLowerCase())
-                    )
-                  : (stages.find((s) => s.systemCategory === claim.status || s.name.toLowerCase() === (claim.status || "").toLowerCase()) || stages[0]);
-
+                const st = stageOf(claim);
                 return (
-                  <div className="flex items-center justify-center">
-                    <ClaimProgressBar
-                      status={claim.status}
-                      currentStageId={claim.currentStageId || matchedStage?.id}
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <SegmentedStageBar
                       stages={insuranceProcess.stages}
-                      onStatusChange={(stageId, stageName) => handleStageChange(claim.id, stageId, stageName)}
+                      currentStageName={st?.name}
+                      currentStageId={st?.id}
                       interactive={!mantraManaged}
-                      claimId={claim.id}
+                      onStageSelect={(s) => handleStageChange(claim.id, s.id, s.name)}
                     />
                   </div>
                 );
               },
             },
             {
-              id: "patientName",
-              header: "Client",
-              align: "left",
-              render: (claim) => (
-                <button
-                  type="button"
-                  onClick={() => handleEditClaim(claim)}
-                  className="font-semibold text-[#1456f0] hover:underline text-xs cursor-pointer text-left"
-                  style={{ fontFamily: "Outfit, sans-serif" }}
-                >
-                  {claim.patientName}
-                </button>
-              ),
+              id: "nextStep", header: "Next step", align: "left",
+              render: (claim) => {
+                const ns = nextStep(claim, stageOf(claim), amounts(claim), mantraManaged);
+                if (ns.text === "—") return <span className="text-fg-faint" data-testid="next-step">—</span>;
+                const tip = ns.missing.length ? `${ns.long}. Missing: ${ns.missing.join(", ")}` : ns.long;
+                return (
+                  <button type="button" title={tip} data-testid="next-step"
+                    onClick={() => { setDrawerTab(ns.tab); setSelectedClaimForDetail(claim); setIsCreateMode(false); setIsDetailDrawerOpen(true); }}
+                    className={`block max-w-[105px] truncate text-left text-[11px] font-semibold hover:underline cursor-pointer ${ns.done ? "text-fg-subtle" : ns.missing.length ? "text-warning-fg-700" : "text-fg-soft"}`}>
+                    {ns.text}
+                  </button>
+                );
+              },
             },
+            { id: "totalCharge", header: "Claimed", align: "right", render: (claim) => <span className={num}>{claimMoney(claim, claim.totalCharge)}</span> },
+            { id: "approved", header: "Approved", align: "right", defaultVisible: !narrow, render: (claim) => { const a = amounts(claim).approved; return a ? <span className={num}>{claimMoney(claim, a)}</span> : dash; } },
+            { id: "received", header: "Received", align: "right", defaultVisible: !narrow, render: (claim) => { const r = (payByClaim.get(claim.id)?.length ? amounts(claim).received : claim.amountPaid) || 0; return r ? <span className={num}>{claimMoney(claim, r)}</span> : dash; } },
+            { id: "age", header: "Age", align: "right", defaultVisible: false, render: (claim) => <span className={num} title="Days since created">{age(claim)}d</span> },
             {
-              id: "payer",
-              header: "Insurance Payer",
-              align: "left",
-              render: (claim) => (
-                <span className="font-medium text-slate-700 text-xs truncate max-w-[180px] inline-block" title={claim.payer.name} style={{ fontFamily: "Outfit, sans-serif" }}>
-                  {claim.payer.name}
-                </span>
-              ),
+              id: "invoice", header: "Invoice", align: "left", defaultVisible: false,
+              render: (claim) => (claim.invoiceNumber || claim.invoiceId ? <span className="block max-w-[76px] truncate font-mono text-xs text-fg-secondary" title={claim.invoiceNumber || claim.invoiceId}>{claim.invoiceNumber || claim.invoiceId}</span> : dash),
             },
-            {
-              id: "serviceDate",
-              header: "Service Date",
-              align: "left",
-              render: (claim) => (
-                <span className="text-slate-600 font-medium text-xs font-mono">
-                  {claim.serviceDate}
-                </span>
-              ),
-            },
-            {
-              id: "totalCharge",
-              header: "Billed Amount",
-              align: "right",
-              render: (claim) => (
-                <span className="font-mono font-bold text-slate-900 text-xs">
-                  {claimMoney(claim, claim.totalCharge)}
-                </span>
-              ),
-            },
+            { id: "serviceDate", header: "Service date", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.serviceDate)}</span> },
+            { id: "claimType", header: "Claim type", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{claim.claimType || "—"}</span> },
+            { id: "created", header: "Created", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.createdAt)}</span> },
+            { id: "responsible", header: "Responsible", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses)) ? "Mantra" : claim.renderingProviderName || "—"}</span> },
           ];
 
           const claimRowActions: TableRowAction<Claim>[] = [
@@ -798,6 +719,7 @@ export default function Claims() {
               label: "View CMS-1500 Form",
               icon: <Eye className="w-3.5 h-3.5" />,
               onClick: (claim) => setActiveCMS1500Claim(claim),
+              hidden: (claim: Claim) => claim.region === "IN",
             },
           ];
 
@@ -855,11 +777,6 @@ export default function Claims() {
             if (autoOpenSubmit) {
               // "Submit it yourself" goes straight to the CMS-1500 form (preview only, nothing is marked submitted)
               setActiveCMS1500Claim(c);
-            } else {
-              // Show the new claim in its pipeline stage via the detail drawer
-              setSelectedClaimForDetail(c);
-              setIsCreateMode(false);
-              setIsDetailDrawerOpen(true);
             }
           }}
         />
@@ -874,6 +791,7 @@ export default function Claims() {
             setSelectedClaimForDetail(null);
           }}
           claim={selectedClaimForDetail}
+          initialTab={drawerTab}
           onClaimCreated={() => {
             refreshClaims();
           }}

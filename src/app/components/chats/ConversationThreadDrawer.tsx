@@ -177,8 +177,8 @@ export default function ConversationThreadDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-xs flex justify-end transition-opacity">
-      <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-scrim/40 backdrop-blur-xs flex justify-end transition-opacity">
+      <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
         {/* Shared Header */}
         <ConversationHeader
           conversation={conversation}

@@ -387,8 +387,8 @@ export default function InviteAcceptance() {
         }}
       >
         {/* Ambient Glow Overlays */}
-        <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-[#3B82F6]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#3B82F6]/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-primary-500-alt/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-primary-500-alt/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
         <div className="relative z-10 flex flex-col justify-between p-8 xl:p-12 2xl:p-14 w-full h-full">
           {/* Logo */}
@@ -406,10 +406,10 @@ export default function InviteAcceptance() {
 
           {/* Main Content: Platform Badge, Rewritten Headline & Subtitle */}
           <div className="my-auto py-6 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 backdrop-blur-sm rounded-full mb-6">
-              <div className="w-1.5 h-1.5 bg-[#3B82F6] rounded-full animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-fg-on-emphasis/5 border border-line-on-emphasis/10 backdrop-blur-sm rounded-full mb-6">
+              <div className="w-1.5 h-1.5 bg-primary-500-alt rounded-full animate-pulse" />
               <span
-                className="text-white text-xs font-semibold tracking-wide"
+                className="text-fg-on-emphasis text-xs font-semibold tracking-wide"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 AI Workforce Platform
@@ -417,11 +417,11 @@ export default function InviteAcceptance() {
             </div>
 
             <h1
-              className="font-bold text-white text-3xl sm:text-4xl xl:text-[46px] 2xl:text-[52px] leading-[1.15] tracking-tight mb-4"
+              className="font-bold text-fg-on-emphasis text-3xl sm:text-4xl xl:text-[46px] 2xl:text-[52px] leading-[1.15] tracking-tight mb-4"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 800 }}
             >
               The AI{" "}
-              <span className="text-[#3B82F6] underline decoration-2 underline-offset-8 decoration-[#3B82F6]">
+              <span className="text-primary-fg-500-alt underline decoration-2 underline-offset-8 decoration-primary-fg-500-alt">
                 Workforce
               </span>
               <br />
@@ -429,7 +429,7 @@ export default function InviteAcceptance() {
             </h1>
 
             <p
-              className="text-[#D6DCE5] text-sm sm:text-base leading-relaxed mb-8 max-w-xl"
+              className="text-fg-faint-alt3 text-sm sm:text-base leading-relaxed mb-8 max-w-xl"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               Your workspace for {orgName} is ready. Automate patient conversations, scheduling and documentation with MantraAssist.
@@ -439,27 +439,27 @@ export default function InviteAcceptance() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-8">
               {/* Card 1 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <Zap className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <Zap className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     OMNICHANNEL
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Customer Conversations
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Automates conversations over voice, email, text, and chat with natural-language AI.
@@ -469,27 +469,27 @@ export default function InviteAcceptance() {
 
               {/* Card 2 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <Calendar className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <Calendar className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     SCHEDULING
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Smart Scheduling
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Books and manages appointments dynamically, syncing with your existing calendars.
@@ -499,27 +499,27 @@ export default function InviteAcceptance() {
 
               {/* Card 3 */}
               <div
-                className="p-5 rounded-[22px] border border-white/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
+                className="p-5 rounded-[22px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-col justify-between"
                 style={{
                   background: "rgba(255, 255, 255, 0.06)",
                   boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
                 }}
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-[#3B82F6]/15 border border-[#3B82F6]/20">
-                    <Share2 className="w-4.5 h-4.5 text-[#3B82F6]" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-3.5 bg-primary-500-alt/15 border border-primary-500-alt/20">
+                    <Share2 className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                   </div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#3B82F6] mb-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary-fg-500-alt mb-1">
                     INTEGRATIONS
                   </div>
                   <h3
-                    className="text-sm font-bold text-white mb-1.5"
+                    className="text-sm font-bold text-fg-on-emphasis mb-1.5"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Seamless Integrations
                   </h3>
                   <p
-                    className="text-xs text-[#D6DCE5] leading-relaxed"
+                    className="text-xs text-fg-faint-alt3 leading-relaxed"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Real-time, secure data flow with your CRM, helpdesk, and the tools you already use.
@@ -530,36 +530,36 @@ export default function InviteAcceptance() {
 
             {/* Bottom Stats Strip */}
             <div
-              className="p-4 px-5 rounded-[20px] border border-white/8 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4"
+              className="p-4 px-5 rounded-[20px] border border-line-on-emphasis/8 backdrop-blur-md shadow-xl flex flex-wrap items-center justify-between gap-4"
               style={{
                 background: "rgba(255, 255, 255, 0.06)",
                 boxShadow: "0 10px 30px -10px rgba(0,0,0,0.3)",
               }}
             >
               <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-[#3B82F6]/15 border border-[#3B82F6]/20 shrink-0">
-                  <TrendingUp className="w-4.5 h-4.5 text-[#3B82F6]" />
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary-500-alt/15 border border-primary-500-alt/20 shrink-0">
+                  <TrendingUp className="w-4.5 h-4.5 text-primary-fg-500-alt" />
                 </div>
 
                 <div className="flex items-center gap-4 sm:gap-6">
                   <div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#8E9EB5]">
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle-alt5">
                       EFFICIENCY GAIN
                     </div>
-                    <div className="text-lg font-extrabold text-white flex items-center gap-1 leading-tight">
-                      40% <span className="text-[#3B82F6] text-sm">↑</span>
+                    <div className="text-lg font-extrabold text-fg-on-emphasis flex items-center gap-1 leading-tight">
+                      40% <span className="text-primary-fg-500-alt text-sm">↑</span>
                     </div>
                   </div>
 
-                  <div className="h-7 w-px bg-white/10 shrink-0" />
+                  <div className="h-7 w-px bg-fg-on-emphasis/10 shrink-0" />
 
                   <div>
-                    <div className="text-[10px] uppercase font-bold tracking-wider text-[#8E9EB5]">
+                    <div className="text-[10px] uppercase font-bold tracking-wider text-fg-subtle-alt5">
                       TIME SAVED
                     </div>
-                    <div className="text-lg font-extrabold text-white leading-tight">
+                    <div className="text-lg font-extrabold text-fg-on-emphasis leading-tight">
                       12.5{" "}
-                      <span className="text-xs font-normal text-[#D6DCE5]">
+                      <span className="text-xs font-normal text-fg-faint-alt3">
                         hrs/wk
                       </span>
                     </div>
@@ -572,37 +572,37 @@ export default function InviteAcceptance() {
                 onClick={() =>
                   window.open("https://mantracare.com/request-demo", "_blank")
                 }
-                className="px-4 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 hover:border-white/30 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
+                className="px-4 py-2 rounded-full border border-line-on-emphasis/20 bg-fg-on-emphasis/5 hover:bg-fg-on-emphasis/10 hover:border-line-on-emphasis/30 text-fg-on-emphasis text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 <span>Request a Demo</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#3B82F6]" />
+                <ArrowRight className="w-3.5 h-3.5 text-primary-fg-500-alt" />
               </button>
             </div>
           </div>
 
           {/* Footer Links */}
           <div
-            className="flex items-center gap-3 text-xs text-[#8E9EB5]"
+            className="flex items-center gap-3 text-xs text-fg-subtle-alt5"
             style={{ fontFamily: "Inter, sans-serif" }}
           >
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               English
             </button>
-            <span className="text-white/20">•</span>
+            <span className="text-fg-on-emphasis/20">•</span>
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               Accessibility
             </button>
-            <span className="text-white/20">•</span>
+            <span className="text-fg-on-emphasis/20">•</span>
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               Privacy
             </button>
@@ -613,7 +613,7 @@ export default function InviteAcceptance() {
       {/* ─────────────────────────────────────────────────────────────
           RIGHT PANEL - FORM / INVALID STATE / SETUP LOADER
           ───────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-gray-50 to-white">
+      <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-surface-subtle to-surface">
         <div className="w-full max-w-lg">
           {/* Mobile Logo */}
           <div className="lg:hidden mb-8">
@@ -635,40 +635,40 @@ export default function InviteAcceptance() {
           ) : isValidating ? (
             /* ── Validating Token Spinner ── */
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-9 h-9 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
-              <p className="text-sm font-medium text-slate-600">
+              <div className="w-9 h-9 border-3 border-primary-600 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-sm font-medium text-fg-tertiary">
                 Verifying invite link...
               </p>
             </div>
           ) : !isLinkValid ? (
             /* ── CASE 2: Invalid / Expired / Already-Used Link ── */
             <div className="text-center py-8 px-4 animate-in fade-in duration-200">
-              <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto mb-5 shadow-2xs">
+              <div className="w-14 h-14 rounded-2xl bg-accent-rose-50 border border-accent-rose-200 text-accent-rose-fg-600 flex items-center justify-center mx-auto mb-5 shadow-2xs">
                 <AlertCircle className="w-7 h-7" />
               </div>
 
               <h2
-                className="text-2xl font-bold text-gray-900 tracking-tight mb-2.5"
+                className="text-2xl font-bold text-fg-alt tracking-tight mb-2.5"
                 style={{ fontFamily: "Inter, sans-serif" }}
               >
                 Invite Link Invalid
               </h2>
 
-              <p className="text-sm text-gray-600 leading-relaxed max-w-md mx-auto mb-8">
+              <p className="text-sm text-fg-tertiary-alt leading-relaxed max-w-md mx-auto mb-8">
                 {invalidReason}
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   to="/login"
-                  className="w-full sm:w-auto px-6 py-2.5 bg-[#182230] hover:bg-black text-white text-sm font-semibold rounded-xl transition-all shadow-xs text-center"
+                  className="w-full sm:w-auto px-6 py-2.5 bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis text-sm font-semibold rounded-xl transition-all shadow-xs text-center"
                 >
                   Go to Login
                 </Link>
                 <button
                   type="button"
                   onClick={() => window.open("https://mantracare.com/support", "_blank")}
-                  className="w-full sm:w-auto px-6 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl transition-all text-center cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-2.5 border border-line hover:bg-surface-subtle text-fg-secondary text-sm font-semibold rounded-xl transition-all text-center cursor-pointer"
                 >
                   Contact Support
                 </button>
@@ -680,13 +680,13 @@ export default function InviteAcceptance() {
               {/* Header */}
               <div className="mb-8">
                 <h2
-                  className="text-3xl sm:text-4xl font-bold mb-2.5 text-gray-900 tracking-tight"
+                  className="text-3xl sm:text-4xl font-bold mb-2.5 text-fg-alt tracking-tight"
                   style={{ fontFamily: "Inter, sans-serif", fontWeight: 700 }}
                 >
                   {isExistingAccount ? `Join ${orgName}` : `Welcome, ${orgName}`}
                 </h2>
                 <p
-                  className="text-sm sm:text-base text-gray-600 leading-relaxed"
+                  className="text-sm sm:text-base text-fg-tertiary-alt leading-relaxed"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   {isExistingAccount
@@ -694,16 +694,16 @@ export default function InviteAcceptance() {
                     : `Your MantraAssist workspace is ready. Create a password to secure your account and get started.`}
                 </p>
                 {!isExistingAccount && (
-                  <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Your plan: <strong className="text-slate-900 font-semibold">{assignedPlanName}</strong></span>
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-muted border border-line text-xs font-medium text-fg-secondary">
+                    <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
+                    <span>Your plan: <strong className="text-fg font-semibold">{assignedPlanName}</strong></span>
                   </div>
                 )}
               </div>
 
               {/* Submit Error Alert */}
               {submitError && (
-                <div className="p-3.5 mb-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm flex items-start gap-2.5">
+                <div className="p-3.5 mb-5 rounded-xl bg-accent-rose-50 border border-accent-rose-200 text-accent-rose-fg-700 text-xs sm:text-sm flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{submitError}</span>
                 </div>
@@ -714,7 +714,7 @@ export default function InviteAcceptance() {
                 {/* Email Address (Pre-filled, read-only, not editable) */}
                 <div>
                   <label
-                    className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-slate-800"
+                    className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-fg-soft"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Email address
@@ -725,12 +725,12 @@ export default function InviteAcceptance() {
                       value={inviteData?.email || ""}
                       readOnly
                       tabIndex={-1}
-                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-600 cursor-not-allowed select-none shadow-2xs pr-10 focus:outline-none"
+                      className="w-full px-4 py-3 bg-surface-subtle border border-line rounded-xl text-sm text-fg-tertiary cursor-not-allowed select-none shadow-2xs pr-10 focus:outline-none"
                       style={{ fontFamily: "Inter, sans-serif" }}
                     />
-                    <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-fg-subtle absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-fg-subtle mt-1">
                     This invite is securely tied to this email address.
                   </p>
                 </div>
@@ -738,18 +738,18 @@ export default function InviteAcceptance() {
                 {/* ── Existing Account Case: Show Message Box & Accept Invite Button ── */}
                 {isExistingAccount ? (
                   <div className="pt-2 space-y-5">
-                    <div className="p-4 bg-blue-50/70 border border-blue-200/80 rounded-xl">
+                    <div className="p-4 bg-primary-50/70 border border-primary-200/80 rounded-xl">
                       <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0 mt-0.5">
                           <Users className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-semibold text-slate-900">
+                          <h4 className="text-sm font-semibold text-fg">
                             You already have an account
                           </h4>
-                          <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                          <p className="text-xs text-fg-tertiary mt-0.5 leading-relaxed">
                             You are signed up as{" "}
-                            <span className="font-semibold text-slate-900">
+                            <span className="font-semibold text-fg">
                               {inviteData?.email}
                             </span>
                             . Accepting this invite will connect you directly to {orgName} with your existing credentials.
@@ -761,11 +761,11 @@ export default function InviteAcceptance() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full py-3.5 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full py-3.5 bg-emphasis-soft-alt5 hover:bg-scrim active:scale-[0.98] text-fg-on-emphasis text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       style={{ fontFamily: "Inter, sans-serif" }}
                     >
                       {isSubmitting ? (
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <div className="w-4 h-4 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
                       ) : (
                         <span>Accept Invite</span>
                       )}
@@ -777,7 +777,7 @@ export default function InviteAcceptance() {
                     {/* Password */}
                     <div>
                       <label
-                        className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-slate-800"
+                        className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-fg-soft"
                         style={{ fontFamily: "Inter, sans-serif" }}
                       >
                         Password *
@@ -788,14 +788,14 @@ export default function InviteAcceptance() {
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Create a secure password"
-                          className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800 transition-all text-slate-900 placeholder:text-slate-400 hover:border-slate-300 shadow-2xs pr-11"
+                          className="w-full px-4 py-3 bg-surface border border-line rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft transition-all text-fg placeholder:text-fg-subtle hover:border-line-strong shadow-2xs pr-11"
                           style={{ fontFamily: "Inter, sans-serif" }}
                           autoFocus
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary transition-colors p-1 cursor-pointer"
                           title={showPassword ? "Hide password" : "Show password"}
                         >
                           {showPassword ? (
@@ -810,7 +810,7 @@ export default function InviteAcceptance() {
                     {/* Confirm Password */}
                     <div>
                       <label
-                        className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-slate-800"
+                        className="block text-xs sm:text-[13px] font-semibold mb-1.5 text-fg-soft"
                         style={{ fontFamily: "Inter, sans-serif" }}
                       >
                         Confirm password *
@@ -821,17 +821,17 @@ export default function InviteAcceptance() {
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Re-enter your password"
-                          className={`w-full px-4 py-3 bg-white border rounded-xl text-sm focus:outline-none focus:ring-2 transition-all text-slate-900 placeholder:text-slate-400 shadow-2xs pr-11 ${
+                          className={`w-full px-4 py-3 bg-surface border rounded-xl text-sm focus:outline-none focus:ring-2 transition-all text-fg placeholder:text-fg-subtle shadow-2xs pr-11 ${
                             confirmPassword.length > 0 && !passwordsMatch
-                              ? "border-rose-300 focus:ring-rose-500/10 focus:border-rose-500"
-                              : "border-slate-200 focus:ring-slate-900/10 focus:border-slate-800 hover:border-slate-300"
+                              ? "border-accent-rose-300 focus:ring-accent-rose-500/10 focus:border-accent-rose-500"
+                              : "border-line focus:ring-emphasis/10 focus:border-emphasis-soft hover:border-line-strong"
                           }`}
                           style={{ fontFamily: "Inter, sans-serif" }}
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword((prev) => !prev)}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary transition-colors p-1 cursor-pointer"
                           title={showConfirmPassword ? "Hide password" : "Show password"}
                         >
                           {showConfirmPassword ? (
@@ -844,7 +844,7 @@ export default function InviteAcceptance() {
 
                       {/* Confirm Password Mismatch Warning */}
                       {confirmPassword.length > 0 && !passwordsMatch && (
-                        <p className="text-xs text-rose-600 mt-1.5 flex items-center gap-1 font-medium">
+                        <p className="text-xs text-accent-rose-fg-600 mt-1.5 flex items-center gap-1 font-medium">
                           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                           <span>Passwords don't match</span>
                         </p>
@@ -856,11 +856,11 @@ export default function InviteAcceptance() {
                       <button
                         type="submit"
                         disabled={!isFormValid || isSubmitting}
-                        className="w-full py-3.5 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="w-full py-3.5 bg-emphasis-soft-alt5 hover:bg-scrim active:scale-[0.98] text-fg-on-emphasis text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         style={{ fontFamily: "Inter, sans-serif" }}
                       >
                         {isSubmitting ? (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          <div className="w-4 h-4 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
                         ) : (
                           <span>{isPaidPlan ? "Continue to payment" : "Create account"}</span>
                         )}

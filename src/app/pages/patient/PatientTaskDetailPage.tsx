@@ -105,22 +105,22 @@ export default function PatientTaskDetailPage() {
   if (!task || !isAuthorized) {
     return (
       <div className="max-w-2xl mx-auto py-12 px-4 sm:px-6">
-        <div className="bg-white border border-slate-200/90 rounded-3xl p-8 text-center shadow-xs space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
+        <div className="bg-surface border border-line/90 rounded-3xl p-8 text-center shadow-xs space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-surface-muted flex items-center justify-center mx-auto text-fg-muted">
             <Lock className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h2 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
               Task Not Available
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               This task could not be found or you do not have permission to view it in the patient portal.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate("/patient/tasks")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to My Tasks</span>
@@ -254,32 +254,32 @@ export default function PatientTaskDetailPage() {
         <button
           type="button"
           onClick={() => navigate("/patient/tasks")}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer group"
+          className="inline-flex items-center gap-2 text-xs font-bold text-fg-tertiary hover:text-primary-fg-600 transition-colors cursor-pointer group"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-transform group-hover:-translate-x-0.5" />
+          <ArrowLeft className="w-4 h-4 text-fg-subtle group-hover:text-primary-fg-600 transition-transform group-hover:-translate-x-0.5" />
           <span>Back to My Tasks</span>
         </button>
 
         {task.isImportant && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-            <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-warning-50 text-warning-fg-800 border border-warning-200/80">
+            <Star className="w-3 h-3 fill-warning-fg-500 text-warning-fg-500" />
             <span>Important</span>
           </span>
         )}
       </div>
 
       {/* ── 1. FIRST BLOCK: "TASK INFO" ── */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
+      <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-7 shadow-xs space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             <h1
-              className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug"
+              className="text-xl sm:text-2xl font-bold text-fg tracking-tight leading-snug"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {cleanTitle}
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-muted">
               Assigned by your clinical care team • {task.createdAt}
             </p>
           </div>
@@ -297,24 +297,24 @@ export default function PatientTaskDetailPage() {
 
         {/* Description */}
         {task.description && (
-          <div className="px-4 py-3 rounded-lg bg-slate-50/80 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div className="px-4 py-3 rounded-lg bg-surface-subtle/80 border border-line/80 text-xs sm:text-sm text-fg-secondary leading-relaxed">
             {task.description}
           </div>
         )}
 
         {/* Task Details Strip & Actions */}
-        <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-slate-100 text-xs text-slate-600">
+        <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-line-subtle text-xs text-fg-tertiary">
           <div className="flex items-center gap-4 flex-wrap">
             {task.deadline && (
               <div className="flex items-center gap-1.5 font-medium">
-                <Calendar className="w-4 h-4 text-blue-600" />
+                <Calendar className="w-4 h-4 text-primary-fg-600" />
                 <span>Due: {task.deadline}</span>
               </div>
             )}
 
             {items.length > 0 && (
               <div className="flex items-center gap-1.5 font-medium">
-                <Clock className="w-4 h-4 text-slate-400" />
+                <Clock className="w-4 h-4 text-fg-subtle" />
                 <span>
                   {progress.completed}/{progress.total} items completed ({progress.percent}%)
                 </span>
@@ -327,23 +327,23 @@ export default function PatientTaskDetailPage() {
               <button
                 type="button"
                 onClick={handleStartTask}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold shadow-2xs transition-colors cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 text-[#1456f0]" />
+                <Play className="w-3.5 h-3.5 text-brand-fg" />
                 <span>Start</span>
               </button>
             )}
 
             {isCompleted ? (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-success-50 text-success-fg-700 border border-success-200 text-xs font-bold">
+                <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />
                 <span>Completed</span>
               </span>
             ) : (
               <button
                 type="button"
                 onClick={handleMarkTaskDoneClick}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
               >
                 <CheckSquare className="w-3.5 h-3.5" />
                 <span>Mark as done</span>
@@ -358,12 +358,12 @@ export default function PatientTaskDetailPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between px-2">
           <h2
-            className="text-xs font-bold uppercase tracking-wider text-slate-500"
+            className="text-xs font-bold uppercase tracking-wider text-fg-muted"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Checklists ({items.length})
           </h2>
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-xs text-fg-subtle font-medium">
             Check off each item as completed
           </span>
         </div>
@@ -376,14 +376,14 @@ export default function PatientTaskDetailPage() {
             return (
               <div
                 key={group.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3"
+                className="bg-surface rounded-2xl border border-line/90 shadow-xs p-4 sm:p-5 space-y-3"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
                   <div className="flex items-center gap-2">
-                    <ListTodo className="w-4 h-4 text-[#1456f0]" />
-                    <span className="text-xs sm:text-sm font-bold text-slate-900">{group.title}</span>
+                    <ListTodo className="w-4 h-4 text-brand-fg" />
+                    <span className="text-xs sm:text-sm font-bold text-fg">{group.title}</span>
                   </div>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-fg-muted">
                     {groupDone}/{group.items.length} done
                   </span>
                 </div>
@@ -404,12 +404,12 @@ export default function PatientTaskDetailPage() {
             return (
               <div
                 key={item.id}
-                className={`bg-white rounded-3xl border transition-all shadow-xs p-5 space-y-3.5 ${
+                className={`bg-surface rounded-3xl border transition-all shadow-xs p-5 space-y-3.5 ${
                   isLocked
-                    ? "border-slate-200/70 bg-slate-50/70 opacity-65"
+                    ? "border-line/70 bg-surface-subtle/70 opacity-65"
                     : isDone
-                    ? "border-emerald-200/80 bg-emerald-50/20"
-                    : "border-slate-200/90 hover:border-slate-300"
+                    ? "border-success-200/80 bg-success-50/20"
+                    : "border-line/90 hover:border-line-strong"
                 }`}
               >
                 {/* Item Row Header */}
@@ -418,8 +418,8 @@ export default function PatientTaskDetailPage() {
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ${
                         isDone
-                          ? "bg-emerald-600 text-white"
-                          : "bg-blue-50 text-blue-700 border border-blue-200/70"
+                          ? "bg-success-600 text-fg-on-emphasis"
+                          : "bg-primary-50 text-primary-fg-700 border border-primary-200/70"
                       }`}
                     >
                       {isDone ? "✓" : index + 1}
@@ -428,7 +428,7 @@ export default function PatientTaskDetailPage() {
                     <div className="min-w-0 flex-1">
                       <h3
                         className={`text-sm font-bold leading-snug ${
-                          isDone ? "line-through text-slate-400" : "text-slate-900"
+                          isDone ? "line-through text-fg-subtle" : "text-fg"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -436,7 +436,7 @@ export default function PatientTaskDetailPage() {
                       </h3>
 
                       {item.description && (
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                        <p className="text-xs text-fg-tertiary mt-1 leading-relaxed">
                           {item.description}
                         </p>
                       )}
@@ -446,10 +446,10 @@ export default function PatientTaskDetailPage() {
                   {/* Star + Mark as Done Button */}
                   <div className="flex items-center gap-2 shrink-0">
                     {item.isImportant && (
-                      <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+                      <Star className="w-4 h-4 text-warning-fg-500 fill-warning-fg-500 shrink-0" />
                     )}
                     {isLocked ? (
-                      <span className="px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                      <span className="px-3 py-1.5 rounded-2xl text-xs font-semibold flex items-center gap-1.5 bg-surface-muted text-fg-muted border border-line shrink-0">
                         <Lock className="w-3.5 h-3.5" />
                         <span>Complete step {index} first</span>
                       </span>
@@ -459,8 +459,8 @@ export default function PatientTaskDetailPage() {
                         onClick={() => handleToggleItemDone(item)}
                         className={`px-3.5 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
                           isDone
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                            : "bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 hover:border-blue-300"
+                            ? "bg-success-600 hover:bg-success-700 text-fg-on-emphasis"
+                            : "bg-surface hover:bg-primary-50 text-primary-fg-700 border border-primary-200 hover:border-primary-300"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -472,7 +472,7 @@ export default function PatientTaskDetailPage() {
                           </>
                         ) : (
                           <>
-                            <CheckSquare className="w-3.5 h-3.5 text-blue-500" />
+                            <CheckSquare className="w-3.5 h-3.5 text-primary-fg-500" />
                             <span>Mark as done</span>
                           </>
                         )}
@@ -486,7 +486,7 @@ export default function PatientTaskDetailPage() {
                   <div className="pt-1 w-full">
                     {/* Image */}
                     {item.resource.type === "image" && (
-                      <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                      <div className="w-full rounded-xl overflow-hidden border border-line bg-surface-subtle">
                         <img
                           src={item.resource.value}
                           alt={item.title}
@@ -499,7 +499,7 @@ export default function PatientTaskDetailPage() {
                     {item.resource.type === "video" && (() => {
                       const embedUrl = getEmbedVideoUrl(item.resource.value);
                       return embedUrl ? (
-                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                        <div className="w-full rounded-xl overflow-hidden border border-line bg-scrim">
                           <iframe
                             src={embedUrl}
                             title={item.title}
@@ -509,7 +509,7 @@ export default function PatientTaskDetailPage() {
                           />
                         </div>
                       ) : (
-                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                        <div className="w-full rounded-xl overflow-hidden border border-line bg-scrim">
                           <video
                             src={item.resource.value}
                             controls
@@ -525,7 +525,7 @@ export default function PatientTaskDetailPage() {
                         href={item.resource.value}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                        className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-50 border border-primary-200 text-xs font-semibold text-primary-fg-700 hover:bg-primary-100 transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{item.resource.value}</span>
@@ -537,22 +537,22 @@ export default function PatientTaskDetailPage() {
                       <a
                         href={item.resource.value}
                         download={item.resource.name || "document"}
-                        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-muted border border-line text-xs font-semibold text-fg-soft transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                          <FileText className="w-4 h-4 text-primary-fg-600 shrink-0" />
                           <span className="truncate">{item.resource.name || "Download Document"}</span>
                           {item.resource.size && (
-                            <span className="text-[10px] text-slate-400 font-mono">({item.resource.size})</span>
+                            <span className="text-[10px] text-fg-subtle font-mono">({item.resource.size})</span>
                           )}
                         </div>
-                        <Download className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <Download className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                       </a>
                     )}
 
                     {/* HTML Block */}
                     {item.resource.type === "html" && (
-                      <div className="w-full rounded-xl border border-slate-200 overflow-hidden bg-white p-3">
+                      <div className="w-full rounded-xl border border-line overflow-hidden bg-surface p-3">
                         <iframe
                           srcDoc={`<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;}*,*::before,*::after{box-sizing:border-box;}body>div,body>table,body>section,body>article,body>main,body>center{max-width:100%!important;width:100%!important;margin:0!important;}img,table,video{max-width:100%;height:auto;}</style>${item.resource.value}`}
                           sandbox="allow-same-origin"
@@ -585,12 +585,12 @@ export default function PatientTaskDetailPage() {
       {task.attachments && task.attachments.length > 0 && (
         <div className="space-y-3">
           <h2
-            className="text-xs font-bold uppercase tracking-wider text-slate-500 px-2"
+            className="text-xs font-bold uppercase tracking-wider text-fg-muted px-2"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Resources &amp; Files ({task.attachments.length})
           </h2>
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5">
+          <div className="bg-surface rounded-3xl border border-line/90 shadow-xs p-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {task.attachments.map((att) => (
                 <a
@@ -599,18 +599,18 @@ export default function PatientTaskDetailPage() {
                   download={att.name}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">{att.name}</p>
-                      {att.size && <p className="text-[11px] text-slate-400">{att.size}</p>}
+                      <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                      {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
                     </div>
                   </div>
-                  <Download className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Download className="w-4 h-4 text-fg-subtle shrink-0" />
                 </a>
               ))}
             </div>

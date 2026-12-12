@@ -43,8 +43,8 @@ function NavRow({
       onClick={onClick}
       className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors ${isSubItem ? "pl-7" : ""
         } ${active
-          ? "bg-green-50 text-green-800 font-semibold shadow-xs"
-          : "text-gray-700 hover:bg-gray-100"
+          ? "bg-accent-green-50 text-accent-green-fg-800 font-semibold shadow-xs"
+          : "text-fg-secondary-alt hover:bg-surface-muted-alt"
         }`}
       style={{ fontFamily: "Outfit, sans-serif" }}
     >
@@ -109,24 +109,24 @@ export default function InboxNavSidebar({
   // ── Collapsed icon-rail ─────────────────────────────────────────────────────
   if (collapsed) {
     return (
-      <div className="w-[56px] shrink-0 border-r border-gray-200 flex flex-col h-full bg-white items-center py-3 space-y-4">
+      <div className="w-[56px] shrink-0 border-r border-line-alt flex flex-col h-full bg-surface items-center py-3 space-y-4">
         <button
           type="button"
           onClick={toggleCollapsed}
-          className="p-2 hover:bg-gray-100 rounded-lg text-gray-500 transition-colors"
+          className="p-2 hover:bg-surface-muted-alt rounded-lg text-fg-muted-alt transition-colors"
           title="Expand sidebar"
         >
           <PanelLeftOpen className="w-5 h-5" />
         </button>
 
-        <div className="w-8 h-px bg-gray-200" />
+        <div className="w-8 h-px bg-surface-strong-alt" />
 
         <div className="flex-1 space-y-2 flex flex-col items-center">
           {/* WhatsApp — expands sidebar to reveal Inbox / Templates / Campaigns */}
           <button
             type="button"
             onClick={toggleCollapsed}
-            className={`p-2.5 rounded-lg transition-colors ${isWhatsAppGroupActive ? "bg-green-50 text-green-800" : "text-gray-600 hover:bg-gray-100"
+            className={`p-2.5 rounded-lg transition-colors ${isWhatsAppGroupActive ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-tertiary-alt hover:bg-surface-muted-alt"
               }`}
             title="WhatsApp — expand sidebar to pick Inbox, Templates, or Campaigns"
           >
@@ -137,22 +137,22 @@ export default function InboxNavSidebar({
           <button
             type="button"
             onClick={handleSms}
-            className={`p-2.5 rounded-lg transition-colors ${isSmsActive ? "bg-green-50 text-green-800" : "text-gray-600 hover:bg-gray-100"
+            className={`p-2.5 rounded-lg transition-colors ${isSmsActive ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-tertiary-alt hover:bg-surface-muted-alt"
               }`}
             title="SMS"
           >
-            <MessageSquare className="w-5 h-5 text-blue-600" />
+            <MessageSquare className="w-5 h-5 text-primary-fg-600" />
           </button>
 
           {/* Website — direct navigate */}
           <button
             type="button"
             onClick={handleWebsiteInbox}
-            className={`p-2.5 rounded-lg transition-colors ${isWebsiteGroupActive ? "bg-green-50 text-green-800" : "text-gray-600 hover:bg-gray-100"
+            className={`p-2.5 rounded-lg transition-colors ${isWebsiteGroupActive ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-tertiary-alt hover:bg-surface-muted-alt"
               }`}
             title="Website"
           >
-            <Globe className="w-5 h-5 text-purple-600" />
+            <Globe className="w-5 h-5 text-accent-purple-fg-600" />
           </button>
 
           {/* Chatbot */}
@@ -160,11 +160,11 @@ export default function InboxNavSidebar({
             <button
               type="button"
               onClick={() => onTabChange("chatbot")}
-              className={`p-2.5 rounded-lg transition-colors ${activeTab === "chatbot" ? "bg-green-50 text-green-800" : "text-gray-600 hover:bg-gray-100"
+              className={`p-2.5 rounded-lg transition-colors ${activeTab === "chatbot" ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-tertiary-alt hover:bg-surface-muted-alt"
                 }`}
               title="Chatbot"
             >
-              <Bot className="w-5 h-5 text-purple-600" />
+              <Bot className="w-5 h-5 text-accent-purple-fg-600" />
             </button>
           )}
         </div>
@@ -174,11 +174,11 @@ export default function InboxNavSidebar({
 
   // ── Expanded sidebar ────────────────────────────────────────────────────────
   return (
-    <div className="w-[220px] shrink-0 border-r border-gray-200 flex flex-col h-full bg-white select-none">
+    <div className="w-[220px] shrink-0 border-r border-line-alt flex flex-col h-full bg-surface select-none">
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-gray-200 flex items-center justify-between">
+      <div className="px-4 py-3.5 border-b border-line-alt flex items-center justify-between">
         <h3
-          className="text-sm font-bold text-gray-900"
+          className="text-sm font-bold text-fg-alt"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           All Channels
@@ -186,7 +186,7 @@ export default function InboxNavSidebar({
         <button
           type="button"
           onClick={toggleCollapsed}
-          className="p-1 hover:bg-gray-100 rounded-lg text-gray-400"
+          className="p-1 hover:bg-surface-muted-alt rounded-lg text-fg-subtle-alt"
           title="Collapse sidebar"
         >
           <PanelLeftClose className="w-4 h-4" />
@@ -199,8 +199,8 @@ export default function InboxNavSidebar({
           <div
             onClick={() => setWhatsappExpanded(prev => !prev)}
             className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${isWhatsAppGroupActive
-                ? "bg-green-50 text-green-800 font-semibold"
-                : "text-gray-800 hover:bg-gray-100"
+                ? "bg-accent-green-50 text-accent-green-fg-800 font-semibold"
+                : "text-fg-soft-alt2 hover:bg-surface-muted-alt"
               }`}
           >
             <div
@@ -211,28 +211,28 @@ export default function InboxNavSidebar({
               <span>WhatsApp</span>
             </div>
             {whatsappExpanded
-              ? <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
-              : <ChevronRight className="w-3.5 h-3.5 text-gray-500" />}
+              ? <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt" />
+              : <ChevronRight className="w-3.5 h-3.5 text-fg-muted-alt" />}
           </div>
 
           {whatsappExpanded && (
             <div className="mt-1 space-y-0.5">
               <NavRow
-                icon={<InboxIcon className="w-4 h-4 text-green-700" />}
+                icon={<InboxIcon className="w-4 h-4 text-accent-green-fg-700" />}
                 label="Inbox"
                 active={isWaInboxActive}
                 onClick={handleWhatsAppInbox}
                 isSubItem
               />
               <NavRow
-                icon={<FileText className="w-4 h-4 text-indigo-600" />}
+                icon={<FileText className="w-4 h-4 text-accent-indigo-fg-600" />}
                 label="Templates"
                 active={isWaTemplatesActive}
                 onClick={handleWhatsAppTemplates}
                 isSubItem
               />
               <NavRow
-                icon={<BarChart2 className="w-4 h-4 text-blue-600" />}
+                icon={<BarChart2 className="w-4 h-4 text-primary-fg-600" />}
                 label="Campaigns"
                 active={isWaCampaignsActive}
                 onClick={handleWhatsAppCampaigns}
@@ -246,11 +246,11 @@ export default function InboxNavSidebar({
         <button
           type="button"
           onClick={handleSms}
-          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-bold ${isSmsActive ? "bg-green-50 text-green-800" : "text-gray-800 hover:bg-gray-100"
+          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-bold ${isSmsActive ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-soft-alt2 hover:bg-surface-muted-alt"
             }`}
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
-          <MessageSquare className="w-4 h-4 text-blue-600" />
+          <MessageSquare className="w-4 h-4 text-primary-fg-600" />
           <span>SMS</span>
         </button>
 
@@ -259,33 +259,33 @@ export default function InboxNavSidebar({
           <div
             onClick={() => setWebsiteExpanded(prev => !prev)}
             className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-colors ${isWebsiteGroupActive
-                ? "bg-green-50 text-green-800 font-semibold"
-                : "text-gray-800 hover:bg-gray-100"
+                ? "bg-accent-green-50 text-accent-green-fg-800 font-semibold"
+                : "text-fg-soft-alt2 hover:bg-surface-muted-alt"
               }`}
           >
             <div
               className="flex items-center gap-2 text-xs font-bold"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
-              <Globe className="w-4 h-4 text-purple-600" />
+              <Globe className="w-4 h-4 text-accent-purple-fg-600" />
               <span>Website</span>
             </div>
             {websiteExpanded
-              ? <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
-              : <ChevronRight className="w-3.5 h-3.5 text-gray-500" />}
+              ? <ChevronDown className="w-3.5 h-3.5 text-fg-muted-alt" />
+              : <ChevronRight className="w-3.5 h-3.5 text-fg-muted-alt" />}
           </div>
 
           {websiteExpanded && (
             <div className="mt-1 space-y-0.5">
               <NavRow
-                icon={<InboxIcon className="w-4 h-4 text-purple-700" />}
+                icon={<InboxIcon className="w-4 h-4 text-accent-purple-fg-700" />}
                 label="Inbox"
                 active={isWebsiteInboxActive}
                 onClick={handleWebsiteInbox}
                 isSubItem
               />
               <NavRow
-                icon={<BarChart2 className="w-4 h-4 text-purple-600" />}
+                icon={<BarChart2 className="w-4 h-4 text-accent-purple-fg-600" />}
                 label="Widget Settings"
                 active={isWebsiteSettingsActive}
                 onClick={handleWebsiteSettings}
@@ -300,11 +300,11 @@ export default function InboxNavSidebar({
           <button
             type="button"
             onClick={() => onTabChange("chatbot")}
-            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-bold ${activeTab === "chatbot" ? "bg-green-50 text-green-800" : "text-gray-800 hover:bg-gray-100"
+            className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-bold ${activeTab === "chatbot" ? "bg-accent-green-50 text-accent-green-fg-800" : "text-fg-soft-alt2 hover:bg-surface-muted-alt"
               }`}
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
-            <Bot className="w-4 h-4 text-purple-600" />
+            <Bot className="w-4 h-4 text-accent-purple-fg-600" />
             <span>Chatbot</span>
           </button>
         )}

@@ -237,7 +237,7 @@ function renderScopeCell(item: {
   const rules = item.scopingRules || [];
   if (rules.length === 0) {
     return (
-      <span className="text-xs text-gray-600 font-medium">
+      <span className="text-xs text-fg-tertiary-alt font-medium">
         All industries, All countries
       </span>
     );
@@ -267,7 +267,7 @@ function renderScopeCell(item: {
   }
 
   return (
-    <span className="text-xs text-gray-600 font-medium">
+    <span className="text-xs text-fg-tertiary-alt font-medium">
       {indCount} {indCount === 1 ? "industry" : "industries"}, {locCount} {locCount === 1 ? "country" : "countries"}
     </span>
   );
@@ -283,7 +283,7 @@ function renderScopeCell(item: {
       render: (t) => (
         <span
           onClick={() => handleEditTemplate(t)}
-          className="font-semibold text-gray-900 hover:text-blue-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
+          className="font-semibold text-fg-alt hover:text-primary-fg-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {t.name}
@@ -305,7 +305,7 @@ function renderScopeCell(item: {
           return e;
         });
         return (
-          <span className="text-xs text-gray-700 font-medium">
+          <span className="text-xs text-fg-secondary-alt font-medium">
             {labels.join(", ")}
           </span>
         );
@@ -317,7 +317,7 @@ function renderScopeCell(item: {
       align: "left",
       width: "16%",
       render: (t) => (
-        <span className="text-xs text-gray-700 font-medium">
+        <span className="text-xs text-fg-secondary-alt font-medium">
           {t.category || "General"}
         </span>
       ),
@@ -335,7 +335,7 @@ function renderScopeCell(item: {
       align: "left",
       width: "14%",
       render: (t) => (
-        <span className="text-xs text-gray-700 font-medium">
+        <span className="text-xs text-fg-secondary-alt font-medium">
           {t.extractedFields?.length || 0} fields
         </span>
       ),
@@ -345,7 +345,7 @@ function renderScopeCell(item: {
   const rowActions: TableRowAction<DocumentTemplate>[] = [
     {
       label: "Configure Scope & Entities",
-      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (t) => {
         setScopingTargetTemplate(t);
         const rules = (t.scopingRules && t.scopingRules.length > 0)
@@ -361,23 +361,23 @@ function renderScopeCell(item: {
     },
     {
       label: "Edit Template",
-      icon: <Pencil className="w-3.5 h-3.5 text-gray-700" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-fg-secondary-alt" />,
       onClick: (t) => handleEditTemplate(t),
     },
     {
       label: "Duplicate",
-      icon: <Copy className="w-3.5 h-3.5 text-gray-700" />,
+      icon: <Copy className="w-3.5 h-3.5 text-fg-secondary-alt" />,
       onClick: (t) => handleDuplicate(t),
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
       onClick: (t) => handleDelete(t),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Document Templates"
@@ -395,7 +395,7 @@ function renderScopeCell(item: {
               <select
                 value={selectedEntityFilter}
                 onChange={(e) => setSelectedEntityFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="client">Client ({entityCounts.client})</option>
@@ -411,7 +411,7 @@ function renderScopeCell(item: {
                   setSelectedCategoryFilter(e.target.value);
                   setSelectedIndustryFilter("All");
                 }}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Categories</option>
@@ -426,7 +426,7 @@ function renderScopeCell(item: {
               <select
                 value={selectedIndustryFilter}
                 onChange={(e) => setSelectedIndustryFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Industries</option>
@@ -441,7 +441,7 @@ function renderScopeCell(item: {
               <select
                 value={selectedLocationFilter}
                 onChange={(e) => setSelectedLocationFilter(e.target.value)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="All">All Locations</option>
@@ -517,18 +517,18 @@ function renderScopeCell(item: {
               permissionsTooltip="Configure what tenant users are permitted to do with this document template."
             />
 
-            <div className="flex justify-end gap-2.5 pt-3 border-t border-gray-200">
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-line-alt">
               <button
                 type="button"
                 onClick={() => setShowScopeConfigModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                className="px-4 py-2 border border-line-strong-alt rounded-xl text-xs font-semibold text-fg-secondary-alt hover:bg-surface-subtle cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveQuickScope}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold shadow-xs cursor-pointer flex items-center gap-1.5"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Save Scope Rules</span>

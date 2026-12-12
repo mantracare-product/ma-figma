@@ -65,6 +65,7 @@ import {
   RefreshCw,
   FileEdit,
   AlertOctagon,
+  ChevronLeft,
 } from "lucide-react";
 import TemplateLibraryDrawer from "../components/chats/TemplateLibraryDrawer";
 import DrawerShell from "../components/ui/DrawerShell";
@@ -417,17 +418,17 @@ const MOCK_CAMPAIGNS: Campaign[] = [
 ];
 
 const STATUS_COLOR: Record<Campaign["status"], string> = {
-  active: "bg-green-100 text-green-700 border-green-200",
-  paused: "bg-yellow-100 text-yellow-700 border-yellow-200",
-  draft: "bg-gray-100 text-gray-600 border-gray-200",
-  completed: "bg-blue-100 text-blue-700 border-blue-200",
+  active: "bg-accent-green-100 text-accent-green-fg-700 border-accent-green-200",
+  paused: "bg-accent-yellow-100 text-accent-yellow-fg-700 border-accent-yellow-200",
+  draft: "bg-surface-muted-alt text-fg-tertiary-alt border-line-alt",
+  completed: "bg-primary-100 text-primary-fg-700 border-primary-200",
 };
 
 const NODE_TYPE_COLOR: Record<CampaignNode["type"], string> = {
-  message: "bg-blue-50 border-blue-200 text-blue-700",
-  delay: "bg-yellow-50 border-yellow-200 text-yellow-700",
-  condition: "bg-purple-50 border-purple-200 text-purple-700",
-  end: "bg-gray-50 border-gray-200 text-gray-500",
+  message: "bg-primary-50 border-primary-200 text-primary-fg-700",
+  delay: "bg-accent-yellow-50 border-accent-yellow-200 text-accent-yellow-fg-700",
+  condition: "bg-accent-purple-50 border-accent-purple-200 text-accent-purple-fg-700",
+  end: "bg-surface-subtle border-line-alt text-fg-muted-alt",
 };
 
 const NODE_TYPE_ICON: Record<CampaignNode["type"], React.ReactNode> = {
@@ -452,30 +453,30 @@ export interface AccordionSectionProps {
 }
 
 export const AccordionSection: React.FC<AccordionSectionProps> = ({
-  title, icon, iconBg, children, defaultOpen = false, badge, badgeColor = "bg-gray-100 text-gray-600"
+  title, icon, iconBg, children, defaultOpen = false, badge, badgeColor = "bg-surface-muted-alt text-fg-tertiary-alt"
 }) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="w-full rounded-xl border border-gray-200 overflow-hidden bg-white">
+    <div className="w-full rounded-xl border border-line-alt overflow-hidden bg-surface">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 hover:bg-surface-subtle transition-colors"
       >
         <div className="flex items-center gap-3">
           <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${iconBg}`}>
             {icon}
           </div>
-          <span className="text-sm font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>{title}</span>
+          <span className="text-sm font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>{title}</span>
           {badge && (
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}`}>
               {badge}
             </span>
           )}
         </div>
-        <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="border-t border-gray-100 px-5 py-4 space-y-4 bg-gray-50/30">
+        <div className="border-t border-line-subtle-alt px-5 py-4 space-y-4 bg-surface-subtle/30">
           {children}
         </div>
       )}
@@ -499,23 +500,23 @@ const CollapsibleSidebarSection: React.FC<CollapsibleSidebarSectionProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
-    <div className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
+    <div className="border-t border-line-subtle-alt pt-4 first:border-t-0 first:pt-0">
       <button
         type="button"
         onClick={() => setIsOpen(prev => !prev)}
         className="w-full flex items-center justify-between mb-1 group"
       >
         <div className="flex items-center gap-1.5">
-          {isOpen ? <ChevronDown className="w-4 h-4 text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-400" />}
-          <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>{title}</h3>
-          <span className="text-[10px] font-semibold text-gray-400 bg-gray-100 rounded-full px-1.5 py-0.5">{count}</span>
+          {isOpen ? <ChevronDown className="w-4 h-4 text-fg-subtle-alt" /> : <ChevronRight className="w-4 h-4 text-fg-subtle-alt" />}
+          <h3 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{title}</h3>
+          <span className="text-[10px] font-semibold text-fg-subtle-alt bg-surface-muted-alt rounded-full px-1.5 py-0.5">{count}</span>
         </div>
         <span
           role="button"
           tabIndex={0}
           onClick={e => { e.stopPropagation(); onAddNew(); }}
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); onAddNew(); } }}
-          className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2 py-1 rounded-lg"
+          className="flex items-center gap-1 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 bg-primary-50 px-2 py-1 rounded-lg"
         >
           <Plus className="w-3.5 h-3.5" />{addLabel}
         </span>
@@ -563,14 +564,14 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
 
   return (
     <div className="flex gap-6 items-start">
-      <div className="flex-1 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+      <div className="flex-1 bg-surface rounded-xl border border-line-alt shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-line-alt flex items-center justify-between">
           <div>
             <input type="text" value={campaignForm.name} onChange={e => setCampaignForm(prev => ({ ...prev, name: e.target.value }))}
-              placeholder="Campaign name..." className="text-xl font-bold text-gray-900 outline-none border-b-2 border-transparent focus:border-blue-500 transition-colors pb-0.5 bg-transparent"
+              placeholder="Campaign name..." className="text-xl font-bold text-fg-alt outline-none border-b-2 border-transparent focus:border-primary-500 transition-colors pb-0.5 bg-transparent"
               style={{ fontFamily: "DM Sans, sans-serif" }} />
             <input type="text" value={campaignForm.audience} onChange={e => setCampaignForm(prev => ({ ...prev, audience: e.target.value }))}
-              placeholder="Target audience (e.g. All new leads)" className="block text-sm text-gray-500 outline-none mt-1 bg-transparent w-full"
+              placeholder="Target audience (e.g. All new leads)" className="block text-sm text-fg-muted-alt outline-none mt-1 bg-transparent w-full"
               style={{ fontFamily: "Outfit, sans-serif" }} />
           </div>
           <div className="flex gap-2">
@@ -583,14 +584,14 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
             const isSelected = editingNodeId === node.id;
             return (
               <div key={node.id}>
-                <div className={`relative border-2 rounded-xl p-4 cursor-pointer transition-all ${isSelected ? "border-blue-500 shadow-md" : "border-gray-200 hover:border-gray-300"} ${node.type === "end" ? "opacity-60" : ""}`}
+                <div className={`relative border-2 rounded-xl p-4 cursor-pointer transition-all ${isSelected ? "border-primary-500 shadow-md" : "border-line-alt hover:border-line-strong-alt"} ${node.type === "end" ? "opacity-60" : ""}`}
                   onClick={() => node.type !== "end" && setEditingNodeId(editingNodeId === node.id ? null : node.id)}>
                   <div className="flex items-center gap-3">
                     <div className={`w-9 h-9 rounded-lg flex items-center justify-center border ${NODE_TYPE_COLOR[node.type]}`}>{NODE_TYPE_ICON[node.type]}</div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>{node.label}</p>
+                      <p className="text-sm font-semibold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{node.label}</p>
                       {node.type === "message" && (
-                        <p className="text-xs text-gray-500 truncate mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-xs text-fg-muted-alt truncate mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {node.messageMode === "template"
                             ? `Template: ${globalTemplates.find(t => t.identifier === node.templateIdentifier || t.id === node.templateIdentifier)?.name || node.templateIdentifier || "—"}`
                             : node.messageMode === "chatbot"
@@ -599,7 +600,7 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                         </p>
                       )}
                       {node.type === "delay" && node.delayValue && (
-                        <p className="text-xs text-yellow-600 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>Wait {node.delayValue} {node.delayUnit}</p>
+                        <p className="text-xs text-accent-yellow-fg-600 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>Wait {node.delayValue} {node.delayUnit}</p>
                       )}
                       {node.type === "condition" && (
                         <p className="text-xs text-purple-650 font-semibold truncate mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -608,17 +609,17 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                       )}
                     </div>
                     {node.type !== "end" && (
-                      <button className="p-1.5 hover:bg-gray-100 rounded-lg" onClick={e => { e.stopPropagation(); setCampaignNodes(prev => prev.filter(n => n.id !== node.id)); if (editingNodeId === node.id) setEditingNodeId(null); toast.success("Step removed"); }}>
-                        <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                      <button className="p-1.5 hover:bg-surface-muted-alt rounded-lg" onClick={e => { e.stopPropagation(); setCampaignNodes(prev => prev.filter(n => n.id !== node.id)); if (editingNodeId === node.id) setEditingNodeId(null); toast.success("Step removed"); }}>
+                        <Trash2 className="w-3.5 h-3.5 text-danger-fg-400" />
                       </button>
                     )}
                   </div>
                 </div>
                 {idx < campaignNodes.length - 1 && (
                   <div className="flex flex-col items-center py-1">
-                    <div className="w-px h-4 bg-gray-300" />
-                    <ArrowRight className="w-4 h-4 text-gray-300 rotate-90" />
-                    <div className="w-px h-1 bg-gray-300" />
+                    <div className="w-px h-4 bg-surface-stronger-alt" />
+                    <ArrowRight className="w-4 h-4 text-fg-faint-alt rotate-90" />
+                    <div className="w-px h-1 bg-surface-stronger-alt" />
                   </div>
                 )}
               </div>
@@ -644,14 +645,14 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
             setCampaignNodes(prev => prev.map(n => n.id === editingNodeId ? { ...n, ...patch } : n));
           };
           return (
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-slate-50">
+            <div className="bg-surface rounded-xl border border-line-alt shadow-sm overflow-hidden">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-line-subtle-alt bg-surface-subtle">
                 <div className="flex items-center gap-2">
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center border ${NODE_TYPE_COLOR[node.type]}`}>{NODE_TYPE_ICON[node.type]}</div>
-                  <span className="text-sm font-bold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>Configure Step</span>
+                  <span className="text-sm font-bold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>Configure Step</span>
                 </div>
-                <button onClick={() => setEditingNodeId(null)} className="p-1 rounded hover:bg-gray-200 transition-colors">
-                  <X className="w-4 h-4 text-gray-400" />
+                <button onClick={() => setEditingNodeId(null)} className="p-1 rounded hover:bg-surface-strong-alt transition-colors">
+                  <X className="w-4 h-4 text-fg-subtle-alt" />
                 </button>
               </div>
 
@@ -659,10 +660,10 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                 {/* MESSAGE NODE */}
                 {node.type === "message" && (
                   <>
-                    <div className="flex p-1 bg-slate-100 rounded-lg">
+                    <div className="flex p-1 bg-surface-muted rounded-lg">
                       {(["text", "template", "chatbot"] as const).map(m => (
                         <button key={m} type="button" onClick={() => updateNode({ messageMode: m })}
-                          className={`flex-1 py-1 text-xs font-semibold rounded-md transition-all capitalize cursor-pointer ${(node.messageMode ?? "text") === m ? "bg-white shadow text-blue-600 font-bold" : "text-gray-500 hover:text-gray-700"
+                          className={`flex-1 py-1 text-xs font-semibold rounded-md transition-all capitalize cursor-pointer ${(node.messageMode ?? "text") === m ? "bg-surface shadow text-primary-fg-600 font-bold" : "text-fg-muted-alt hover:text-fg-secondary-alt"
                             }`}>
                           {m === "text" ? "Message" : m === "template" ? "Template" : "Chatbot"}
                         </button>
@@ -672,7 +673,7 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                     {(node.messageMode ?? "text") === "text" && (
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Message Content</label>
+                          <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider">Message Content</label>
                           <VariablePickerButton
                             targetRef={{ current: nodeTextareaRefs.current[node.id] }}
                             value={node.content || ""}
@@ -686,18 +687,18 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                           value={node.content || ""}
                           onChange={e => updateNode({ content: e.target.value })}
                           placeholder="Type message..."
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 resize-none text-gray-700 bg-white"
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs focus:ring-1 focus:ring-primary-500 resize-none text-fg-secondary-alt bg-surface"
                         />
                       </div>
                     )}
 
                     {node.messageMode === "template" && (
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">WhatsApp Template</label>
+                        <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">WhatsApp Template</label>
                         <select
                           value={node.templateIdentifier || ""}
                           onChange={e => updateNode({ templateIdentifier: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-750">
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-gray-750">
                           <option value="">Select template…</option>
                           {globalTemplates.filter(t => !t.approvalStatus || t.approvalStatus === "approved").length === 0 && (
                             <option disabled value="">No approved templates yet</option>
@@ -711,11 +712,11 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
 
                     {node.messageMode === "chatbot" && (
                       <div>
-                        <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Target Chatbot</label>
+                        <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">Target Chatbot</label>
                         <select
                           value={node.targetBotId || ""}
                           onChange={e => updateNode({ targetBotId: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-755">
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-gray-755">
                           <option value="">Select chatbot…</option>
                           {availableBots.map(b => (
                             <option key={b.id} value={b.id}>{b.name}</option>
@@ -730,16 +731,16 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                 {node.type === "delay" && (
                   <div className="flex gap-2">
                     <div className="flex-1">
-                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Duration</label>
+                      <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">Duration</label>
                       <input type="number" min={1} value={node.delayValue ?? 1}
                         onChange={e => updateNode({ delayValue: parseInt(e.target.value, 10) || 1 })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-700" />
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-fg-secondary-alt" />
                     </div>
                     <div className="flex-1">
-                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Unit</label>
+                      <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">Unit</label>
                       <select value={node.delayUnit || "days"}
                         onChange={e => updateNode({ delayUnit: e.target.value as "minutes" | "hours" | "days" })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-750">
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-gray-750">
                         <option value="minutes">Minutes</option>
                         <option value="hours">Hours</option>
                         <option value="days">Days</option>
@@ -752,10 +753,10 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                 {node.type === "condition" && (
                   <>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Variable</label>
+                      <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">Variable</label>
                       <select value={node.conditionField || "name"}
                         onChange={e => updateNode({ conditionField: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-750">
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-gray-750">
                         <option value="name">Client Name</option>
                         <option value="email">Client Email</option>
                         <option value="phone">Client Phone</option>
@@ -764,10 +765,10 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Operator</label>
+                      <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider mb-1">Operator</label>
                       <select value={node.conditionOp || "equals"}
                         onChange={e => updateNode({ conditionOp: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-750">
+                        className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-gray-750">
                         <option value="equals">Equals</option>
                         <option value="contains">Contains</option>
                         <option value="starts_with">Starts With</option>
@@ -778,7 +779,7 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                     {node.conditionOp !== "is_empty" && (
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Value</label>
+                          <label className="block text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider">Value</label>
                           <VariablePickerButton
                             targetRef={{ current: conditionValueRefs.current[node.id] }}
                             value={node.conditionValue || ""}
@@ -793,7 +794,7 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
                           value={node.conditionValue || ""}
                           onChange={e => updateNode({ conditionValue: e.target.value })}
                           placeholder="Match value..."
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white text-gray-700"
+                          className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs bg-surface text-fg-secondary-alt"
                         />
                       </div>
                     )}
@@ -804,11 +805,11 @@ const CampaignBuilderView: React.FC<CampaignBuilderViewProps> = ({
           );
         })()}
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
-          <h4 className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>Flow Summary</h4>
-          <div className="space-y-2 text-xs text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
-            <div className="flex justify-between"><span>Messages</span><span className="font-semibold text-blue-600">{campaignNodes.filter(n => n.type === "message").length}</span></div>
-            <div className="flex justify-between"><span>Delays</span><span className="font-semibold text-yellow-600">{campaignNodes.filter(n => n.type === "delay").length}</span></div>
+        <div className="bg-surface rounded-xl border border-line-alt shadow-sm p-4 space-y-3">
+          <h4 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>Flow Summary</h4>
+          <div className="space-y-2 text-xs text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="flex justify-between"><span>Messages</span><span className="font-semibold text-primary-fg-600">{campaignNodes.filter(n => n.type === "message").length}</span></div>
+            <div className="flex justify-between"><span>Delays</span><span className="font-semibold text-accent-yellow-fg-600">{campaignNodes.filter(n => n.type === "delay").length}</span></div>
             <div className="flex justify-between"><span>Total Steps</span><span className="font-semibold">{campaignNodes.length}</span></div>
           </div>
         </div>
@@ -918,6 +919,8 @@ export default function Chats() {
   }, []);
 
   const [selectedConversationId, setSelectedConversationId] = useState<string>("conv-1");
+  // Presentation-only: below lg the list and the thread are separate views (master/detail).
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [showCreateGroupDrawer, setShowCreateGroupDrawer] = useState(false);
   const [showGroupSettingsDrawer, setShowGroupSettingsDrawer] = useState(false);
   const [replyingToMessage, setReplyingToMessage] = useState<Message | null>(null);
@@ -1319,7 +1322,7 @@ export default function Chats() {
             setEditingEmailTemplate(tpl);
             setShowEmailTemplateDrawer(true);
           }}
-          className="text-xs font-bold text-[#1E293B] hover:text-[#1456f0] transition-colors text-left cursor-pointer"
+          className="text-xs font-bold text-fg-soft-alt hover:text-brand-fg transition-colors text-left cursor-pointer"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {tpl.name}
@@ -1331,7 +1334,7 @@ export default function Chats() {
       header: "SUBJECT LINE",
       align: "left",
       render: (tpl) => (
-        <span className="text-xs font-medium text-slate-700 line-clamp-1 max-w-[360px]" title={tpl.subject}>
+        <span className="text-xs font-medium text-fg-secondary line-clamp-1 max-w-[360px]" title={tpl.subject}>
           {tpl.subject}
         </span>
       ),
@@ -1341,7 +1344,7 @@ export default function Chats() {
       header: "CATEGORY",
       align: "left",
       render: (tpl) => (
-        <span className="text-xs text-slate-700 font-medium">
+        <span className="text-xs text-fg-secondary font-medium">
           {tpl.category}
         </span>
       ),
@@ -1351,7 +1354,7 @@ export default function Chats() {
       header: "LAST MODIFIED",
       align: "left",
       render: (tpl) => (
-        <span className="text-xs text-slate-500 font-mono tabular-nums">
+        <span className="text-xs text-fg-muted font-mono tabular-nums">
           {tpl.lastModified}
         </span>
       ),
@@ -1361,7 +1364,7 @@ export default function Chats() {
   const emailTemplateRowActions: TableRowAction<EmailTemplate>[] = [
     {
       label: "Edit Template",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-500" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-500" />,
       onClick: (tpl) => {
         setEditingEmailTemplate(tpl);
         setShowEmailTemplateDrawer(true);
@@ -1369,12 +1372,12 @@ export default function Chats() {
     },
     {
       label: "Duplicate",
-      icon: <Copy className="w-3.5 h-3.5 text-slate-500" />,
+      icon: <Copy className="w-3.5 h-3.5 text-fg-muted" />,
       onClick: (tpl) => handleDuplicateEmailTemplate(tpl),
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (tpl) => handleDeleteEmailTemplate(tpl.id),
     },
@@ -1383,7 +1386,7 @@ export default function Chats() {
   const emailTemplateBulkActions: TableBulkAction[] = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (selectedIds) => {
         setEmailTemplates((prev) => prev.filter((t) => !selectedIds.has(t.id)));
@@ -2037,7 +2040,7 @@ export default function Chats() {
             setEditingWebsiteTemplate(tpl);
             setShowWebsiteTemplateDrawer(true);
           }}
-          className="text-xs font-bold text-[#1E293B] hover:text-[#1456f0] transition-colors text-left cursor-pointer"
+          className="text-xs font-bold text-fg-soft-alt hover:text-brand-fg transition-colors text-left cursor-pointer"
         >
           {tpl.name}
         </button>
@@ -2047,13 +2050,13 @@ export default function Chats() {
       id: "shortcut",
       header: "SHORTCUT",
       align: "left",
-      render: (tpl) => <span className="text-xs font-mono text-slate-600">{tpl.shortcut}</span>,
+      render: (tpl) => <span className="text-xs font-mono text-fg-tertiary">{tpl.shortcut}</span>,
     },
     {
       id: "category",
       header: "CATEGORY",
       align: "left",
-      render: (tpl) => <span className="text-xs font-medium text-slate-700">{tpl.category}</span>,
+      render: (tpl) => <span className="text-xs font-medium text-fg-secondary">{tpl.category}</span>,
     },
     {
       id: "channel",
@@ -2062,7 +2065,7 @@ export default function Chats() {
       render: (tpl) => {
         const ch = websiteChannels.find((c) => c.id === tpl.channelId);
         return (
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-fg-tertiary">
             {tpl.channelId === "all" ? "All Channels" : ch?.name || "All Channels"}
           </span>
         );
@@ -2073,7 +2076,7 @@ export default function Chats() {
       header: "MESSAGE",
       align: "left",
       render: (tpl) => (
-        <span className="text-xs text-slate-600 line-clamp-1 max-w-[340px]" title={tpl.bodyText}>
+        <span className="text-xs text-fg-tertiary line-clamp-1 max-w-[340px]" title={tpl.bodyText}>
           {tpl.bodyText}
         </span>
       ),
@@ -2082,14 +2085,14 @@ export default function Chats() {
       id: "lastModified",
       header: "LAST MODIFIED",
       align: "left",
-      render: (tpl) => <span className="text-xs text-slate-500">{tpl.lastModified}</span>,
+      render: (tpl) => <span className="text-xs text-fg-muted">{tpl.lastModified}</span>,
     },
   ];
 
   const websiteTemplateRowActions: TableRowAction<WebsiteTemplate>[] = [
     {
       label: "Edit Template",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-500" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-500" />,
       onClick: (tpl) => {
         setEditingWebsiteTemplate(tpl);
         setShowWebsiteTemplateDrawer(true);
@@ -2097,7 +2100,7 @@ export default function Chats() {
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (tpl) => handleDeleteWebsiteTemplate(tpl.id),
     },
@@ -2106,7 +2109,7 @@ export default function Chats() {
   const websiteTemplateBulkActions: TableBulkAction[] = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (selectedIds) => {
         setWebsiteTemplates((prev) => prev.filter((t) => !selectedIds.has(t.id)));
@@ -2161,7 +2164,7 @@ export default function Chats() {
             setEditingSmsTemplate(tpl);
             setShowSmsTemplateDrawer(true);
           }}
-          className="text-sm font-bold text-gray-900 hover:text-[#10B981] transition-colors text-left cursor-pointer"
+          className="text-sm font-bold text-fg-alt hover:text-success-fg-500-alt transition-colors text-left cursor-pointer"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           {tpl.name}
@@ -2174,7 +2177,7 @@ export default function Chats() {
       align: "left",
       width: "160px",
       render: (tpl) => (
-        <span className="text-xs font-medium text-slate-600">{tpl.category}</span>
+        <span className="text-xs font-medium text-fg-tertiary">{tpl.category}</span>
       ),
     },
     {
@@ -2182,7 +2185,7 @@ export default function Chats() {
       header: "MESSAGE PREVIEW",
       align: "left",
       render: (tpl) => (
-        <span className="text-xs text-slate-600 line-clamp-1 max-w-md" title={tpl.bodyText}>
+        <span className="text-xs text-fg-tertiary line-clamp-1 max-w-md" title={tpl.bodyText}>
           {tpl.bodyText}
         </span>
       ),
@@ -2193,7 +2196,7 @@ export default function Chats() {
       align: "center",
       width: "110px",
       render: (tpl) => (
-        <span className="text-xs text-slate-500">{tpl.bodyText.length} chars</span>
+        <span className="text-xs text-fg-muted">{tpl.bodyText.length} chars</span>
       ),
     },
   ];
@@ -2201,7 +2204,7 @@ export default function Chats() {
   const smsTemplateRowActions: TableRowAction<SmsTemplate>[] = [
     {
       label: "Edit",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (tpl) => {
         setEditingSmsTemplate(tpl);
         setShowSmsTemplateDrawer(true);
@@ -2209,7 +2212,7 @@ export default function Chats() {
     },
     {
       label: "Delete",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (tpl) => handleDeleteSmsTemplate(tpl.id),
     },
@@ -2218,7 +2221,7 @@ export default function Chats() {
   const smsTemplateBulkActions: TableBulkAction[] = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: (selectedIds) => {
         setSmsTemplates((prev) => prev.filter((t) => !selectedIds.has(t.id)));
@@ -2238,7 +2241,7 @@ export default function Chats() {
       category: "Appearance & Layout",
       description: "Screen anchor alignment (bottom-right, bottom-left, top corners, centers)",
       keywords: ["position", "anchor", "bottom", "left", "right", "top", "align", "corner"],
-      icon: <Sliders className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Sliders className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-theme",
@@ -2246,7 +2249,7 @@ export default function Chats() {
       category: "Appearance & Layout",
       description: "Primary brand accent color palette and Light/Dark mode switcher",
       keywords: ["theme", "color", "accent", "primary", "palette", "dark", "light", "mode", "hex"],
-      icon: <Palette className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Palette className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-launcher-icon",
@@ -2254,7 +2257,7 @@ export default function Chats() {
       category: "Appearance & Layout",
       description: "Bot name, greeting header and white-label signature toggle",
       keywords: ["branding", "name", "bot", "brand", "header", "signature", "white-label", "powered by"],
-      icon: <Bot className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Bot className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-working-hours",
@@ -2262,7 +2265,7 @@ export default function Chats() {
       category: "Appearance & Layout",
       description: "Show widget during business work hours synced with location schedules",
       keywords: ["hours", "working", "schedule", "time", "location", "operating", "days", "timezone"],
-      icon: <Clock className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Clock className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-intake-form",
@@ -2270,7 +2273,7 @@ export default function Chats() {
       category: "Appearance & Layout",
       description: "Name, email, phone, requirement dropdown and CRM client auto-creation mapping",
       keywords: ["intake", "form", "pre-chat", "fields", "requirement", "process", "client", "mapping", "phone", "email"],
-      icon: <Layers className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Layers className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-first-responder",
@@ -2278,7 +2281,7 @@ export default function Chats() {
       category: "Chat Routing & Queue",
       description: "Choose whether AI Assistant or Human Agent responds first to visitor inquiries",
       keywords: ["first", "responder", "ai", "human", "agent", "assistant", "bot", "routing", "priority"],
-      icon: <ShieldCheck className="w-4 h-4 text-[#1456f0]" />,
+      icon: <ShieldCheck className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-agent-queue",
@@ -2286,7 +2289,7 @@ export default function Chats() {
       category: "Chat Routing & Queue",
       description: "Assign team members to queue and configure public display names, avatars & titles",
       keywords: ["queue", "agent", "employee", "team", "assign", "routing", "profile", "avatar", "title", "position"],
-      icon: <Users className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Users className="w-4 h-4 text-brand-fg" />,
     },
     {
       id: "setting-embed-code",
@@ -2294,7 +2297,7 @@ export default function Chats() {
       category: "Installation & Embed",
       description: "HTML script tag snippet for instant website installation",
       keywords: ["embed", "code", "script", "install", "html", "snippet", "javascript", "integration"],
-      icon: <Code className="w-4 h-4 text-[#1456f0]" />,
+      icon: <Code className="w-4 h-4 text-brand-fg" />,
     },
   ], []);
 
@@ -2314,9 +2317,9 @@ export default function Chats() {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-[#1456f0]", "transition-all");
+      el.classList.add("ring-2", "ring-brand", "transition-all");
       setTimeout(() => {
-        el.classList.remove("ring-2", "ring-[#1456f0]");
+        el.classList.remove("ring-2", "ring-brand");
       }, 2500);
     }
   };
@@ -2695,13 +2698,13 @@ export default function Chats() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Chats"
           subtitle="Message clients over WhatsApp, SMS, and Website, and manage templates & settings"
           badge={
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-[#1456f0] border border-blue-200/60">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-brand-fg border border-primary-200/60">
               Omnichannel
             </span>
           }
@@ -2715,7 +2718,7 @@ export default function Chats() {
                 setShowTestProcessDrawer(true);
               }
             }}
-            className="text-[11px] font-mono font-medium text-slate-400 hover:text-slate-800 transition-colors px-1.5 py-0.5 rounded hover:bg-slate-100/80 cursor-pointer"
+            className="text-[11px] font-mono font-medium text-fg-subtle hover:text-fg-soft transition-colors px-1.5 py-0.5 rounded hover:bg-surface-muted/80 cursor-pointer"
             title="Open Test Simulator"
           >
             (dev)
@@ -2736,7 +2739,7 @@ export default function Chats() {
                     setShowNumberFilterDropdown(false);
                     setShowViewFilterDropdown(false);
                   }}
-                  className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-bold text-[#1E293B] flex items-center gap-2 transition-colors shadow-2xs cursor-pointer"
+                  className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-bold text-fg-soft-alt flex items-center gap-2 transition-colors shadow-2xs cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title="Select Channel"
                 >
@@ -2748,42 +2751,42 @@ export default function Chats() {
                   )}
                   {channelFilter === "sms" && (
                     <div className="flex items-center gap-1.5">
-                      <MessageSquare className="w-3.5 h-3.5 text-[#10B981]" />
-                      <span className="text-[#10B981] font-bold">SMS</span>
+                      <MessageSquare className="w-3.5 h-3.5 text-success-fg-500-alt" />
+                      <span className="text-success-fg-500-alt font-bold">SMS</span>
                     </div>
                   )}
                   {channelFilter === "website" && (
                     <div className="flex items-center gap-1.5">
-                      <Globe className="w-3.5 h-3.5 text-[#6366F1]" />
-                      <span className="text-[#6366F1] font-bold">Website</span>
+                      <Globe className="w-3.5 h-3.5 text-accent-indigo-fg-500-alt" />
+                      <span className="text-accent-indigo-fg-500-alt font-bold">Website</span>
                     </div>
                   )}
                   {channelFilter === "email" && (
                     <div className="flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-[#0284C7]" />
-                      <span className="text-[#0284C7] font-bold">Email</span>
+                      <Mail className="w-3.5 h-3.5 text-info-fg-600-alt" />
+                      <span className="text-info-fg-600-alt font-bold">Email</span>
                     </div>
                   )}
                   {channelFilter === "companion" && (
                     <div className="flex items-center gap-1.5">
-                      <Bot className="w-3.5 h-3.5 text-[#2563EB]" />
-                      <span className="text-[#2563EB] font-bold">Companion</span>
+                      <Bot className="w-3.5 h-3.5 text-primary-fg-600-alt" />
+                      <span className="text-primary-fg-600-alt font-bold">Companion</span>
                     </div>
                   )}
                   {channelFilter === "team" && (
                     <div className="flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-[#1456f0]" />
-                      <span className="text-[#1456f0] font-bold">Team Chat</span>
+                      <Users className="w-3.5 h-3.5 text-brand-fg" />
+                      <span className="text-brand-fg font-bold">Team Chat</span>
                     </div>
                   )}
                   {channelFilter === "all" && (
                     <div className="flex items-center gap-1.5">
-                      <MessageCircle className="w-3.5 h-3.5 text-slate-600" />
-                      <span className="text-slate-700 font-bold">All Channels</span>
+                      <MessageCircle className="w-3.5 h-3.5 text-fg-tertiary" />
+                      <span className="text-fg-secondary font-bold">All Channels</span>
                     </div>
                   )}
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                    className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                       showChannelDropdown ? "rotate-180" : ""
                     }`}
                   />
@@ -2791,14 +2794,14 @@ export default function Chats() {
 
                 {showChannelDropdown && (
                   <div
-                    className="absolute left-0 mt-1 w-48 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                    className="absolute left-0 mt-1 w-48 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <button
                       type="button"
                       onClick={() => handleChannelChange("whatsapp")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "whatsapp" ? "text-[#128C7E] font-bold bg-emerald-50/60" : "text-[#1E293B]"
+                        channelFilter === "whatsapp" ? "text-[#128C7E] font-bold bg-success-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>WhatsApp</span>
@@ -2809,57 +2812,57 @@ export default function Chats() {
                       type="button"
                       onClick={() => handleChannelChange("sms")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "sms" ? "text-[#10B981] font-bold bg-emerald-50/60" : "text-[#1E293B]"
+                        channelFilter === "sms" ? "text-success-fg-500-alt font-bold bg-success-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>SMS</span>
-                      {channelFilter === "sms" && <Check className="w-3.5 h-3.5 text-[#10B981]" />}
+                      {channelFilter === "sms" && <Check className="w-3.5 h-3.5 text-success-fg-500-alt" />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleChannelChange("website")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "website" ? "text-[#6366F1] font-bold bg-indigo-50/60" : "text-[#1E293B]"
+                        channelFilter === "website" ? "text-accent-indigo-fg-500-alt font-bold bg-accent-indigo-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>Website</span>
-                      {channelFilter === "website" && <Check className="w-3.5 h-3.5 text-[#6366F1]" />}
+                      {channelFilter === "website" && <Check className="w-3.5 h-3.5 text-accent-indigo-fg-500-alt" />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleChannelChange("email")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "email" ? "text-[#0284C7] font-bold bg-sky-50/60" : "text-[#1E293B]"
+                        channelFilter === "email" ? "text-info-fg-600-alt font-bold bg-info-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>Email</span>
-                      {channelFilter === "email" && <Check className="w-3.5 h-3.5 text-[#0284C7]" />}
+                      {channelFilter === "email" && <Check className="w-3.5 h-3.5 text-info-fg-600-alt" />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleChannelChange("companion")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "companion" ? "text-[#2563EB] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                        channelFilter === "companion" ? "text-primary-fg-600-alt font-bold bg-primary-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>Companion</span>
-                      {channelFilter === "companion" && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
+                      {channelFilter === "companion" && <Check className="w-3.5 h-3.5 text-primary-fg-600-alt" />}
                     </button>
 
-                    <div className="my-1 border-t border-gray-100" />
+                    <div className="my-1 border-t border-line-subtle-alt" />
 
                     <button
                       type="button"
                       onClick={() => handleChannelChange("team")}
                       className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                        channelFilter === "team" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                        channelFilter === "team" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                       }`}
                     >
                       <span>Team Chat</span>
-                      {channelFilter === "team" && <Check className="w-3.5 h-3.5 text-[#1456f0]" />}
+                      {channelFilter === "team" && <Check className="w-3.5 h-3.5 text-brand-fg" />}
                     </button>
                   </div>
                 )}
@@ -2874,8 +2877,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("inbox")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "inbox"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -2886,8 +2889,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("agent")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "agent"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -2898,8 +2901,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("templates")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "templates"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -2920,14 +2923,14 @@ export default function Chats() {
                           setShowViewFilterDropdown(false);
                           setShowChannelDropdown(false);
                         }}
-                        className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title="Filter WhatsApp Rules"
                       >
-                        <Filter className="w-3.5 h-3.5 text-slate-400" />
+                        <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>{whatsappAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                             showWhatsAppAgentFilterDropdown ? "rotate-180" : ""
                           }`}
                         />
@@ -2935,7 +2938,7 @@ export default function Chats() {
 
                       {showWhatsAppAgentFilterDropdown && (
                         <div
-                          className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          className="absolute left-0 mt-1 w-64 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <button
@@ -2945,11 +2948,11 @@ export default function Chats() {
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "all" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              whatsappAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>All Rules</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({whatsappAgentCounts.all})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.all})</span>
                           </button>
                           <button
                             type="button"
@@ -2958,11 +2961,11 @@ export default function Chats() {
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "active" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              whatsappAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Active</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({whatsappAgentCounts.active})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.active})</span>
                           </button>
                           <button
                             type="button"
@@ -2971,11 +2974,11 @@ export default function Chats() {
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "template" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              whatsappAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Template Replies</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({whatsappAgentCounts.template})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.template})</span>
                           </button>
                           <button
                             type="button"
@@ -2984,11 +2987,11 @@ export default function Chats() {
                               setShowWhatsAppAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              whatsappAgentFilter === "new_message" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              whatsappAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>New Messages</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({whatsappAgentCounts.newMessage})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({whatsappAgentCounts.newMessage})</span>
                           </button>
                         </div>
                       )}
@@ -3006,8 +3009,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("inbox")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "inbox"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3018,8 +3021,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("agent")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "agent"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3030,8 +3033,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("templates")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "templates"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3052,14 +3055,14 @@ export default function Chats() {
                           setShowViewFilterDropdown(false);
                           setShowChannelDropdown(false);
                         }}
-                        className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title="Filter SMS Rules"
                       >
-                        <Filter className="w-3.5 h-3.5 text-slate-400" />
+                        <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>{smsAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                             showSmsAgentFilterDropdown ? "rotate-180" : ""
                           }`}
                         />
@@ -3067,7 +3070,7 @@ export default function Chats() {
 
                       {showSmsAgentFilterDropdown && (
                         <div
-                          className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          className="absolute left-0 mt-1 w-64 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <button
@@ -3077,11 +3080,11 @@ export default function Chats() {
                               setShowSmsAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "all" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              smsAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>All Rules</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.all})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.all})</span>
                           </button>
                           <button
                             type="button"
@@ -3090,11 +3093,11 @@ export default function Chats() {
                               setShowSmsAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "active" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              smsAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Active</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.active})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.active})</span>
                           </button>
                           <button
                             type="button"
@@ -3103,11 +3106,11 @@ export default function Chats() {
                               setShowSmsAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "template" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              smsAgentFilter === "template" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Template Replies</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.template})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.template})</span>
                           </button>
                           <button
                             type="button"
@@ -3116,11 +3119,11 @@ export default function Chats() {
                               setShowSmsAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              smsAgentFilter === "new_message" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              smsAgentFilter === "new_message" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>New Messages</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({smsAgentCounts.newMessage})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({smsAgentCounts.newMessage})</span>
                           </button>
                         </div>
                       )}
@@ -3139,7 +3142,7 @@ export default function Chats() {
                       setShowViewFilterDropdown(false);
                       setShowChannelDropdown(false);
                     }}
-                    className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer font-mono tabular-nums"
+                    className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer font-mono tabular-nums"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Select phone number"
                   >
@@ -3147,7 +3150,7 @@ export default function Chats() {
                       {numberFilter || availableNumbersForChannel[0] || "Select Number"}
                     </span>
                     <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                      className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                         showNumberFilterDropdown ? "rotate-180" : ""
                       }`}
                     />
@@ -3155,7 +3158,7 @@ export default function Chats() {
 
                   {showNumberFilterDropdown && (
                     <div
-                      className="absolute left-0 mt-1 w-56 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100 font-mono tabular-nums"
+                      className="absolute left-0 mt-1 w-56 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100 font-mono tabular-nums"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {availableNumbersForChannel.map((num) => (
@@ -3168,13 +3171,13 @@ export default function Chats() {
                           }}
                           className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
                             (numberFilter || availableNumbersForChannel[0]) === num
-                              ? "text-[#1456f0] font-bold bg-blue-50/60"
-                              : "text-[#1E293B]"
+                              ? "text-brand-fg font-bold bg-primary-50/60"
+                              : "text-fg-soft-alt"
                           }`}
                         >
                           <span>{num}</span>
                           {(numberFilter || availableNumbersForChannel[0]) === num && (
-                            <Check className="w-3.5 h-3.5 text-[#1456f0]" />
+                            <Check className="w-3.5 h-3.5 text-brand-fg" />
                           )}
                         </button>
                       ))}
@@ -3196,7 +3199,7 @@ export default function Chats() {
                         setShowChannelDropdown(false);
                         setShowNumberFilterDropdown(false);
                       }}
-                      className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                      className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       title="Select Website Channel"
                     >
@@ -3204,7 +3207,7 @@ export default function Chats() {
                         {activeWebsiteChannel?.name || "Select Website Channel"}
                       </span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                        className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                           showWebsiteChannelDropdown ? "rotate-180" : ""
                         }`}
                       />
@@ -3212,7 +3215,7 @@ export default function Chats() {
 
                     {showWebsiteChannelDropdown && (
                       <div
-                        className="absolute left-0 mt-1 w-56 bg-white border border-border rounded-xl shadow-xl z-50 py-1 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                        className="absolute left-0 mt-1 w-56 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <div className="max-h-56 overflow-y-auto py-0.5">
@@ -3230,7 +3233,7 @@ export default function Chats() {
                                   setShowWebsiteChannelDropdown(false);
                                 }}
                                 className={`w-full text-left px-3.5 py-2 hover:bg-muted transition-colors cursor-pointer truncate ${
-                                  isSelected ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B] font-medium"
+                                  isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt font-medium"
                                 }`}
                               >
                                 {ch.name}
@@ -3239,7 +3242,7 @@ export default function Chats() {
                           })}
                         </div>
 
-                        <div className="my-1 border-t border-gray-100" />
+                        <div className="my-1 border-t border-line-subtle-alt" />
                         <button
                           type="button"
                           onClick={() => {
@@ -3247,7 +3250,7 @@ export default function Chats() {
                             setEditingWebsiteChannel(null);
                             setShowWebsiteChannelDrawer(true);
                           }}
-                          className="w-full text-left px-3.5 py-2 flex items-center gap-1.5 text-[#1456f0] hover:bg-blue-50/70 font-semibold transition-colors cursor-pointer"
+                          className="w-full text-left px-3.5 py-2 flex items-center gap-1.5 text-brand-fg hover:bg-primary-50/70 font-semibold transition-colors cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add channel</span>
@@ -3263,8 +3266,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("inbox")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "inbox"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3275,8 +3278,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("agent")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "agent"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3287,8 +3290,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("templates")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "templates"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3306,14 +3309,14 @@ export default function Chats() {
                           setShowWebsiteChannelDropdown(false);
                           setShowChannelDropdown(false);
                         }}
-                        className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title="Filter Website Agent Rules"
                       >
-                        <Filter className="w-3.5 h-3.5 text-slate-400" />
+                        <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                         <span className="truncate max-w-[160px]">{websiteAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                             showWebsiteAgentFilterDropdown ? "rotate-180" : ""
                           }`}
                         />
@@ -3321,7 +3324,7 @@ export default function Chats() {
 
                       {showWebsiteAgentFilterDropdown && (
                         <div
-                          className="absolute left-0 mt-1 w-60 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          className="absolute left-0 mt-1 w-60 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {[
@@ -3339,17 +3342,17 @@ export default function Chats() {
                                 setShowWebsiteAgentFilterDropdown(false);
                               }}
                               className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                websiteAgentFilter === opt.id ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                                websiteAgentFilter === opt.id ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                               }`}
                             >
                               <span>{opt.label}</span>
-                              <span className="text-slate-400 font-mono text-[11px]">({opt.count})</span>
+                              <span className="text-fg-subtle font-mono text-[11px]">({opt.count})</span>
                             </button>
                           ))}
                           {websiteChannels.length > 0 && (
                             <>
-                              <div className="my-1 border-t border-gray-100" />
-                              <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                              <div className="my-1 border-t border-line-subtle-alt" />
+                              <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                                 By Channel
                               </div>
                               {websiteChannels.map((ch) => (
@@ -3362,13 +3365,13 @@ export default function Chats() {
                                   }}
                                   className={`w-full text-left px-3.5 py-1.5 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
                                     websiteAgentFilter === `channel:${ch.id}`
-                                      ? "text-[#1456f0] font-bold bg-blue-50/60"
-                                      : "text-[#1E293B]"
+                                      ? "text-brand-fg font-bold bg-primary-50/60"
+                                      : "text-fg-soft-alt"
                                   }`}
                                 >
                                   <span className="truncate">{ch.name}</span>
                                   {websiteAgentFilter === `channel:${ch.id}` && (
-                                    <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                                   )}
                                 </button>
                               ))}
@@ -3390,8 +3393,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("inbox")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "inbox"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3402,8 +3405,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("agent")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "agent"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3414,8 +3417,8 @@ export default function Chats() {
                       onClick={() => handleSubModeChange("templates")}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center transition-all cursor-pointer ${
                         subMode === "templates"
-                          ? "bg-white text-[#1E293B] shadow-2xs font-bold"
-                          : "text-slate-500 hover:text-[#1E293B] hover:bg-white/50"
+                          ? "bg-surface text-fg-soft-alt shadow-2xs font-bold"
+                          : "text-fg-muted hover:text-fg-soft-alt hover:bg-surface/50"
                       }`}
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
@@ -3435,14 +3438,14 @@ export default function Chats() {
                           setShowViewFilterDropdown(false);
                           setShowChannelDropdown(false);
                         }}
-                        className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+                        className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         title="Filter Rules"
                       >
-                        <Filter className="w-3.5 h-3.5 text-slate-400" />
+                        <Filter className="w-3.5 h-3.5 text-fg-subtle" />
                         <span>{emailAgentFilterLabel}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                          className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                             showAgentFilterDropdown ? "rotate-180" : ""
                           }`}
                         />
@@ -3450,7 +3453,7 @@ export default function Chats() {
 
                       {showAgentFilterDropdown && (
                         <div
-                          className="absolute left-0 mt-1 w-48 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                          className="absolute left-0 mt-1 w-48 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <button
@@ -3460,11 +3463,11 @@ export default function Chats() {
                               setShowAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "all" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              emailAgentFilter === "all" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>All Rules</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({emailAgentCounts.all})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.all})</span>
                           </button>
                           <button
                             type="button"
@@ -3473,11 +3476,11 @@ export default function Chats() {
                               setShowAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "active" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              emailAgentFilter === "active" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Active</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({emailAgentCounts.active})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.active})</span>
                           </button>
                           <button
                             type="button"
@@ -3486,11 +3489,11 @@ export default function Chats() {
                               setShowAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "custom" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              emailAgentFilter === "custom" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Custom</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({emailAgentCounts.custom})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.custom})</span>
                           </button>
                           <button
                             type="button"
@@ -3499,11 +3502,11 @@ export default function Chats() {
                               setShowAgentFilterDropdown(false);
                             }}
                             className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                              emailAgentFilter === "templates" ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                              emailAgentFilter === "templates" ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                             }`}
                           >
                             <span>Templates</span>
-                            <span className="text-slate-400 font-mono text-[11px]">({emailAgentCounts.templates})</span>
+                            <span className="text-fg-subtle font-mono text-[11px]">({emailAgentCounts.templates})</span>
                           </button>
                         </div>
                       )}
@@ -3522,16 +3525,16 @@ export default function Chats() {
                             setShowViewFilterDropdown(false);
                             setShowChannelDropdown(false);
                           }}
-                          className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer font-mono tabular-nums"
+                          className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer font-mono tabular-nums"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           title="Select Mailbox"
                         >
-                          <Mail className="w-3.5 h-3.5 text-[#0284C7]" />
+                          <Mail className="w-3.5 h-3.5 text-info-fg-600-alt" />
                           <span className="truncate max-w-[170px]">
                             {numberFilter || availableNumbersForChannel[0] || "navodya@mantra.care"}
                           </span>
                           <ChevronDown
-                            className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                               showNumberFilterDropdown ? "rotate-180" : ""
                             }`}
                           />
@@ -3539,7 +3542,7 @@ export default function Chats() {
 
                         {showNumberFilterDropdown && (
                           <div
-                            className="absolute left-0 mt-1 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100 font-mono tabular-nums"
+                            className="absolute left-0 mt-1 w-64 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100 font-mono tabular-nums"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {availableNumbersForChannel.map((num) => (
@@ -3552,13 +3555,13 @@ export default function Chats() {
                                 }}
                                 className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
                                   (numberFilter || availableNumbersForChannel[0]) === num
-                                    ? "text-[#1456f0] font-bold bg-blue-50/60"
-                                    : "text-[#1E293B]"
+                                    ? "text-brand-fg font-bold bg-primary-50/60"
+                                    : "text-fg-soft-alt"
                                 }`}
                               >
                                 <span className="truncate">{num}</span>
                                 {(numberFilter || availableNumbersForChannel[0]) === num && (
-                                  <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                                  <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                                 )}
                               </button>
                             ))}
@@ -3576,20 +3579,20 @@ export default function Chats() {
                             setShowChannelDropdown(false);
                             setShowViewFilterDropdown(false);
                           }}
-                          className="h-[36px] px-3 bg-white hover:bg-slate-50 border border-border rounded-xl text-xs font-semibold text-[#1E293B] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer capitalize"
+                          className="h-[36px] px-3 bg-surface hover:bg-surface-subtle border border-border rounded-xl text-xs font-semibold text-fg-soft-alt flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer capitalize"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           title="Select email folder"
                         >
                           {activeEmailFolder === "inbox" ? (
-                            <Inbox className="w-3.5 h-3.5 text-slate-600" />
+                            <Inbox className="w-3.5 h-3.5 text-fg-tertiary" />
                           ) : activeEmailFolder === "drafts" ? (
-                            <FileEdit className="w-3.5 h-3.5 text-slate-600" />
+                            <FileEdit className="w-3.5 h-3.5 text-fg-tertiary" />
                           ) : activeEmailFolder === "sent" ? (
-                            <Send className="w-3.5 h-3.5 text-slate-600" />
+                            <Send className="w-3.5 h-3.5 text-fg-tertiary" />
                           ) : activeEmailFolder === "spam" ? (
-                            <AlertOctagon className="w-3.5 h-3.5 text-slate-600" />
+                            <AlertOctagon className="w-3.5 h-3.5 text-fg-tertiary" />
                           ) : (
-                            <Trash2 className="w-3.5 h-3.5 text-slate-600" />
+                            <Trash2 className="w-3.5 h-3.5 text-fg-tertiary" />
                           )}
                           <span>
                             {activeEmailFolder === "inbox"
@@ -3603,12 +3606,12 @@ export default function Chats() {
                               : "Trash"}
                           </span>
                           {activeEmailFolder === "inbox" && emailUnreadCount > 0 && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums bg-[#1E293B] text-white">
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums bg-emphasis-soft-alt3 text-fg-on-emphasis">
                               {emailUnreadCount}
                             </span>
                           )}
                           <ChevronDown
-                            className={`w-3.5 h-3.5 text-[#94a3b8] transition-transform ${
+                            className={`w-3.5 h-3.5 text-fg-subtle-alt4 transition-transform ${
                               showEmailFolderDropdown ? "rotate-180" : ""
                             }`}
                           />
@@ -3616,7 +3619,7 @@ export default function Chats() {
 
                         {showEmailFolderDropdown && (
                           <div
-                            className="absolute left-0 mt-1 w-44 bg-white border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
+                            className="absolute left-0 mt-1 w-44 bg-surface border border-border rounded-xl shadow-xl z-50 py-1 space-y-0.5 text-xs font-semibold animate-in fade-in zoom-in-95 duration-100"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {(
@@ -3638,7 +3641,7 @@ export default function Chats() {
                                     setShowEmailFolderDropdown(false);
                                   }}
                                   className={`w-full text-left px-3.5 py-2 flex items-center justify-between hover:bg-muted transition-colors cursor-pointer ${
-                                    isSelected ? "text-[#1456f0] font-bold bg-blue-50/60" : "text-[#1E293B]"
+                                    isSelected ? "text-brand-fg font-bold bg-primary-50/60" : "text-fg-soft-alt"
                                   }`}
                                 >
                                   <div className="flex items-center gap-2">
@@ -3646,14 +3649,14 @@ export default function Chats() {
                                     {f.id === "inbox" && emailUnreadCount > 0 && (
                                       <span
                                         className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono tabular-nums ${
-                                          isSelected ? "bg-[#1456f0] text-white" : "bg-slate-100 text-slate-700"
+                                          isSelected ? "bg-brand text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
                                         }`}
                                       >
                                         {emailUnreadCount}
                                       </span>
                                     )}
                                   </div>
-                                  {isSelected && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                                  {isSelected && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
                                 </button>
                               );
                             })}
@@ -3745,7 +3748,7 @@ export default function Chats() {
               <button
                 type="button"
                 onClick={() => toast.success("Mailbox synchronized")}
-                className="h-[36px] w-[36px] bg-white hover:bg-slate-50 border border-border rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors shadow-2xs cursor-pointer shrink-0"
+                className="h-[36px] w-[36px] bg-surface hover:bg-surface-subtle border border-border rounded-xl flex items-center justify-center text-fg-tertiary hover:text-fg transition-colors shadow-2xs cursor-pointer shrink-0"
                 title="Synchronize mailbox"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -3848,7 +3851,7 @@ export default function Chats() {
                 <button
                   type="button"
                   onClick={() => setShowEmailGearMenu((prev) => !prev)}
-                  className="w-[36px] h-[36px] rounded-xl border border-border bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
+                  className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
                   title="Mailbox Settings"
                 >
                   <Settings className="w-4 h-4" />
@@ -3856,7 +3859,7 @@ export default function Chats() {
 
                 {showEmailGearMenu && (
                   <div
-                    className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-gray-200/90 bg-white shadow-xl p-1 z-50 text-xs font-semibold text-[#1E293B] animate-in fade-in zoom-in-95 duration-100"
+                    className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-line-alt/90 bg-surface shadow-xl p-1 z-50 text-xs font-semibold text-fg-soft-alt animate-in fade-in zoom-in-95 duration-100"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <button
@@ -3865,9 +3868,9 @@ export default function Chats() {
                         setShowBlacklistDrawer(true);
                         setShowEmailGearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 text-slate-700 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
                     >
-                      <Shield className="w-3.5 h-3.5 text-slate-400" />
+                      <Shield className="w-3.5 h-3.5 text-fg-subtle" />
                       <span>Block list</span>
                     </button>
                     <button
@@ -3879,9 +3882,9 @@ export default function Chats() {
                         }, 50);
                         setShowEmailGearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-blue-50/60 text-[#1456f0] transition-colors flex items-center gap-2 font-bold cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-primary-50/60 text-brand-fg transition-colors flex items-center gap-2 font-bold cursor-pointer"
                     >
-                      <FileEdit className="w-3.5 h-3.5 text-[#1456f0]" />
+                      <FileEdit className="w-3.5 h-3.5 text-brand-fg" />
                       <span>Signatures</span>
                     </button>
                     <button
@@ -3893,21 +3896,21 @@ export default function Chats() {
                         }, 50);
                         setShowEmailGearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 text-slate-700 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
                     >
-                      <CheckCheck className="w-3.5 h-3.5 text-slate-400" />
+                      <CheckCheck className="w-3.5 h-3.5 text-fg-subtle" />
                       <span>Mark all as read</span>
                     </button>
-                    <div className="my-1 border-t border-gray-100" />
+                    <div className="my-1 border-t border-line-subtle-alt" />
                     <button
                       type="button"
                       onClick={() => {
                         setShowMailboxIntegrationDrawer(true);
                         setShowEmailGearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 text-slate-700 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
                     >
-                      <Settings className="w-3.5 h-3.5 text-slate-400" />
+                      <Settings className="w-3.5 h-3.5 text-fg-subtle" />
                       <span>Mailbox settings</span>
                     </button>
                     <button
@@ -3919,9 +3922,9 @@ export default function Chats() {
                         }, 50);
                         setShowEmailGearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2 text-slate-700 cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-surface-subtle transition-colors flex items-center gap-2 text-fg-secondary cursor-pointer"
                     >
-                      <Mail className="w-3.5 h-3.5 text-slate-400" />
+                      <Mail className="w-3.5 h-3.5 text-fg-subtle" />
                       <span>Open email</span>
                     </button>
                   </div>
@@ -3933,7 +3936,7 @@ export default function Chats() {
                   <button
                     type="button"
                     onClick={() => setShowCreateGroupDrawer(true)}
-                    className="h-[36px] px-4 bg-[#1E293B] hover:bg-black text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
+                    className="h-[36px] px-4 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Users className="w-3.5 h-3.5" />
@@ -3951,7 +3954,7 @@ export default function Chats() {
                         setShowCompanionSettingsDrawer(true);
                       }
                     }}
-                    className="w-[36px] h-[36px] rounded-xl border border-border bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
+                    className="w-[36px] h-[36px] rounded-xl border border-border bg-surface hover:bg-surface-subtle text-fg-tertiary hover:text-fg transition-colors shadow-2xs flex items-center justify-center cursor-pointer"
                     title={channelFilter === "website" ? "Website Channel Settings" : "Companion Settings"}
                   >
                     <Settings className="w-4 h-4" />
@@ -4012,24 +4015,24 @@ export default function Chats() {
               }}
             />
           ) : (
-          <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] min-h-[620px]">
+          <div className="flex gap-5 sm:gap-6 h-[calc(100vh-230px)] max-lg:h-[calc(100dvh-17.5rem)] min-h-[620px] max-lg:min-h-[420px]">
             {/* ── Left Side Panel: Contacts List (Separate Div / Card) ── */}
-            <div className="w-[330px] sm:w-[360px] shrink-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden">
-              <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
+            <div className={`w-[330px] sm:w-[360px] max-lg:w-full shrink-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "max-lg:hidden" : ""}`}>
+              <div className="flex-1 overflow-y-auto divide-y divide-line-subtle-alt">
                 {chatAudience !== "team" && channelFilter === null ? (
                   <div className="p-10 flex flex-col items-center text-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
-                      <MessageCircle className="w-6 h-6 text-gray-400" />
+                    <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center">
+                      <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
                     </div>
-                    <p className="text-sm font-semibold text-gray-600" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <p className="text-sm font-semibold text-fg-tertiary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       Select a channel
                     </p>
-                    <p className="text-xs text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <p className="text-xs text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Choose WhatsApp, SMS, or Website to view conversations.
                     </p>
                   </div>
                 ) : filteredConversations.length === 0 ? (
-                  <div className="p-8 text-center text-gray-400 text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div className="p-8 text-center text-fg-subtle-alt text-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {chatAudience === "team" ? "No team conversations or members found." : "No conversations found."}
                   </div>
                 ) : (
@@ -4040,15 +4043,18 @@ export default function Chats() {
                     return (
                       <div
                         key={conv.id}
-                        onClick={() => setSelectedConversationId(conv.id)}
-                        className={`flex items-start gap-3 p-3.5 cursor-pointer hover:bg-[#F1F5F9] transition-all border-l-2 ${
-                          isSelected ? "bg-[#E8F0FE] border-l-[#1456f0]" : "border-l-transparent bg-white"
+                        onClick={() => {
+                          setSelectedConversationId(conv.id);
+                          setMobileThreadOpen(true);
+                        }}
+                        className={`flex items-start gap-3 p-3.5 cursor-pointer hover:bg-surface-muted transition-all border-l-2 ${
+                          isSelected ? "bg-accent-indigo-50-alt2 border-l-brand" : "border-l-transparent bg-surface"
                         }`}
                       >
                         {/* Profile Initials Avatar without channel icon */}
                         <div
                           className={`w-9 h-9 rounded-xl font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs ${
-                            isSelected ? "bg-[#1E293B] text-white" : "bg-slate-100 text-slate-700"
+                            isSelected ? "bg-emphasis-soft-alt3 text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"
                           }`}
                         >
                           {conv.isGroup ? <Users className="w-4 h-4" /> : getInitials(conv.contactName)}
@@ -4059,20 +4065,20 @@ export default function Chats() {
                           <div className="flex items-center gap-1.5 mb-0.5">
                             <h4
                               className={`text-sm truncate ${
-                                isSelected ? "text-[#1E293B] font-bold" : "text-[#1E293B] font-semibold"
+                                isSelected ? "text-fg-soft-alt font-bold" : "text-fg-soft-alt font-semibold"
                               }`}
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             >
                               {conv.contactName}
                             </h4>
                             {assignedPerson && (
-                              <span className="text-[9px] text-[#64748b] font-semibold bg-slate-100 px-1.5 py-0.5 rounded-full shrink-0">
+                              <span className="text-[9px] text-fg-muted-alt2 font-semibold bg-surface-muted px-1.5 py-0.5 rounded-full shrink-0">
                                 👤 {getInitials(assignedPerson.name)}
                               </span>
                             )}
                           </div>
                           <p
-                            className="text-xs text-[#64748b] truncate"
+                            className="text-xs text-fg-muted-alt2 truncate"
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           >
                             {conv.lastMessage}
@@ -4082,13 +4088,13 @@ export default function Chats() {
                         {/* Right: Time on top, pending chats (unread badge) below it */}
                         <div className="flex flex-col items-end shrink-0 gap-1.5 pt-0.5">
                           <span
-                            className="text-[10px] text-[#94a3b8] font-mono tabular-nums leading-none"
+                            className="text-[10px] text-fg-subtle-alt4 font-mono tabular-nums leading-none"
                             style={{ fontFamily: "JetBrains Mono, monospace" }}
                           >
                             {formatChatTimestamp(conv.timestamp)}
                           </span>
                           {conv.unreadCount > 0 && (
-                            <span className="w-5 h-5 rounded-full bg-[#1456f0] text-white text-[10px] font-bold flex items-center justify-center shadow-2xs font-mono tabular-nums">
+                            <span className="w-5 h-5 rounded-full bg-brand text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center shadow-2xs font-mono tabular-nums">
                               {conv.unreadCount}
                             </span>
                           )}
@@ -4101,9 +4107,17 @@ export default function Chats() {
             </div>
 
             {/* ── Right Side Panel: Chat Window (Separate Div / Card) ── */}
-            <div className="flex-1 min-w-0 bg-white rounded-none border border-gray-200/90 shadow-xs flex flex-col overflow-hidden">
+            <div className={`flex-1 min-w-0 bg-surface rounded-none border border-line-alt/90 shadow-xs flex flex-col overflow-hidden ${mobileThreadOpen ? "" : "max-lg:hidden"}`}>
               {activeConversation ? (
                 <>
+                  <button
+                    type="button"
+                    onClick={() => setMobileThreadOpen(false)}
+                    className="lg:hidden flex items-center gap-1.5 px-4 min-h-11 text-sm font-semibold text-brand-fg border-b border-line-alt/90 shrink-0 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    Back to conversations
+                  </button>
                   {/* Shared Chat Subcomponents */}
                   <ConversationHeader
                     conversation={activeConversation}
@@ -4137,16 +4151,16 @@ export default function Chats() {
                 </>
               ) : (
                 <div
-                  className="flex-1 flex flex-col items-center justify-center text-center p-8 text-gray-400 text-sm"
+                  className="flex-1 flex flex-col items-center justify-center text-center p-8 text-fg-subtle-alt text-sm"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                    <MessageCircle className="w-6 h-6 text-gray-400" />
+                  <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center mb-3">
+                    <MessageCircle className="w-6 h-6 text-fg-subtle-alt" />
                   </div>
-                  <p className="font-semibold text-gray-600 mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <p className="font-semibold text-fg-tertiary-alt mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Select a conversation
                   </p>
-                  <p className="text-xs text-gray-400">Choose a chat from the contact list to view the conversation</p>
+                  <p className="text-xs text-fg-subtle-alt">Choose a chat from the contact list to view the conversation</p>
                 </div>
               )}
             </div>
@@ -4158,7 +4172,7 @@ export default function Chats() {
         {activeTab === "templates" && (
           channelFilter === "email" ? (
             <TableComponent<EmailTemplate>
-              className="rounded-2xl border-gray-200/90 shadow-xs"
+              className="rounded-2xl border-line-alt/90 shadow-xs"
               data={filteredEmailTemplates}
               columns={emailTemplateColumns}
               getRowId={(tpl) => tpl.id}
@@ -4176,7 +4190,7 @@ export default function Chats() {
             />
           ) : channelFilter === "website" ? (
             <TableComponent<WebsiteTemplate>
-              className="rounded-2xl border-gray-200/90 shadow-xs"
+              className="rounded-2xl border-line-alt/90 shadow-xs"
               data={filteredWebsiteTemplates}
               columns={websiteTemplateColumns}
               getRowId={(tpl) => tpl.id}
@@ -4194,7 +4208,7 @@ export default function Chats() {
             />
           ) : channelFilter === "sms" ? (
             <TableComponent<SmsTemplate>
-              className="rounded-2xl border-gray-200/90 shadow-xs"
+              className="rounded-2xl border-line-alt/90 shadow-xs"
               data={filteredSmsTemplates}
               columns={smsTemplateColumns}
               getRowId={(tpl) => tpl.id}
@@ -4221,7 +4235,7 @@ export default function Chats() {
                   render: (tpl) => (
                     <button
                       onClick={() => handleEditTemplate(tpl)}
-                      className="text-sm font-bold text-gray-900 hover:text-blue-600 transition-colors text-left cursor-pointer"
+                      className="text-sm font-bold text-fg-alt hover:text-primary-fg-600 transition-colors text-left cursor-pointer"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       {tpl.name}
@@ -4232,14 +4246,14 @@ export default function Chats() {
                   id: "identifier",
                   header: "Identifier",
                   align: "left",
-                  render: (tpl) => <span className="text-xs font-mono text-gray-500">{tpl.identifier}</span>,
+                  render: (tpl) => <span className="text-xs font-mono text-fg-muted-alt">{tpl.identifier}</span>,
                 },
                 {
                   id: "category",
                   header: "Category",
                   align: "center",
                   render: (tpl) => (
-                    <span className="text-xs font-medium text-slate-600 capitalize">
+                    <span className="text-xs font-medium text-fg-tertiary capitalize">
                       {tpl.category}
                     </span>
                   ),
@@ -4250,11 +4264,11 @@ export default function Chats() {
                   align: "center",
                   render: (tpl) => (
                     (!tpl.approvalStatus || tpl.approvalStatus === "pending") ? (
-                      <span className="text-xs font-medium text-slate-600">Pending</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Pending</span>
                     ) : tpl.approvalStatus === "approved" ? (
-                      <span className="text-xs font-medium text-slate-600">Approved</span>
+                      <span className="text-xs font-medium text-fg-tertiary">Approved</span>
                     ) : (
-                      <span title={tpl.rejectionReason || "Denied by Meta"} className="text-xs font-medium text-slate-500 cursor-help">Denied</span>
+                      <span title={tpl.rejectionReason || "Denied by Meta"} className="text-xs font-medium text-fg-muted cursor-help">Denied</span>
                     )
                   ),
                 },
@@ -4262,19 +4276,19 @@ export default function Chats() {
                   id: "language",
                   header: "Language",
                   align: "center",
-                  render: (tpl) => <span className="text-xs text-gray-500">{tpl.language}</span>,
+                  render: (tpl) => <span className="text-xs text-fg-muted-alt">{tpl.language}</span>,
                 },
               ];
 
               const templateRowActions: TableRowAction<WhatsappTemplate>[] = [
                 {
                   label: "Edit",
-                  icon: <Pencil className="w-3.5 h-3.5 text-blue-500" />,
+                  icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-500" />,
                   onClick: (tpl) => handleEditTemplate(tpl),
                 },
                 {
                   label: "Get Approved",
-                  icon: <ShieldCheck className="w-3.5 h-3.5 text-green-600" />,
+                  icon: <ShieldCheck className="w-3.5 h-3.5 text-accent-green-fg-600" />,
                   hidden: (tpl) => tpl.approvalStatus === "approved",
                   onClick: (tpl) => {
                     setApprovingTemplate(tpl);
@@ -4283,7 +4297,7 @@ export default function Chats() {
                 },
                 {
                   label: "Delete",
-                  icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                  icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                   isDanger: true,
                   onClick: (tpl) => handleDeleteTemplate(tpl.id),
                 },
@@ -4291,7 +4305,7 @@ export default function Chats() {
 
               return (
                 <TableComponent
-                  className="rounded-2xl border-gray-200/90 shadow-xs"
+                  className="rounded-2xl border-line-alt/90 shadow-xs"
                   data={filteredTemplates}
                   columns={templateColumns}
                   getRowId={(tpl) => tpl.id}
@@ -4314,7 +4328,7 @@ export default function Chats() {
               }}
               title={editingTemplateId ? "Edit WhatsApp Template" : "New WhatsApp Template"}
               subtitle="Build a pre-approved WhatsApp message template to reuse in campaigns and chatbot flows."
-              icon={<FileText className="w-4 h-4 text-[#1456f0]" />}
+              icon={<FileText className="w-4 h-4 text-brand-fg" />}
               width="max-w-3xl"
               zIndex={600}
               footer={
@@ -4325,7 +4339,7 @@ export default function Chats() {
                       setShowTemplateDrawer(false);
                       setEditingTemplateId(null);
                     }}
-                    className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                    className="px-4 py-2 border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Cancel
@@ -4333,7 +4347,7 @@ export default function Chats() {
                   <button
                     type="button"
                     onClick={() => handleSaveTemplate()}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-[#1456f0] hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-brand hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -4347,7 +4361,7 @@ export default function Chats() {
                 <div className="flex-1 min-w-0 space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Template Name *
                       </label>
                       <input
@@ -4356,12 +4370,12 @@ export default function Chats() {
                         value={templateForm.name}
                         onChange={(e) => handleNameChange(e.target.value)}
                         placeholder="e.g. Appointment Reminder"
-                        className="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Template Identifier *
                       </label>
                       <input
@@ -4370,14 +4384,14 @@ export default function Chats() {
                         value={templateForm.identifier}
                         onChange={(e) => setTemplateForm({ ...templateForm, identifier: e.target.value })}
                         placeholder="appointment_reminder"
-                        className="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Category *
                       </label>
                       <Select value={templateForm.category} onValueChange={(val: any) => setTemplateForm({ ...templateForm, category: val })}>
@@ -4390,7 +4404,7 @@ export default function Chats() {
                       </Select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Language *
                       </label>
                       <Select value={templateForm.language} onValueChange={(val: any) => setTemplateForm({ ...templateForm, language: val })}>
@@ -4405,10 +4419,10 @@ export default function Chats() {
                   </div>
 
                   {/* Header */}
-                  <div className="border border-gray-200 rounded-xl overflow-hidden">
-                    <div className="px-3.5 py-2.5 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-                      <label className="text-xs font-bold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Header <span className="text-[11px] text-gray-400 font-normal">(Optional)</span>
+                  <div className="border border-line-alt rounded-xl overflow-hidden">
+                    <div className="px-3.5 py-2.5 bg-surface-subtle border-b border-line-alt flex items-center justify-between">
+                      <label className="text-xs font-bold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        Header <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
                       </label>
                       <div className="flex gap-1 text-[11px]">
                         {(["none", "text", "image", "video", "document"] as const).map((ht) => (
@@ -4426,8 +4440,8 @@ export default function Chats() {
                             }
                             className={`px-2 py-0.5 rounded-full border capitalize text-[10px] font-semibold transition-colors cursor-pointer ${
                               templateForm.headerType === ht
-                                ? "bg-blue-600 text-white border-blue-600"
-                                : "bg-white border-gray-200 text-gray-600 hover:border-blue-300"
+                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
+                                : "bg-surface border-line-alt text-fg-tertiary-alt hover:border-primary-300"
                             }`}
                           >
                             {ht}
@@ -4436,49 +4450,49 @@ export default function Chats() {
                       </div>
                     </div>
                     {templateForm.headerType && templateForm.headerType !== "none" && (
-                      <div className="p-3.5 space-y-3 bg-white">
+                      <div className="p-3.5 space-y-3 bg-surface">
                         {templateForm.headerType === "text" ? (
                           <div>
-                            <label className="text-xs font-semibold text-gray-600 mb-1 block">Header Text</label>
+                            <label className="text-xs font-semibold text-fg-tertiary-alt mb-1 block">Header Text</label>
                             <input
                               type="text"
                               value={templateForm.headerText || ""}
                               onChange={(e) => setTemplateForm((prev) => ({ ...prev, headerText: e.target.value }))}
                               placeholder="Bold headline text..."
-                              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-line-alt rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             />
                           </div>
                         ) : (
                           <div className="space-y-2">
                             {templateForm.headerMediaUrl ? (
-                              <div className="flex items-center gap-2 p-2.5 bg-blue-50 border border-blue-200 rounded-xl">
-                                <FileText className="w-4 h-4 text-blue-500 shrink-0" />
+                              <div className="flex items-center gap-2 p-2.5 bg-primary-50 border border-primary-200 rounded-xl">
+                                <FileText className="w-4 h-4 text-primary-fg-500 shrink-0" />
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-semibold text-blue-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                  <p className="text-xs font-semibold text-primary-fg-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
                                     {templateForm.headerFileName || "Uploaded file"}
                                   </p>
-                                  <p className="text-[10px] text-blue-500" style={{ fontFamily: "Outfit, sans-serif" }}>Stored as local object URL</p>
+                                  <p className="text-[10px] text-primary-fg-500" style={{ fontFamily: "Outfit, sans-serif" }}>Stored as local object URL</p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => setTemplateForm((prev) => ({ ...prev, headerMediaUrl: "", headerFileName: "" }))}
-                                  className="p-1 text-blue-400 hover:text-red-500 transition-colors cursor-pointer"
+                                  className="p-1 text-primary-fg-400 hover:text-danger-fg-500 transition-colors cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             ) : (
                               <div
-                                onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-blue-500", "bg-blue-50"); }}
-                                onDragLeave={(e) => { e.currentTarget.classList.remove("border-blue-500", "bg-blue-50"); }}
+                                onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add("border-primary-500", "bg-primary-50"); }}
+                                onDragLeave={(e) => { e.currentTarget.classList.remove("border-primary-500", "bg-primary-50"); }}
                                 onDrop={(e) => {
                                   e.preventDefault();
-                                  e.currentTarget.classList.remove("border-blue-500", "bg-blue-50");
+                                  e.currentTarget.classList.remove("border-primary-500", "bg-primary-50");
                                   const file = e.dataTransfer.files[0];
                                   if (file) handleFileDrop(file);
                                 }}
-                                className="relative border-2 border-dashed border-gray-300 rounded-xl p-5 text-center transition-all hover:border-blue-400"
+                                className="relative border-2 border-dashed border-line-strong-alt rounded-xl p-5 text-center transition-all hover:border-primary-400"
                               >
                                 <input
                                   type="file"
@@ -4487,11 +4501,11 @@ export default function Chats() {
                                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                 />
                                 <div className="flex flex-col items-center gap-1.5 pointer-events-none">
-                                  <Upload className="w-6 h-6 text-gray-400" />
-                                  <p className="text-xs font-semibold text-gray-700" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                                    <span className="text-blue-600">Click to upload</span> or drag and drop
+                                  <Upload className="w-6 h-6 text-fg-subtle-alt" />
+                                  <p className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                                    <span className="text-primary-fg-600">Click to upload</span> or drag and drop
                                   </p>
-                                  <p className="text-[10px] text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                  <p className="text-[10px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                     {templateForm.headerType === "image" ? "PNG, JPG up to 5MB" : templateForm.headerType === "video" ? "MP4 up to 16MB" : "PDF up to 100MB"}
                                   </p>
                                 </div>
@@ -4506,7 +4520,7 @@ export default function Chats() {
                   {/* Body Text */}
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <label className="block text-xs font-bold text-gray-700" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                         Body Text *
                       </label>
                       <VariablePickerButton targetRef={textareaRef} value={templateForm.bodyText} onChange={(val) => setTemplateForm((prev) => ({ ...prev, bodyText: val }))} label="{ } Insert Variable" />
@@ -4518,7 +4532,7 @@ export default function Chats() {
                       onChange={(e) => setTemplateForm({ ...templateForm, bodyText: e.target.value })}
                       placeholder="Hello {{contact_name}}, your appointment is confirmed for {{appointment_date}}."
                       rows={4}
-                      className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                      className="w-full px-3.5 py-2.5 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500 resize-y"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
 
@@ -4527,20 +4541,20 @@ export default function Chats() {
                       const tokens = [...(templateForm.bodyText.matchAll(/\{\{([^}]+)\}\}/g))].map((m) => m[1].trim()).filter((v, i, a) => a.indexOf(v) === i);
                       if (tokens.length === 0) return null;
                       return (
-                        <div className="border border-blue-100 rounded-xl overflow-hidden mt-2">
+                        <div className="border border-primary-100 rounded-xl overflow-hidden mt-2">
                           <button
                             type="button"
                             onClick={() => setShowVarMapping((v) => !v)}
-                            className="w-full flex items-center justify-between px-3.5 py-2 bg-blue-50 hover:bg-blue-100/60 transition-colors text-xs font-semibold text-blue-700 cursor-pointer"
+                            className="w-full flex items-center justify-between px-3.5 py-2 bg-primary-50 hover:bg-primary-100/60 transition-colors text-xs font-semibold text-primary-fg-700 cursor-pointer"
                             style={{ fontFamily: "DM Sans, sans-serif" }}
                           >
                             <span>📌 Field Mapping — {tokens.length} variable{tokens.length !== 1 ? "s" : ""} detected</span>
                             <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showVarMapping ? "rotate-180" : ""}`} />
                           </button>
                           {showVarMapping && (
-                            <div className="p-3 space-y-2.5 bg-white">
-                              <p className="text-[11px] text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
-                                Map each <code className="bg-gray-100 px-1 rounded">&#123;&#123;variable&#125;&#125;</code> to a static value, a MantraAssist field, or live availability.
+                            <div className="p-3 space-y-2.5 bg-surface">
+                              <p className="text-[11px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                Map each <code className="bg-surface-muted-alt px-1 rounded">&#123;&#123;variable&#125;&#125;</code> to a static value, a MantraAssist field, or live availability.
                               </p>
                               {tokens.map((token) => {
                                 const mapping = (templateForm.variableMappings || {})[token] || { source: "static" as const, staticValue: "", fieldKey: "" };
@@ -4553,9 +4567,9 @@ export default function Chats() {
                                     },
                                   }));
                                 return (
-                                  <div key={token} className="p-2.5 border border-gray-100 rounded-lg bg-gray-50 space-y-2">
+                                  <div key={token} className="p-2.5 border border-line-subtle-alt rounded-lg bg-surface-subtle space-y-2">
                                     <div className="flex items-center gap-2">
-                                      <code className="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">&#123;&#123;{token}&#125;&#125;</code>
+                                      <code className="text-[11px] font-bold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded border border-primary-100">&#123;&#123;{token}&#125;&#125;</code>
                                       <div className="flex gap-1 ml-auto">
                                         {(["static", "field", "availability"] as const).map((src) => (
                                           <button
@@ -4564,8 +4578,8 @@ export default function Chats() {
                                             onClick={() => setMapping({ source: src })}
                                             className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-colors capitalize cursor-pointer ${
                                               mapping.source === src
-                                                ? "bg-blue-600 text-white border-blue-600"
-                                                : "bg-white text-gray-500 border-gray-200 hover:border-blue-400"
+                                                ? "bg-primary-600 text-fg-on-emphasis border-primary-600"
+                                                : "bg-surface text-fg-muted-alt border-line-alt hover:border-primary-400"
                                             }`}
                                           >
                                             {src}
@@ -4579,7 +4593,7 @@ export default function Chats() {
                                         value={mapping.staticValue || ""}
                                         onChange={(e) => setMapping({ staticValue: e.target.value })}
                                         placeholder="Static replacement value"
-                                        className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-white"
+                                        className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
                                         style={{ fontFamily: "Outfit, sans-serif" }}
                                       />
                                     )}
@@ -4587,7 +4601,7 @@ export default function Chats() {
                                       <select
                                         value={mapping.fieldKey || ""}
                                         onChange={(e) => setMapping({ fieldKey: e.target.value })}
-                                        className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-white"
+                                        className="w-full px-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface"
                                       >
                                         <option value="">Select a MantraAssist field…</option>
                                         <optgroup label="Client">
@@ -4607,7 +4621,7 @@ export default function Chats() {
                                       </select>
                                     )}
                                     {mapping.source === "availability" && (
-                                      <p className="text-[11px] text-gray-500 italic" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                      <p className="text-[11px] text-fg-muted-alt italic" style={{ fontFamily: "Outfit, sans-serif" }}>
                                         Will resolve to the contact's next available slot at send time.
                                       </p>
                                     )}
@@ -4623,15 +4637,15 @@ export default function Chats() {
 
                   {/* Footer Text */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                      Footer Text <span className="text-[11px] text-gray-400 font-normal">(Optional)</span>
+                    <label className="block text-xs font-bold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                      Footer Text <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
                     </label>
                     <input
                       type="text"
                       value={templateForm.footerText}
                       onChange={(e) => setTemplateForm({ ...templateForm, footerText: e.target.value })}
                       placeholder="e.g. Reply STOP to opt out"
-                      className="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3.5 py-2 border border-line-alt rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-primary-500"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
                   </div>
@@ -4639,22 +4653,22 @@ export default function Chats() {
                   {/* Buttons */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-gray-700" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        Buttons <span className="text-[11px] text-gray-400 font-normal">(Optional)</span>
+                      <label className="block text-xs font-bold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        Buttons <span className="text-[11px] text-fg-subtle-alt font-normal">(Optional)</span>
                       </label>
-                      <span className="text-[11px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {templateForm.buttons.length}/3
                       </span>
                     </div>
 
                     {templateForm.buttons.map((btn, index) => (
-                      <div key={index} className="p-3 border border-gray-200 rounded-xl bg-gray-50/50 space-y-2">
+                      <div key={index} className="p-3 border border-line-alt rounded-xl bg-surface-subtle/50 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-gray-600">Button {index + 1}</span>
+                          <span className="text-[11px] font-bold text-fg-tertiary-alt">Button {index + 1}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveButton(index)}
-                            className="text-xs text-red-500 hover:text-red-600 flex items-center gap-1 cursor-pointer"
+                            className="text-xs text-danger-fg-500 hover:text-danger-fg-600 flex items-center gap-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" /> Remove
                           </button>
@@ -4664,7 +4678,7 @@ export default function Chats() {
                           <select
                             value={btn.type}
                             onChange={(e) => handleButtonChange(index, "type", e.target.value)}
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg bg-white"
+                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg bg-surface"
                           >
                             <option value="quick_reply">Quick Reply</option>
                             <option value="call">Call Phone Number</option>
@@ -4676,7 +4690,7 @@ export default function Chats() {
                             value={btn.label}
                             onChange={(e) => handleButtonChange(index, "label", e.target.value)}
                             placeholder="Button text..."
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg"
+                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
                           />
                         </div>
 
@@ -4686,7 +4700,7 @@ export default function Chats() {
                             value={btn.value || ""}
                             onChange={(e) => handleButtonChange(index, "value", e.target.value)}
                             placeholder="+1 555 123 4567"
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg"
+                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg"
                           />
                         )}
                         {btn.type === "url" && (
@@ -4695,7 +4709,7 @@ export default function Chats() {
                             value={btn.value || ""}
                             onChange={(e) => handleButtonChange(index, "value", e.target.value)}
                             placeholder="https://..."
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg font-mono"
+                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
                           />
                         )}
                         {btn.type === "email" && (
@@ -4704,7 +4718,7 @@ export default function Chats() {
                             value={btn.value || ""}
                             onChange={(e) => handleButtonChange(index, "value", e.target.value)}
                             placeholder="support@example.com"
-                            className="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-lg font-mono"
+                            className="w-full px-2.5 py-1.5 text-xs border border-line-alt rounded-lg font-mono"
                           />
                         )}
                       </div>
@@ -4714,7 +4728,7 @@ export default function Chats() {
                       type="button"
                       onClick={handleAddButton}
                       disabled={templateForm.buttons.length >= 3}
-                      className="w-full py-2 text-xs font-semibold border border-dashed border-gray-300 text-blue-600 rounded-lg hover:bg-blue-50/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 text-xs font-semibold border border-dashed border-line-strong-alt text-primary-fg-600 rounded-lg hover:bg-primary-50/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Button
                     </button>
@@ -4724,49 +4738,49 @@ export default function Chats() {
                 {/* Right: Live Preview Phone */}
                 <div className="w-[260px] shrink-0 sticky top-0 space-y-2">
                   <div className="flex items-center justify-between pb-1">
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Live Preview</span>
+                    <span className="text-[10px] font-bold text-fg-muted-alt uppercase tracking-wider">Live Preview</span>
                   </div>
-                  <div className="rounded-2xl border-4 border-gray-800 overflow-hidden shadow-md bg-[#E5DDD5] h-[340px] flex flex-col">
-                    <div className="bg-[#075E54] text-white p-2.5 flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center font-bold text-[10px]">WA</div>
+                  <div className="rounded-2xl border-4 border-emphasis-soft-alt2 overflow-hidden shadow-md bg-[#E5DDD5] h-[340px] flex flex-col">
+                    <div className="bg-[#075E54] text-fg-on-emphasis p-2.5 flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-[10px]">WA</div>
                       <p className="text-[10px] font-bold">Mantra Health</p>
                     </div>
                     <div className="flex-1 p-2.5 overflow-y-auto flex flex-col justify-end">
-                      <div className="bg-white rounded-lg shadow-xs p-2 text-[11px] text-gray-800 max-w-[95%] rounded-tl-none space-y-1 select-none">
+                      <div className="bg-surface rounded-lg shadow-xs p-2 text-[11px] text-fg-soft-alt2 max-w-[95%] rounded-tl-none space-y-1 select-none">
                         {templateForm.headerType === "text" && templateForm.headerText && (
-                          <p className="font-bold text-[11px] text-gray-900 leading-tight">{templateForm.headerText}</p>
+                          <p className="font-bold text-[11px] text-fg-alt leading-tight">{templateForm.headerText}</p>
                         )}
                         {templateForm.headerType === "image" && templateForm.headerMediaUrl && (
                           templateForm.headerMediaUrl.startsWith("blob:") ? (
                             <img src={templateForm.headerMediaUrl} alt="Header preview" className="w-full rounded object-cover max-h-20" />
                           ) : (
-                            <div className="w-full h-14 bg-gray-100 rounded flex items-center justify-center">
-                              <ImageIcon className="w-5 h-5 text-gray-400" />
+                            <div className="w-full h-14 bg-surface-muted-alt rounded flex items-center justify-center">
+                              <ImageIcon className="w-5 h-5 text-fg-subtle-alt" />
                             </div>
                           )
                         )}
                         {templateForm.headerType === "video" && (
-                          <div className="w-full h-14 bg-gray-900 rounded flex items-center justify-center gap-1.5">
-                            <Play className="w-4 h-4 text-white" />
-                            <span className="text-[9px] text-white font-medium">Video</span>
+                          <div className="w-full h-14 bg-emphasis-alt rounded flex items-center justify-center gap-1.5">
+                            <Play className="w-4 h-4 text-fg-on-emphasis" />
+                            <span className="text-[9px] text-fg-on-emphasis font-medium">Video</span>
                           </div>
                         )}
                         {templateForm.headerType === "document" && (
-                          <div className="flex items-center gap-1.5 bg-gray-100 rounded px-2 py-1">
-                            <FileText className="w-3.5 h-3.5 text-red-500" />
-                            <span className="text-[9px] text-gray-700 font-medium truncate">{templateForm.headerFileName || "document.pdf"}</span>
+                          <div className="flex items-center gap-1.5 bg-surface-muted-alt rounded px-2 py-1">
+                            <FileText className="w-3.5 h-3.5 text-danger-fg-500" />
+                            <span className="text-[9px] text-fg-secondary-alt font-medium truncate">{templateForm.headerFileName || "document.pdf"}</span>
                           </div>
                         )}
-                        <p className="whitespace-pre-wrap leading-tight text-gray-700 text-[11px]">{templateForm.bodyText || "Template body goes here..."}</p>
-                        {templateForm.footerText && <p className="text-[9px] text-gray-400">{templateForm.footerText}</p>}
+                        <p className="whitespace-pre-wrap leading-tight text-fg-secondary-alt text-[11px]">{templateForm.bodyText || "Template body goes here..."}</p>
+                        {templateForm.footerText && <p className="text-[9px] text-fg-subtle-alt">{templateForm.footerText}</p>}
                       </div>
                       {templateForm.buttons.length > 0 && (
-                        <div className="bg-white rounded-b-lg shadow-xs max-w-[95%] mt-0.5 overflow-hidden">
+                        <div className="bg-surface rounded-b-lg shadow-xs max-w-[95%] mt-0.5 overflow-hidden">
                           {templateForm.buttons.map((btn, i) => (
                             <div
                               key={i}
-                              className={`px-2.5 py-1.5 text-[10px] font-semibold text-center text-blue-600 flex items-center justify-center gap-1 ${
-                                i > 0 ? "border-t border-gray-100" : ""
+                              className={`px-2.5 py-1.5 text-[10px] font-semibold text-center text-primary-fg-600 flex items-center justify-center gap-1 ${
+                                i > 0 ? "border-t border-line-subtle-alt" : ""
                               }`}
                             >
                               {btn.type === "template" && <Link2 className="w-3 h-3 shrink-0" />}
@@ -4843,7 +4857,7 @@ export default function Chats() {
         onClose={() => setShowCompanionSettingsDrawer(false)}
         title="Companion Settings"
         subtitle="Configure patient portal Care Bot, intent greeting, and process mapping."
-        icon={<Bot className="w-4 h-4 text-[#2563EB]" />}
+        icon={<Bot className="w-4 h-4 text-primary-fg-600-alt" />}
         width="max-w-xl sm:max-w-2xl"
         zIndex={600}
         footer={
@@ -4851,7 +4865,7 @@ export default function Chats() {
             <button
               type="button"
               onClick={() => setShowCompanionSettingsDrawer(false)}
-              className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              className="px-3.5 py-2 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -4861,7 +4875,7 @@ export default function Chats() {
                 if (companionSaveRef.current) companionSaveRef.current();
                 setShowCompanionSettingsDrawer(false);
               }}
-              className="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-xl shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>Save Settings</span>
@@ -4887,31 +4901,31 @@ export default function Chats() {
             const campaign = campaigns.find(c => c.id === openMenuCampaignId);
             if (!campaign) return null;
             return (
-              <div className="absolute w-44 bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+              <div className="absolute w-44 bg-surface border border-line-alt rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-100"
                 style={{ top: menuPos.top, left: menuPos.left, zIndex: 9999, boxShadow: '0 4px 20px rgba(0,0,0,0.12)' }}>
                 <button onClick={() => handleOpenView(campaign)}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                   <Eye className="w-4 h-4" />View Overview
                 </button>
                 <button onClick={() => { setOpenMenuCampaignId(null); handleOpenEdit(campaign); handleTabChange("campaigns"); }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                   <Pencil className="w-4 h-4" />Edit Campaign
                 </button>
                 {LEGACY_CHATBOT_MODULE_ENABLED && (
                   <button onClick={() => { setOpenMenuCampaignId(null); setSharingCampaign(campaign); setShowShareModal(true); }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-secondary-alt hover:bg-accent-purple-50 hover:text-accent-purple-fg-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                     <Share2 className="w-4 h-4" />Share
                   </button>
                 )}
                 {(campaign.status === "active" || campaign.status === "paused") && (
                   <button onClick={() => { handleToggleCampaign(campaign.id); setOpenMenuCampaignId(null); }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 hover:text-yellow-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-fg-secondary-alt hover:bg-accent-yellow-50 hover:text-accent-yellow-fg-600 transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {campaign.status === "active" ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     {campaign.status === "active" ? "Pause" : "Resume"}
                   </button>
                 )}
                 <button onClick={() => { handleDeleteCampaign(campaign.id); setOpenMenuCampaignId(null); }}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors border-t border-gray-100" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-danger-fg-500 hover:bg-danger-50 transition-colors border-t border-line-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   <Trash2 className="w-4 h-4" />Delete
                 </button>
               </div>
@@ -4924,42 +4938,42 @@ export default function Chats() {
       {/* Campaign View Drawer */}
       {viewDrawerOpen && viewingCampaign && (
         <>
-          <div className="fixed inset-0 bg-black/30 z-40" onClick={() => setViewDrawerOpen(false)} />
-          <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-white border-l border-gray-200 shadow-2xl" style={{ width: '560px' }}>
-            <div className="px-6 py-5 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white flex-shrink-0">
+          <div className="fixed inset-0 bg-scrim/30 z-40" onClick={() => setViewDrawerOpen(false)} />
+          <div data-drawer-panel className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl" style={{ width: '560px' }}>
+            <div className="px-6 py-5 border-b border-line-alt flex items-center justify-between bg-gradient-to-r from-surface-subtle to-surface flex-shrink-0">
               <div>
                 <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>{viewingCampaign.name}</h2>
+                  <h2 className="text-xl font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{viewingCampaign.name}</h2>
                   <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase ${STATUS_COLOR[viewingCampaign.status]}`}>{viewingCampaign.status}</span>
                 </div>
-                <p className="text-sm text-gray-500 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>Audience: {viewingCampaign.audience} · Created {viewingCampaign.createdAt}</p>
+                <p className="text-sm text-fg-muted-alt mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>Audience: {viewingCampaign.audience} · Created {viewingCampaign.createdAt}</p>
               </div>
-              <button onClick={() => setViewDrawerOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200"><X className="w-4 h-4 text-gray-600" /></button>
+              <button onClick={() => setViewDrawerOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-muted-alt hover:bg-surface-strong-alt"><X className="w-4 h-4 text-fg-tertiary-alt" /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { label: "Sent", value: viewingCampaign.sent, icon: <Send className="w-4 h-4 text-blue-600" />, bg: "bg-blue-50" },
-                  { label: "Delivered", value: viewingCampaign.delivered, icon: <CheckCheck className="w-4 h-4 text-green-600" />, bg: "bg-green-50" },
-                  { label: "Opened", value: viewingCampaign.opened, icon: <Eye className="w-4 h-4 text-purple-600" />, bg: "bg-purple-50" },
-                  { label: "Clicked", value: viewingCampaign.clicked, icon: <MousePointer className="w-4 h-4 text-orange-600" />, bg: "bg-orange-50" },
+                  { label: "Sent", value: viewingCampaign.sent, icon: <Send className="w-4 h-4 text-primary-fg-600" />, bg: "bg-primary-50" },
+                  { label: "Delivered", value: viewingCampaign.delivered, icon: <CheckCheck className="w-4 h-4 text-accent-green-fg-600" />, bg: "bg-accent-green-50" },
+                  { label: "Opened", value: viewingCampaign.opened, icon: <Eye className="w-4 h-4 text-accent-purple-fg-600" />, bg: "bg-accent-purple-50" },
+                  { label: "Clicked", value: viewingCampaign.clicked, icon: <MousePointer className="w-4 h-4 text-accent-orange-fg-600" />, bg: "bg-accent-orange-50" },
                 ].map(stat => (
-                  <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                  <div key={stat.label} className="bg-surface rounded-xl border border-line-alt p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{stat.label}</span>
+                      <span className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wide">{stat.label}</span>
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${stat.bg}`}>{stat.icon}</div>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>{stat.value.toLocaleString()}</p>
+                    <p className="text-2xl font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{stat.value.toLocaleString()}</p>
                   </div>
                 ))}
               </div>
               <div>
-                <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-3" style={{ fontFamily: "DM Sans, sans-serif" }}>Campaign Flow</h3>
+                <h3 className="text-sm font-bold text-fg-secondary-alt uppercase tracking-wide mb-3" style={{ fontFamily: "DM Sans, sans-serif" }}>Campaign Flow</h3>
                 <div className="space-y-0">
                   {viewingCampaign.nodes.map((node, idx) => (
                     <div key={node.id}>
                       <div className={`flex items-start gap-3 p-3.5 border-2 rounded-xl ${NODE_TYPE_COLOR[node.type]}`}>
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center border bg-white shrink-0">{NODE_TYPE_ICON[node.type]}</div>
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center border bg-surface shrink-0">{NODE_TYPE_ICON[node.type]}</div>
                         <div>
                           <p className="text-sm font-bold" style={{ fontFamily: "DM Sans, sans-serif" }}>{node.label}</p>
                           {node.type === "message" && node.content && <p className="text-[11px] opacity-75 mt-0.5 line-clamp-2" style={{ fontFamily: "Outfit, sans-serif" }}>{node.content}</p>}
@@ -4968,8 +4982,8 @@ export default function Chats() {
                       </div>
                       {idx < viewingCampaign.nodes.length - 1 && (
                         <div className="flex flex-col items-center py-1">
-                          <div className="w-px h-3 bg-gray-300" />
-                          <ArrowRight className="w-3.5 h-3.5 text-gray-300 rotate-90" />
+                          <div className="w-px h-3 bg-surface-stronger-alt" />
+                          <ArrowRight className="w-3.5 h-3.5 text-fg-faint-alt rotate-90" />
                         </div>
                       )}
                     </div>
@@ -4977,8 +4991,8 @@ export default function Chats() {
                 </div>
               </div>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between bg-gray-50 flex-shrink-0">
-              <button onClick={() => setViewDrawerOpen(false)} className="text-sm text-gray-500 hover:text-gray-700 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>Close</button>
+            <div className="px-6 py-4 border-t border-line-alt flex items-center justify-between bg-surface-subtle flex-shrink-0">
+              <button onClick={() => setViewDrawerOpen(false)} className="text-sm text-fg-muted-alt hover:text-fg-secondary-alt font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>Close</button>
               <Button variant="primary" size="sm" onClick={() => { setViewDrawerOpen(false); handleOpenEdit(viewingCampaign); handleTabChange("campaigns"); }}>
                 <Pencil className="w-4 h-4" />Edit Campaign
               </Button>

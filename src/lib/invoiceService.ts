@@ -23,6 +23,9 @@ import { flattenRuleSteps } from "./automationTree";
 import { getStoredDocumentTemplates } from "./documentTemplatesStore";
 import { saveClientDocument, getStoredClientDocuments, StoredClientDocument } from "./clientDocumentsStore";
 import { isDemoMantraActive, isFreshWorkspace } from "./onboardingWorkspace";
+import { getStoredClaims } from "./claimsStore";
+import { migrateInvoices } from "./claimInvoiceMigration";
+import { fmtMoney } from "./regionMoney";
 
 export interface CreateInvoiceOptions {
   appointmentId?: string;
@@ -391,20 +394,20 @@ export function generateInvoiceDocument(
   const itemsList = (invoice.lineItems || [])
     .map(
       (li: any, i: number) =>
-        `${i + 1}. ${li.description || li.product_name || "Item"} - Qty: ${li.quantity || 1} x $${Number(
+        `${i + 1}. ${li.description || li.product_name || "Item"} - Qty: ${li.quantity || 1} x ${fmtMoney(Number(
           li.unitPrice || li.unit_price || li.rate || 0
-        ).toFixed(2)} = $${Number(
+        ))} = ${fmtMoney(Number(
           li.total || (li.quantity || 1) * (li.unitPrice || li.unit_price || li.rate || 0)
-        ).toFixed(2)}`
+        ))}`
     )
     .join("\n") || "1. Consultation / Service - $150.00";
 
   generatedText = generatedText
     .replace(/\{invoice_number\}/g, invoice.id)
     .replace(/\{due_date\}/g, invoice.dueDate || "")
-    .replace(/\{subtotal\}/g, `$${Number(invoice.subtotal ?? (invoice.total ? invoice.total * 0.9 : 0)).toFixed(2)}`)
-    .replace(/\{tax_amount\}/g, `$${Number(invoice.taxAmount ?? invoice.tax ?? 0).toFixed(2)}`)
-    .replace(/\{total_amount\}/g, `$${Number(invoice.total ?? 0).toFixed(2)}`)
+    .replace(/\{subtotal\}/g, `${fmtMoney(Number(invoice.subtotal ?? (invoice.total ? invoice.total * 0.9 : 0)))}`)
+    .replace(/\{tax_amount\}/g, `${fmtMoney(Number(invoice.taxAmount ?? invoice.tax ?? 0))}`)
+    .replace(/\{total_amount\}/g, `${fmtMoney(Number(invoice.total ?? 0))}`)
     .replace(/\{payment_status\}/g, String(invoice.status || "DRAFT").toUpperCase())
     .replace(/\{line_items_summary\}/g, itemsList)
     .replace(/\{items\}/g, itemsList)
@@ -518,7 +521,7 @@ class InvoiceService {
         const raw = localStorage.getItem(`invoices_${signupOrgId}`);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.filter((i) => !isSampleInvoice(i)) : [];
+        return Array.isArray(parsed) ? migrateInvoices(parsed.filter((i) => !isSampleInvoice(i)), getStoredClaims()) : [];
       }
 
       const raw = localStorage.getItem(INVOICES_STORAGE_KEY);
@@ -532,7 +535,7 @@ class InvoiceService {
         if (cleaned.length !== parsed.length) {
           this.saveInvoices(cleaned);
         }
-        return cleaned;
+        return migrateInvoices(cleaned, getStoredClaims());
       }
       return INITIAL_INVOICES;
     } catch {
@@ -719,7 +722,7 @@ class InvoiceService {
       refId: newInvoice.id,
       details: {
         primary: `Invoice ${newInvoice.id} created`,
-        secondary: `Total: $${newInvoice.total.toFixed(2)} (${newInvoice.createdBy === "system" ? "Automated" : "Manual"})`,
+        secondary: `Total: ${fmtMoney(newInvoice.total)} (${newInvoice.createdBy === "system" ? "Automated" : "Manual"})`,
       },
     });
 
@@ -759,7 +762,9 @@ class InvoiceService {
     invoiceId: string,
     amount: number,
     method: string = "card_on_file",
-    note?: string
+    note?: string,
+    /** Extra payment fields (id, claimId, utr, tds, payer type, …). Kept as given so they survive a reload. */
+    extra?: Partial<Payment>
   ): { invoice: ClientInvoice; payment: Payment } | null {
     const all = this.getInvoices();
     let existing = all.find(
@@ -844,13 +849,14 @@ class InvoiceService {
       receiptFileName: `Receipt_${existing.id}.pdf`,
       createdAt: new Date().toISOString(),
       status: "completed",
+      ...(extra ? { ...extra, invoiceId: existing.id } : {}),
     } as any;
 
     // Save payment record to payments storage
     try {
       const rawPmts = localStorage.getItem(PAYMENTS_STORAGE_KEY);
       const pmts: Payment[] = rawPmts ? JSON.parse(rawPmts) : [];
-      localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([payment, ...pmts]));
+      localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([payment, ...pmts.filter((x) => x.id !== payment.id)]));
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("mantra_payments_changed"));
         window.dispatchEvent(new Event("storage"));
@@ -871,8 +877,8 @@ class InvoiceService {
       status: "success",
       refId: invoiceId,
       details: {
-        primary: `Payment of $${amount.toFixed(2)} received for ${invoiceId}`,
-        secondary: `Total balance: $${(existing.total - newAmountPaid).toFixed(2)} remaining`,
+        primary: `Payment of ${fmtMoney(amount)} received for ${invoiceId}`,
+        secondary: `Total balance: ${fmtMoney((existing.total - newAmountPaid))} remaining`,
       },
     });
 

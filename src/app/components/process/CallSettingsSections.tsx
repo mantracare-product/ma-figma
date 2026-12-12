@@ -122,57 +122,57 @@ export default function CallSettingsSections({
   return (
     <>
         {/* ── Calling Hours ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setCallingHoursDropdownOpen(!callingHoursDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               callingHoursDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">Calling Hours</span>
+            <span className="text-sm font-bold text-fg">Calling Hours</span>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {callingHoursStart} – {callingHoursEnd}
               </span>
               {callingHoursDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {callingHoursDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100">
+            <div className="px-4 py-4 border-t border-line-subtle">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>From</span>
                     <Tooltip content="Earliest daily time outbound calls can be placed" position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-muted cursor-help" />
                     </Tooltip>
                   </label>
                   <input
                     type="time"
                     value={callingHoursStart}
                     onChange={(e) => setCallingHoursStart(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>To</span>
                     <Tooltip content="Latest daily time outbound calls can be placed" position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-muted cursor-help" />
                     </Tooltip>
                   </label>
                   <input
                     type="time"
                     value={callingHoursEnd}
                     onChange={(e) => setCallingHoursEnd(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                   />
                 </div>
               </div>
@@ -181,40 +181,40 @@ export default function CallSettingsSections({
         </div>
 
         {/* ── Call Duration ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setCallDurationDropdownOpen(!callDurationDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               callDurationDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Call Duration</span>
+              <span className="text-sm font-bold text-fg">Call Duration</span>
               <Tooltip content="Set the maximum call length and when the AI should start wrapping up the conversation." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {callDurationMinutes} min
               </span>
               {callDurationDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {callDurationDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Call duration (min)</span>
                     <Tooltip content="Maximum call duration allowed before the call automatically wraps up." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <input
@@ -229,19 +229,19 @@ export default function CallSettingsSections({
                         setHangupWindowMinutes(Math.max(1, val - 1));
                       }
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Hangup window</span>
                     <Tooltip content="During the last X minutes of total call duration, the AI proactively wraps up gracefully." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Last</span>
+                    <span className="text-xs text-fg-muted whitespace-nowrap">Last</span>
                     <input
                       type="number"
                       min={1}
@@ -255,9 +255,9 @@ export default function CallSettingsSections({
                         }
                         setHangupWindowMinutes(val);
                       }}
-                      className="flex-1 h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="flex-1 h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                     />
-                    <span className="text-xs text-slate-500 whitespace-nowrap">
+                    <span className="text-xs text-fg-muted whitespace-nowrap">
                       {hangupWindowMinutes === 1 ? "min" : "mins"}
                     </span>
                   </div>
@@ -269,39 +269,39 @@ export default function CallSettingsSections({
 
         {showRecordCalls && (<>
         {/* ── Record Calls ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setRecordCallsDropdownOpen(!recordCallsDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               recordCallsDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Record Calls</span>
+              <span className="text-sm font-bold text-fg">Record Calls</span>
               <Tooltip content="Enable automated audio recording and AI transcription for calls in this stage." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {recordCalls ? "On" : "Off"}
               </span>
               {recordCallsDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {recordCallsDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable call recording</span>
                   <Tooltip content="Audio recordings and transcripts are saved securely with the contact record. Ensure compliance with local call recording laws." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -311,7 +311,7 @@ export default function CallSettingsSections({
                     checked={recordCalls}
                     onChange={(e) => setRecordCalls(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
             </div>
@@ -321,39 +321,39 @@ export default function CallSettingsSections({
 
         {showDetectVoicemail && (<>
         {/* ── Detect Voicemail ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setDetectVoicemailDropdownOpen(!detectVoicemailDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               detectVoicemailDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Detect Voicemail</span>
+              <span className="text-sm font-bold text-fg">Detect Voicemail</span>
               <Tooltip content="Detect answering machines or voicemail inboxes and take appropriate actions." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {detectVoicemail ? "On" : "Off"}
               </span>
               {detectVoicemailDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {detectVoicemailDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable voicemail detection</span>
                   <Tooltip content="Allows AI to detect answering machine greetings and disconnect or leave a voice note." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -363,7 +363,7 @@ export default function CallSettingsSections({
                     checked={detectVoicemail}
                     onChange={(e) => setDetectVoicemail(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
             </div>
@@ -372,35 +372,35 @@ export default function CallSettingsSections({
         </>)}
 
         {/* ── AI Model & Voice Settings ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setAiModelDropdownOpen(!aiModelDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               aiModelDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">AI Model & Voice Settings</span>
+              <span className="text-sm font-bold text-fg">AI Model & Voice Settings</span>
               <Tooltip content="Fine-tune the AI agent's LLM model, voice profile, speed, tone, and conversational style." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             {aiModelDropdownOpen ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-fg-subtle" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-fg-subtle" />
             )}
           </button>
 
           {aiModelDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* 1. AI Model */}
               <div>
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>AI model</span>
                   <Tooltip content="Select the underlying LLM that powers conversational logic." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <select
@@ -412,7 +412,7 @@ export default function CallSettingsSections({
                     }
                     setSelectedAIModel(e.target.value);
                   }}
-                  className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
                 >
                   {activeAIModels.map((m) => (
                     <option key={m.id} value={m.name}>
@@ -428,10 +428,10 @@ export default function CallSettingsSections({
 
               {/* 2. Voice Engine */}
               <div>
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Voice engine</span>
                   <Tooltip content="Select synthesized voice profile and test audio preview." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <div className="flex items-center gap-2">
@@ -467,24 +467,24 @@ export default function CallSettingsSections({
                         window.speechSynthesis.speak(utterance);
                       }
                     }}
-                    className="h-10 inline-flex items-center gap-1.5 px-3 border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0"
+                    className="h-10 inline-flex items-center gap-1.5 px-3 border border-line hover:bg-surface-subtle rounded-lg text-xs font-semibold text-fg-secondary transition-colors cursor-pointer shrink-0"
                   >
-                    <Play className="w-3 h-3 text-slate-600" />
+                    <Play className="w-3 h-3 text-fg-muted" />
                     <span>Test</span>
                   </button>
                 </div>
               </div>
 
               {/* 3. Speech Speed */}
-              <div className="space-y-2 border border-slate-200 rounded-lg bg-white px-4 py-4">
+              <div className="space-y-2 border border-line rounded-lg bg-surface px-4 py-4">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary">
                     <span>Speech speed</span>
                     <Tooltip content="Adjust the cadence and pacing of AI speech output." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-xs font-medium text-fg-muted">
                     {stageVoiceSpeed.toFixed(1)}x
                   </span>
                 </div>
@@ -495,9 +495,9 @@ export default function CallSettingsSections({
                   step="0.1"
                   value={stageVoiceSpeed}
                   onChange={(e) => setStageVoiceSpeed(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                  className="w-full h-1.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-blue-600"
                 />
-                <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                <div className="flex items-center justify-between text-[10px] font-medium text-fg-subtle">
                   <span>Slow (0.5x)</span>
                   <span>Natural (1.0x)</span>
                   <span>Fast (1.5x)</span>
@@ -507,20 +507,20 @@ export default function CallSettingsSections({
               {/* 4. Tone & 5. Style */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Tone</span>
                     <Tooltip content="Set the emotional tone and demeanor of the AI agent during conversations." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <PremiumSelect ariaLabel="Tone" value={stageTone} options={TONE_OPTIONS} onChange={setStageTone} />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Style</span>
                     <Tooltip content="Define how verbose or concise the AI's verbal responses should be." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <PremiumSelect ariaLabel="Style" value={stageStyle} options={STYLE_OPTIONS} onChange={setStageStyle} />
@@ -531,39 +531,39 @@ export default function CallSettingsSections({
         </div>
 
         {/* ── Call Retries Settings ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setRetryRulesDropdownOpen(!retryRulesDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               retryRulesDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Call Retries Settings</span>
+              <span className="text-sm font-bold text-fg">Call Retries Settings</span>
               <Tooltip content="Automatically retry calling if the call fails." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {retryRulesEnabled ? "On" : "Off"}
               </span>
               {retryRulesDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {retryRulesDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable retry rules</span>
                   <Tooltip content="If call fails, automatically retry calling based on rules configured below." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -573,14 +573,14 @@ export default function CallSettingsSections({
                     checked={retryRulesEnabled}
                     onChange={(e) => setRetryRulesEnabled(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
 
               {retryRulesEnabled && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       Retry attempts
                     </label>
                     <input
@@ -589,12 +589,12 @@ export default function CallSettingsSections({
                       max={10}
                       value={retryAttempts}
                       onChange={(e) => setRetryAttempts(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       Delay between retries (min)
                     </label>
                     <input
@@ -602,7 +602,7 @@ export default function CallSettingsSections({
                       min={1}
                       value={retryDelay}
                       onChange={(e) => setRetryDelay(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
                     />
                   </div>
                 </div>

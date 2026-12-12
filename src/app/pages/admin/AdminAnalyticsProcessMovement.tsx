@@ -59,7 +59,7 @@ export default function AdminAnalyticsProcessMovement() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       <PageHeader
         title="Process Movement Analytics"
         subtitle="End-to-end clinical task progression, stage conversion rates, and operational bottleneck detection"
@@ -75,7 +75,7 @@ export default function AdminAnalyticsProcessMovement() {
                 <select
                   value={selectedOrg}
                   onChange={(e) => setSelectedOrg(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[150px] transition-colors truncate"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[150px] transition-colors truncate"
                 >
                   <option value="all">All Organizations</option>
                   {organizations.map((org) => (
@@ -84,79 +84,79 @@ export default function AdminAnalyticsProcessMovement() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="relative">
                 <select
                   value={dateRange}
                   onChange={(e) => setDateRange(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                 >
                   <option value="7d">Last 7 Days</option>
                   <option value="30d">Last 30 Days</option>
                   <option value="90d">Last Quarter</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
         />
         {/* KPI Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-1.5">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider">Active Workflows</span>
-              <Workflow className="w-4 h-4 text-blue-600" />
+              <Workflow className="w-4 h-4 text-primary-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-gray-900 tabular-nums">
+            <div className="text-2xl font-bold font-display text-fg-alt tabular-nums">
               {PROCESS_MOVEMENT_DATA.totalWorkflows}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">Cross-organization active definitions</div>
+            <div className="text-[11px] text-fg-muted-alt mt-1">Cross-organization active definitions</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-1.5">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider">In-Flight Tasks</span>
-              <Activity className="w-4 h-4 text-indigo-600" />
+              <Activity className="w-4 h-4 text-accent-indigo-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-indigo-700 tabular-nums">
+            <div className="text-2xl font-bold font-display text-accent-indigo-fg-700 tabular-nums">
               {PROCESS_MOVEMENT_DATA.activeInstances.toLocaleString()}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">Currently progressing through stages</div>
+            <div className="text-[11px] text-fg-muted-alt mt-1">Currently progressing through stages</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-1.5">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider">Overall Completion</span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 text-success-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-emerald-700 tabular-nums">
+            <div className="text-2xl font-bold font-display text-success-fg-700 tabular-nums">
               {PROCESS_MOVEMENT_DATA.completionRate}%
             </div>
-            <div className="text-[11px] text-emerald-600 font-semibold mt-1">High-reliability flow</div>
+            <div className="text-[11px] text-success-fg-600 font-semibold mt-1">High-reliability flow</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-1.5">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-1.5">
               <span className="text-xs font-semibold uppercase tracking-wider">Identified Bottlenecks</span>
-              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              <AlertTriangle className="w-4 h-4 text-warning-fg-500" />
             </div>
-            <div className="text-2xl font-bold font-display text-amber-700 tabular-nums">
+            <div className="text-2xl font-bold font-display text-warning-fg-700 tabular-nums">
               {PROCESS_MOVEMENT_DATA.bottlenecks.length} Stages
             </div>
-            <div className="text-[11px] text-amber-600 font-semibold mt-1">Requiring administrative focus</div>
+            <div className="text-[11px] text-warning-fg-600 font-semibold mt-1">Requiring administrative focus</div>
           </div>
         </div>
 
         {/* Funnel Progression Stages */}
-        <div className="bg-white rounded-2xl border border-gray-200/90 p-5 shadow-xs space-y-4">
+        <div className="bg-surface rounded-2xl border border-line-alt/90 p-5 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-gray-900 font-display">
+              <h3 className="text-sm font-bold text-fg-alt font-display">
                 Clinical Workflow Funnel & Stage Transition
               </h3>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-fg-muted-alt">
                 Progression volume, completion percentages, and average dwell time per pipeline stage
               </p>
             </div>
@@ -168,46 +168,46 @@ export default function AdminAnalyticsProcessMovement() {
               const widthPct = (stage.tasksEntered / maxEntered) * 100;
 
               return (
-                <div key={stage.stageId} className="bg-slate-50/70 p-4 rounded-xl border border-slate-200/70 space-y-2">
+                <div key={stage.stageId} className="bg-surface-subtle/70 p-4 rounded-xl border border-line/70 space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-slate-900 text-white font-mono text-xs flex items-center justify-center font-bold">
+                      <span className="w-6 h-6 rounded-lg bg-emphasis text-fg-on-emphasis font-mono text-xs flex items-center justify-center font-bold">
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-bold text-slate-900">{stage.stageName}</span>
+                      <span className="text-xs font-bold text-fg">{stage.stageName}</span>
                       {stage.isBottleneck && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/60">
-                          <AlertTriangle className="w-3 h-3 text-rose-600" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-rose-50 text-accent-rose-fg-700 border border-accent-rose-200/60">
+                          <AlertTriangle className="w-3 h-3 text-accent-rose-fg-600" />
                           Bottleneck: {stage.avgDwellTimeHours}h Dwell
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
-                      <span className="text-slate-600">
-                        Entered: <strong className="text-slate-900">{stage.tasksEntered.toLocaleString()}</strong>
+                      <span className="text-fg-tertiary">
+                        Entered: <strong className="text-fg">{stage.tasksEntered.toLocaleString()}</strong>
                       </span>
-                      <span className="text-slate-600">
-                        Completed: <strong className="text-emerald-700">{stage.tasksCompleted.toLocaleString()}</strong>
+                      <span className="text-fg-tertiary">
+                        Completed: <strong className="text-success-fg-700">{stage.tasksCompleted.toLocaleString()}</strong>
                       </span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-bold text-fg">
                         {stage.conversionRate}% Conv.
                       </span>
                     </div>
                   </div>
 
                   {/* Funnel Bar */}
-                  <div className="w-full bg-slate-200/80 h-2.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-surface-strong/80 h-2.5 rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all ${
-                        stage.isBottleneck ? "bg-amber-500" : "bg-blue-600"
+                        stage.isBottleneck ? "bg-warning-500" : "bg-primary-600"
                       }`}
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
 
                   {stage.bottleneckReason && (
-                    <div className="text-[11px] text-rose-600 font-medium pt-1">
+                    <div className="text-[11px] text-accent-rose-fg-600 font-medium pt-1">
                       Reason: {stage.bottleneckReason}
                     </div>
                   )}
@@ -222,17 +222,17 @@ export default function AdminAnalyticsProcessMovement() {
           {PROCESS_MOVEMENT_DATA.bottlenecks.map((b, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs space-y-3"
+              className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs space-y-3"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">{b.stage}</span>
+                <span className="text-xs font-bold text-fg">{b.stage}</span>
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
                     b.impact === "High"
-                      ? "bg-rose-50 text-rose-700 border border-rose-200/60"
+                      ? "bg-accent-rose-50 text-accent-rose-fg-700 border border-accent-rose-200/60"
                       : b.impact === "Medium"
-                      ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                      : "bg-blue-50 text-blue-700 border border-blue-200/60"
+                      ? "bg-warning-50 text-warning-fg-700 border border-warning-200/60"
+                      : "bg-primary-50 text-primary-fg-700 border border-primary-200/60"
                   }`}
                 >
                   {b.impact} Impact
@@ -240,17 +240,17 @@ export default function AdminAnalyticsProcessMovement() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="text-[10px] text-slate-500 font-semibold uppercase">Avg Wait</div>
-                  <div className="text-sm font-bold font-mono text-slate-900 mt-0.5">{b.avgTime}</div>
+                <div className="p-2.5 bg-surface-subtle rounded-xl border border-line-subtle">
+                  <div className="text-[10px] text-fg-muted font-semibold uppercase">Avg Wait</div>
+                  <div className="text-sm font-bold font-mono text-fg mt-0.5">{b.avgTime}</div>
                 </div>
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="text-[10px] text-slate-500 font-semibold uppercase">Stuck Tasks</div>
-                  <div className="text-sm font-bold font-mono text-rose-600 mt-0.5">{b.stuckCount}</div>
+                <div className="p-2.5 bg-surface-subtle rounded-xl border border-line-subtle">
+                  <div className="text-[10px] text-fg-muted font-semibold uppercase">Stuck Tasks</div>
+                  <div className="text-sm font-bold font-mono text-accent-rose-fg-600 mt-0.5">{b.stuckCount}</div>
                 </div>
               </div>
 
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-fg-muted">
                 Recommended Action: Enable automated escalation webhook to notify case managers after 24h idle time.
               </p>
             </div>

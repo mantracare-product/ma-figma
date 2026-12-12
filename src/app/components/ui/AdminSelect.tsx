@@ -84,27 +84,27 @@ export function AdminSelect({
           <button
             type="button"
             disabled={disabled}
-            className={`w-full bg-white border border-slate-200 text-slate-800 outline-none flex items-center justify-between transition-all select-none ${sizeClasses} ${
+            className={`w-full bg-surface border border-line text-fg-soft outline-none flex items-center justify-between transition-all select-none ${sizeClasses} ${
               disabled
-                ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                : "hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs"
+                ? "bg-surface-subtle text-fg-subtle border-line cursor-not-allowed"
+                : "hover:border-line-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 cursor-pointer shadow-2xs"
             } ${triggerClassName}`}
           >
             <div className="flex items-center gap-2 min-w-0 pr-2">
               {selectedOption?.icon && (
-                <span className="shrink-0 text-slate-500">{selectedOption.icon}</span>
+                <span className="shrink-0 text-fg-muted">{selectedOption.icon}</span>
               )}
-              <span className={`truncate text-left ${selectedOption || value ? "text-slate-800 font-medium" : "text-slate-400 font-normal"}`}>
+              <span className={`truncate text-left ${selectedOption || value ? "text-fg-soft font-medium" : "text-fg-subtle font-normal"}`}>
                 {selectedOption ? formatLabel(selectedOption.label) : (formatLabel(value) || placeholder)}
               </span>
               {selectedOption?.badge && (
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono shrink-0">
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-fg-muted font-mono shrink-0">
                   {selectedOption.badge}
                 </span>
               )}
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${
+              className={`w-3.5 h-3.5 text-fg-subtle shrink-0 transition-transform duration-200 ${
                 isOpen ? "rotate-180" : ""
               }`}
             />
@@ -115,16 +115,16 @@ export function AdminSelect({
           align="start"
           sideOffset={4}
           style={dropdownWidth ? { width: dropdownWidth } : undefined}
-          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] max-w-[460px] p-1 z-[100005] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"
+          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] max-w-[460px] p-1 z-[100005] bg-surface border border-line rounded-xl shadow-xl overflow-hidden"
         >
           {showSearch && (
-            <div className="p-1.5 border-b border-slate-100 mb-1">
+            <div className="p-1.5 border-b border-line-subtle mb-1">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search options..."
-                className="w-full px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md outline-none focus:bg-white focus:border-blue-500 text-slate-800 placeholder:text-slate-400"
+                className="w-full px-2.5 py-1 text-xs bg-surface-subtle border border-line rounded-md outline-none focus:bg-surface focus:border-primary-500 text-fg-soft placeholder:text-fg-subtle"
                 onClick={(e) => e.stopPropagation()}
                 autoFocus
               />
@@ -132,7 +132,7 @@ export function AdminSelect({
           )}
           <div className="max-h-60 overflow-y-auto space-y-0.5 pr-0.5">
             {filteredOptions.length === 0 && !allowCustomOptions ? (
-              <div className="px-3 py-2 text-xs text-slate-400 italic">
+              <div className="px-3 py-2 text-xs text-fg-subtle italic">
                 {searchQuery ? "No matching options" : emptyText}
               </div>
             ) : (
@@ -152,12 +152,12 @@ export function AdminSelect({
                     }}
                     className={`w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer select-none group ${
                       isSelected
-                        ? "bg-blue-50/90 text-blue-900 font-semibold"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                        ? "bg-primary-50/90 text-primary-fg-900 font-semibold"
+                        : "text-fg-secondary hover:bg-surface-subtle hover:text-fg font-medium"
                     } ${opt.disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                   >
                     <div className="flex items-center gap-1.5 min-w-0 pr-2">
-                      {opt.icon && <span className="shrink-0 text-slate-500">{opt.icon}</span>}
+                      {opt.icon && <span className="shrink-0 text-fg-muted">{opt.icon}</span>}
                       <span className="truncate leading-normal">{formatLabel(opt.label)}</span>
                       {tooltipText && (
                         <span
@@ -173,11 +173,11 @@ export function AdminSelect({
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
                       {opt.badge && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-mono">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-muted text-fg-muted font-mono">
                           {opt.badge}
                         </span>
                       )}
-                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 stroke-[2.5]" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 stroke-[2.5]" />}
                     </div>
                   </button>
                 );
@@ -195,7 +195,7 @@ export function AdminSelect({
                   setIsOpen(false);
                   setSearchQuery("");
                 }}
-                className="w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer select-none text-blue-600 hover:bg-blue-50 font-semibold border-t border-slate-100 mt-1"
+                className="w-full text-left px-3 py-2 rounded-lg text-xs transition-colors flex items-center gap-2 cursor-pointer select-none text-primary-fg-600 hover:bg-primary-50 font-semibold border-t border-line-subtle mt-1"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Add &ldquo;{searchQuery.trim()}&rdquo; as new option</span>

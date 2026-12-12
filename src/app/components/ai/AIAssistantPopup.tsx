@@ -46,9 +46,9 @@ interface ChatMessage {
 type AssistantPanelView = "chat" | "raise_ticket" | "my_tickets" | "ticket_detail";
 
 const TICKET_STATUS_PILL: Record<SupportTicketStatus, string> = {
-  Open: "bg-blue-50 text-blue-700 border-blue-200/80",
-  "In Progress": "bg-amber-50 text-amber-700 border-amber-200/80",
-  Resolved: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+  Open: "bg-primary-50 text-primary-fg-700 border-primary-200/80",
+  "In Progress": "bg-warning-50 text-warning-fg-700 border-warning-200/80",
+  Resolved: "bg-success-50 text-success-fg-700 border-success-200/80",
 };
 
 export default function AIAssistantPopup({
@@ -386,7 +386,7 @@ export default function AIAssistantPopup({
         zIndex: 2147483645,
       }}
       /* Greyish background theme perfectly complementing the workspace */
-      className="fixed w-[360px] sm:w-[375px] h-[560px] sm:h-[580px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-60px)] bg-[#f3f4f6] dark:bg-[#18181b] rounded-[24px] border border-slate-300/80 dark:border-zinc-700/80 shadow-[0_20px_50px_rgba(15,23,42,0.22)] flex flex-col overflow-hidden select-none animate-in fade-in zoom-in-95 duration-200 font-sans"
+      className="fixed w-[360px] sm:w-[375px] h-[560px] sm:h-[580px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-60px)] bg-surface-muted-alt dark:bg-emphasis-alt2 rounded-[24px] border border-line-strong/80 dark:border-emphasis-muted-alt2/80 shadow-[0_20px_50px_rgba(15,23,42,0.22)] flex flex-col overflow-hidden select-none animate-in fade-in zoom-in-95 duration-200 font-sans"
     >
       {/* ── Draggable Top Header ── */}
       <div
@@ -396,15 +396,15 @@ export default function AIAssistantPopup({
         className="w-full pt-2.5 pb-1 px-4 flex items-center justify-between cursor-grab active:cursor-grabbing bg-transparent shrink-0"
         title="Click and drag to move anywhere"
       >
-        <div className="flex items-center gap-1.5 text-slate-400 dark:text-zinc-500">
+        <div className="flex items-center gap-1.5 text-fg-subtle dark:text-fg-muted-alt3">
           <GripHorizontal className="w-4 h-4 opacity-50" />
-          <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-zinc-400">
+          <span className="text-[10px] uppercase font-bold tracking-widest text-fg-muted dark:text-fg-subtle-alt2">
             Assistant
           </span>
         </div>
 
         {/* Center Drag Grip Pill */}
-        <div className="h-1 w-10 bg-slate-300 dark:bg-zinc-600 rounded-full hover:bg-slate-400 transition-colors" />
+        <div className="h-1 w-10 bg-surface-stronger dark:bg-neutral-solid-strong-alt2 rounded-full hover:bg-neutral-solid-muted transition-colors" />
 
         {/* Top Control Buttons */}
         <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
@@ -413,8 +413,8 @@ export default function AIAssistantPopup({
             onClick={handleOpenRaiseTicket}
             className={`p-1 rounded-lg transition-colors cursor-pointer ${
               panelView === "raise_ticket"
-                ? "text-[#1456f0] bg-blue-50 dark:bg-blue-950/30"
-                : "text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                ? "text-brand-fg bg-primary-50 dark:bg-primary-950/30"
+                : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4"
             }`}
             title="Raise a support ticket"
           >
@@ -426,8 +426,8 @@ export default function AIAssistantPopup({
             onClick={() => setPanelView("my_tickets")}
             className={`p-1 rounded-lg transition-colors cursor-pointer relative ${
               panelView === "my_tickets" || panelView === "ticket_detail"
-                ? "text-[#1456f0] bg-blue-50 dark:bg-blue-950/30"
-                : "text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                ? "text-brand-fg bg-primary-50 dark:bg-primary-950/30"
+                : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4"
             }`}
             title={`My Tickets (${myTickets.length})`}
           >
@@ -442,8 +442,8 @@ export default function AIAssistantPopup({
             }}
             className={`p-1 rounded-lg transition-colors cursor-pointer ${
               activeLiveChat && !activeLiveChat.resolvedAt
-                ? "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30"
-                : "text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800"
+                ? "text-success-fg-600 bg-success-50 dark:bg-success-950/30"
+                : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4"
             }`}
             title="Connect with a team member"
           >
@@ -458,7 +458,7 @@ export default function AIAssistantPopup({
               setPanelView("chat");
               setQuery("");
             }}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4 transition-colors cursor-pointer"
             title="New chat"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -467,7 +467,7 @@ export default function AIAssistantPopup({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 dark:hover:bg-emphasis-soft-alt4 transition-colors"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -476,7 +476,7 @@ export default function AIAssistantPopup({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+            className="p-1 rounded-lg text-fg-subtle hover:text-danger-fg-600 hover:bg-danger-50 dark:hover:bg-danger-950/30 transition-colors"
             title="Close"
           >
             <X className="w-4 h-4" />
@@ -492,23 +492,23 @@ export default function AIAssistantPopup({
         {panelView === "raise_ticket" ? (
           /* ── Raise Ticket Form ── */
           <form onSubmit={handleSubmitTicket} className="py-2 space-y-3.5 w-full">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-200/80">
+            <div className="flex items-center gap-2 pb-2 border-b border-line/80">
               <button
                 type="button"
                 onClick={() => setPanelView("chat")}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-strong/70 transition-colors cursor-pointer"
                 aria-label="Back to chat"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Raise a Support Ticket</h3>
-                <p className="text-[11px] text-slate-500">Submit a request or issue to our support team</p>
+                <h3 className="text-sm font-bold text-fg">Raise a Support Ticket</h3>
+                <p className="text-[11px] text-fg-muted">Submit a request or issue to our support team</p>
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-tertiary uppercase tracking-wider">
                 Subject *
               </label>
               <input
@@ -517,19 +517,19 @@ export default function AIAssistantPopup({
                 value={ticketSubject}
                 onChange={(e) => setTicketSubject(e.target.value)}
                 placeholder="Brief summary of your request..."
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-tertiary uppercase tracking-wider">
                 Type *
               </label>
               <select
                 required
                 value={ticketType}
                 onChange={(e) => setTicketType(e.target.value as SupportTicketType)}
-                className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-900 outline-none focus:border-[#1456f0]"
+                className="w-full h-9 px-3 rounded-lg border border-line bg-surface text-xs font-medium text-fg outline-none focus:border-brand"
               >
                 <option value="Feature Request">Feature Request</option>
                 <option value="Complaint">Complaint</option>
@@ -538,7 +538,7 @@ export default function AIAssistantPopup({
             </div>
 
             <div className="space-y-1">
-              <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <label className="block text-[11px] font-bold text-fg-tertiary uppercase tracking-wider">
                 Body *
               </label>
               <textarea
@@ -547,14 +547,14 @@ export default function AIAssistantPopup({
                 value={ticketBody}
                 onChange={(e) => setTicketBody(e.target.value)}
                 placeholder="Describe your request, complaint, or enquiry in detail..."
-                className="w-full p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 outline-none focus:border-[#1456f0] resize-y"
+                className="w-full p-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-brand resize-y"
               />
             </div>
 
             <button
               type="submit"
               disabled={!ticketSubject.trim() || !ticketType || !ticketBody.trim()}
-              className="w-full h-10 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] disabled:opacity-40 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="w-full h-10 rounded-lg bg-brand hover:bg-primary-800-alt disabled:opacity-40 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
               Raise Ticket
             </button>
@@ -562,29 +562,29 @@ export default function AIAssistantPopup({
         ) : panelView === "my_tickets" ? (
           /* ── My Tickets List ── */
           <div className="py-2 space-y-3 w-full">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
+            <div className="flex items-center justify-between pb-2 border-b border-line/80">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPanelView("chat")}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-strong/70 transition-colors cursor-pointer"
                   aria-label="Back to chat"
                 >
                   <ArrowLeft className="w-4 h-4" />
                 </button>
-                <h3 className="text-sm font-bold text-slate-900">My Tickets ({myTickets.length})</h3>
+                <h3 className="text-sm font-bold text-fg">My Tickets ({myTickets.length})</h3>
               </div>
               <button
                 type="button"
                 onClick={handleOpenRaiseTicket}
-                className="text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-brand-fg hover:underline cursor-pointer"
               >
                 + Raise Ticket
               </button>
             </div>
 
             {myTickets.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500">
+              <div className="py-10 text-center text-xs text-fg-muted">
                 No tickets raised yet.
               </div>
             ) : (
@@ -597,10 +597,10 @@ export default function AIAssistantPopup({
                       setSelectedTicketId(tkt.id);
                       setPanelView("ticket_detail");
                     }}
-                    className="w-full text-left p-3 rounded-lg bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs transition-all cursor-pointer space-y-1.5"
+                    className="w-full text-left p-3 rounded-lg bg-surface border border-line/90 hover:border-line-strong shadow-2xs transition-all cursor-pointer space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-bold text-slate-500">
+                      <span className="font-mono text-[11px] font-bold text-fg-muted">
                         {tkt.ticketCode}
                       </span>
                       <span
@@ -611,10 +611,10 @@ export default function AIAssistantPopup({
                         {tkt.status}
                       </span>
                     </div>
-                    <p className="text-xs font-semibold text-slate-900 line-clamp-1">
+                    <p className="text-xs font-semibold text-fg line-clamp-1">
                       {tkt.subject}
                     </p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <div className="flex items-center justify-between text-[11px] text-fg-muted">
                       <span>{tkt.type}</span>
                       <span className="tabular-nums">
                         {new Date(tkt.createdAt).toLocaleDateString()}
@@ -628,7 +628,7 @@ export default function AIAssistantPopup({
         ) : panelView === "ticket_detail" && selectedTicket ? (
           /* ── Ticket Detail View ── */
           <div className="py-2 space-y-3.5 w-full">
-            <div className="flex items-center gap-2 pb-2 border-b border-slate-200/80">
+            <div className="flex items-center gap-2 pb-2 border-b border-line/80">
               <button
                 type="button"
                 onClick={() => {
@@ -636,12 +636,12 @@ export default function AIAssistantPopup({
                   setNotResolvedNote("");
                   setPanelView("my_tickets");
                 }}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-muted hover:text-fg hover:bg-surface-strong/70 transition-colors cursor-pointer"
                 aria-label="Back to My Tickets"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <span className="font-mono text-xs font-bold text-slate-600">
+              <span className="font-mono text-xs font-bold text-fg-tertiary">
                 {selectedTicket.ticketCode}
               </span>
               <span
@@ -653,36 +653,36 @@ export default function AIAssistantPopup({
               </span>
             </div>
 
-            <div className="bg-white rounded-lg border border-slate-200/90 p-3.5 space-y-3">
+            <div className="bg-surface rounded-lg border border-line/90 p-3.5 space-y-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Subject
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">
+                <p className="text-sm font-bold text-fg mt-0.5">
                   {selectedTicket.subject}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Type
                   </p>
-                  <p className="font-medium text-slate-800 mt-0.5">{selectedTicket.type}</p>
+                  <p className="font-medium text-fg-soft mt-0.5">{selectedTicket.type}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Created
                   </p>
-                  <p className="font-medium text-slate-800 mt-0.5 tabular-nums">
+                  <p className="font-medium text-fg-soft mt-0.5 tabular-nums">
                     {new Date(selectedTicket.createdAt).toLocaleString()}
                   </p>
                 </div>
               </div>
-              <div className="pt-2 border-t border-slate-100">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="pt-2 border-t border-line-subtle">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Issue Raised ({selectedTicket.raisedByName})
                 </p>
-                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap mt-1">
+                <p className="text-xs text-fg-secondary leading-relaxed whitespace-pre-wrap mt-1">
                   {selectedTicket.body}
                 </p>
               </div>
@@ -690,8 +690,8 @@ export default function AIAssistantPopup({
 
             {/* Reply Thread */}
             {selectedTicket.replies && selectedTicket.replies.length > 0 && (
-              <div className="bg-white rounded-lg border border-slate-200/90 p-3.5 space-y-2.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="bg-surface rounded-lg border border-line/90 p-3.5 space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Conversation ({selectedTicket.replies.length})
                 </p>
                 <div className="space-y-2">
@@ -700,15 +700,15 @@ export default function AIAssistantPopup({
                       key={reply.id}
                       className={`p-2.5 rounded-lg border text-xs space-y-1 ${
                         reply.senderType === "team"
-                          ? "bg-slate-50 border-slate-200/90"
-                          : "bg-blue-50/50 border-blue-200/70"
+                          ? "bg-surface-subtle border-line/90"
+                          : "bg-primary-50/50 border-primary-200/70"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-fg">
                           {reply.senderType === "team" ? "Support Desk" : reply.senderName}
                         </span>
-                        <span className="text-[10px] text-slate-400 tabular-nums">
+                        <span className="text-[10px] text-fg-subtle tabular-nums">
                           {new Date(reply.createdAt).toLocaleString([], {
                             month: "short",
                             day: "numeric",
@@ -717,7 +717,7 @@ export default function AIAssistantPopup({
                           })}
                         </span>
                       </div>
-                      <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-fg-secondary leading-relaxed whitespace-pre-wrap">
                         {reply.message}
                       </p>
                     </div>
@@ -738,8 +738,8 @@ export default function AIAssistantPopup({
 
               if (selectedTicket.status === "Resolved") {
                 return (
-                  <div className="px-3.5 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800 font-medium flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="px-3.5 py-2.5 rounded-lg bg-success-50 border border-success-200/80 text-xs text-success-fg-800 font-medium flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-success-fg-600 shrink-0" />
                     <span>Marked resolved by user · Read-only</span>
                   </div>
                 );
@@ -748,8 +748,8 @@ export default function AIAssistantPopup({
               if (!shouldShowResolutionPrompt) return null;
 
               return (
-                <div className="bg-white rounded-lg border border-slate-200/90 p-3.5 space-y-2.5">
-                  <p className="text-xs font-semibold text-slate-900">Was your issue resolved?</p>
+                <div className="bg-surface rounded-lg border border-line/90 p-3.5 space-y-2.5">
+                  <p className="text-xs font-semibold text-fg">Was your issue resolved?</p>
                   {!showNotResolvedNote ? (
                     <div className="flex items-center gap-2">
                       <button
@@ -765,14 +765,14 @@ export default function AIAssistantPopup({
                           setShowNotResolvedNote(false);
                           setNotResolvedNote("");
                         }}
-                        className="flex-1 h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer transition-colors"
+                        className="flex-1 h-8 px-3 rounded-lg bg-success-600 hover:bg-success-700 text-fg-on-emphasis text-[11px] font-semibold cursor-pointer transition-colors"
                       >
                         Yes, it&apos;s resolved
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowNotResolvedNote(true)}
-                        className="flex-1 h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold cursor-pointer transition-colors"
+                        className="flex-1 h-8 px-3 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-[11px] font-semibold cursor-pointer transition-colors"
                       >
                         No, not resolved
                       </button>
@@ -784,7 +784,7 @@ export default function AIAssistantPopup({
                         value={notResolvedNote}
                         onChange={(e) => setNotResolvedNote(e.target.value)}
                         placeholder="What's the issue? (optional)"
-                        className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50/60 text-xs text-slate-900 outline-none focus:bg-white focus:border-[#1456f0] resize-none"
+                        className="w-full p-2.5 rounded-lg border border-line bg-surface-subtle/60 text-xs text-fg outline-none focus:bg-surface focus:border-brand resize-none"
                       />
                       <div className="flex items-center justify-end gap-2">
                         <button
@@ -793,7 +793,7 @@ export default function AIAssistantPopup({
                             setShowNotResolvedNote(false);
                             setNotResolvedNote("");
                           }}
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-fg-muted hover:text-fg-soft cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -810,7 +810,7 @@ export default function AIAssistantPopup({
                             setShowNotResolvedNote(false);
                             setNotResolvedNote("");
                           }}
-                          className="px-3 py-1 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-[11px] font-semibold cursor-pointer"
+                          className="px-3 py-1 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-[11px] font-semibold cursor-pointer"
                         >
                           Submit
                         </button>
@@ -825,21 +825,21 @@ export default function AIAssistantPopup({
           /* Clean Greyish Initial State */
           <div className="flex flex-col items-center my-auto w-full">
             {/* Mira Mascot Badge */}
-            <div className="w-13 h-13 rounded-2xl bg-white dark:bg-zinc-800 border border-slate-200/90 dark:border-zinc-700/80 shadow-xs flex items-center justify-center my-2">
+            <div className="w-13 h-13 rounded-2xl bg-surface dark:bg-emphasis-soft-alt4 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-xs flex items-center justify-center my-2">
               <MiraMascot size={36} animation="idle" ariaLabel="Mira AI Assistant" />
             </div>
 
             {/* ── Greeting & Subtitle ── */}
-            <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 dark:text-zinc-100 tracking-tight text-center mt-2">
+            <h2 className="text-xl sm:text-[22px] font-bold text-fg dark:text-fg-on-emphasis-soft-alt tracking-tight text-center mt-2">
               {timeGreeting}, {displayName}
             </h2>
-            <p className="text-slate-500 dark:text-zinc-400 text-xs sm:text-sm text-center mt-0.5">
+            <p className="text-fg-muted dark:text-fg-subtle-alt2 text-xs sm:text-sm text-center mt-0.5">
               How can I help you today?
             </p>
 
             {/* ── Quick Start Card ── */}
-            <div className="w-full bg-white dark:bg-zinc-800/95 rounded-2xl p-3 border border-slate-200/90 dark:border-zinc-700/80 shadow-2xs mt-5">
-              <p className="text-[11px] font-semibold text-slate-400 dark:text-zinc-500 uppercase tracking-wider mb-2 px-1">
+            <div className="w-full bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl p-3 border border-line/90 dark:border-emphasis-muted-alt2/80 shadow-2xs mt-5">
+              <p className="text-[11px] font-semibold text-fg-subtle dark:text-fg-muted-alt3 uppercase tracking-wider mb-2 px-1">
                 Quick Start:
               </p>
 
@@ -853,10 +853,10 @@ export default function AIAssistantPopup({
                     key={item}
                     type="button"
                     onClick={() => handleSend(item)}
-                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900 hover:bg-slate-100 dark:hover:bg-zinc-750 text-slate-700 dark:text-zinc-200 text-xs sm:text-[13px] font-medium transition-all border border-slate-150 dark:border-zinc-700 hover:border-slate-300 dark:hover:border-zinc-600 cursor-pointer flex items-center justify-between group"
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl bg-surface-subtle dark:bg-emphasis-alt2 hover:bg-surface-muted dark:hover:bg-zinc-750 text-fg-secondary dark:text-fg-on-emphasis-muted-alt text-xs sm:text-[13px] font-medium transition-all border border-slate-150 dark:border-emphasis-muted-alt2 hover:border-line-strong dark:hover:border-neutral-solid-strong-alt2 cursor-pointer flex items-center justify-between group"
                   >
                     <span className="truncate">{item}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg-secondary dark:group-hover:text-fg-on-emphasis-muted-alt group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
                 ))}
               </div>
@@ -894,8 +894,8 @@ export default function AIAssistantPopup({
               ))}
 
             {isTyping && (
-              <div className="flex items-center gap-2 bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 rounded-2xl rounded-tl-xs px-3.5 py-2.5 w-fit text-xs text-slate-500 shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
+              <div className="flex items-center gap-2 bg-surface dark:bg-emphasis-soft-alt4 border border-line/80 dark:border-emphasis-muted-alt2 rounded-2xl rounded-tl-xs px-3.5 py-2.5 w-fit text-xs text-fg-muted shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-primary-500 animate-ping" />
                 <span>Mantra Assistant is analyzing...</span>
               </div>
             )}
@@ -906,15 +906,15 @@ export default function AIAssistantPopup({
       {/* ── Attached File Pill (if any) ── */}
       {attachedFileName && (
         <div className="px-4 pb-1">
-          <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs">
+          <div className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-surface border border-line text-fg-secondary text-xs">
             <div className="flex items-center gap-1.5 truncate">
-              <FileText className="w-3.5 h-3.5 shrink-0 text-blue-600" />
+              <FileText className="w-3.5 h-3.5 shrink-0 text-primary-fg-600" />
               <span className="truncate">{attachedFileName}</span>
             </div>
             <button
               type="button"
               onClick={() => setAttachedFileName(null)}
-              className="p-0.5 hover:text-red-600"
+              className="p-0.5 hover:text-danger-fg-600"
             >
               <X className="w-3 h-3" />
             </button>
@@ -928,15 +928,15 @@ export default function AIAssistantPopup({
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
               activeLiveChat.joinedMemberId
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                : "bg-amber-50 text-amber-700 border-amber-200/80"
+                ? "bg-success-50 text-success-fg-700 border-success-200/80"
+                : "bg-warning-50 text-warning-fg-700 border-warning-200/80"
             }`}
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
                 activeLiveChat.joinedMemberId
-                  ? "bg-emerald-500"
-                  : "bg-amber-500 animate-pulse"
+                  ? "bg-success-500"
+                  : "bg-warning-500 animate-pulse"
               }`}
             />
             {activeLiveChat.joinedMemberId
@@ -954,7 +954,7 @@ export default function AIAssistantPopup({
               e.preventDefault();
               handleSend();
             }}
-            className="bg-white dark:bg-zinc-800/95 rounded-2xl border border-slate-200 dark:border-zinc-700 shadow-xs px-3 py-1.5 flex items-center gap-2"
+            className="bg-surface dark:bg-emphasis-soft-alt4/95 rounded-2xl border border-line dark:border-emphasis-muted-alt2 shadow-xs px-3 py-1.5 flex items-center gap-2"
           >
             {/* Left: Microphone */}
             <button
@@ -962,8 +962,8 @@ export default function AIAssistantPopup({
               onClick={handleVoiceToggle}
               className={`p-1.5 rounded-full transition-colors ${
                 isListening
-                  ? "bg-red-50 text-red-600 animate-pulse"
-                  : "text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-zinc-700"
+                  ? "bg-danger-50 text-danger-fg-600 animate-pulse"
+                  : "text-fg-subtle hover:text-primary-fg-600 hover:bg-surface-subtle dark:hover:bg-emphasis-muted-alt2"
               }`}
               title={isListening ? "Listening..." : "Speak command"}
             >
@@ -982,7 +982,7 @@ export default function AIAssistantPopup({
                     : "Send a message while waiting..."
                   : "Ask Assistant..."
               }
-              className="flex-1 bg-transparent text-xs sm:text-sm text-slate-800 dark:text-zinc-100 placeholder-slate-400 outline-none"
+              className="flex-1 bg-transparent text-xs sm:text-sm text-fg-soft dark:text-fg-on-emphasis-soft-alt placeholder-fg-subtle outline-none"
             />
 
             {/* Right: Raise Ticket + Attachment + Send */}
@@ -990,7 +990,7 @@ export default function AIAssistantPopup({
               <button
                 type="button"
                 onClick={handleOpenRaiseTicket}
-                className="p-1.5 text-slate-400 hover:text-[#1456f0] hover:bg-slate-50 dark:hover:bg-zinc-700 rounded-full transition-colors cursor-pointer"
+                className="p-1.5 text-fg-subtle hover:text-brand-fg hover:bg-surface-subtle dark:hover:bg-emphasis-muted-alt2 rounded-full transition-colors cursor-pointer"
                 title="Raise a support ticket"
               >
                 <Hand className="w-4 h-4" />
@@ -998,7 +998,7 @@ export default function AIAssistantPopup({
               <button
                 type="button"
                 onClick={handleAttachFile}
-                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-slate-50 dark:hover:bg-zinc-700 rounded-full transition-colors"
+                className="p-1.5 text-fg-subtle hover:text-primary-fg-600 hover:bg-surface-subtle dark:hover:bg-emphasis-muted-alt2 rounded-full transition-colors"
                 title="Attach clinical document / lab report"
               >
                 <Paperclip className="w-4 h-4" />
@@ -1007,7 +1007,7 @@ export default function AIAssistantPopup({
               <button
                 type="submit"
                 disabled={!query.trim() && !attachedFileName}
-                className="w-7 h-7 rounded-full bg-[#182230] hover:bg-blue-600 disabled:opacity-30 disabled:hover:bg-[#182230] text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                className="w-7 h-7 rounded-full bg-emphasis-soft-alt5 hover:bg-primary-600 disabled:opacity-30 disabled:hover:bg-emphasis-soft-alt5 text-fg-on-emphasis flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 title="Send message"
               >
                 <ArrowUp className="w-3.5 h-3.5" />

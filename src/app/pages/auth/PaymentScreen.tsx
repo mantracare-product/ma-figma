@@ -362,18 +362,18 @@ export default function PaymentScreen() {
         >
           {isProcessing ? (
             <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
               <span>Processing…</span>
             </>
           ) : (
             <>
-              <Lock className="w-4 h-4 text-slate-300" />
+              <Lock className="w-4 h-4 text-fg-faint" />
               <span>{isTrialMode ? "Start free trial" : `Pay ₹${amountDue.toLocaleString("en-IN")}`}</span>
             </>
           )}
         </button>
         {isTrialMode && (
-          <p className="text-[12px] text-[#475569] text-center mt-2 px-2">
+          <p className="text-[12px] text-fg-tertiary-alt2 text-center mt-2 px-2">
             You won&apos;t be charged today.{" "}
             {trialAutoCharge && `We'll charge ₹${amountDue.toLocaleString("en-IN")} on ${trialEndDate} unless you cancel before then. `}
             You can cancel anytime.
@@ -407,12 +407,12 @@ export default function PaymentScreen() {
         </div>
       ) : paymentPhase === "processing" ? (
         <div className="flex-1 w-full flex flex-col items-center justify-center text-center space-y-4 py-8">
-          <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-[#0F172A] animate-spin" />
+          <div className="w-10 h-10 rounded-full border-[3px] border-line border-t-emphasis animate-spin" />
           <div className="space-y-1">
-            <p className="text-[16px] font-semibold text-[#0F172A]">
+            <p className="text-[16px] font-semibold text-fg">
               {isTrialMode ? "Attaching your payment method..." : "Processing your payment..."}
             </p>
-            <p className="text-[13px] text-[#475569]">
+            <p className="text-[13px] text-fg-tertiary-alt2">
               {isTrialMode
                 ? "Please wait while we securely save your card. You won't be charged."
                 : "Please wait while we verify your transaction."}
@@ -421,14 +421,14 @@ export default function PaymentScreen() {
         </div>
       ) : paymentPhase === "verified" ? (
         <div className="flex-1 w-full flex flex-col items-center justify-center text-center space-y-4 py-8 animate-in fade-in duration-300">
-          <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+          <div className="w-14 h-14 rounded-full bg-success-50 border border-success-200 flex items-center justify-center text-success-fg-600">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <div className="space-y-1">
-            <p className="text-[17px] font-semibold text-[#0F172A]">
+            <p className="text-[17px] font-semibold text-fg">
               {isTrialMode ? "Payment method attached" : "Payment verified"}
             </p>
-            <p className="text-[13px] text-[#475569]">
+            <p className="text-[13px] text-fg-tertiary-alt2">
               {isTrialMode ? "Your free trial is starting. Launching your workspace..." : "Launching your workspace..."}
             </p>
           </div>
@@ -436,21 +436,21 @@ export default function PaymentScreen() {
       ) : (
         <form id="ma-payment-form" onSubmit={handleProcessPayment} className="w-full space-y-5">
           {/* Order Summary Card (Single-column matching Onboarding UI) */}
-          <div className="rounded-[16px] border border-[#D5DCE6] bg-white p-5 space-y-3.5">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="rounded-[16px] border border-line-strong-alt2 bg-surface p-5 space-y-3.5">
+            <div className="flex items-center justify-between gap-3 border-b border-line-subtle pb-3">
               <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-tertiary-alt2">
                   Selected Plan
                 </div>
-                <div className="text-[16px] font-semibold text-[#0F172A] mt-0.5">
+                <div className="text-[16px] font-semibold text-fg mt-0.5">
                   {planDisplayName}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[22px] font-bold text-[#0F172A] leading-tight">
+                <div className="text-[22px] font-bold text-fg leading-tight">
                   {isTrialMode ? "Due today ₹0" : `₹${amountDue.toLocaleString("en-IN")}`}
                 </div>
-                <div className="text-[11px] font-medium text-[#475569]">
+                <div className="text-[11px] font-medium text-fg-tertiary-alt2">
                   {isTrialMode
                     ? `${trialDays}-day free trial, then ₹${amountDue.toLocaleString("en-IN")} / ${billingCycle === "yearly" ? "year" : "month"} after the trial`
                     : billingCycle === "yearly" ? "Billed yearly (20% off)" : "Billed monthly"}
@@ -459,26 +459,26 @@ export default function PaymentScreen() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="flex items-center gap-2.5 bg-[#F7F9FC] p-3 rounded-[12px] border border-[#D5DCE6]/70">
-                <Coins className="w-4 h-4 text-[#0284C7] shrink-0" />
+              <div className="flex items-center gap-2.5 bg-surface-subtle p-3 rounded-[12px] border border-line-strong-alt2/70">
+                <Coins className="w-4 h-4 text-info-fg-600-alt shrink-0" />
                 <div>
-                  <span className="font-semibold text-[#0F172A]">
+                  <span className="font-semibold text-fg">
                     {(billingCycle === "yearly"
                       ? selectedPlan?.yearlyCredits
                       : selectedPlan?.monthlyCredits || 1000
                     ).toLocaleString("en-IN")}
                   </span>
-                  <span className="text-[#475569] ml-1">credits / mo</span>
+                  <span className="text-fg-tertiary-alt2 ml-1">credits / mo</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 bg-[#F7F9FC] p-3 rounded-[12px] border border-[#D5DCE6]/70">
-                <Users className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="flex items-center gap-2.5 bg-surface-subtle p-3 rounded-[12px] border border-line-strong-alt2/70">
+                <Users className="w-4 h-4 text-success-fg-600 shrink-0" />
                 <div>
-                  <span className="font-semibold text-[#0F172A]">
+                  <span className="font-semibold text-fg">
                     Up to {selectedPlan?.includedSeats || 8}
                   </span>
-                  <span className="text-[#475569] ml-1">team members</span>
+                  <span className="text-fg-tertiary-alt2 ml-1">team members</span>
                 </div>
               </div>
             </div>
@@ -494,7 +494,7 @@ export default function PaymentScreen() {
                 <button
                   type="button"
                   onClick={handleQuickFillCard}
-                  className="text-xs font-medium text-[#0F172A] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-fg hover:underline cursor-pointer"
                 >
                   Fill demo card details
                 </button>
@@ -514,11 +514,11 @@ export default function PaymentScreen() {
                 <option value="card">Credit / Debit Card</option>
                 {!isTrialMode && <option value="upi">UPI / Net Banking</option>}
               </select>
-              <ChevronDown className="w-4 h-4 text-[#475569] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <ChevronDown className="w-4 h-4 text-fg-tertiary-alt2 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
 
             {paymentMethod === "card" ? (
-              <div className="space-y-3.5 p-5 rounded-[16px] border border-[#D5DCE6] bg-white">
+              <div className="space-y-3.5 p-5 rounded-[16px] border border-line-strong-alt2 bg-surface">
                 <div>
                   <label className="ma-auth-label">Card number *</label>
                   <input
@@ -534,7 +534,7 @@ export default function PaymentScreen() {
                     }}
                     placeholder="1234 1234 1234 1234"
                     maxLength={19}
-                    className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardNumber ? "!border-rose-400" : ""}`}
+                    className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardNumber ? "!border-accent-rose-400" : ""}`}
                   />
                   {fieldErrors.cardNumber && (
                     <p className="ma-auth-error">{fieldErrors.cardNumber}</p>
@@ -557,7 +557,7 @@ export default function PaymentScreen() {
                       }}
                       placeholder="MM / YY"
                       maxLength={7}
-                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardExpiry ? "!border-rose-400" : ""}`}
+                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardExpiry ? "!border-accent-rose-400" : ""}`}
                     />
                     {fieldErrors.cardExpiry && (
                       <p className="ma-auth-error">{fieldErrors.cardExpiry}</p>
@@ -577,7 +577,7 @@ export default function PaymentScreen() {
                       }}
                       placeholder="123"
                       maxLength={4}
-                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardCvv ? "!border-rose-400" : ""}`}
+                      className={`ma-auth-input font-mono tabular-nums ${fieldErrors.cardCvv ? "!border-accent-rose-400" : ""}`}
                     />
                     {fieldErrors.cardCvv && (
                       <p className="ma-auth-error">{fieldErrors.cardCvv}</p>
@@ -597,7 +597,7 @@ export default function PaymentScreen() {
                       }
                     }}
                     placeholder="Name as shown on card"
-                    className={`ma-auth-input ${fieldErrors.cardName ? "!border-rose-400" : ""}`}
+                    className={`ma-auth-input ${fieldErrors.cardName ? "!border-accent-rose-400" : ""}`}
                   />
                   {fieldErrors.cardName && (
                     <p className="ma-auth-error">{fieldErrors.cardName}</p>
@@ -605,7 +605,7 @@ export default function PaymentScreen() {
                 </div>
               </div>
             ) : (
-              <div className="p-5 rounded-[16px] border border-[#D5DCE6] bg-white space-y-2">
+              <div className="p-5 rounded-[16px] border border-line-strong-alt2 bg-surface space-y-2">
                 <label className="ma-auth-label">UPI ID / VPA *</label>
                 <input
                   type="text"
@@ -617,7 +617,7 @@ export default function PaymentScreen() {
                     }
                   }}
                   placeholder="yourname@okhdfcbank"
-                  className={`ma-auth-input font-mono tabular-nums ${fieldErrors.upiId ? "!border-rose-400" : ""}`}
+                  className={`ma-auth-input font-mono tabular-nums ${fieldErrors.upiId ? "!border-accent-rose-400" : ""}`}
                 />
                 {fieldErrors.upiId && (
                   <p className="ma-auth-error">{fieldErrors.upiId}</p>
@@ -625,15 +625,15 @@ export default function PaymentScreen() {
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-[12px] text-[#475569] px-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="flex items-center gap-2 text-[12px] text-fg-tertiary-alt2 px-1">
+              <ShieldCheck className="w-4 h-4 text-success-fg-600 shrink-0" />
               <span>256-bit bank-grade encryption · Instant workspace activation</span>
             </div>
           </div>
 
           {paymentError && (
-            <div className="p-3 rounded-[12px] bg-rose-50 border border-rose-200 text-rose-700 text-[13px] font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+            <div className="p-3 rounded-[12px] bg-accent-rose-50 border border-accent-rose-200 text-accent-rose-fg-700 text-[13px] font-medium flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-accent-rose-fg-500" />
               <span>{paymentError}</span>
             </div>
           )}

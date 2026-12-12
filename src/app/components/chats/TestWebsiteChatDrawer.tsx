@@ -254,22 +254,22 @@ export default function TestWebsiteChatDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={onClose} />
+      <div className="fixed inset-0 bg-scrim/30 backdrop-blur-xs" onClick={onClose} />
 
       {/* Side Overlay Container */}
-      <div className="relative w-[480px] max-w-full h-full bg-slate-100 flex flex-col border-l border-gray-200 shadow-2xl z-10">
+      <div data-drawer-panel className="relative w-[480px] max-w-full h-full bg-surface-muted flex flex-col border-l border-line-alt shadow-2xl z-10">
         {/* Drawer Header Bar */}
-        <div className="px-4 py-3 bg-white border-b border-gray-200 flex items-center justify-between shadow-2xs">
+        <div className="px-4 py-3 bg-surface border-b border-line-alt flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-600" />
-            <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+            <Sparkles className="w-4 h-4 text-accent-purple-fg-600" />
+            <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
               Website Bot Simulator
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg"
+            className="p-1 text-fg-subtle-alt hover:text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg"
           >
             <X className="w-4 h-4" />
           </button>
@@ -277,21 +277,21 @@ export default function TestWebsiteChatDrawer({
 
         {/* Realistic Website Chat Widget */}
         <div className="flex-1 p-4 overflow-y-auto flex flex-col justify-center">
-          <div className="w-full bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden flex flex-col h-[640px] max-h-full">
+          <div className="w-full bg-surface rounded-2xl border border-line-alt shadow-xl overflow-hidden flex flex-col h-[640px] max-h-full">
             {/* Widget Top Header */}
             <div
-              className="p-4 flex items-center justify-between text-white shadow-xs"
+              className="p-4 flex items-center justify-between text-fg-on-emphasis shadow-xs"
               style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5" }}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">
-                  <Bot className="w-5 h-5 text-white" />
+                <div className="w-9 h-9 rounded-full bg-fg-on-emphasis/20 flex items-center justify-center font-bold text-sm">
+                  <Bot className="w-5 h-5 text-fg-on-emphasis" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold leading-tight" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     {widgetConfig.botName || "MantraAssist Support"}
                   </h4>
-                  <span className="text-[10px] text-white/80">Online · Powered by MantraAssist</span>
+                  <span className="text-[10px] text-fg-on-emphasis/80">Online · Powered by MantraAssist</span>
                 </div>
               </div>
 
@@ -299,7 +299,7 @@ export default function TestWebsiteChatDrawer({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-2 py-1 bg-white/20 hover:bg-white/30 text-white rounded-lg text-[10px] font-semibold flex items-center gap-1 transition-colors"
+                  className="px-2 py-1 bg-fg-on-emphasis/20 hover:bg-fg-on-emphasis/30 text-fg-on-emphasis rounded-lg text-[10px] font-semibold flex items-center gap-1 transition-colors"
                 >
                   <RefreshCw className="w-3 h-3" /> Reset
                 </button>
@@ -307,25 +307,25 @@ export default function TestWebsiteChatDrawer({
             </div>
 
             {/* Widget Body */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50/50">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3.5 bg-surface-subtle/50">
               {step === "inbound" && (
                 <>
                   {/* Step 1: Show initial bot prompt before user sends message */}
                   <div className="flex items-start gap-2">
                     <div
-                      className="w-6 h-6 rounded-full text-white flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
+                      className="w-6 h-6 rounded-full text-fg-on-emphasis flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
                       style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5" }}
                     >
                       <Bot className="w-3.5 h-3.5" />
                     </div>
                     <div
-                      className="p-3 rounded-2xl rounded-tl-xs text-xs bg-white text-gray-800 border border-gray-200/80 shadow-2xs max-w-[85%]"
+                      className="p-3 rounded-2xl rounded-tl-xs text-xs bg-surface text-fg-soft-alt2 border border-line-alt/80 shadow-2xs max-w-[85%]"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {widgetConfig.welcomeMessage || "Hello! Welcome to Mantra Health. How can we assist you today?"}
                     </div>
                   </div>
-                  <div className="text-center py-6 text-xs text-gray-400 font-medium">
+                  <div className="text-center py-6 text-xs text-fg-subtle-alt font-medium">
                     Send any message below to trigger greeting & intake form.
                   </div>
                 </>
@@ -336,13 +336,13 @@ export default function TestWebsiteChatDrawer({
                   {/* Bot Welcome Bubble */}
                   <div className="flex items-start gap-2">
                     <div
-                      className="w-6 h-6 rounded-full text-white flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
+                      className="w-6 h-6 rounded-full text-fg-on-emphasis flex items-center justify-center text-[10px] flex-shrink-0 mt-0.5"
                       style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5" }}
                     >
                       <Bot className="w-3.5 h-3.5" />
                     </div>
                     <div
-                      className="p-3 rounded-2xl rounded-tl-xs text-xs bg-white text-gray-800 border border-gray-200/80 shadow-2xs max-w-[85%]"
+                      className="p-3 rounded-2xl rounded-tl-xs text-xs bg-surface text-fg-soft-alt2 border border-line-alt/80 shadow-2xs max-w-[85%]"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {widgetConfig.welcomeMessage || "Hello! Welcome to Mantra Health. How can we assist you today?"}
@@ -352,7 +352,7 @@ export default function TestWebsiteChatDrawer({
                   {/* Visitor Inbound Message Bubble */}
                   <div className="flex justify-end">
                     <div
-                      className="p-3 rounded-2xl rounded-tr-xs text-xs text-white max-w-[85%] shadow-2xs"
+                      className="p-3 rounded-2xl rounded-tr-xs text-xs text-fg-on-emphasis max-w-[85%] shadow-2xs"
                       style={{
                         backgroundColor: widgetConfig.themeColor || "#1E88E5",
                         fontFamily: "Outfit, sans-serif",
@@ -363,18 +363,18 @@ export default function TestWebsiteChatDrawer({
                   </div>
 
                   {/* Empty Intake Form embedded inside Widget Bubble */}
-                  <form onSubmit={handleStartSimulation} className="p-4 bg-white rounded-2xl border border-gray-200 shadow-sm space-y-3">
-                    <div className="flex items-center justify-between border-b border-gray-100 pb-2">
-                      <span className="text-xs font-bold text-gray-900 flex items-center gap-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                        <User className="w-3.5 h-3.5 text-purple-600" /> Complete form to start:
+                  <form onSubmit={handleStartSimulation} className="p-4 bg-surface rounded-2xl border border-line-alt shadow-sm space-y-3">
+                    <div className="flex items-center justify-between border-b border-line-subtle-alt pb-2">
+                      <span className="text-xs font-bold text-fg-alt flex items-center gap-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <User className="w-3.5 h-3.5 text-accent-purple-fg-600" /> Complete form to start:
                       </span>
-                      <span className="text-[10px] text-purple-600 bg-purple-50 font-semibold px-2 py-0.5 rounded-full border border-purple-100">
+                      <span className="text-[10px] text-accent-purple-fg-600 bg-accent-purple-50 font-semibold px-2 py-0.5 rounded-full border border-accent-purple-100">
                         Pre-Chat Intake
                       </span>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <label className="block text-[11px] font-semibold text-fg-secondary-alt mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Full Name *
                       </label>
                       <input
@@ -382,7 +382,7 @@ export default function TestWebsiteChatDrawer({
                         value={visitorName}
                         onChange={(e) => setVisitorName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="w-full text-xs border border-gray-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500"
+                        className="w-full text-xs border border-line-alt rounded-lg p-2 bg-surface focus:ring-2 focus:ring-accent-purple-500"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                         required
                       />
@@ -390,7 +390,7 @@ export default function TestWebsiteChatDrawer({
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[11px] font-semibold text-gray-700 mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <label className="block text-[11px] font-semibold text-fg-secondary-alt mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Email Address
                         </label>
                         <input
@@ -398,13 +398,13 @@ export default function TestWebsiteChatDrawer({
                           value={visitorEmail}
                           onChange={(e) => setVisitorEmail(e.target.value)}
                           placeholder="email@example.com"
-                          className="w-full text-xs border border-gray-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500"
+                          className="w-full text-xs border border-line-alt rounded-lg p-2 bg-surface focus:ring-2 focus:ring-accent-purple-500"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-gray-700 mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <label className="block text-[11px] font-semibold text-fg-secondary-alt mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Phone Number
                         </label>
                         <input
@@ -412,14 +412,14 @@ export default function TestWebsiteChatDrawer({
                           value={visitorPhone}
                           onChange={(e) => setVisitorPhone(e.target.value)}
                           placeholder="+1 (555) 000-0000"
-                          className="w-full text-xs border border-gray-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500"
+                          className="w-full text-xs border border-line-alt rounded-lg p-2 bg-surface focus:ring-2 focus:ring-accent-purple-500"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-700 mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <label className="block text-[11px] font-semibold text-fg-secondary-alt mb-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Requirement / Service Needed *
                       </label>
                       {requirementOptions.length > 0 ? (
@@ -433,7 +433,7 @@ export default function TestWebsiteChatDrawer({
                               setSelectedProcessId(matchedReq.processId);
                             }
                           }}
-                          className="w-full text-xs border border-gray-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500 font-medium"
+                          className="w-full text-xs border border-line-alt rounded-lg p-2 bg-surface focus:ring-2 focus:ring-accent-purple-500 font-medium"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {requirementOptions.map((req) => (
@@ -446,7 +446,7 @@ export default function TestWebsiteChatDrawer({
                         <select
                           value={selectedProcessId}
                           onChange={(e) => setSelectedProcessId(e.target.value)}
-                          className="w-full text-xs border border-gray-200 rounded-lg p-2 bg-white focus:ring-2 focus:ring-purple-500 font-medium"
+                          className="w-full text-xs border border-line-alt rounded-lg p-2 bg-surface focus:ring-2 focus:ring-accent-purple-500 font-medium"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {processes.map((p) => (
@@ -460,7 +460,7 @@ export default function TestWebsiteChatDrawer({
 
                     <button
                       type="submit"
-                      className="w-full py-2.5 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
+                      className="w-full py-2.5 text-fg-on-emphasis font-semibold text-xs rounded-xl flex items-center justify-center gap-2 shadow-xs transition-opacity hover:opacity-90 cursor-pointer"
                       style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5", fontFamily: "Outfit, sans-serif" }}
                     >
                       <Send className="w-3.5 h-3.5" /> Start Website Chat
@@ -473,9 +473,9 @@ export default function TestWebsiteChatDrawer({
                 /* Live Interactive Chat Stream */
                 <div className="space-y-3">
                   {/* Visitor Context Badge */}
-                  <div className="p-2 bg-purple-50/70 border border-purple-100 rounded-xl flex items-center justify-between text-[11px]">
-                    <span className="font-semibold text-purple-900 truncate">Visitor: {visitorName}</span>
-                    <span className="text-purple-700 font-medium shrink-0">
+                  <div className="p-2 bg-accent-purple-50/70 border border-accent-purple-100 rounded-xl flex items-center justify-between text-[11px]">
+                    <span className="font-semibold text-accent-purple-fg-900 truncate">Visitor: {visitorName}</span>
+                    <span className="text-accent-purple-fg-700 font-medium shrink-0">
                       {targetProcessName}{currentStage?.name ? ` · ${currentStage.name}` : ""}
                     </span>
                   </div>
@@ -488,8 +488,8 @@ export default function TestWebsiteChatDrawer({
                       <div
                         className={`p-3 rounded-2xl text-xs max-w-[85%] space-y-1 ${
                           turn.role === "contact"
-                            ? "text-white rounded-br-xs shadow-2xs"
-                            : "bg-white text-gray-800 rounded-bl-xs border border-gray-200/80 shadow-2xs"
+                            ? "text-fg-on-emphasis rounded-br-xs shadow-2xs"
+                            : "bg-surface text-fg-soft-alt2 rounded-bl-xs border border-line-alt/80 shadow-2xs"
                         }`}
                         style={{
                           backgroundColor: turn.role === "contact" ? widgetConfig.themeColor || "#1E88E5" : undefined,
@@ -497,13 +497,13 @@ export default function TestWebsiteChatDrawer({
                         }}
                       >
                         {turn.matchedReason && (
-                          <div className="text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 mb-1 inline-block">
+                          <div className="text-[10px] font-semibold text-accent-purple-fg-700 bg-accent-purple-50 px-2 py-0.5 rounded border border-accent-purple-200 mb-1 inline-block">
                             Triggered: {turn.matchedReason}
                           </div>
                         )}
 
                         {turn.header?.text && (
-                          <div className="font-bold text-[11px] pb-1 border-b border-gray-200">
+                          <div className="font-bold text-[11px] pb-1 border-b border-line-alt">
                             {turn.header.text}
                           </div>
                         )}
@@ -511,7 +511,7 @@ export default function TestWebsiteChatDrawer({
                         <p className="whitespace-pre-wrap">{turn.text}</p>
 
                         {turn.footerText && (
-                          <p className="text-[10px] text-gray-400 pt-1 border-t border-gray-100">
+                          <p className="text-[10px] text-fg-subtle-alt pt-1 border-t border-line-subtle-alt">
                             {turn.footerText}
                           </p>
                         )}
@@ -521,7 +521,7 @@ export default function TestWebsiteChatDrawer({
                             {turn.buttons.map((b, bi) => (
                               <span
                                 key={bi}
-                                className="px-2 py-0.5 bg-white border border-gray-200 text-purple-700 rounded-full text-[10px] font-semibold shadow-2xs"
+                                className="px-2 py-0.5 bg-surface border border-line-alt text-accent-purple-fg-700 rounded-full text-[10px] font-semibold shadow-2xs"
                               >
                                 {b.label}
                               </span>
@@ -537,18 +537,18 @@ export default function TestWebsiteChatDrawer({
 
             {/* Widget Input Footer */}
             {step === "inbound" && (
-              <form onSubmit={handleSendInitialInbound} className="p-3 bg-white border-t border-gray-200 flex gap-2">
+              <form onSubmit={handleSendInitialInbound} className="p-3 bg-surface border-t border-line-alt flex gap-2">
                 <input
                   type="text"
                   value={inboundMsg}
                   onChange={(e) => setInboundMsg(e.target.value)}
                   placeholder="Type any message to start..."
-                  className="flex-1 text-xs border border-gray-200 rounded-xl p-2.5 focus:ring-2 focus:ring-purple-500"
+                  className="flex-1 text-xs border border-line-alt rounded-xl p-2.5 focus:ring-2 focus:ring-accent-purple-500"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2.5 text-white rounded-xl font-semibold text-xs transition-opacity hover:opacity-90 flex items-center justify-center cursor-pointer"
+                  className="px-3.5 py-2.5 text-fg-on-emphasis rounded-xl font-semibold text-xs transition-opacity hover:opacity-90 flex items-center justify-center cursor-pointer"
                   style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5" }}
                 >
                   <Send className="w-3.5 h-3.5" />
@@ -557,18 +557,18 @@ export default function TestWebsiteChatDrawer({
             )}
 
             {step === "chat" && (
-              <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-gray-200 flex gap-2">
+              <form onSubmit={handleSendMessage} className="p-3 bg-surface border-t border-line-alt flex gap-2">
                 <input
                   type="text"
                   value={inputMsg}
                   onChange={(e) => setInputMsg(e.target.value)}
                   placeholder="Type message as visitor..."
-                  className="flex-1 text-xs border border-gray-200 rounded-xl p-2.5 focus:ring-2 focus:ring-purple-500"
+                  className="flex-1 text-xs border border-line-alt rounded-xl p-2.5 focus:ring-2 focus:ring-accent-purple-500"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2.5 text-white rounded-xl font-semibold text-xs transition-opacity hover:opacity-90 flex items-center justify-center cursor-pointer"
+                  className="px-3.5 py-2.5 text-fg-on-emphasis rounded-xl font-semibold text-xs transition-opacity hover:opacity-90 flex items-center justify-center cursor-pointer"
                   style={{ backgroundColor: widgetConfig.themeColor || "#1E88E5" }}
                 >
                   <Send className="w-3.5 h-3.5" />

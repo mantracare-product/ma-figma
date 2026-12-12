@@ -843,7 +843,7 @@ export default function PatientBookingScreen() {
       {/* ── Page Header (Matches media_1792996748102.png) ── */}
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-base font-semibold text-slate-900">Visits</h1>
+          <h1 className="text-base font-semibold text-fg">Visits</h1>
         </div>
 
         <button
@@ -853,21 +853,21 @@ export default function PatientBookingScreen() {
             setWeekOffset(0);
             setShowBookingModal(true);
           }}
-          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-semibold text-xs shadow-md shadow-slate-900/10 transition-all cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis font-semibold text-xs shadow-md shadow-emphasis/10 transition-all cursor-pointer active:scale-95"
         >
           <span>+ Book appointment</span>
         </button>
       </div>
 
       {/* ── Tab Switcher: Upcoming vs Past (Matches media_1792996748102.png) ── */}
-      <div className="flex items-center gap-6 border-b border-slate-100">
+      <div className="flex items-center gap-6 border-b border-line-subtle">
         <button
           type="button"
           onClick={() => setActiveTab("upcoming")}
           className={`pb-2.5 text-xs font-medium transition-colors cursor-pointer border-b-2 -mb-px ${
             activeTab === "upcoming"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-primary-600 text-primary-fg-600 font-semibold"
+              : "border-transparent text-fg-muted hover:text-fg-soft"
           }`}
         >
           Upcoming
@@ -877,8 +877,8 @@ export default function PatientBookingScreen() {
           onClick={() => setActiveTab("past")}
           className={`pb-2.5 text-xs font-medium transition-colors cursor-pointer border-b-2 -mb-px ${
             activeTab === "past"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ? "border-primary-600 text-primary-fg-600 font-semibold"
+              : "border-transparent text-fg-muted hover:text-fg-soft"
           }`}
         >
           Past
@@ -887,12 +887,12 @@ export default function PatientBookingScreen() {
 
       {/* ── Appointment List / Empty State (Matches media_1792996748102.png) ── */}
       {displayAppts.length === 0 ? (
-        <div className="py-20 px-8 text-center bg-white rounded-3xl border border-slate-300/80 flex flex-col items-center justify-center space-y-2 select-none">
-          <Calendar className="w-12 h-12 text-slate-300 stroke-[1.25] mb-2" />
-          <h3 className="text-base font-semibold text-slate-900">
+        <div className="py-20 px-8 text-center bg-surface rounded-3xl border border-line-strong/80 flex flex-col items-center justify-center space-y-2 select-none">
+          <Calendar className="w-12 h-12 text-fg-faint stroke-[1.25] mb-2" />
+          <h3 className="text-base font-semibold text-fg">
             No appointments
           </h3>
-          <p className="text-xs text-slate-400 font-normal">
+          <p className="text-xs text-fg-subtle font-normal">
             You don't have any upcoming visits at the moment.
           </p>
         </div>
@@ -913,23 +913,23 @@ export default function PatientBookingScreen() {
             return (
               <div
                 key={appt.id}
-                className="p-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all space-y-3"
+                className="p-5 bg-surface rounded-3xl border border-line/80 shadow-xs hover:border-line-strong transition-all space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       {isOnline ? (
-                        <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200/80 inline-flex items-center gap-1">
+                        <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full border border-line/80 inline-flex items-center gap-1">
                           <Video className="w-2.5 h-2.5" />
                           Online
                         </span>
                       ) : (
-                        <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200/80">
+                        <span className="text-[10px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full border border-line/80">
                           In-Clinic
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {appt.title || "Clinical Appointment"}
                     </h3>
                   </div>
@@ -937,10 +937,10 @@ export default function PatientBookingScreen() {
                   <span
                     className={`text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 ${
                       appt.status === "completed"
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                        ? "bg-success-50 text-success-fg-700 border-success-200"
                         : appt.status === "cancelled" || appt.status === "no-show"
-                        ? "bg-rose-50 text-rose-700 border-rose-200"
-                        : "bg-blue-50 text-blue-700 border-blue-200"
+                        ? "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200"
+                        : "bg-primary-50 text-primary-fg-700 border-primary-200"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -948,47 +948,47 @@ export default function PatientBookingScreen() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-line-subtle text-xs text-fg-tertiary" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="font-semibold text-slate-800">{appt.date}</span>
-                    <span className="text-slate-400">·</span>
-                    <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Calendar className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                    <span className="font-semibold text-fg-soft">{appt.date}</span>
+                    <span className="text-fg-subtle">·</span>
+                    <Clock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                     <span>{appt.time}</span>
                   </div>
 
                   {appt.employeeName && (
                     <div className="flex items-center gap-2">
-                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span>Physician: <strong className="text-slate-800">{appt.employeeName}</strong></span>
+                      <User className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                      <span>Physician: <strong className="text-fg-soft">{appt.employeeName}</strong></span>
                     </div>
                   )}
 
                   {isOnline ? (
                     <>
                       <div className="flex items-center gap-2">
-                        <Video className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <Video className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                         <span>Virtual Teleconsultation ({providerLabel})</span>
                       </div>
                       {appt.meetingPasscode && !payLock.isLocked && (
                         <div className="flex items-center gap-2">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>Passcode: <strong className="font-mono text-slate-800">{appt.meetingPasscode}</strong></span>
+                          <ShieldCheck className="w-3.5 h-3.5 text-success-fg-600 shrink-0" />
+                          <span>Passcode: <strong className="font-mono text-fg-soft">{appt.meetingPasscode}</strong></span>
                         </div>
                       )}
                     </>
                   ) : (
                     <>
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                         <span>{appt.location || "California Branch"}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <Building2 className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                        <Building2 className="w-3.5 h-3.5 text-primary-fg-500 shrink-0" />
                         <span>
                           Room:{" "}
-                          <strong className="text-blue-700 font-bold">
+                          <strong className="text-primary-fg-700 font-bold">
                             {appt.roomNumber ? `Room ${appt.roomNumber}` : roomAllocated ? `Room ${roomAllocated.roomNumber} (${roomAllocated.name})` : "General Station"}
                           </strong>
                         </span>
@@ -1000,12 +1000,12 @@ export default function PatientBookingScreen() {
                 {/* Online Teleconsultation Join OR Payment Lock CTA */}
                 {isOnline && appt.status !== "cancelled" && appt.status !== "completed" && (
                   payLock.isLocked ? (
-                    <div className="p-3 rounded-2xl bg-amber-50/90 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                      <div className="flex items-start gap-2 text-amber-900">
-                        <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-2xl bg-warning-50/90 border border-warning-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                      <div className="flex items-start gap-2 text-warning-fg-900">
+                        <Lock className="w-4 h-4 text-warning-fg-600 shrink-0 mt-0.5" />
                         <div>
                           <p className="font-bold">Payment Required to Unlock Video Call</p>
-                          <p className="text-[11px] text-amber-700 mt-0.5">
+                          <p className="text-[11px] text-warning-fg-700 mt-0.5">
                             Settle {payLock.currency}{payLock.amountDue.toFixed(2)} to reveal your {providerLabel} join button.
                           </p>
                         </div>
@@ -1019,17 +1019,17 @@ export default function PatientBookingScreen() {
                               : "/patient/pay"
                           )
                         }
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-bold shrink-0 cursor-pointer transition-colors"
                       >
                         <CreditCard className="w-3.5 h-3.5" />
                         <span>Pay {payLock.currency}{payLock.amountDue.toFixed(2)} &amp; Unlock</span>
                       </button>
                     </div>
                   ) : appt.meetingUrl ? (
-                    <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="p-3 rounded-2xl bg-primary-50/70 border border-primary-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900">Ready for Teleconsultation</p>
-                        <p className="text-[11px] text-slate-600 truncate font-mono">{appt.meetingUrl}</p>
+                        <p className="text-xs font-bold text-fg">Ready for Teleconsultation</p>
+                        <p className="text-[11px] text-fg-tertiary truncate font-mono">{appt.meetingUrl}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <button
@@ -1038,7 +1038,7 @@ export default function PatientBookingScreen() {
                             navigator.clipboard?.writeText(appt.meetingUrl!);
                             toast.success("Video call link copied");
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white border border-blue-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-surface border border-primary-200 text-fg-secondary hover:bg-surface-subtle text-xs font-semibold cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>Copy</span>
@@ -1047,7 +1047,7 @@ export default function PatientBookingScreen() {
                           href={appt.meetingUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition-colors"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors"
                         >
                           <Video className="w-3.5 h-3.5" />
                           <span>Join Video Call</span>
@@ -1059,10 +1059,10 @@ export default function PatientBookingScreen() {
                 )}
 
                 {!isOnline && roomAllocated?.direction && (
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-                    <Navigation className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                  <div className="p-2.5 rounded-xl bg-surface-subtle border border-line-subtle flex items-start gap-2 text-xs text-fg-tertiary">
+                    <Navigation className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong className="text-slate-700">Walking Guidance:</strong> {roomAllocated.direction}
+                      <strong className="text-fg-secondary">Walking Guidance:</strong> {roomAllocated.direction}
                     </span>
                   </div>
                 )}
@@ -1075,7 +1075,7 @@ export default function PatientBookingScreen() {
       {/* ── Book Appointment Modal (2-Step Flow) ── */}
       {showBookingModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-2xs animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-2xs animate-in fade-in duration-150"
           onClick={() => {
             setShowBookingModal(false);
             setOpenDropdown(null);
@@ -1083,7 +1083,7 @@ export default function PatientBookingScreen() {
           }}
         >
           <div
-            className="relative w-full max-w-[460px] bg-white rounded-3xl shadow-2xl border border-slate-100 p-7 space-y-5 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-150"
+            className="relative w-full max-w-[460px] bg-surface rounded-3xl shadow-2xl border border-line-subtle p-7 space-y-5 max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-150"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Invisible overlay when dropdown is open to close on outside click */}
@@ -1100,10 +1100,10 @@ export default function PatientBookingScreen() {
                 {/* Modal Header */}
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
-                    <h3 className="text-xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-xl font-bold text-fg tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Book Appointment
                     </h3>
-                    <p className="text-[13px] text-slate-500 font-normal">
+                    <p className="text-[13px] text-fg-muted font-normal">
                       Select consultation service and physician
                     </p>
                   </div>
@@ -1114,7 +1114,7 @@ export default function PatientBookingScreen() {
                       setOpenDropdown(null);
                       setBookingStep(1);
                     }}
-                    className="p-1 -mr-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="p-1 -mr-1 rounded-xl text-fg-subtle hover:text-fg-tertiary hover:bg-surface-subtle transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -1123,16 +1123,16 @@ export default function PatientBookingScreen() {
                 <div className="space-y-4 pt-1">
                   {/* 1. Service Dropdown */}
                   <div className="space-y-1.5 relative">
-                    <label className="text-[13px] font-semibold text-slate-700 block">
+                    <label className="text-[13px] font-semibold text-fg-secondary block">
                       Service
                     </label>
                     <button
                       type="button"
                       onClick={() => setOpenDropdown((prev) => (prev === "service" ? null : "service"))}
-                      className={`w-full h-12 px-4 bg-white border rounded-2xl text-sm font-medium text-slate-800 flex items-center justify-between transition-all cursor-pointer ${
+                      className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
                         openDropdown === "service"
-                          ? "border-blue-500 ring-2 ring-blue-500/10 shadow-xs"
-                          : "border-slate-200 hover:border-slate-300 shadow-2xs"
+                          ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                          : "border-line hover:border-line-strong shadow-2xs"
                       }`}
                     >
                       <span className="truncate flex items-center gap-2">
@@ -1142,22 +1142,22 @@ export default function PatientBookingScreen() {
                             : "Select a service"}
                         </span>
                         {isSelectedServicePrepaid && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary-fg-700 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200 shrink-0">
                             <CreditCard className="w-2.5 h-2.5" />
                             Prepaid
                           </span>
                         )}
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                           openDropdown === "service" ? "rotate-180" : ""
                         }`}
                       />
                     </button>
 
                     {isSelectedServicePrepaid && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-blue-50/70 border border-blue-200/60 text-xs text-blue-900 animate-in fade-in">
-                        <CreditCard className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-primary-50/70 border border-primary-200/60 text-xs text-primary-fg-900 animate-in fade-in">
+                        <CreditCard className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                         <span>
                           <strong>Prepaid Booking Required:</strong> An upfront fee of <strong>${totalPrepaidDue.toFixed(2)}</strong> {selectedServiceObj?.prepaidDepositType === 'deposit' ? '(Deposit)' : ''} will be collected to secure your appointment slot.
                         </span>
@@ -1165,7 +1165,7 @@ export default function PatientBookingScreen() {
                     )}
 
                     {openDropdown === "service" && (
-                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-white border border-slate-100 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
                         {services.map((srv) => {
                           const isSelected = String(srv.id) === String(selectedServiceId);
                           return (
@@ -1178,13 +1178,13 @@ export default function PatientBookingScreen() {
                               }}
                               className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#f0f6ff] text-slate-900 font-semibold"
-                                  : "text-slate-700 hover:bg-slate-50 font-normal"
+                                  ? "bg-primary-50 text-fg font-semibold"
+                                  : "text-fg-secondary hover:bg-surface-subtle font-normal"
                               }`}
                             >
                               <div className="flex items-center min-w-0">
                                 {isSelected ? (
-                                  <Check className="w-4 h-4 text-blue-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                  <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
                                 ) : (
                                   <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
                                 )}
@@ -1193,7 +1193,7 @@ export default function PatientBookingScreen() {
                                 </span>
                               </div>
                               {srv.isPrepaid && (
-                                <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 shrink-0">
+                                <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-bold text-primary-fg-700 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200 shrink-0">
                                   <CreditCard className="w-2.5 h-2.5" />
                                   Prepaid
                                 </span>
@@ -1207,30 +1207,30 @@ export default function PatientBookingScreen() {
 
                   {/* 2. Attending Physician Dropdown (Matches Reference 1:1) */}
                   <div className="space-y-1.5 relative">
-                    <label className="text-[13px] font-semibold text-slate-700 block">
+                    <label className="text-[13px] font-semibold text-fg-secondary block">
                       Attending Physician
                     </label>
                     <button
                       type="button"
                       onClick={() => setOpenDropdown((prev) => (prev === "physician" ? null : "physician"))}
-                      className={`w-full h-12 px-4 bg-white border rounded-2xl text-sm font-medium text-slate-800 flex items-center justify-between transition-all cursor-pointer ${
+                      className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
                         openDropdown === "physician"
-                          ? "border-blue-500 ring-2 ring-blue-500/10 shadow-xs"
-                          : "border-slate-200 hover:border-slate-300 shadow-2xs"
+                          ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                          : "border-line hover:border-line-strong shadow-2xs"
                       }`}
                     >
                       <span className="truncate">
                         {selectedDoctorObj ? selectedDoctorObj.name : "Any Available Clinician"}
                       </span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                        className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                           openDropdown === "physician" ? "rotate-180" : ""
                         }`}
                       />
                     </button>
 
                     {openDropdown === "physician" && (
-                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-white border border-slate-100 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
+                      <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
                         {/* Any Available Clinician Option */}
                         <button
                           type="button"
@@ -1240,12 +1240,12 @@ export default function PatientBookingScreen() {
                           }}
                           className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
                             !selectedDoctorId
-                              ? "bg-[#f0f6ff] text-slate-900 font-semibold"
-                              : "text-slate-700 hover:bg-slate-50 font-normal"
+                              ? "bg-primary-50 text-fg font-semibold"
+                              : "text-fg-secondary hover:bg-surface-subtle font-normal"
                           }`}
                         >
                           {!selectedDoctorId ? (
-                            <Check className="w-4 h-4 text-blue-600 stroke-[2.5] shrink-0 mr-2.5" />
+                            <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
                           ) : (
                             <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
                           )}
@@ -1265,12 +1265,12 @@ export default function PatientBookingScreen() {
                               }}
                               className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center cursor-pointer ${
                                 isSelected
-                                  ? "bg-[#f0f6ff] text-slate-900 font-semibold"
-                                  : "text-slate-700 hover:bg-slate-50 font-normal"
+                                  ? "bg-primary-50 text-fg font-semibold"
+                                  : "text-fg-secondary hover:bg-surface-subtle font-normal"
                               }`}
                             >
                               {isSelected ? (
-                                <Check className="w-4 h-4 text-blue-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
                               ) : (
                                 <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
                               )}
@@ -1285,23 +1285,23 @@ export default function PatientBookingScreen() {
                   {/* 3. Consultation Mode & Location Dropdown (if multiple locations exist) */}
                   {availableLocations.length > 1 && (
                     <div className="space-y-1.5 relative">
-                      <label className="text-[13px] font-semibold text-slate-700 block">
+                      <label className="text-[13px] font-semibold text-fg-secondary block">
                         Consultation Mode &amp; Location
                       </label>
                       <button
                         type="button"
                         onClick={() => setOpenDropdown((prev) => (prev === "location" ? null : "location"))}
-                        className={`w-full h-12 px-4 bg-white border rounded-2xl text-sm font-medium text-slate-800 flex items-center justify-between transition-all cursor-pointer ${
+                        className={`w-full h-12 px-4 bg-surface border rounded-2xl text-sm font-medium text-fg-soft flex items-center justify-between transition-all cursor-pointer ${
                           openDropdown === "location"
-                            ? "border-blue-500 ring-2 ring-blue-500/10 shadow-xs"
-                            : "border-slate-200 hover:border-slate-300 shadow-2xs"
+                            ? "border-primary-500 ring-2 ring-primary-500/10 shadow-xs"
+                            : "border-line hover:border-line-strong shadow-2xs"
                         }`}
                       >
                         <span className="truncate flex items-center gap-2">
                           {isSelectedLocationOnline ? (
-                            <Video className="w-4 h-4 text-blue-600 shrink-0" />
+                            <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
                           ) : (
-                            <Building2 className="w-4 h-4 text-slate-500 shrink-0" />
+                            <Building2 className="w-4 h-4 text-fg-muted shrink-0" />
                           )}
                           <span>
                             {isSelectedLocationOnline
@@ -1310,14 +1310,14 @@ export default function PatientBookingScreen() {
                           </span>
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                          className={`w-4 h-4 text-fg-subtle transition-transform duration-200 ${
                             openDropdown === "location" ? "rotate-180" : ""
                           }`}
                         />
                       </button>
 
                       {openDropdown === "location" && (
-                        <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-white border border-slate-100 rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
+                        <div className="absolute top-full left-0 right-0 mt-2 z-40 bg-surface border border-line-subtle rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.1)] p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-60 overflow-y-auto">
                           {availableLocations.map((loc) => {
                             const isSelected = loc.name.toLowerCase() === selectedLocation.toLowerCase();
                             const locOnline = loc.type === "online" || loc.name.toLowerCase() === "online";
@@ -1331,13 +1331,13 @@ export default function PatientBookingScreen() {
                                 }}
                                 className={`w-full px-3.5 py-2.5 rounded-xl text-left text-sm transition-all flex items-center justify-between cursor-pointer ${
                                   isSelected
-                                    ? "bg-[#f0f6ff] text-slate-900 font-semibold"
-                                    : "text-slate-700 hover:bg-slate-50 font-normal"
+                                    ? "bg-primary-50 text-fg font-semibold"
+                                    : "text-fg-secondary hover:bg-surface-subtle font-normal"
                                 }`}
                               >
                                 <div className="flex items-center min-w-0">
                                   {isSelected ? (
-                                    <Check className="w-4 h-4 text-blue-600 stroke-[2.5] shrink-0 mr-2.5" />
+                                    <Check className="w-4 h-4 text-primary-fg-600 stroke-[2.5] shrink-0 mr-2.5" />
                                   ) : (
                                     <span className="w-4 h-4 shrink-0 mr-2.5 invisible" />
                                   )}
@@ -1346,7 +1346,7 @@ export default function PatientBookingScreen() {
                                   </span>
                                 </div>
                                 {locOnline && (
-                                  <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded shrink-0">
+                                  <span className="text-[10px] font-bold text-primary-fg-600 bg-primary-50 px-2 py-0.5 rounded shrink-0">
                                     Video
                                   </span>
                                 )}
@@ -1357,8 +1357,8 @@ export default function PatientBookingScreen() {
                       )}
 
                       {isSelectedLocationOnline && (
-                        <p className="text-[11px] text-slate-500 flex items-center gap-1.5 px-1 pt-0.5">
-                          <Video className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <p className="text-[11px] text-fg-muted flex items-center gap-1.5 px-1 pt-0.5">
+                          <Video className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                           <span>
                             Your {getMeetingProviderLabel(selectedServiceObj?.defaultVideoProvider)} link will appear in Visits once confirmed{isSelectedServicePrepaid ? " & paid" : ""}.
                           </span>
@@ -1375,7 +1375,7 @@ export default function PatientBookingScreen() {
                         setOpenDropdown(null);
                         setBookingStep(2);
                       }}
-                      className="w-full py-3.5 px-6 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                      className="w-full py-3.5 px-6 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                     >
                       <span>Continue to Date & Time</span>
                       <ChevronRight className="w-4 h-4 stroke-[2.5]" />
@@ -1392,16 +1392,16 @@ export default function PatientBookingScreen() {
                     <button
                       type="button"
                       onClick={() => setBookingStep(1)}
-                      className="p-1.5 -ml-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                      className="p-1.5 -ml-1.5 rounded-xl text-fg-muted hover:text-fg-soft hover:bg-surface-muted transition-colors cursor-pointer"
                       title="Back to Service & Physician"
                     >
                       <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
                     </button>
                     <div className="space-y-0.5">
-                      <h3 className="text-xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-xl font-bold text-fg tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Select Date & Time
                       </h3>
-                      <p className="text-[13px] text-slate-500 font-normal">
+                      <p className="text-[13px] text-fg-muted font-normal">
                         Pick consultation slot & confirm appointment
                       </p>
                     </div>
@@ -1413,22 +1413,22 @@ export default function PatientBookingScreen() {
                       setOpenDropdown(null);
                       setBookingStep(1);
                     }}
-                    className="p-1 -mr-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="p-1 -mr-1 rounded-xl text-fg-subtle hover:text-fg-tertiary hover:bg-surface-subtle transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Selected Service & Physician Summary Badge */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-surface-subtle border border-line-subtle text-xs">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="font-semibold text-slate-800 truncate">{selectedServiceObj?.name}</span>
-                    <span className="text-slate-300">•</span>
-                    <span className="text-blue-600 font-medium truncate">
+                    <span className="font-semibold text-fg-soft truncate">{selectedServiceObj?.name}</span>
+                    <span className="text-fg-faint">•</span>
+                    <span className="text-primary-fg-600 font-medium truncate">
                       {selectedDoctorObj ? selectedDoctorObj.name : "Any Available Clinician"}
                     </span>
                     {isSelectedServicePrepaid && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 shrink-0">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-100 text-primary-fg-800 border border-primary-200 shrink-0">
                         <CreditCard className="w-2.5 h-2.5" />
                         ${totalPrepaidDue.toFixed(2)} Prepaid
                       </span>
@@ -1437,7 +1437,7 @@ export default function PatientBookingScreen() {
                   <button
                     type="button"
                     onClick={() => setBookingStep(1)}
-                    className="text-blue-600 hover:text-blue-700 font-semibold cursor-pointer shrink-0 ml-2 text-xs hover:underline"
+                    className="text-primary-fg-600 hover:text-primary-fg-700 font-semibold cursor-pointer shrink-0 ml-2 text-xs hover:underline"
                   >
                     Change
                   </button>
@@ -1445,7 +1445,7 @@ export default function PatientBookingScreen() {
 
                 {/* Date Selection */}
                 <div className="space-y-1.5">
-                  <label className="text-[13px] font-semibold text-slate-700 block">
+                  <label className="text-[13px] font-semibold text-fg-secondary block">
                     Select Date
                   </label>
                   <div className="flex items-center justify-between gap-1">
@@ -1453,7 +1453,7 @@ export default function PatientBookingScreen() {
                       type="button"
                       disabled={weekOffset === 0}
                       onClick={() => setWeekOffset((prev) => Math.max(0, prev - 1))}
-                      className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-xl text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -1469,22 +1469,22 @@ export default function PatientBookingScreen() {
                             onClick={() => setDate(day.fullDateStr)}
                             className={`py-2 px-1 rounded-2xl flex flex-col items-center justify-center transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-[#1e293b] text-white shadow-sm scale-[1.02]"
+                                ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-sm scale-[1.02]"
                                 : day.isPast
-                                ? "text-slate-300 opacity-40 cursor-not-allowed"
-                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"
+                                ? "text-fg-faint opacity-40 cursor-not-allowed"
+                                : "text-fg-tertiary hover:bg-surface-muted hover:text-fg border border-transparent"
                             }`}
                           >
-                            <span className={`text-[10px] font-medium leading-none ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                            <span className={`text-[10px] font-medium leading-none ${isSelected ? "text-fg-faint" : "text-fg-subtle"}`}>
                               {day.dayOfWeek}
                             </span>
                             <span
-                              className={`text-sm font-bold my-1 leading-none ${isSelected ? "text-white" : "text-slate-800"}`}
+                              className={`text-sm font-bold my-1 leading-none ${isSelected ? "text-fg-on-emphasis" : "text-fg-soft"}`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               {day.dayNum}
                             </span>
-                            <span className={`text-[9px] font-medium leading-none ${isSelected ? "text-slate-300" : "text-slate-400"}`}>
+                            <span className={`text-[9px] font-medium leading-none ${isSelected ? "text-fg-faint" : "text-fg-subtle"}`}>
                               {day.monthStr}
                             </span>
                           </button>
@@ -1495,7 +1495,7 @@ export default function PatientBookingScreen() {
                     <button
                       type="button"
                       onClick={() => setWeekOffset((prev) => prev + 1)}
-                      className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                      className="p-1.5 rounded-xl text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer shrink-0"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -1505,11 +1505,11 @@ export default function PatientBookingScreen() {
                 {/* Available Time Slots with Shift Differentiation Badge */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-[13px] font-semibold text-slate-700">
+                    <label className="text-[13px] font-semibold text-fg-secondary">
                       Available Time
                     </label>
                     {selectedDoctorObj ? (
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span className="text-[11px] font-medium text-fg-muted">
                         {(selectedDoctorObj.name?.toLowerCase().includes("akshita") || String(selectedDoctorObj.id) === "2")
                           ? "Morning Shift (9:00 AM – 1:00 PM)"
                           : (selectedDoctorObj.name?.toLowerCase().includes("alice") || String(selectedDoctorObj.id) === "3")
@@ -1517,25 +1517,25 @@ export default function PatientBookingScreen() {
                           : "Scheduled Hours"}
                       </span>
                     ) : (
-                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                      <span className="text-[11px] font-medium text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
                         Combined Slots (All Clinicians)
                       </span>
                     )}
                   </div>
 
                   {slotNotice || availableSlotsForPatient.length === 0 ? (
-                    <div className="py-4 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-center space-y-1">
-                      <p className="text-xs font-semibold text-slate-700">
+                    <div className="py-4 px-4 bg-surface-subtle border border-line rounded-2xl text-center space-y-1">
+                      <p className="text-xs font-semibold text-fg-secondary">
                         {selectedDoctorObj ? `No open slots for ${selectedDoctorObj.name} on this date` : "No open slots on this date"}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-fg-muted">
                         {slotNotice || "Please select another date or switch to Any Available Clinician."}
                       </p>
                       {selectedDoctorId && (
                         <button
                           type="button"
                           onClick={() => setSelectedDoctorId("")}
-                          className="text-xs font-bold text-blue-600 hover:underline cursor-pointer pt-1 inline-block"
+                          className="text-xs font-bold text-primary-fg-600 hover:underline cursor-pointer pt-1 inline-block"
                         >
                           Switch to Any Available Clinician
                         </button>
@@ -1552,8 +1552,8 @@ export default function PatientBookingScreen() {
                             onClick={() => setSelectedTime(slot.label12)}
                             className={`py-2 px-2 rounded-xl text-xs font-medium transition-all text-center flex items-center justify-center cursor-pointer border ${
                               isSelected
-                                ? "bg-[#1e293b] text-white font-bold border-[#1e293b] shadow-xs"
-                                : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"
+                                ? "bg-emphasis-soft-alt3 text-fg-on-emphasis font-bold border-emphasis-soft-alt3 shadow-xs"
+                                : "bg-surface hover:bg-surface-subtle text-fg-secondary border-line hover:border-line-strong"
                             }`}
                           >
                             <span>{slot.label12}</span>
@@ -1571,7 +1571,7 @@ export default function PatientBookingScreen() {
                       type="button"
                       disabled={availableSlotsForPatient.length === 0}
                       onClick={() => setBookingStep(3)}
-                      className="w-full py-3.5 px-6 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
+                      className="w-full py-3.5 px-6 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
                     >
                       <CreditCard className="w-4 h-4 stroke-[2.5]" />
                       <span>Proceed to Payment (${totalPrepaidDue.toFixed(2)})</span>
@@ -1581,7 +1581,7 @@ export default function PatientBookingScreen() {
                     <button
                       type="submit"
                       disabled={isSubmitting || availableSlotsForPatient.length === 0}
-                      className="w-full py-3.5 px-6 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
+                      className="w-full py-3.5 px-6 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
                     >
                       <Check className="w-4 h-4 stroke-[2.5]" />
                       <span>{isSubmitting ? "Confirming..." : "Confirm Booking"}</span>
@@ -1598,16 +1598,16 @@ export default function PatientBookingScreen() {
                     <button
                       type="button"
                       onClick={() => setBookingStep(2)}
-                      className="p-1.5 -ml-1.5 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                      className="p-1.5 -ml-1.5 rounded-xl text-fg-muted hover:text-fg-soft hover:bg-surface-muted transition-colors cursor-pointer"
                       title="Back to Date & Time"
                     >
                       <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
                     </button>
                     <div className="space-y-0.5">
-                      <h3 className="text-xl font-bold text-slate-900 tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-xl font-bold text-fg tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Confirm & Pay
                       </h3>
-                      <p className="text-[13px] text-slate-500 font-normal">
+                      <p className="text-[13px] text-fg-muted font-normal">
                         Complete upfront payment to secure your appointment
                       </p>
                     </div>
@@ -1619,67 +1619,67 @@ export default function PatientBookingScreen() {
                       setOpenDropdown(null);
                       setBookingStep(1);
                     }}
-                    className="p-1 -mr-1 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="p-1 -mr-1 rounded-xl text-fg-subtle hover:text-fg-tertiary hover:bg-surface-subtle transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Booking Order Summary Card */}
-                <div className="p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 space-y-3">
+                <div className="p-4 bg-surface-subtle/80 rounded-2xl border border-line/80 space-y-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h4 className="text-xs font-bold text-fg uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Appointment Details
                       </h4>
-                      <p className="text-sm font-bold text-slate-800 mt-1">
+                      <p className="text-sm font-bold text-fg-soft mt-1">
                         {selectedServiceObj?.name}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-fg-muted">
                         {selectedDoctorObj ? selectedDoctorObj.name : "Any Available Clinician"} · {selectedLocation}
                       </p>
                     </div>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-primary-100 text-primary-fg-800 border border-primary-200">
                       {selectedServiceObj?.slotDuration || selectedServiceObj?.duration || 30} mins
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-3 pt-2 border-t border-slate-200/60 text-xs text-slate-600">
+                  <div className="flex items-center gap-3 pt-2 border-t border-line/60 text-xs text-fg-tertiary">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                      <span className="font-semibold text-slate-800">{date}</span>
+                      <Calendar className="w-3.5 h-3.5 text-primary-fg-600" />
+                      <span className="font-semibold text-fg-soft">{date}</span>
                     </div>
-                    <span className="text-slate-300">•</span>
+                    <span className="text-fg-faint">•</span>
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-blue-600" />
-                      <span className="font-semibold text-slate-800">{selectedTime}</span>
+                      <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
+                      <span className="font-semibold text-fg-soft">{selectedTime}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Payment Summary Breakdown */}
-                <div className="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-slate-600">
+                <div className="p-3.5 bg-surface rounded-2xl border border-line space-y-2 text-xs">
+                  <div className="flex items-center justify-between text-fg-tertiary">
                     <span>
                       {selectedServiceObj?.prepaidDepositType === "deposit" ? "Booking Deposit" : "Service Fee"}
                     </span>
-                    <span className="font-semibold text-slate-900">${prepaidAmount.toFixed(2)}</span>
+                    <span className="font-semibold text-fg">${prepaidAmount.toFixed(2)}</span>
                   </div>
                   {taxAmount > 0 && (
-                    <div className="flex items-center justify-between text-slate-600">
+                    <div className="flex items-center justify-between text-fg-tertiary">
                       <span>Estimated Tax ({selectedServiceObj?.tax}%)</span>
-                      <span className="font-semibold text-slate-900">${taxAmount.toFixed(2)}</span>
+                      <span className="font-semibold text-fg">${taxAmount.toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-sm font-bold text-slate-900">
+                  <div className="flex items-center justify-between pt-2 border-t border-line-subtle text-sm font-bold text-fg">
                     <span>Total Due Now</span>
-                    <span className="text-blue-600 text-base font-extrabold">${totalPrepaidDue.toFixed(2)}</span>
+                    <span className="text-primary-fg-600 text-base font-extrabold">${totalPrepaidDue.toFixed(2)}</span>
                   </div>
                 </div>
 
                 {/* Payment Method Selector */}
                 <div className="space-y-2">
-                  <label className="text-[13px] font-semibold text-slate-700 block">
+                  <label className="text-[13px] font-semibold text-fg-secondary block">
                     Select Payment Method
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -1688,18 +1688,18 @@ export default function PatientBookingScreen() {
                       onClick={() => setPaymentMethod("card")}
                       className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                         paymentMethod === "card"
-                          ? "bg-blue-50/60 border-blue-500 ring-2 ring-blue-500/10 text-slate-900"
-                          : "bg-white border-slate-200 hover:border-slate-300 text-slate-600"
+                          ? "bg-primary-50/60 border-primary-500 ring-2 ring-primary-500/10 text-fg"
+                          : "bg-surface border-line hover:border-line-strong text-fg-tertiary"
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        paymentMethod === "card" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
+                        paymentMethod === "card" ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface-muted text-fg-muted"
                       }`}>
                         <CreditCard className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs font-bold block" style={{ fontFamily: "Outfit, sans-serif" }}>Card / Wallet</span>
-                        <span className="text-[10px] text-slate-500 block">Instant pay</span>
+                        <span className="text-[10px] text-fg-muted block">Instant pay</span>
                       </div>
                     </button>
 
@@ -1708,75 +1708,75 @@ export default function PatientBookingScreen() {
                       onClick={() => setPaymentMethod("qr")}
                       className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                         paymentMethod === "qr"
-                          ? "bg-blue-50/60 border-blue-500 ring-2 ring-blue-500/10 text-slate-900"
-                          : "bg-white border-slate-200 hover:border-slate-300 text-slate-600"
+                          ? "bg-primary-50/60 border-primary-500 ring-2 ring-primary-500/10 text-fg"
+                          : "bg-surface border-line hover:border-line-strong text-fg-tertiary"
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        paymentMethod === "qr" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
+                        paymentMethod === "qr" ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface-muted text-fg-muted"
                       }`}>
                         <QrCode className="w-4 h-4" />
                       </div>
                       <div>
                         <span className="text-xs font-bold block" style={{ fontFamily: "Outfit, sans-serif" }}>Touchless QR</span>
-                        <span className="text-[10px] text-slate-500 block">Scan with app</span>
+                        <span className="text-[10px] text-fg-muted block">Scan with app</span>
                       </div>
                     </button>
                   </div>
 
                   {paymentMethod === "card" ? (
-                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2.5 animate-in fade-in duration-150">
+                    <div className="p-3.5 bg-surface-subtle rounded-2xl border border-line space-y-2.5 animate-in fade-in duration-150">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-600">Card Number</label>
+                        <label className="text-[11px] font-semibold text-fg-tertiary">Card Number</label>
                         <input
                           type="text"
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium text-slate-800 outline-none focus:border-blue-500"
+                          className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-mono font-medium text-fg-soft outline-none focus:border-primary-500"
                           placeholder="•••• •••• •••• 4242"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-slate-600">Expires</label>
+                          <label className="text-[11px] font-semibold text-fg-tertiary">Expires</label>
                           <input
                             type="text"
                             value={cardExp}
                             onChange={(e) => setCardExp(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium text-slate-800 outline-none focus:border-blue-500"
+                            className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-mono font-medium text-fg-soft outline-none focus:border-primary-500"
                             placeholder="MM/YY"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[11px] font-semibold text-slate-600">CVC</label>
+                          <label className="text-[11px] font-semibold text-fg-tertiary">CVC</label>
                           <input
                             type="text"
                             value={cardCvc}
                             onChange={(e) => setCardCvc(e.target.value)}
-                            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono font-medium text-slate-800 outline-none focus:border-blue-500"
+                            className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-mono font-medium text-fg-soft outline-none focus:border-primary-500"
                             placeholder="123"
                           />
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col items-center justify-center space-y-2 animate-in fade-in duration-150 text-center">
+                    <div className="p-4 bg-surface-subtle rounded-2xl border border-line flex flex-col items-center justify-center space-y-2 animate-in fade-in duration-150 text-center">
                       {qrCodeDataUrl ? (
-                        <img src={qrCodeDataUrl} alt="Payment QR Code" className="w-32 h-32 rounded-xl border border-white shadow-xs" />
+                        <img src={qrCodeDataUrl} alt="Payment QR Code" className="w-32 h-32 rounded-xl border border-line-surface shadow-xs" />
                       ) : (
-                        <div className="w-32 h-32 bg-slate-200 rounded-xl flex items-center justify-center">
-                          <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
+                        <div className="w-32 h-32 bg-surface-strong rounded-xl flex items-center justify-center">
+                          <Loader2 className="w-6 h-6 text-fg-subtle animate-spin" />
                         </div>
                       )}
-                      <span className="text-xs font-bold text-slate-800">Scan to pay ${totalPrepaidDue.toFixed(2)}</span>
-                      <span className="text-[10px] text-slate-500">Supports UPI, Google Pay, Apple Pay & Bank Apps</span>
+                      <span className="text-xs font-bold text-fg-soft">Scan to pay ${totalPrepaidDue.toFixed(2)}</span>
+                      <span className="text-[10px] text-fg-muted">Supports UPI, Google Pay, Apple Pay & Bank Apps</span>
                     </div>
                   )}
                 </div>
 
                 {/* Security info */}
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-fg-muted">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success-fg-600" />
                   <span>256-bit encrypted checkout · Instant confirmation</span>
                 </div>
 
@@ -1785,7 +1785,7 @@ export default function PatientBookingScreen() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-full bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
+                    className="w-full py-3.5 px-6 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]"
                   >
                     {isSubmitting ? (
                       <>

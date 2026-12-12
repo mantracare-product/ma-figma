@@ -269,7 +269,7 @@ export default function UserManagement() {
       header: "Role",
       align: "center",
       render: (user) => (
-        <span className="text-xs font-semibold px-2 py-0.5 rounded-none bg-slate-100 text-slate-700">
+        <span className="text-xs font-semibold px-2 py-0.5 rounded-none bg-surface-muted text-fg-secondary">
           {user.role}
         </span>
       ),
@@ -317,7 +317,7 @@ export default function UserManagement() {
               checked={user.status === "Active"}
               onChange={() => handleToggleStatus(user)}
             />
-            <div className="w-8 h-4 bg-[#E5E7EB] peer-focus:ring-1 peer-focus:ring-primary rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:border after:rounded-none after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary"></div>
+            <div className="w-8 h-4 bg-surface-strong-alt peer-focus:ring-1 peer-focus:ring-primary rounded-none peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-surface after:border after:rounded-none after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary"></div>
           </label>
           <span className={`text-xs font-medium ${
             user.status === "Active" ? "text-success" : "text-muted-foreground"
@@ -498,7 +498,7 @@ export default function UserManagement() {
             </div>
 
             {/* User Status Section */}
-            <div className="p-4 bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl">
+            <div className="p-4 bg-surface-subtle border border-line-alt rounded-xl">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
@@ -532,7 +532,7 @@ export default function UserManagement() {
                       })
                     }
                   />
-                  <div className="w-11 h-6 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-switch-background after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                  <div className="w-11 h-6 bg-switch-background peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-switch-background after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                 </label>
               </div>
             </div>

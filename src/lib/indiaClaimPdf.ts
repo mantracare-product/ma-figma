@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import type { Claim } from "./claimsStore";
+import { fmtDate } from "./dateFmt";
 import { claimDocSlots } from "./claimRaise";
 
 /**
@@ -12,13 +13,10 @@ const GREY: [number, number, number] = [100, 116, 139];
 const INK: [number, number, number] = [15, 23, 42];
 const BLUE: [number, number, number] = [20, 86, 240];
 const rupees = (n: number) => "Rs " + (Number(n) || 0).toLocaleString("en-IN");
-const dateText = (s?: string) => {
-  if (!s) return "";
-  const d = new Date(s);
-  return isNaN(d.getTime()) ? s : `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-};
+const dateText = (s?: string) => (s ? fmtDate(s) : "");
 
-export function exportIndiaClaimPdf(claim: Claim) {
+/** The one-page claim summary as a jsPDF document. */
+export function buildIndiaClaimDoc(claim: Claim) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -130,5 +128,9 @@ export function exportIndiaClaimPdf(claim: Claim) {
     y += 14;
   }
 
-  doc.save(`${claim.claimNumber}_claim_summary.pdf`);
+  return doc;
+}
+
+export function exportIndiaClaimPdf(claim: Claim) {
+  buildIndiaClaimDoc(claim).save(`${claim.claimNumber}_claim_summary.pdf`);
 }

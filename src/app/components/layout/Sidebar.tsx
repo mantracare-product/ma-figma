@@ -9,10 +9,11 @@
  * - Flat SETTINGS hierarchy: all 9 settings pages listed directly under single SETTINGS heading.
  */
 
+import { OPEN_APPEARANCE_EVENT } from "../../../theme/events";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
-import {
+import { Palette,
   ChevronDown,
   ChevronUp,
   ChevronRight,
@@ -58,6 +59,7 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useOrganization } from "../../context/OrganizationContext";
 import { useSidebar } from "../../context/SidebarContext";
+import { useIsDesktopNav } from "../../../hooks/useMediaQuery";
 import { useSidebarMenu, doesProcOrWfMatch } from "../../context/SidebarMenuContext";
 import { getSidebarIcon } from "./ConfigureMenuModal";
 import AddToSidebarModal from "./AddToSidebarModal";
@@ -128,7 +130,7 @@ function SidebarPortalTooltip({
       {isVisible &&
         createPortal(
           <div
-            className="fixed -translate-y-1/2 px-2.5 py-1.5 bg-[#0F172A] text-white text-[11px] font-medium rounded-lg shadow-2xl pointer-events-none flex items-center gap-1.5 border border-slate-700/60 whitespace-nowrap animate-in fade-in zoom-in-95 duration-100"
+            className="fixed -translate-y-1/2 px-2.5 py-1.5 bg-emphasis text-fg-on-emphasis text-[11px] font-medium rounded-lg shadow-2xl pointer-events-none flex items-center gap-1.5 border border-emphasis-muted/60 whitespace-nowrap animate-in fade-in zoom-in-95 duration-100"
             style={{
               top: `${coords.top}px`,
               left: `${coords.left}px`,
@@ -137,12 +139,12 @@ function SidebarPortalTooltip({
           >
             <span>{text}</span>
             {badge && (
-              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400">
+              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-success-500/20 text-success-fg-400">
                 {badge}
               </span>
             )}
             {/* Left arrow pointing towards icon */}
-            <div className="absolute right-full top-1/2 -translate-y-1/2 w-0 h-0 border-y-4 border-y-transparent border-r-4 border-r-[#0F172A]" />
+            <div className="absolute right-full top-1/2 -translate-y-1/2 w-0 h-0 border-y-4 border-y-transparent border-r-4 border-r-emphasis" />
           </div>,
           document.body
         )}
@@ -202,7 +204,7 @@ function CollapsedOrgSwitcher({
           ref={triggerRef}
           type="button"
           onClick={toggleOpen}
-          className="w-10 h-10 rounded-xl bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shadow-2xs hover:ring-2 hover:ring-[#1456f0]/30 transition-all cursor-pointer"
+          className="w-10 h-10 rounded-xl bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shadow-2xs hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer"
         >
           {activeOrganization?.name ? activeOrganization.name.charAt(0).toUpperCase() : "D"}
         </button>
@@ -212,14 +214,14 @@ function CollapsedOrgSwitcher({
         createPortal(
           <div
             ref={menuRef}
-            className="fixed w-56 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-2xl p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed w-56 bg-surface/95 backdrop-blur-xl border border-line-alt/90 rounded-2xl shadow-2xl p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150"
             style={{
               top: `${coords.top}px`,
               left: `${coords.left}px`,
               zIndex: 999999,
             }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2.5 py-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle-alt px-2.5 py-1">
               Organizations
             </p>
             {organizations.map((org) => {
@@ -233,25 +235,25 @@ function CollapsedOrgSwitcher({
                     toast.success(`Switched to ${org.name}`);
                   }}
                   className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isCurrent
-                      ? "bg-blue-50 text-[#1456f0]"
-                      : "text-gray-700 hover:bg-gray-50"
+                      ? "bg-primary-50 text-brand-fg"
+                      : "text-fg-secondary-alt hover:bg-surface-subtle"
                     }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <div className="w-5 h-5 rounded-md bg-[#1E293B] text-white flex items-center justify-center text-[10px] font-bold">
+                    <div className="w-5 h-5 rounded-md bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center text-[10px] font-bold">
                       {org.name.charAt(0).toUpperCase()}
                     </div>
                     <span className="truncate">{org.name}</span>
                   </div>
-                  {isCurrent && <Check className="w-3.5 h-3.5 text-[#1456f0]" />}
+                  {isCurrent && <Check className="w-3.5 h-3.5 text-brand-fg" />}
                 </button>
               );
             })}
-            <div className="border-t border-gray-100 pt-1">
+            <div className="border-t border-line-subtle-alt pt-1">
               <Link
                 to="/settings/organization"
                 onClick={() => setIsOpen(false)}
-                className="w-full flex items-center gap-2 p-2 text-xs font-medium text-gray-600 hover:text-[#1456f0] hover:bg-blue-50/50 rounded-xl transition-colors"
+                className="w-full flex items-center gap-2 p-2 text-xs font-medium text-fg-tertiary-alt hover:text-brand-fg hover:bg-primary-50/50 rounded-xl transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Manage Organizations</span>
@@ -312,13 +314,13 @@ function CollapsedUserMenu({
   }, [isOpen]);
 
   return (
-    <div className="shrink-0 p-3 border-t border-gray-100 bg-[#FAFAFA] flex justify-center">
+    <div className="shrink-0 p-3 border-t border-line-subtle-alt bg-canvas flex justify-center">
       <SidebarPortalTooltip text={user?.name || "Admin User"}>
         <button
           ref={triggerRef}
           type="button"
           onClick={toggleOpen}
-          className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-xs shadow-2xs hover:ring-2 hover:ring-[#1456f0]/30 transition-all cursor-pointer"
+          className="w-10 h-10 rounded-full bg-gradient-to-tr from-emphasis-soft-alt3 to-emphasis-muted-alt4 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shadow-2xs hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer"
         >
           {user?.name
             ? user.name
@@ -335,7 +337,7 @@ function CollapsedUserMenu({
         createPortal(
           <div
             ref={menuRef}
-            className="fixed w-52 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-2xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150"
+            className="fixed w-52 bg-surface/95 backdrop-blur-xl border border-line-alt/90 rounded-2xl shadow-2xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150"
             style={{
               bottom: `${coords.bottom}px`,
               left: `${coords.left}px`,
@@ -348,10 +350,22 @@ function CollapsedUserMenu({
                 setIsOpen(false);
                 window.dispatchEvent(new CustomEvent(OPEN_USER_PROFILE_DRAWER_EVENT));
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-[#1456f0] hover:bg-blue-50/60 transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
             >
-              <User className="w-4 h-4 text-gray-500" />
+              <User className="w-4 h-4 text-fg-muted-alt" />
               <span>Profile</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                window.dispatchEvent(new CustomEvent(OPEN_APPEARANCE_EVENT));
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
+            >
+              <Palette className="w-4 h-4 text-fg-muted-alt" />
+              <span>Appearance</span>
             </button>
 
             <button
@@ -360,22 +374,22 @@ function CollapsedUserMenu({
                 setIsOpen(false);
                 onOpenConfigure();
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
             >
-              <SlidersHorizontal className="w-4 h-4 text-gray-500" />
+              <SlidersHorizontal className="w-4 h-4 text-fg-muted-alt" />
               <span>Configure menu</span>
             </button>
 
-            <div className="border-t border-gray-100 pt-1">
+            <div className="border-t border-line-subtle-alt pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setIsOpen(false);
                   onSignOut();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer"
               >
-                <LogOut className="w-4 h-4 text-red-500" />
+                <LogOut className="w-4 h-4 text-danger-fg-500" />
                 <span>Log out</span>
               </button>
             </div>
@@ -391,7 +405,10 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { organizations, activeOrganization, setActiveOrganization } = useOrganization();
-  const { collapsed, setCollapsed } = useSidebar();
+  const { collapsed: desktopCollapsed, setCollapsed } = useSidebar();
+  // The drawer below lg is always full width; the icon-only rail is a desktop-only state.
+  const isDesktopNav = useIsDesktopNav();
+  const collapsed = desktopCollapsed && isDesktopNav;
   const {
     config,
     defaultStartPage,
@@ -754,7 +771,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`h-full bg-white border-r border-gray-200/90 flex flex-col shrink-0 select-none transition-[width] duration-300 ease-in-out z-30 relative ${collapsed && !isConfiguring ? "w-[68px] min-w-[68px] max-w-[68px]" : "w-64 min-w-[256px] max-w-[256px]"
+      className={`app-sidebar h-full bg-sidebar-bg border-r border-line-alt/90 flex flex-col shrink-0 select-none transition-[width] duration-300 ease-in-out z-30 relative ${collapsed && !isConfiguring ? "w-[68px] min-w-[68px] max-w-[68px]" : "w-64 min-w-[256px] max-w-[256px]"
         }`}
     >
       {/* Floating Circular Collapse/Expand Toggle Button on the dividing border (hidden during configure mode) */}
@@ -762,14 +779,14 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
-          className="absolute -right-2.5 top-[60px] w-5 h-5 rounded-full bg-white border border-gray-200/90 shadow-xs hover:shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all z-40 cursor-pointer"
+          className="max-lg:hidden absolute -right-2.5 top-[60px] w-5 h-5 rounded-full bg-surface border border-line-alt/90 shadow-xs hover:shadow-sm flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-subtle transition-all z-40 cursor-pointer"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? (
-            <ChevronRight className="w-3 h-3 text-gray-600" />
+            <ChevronRight className="w-3 h-3 text-fg-tertiary-alt" />
           ) : (
-            <ChevronLeft className="w-3 h-3 text-gray-600" />
+            <ChevronLeft className="w-3 h-3 text-fg-tertiary-alt" />
           )}
         </button>
       )}
@@ -789,26 +806,26 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={() => setShowOrgDropdown(!showOrgDropdown)}
-                className="w-full bg-white border border-gray-200/90 hover:border-gray-300 rounded-xl p-2.5 px-3 flex items-center justify-between shadow-2xs transition-all cursor-pointer group"
+                className="w-full bg-surface border border-line-alt/90 hover:border-line-strong-alt rounded-xl p-2.5 px-3 flex items-center justify-between shadow-2xs transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                  <div className="w-7 h-7 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                     {activeOrganization?.name ? activeOrganization.name.charAt(0).toUpperCase() : "D"}
                   </div>
                   <span
-                    className="text-xs font-bold text-gray-900 truncate"
+                    className="text-xs font-bold text-fg-alt truncate"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {activeOrganization?.name || "Demo Mantra"}
                   </span>
                 </div>
-                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 shrink-0" />
+                <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt shrink-0" />
               </button>
 
               {/* Organization Dropdown */}
               {showOrgDropdown && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2.5 py-1">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-surface/95 backdrop-blur-xl border border-line-alt/90 rounded-2xl shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle-alt px-2.5 py-1">
                     Organizations
                   </p>
                   {organizations.map((org) => {
@@ -822,25 +839,25 @@ export default function Sidebar() {
                           toast.success(`Switched to ${org.name}`);
                         }}
                         className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isCurrent
-                            ? "bg-blue-50 text-[#1456f0]"
-                            : "text-gray-700 hover:bg-gray-50"
+                            ? "bg-primary-50 text-brand-fg"
+                            : "text-fg-secondary-alt hover:bg-surface-subtle"
                           }`}
                       >
                         <div className="flex items-center gap-2 truncate">
-                          <div className="w-5 h-5 rounded-md bg-[#1E293B] text-white flex items-center justify-center text-[10px] font-bold">
+                          <div className="w-5 h-5 rounded-md bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center text-[10px] font-bold">
                             {org.name.charAt(0).toUpperCase()}
                           </div>
                           <span className="truncate">{org.name}</span>
                         </div>
-                        {isCurrent && <Check className="w-3.5 h-3.5 text-[#1456f0]" />}
+                        {isCurrent && <Check className="w-3.5 h-3.5 text-brand-fg" />}
                       </button>
                     );
                   })}
-                  <div className="border-t border-gray-100 pt-1">
+                  <div className="border-t border-line-subtle-alt pt-1">
                     <Link
                       to="/settings/organization"
                       onClick={() => setShowOrgDropdown(false)}
-                      className="w-full flex items-center gap-2 p-2 text-xs font-medium text-gray-600 hover:text-[#1456f0] hover:bg-blue-50/50 rounded-xl transition-colors"
+                      className="w-full flex items-center gap-2 p-2 text-xs font-medium text-fg-tertiary-alt hover:text-brand-fg hover:bg-primary-50/50 rounded-xl transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Manage Organizations</span>
@@ -858,8 +875,8 @@ export default function Sidebar() {
           <div className="flex-1 overflow-y-auto scrollbar-thin-clean px-3 py-3 space-y-4 min-h-0">
             {/* Top Add Section Header / Button */}
             {isAddingSection ? (
-              <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5 animate-in fade-in duration-150">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-blue-800">
+              <div className="p-2.5 bg-primary-50/70 border border-primary-200 rounded-xl space-y-1.5 animate-in fade-in duration-150">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-primary-fg-800">
                   <span>Create New Section</span>
                   <button
                     type="button"
@@ -867,7 +884,7 @@ export default function Sidebar() {
                       setIsAddingSection(false);
                       setNewSectionTitle("");
                     }}
-                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                    className="text-fg-subtle-alt hover:text-fg-tertiary-alt cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -886,13 +903,13 @@ export default function Sidebar() {
                     }}
                     placeholder="e.g. OPERATIONS"
                     autoFocus
-                    className="flex-1 min-w-0 px-2.5 py-1 text-xs bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 uppercase font-semibold text-gray-800 placeholder:normal-case placeholder:font-normal"
+                    className="flex-1 min-w-0 px-2.5 py-1 text-xs bg-surface border border-primary-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary-500 uppercase font-semibold text-fg-soft-alt2 placeholder:normal-case placeholder:font-normal"
                   />
                   <button
                     type="button"
                     onClick={handleConfirmAddSection}
                     disabled={!newSectionTitle.trim()}
-                    className="w-7 h-7 flex items-center justify-center bg-[#1456f0] hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg transition-colors cursor-pointer shrink-0 shadow-2xs"
+                    className="w-7 h-7 flex items-center justify-center bg-brand hover:bg-primary-700 disabled:opacity-50 text-fg-on-emphasis rounded-lg transition-colors cursor-pointer shrink-0 shadow-2xs"
                     title="Add section"
                     aria-label="Add section"
                   >
@@ -905,7 +922,7 @@ export default function Sidebar() {
                 <button
                   type="button"
                   onClick={() => setIsAddingSection(true)}
-                  className="py-1.5 px-2 border border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50/40 rounded-xl text-[11px] font-semibold text-gray-600 hover:text-blue-600 transition-all flex items-center justify-center gap-1 cursor-pointer"
+                  className="py-1.5 px-2 border border-dashed border-line-strong-alt hover:border-primary-400 hover:bg-primary-50/40 rounded-xl text-[11px] font-semibold text-fg-tertiary-alt hover:text-primary-fg-600 transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Section</span>
@@ -913,7 +930,7 @@ export default function Sidebar() {
                 <button
                   type="button"
                   onClick={() => setShowAddToSidebarModal(true)}
-                  className="py-1.5 px-2 border border-dashed border-blue-300 bg-blue-50/30 hover:border-blue-500 hover:bg-blue-50 rounded-xl text-[11px] font-semibold text-[#1456f0] transition-all flex items-center justify-center gap-1 cursor-pointer"
+                  className="py-1.5 px-2 border border-dashed border-primary-300 bg-primary-50/30 hover:border-primary-500 hover:bg-primary-50 rounded-xl text-[11px] font-semibold text-brand-fg transition-all flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Item</span>
@@ -929,7 +946,7 @@ export default function Sidebar() {
               return (
                 <div key={section.id} className="space-y-1.5 group/sec">
                   {/* Section Title Row (Interactive: Rename + Reposition) */}
-                  <div className="px-1 flex items-center justify-between text-[11px] font-bold text-gray-700 uppercase tracking-wider">
+                  <div className="px-1 flex items-center justify-between text-[11px] font-bold text-fg-secondary-alt uppercase tracking-wider">
                     {isEditingThisSection ? (
                       <div className="flex items-center gap-1 flex-1 mr-1">
                         <input
@@ -941,12 +958,12 @@ export default function Sidebar() {
                             if (e.key === "Escape") setEditingSectionId(null);
                           }}
                           autoFocus
-                          className="flex-1 px-1.5 py-0.5 text-xs bg-white border border-blue-400 rounded focus:outline-none uppercase font-bold text-gray-900"
+                          className="flex-1 px-1.5 py-0.5 text-xs bg-surface border border-primary-400 rounded focus:outline-none uppercase font-bold text-fg-alt"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveSectionTitle(section.id)}
-                          className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                          className="p-1 text-success-fg-600 hover:bg-success-50 rounded cursor-pointer"
                           title="Save section title"
                         >
                           <Check className="w-3 h-3" />
@@ -954,7 +971,7 @@ export default function Sidebar() {
                         <button
                           type="button"
                           onClick={() => setEditingSectionId(null)}
-                          className="p-1 text-gray-400 hover:bg-gray-100 rounded cursor-pointer"
+                          className="p-1 text-fg-subtle-alt hover:bg-surface-muted-alt rounded cursor-pointer"
                           title="Cancel"
                         >
                           <X className="w-3 h-3" />
@@ -969,7 +986,7 @@ export default function Sidebar() {
                             setEditingSectionId(section.id);
                             setEditingSectionTitle(section.title);
                           }}
-                          className="opacity-0 group-hover/sec:opacity-100 p-0.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded transition-opacity cursor-pointer"
+                          className="opacity-0 group-hover/sec:opacity-100 p-0.5 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt rounded transition-opacity cursor-pointer"
                           title="Rename section"
                         >
                           <Pencil className="w-2.5 h-2.5" />
@@ -984,8 +1001,8 @@ export default function Sidebar() {
                         onClick={() => reorderSections(secIdx, secIdx - 1)}
                         disabled={isFirstSec}
                         className={`p-1 rounded transition-colors ${isFirstSec
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            ? "text-fg-faint-alt cursor-not-allowed"
+                            : "text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt cursor-pointer"
                           }`}
                         title="Move section up"
                       >
@@ -996,8 +1013,8 @@ export default function Sidebar() {
                         onClick={() => reorderSections(secIdx, secIdx + 1)}
                         disabled={isLastSec}
                         className={`p-1 rounded transition-colors ${isLastSec
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            ? "text-fg-faint-alt cursor-not-allowed"
+                            : "text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt cursor-pointer"
                           }`}
                         title="Move section down"
                       >
@@ -1010,7 +1027,7 @@ export default function Sidebar() {
                             deleteSection(section.id);
                             toast.success(`Section "${section.title}" deleted`);
                           }}
-                          className="p-1 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                          className="p-1 text-fg-subtle-alt hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded transition-colors cursor-pointer"
                           title="Delete section"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -1021,7 +1038,7 @@ export default function Sidebar() {
 
                   <div className="space-y-1">
                     {section.items.length === 0 ? (
-                      <div className="p-3 border border-dashed border-gray-200 rounded-xl text-center text-xs text-gray-400 bg-gray-50/50">
+                      <div className="p-3 border border-dashed border-line-alt rounded-xl text-center text-xs text-fg-subtle-alt bg-surface-subtle/50">
                         Drag items here
                       </div>
                     ) : (
@@ -1065,25 +1082,25 @@ export default function Sidebar() {
                               }
                             }}
                             className={`flex items-center justify-between p-1.5 px-2 rounded-xl text-xs transition-all border select-none ${isDragging
-                                ? "opacity-30 border-blue-400 bg-blue-50/30 scale-98"
+                                ? "opacity-30 border-primary-400 bg-primary-50/30 scale-98"
                                 : isOver
-                                  ? "border-blue-500 bg-blue-50/60 shadow-xs ring-1 ring-blue-500/20"
+                                  ? "border-primary-500 bg-primary-50/60 shadow-xs ring-1 ring-primary-500/20"
                                   : item.visible
-                                    ? "bg-white border-gray-200 text-gray-800 shadow-2xs hover:border-gray-300"
-                                    : "bg-gray-50/70 border-dashed border-gray-200 text-gray-400 opacity-60"
+                                    ? "bg-surface border-line-alt text-fg-soft-alt2 shadow-2xs hover:border-line-strong-alt"
+                                    : "bg-surface-subtle/70 border-dashed border-line-alt text-fg-subtle-alt opacity-60"
                               }`}
                           >
                             {/* Drag Handle + Icon + Title (or Edit input) */}
                             <div className="flex items-center gap-1.5 min-w-0 flex-1">
                               <div
-                                className="p-1 -ml-0.5 text-gray-400 hover:text-gray-700 cursor-grab active:cursor-grabbing shrink-0 transition-colors"
+                                className="p-1 -ml-0.5 text-fg-subtle-alt hover:text-fg-secondary-alt cursor-grab active:cursor-grabbing shrink-0 transition-colors"
                                 title="Drag to reorder"
                               >
                                 <GripVertical className="w-3.5 h-3.5" />
                               </div>
 
                               <div
-                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${item.visible ? "bg-blue-50 text-[#1456f0]" : "bg-gray-100 text-gray-400"
+                                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${item.visible ? "bg-primary-50 text-brand-fg" : "bg-surface-muted-alt text-fg-subtle-alt"
                                   }`}
                               >
                                 <Icon className="w-3.5 h-3.5" />
@@ -1100,12 +1117,12 @@ export default function Sidebar() {
                                       if (e.key === "Escape") setEditingItemId(null);
                                     }}
                                     autoFocus
-                                    className="flex-1 px-1.5 py-0.5 text-xs bg-white border border-blue-400 rounded focus:outline-none text-gray-900 font-medium"
+                                    className="flex-1 px-1.5 py-0.5 text-xs bg-surface border border-primary-400 rounded focus:outline-none text-fg-alt font-medium"
                                   />
                                   <button
                                     type="button"
                                     onClick={() => handleSaveItemLabel(section.id, item.id)}
-                                    className="p-1 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
+                                    className="p-1 text-success-fg-600 hover:bg-success-50 rounded cursor-pointer"
                                     title="Save page name"
                                   >
                                     <Check className="w-3 h-3" />
@@ -1113,7 +1130,7 @@ export default function Sidebar() {
                                   <button
                                     type="button"
                                     onClick={() => setEditingItemId(null)}
-                                    className="p-1 text-gray-400 hover:bg-gray-100 rounded cursor-pointer"
+                                    className="p-1 text-fg-subtle-alt hover:bg-surface-muted-alt rounded cursor-pointer"
                                     title="Cancel"
                                   >
                                     <X className="w-3 h-3" />
@@ -1121,7 +1138,7 @@ export default function Sidebar() {
                                 </div>
                               ) : (
                                 <span
-                                  className={`truncate text-xs font-medium ${item.visible ? "text-gray-800" : "text-gray-400 line-through"
+                                  className={`truncate text-xs font-medium ${item.visible ? "text-fg-soft-alt2" : "text-fg-subtle-alt line-through"
                                     }`}
                                 >
                                   {item.label}
@@ -1150,8 +1167,8 @@ export default function Sidebar() {
                                   }
                                 }}
                                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${isGearOpen
-                                    ? "bg-gray-200 text-gray-900 shadow-2xs"
-                                    : "text-gray-400 hover:text-gray-700 hover:bg-gray-100"
+                                    ? "bg-surface-strong-alt text-fg-alt shadow-2xs"
+                                    : "text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt"
                                   }`}
                                 title="Menu options"
                               >
@@ -1180,9 +1197,9 @@ export default function Sidebar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${item.label} (opens in a new tab)`}
-                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-muted-alt"
                     >
-                      <Icon className="w-4.5 h-4.5 shrink-0 text-[#64748B]" />
+                      <Icon className="w-4.5 h-4.5 shrink-0 text-fg-muted-alt2" />
                     </a>
                   </SidebarPortalTooltip>
                 );
@@ -1205,11 +1222,11 @@ export default function Sidebar() {
                       }
                     }}
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer relative ${active
-                        ? "bg-[#1E293B] text-white shadow-xs"
-                        : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                        ? "bg-sidebar-item-active-bg text-sidebar-item-active-fg shadow-xs"
+                        : "text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-muted-alt"
                       }`}
                   >
-                    <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? "text-white" : "text-[#64748B]"}`} />
+                    <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? "text-sidebar-item-active-fg" : "text-fg-muted-alt2"}`} />
                   </Link>
                 </SidebarPortalTooltip>
               );
@@ -1220,7 +1237,7 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={() => setCollapsed(false)}
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition-all cursor-pointer group mt-1"
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt transition-all cursor-pointer group mt-1"
                 aria-label="View more"
               >
                 <ChevronDown className="w-4.5 h-4.5 transition-transform group-hover:translate-y-0.5" />
@@ -1239,13 +1256,13 @@ export default function Sidebar() {
                   <button
                     type="button"
                     onClick={() => toggleSection(section.id)}
-                    className="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-bold tracking-wider text-gray-700 hover:text-gray-900 rounded-lg hover:bg-gray-50/80 transition-all cursor-pointer"
+                    className="w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-bold tracking-wider text-fg-secondary-alt hover:text-fg-alt rounded-lg hover:bg-surface-subtle/80 transition-all cursor-pointer"
                   >
                     <span>{section.title}</span>
                     {isExpanded ? (
-                      <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                      <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt" />
                     ) : (
-                      <ChevronRight className="w-3.5 h-3.5 text-gray-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-fg-subtle-alt" />
                     )}
                   </button>
 
@@ -1261,11 +1278,11 @@ export default function Sidebar() {
                               href={item.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
+                              className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-subtle"
                             >
-                              <Icon className="w-4 h-4 shrink-0 text-[#64748B]" />
+                              <Icon className="w-4 h-4 shrink-0 text-fg-muted-alt2" />
                               <span className="truncate flex-1">{item.label}</span>
-                              <ExternalLink className="w-3 h-3 shrink-0 text-[#94A3B8]" aria-hidden="true" />
+                              <ExternalLink className="w-3 h-3 shrink-0 text-fg-subtle-alt4" aria-hidden="true" />
                               <span className="sr-only">(opens in a new tab)</span>
                             </a>
                           );
@@ -1288,17 +1305,17 @@ export default function Sidebar() {
                               }
                             }}
                             className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all ${active
-                                ? "bg-[#1E293B] text-white font-semibold shadow-xs"
-                                : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
+                                ? "bg-sidebar-item-active-bg text-sidebar-item-active-fg font-semibold shadow-xs"
+                                : "text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-subtle"
                               }`}
                           >
                             <Icon
-                              className={`w-4 h-4 shrink-0 ${active ? "text-white" : "text-[#64748B]"
+                              className={`w-4 h-4 shrink-0 ${active ? "text-sidebar-item-active-fg" : "text-fg-muted-alt2"
                                 }`}
                             />
                             <span className="truncate flex-1">{item.label}</span>
                             {item.badge ? (
-                              <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                              <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700">
                                 {item.badge}
                               </span>
                             ) : null}
@@ -1318,7 +1335,7 @@ export default function Sidebar() {
           createPortal(
             <div
               ref={gearMenuRef}
-              className="fixed w-56 bg-white/98 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200/90 p-1.5 z-[999999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100 text-gray-800"
+              className="fixed w-56 bg-surface/98 backdrop-blur-md rounded-2xl shadow-2xl border border-line-alt/90 p-1.5 z-[999999] space-y-0.5 animate-in fade-in zoom-in-95 duration-100 text-fg-soft-alt2"
               style={{
                 top: `${Math.min(openGearItem.coords.top, window.innerHeight - 175)}px`,
                 left: `${Math.min(openGearItem.coords.left, window.innerWidth - 240)}px`,
@@ -1334,13 +1351,13 @@ export default function Sidebar() {
                   );
                   setOpenGearItem(null);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer flex items-center justify-between"
+                className="w-full text-left px-3 py-2 text-xs font-medium text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-subtle rounded-xl transition-colors cursor-pointer flex items-center justify-between"
               >
                 <span>{openGearItem.item.visible ? "Hide from menu" : "Show in menu"}</span>
                 {openGearItem.item.visible ? (
-                  <EyeOff className="w-3.5 h-3.5 text-gray-400" />
+                  <EyeOff className="w-3.5 h-3.5 text-fg-subtle-alt" />
                 ) : (
-                  <Eye className="w-3.5 h-3.5 text-blue-600" />
+                  <Eye className="w-3.5 h-3.5 text-primary-fg-600" />
                 )}
               </button>
 
@@ -1355,13 +1372,13 @@ export default function Sidebar() {
                   );
                   setOpenGearItem(null);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer flex items-center justify-between"
+                className="w-full text-left px-3 py-2 text-xs font-medium text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-subtle rounded-xl transition-colors cursor-pointer flex items-center justify-between"
               >
                 <span>{openGearItem.item.isFeatured ? "Hide while collapsed" : "Show while collapsed"}</span>
                 <Star
                   className={`w-3.5 h-3.5 ${openGearItem.item.isFeatured
-                      ? "fill-amber-400 text-amber-500"
-                      : "text-gray-400"
+                      ? "fill-warning-fg-400 text-warning-fg-500"
+                      : "text-fg-subtle-alt"
                     }`}
                 />
               </button>
@@ -1377,10 +1394,10 @@ export default function Sidebar() {
                   setEditingItemLabel(openGearItem.item.label);
                   setOpenGearItem(null);
                 }}
-                className="w-full text-left px-3 py-2 text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-xl transition-colors cursor-pointer flex items-center justify-between"
+                className="w-full text-left px-3 py-2 text-xs font-medium text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-subtle rounded-xl transition-colors cursor-pointer flex items-center justify-between"
               >
                 <span>Rename page</span>
-                <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                <Pencil className="w-3.5 h-3.5 text-fg-subtle-alt" />
               </button>
             </div>,
             document.body
@@ -1389,7 +1406,7 @@ export default function Sidebar() {
         {/* ── Fixed/Pinned Bottom Controls (Configure controls OR User Dropdown) ── */}
         {isConfiguring ? (
           /* Configuring Sticky Bottom Bar */
-          <div className="p-3 border-t border-gray-200/90 bg-white space-y-2 shrink-0">
+          <div className="p-3 border-t border-line-alt/90 bg-surface space-y-2 shrink-0">
             <ChooseLayoutControl
               entity="sidebar"
               currentPayload={config}
@@ -1414,7 +1431,7 @@ export default function Sidebar() {
                   );
                   toast.success("Sidebar reset to Standard Layout");
                 }}
-                className="px-3 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary-alt hover:text-fg-alt border border-line-alt rounded-xl hover:bg-surface-subtle transition-colors cursor-pointer"
               >
                 Reset
               </button>
@@ -1424,7 +1441,7 @@ export default function Sidebar() {
                   setIsConfiguring(false);
                   toast.success("Sidebar navigation saved");
                 }}
-                className="flex-1 px-4 py-1.5 bg-[#1E293B] hover:bg-black text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 px-4 py-1.5 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Done</span>
@@ -1438,8 +1455,8 @@ export default function Sidebar() {
                 <Link
                   to="/settings/organization"
                   className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer ${location.pathname.startsWith("/settings")
-                      ? "bg-[#1E293B] text-white shadow-xs"
-                      : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-100"
+                      ? "bg-sidebar-item-active-bg text-sidebar-item-active-fg shadow-xs"
+                      : "text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-muted-alt"
                     }`}
                   aria-label="Settings"
                 >
@@ -1457,32 +1474,44 @@ export default function Sidebar() {
         ) : (
           /* Expanded Settings Button (outside profile card) + User Profile Card */
           <>
-            <div className="shrink-0 px-3 pb-2 pt-1 bg-white">
+            <div className="shrink-0 px-3 pb-2 pt-1 bg-surface">
               <Link
                 to="/settings/organization"
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${location.pathname.startsWith("/settings")
-                    ? "bg-[#1E293B] text-white shadow-xs"
-                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                    ? "bg-sidebar-item-active-bg text-sidebar-item-active-fg shadow-xs"
+                    : "text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-muted-alt"
                   }`}
               >
-                <Settings className={`w-4 h-4 shrink-0 ${location.pathname.startsWith("/settings") ? "text-white" : "text-gray-500"}`} />
+                <Settings className={`w-4 h-4 shrink-0 ${location.pathname.startsWith("/settings") ? "text-fg-on-emphasis" : "text-fg-muted-alt"}`} />
                 <span>Settings</span>
               </Link>
             </div>
-            <div className="shrink-0 p-3 border-t border-gray-100 bg-[#FAFAFA] relative" ref={userMenuRef}>
+            <div className="shrink-0 p-3 border-t border-line-subtle-alt bg-canvas relative" ref={userMenuRef}>
               {/* Upward Dropdown Menu */}
               {showUserMenu && (
-                <div className="absolute bottom-full left-3 right-3 mb-2 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <div className="absolute bottom-full left-3 right-3 mb-2 bg-surface/95 backdrop-blur-xl border border-line-alt/90 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
                   <button
                     type="button"
                     onClick={() => {
                       setShowUserMenu(false);
                       window.dispatchEvent(new CustomEvent(OPEN_USER_PROFILE_DRAWER_EVENT));
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-[#1456f0] hover:bg-blue-50/60 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
                   >
-                    <User className="w-4 h-4 text-gray-500" />
+                    <User className="w-4 h-4 text-fg-muted-alt" />
                     <span>Profile</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      window.dispatchEvent(new CustomEvent(OPEN_APPEARANCE_EVENT));
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
+                  >
+                    <Palette className="w-4 h-4 text-fg-muted-alt" />
+                    <span>Appearance</span>
                   </button>
 
                   <button
@@ -1491,22 +1520,22 @@ export default function Sidebar() {
                       setShowUserMenu(false);
                       startConfiguring();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-4 h-4 text-gray-500" />
+                    <SlidersHorizontal className="w-4 h-4 text-fg-muted-alt" />
                     <span>Configure menu</span>
                   </button>
 
-                  <div className="border-t border-gray-100 pt-1">
+                  <div className="border-t border-line-subtle-alt pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         setShowUserMenu(false);
                         handleSignOut();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-red-500" />
+                      <LogOut className="w-4 h-4 text-danger-fg-500" />
                       <span>Log out</span>
                     </button>
                   </div>
@@ -1517,12 +1546,12 @@ export default function Sidebar() {
               <button
                 type="button"
                 onClick={() => setShowUserMenu((v) => !v)}
-                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-gray-100 transition-all cursor-pointer group"
+                className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-surface-muted-alt transition-all cursor-pointer group"
                 aria-expanded={showUserMenu}
                 aria-label="User menu"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs ring-1 ring-black/5">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emphasis-soft-alt3 to-emphasis-muted-alt4 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs ring-1 ring-scrim/5">
                     {user?.name
                       ? user.name
                         .split(" ")
@@ -1534,17 +1563,17 @@ export default function Sidebar() {
                   </div>
                   <div className="flex flex-col text-left min-w-0">
                     <span
-                      className="text-xs font-bold text-gray-900 truncate group-hover:text-black"
+                      className="text-xs font-bold text-fg-alt truncate group-hover:text-black"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {user?.name || "Admin User"}
                     </span>
-                    <span className="text-[11px] text-gray-400 truncate">
+                    <span className="text-[11px] text-fg-subtle-alt truncate">
                       {user?.role || "SystemAdmin"}
                     </span>
                   </div>
                 </div>
-                <ChevronsUpDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 shrink-0" />
+                <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt shrink-0" />
               </button>
             </div>
           </>

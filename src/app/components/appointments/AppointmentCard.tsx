@@ -100,10 +100,10 @@ export default function AppointmentCard({
             width: "24px",
             height: "24px",
             borderRadius: "50%",
-            backgroundColor: "#22C55E",
+            backgroundColor: "var(--accent-green-500-alt)",
           }}
         >
-          <Check className="w-3 h-3" style={{ color: "#FFFFFF" }} />
+          <Check className="w-3 h-3" style={{ color: "var(--fg-on-emphasis)" }} />
         </div>
       );
     }
@@ -137,7 +137,7 @@ export default function AppointmentCard({
   return (
     <div
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--surface)",
         border: "1px solid #E5E7EB",
         borderRadius: "12px",
         padding: "16px",
@@ -156,10 +156,10 @@ export default function AppointmentCard({
                 width: "48px",
                 height: "48px",
                 borderRadius: "50%",
-                backgroundColor: "#E5E7EB",
+                backgroundColor: "var(--surface-strong-alt)",
               }}
             >
-              <User className="w-6 h-6" style={{ color: "#9CA3AF" }} />
+              <User className="w-6 h-6" style={{ color: "var(--fg-subtle-alt3)" }} />
             </div>
             {/* Video / In-Person Modality Avatar Badge */}
             <div
@@ -174,9 +174,9 @@ export default function AppointmentCard({
               }}
             >
               {isOnlineAppointment(appointment) ? (
-                <Video className="w-2.5 h-2.5" style={{ color: "#FFFFFF" }} />
+                <Video className="w-2.5 h-2.5" style={{ color: "var(--fg-on-emphasis)" }} />
               ) : (
-                <Building2 className="w-2.5 h-2.5" style={{ color: "#FFFFFF" }} />
+                <Building2 className="w-2.5 h-2.5" style={{ color: "var(--fg-on-emphasis)" }} />
               )}
             </div>
           </div>
@@ -188,14 +188,14 @@ export default function AppointmentCard({
                 style={{
                   fontSize: "15px",
                   fontWeight: "bold",
-                  color: "#111827",
+                  color: "var(--fg-alt)",
                   fontFamily: "DM Sans, sans-serif",
                 }}
               >
                 {appointment.clientName}
               </span>
               {appointment.source && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200/70">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-muted text-fg-tertiary border border-line/70">
                   {appointment.source === "ai_receptionist" ? "Walked In" : appointment.source}
                 </span>
               )}
@@ -203,7 +203,7 @@ export default function AppointmentCard({
             <div
               style={{
                 fontSize: "13px",
-                color: "#6B7280",
+                color: "var(--fg-muted-alt4)",
                 fontFamily: "Outfit, sans-serif",
                 marginBottom: "2px",
               }}
@@ -213,7 +213,7 @@ export default function AppointmentCard({
             <div
               style={{
                 fontSize: "13px",
-                color: "#1A73E8",
+                color: "var(--link-alt3)",
                 fontFamily: "Outfit, sans-serif",
               }}
             >
@@ -222,8 +222,8 @@ export default function AppointmentCard({
 
             {/* Online Teleconsultation vs Room & Token */}
             {isOnlineAppointment(appointment) ? (
-              <div className="flex items-center gap-2 mt-1.5 pt-1.5 border-t border-slate-100 text-[11px] font-['Outfit']">
-                <span className="inline-flex items-center gap-1 font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md">
+              <div className="flex items-center gap-2 mt-1.5 pt-1.5 border-t border-line-subtle text-[11px] font-['Outfit']">
+                <span className="inline-flex items-center gap-1 font-semibold text-primary-fg-700 bg-primary-50 border border-primary-200/80 px-2 py-0.5 rounded-md">
                   <Video className="w-3 h-3" />
                   Online · {getMeetingProviderLabel(appointment.meetingProvider)}
                 </span>
@@ -233,7 +233,7 @@ export default function AppointmentCard({
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 font-semibold text-slate-800 hover:text-blue-600 hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-fg-soft hover:text-primary-fg-600 hover:underline"
                   >
                     <span>Join Call</span>
                     <ExternalLink className="w-3 h-3" />
@@ -241,16 +241,16 @@ export default function AppointmentCard({
                 )}
               </div>
             ) : (appointment.roomName || appointment.tokenNumber) ? (
-              <div className="flex items-center gap-2 mt-1.5 pt-1.5 border-t border-slate-100 text-[11px] font-['Outfit']">
+              <div className="flex items-center gap-2 mt-1.5 pt-1.5 border-t border-line-subtle text-[11px] font-['Outfit']">
                 {appointment.tokenNumber && (
-                  <span className="inline-flex items-center gap-1 font-mono font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
-                    <Ticket className="w-3 h-3 text-slate-500" />
+                  <span className="inline-flex items-center gap-1 font-mono font-bold text-fg-secondary bg-surface-muted px-2 py-0.5 rounded-md">
+                    <Ticket className="w-3 h-3 text-fg-muted" />
                     {appointment.tokenNumber}
                   </span>
                 )}
                 {appointment.roomName && (
-                  <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
-                    <MapPin className="w-3 h-3 text-blue-600" />
+                  <span className="inline-flex items-center gap-1 text-fg-tertiary font-medium">
+                    <MapPin className="w-3 h-3 text-primary-fg-600" />
                     {appointment.roomName}
                   </span>
                 )}
@@ -261,13 +261,13 @@ export default function AppointmentCard({
 
         {/* Status Dot & Three-Dot Menu */}
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80">
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 border border-primary-200/80">
             {appointment.statusLabel || "Booked"}
           </span>
           {getStatusDot()}
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="hover:bg-gray-100 rounded transition-colors"
+            className="hover:bg-surface-muted-alt rounded transition-colors"
             style={{
               width: "24px",
               height: "24px",
@@ -279,7 +279,7 @@ export default function AppointmentCard({
               cursor: "pointer",
             }}
           >
-            <MoreVertical className="w-4 h-4" style={{ color: "#9CA3AF" }} />
+            <MoreVertical className="w-4 h-4" style={{ color: "var(--fg-subtle-alt3)" }} />
           </button>
         </div>
       </div>
@@ -304,7 +304,7 @@ export default function AppointmentCard({
               top: "48px",
               right: "16px",
               width: "160px",
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--surface)",
               border: "1px solid #E5E7EB",
               borderRadius: "8px",
               boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
@@ -314,7 +314,7 @@ export default function AppointmentCard({
           >
             <button
               onClick={() => handleMenuAction("reschedule")}
-              className="w-full flex items-center gap-2 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-2 hover:bg-surface-subtle transition-colors"
               style={{
                 height: "36px",
                 padding: "0 12px",
@@ -323,15 +323,15 @@ export default function AppointmentCard({
                 cursor: "pointer",
               }}
             >
-              <CalendarIcon className="w-4 h-4" style={{ color: "#1A73E8" }} />
-              <span style={{ fontSize: "13px", color: "#374151", fontFamily: "Outfit, sans-serif" }}>
+              <CalendarIcon className="w-4 h-4" style={{ color: "var(--link-alt3)" }} />
+              <span style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", fontFamily: "Outfit, sans-serif" }}>
                 Reschedule
               </span>
             </button>
 
             <button
               onClick={() => handleMenuAction("complete")}
-              className="w-full flex items-center gap-2 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-2 hover:bg-surface-subtle transition-colors"
               style={{
                 height: "36px",
                 padding: "0 12px",
@@ -340,15 +340,15 @@ export default function AppointmentCard({
                 cursor: "pointer",
               }}
             >
-              <Check className="w-4 h-4" style={{ color: "#22C55E" }} />
-              <span style={{ fontSize: "13px", color: "#374151", fontFamily: "Outfit, sans-serif" }}>
+              <Check className="w-4 h-4" style={{ color: "var(--accent-green-fg-500-alt)" }} />
+              <span style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", fontFamily: "Outfit, sans-serif" }}>
                 Mark Complete
               </span>
             </button>
 
             <button
               onClick={() => handleMenuAction("cancel")}
-              className="w-full flex items-center gap-2 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center gap-2 hover:bg-surface-subtle transition-colors"
               style={{
                 height: "36px",
                 padding: "0 12px",
@@ -357,8 +357,8 @@ export default function AppointmentCard({
                 cursor: "pointer",
               }}
             >
-              <Trash2 className="w-4 h-4" style={{ color: "#EF4444" }} />
-              <span style={{ fontSize: "13px", color: "#374151", fontFamily: "Outfit, sans-serif" }}>
+              <Trash2 className="w-4 h-4" style={{ color: "var(--danger-fg-500-alt)" }} />
+              <span style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", fontFamily: "Outfit, sans-serif" }}>
                 Cancel
               </span>
             </button>
@@ -369,11 +369,11 @@ export default function AppointmentCard({
       {/* Row 2 - Date & Duration */}
       <div className="flex items-center gap-4 mb-3">
         <div className="flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5" style={{ color: "#6B7280" }} />
+          <Calendar className="w-3.5 h-3.5" style={{ color: "var(--fg-muted-alt4)" }} />
           <span
             style={{
               fontSize: "12px",
-              color: "#6B7280",
+              color: "var(--fg-muted-alt4)",
               fontFamily: "Outfit, sans-serif",
             }}
           >
@@ -381,11 +381,11 @@ export default function AppointmentCard({
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5" style={{ color: "#6B7280" }} />
+          <Clock className="w-3.5 h-3.5" style={{ color: "var(--fg-muted-alt4)" }} />
           <span
             style={{
               fontSize: "12px",
-              color: "#6B7280",
+              color: "var(--fg-muted-alt4)",
               fontFamily: "Outfit, sans-serif",
             }}
           >
@@ -401,7 +401,7 @@ export default function AppointmentCard({
           <span
             style={{
               fontSize: "12px",
-              color: "#6B7280",
+              color: "var(--fg-muted-alt4)",
               fontFamily: "Outfit, sans-serif",
             }}
           >
@@ -415,7 +415,7 @@ export default function AppointmentCard({
         <div
           style={{
             fontSize: "11px",
-            color: "#9CA3AF",
+            color: "var(--fg-subtle-alt3)",
             fontStyle: "italic",
             fontFamily: "Outfit, sans-serif",
             marginTop: "8px",

@@ -1,7 +1,7 @@
 import type { ScopingRule } from "../app/context/FieldRegistryContext";
 
 export type { ScopingRule };
-export type TemplateEntity = "client" | "process" | "appointment" | "invoice";
+export type TemplateEntity = "client" | "process" | "appointment" | "invoice" | "claim";
 
 export interface DocumentTemplateFieldMapping {
   templateField: string;    // e.g. "client_name" or "email" (extracted from {client_name})
@@ -310,6 +310,60 @@ Organization: MantraCare Healthcare Services`,
     entities: ["invoice"],
     createdAt: "2024-05-20 16:00",
     createdBy: "Finance Dept",
+  },
+  {
+    id: "tpl-claim-cover",
+    name: "Final claim cover letter",
+    category: "Claims",
+    fileName: "final_claim_cover_letter.docx",
+    templateText: `{hospital_name}
+{hospital_address}
+
+Date: {current_date}
+
+To,
+{insurer_name} {tpa_name}
+
+Subject: Final claim submission. Claim no. {insurer_claim_number}
+
+Patient: {patient_name}
+Policy number: {policy_number}
+Diagnosis: {diagnosis}
+Procedure: {procedure}
+Admission: {admission_date}    Discharge: {discharge_date}
+Final bill amount: {final_bill_amount}
+
+Please find the enclosed documents for settlement of the above claim.
+
+For {hospital_name}
+{stamp}`,
+    extractedFields: [],
+    fieldMappings: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    createdBy: "System",
+    entities: ["claim"],
+  },
+  {
+    id: "tpl-claim-summary",
+    name: "Claim summary",
+    category: "Claims",
+    fileName: "claim_summary.docx",
+    templateText: `CLAIM SUMMARY
+
+Claim no.: {claim_number}
+Patient: {patient_name}
+Insurer: {insurer_name} {tpa_name}
+Policy number: {policy_number}
+Diagnosis: {diagnosis}
+Procedure: {procedure}
+Treating doctor: {treating_doctor}
+Claimed: {claimed_amount}
+Approved: {approved_amount}`,
+    extractedFields: [],
+    fieldMappings: [],
+    createdAt: "2026-01-01T00:00:00.000Z",
+    createdBy: "System",
+    entities: ["claim"],
   },
   {
     id: "tpl-inv-receipt",

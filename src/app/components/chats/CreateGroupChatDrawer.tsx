@@ -180,7 +180,7 @@ export default function CreateGroupChatDrawer({
       onClose={onClose}
       title="Create Group"
       subtitle="New Group Collaboration"
-      icon={<Users className="w-5 h-5 text-slate-700" />}
+      icon={<Users className="w-5 h-5 text-fg-secondary" />}
       width="max-w-[580px]"
       zIndex={650}
       headerRight={
@@ -188,7 +188,7 @@ export default function CreateGroupChatDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl border border-line-alt text-xs font-semibold text-fg-secondary-alt hover:bg-surface-subtle transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -196,18 +196,18 @@ export default function CreateGroupChatDrawer({
             type="button"
             onClick={handleCreate}
             disabled={!name.trim()}
-            className="px-4 py-1.5 rounded-xl bg-[#1E293B] hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis-soft disabled:opacity-40 text-fg-on-emphasis text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             Create Group
           </button>
         </div>
       }
-      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-slate-50/50"
+      bodyClassName="flex-1 overflow-y-auto p-5 space-y-5 bg-surface-subtle/50"
     >
       {/* ── Basic Info Card ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             Group Information
           </h3>
           <InfoTooltip content="Basic identity and guidelines for this group conversation" />
@@ -216,8 +216,8 @@ export default function CreateGroupChatDrawer({
         {/* Chat Name */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
-              Group Name <span className="text-red-500">*</span>
+            <label className="text-xs font-semibold text-fg-secondary">
+              Group Name <span className="text-danger-fg-500">*</span>
             </label>
             <InfoTooltip content="The visible display title for all team members and clients in this channel" />
           </div>
@@ -226,14 +226,14 @@ export default function CreateGroupChatDrawer({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Oncology Clinical Pathway, Wellness Circle"
-            className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900"
+            className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg"
           />
         </div>
 
         {/* Description */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Description
             </label>
             <InfoTooltip content="State the objective, operating hours, and guidelines for participants" />
@@ -243,15 +243,15 @@ export default function CreateGroupChatDrawer({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="State the purpose and scope of this conversation group..."
-            className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 resize-none"
+            className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg resize-none"
           />
         </div>
       </div>
 
       {/* ── Access Permissions Card ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             Access Permissions
           </h3>
           <InfoTooltip content="Role-based permissions governing member addition and message posting rights" />
@@ -260,7 +260,7 @@ export default function CreateGroupChatDrawer({
         {/* Who Can Add Members */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Who Can Add Members
             </label>
             <InfoTooltip content="Define whether any member can invite colleagues or only designated administrators" />
@@ -269,19 +269,19 @@ export default function CreateGroupChatDrawer({
             <select
               value={whoCanAddMembers}
               onChange={(e) => setWhoCanAddMembers(e.target.value as any)}
-              className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 cursor-pointer appearance-none pr-8 font-medium"
+              className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg cursor-pointer appearance-none pr-8 font-medium"
             >
               <option value="moderators">Group Admin</option>
               <option value="all">Anyone in the group</option>
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
 
         {/* Who Can Send Messages */}
         <div className="space-y-1.5">
           <div className="flex items-center gap-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <label className="text-xs font-semibold text-fg-secondary">
               Who Can Send Messages
             </label>
             <InfoTooltip content="Define who has permission to post messages in this channel" />
@@ -290,20 +290,20 @@ export default function CreateGroupChatDrawer({
             <select
               value={whoCanPost}
               onChange={(e) => setWhoCanPost(e.target.value as any)}
-              className="w-full text-xs p-2.5 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900 cursor-pointer appearance-none pr-8 font-medium"
+              className="w-full text-xs p-2.5 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg cursor-pointer appearance-none pr-8 font-medium"
             >
               <option value="moderators">Group Admin</option>
               <option value="all">Anyone in the group</option>
             </select>
-            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
         </div>
       </div>
 
       {/* ── Add Members Selection Card with Two Toggles: Contacts & Team Member ── */}
-      <div className="bg-white border border-gray-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-1.5 border-b border-gray-100 pb-3">
-          <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+      <div className="bg-surface border border-line-alt/90 rounded-2xl p-5 shadow-xs space-y-4">
+        <div className="flex items-center gap-1.5 border-b border-line-subtle-alt pb-3">
+          <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
             {isTeamChat ? `Select Team Members (${selectedTeamCount})` : `Add Members (${selectedMembers.length})`}
           </h3>
           <InfoTooltip content={isTeamChat ? "Select team members to include in this internal team group channel." : "Select contacts and team members. Toggle moderator status for team members."} />
@@ -311,20 +311,20 @@ export default function CreateGroupChatDrawer({
 
         {/* Two Toggles: Contacts and Team Member (Hidden in Team Chat — internal members only) */}
         {!isTeamChat && (
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl">
+          <div className="flex items-center p-1 bg-surface-muted rounded-xl">
             <button
               type="button"
               onClick={() => setMemberTab("contacts")}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 memberTab === "contacts"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs"
+                  : "text-fg-tertiary hover:text-fg"
               }`}
             >
               <span>Contacts</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  memberTab === "contacts" ? "bg-slate-100 text-slate-800" : "bg-slate-200/60 text-slate-500"
+                  memberTab === "contacts" ? "bg-surface-muted text-fg-soft" : "bg-surface-strong/60 text-fg-muted"
                 }`}
               >
                 {selectedContactCount}
@@ -335,14 +335,14 @@ export default function CreateGroupChatDrawer({
               onClick={() => setMemberTab("team")}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 memberTab === "team"
-                  ? "bg-white text-slate-900 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs"
+                  : "text-fg-tertiary hover:text-fg"
               }`}
             >
               <span>Team Member</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  memberTab === "team" ? "bg-slate-100 text-slate-800" : "bg-slate-200/60 text-slate-500"
+                  memberTab === "team" ? "bg-surface-muted text-fg-soft" : "bg-surface-strong/60 text-fg-muted"
                 }`}
               >
                 {selectedTeamCount}
@@ -353,7 +353,7 @@ export default function CreateGroupChatDrawer({
 
         {/* Member Search */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={memberSearch}
@@ -363,12 +363,12 @@ export default function CreateGroupChatDrawer({
                 ? "Search contacts by name or phone..."
                 : "Search team members by name or role..."
             }
-            className="w-full text-xs pl-8 pr-3 py-2 bg-slate-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1456f0]/15 focus:border-[#1456f0] text-slate-900"
+            className="w-full text-xs pl-8 pr-3 py-2 bg-surface-subtle border border-line-alt rounded-xl focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand text-fg"
           />
         </div>
 
         {/* Candidate List */}
-        <div className="max-h-60 overflow-y-auto divide-y divide-gray-100 border border-gray-100 rounded-xl">
+        <div className="max-h-60 overflow-y-auto divide-y divide-line-subtle-alt border border-line-subtle-alt rounded-xl">
           {filteredCandidates.map((cand) => {
             const isMember = selectedMembers.includes(cand.id);
             const isMod = selectedModerators.includes(cand.id);
@@ -377,7 +377,7 @@ export default function CreateGroupChatDrawer({
             return (
               <div
                 key={cand.id}
-                className="p-2.5 px-3 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
+                className="p-2.5 px-3 flex items-center justify-between hover:bg-surface-subtle/70 transition-colors"
               >
                 <div
                   onClick={() => toggleMember(cand.id)}
@@ -386,17 +386,17 @@ export default function CreateGroupChatDrawer({
                   <div
                     className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
                       isMember
-                        ? "bg-slate-900 border-slate-900 text-white"
-                        : "border-gray-300 bg-white"
+                        ? "bg-emphasis border-emphasis text-fg-on-emphasis"
+                        : "border-line-strong-alt bg-surface"
                     }`}
                   >
                     {isMember && <Check className="w-3 h-3" />}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 truncate">
+                    <p className="text-xs font-bold text-fg truncate">
                       {cand.name} {isOwner && "(Owner)"}
                     </p>
-                    <p className="text-[11px] text-slate-500 font-normal truncate">
+                    <p className="text-[11px] text-fg-muted font-normal truncate">
                       {cand.role}
                     </p>
                   </div>
@@ -409,8 +409,8 @@ export default function CreateGroupChatDrawer({
                       onClick={() => toggleModerator(cand.id)}
                       className={`text-[10px] font-semibold px-2 py-1 rounded-lg border transition-colors cursor-pointer ${
                         isMod
-                          ? "bg-slate-100 border-slate-300 text-slate-800"
-                          : "border-gray-200 text-slate-400 hover:text-slate-700 hover:bg-gray-50"
+                          ? "bg-surface-muted border-line-strong text-fg-soft"
+                          : "border-line-alt text-fg-subtle hover:text-fg-secondary hover:bg-surface-subtle"
                       }`}
                     >
                       {isMod ? "Moderator" : "Make Moderator"}
@@ -422,7 +422,7 @@ export default function CreateGroupChatDrawer({
           })}
 
           {filteredCandidates.length === 0 && (
-            <div className="p-4 text-center text-xs text-slate-400">
+            <div className="p-4 text-center text-xs text-fg-subtle">
               No {memberTab === "contacts" ? "contacts" : "team members"} match "{memberSearch}"
             </div>
           )}

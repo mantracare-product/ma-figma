@@ -153,7 +153,7 @@ export default function EmailAgentRulesView({
         <button
           type="button"
           onClick={() => handleEditLabel(row)}
-          className="text-xs font-bold text-[#1E293B] hover:text-[#1456f0] transition-colors text-left cursor-pointer"
+          className="text-xs font-bold text-fg-soft-alt hover:text-brand-fg transition-colors text-left cursor-pointer"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {row.name}
@@ -166,10 +166,10 @@ export default function EmailAgentRulesView({
       align: "left",
       render: (row) => (
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-xs font-medium text-slate-500 shrink-0">
+          <span className="text-xs font-medium text-fg-muted shrink-0">
             {row.criteriaType === "filters" ? "Filters" : "AI"} ·
           </span>
-          <span className="text-xs text-slate-600 truncate" title={row.description}>
+          <span className="text-xs text-fg-tertiary truncate" title={row.description}>
             {row.description || "—"}
           </span>
         </div>
@@ -182,13 +182,13 @@ export default function EmailAgentRulesView({
       width: "180px",
       render: (row) => (
         row.autoDraftEnabled !== false && row.draftingRule ? (
-          <span className="text-xs text-slate-700 italic line-clamp-1" title={row.draftingRule}>
+          <span className="text-xs text-fg-secondary italic line-clamp-1" title={row.draftingRule}>
             "{row.draftingRule}"
           </span>
         ) : row.autoDraftEnabled === false ? (
-          <span className="text-xs text-slate-400">Off</span>
+          <span className="text-xs text-fg-subtle">Off</span>
         ) : (
-          <span className="text-xs text-slate-400">Standard reply</span>
+          <span className="text-xs text-fg-subtle">Standard reply</span>
         )
       ),
     },
@@ -199,11 +199,11 @@ export default function EmailAgentRulesView({
       width: "170px",
       render: (row) => (
         row.autoCreateContact ? (
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-medium text-fg-tertiary">
             Auto-Create: {row.entityType || "Contact"}
           </span>
         ) : (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-fg-subtle">—</span>
         )
       ),
     },
@@ -219,11 +219,11 @@ export default function EmailAgentRulesView({
           ? 1
           : 0;
         return row.handoffEnabled && count > 0 ? (
-          <span className="text-xs font-medium text-slate-600 truncate max-w-[140px] block">
+          <span className="text-xs font-medium text-fg-tertiary truncate max-w-[140px] block">
             {count} {count === 1 ? "condition" : "conditions"}
           </span>
         ) : (
-          <span className="text-xs text-slate-400">—</span>
+          <span className="text-xs text-fg-subtle">—</span>
         );
       },
     },
@@ -235,7 +235,7 @@ export default function EmailAgentRulesView({
       render: (row) => (
         <span
           className={`text-xs font-medium ${
-            row.enabled !== false ? "text-slate-600" : "text-slate-400"
+            row.enabled !== false ? "text-fg-tertiary" : "text-fg-subtle"
           }`}
         >
           {row.enabled !== false ? "Active" : "Inactive"}
@@ -248,17 +248,17 @@ export default function EmailAgentRulesView({
   const getRowActions = (row: EmailLabel): TableRowAction<EmailLabel>[] => [
     {
       label: "Edit Rule",
-      icon: <Pencil className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Pencil className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: () => handleEditLabel(row),
     },
     {
       label: row.enabled !== false ? "Set as Inactive" : "Set as Active",
-      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />,
+      icon: <SlidersHorizontal className="w-3.5 h-3.5 text-fg-muted" />,
       onClick: () => handleToggleEnabled(row.id),
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: () => handleDeleteLabel(row.id),
       hidden: Boolean(row.isPredefined),
@@ -323,7 +323,7 @@ export default function EmailAgentRulesView({
   return (
     <div className="w-full">
       <TableComponent<EmailLabel>
-        className="rounded-2xl border-gray-200/90 shadow-xs"
+        className="rounded-2xl border-line-alt/90 shadow-xs"
         data={filteredLabels}
         columns={columns}
         getRowId={(lbl) => lbl.id}

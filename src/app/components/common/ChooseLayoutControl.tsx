@@ -297,7 +297,7 @@ export default function ChooseLayoutControl<T = any>({
           <button
             type="button"
             onClick={handleCancelLayoutEdit}
-            className="text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer focus:outline-none"
+            className="text-xs font-medium text-fg-muted hover:text-fg-soft px-2 py-1 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer focus:outline-none"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -305,7 +305,7 @@ export default function ChooseLayoutControl<T = any>({
           <button
             type="button"
             onClick={handleOpenSavePopup}
-            className="text-xs font-semibold text-white bg-[#1456f0] hover:bg-[#1046c8] px-3 py-1 rounded-lg shadow-2xs transition-colors flex items-center gap-1 cursor-pointer focus:outline-none"
+            className="text-xs font-semibold text-fg-on-emphasis bg-brand hover:bg-primary-800-alt px-3 py-1 rounded-lg shadow-2xs transition-colors flex items-center gap-1 cursor-pointer focus:outline-none"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Check className="w-3.5 h-3.5" />
@@ -319,8 +319,8 @@ export default function ChooseLayoutControl<T = any>({
           onClick={() => setIsOpen((v) => !v)}
           className={
             compact
-              ? "py-1.5 px-2.5 text-[11px] font-semibold text-slate-600 hover:text-[#1456f0] hover:underline transition-colors flex items-center justify-center gap-1 cursor-pointer w-full bg-transparent focus:outline-none"
-              : "text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0 focus:outline-none"
+              ? "py-1.5 px-2.5 text-[11px] font-semibold text-fg-tertiary hover:text-brand-fg hover:underline transition-colors flex items-center justify-center gap-1 cursor-pointer w-full bg-transparent focus:outline-none"
+              : "text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 transition-colors cursor-pointer bg-transparent p-0 focus:outline-none"
           }
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
@@ -342,10 +342,10 @@ export default function ChooseLayoutControl<T = any>({
               right: menuCoords.right,
               zIndex: 9999,
             }}
-            className="w-64 bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
+            className="w-64 bg-surface rounded-2xl border border-line/90 shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
           >
-          <div className="px-3.5 py-2.5 border-b border-slate-100">
-            <span className="text-xs font-semibold text-slate-700">
+          <div className="px-3.5 py-2.5 border-b border-line-subtle">
+            <span className="text-xs font-semibold text-fg-secondary">
               Choose Layouts
             </span>
           </div>
@@ -357,12 +357,12 @@ export default function ChooseLayoutControl<T = any>({
               onClick={handleSelectStandard}
               className={`w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer focus:outline-none ${
                 isStandardActive
-                  ? "bg-slate-100 text-slate-900 font-semibold"
-                  : "hover:bg-slate-50 text-slate-700 font-medium"
+                  ? "bg-surface-muted text-fg font-semibold"
+                  : "hover:bg-surface-subtle text-fg-secondary font-medium"
               }`}
             >
               <span className="truncate">Standard Layout</span>
-              {isStandardActive && <Check className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+              {isStandardActive && <Check className="w-3.5 h-3.5 text-fg-secondary shrink-0" />}
             </button>
 
             {/* User's own saved override */}
@@ -370,10 +370,10 @@ export default function ChooseLayoutControl<T = any>({
               <button
                 type="button"
                 onClick={handleApplyPersonalLayout}
-                className="w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 bg-slate-100 text-slate-900 font-semibold transition-colors cursor-pointer focus:outline-none"
+                className="w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 bg-surface-muted text-fg font-semibold transition-colors cursor-pointer focus:outline-none"
               >
                 <span className="truncate">My Saved Layout</span>
-                <Check className="w-3.5 h-3.5 text-slate-700 shrink-0" />
+                <Check className="w-3.5 h-3.5 text-fg-secondary shrink-0" />
               </button>
             )}
 
@@ -385,8 +385,8 @@ export default function ChooseLayoutControl<T = any>({
                   key={layout.id}
                   className={`group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl transition-colors ${
                     isActive
-                      ? "bg-slate-100 text-slate-900 font-semibold"
-                      : "hover:bg-slate-50 text-slate-700 font-medium"
+                      ? "bg-surface-muted text-fg font-semibold"
+                      : "hover:bg-surface-subtle text-fg-secondary font-medium"
                   }`}
                 >
                   <button
@@ -395,7 +395,7 @@ export default function ChooseLayoutControl<T = any>({
                     className="flex-1 min-w-0 text-left flex items-center justify-between gap-2 cursor-pointer focus:outline-none"
                   >
                     <span className="text-xs truncate">{layout.name}</span>
-                    {isActive && <Check className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+                    {isActive && <Check className="w-3.5 h-3.5 text-fg-secondary shrink-0" />}
                   </button>
 
                   {isAdmin && (
@@ -406,7 +406,7 @@ export default function ChooseLayoutControl<T = any>({
                           e.stopPropagation();
                           startCreatingOrEditingLayout(layout);
                         }}
-                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-white cursor-pointer"
+                        className="p-1 rounded-md text-fg-subtle hover:text-fg-secondary hover:bg-surface cursor-pointer"
                         title="Edit layout"
                       >
                         <Pencil className="w-3 h-3" />
@@ -418,7 +418,7 @@ export default function ChooseLayoutControl<T = any>({
                           deleteOrgLayoutTemplate(layout.id);
                           toast.success(`Deleted "${layout.name}"`);
                         }}
-                        className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-white cursor-pointer"
+                        className="p-1 rounded-md text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-surface cursor-pointer"
                         title="Delete layout"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -430,12 +430,12 @@ export default function ChooseLayoutControl<T = any>({
             })}
           </div>
 
-          <div className="p-1.5 border-t border-slate-100">
+          <div className="p-1.5 border-t border-line-subtle">
             {isAdmin ? (
               <button
                 type="button"
                 onClick={() => startCreatingOrEditingLayout()}
-                className="w-full py-2 px-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none"
+                className="w-full py-2 px-2.5 rounded-xl text-fg-secondary hover:bg-surface-muted text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Create New Layout</span>
@@ -444,7 +444,7 @@ export default function ChooseLayoutControl<T = any>({
               <button
                 type="button"
                 onClick={handleSavePersonalLayout}
-                className="w-full py-2 px-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none"
+                className="w-full py-2 px-2.5 rounded-xl text-fg-secondary hover:bg-surface-muted text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Save Current for Myself</span>
@@ -457,21 +457,21 @@ export default function ChooseLayoutControl<T = any>({
 
       {/* Step 2: Save & Assign Layout Modal (Opened on "Save Layout") */}
       {isSaveModalOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px] animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-visible animate-in zoom-in-95 duration-150">
-            <div className="px-6 pt-5 pb-3 flex items-start justify-between gap-3 border-b border-slate-100">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-emphasis/45 backdrop-blur-[2px] animate-in fade-in duration-150">
+          <div className="w-full max-w-md bg-surface rounded-3xl shadow-2xl border border-line overflow-visible animate-in zoom-in-95 duration-150">
+            <div className="px-6 pt-5 pb-3 flex items-start justify-between gap-3 border-b border-line-subtle">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-fg">
                   {editingLayoutId ? "Save Layout Changes" : "Save New Layout"}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Name this layout and choose who it applies to.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsSaveModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -479,8 +479,8 @@ export default function ChooseLayoutControl<T = any>({
 
             <form onSubmit={handleSaveAdminLayout} className="p-6 space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Layout Name <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-fg-secondary">
+                  Layout Name <span className="text-accent-rose-fg-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -488,13 +488,13 @@ export default function ChooseLayoutControl<T = any>({
                   onChange={(e) => setLayoutName(e.target.value)}
                   placeholder="e.g. Clinical Intake View"
                   autoFocus
-                  className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3.5 rounded-xl border border-line text-sm focus:outline-none focus:border-brand"
                   required
                 />
               </div>
 
               <div className="space-y-1.5 relative">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-fg-secondary">
                   Save For
                 </label>
                 {(() => {
@@ -510,25 +510,25 @@ export default function ChooseLayoutControl<T = any>({
                       <button
                         type="button"
                         onClick={() => setIsSaveForDropdownOpen((v) => !v)}
-                        className={`w-full h-10 px-3.5 rounded-xl border bg-white text-xs font-semibold text-left flex items-center justify-between transition-all cursor-pointer ${
+                        className={`w-full h-10 px-3.5 rounded-xl border bg-surface text-xs font-semibold text-left flex items-center justify-between transition-all cursor-pointer ${
                           isSaveForDropdownOpen
-                            ? "border-[#1456f0] ring-2 ring-[#1456f0]/15"
-                            : "border-slate-200 hover:border-slate-300"
+                            ? "border-brand ring-2 ring-brand/15"
+                            : "border-line hover:border-line-strong"
                         }`}
                       >
-                        <span className="flex items-center gap-2.5 text-slate-800">
-                          <ActiveIcon className="w-4 h-4 text-slate-500" />
+                        <span className="flex items-center gap-2.5 text-fg-soft">
+                          <ActiveIcon className="w-4 h-4 text-fg-muted" />
                           <span>{activeOpt.label}</span>
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 transition-transform ${
-                            isSaveForDropdownOpen ? "rotate-180 text-[#1456f0]" : ""
+                          className={`w-4 h-4 text-fg-subtle transition-transform ${
+                            isSaveForDropdownOpen ? "rotate-180 text-brand-fg" : ""
                           }`}
                         />
                       </button>
 
                       {isSaveForDropdownOpen && (
-                        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
+                        <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface rounded-2xl border border-line shadow-2xl z-50 p-1.5 space-y-0.5 animate-in fade-in zoom-in-95 duration-100">
                           {SAVE_FOR_OPTIONS.map(({ id, label, desc, Icon }) => {
                             const selected = audienceMode === id;
                             return (
@@ -542,16 +542,16 @@ export default function ChooseLayoutControl<T = any>({
                                 }}
                                 className={`w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                   selected
-                                    ? "bg-slate-100 text-slate-900"
-                                    : "hover:bg-slate-50 text-slate-700"
+                                    ? "bg-surface-muted text-fg"
+                                    : "hover:bg-surface-subtle text-fg-secondary"
                                 }`}
                               >
                                 <span className="flex items-center gap-2.5 min-w-0">
                                   <span
                                     className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                                       selected
-                                        ? "bg-slate-900 text-white"
-                                        : "bg-slate-100 text-slate-500"
+                                        ? "bg-emphasis text-fg-on-emphasis"
+                                        : "bg-surface-muted text-fg-muted"
                                     }`}
                                   >
                                     <Icon className="w-3.5 h-3.5" />
@@ -560,12 +560,12 @@ export default function ChooseLayoutControl<T = any>({
                                     <span className="block text-xs font-semibold truncate">
                                       {label}
                                     </span>
-                                    <span className="block text-[10px] text-slate-400 truncate">
+                                    <span className="block text-[10px] text-fg-subtle truncate">
                                       {desc}
                                     </span>
                                   </span>
                                 </span>
-                                {selected && <Check className="w-3.5 h-3.5 text-slate-700 shrink-0" />}
+                                {selected && <Check className="w-3.5 h-3.5 text-fg-secondary shrink-0" />}
                               </button>
                             );
                           })}
@@ -578,37 +578,37 @@ export default function ChooseLayoutControl<T = any>({
 
               {audienceMode === "specific" && (
                 <div className="space-y-1.5 relative">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-fg-secondary">
                     Select Users &amp; Departments
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsAudiencePickerOpen((v) => !v)}
-                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-left flex items-center justify-between gap-2 cursor-pointer hover:border-slate-300"
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl border border-line bg-surface text-xs text-left flex items-center justify-between gap-2 cursor-pointer hover:border-line-strong"
                   >
-                    <span className="truncate text-slate-700 font-medium">
+                    <span className="truncate text-fg-secondary font-medium">
                       {selectedUserIds.length === 0 && selectedDepartments.length === 0
                         ? "Choose users or departments..."
                         : `${selectedUserIds.length} user(s), ${selectedDepartments.length} department(s) selected`}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
+                      className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform ${
                         isAudiencePickerOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
 
                   {isAudiencePickerOpen && (
-                    <div className="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-lg">
-                      <div className="p-2 border-b border-slate-100 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100">
+                    <div className="rounded-2xl border border-line overflow-hidden bg-surface shadow-lg">
+                      <div className="p-2 border-b border-line-subtle flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-muted">
                           <button
                             type="button"
                             onClick={() => setPickerTab("users")}
                             className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer ${
                               pickerTab === "users"
-                                ? "bg-white text-slate-900 shadow-2xs"
-                                : "text-slate-500"
+                                ? "bg-surface text-fg shadow-2xs"
+                                : "text-fg-muted"
                             }`}
                           >
                             <User className="w-3 h-3" />
@@ -619,8 +619,8 @@ export default function ChooseLayoutControl<T = any>({
                             onClick={() => setPickerTab("departments")}
                             className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 cursor-pointer ${
                               pickerTab === "departments"
-                                ? "bg-white text-slate-900 shadow-2xs"
-                                : "text-slate-500"
+                                ? "bg-surface text-fg shadow-2xs"
+                                : "text-fg-muted"
                             }`}
                           >
                             <Building2 className="w-3 h-3" />
@@ -629,8 +629,8 @@ export default function ChooseLayoutControl<T = any>({
                         </div>
                       </div>
 
-                      <div className="p-2 border-b border-slate-100 flex items-center gap-2">
-                        <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" />
+                      <div className="p-2 border-b border-line-subtle flex items-center gap-2">
+                        <Search className="w-3.5 h-3.5 text-fg-subtle shrink-0 ml-1" />
                         <input
                           type="text"
                           value={pickerSearch}
@@ -638,7 +638,7 @@ export default function ChooseLayoutControl<T = any>({
                           placeholder={
                             pickerTab === "users" ? "Search users..." : "Search departments..."
                           }
-                          className="w-full text-xs bg-transparent outline-none text-slate-800"
+                          className="w-full text-xs bg-transparent outline-none text-fg-soft"
                         />
                       </div>
 
@@ -660,17 +660,17 @@ export default function ChooseLayoutControl<T = any>({
                                 }
                                 className={`w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
                                   checked
-                                    ? "bg-blue-50 text-[#1456f0] font-semibold"
-                                    : "hover:bg-slate-50 text-slate-700"
+                                    ? "bg-primary-50 text-brand-fg font-semibold"
+                                    : "hover:bg-surface-subtle text-fg-secondary"
                                 }`}
                               >
                                 <div className="min-w-0">
                                   <p className="truncate">{m.name}</p>
-                                  <p className="text-[10px] text-slate-400 truncate font-normal">
+                                  <p className="text-[10px] text-fg-subtle truncate font-normal">
                                     {m.role || m.department || m.email}
                                   </p>
                                 </div>
-                                {checked && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                                {checked && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
                               </button>
                             );
                           })
@@ -690,12 +690,12 @@ export default function ChooseLayoutControl<T = any>({
                                 }
                                 className={`w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
                                   checked
-                                    ? "bg-blue-50 text-[#1456f0] font-semibold"
-                                    : "hover:bg-slate-50 text-slate-700"
+                                    ? "bg-primary-50 text-brand-fg font-semibold"
+                                    : "hover:bg-surface-subtle text-fg-secondary"
                                 }`}
                               >
                                 <span className="truncate">{d.name}</span>
-                                {checked && <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />}
+                                {checked && <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />}
                               </button>
                             );
                           })
@@ -710,13 +710,13 @@ export default function ChooseLayoutControl<T = any>({
                 <button
                   type="button"
                   onClick={() => setIsSaveModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-full bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+                  className="px-5 py-2.5 rounded-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
                 >
                   Save Layout
                 </button>

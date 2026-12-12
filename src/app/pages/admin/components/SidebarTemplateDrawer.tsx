@@ -179,26 +179,26 @@ function CommonLargeIconPicker({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+        <label className="text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
           Icon Library
         </label>
-        <span className="text-[11px] text-gray-400">
-          Selected: <strong className="text-blue-600 font-semibold">{selectedIcon}</strong>
+        <span className="text-[11px] text-fg-subtle-alt">
+          Selected: <strong className="text-primary-fg-600 font-semibold">{selectedIcon}</strong>
         </span>
       </div>
 
       <div className="relative">
-        <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+        <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-2.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search 50+ icons (e.g. user, calendar, mail, chart, heart)..."
-          className="w-full text-xs pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+          className="w-full text-xs pl-8 pr-3 py-1.5 border border-line-alt rounded-lg bg-surface-subtle/50 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
         />
       </div>
 
-      <div className="grid grid-cols-9 gap-1.5 max-h-44 overflow-y-auto p-2 border border-gray-200 rounded-xl bg-gray-50/40">
+      <div className="grid grid-cols-9 gap-1.5 max-h-44 overflow-y-auto p-2 border border-line-alt rounded-xl bg-surface-subtle/40">
         {filteredIcons.map((iconName) => {
           const IconComp = getSidebarIcon(iconName);
           const isSelected = selectedIcon === iconName;
@@ -209,8 +209,8 @@ function CommonLargeIconPicker({
                 onClick={() => onSelectIcon(iconName)}
                 className={`w-9 h-9 rounded-xl flex items-center justify-center cursor-pointer transition-all ${
                   isSelected
-                    ? "bg-blue-600 text-white shadow-sm ring-2 ring-blue-500/30 scale-105"
-                    : "bg-white border border-gray-200 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                    ? "bg-primary-600 text-fg-on-emphasis shadow-sm ring-2 ring-primary-500/30 scale-105"
+                    : "bg-surface border border-line-alt text-fg-tertiary-alt hover:bg-surface-muted-alt hover:text-fg-alt"
                 }`}
               >
                 <IconComp className="w-4.5 h-4.5" />
@@ -921,32 +921,32 @@ export default function SidebarTemplateDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-scrim/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
       <div
-        className="w-full max-w-2xl bg-white shadow-2xl flex flex-col h-full border-l border-gray-200 animate-in slide-in-from-right duration-300"
+        data-drawer-panel className="w-full max-w-2xl bg-surface shadow-2xl flex flex-col h-full border-l border-line-alt animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Drawer Header */}
-        <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between bg-white">
+        <div className="px-5 py-3 border-b border-line-subtle-alt flex items-center justify-between bg-surface">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#1E293B] text-white flex items-center justify-center shadow-2xs shrink-0">
-              <SlidersHorizontal className="w-4 h-4 text-blue-400" />
+            <div className="w-8 h-8 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center shadow-2xs shrink-0">
+              <SlidersHorizontal className="w-4 h-4 text-primary-fg-400" />
             </div>
-            <h2 className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+            <h2 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
               {template ? "Edit Sidebar Template" : "New Sidebar Template"}
             </h2>
           </div>
 
           <div className="flex items-center gap-2">
             {/* View toggle (Slim Segmented Control) */}
-            <div className="flex items-center bg-gray-100 p-0.5 rounded-lg border border-gray-200/70 text-[11px] font-semibold">
+            <div className="flex items-center bg-surface-muted-alt p-0.5 rounded-lg border border-line-alt/70 text-[11px] font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab("builder")}
                 className={`px-2.5 py-1 rounded-md transition-all cursor-pointer leading-none ${
                   activeTab === "builder"
-                    ? "bg-white text-gray-900 shadow-2xs font-bold"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                    : "text-fg-muted-alt hover:text-fg-soft-alt2"
                 }`}
               >
                 Config Studio
@@ -956,8 +956,8 @@ export default function SidebarTemplateDrawer({
                 onClick={() => setActiveTab("preview")}
                 className={`px-2.5 py-1 rounded-md transition-all cursor-pointer leading-none ${
                   activeTab === "preview"
-                    ? "bg-white text-gray-900 shadow-2xs font-bold"
-                    : "text-gray-500 hover:text-gray-800"
+                    ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                    : "text-fg-muted-alt hover:text-fg-soft-alt2"
                 }`}
               >
                 Live Preview
@@ -968,7 +968,7 @@ export default function SidebarTemplateDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+                className="p-1 rounded-lg text-fg-subtle-alt hover:text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -981,24 +981,24 @@ export default function SidebarTemplateDrawer({
           {activeTab === "builder" ? (
             <>
               {/* Basic Template Info */}
-              <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+              <div className="bg-surface-subtle/50 p-4 rounded-xl border border-line-subtle-alt">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                    Template Name <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
+                    Template Name <span className="text-danger-fg-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Standard Organization Workspace"
-                    className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                    className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 bg-surface"
                   />
                 </div>
               </div>
 
               {/* Admin Scoping Control Accordion */}
               <div className="space-y-2">
-                <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
                   Admin Scoping Rules
                 </h3>
                 <AdminControlAccordion
@@ -1013,11 +1013,11 @@ export default function SidebarTemplateDrawer({
               {/* Navigation Sections & Items Configuration */}
               <div className="space-y-4">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-sm font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     Sidebar Sections & Navigation Items
                   </h3>
                   <Tooltip text="Drag to reorder items, toggle visibility, mark featured (collapsed sidebar), or add workflows.">
-                    <span className="text-gray-400 hover:text-gray-600 cursor-pointer inline-flex items-center">
+                    <span className="text-fg-subtle-alt hover:text-fg-tertiary-alt cursor-pointer inline-flex items-center">
                       <Info className="w-3.5 h-3.5" />
                     </span>
                   </Tooltip>
@@ -1050,20 +1050,20 @@ export default function SidebarTemplateDrawer({
                             setDragOverSectionIndex(null);
                           }
                         }}
-                        className={`border rounded-xl bg-white shadow-2xs transition-all ${
+                        className={`border rounded-xl bg-surface shadow-2xs transition-all ${
                           activeSectionMenuId === section.id
                             ? "relative z-30 overflow-visible shadow-md"
                             : "overflow-hidden"
                         } ${
                           isDraggingSection
-                            ? "opacity-40 border-dashed border-blue-400 bg-blue-50/50"
+                            ? "opacity-40 border-dashed border-primary-400 bg-primary-50/50"
                             : isDragOverSection
-                            ? "border-blue-500 ring-2 ring-blue-500/20 shadow-md"
-                            : "border-gray-200"
+                            ? "border-primary-500 ring-2 ring-primary-500/20 shadow-md"
+                            : "border-line-alt"
                         }`}
                       >
                         {/* Section Header */}
-                        <div className="px-3.5 py-2.5 bg-gray-50/80 flex items-center justify-between border-b border-gray-100 select-none">
+                        <div className="px-3.5 py-2.5 bg-surface-subtle/80 flex items-center justify-between border-b border-line-subtle-alt select-none">
                           <div className="flex items-center gap-1.5 flex-1 min-w-0">
                             {/* Section Drag Handle */}
                             <div
@@ -1078,7 +1078,7 @@ export default function SidebarTemplateDrawer({
                                 setDraggedSectionIndex(null);
                                 setDragOverSectionIndex(null);
                               }}
-                              className="cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-md transition-colors shrink-0"
+                              className="cursor-grab active:cursor-grabbing p-1 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt/60 rounded-md transition-colors shrink-0"
                               title="Drag to reorder section"
                             >
                               <GripVertical className="w-4 h-4" />
@@ -1096,11 +1096,11 @@ export default function SidebarTemplateDrawer({
                               className="flex items-center gap-2 text-left cursor-pointer min-w-0 flex-1 group"
                             >
                               <ChevronDown
-                                className={`w-4 h-4 text-gray-400 transition-transform shrink-0 ${
+                                className={`w-4 h-4 text-fg-subtle-alt transition-transform shrink-0 ${
                                   isExpanded ? "rotate-0" : "-rotate-90"
                                 }`}
                               />
-                              <span className="text-xs font-bold text-gray-800 tracking-wider uppercase truncate group-hover:text-blue-600 transition-colors">
+                              <span className="text-xs font-bold text-fg-soft-alt2 tracking-wider uppercase truncate group-hover:text-primary-fg-600 transition-colors">
                                 {section.title}
                               </span>
                             </button>
@@ -1116,8 +1116,8 @@ export default function SidebarTemplateDrawer({
                               }}
                               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                 activeSectionMenuId === section.id
-                                  ? "bg-gray-200/80 text-gray-800"
-                                  : "text-gray-400 hover:text-gray-700 hover:bg-gray-200/60"
+                                  ? "bg-surface-strong-alt/80 text-fg-soft-alt2"
+                                  : "text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt/60"
                               }`}
                               title="Section actions"
                             >
@@ -1127,7 +1127,7 @@ export default function SidebarTemplateDrawer({
                             {activeSectionMenuId === section.id && (
                               <div
                                 onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-2xl z-50 py-1 animate-in fade-in zoom-in-95 duration-100"
+                                className="absolute right-0 top-full mt-1 w-44 bg-surface border border-line-alt rounded-xl shadow-2xl z-50 py-1 animate-in fade-in zoom-in-95 duration-100"
                               >
                                 <button
                                   type="button"
@@ -1135,9 +1135,9 @@ export default function SidebarTemplateDrawer({
                                     setActiveSectionMenuId(null);
                                     handleOpenAddItem(section.id);
                                   }}
-                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors cursor-pointer text-left"
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600 transition-colors cursor-pointer text-left"
                                 >
-                                  <Plus className="w-3.5 h-3.5 text-blue-600" />
+                                  <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                                   <span>Add Item</span>
                                 </button>
 
@@ -1147,13 +1147,13 @@ export default function SidebarTemplateDrawer({
                                     setActiveSectionMenuId(null);
                                     setEditingSection({ id: section.id, title: section.title });
                                   }}
-                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer text-left"
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer text-left"
                                 >
-                                  <Pencil className="w-3.5 h-3.5 text-gray-500" />
+                                  <Pencil className="w-3.5 h-3.5 text-fg-muted-alt" />
                                   <span>Rename Section</span>
                                 </button>
 
-                                <div className="my-1 border-t border-gray-100" />
+                                <div className="my-1 border-t border-line-subtle-alt" />
 
                                 <button
                                   type="button"
@@ -1161,9 +1161,9 @@ export default function SidebarTemplateDrawer({
                                     setActiveSectionMenuId(null);
                                     handleDeleteSection(section.id);
                                   }}
-                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer text-left"
+                                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer text-left"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                  <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />
                                   <span>Delete Section</span>
                                 </button>
                               </div>
@@ -1173,14 +1173,14 @@ export default function SidebarTemplateDrawer({
 
                         {/* Section Items List with Drag & Drop */}
                         {isExpanded && (
-                          <div className="p-2 divide-y divide-gray-100 min-h-[40px]">
+                          <div className="p-2 divide-y divide-line-subtle-alt min-h-[40px]">
                             {section.items.length === 0 ? (
-                              <div className="py-6 text-center text-xs text-gray-400">
+                              <div className="py-6 text-center text-xs text-fg-subtle-alt">
                                 <span>No items in this section yet. </span>
                                 <button
                                   type="button"
                                   onClick={() => handleOpenAddItem(section.id)}
-                                  className="text-blue-600 hover:underline font-semibold cursor-pointer inline-flex items-center gap-0.5"
+                                  className="text-primary-fg-600 hover:underline font-semibold cursor-pointer inline-flex items-center gap-0.5"
                                 >
                                   <Plus className="w-3 h-3" /> Add Item
                                 </button>
@@ -1218,12 +1218,12 @@ export default function SidebarTemplateDrawer({
                                     }}
                                     className={`flex items-center justify-between p-2.5 rounded-lg transition-all ${
                                       isDragging
-                                        ? "opacity-30 bg-blue-50 border border-dashed border-blue-400"
+                                        ? "opacity-30 bg-primary-50 border border-dashed border-primary-400"
                                         : isDragOver
-                                        ? "bg-blue-50/70 border-t-2 border-blue-500"
+                                        ? "bg-primary-50/70 border-t-2 border-primary-500"
                                         : item.visible
-                                        ? "bg-white hover:bg-gray-50/80"
-                                        : "bg-gray-50/50 opacity-60"
+                                        ? "bg-surface hover:bg-surface-subtle/80"
+                                        : "bg-surface-subtle/50 opacity-60"
                                     }`}
                                   >
                                     {/* Left: Drag Handle, Icon, Label, Path */}
@@ -1240,7 +1240,7 @@ export default function SidebarTemplateDrawer({
                                           setDraggedItem(null);
                                           setDragOverTarget(null);
                                         }}
-                                        className="cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors"
+                                        className="cursor-grab active:cursor-grabbing p-1 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt rounded-md transition-colors"
                                       >
                                         <Tooltip text="Drag to reorder">
                                           <GripVertical className="w-4 h-4" />
@@ -1250,18 +1250,18 @@ export default function SidebarTemplateDrawer({
                                       <div
                                         className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                                           item.isWorkflow
-                                            ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-                                            : "bg-gray-100 text-gray-700"
+                                            ? "bg-success-50 text-success-fg-600 border border-success-200/60"
+                                            : "bg-surface-muted-alt text-fg-secondary-alt"
                                         }`}
                                       >
                                         <IconComponent className="w-4 h-4" />
                                       </div>
 
                                       <div className="min-w-0 flex-1">
-                                        <span className="text-xs font-semibold text-gray-900 truncate block">
+                                        <span className="text-xs font-semibold text-fg-alt truncate block">
                                           {item.label}
                                         </span>
-                                        <span className="text-[11px] text-gray-400 truncate block">
+                                        <span className="text-[11px] text-fg-subtle-alt truncate block">
                                           {getLinkType(item) === "external" ? item.url : item.path}
                                         </span>
                                       </div>
@@ -1282,8 +1282,8 @@ export default function SidebarTemplateDrawer({
                                           onClick={() => handleToggleFeatured(section.id, item.id)}
                                           className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                             item.isFeatured
-                                              ? "text-amber-500 bg-amber-50 hover:bg-amber-100"
-                                              : "text-gray-300 hover:text-gray-500 hover:bg-gray-100"
+                                              ? "text-warning-fg-500 bg-warning-50 hover:bg-warning-100"
+                                              : "text-fg-faint-alt hover:text-fg-muted-alt hover:bg-surface-muted-alt"
                                           }`}
                                         >
                                           <Star className="w-4 h-4 fill-current" />
@@ -1297,8 +1297,8 @@ export default function SidebarTemplateDrawer({
                                           onClick={() => handleToggleVisibility(section.id, item.id)}
                                           className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                             item.visible
-                                              ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
-                                              : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                                              ? "text-primary-fg-600 bg-primary-50 hover:bg-primary-100"
+                                              : "text-fg-subtle-alt hover:text-fg-tertiary-alt hover:bg-surface-muted-alt"
                                           }`}
                                         >
                                           {item.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -1312,7 +1312,7 @@ export default function SidebarTemplateDrawer({
                                           onClick={() =>
                                             setEditingItem({ sectionId: section.id, item: { ...item } })
                                           }
-                                          className="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors cursor-pointer"
+                                          className="p-1.5 rounded-md text-fg-muted-alt hover:text-fg-soft-alt2 hover:bg-surface-muted-alt transition-colors cursor-pointer"
                                         >
                                           <Pencil className="w-3.5 h-3.5" />
                                         </button>
@@ -1323,7 +1323,7 @@ export default function SidebarTemplateDrawer({
                                         <button
                                           type="button"
                                           onClick={() => handleDeleteItem(section.id, item.id)}
-                                          className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                          className="p-1.5 rounded-md text-danger-fg-400 hover:text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
                                         </button>
@@ -1348,7 +1348,7 @@ export default function SidebarTemplateDrawer({
                       setNewSectionTitle("");
                       setShowAddSectionModal(true);
                     }}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Section</span>
@@ -1359,37 +1359,37 @@ export default function SidebarTemplateDrawer({
           ) : (
             /* Live Sidebar Preview Mode */
             <div className="space-y-4">
-              <div className="flex items-center justify-between px-3.5 py-2 bg-blue-50/70 rounded-lg border border-blue-100/80">
+              <div className="flex items-center justify-between px-3.5 py-2 bg-primary-50/70 rounded-lg border border-primary-100/80">
                 <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                  <span className="text-xs font-semibold text-blue-900">Live Client Preview</span>
-                  <span className="text-[11px] text-blue-600 hidden sm:inline">• Tenant view simulation</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
+                  <span className="text-xs font-semibold text-primary-fg-900">Live Client Preview</span>
+                  <span className="text-[11px] text-primary-fg-600 hidden sm:inline">• Tenant view simulation</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPreviewCollapsed((v) => !v)}
-                  className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 shadow-2xs cursor-pointer transition-colors"
+                  className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-surface border border-primary-200 text-primary-fg-700 hover:bg-primary-50 shadow-2xs cursor-pointer transition-colors"
                 >
                   {previewCollapsed ? "Switch to Expanded View" : "Switch to Collapsed View"}
                 </button>
               </div>
 
               {/* Mock Sidebar Viewport */}
-              <div className="border border-gray-200 rounded-2xl bg-gray-100 p-6 flex justify-center min-h-[500px]">
+              <div className="border border-line-alt rounded-2xl bg-surface-muted-alt p-6 flex justify-center min-h-[500px]">
                 <div
-                  className={`bg-white rounded-2xl shadow-xl border border-gray-200/80 flex flex-col transition-all duration-200 overflow-hidden ${
+                  className={`bg-surface rounded-2xl shadow-xl border border-line-alt/80 flex flex-col transition-all duration-200 overflow-hidden ${
                     previewCollapsed ? "w-[68px]" : "w-64"
                   }`}
                 >
                   {/* Mock Org Header */}
-                  <div className="p-3 border-b border-gray-100 flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                  <div className="p-3 border-b border-line-subtle-alt flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                       H
                     </div>
                     {!previewCollapsed && (
                       <div className="truncate">
-                        <p className="text-xs font-bold text-gray-900 truncate">Heart Care Clinic</p>
-                        <p className="text-[10px] text-gray-400 truncate">Healthcare Scope</p>
+                        <p className="text-xs font-bold text-fg-alt truncate">Heart Care Clinic</p>
+                        <p className="text-[10px] text-fg-subtle-alt truncate">Healthcare Scope</p>
                       </div>
                     )}
                   </div>
@@ -1408,7 +1408,7 @@ export default function SidebarTemplateDrawer({
                             return (
                               <div
                                 key={item.id}
-                                className="w-10 h-10 rounded-xl flex items-center justify-center text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors relative group cursor-pointer"
+                                className="w-10 h-10 rounded-xl flex items-center justify-center text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600 transition-colors relative group cursor-pointer"
                                 title={item.label}
                               >
                                 <IconC className="w-5 h-5" />
@@ -1426,7 +1426,7 @@ export default function SidebarTemplateDrawer({
 
                         return (
                           <div key={sec.id} className="space-y-1">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-2 py-1">
+                            <p className="text-[10px] font-bold text-fg-subtle-alt uppercase tracking-wider px-2 py-1">
                               {sec.id === "billing"
                                 ? "REVENUE & INSIGHTS"
                                 : sec.id === "automation"
@@ -1442,12 +1442,12 @@ export default function SidebarTemplateDrawer({
                                   key={item.id}
                                   className={`flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-pointer transition-colors ${
                                     isStart
-                                      ? "bg-blue-50 text-blue-600 font-semibold"
-                                      : "text-gray-700 hover:bg-gray-50"
+                                      ? "bg-primary-50 text-primary-fg-600 font-semibold"
+                                      : "text-fg-secondary-alt hover:bg-surface-subtle"
                                   }`}
                                 >
                                   <div className="flex items-center gap-2 truncate">
-                                    <IconC className={`w-4 h-4 ${isStart ? "text-blue-600" : "text-gray-500"}`} />
+                                    <IconC className={`w-4 h-4 ${isStart ? "text-primary-fg-600" : "text-fg-muted-alt"}`} />
                                     <span className="truncate">{item.label}</span>
                                   </div>
                                 </div>
@@ -1460,25 +1460,25 @@ export default function SidebarTemplateDrawer({
                   </div>
 
                   {/* Mock Settings Button Above User Profile */}
-                  <div className={`px-3 py-1.5 border-t border-gray-100 bg-gray-50/40 ${previewCollapsed ? "flex justify-center" : ""}`}>
+                  <div className={`px-3 py-1.5 border-t border-line-subtle-alt bg-surface-subtle/40 ${previewCollapsed ? "flex justify-center" : ""}`}>
                     <div
-                      className={`flex items-center ${previewCollapsed ? "w-9 h-9 justify-center" : "gap-2 px-2.5 py-1.5 w-full"} rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer`}
+                      className={`flex items-center ${previewCollapsed ? "w-9 h-9 justify-center" : "gap-2 px-2.5 py-1.5 w-full"} rounded-xl text-xs font-semibold text-fg-secondary-alt hover:bg-surface-muted-alt cursor-pointer`}
                       title="Settings (opens single-page Settings with left sidebar)"
                     >
-                      <Settings className="w-4 h-4 text-gray-500 shrink-0" />
+                      <Settings className="w-4 h-4 text-fg-muted-alt shrink-0" />
                       {!previewCollapsed && <span>Settings</span>}
                     </div>
                   </div>
 
                   {/* Mock Footer */}
-                  <div className="p-3 border-t border-gray-100 flex items-center gap-2 bg-gray-50/60">
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#1E293B] to-[#334155] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
+                  <div className="p-3 border-t border-line-subtle-alt flex items-center gap-2 bg-surface-subtle/60">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-emphasis-soft-alt3 to-emphasis-muted-alt4 text-fg-on-emphasis flex items-center justify-center text-[10px] font-bold shrink-0">
                       DR
                     </div>
                     {!previewCollapsed && (
                       <div className="truncate">
-                        <p className="text-xs font-semibold text-gray-800 truncate">Dr. Robert Chen</p>
-                        <p className="text-[10px] text-gray-400 truncate">Cardiologist</p>
+                        <p className="text-xs font-semibold text-fg-soft-alt2 truncate">Dr. Robert Chen</p>
+                        <p className="text-[10px] text-fg-subtle-alt truncate">Cardiologist</p>
                       </div>
                     )}
                   </div>
@@ -1489,11 +1489,11 @@ export default function SidebarTemplateDrawer({
         </div>
 
         {/* Drawer Footer */}
-        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/60 flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-line-subtle-alt bg-surface-subtle/60 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-200/60 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-strong-alt/60 transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -1501,7 +1501,7 @@ export default function SidebarTemplateDrawer({
           <button
             type="button"
             onClick={handleSaveTemplate}
-            className="px-5 py-2 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 transition-colors shadow-xs cursor-pointer"
+            className="px-5 py-2 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 transition-colors shadow-xs cursor-pointer"
           >
             Save Template
           </button>
@@ -1518,11 +1518,11 @@ export default function SidebarTemplateDrawer({
         <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                Section Title <span className="text-red-500">*</span>
+              <label className="text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
+                Section Title <span className="text-danger-fg-500">*</span>
               </label>
               <Tooltip text="Custom navigation category heading to group related pages or workflows">
-                <Info className="w-3.5 h-3.5 text-gray-400" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle-alt" />
               </Tooltip>
             </div>
             <input
@@ -1530,22 +1530,22 @@ export default function SidebarTemplateDrawer({
               value={newSectionTitle}
               onChange={(e) => setNewSectionTitle(e.target.value)}
               placeholder="e.g. OPERATIONS, BILLING, SUPPORT"
-              className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+              className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 bg-surface"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
             <button
               type="button"
               onClick={() => setShowAddSectionModal(false)}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleCreateSection}
-              className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer"
+              className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 cursor-pointer"
             >
               Create Section
             </button>
@@ -1563,7 +1563,7 @@ export default function SidebarTemplateDrawer({
         >
           <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+              <label className="text-xs font-bold text-fg-secondary-alt uppercase tracking-wider">
                 Section Title
               </label>
               <input
@@ -1572,22 +1572,22 @@ export default function SidebarTemplateDrawer({
                 onChange={(e) =>
                   setEditingSection({ ...editingSection, title: e.target.value })
                 }
-                className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+                className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 bg-surface"
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
               <button
                 type="button"
                 onClick={() => setEditingSection(null)}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveRenameSection}
-                className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 cursor-pointer"
               >
                 Save Changes
               </button>
@@ -1605,7 +1605,7 @@ export default function SidebarTemplateDrawer({
       >
         <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
           {/* Circular Progress Ring Stepper */}
-          <div className="flex items-center justify-between p-3 bg-gray-50/80 rounded-xl border border-gray-200/80">
+          <div className="flex items-center justify-between p-3 bg-surface-subtle/80 rounded-xl border border-line-alt/80">
             <div className="flex items-center gap-3">
               {/* Circular Ring SVG */}
               <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
@@ -1633,18 +1633,18 @@ export default function SidebarTemplateDrawer({
                     className="transition-all duration-300"
                   />
                 </svg>
-                <span className="absolute text-xs font-bold text-blue-700">
+                <span className="absolute text-xs font-bold text-primary-fg-700">
                   {addItemStep}/2
                 </span>
               </div>
 
               <div>
-                <div className="text-xs font-bold text-gray-900">
+                <div className="text-xs font-bold text-fg-alt">
                   {addItemStep === 1
                     ? "Step 1: Select Item Category & Route"
                     : "Step 2: Customize Display Label & Icon"}
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-fg-muted-alt">
                   {addItemStep === 1
                     ? "Choose an operational workflow or standard workspace page"
                     : "Set user-facing label and pick an icon from the library"}
@@ -1657,18 +1657,18 @@ export default function SidebarTemplateDrawer({
               <span
                 className={`px-2.5 py-0.5 rounded-full transition-colors ${
                   addItemStep === 1
-                    ? "bg-blue-600 text-white shadow-2xs font-bold"
-                    : "bg-blue-100 text-blue-700 font-bold"
+                    ? "bg-primary-600 text-fg-on-emphasis shadow-2xs font-bold"
+                    : "bg-primary-100 text-primary-fg-700 font-bold"
                 }`}
               >
                 1. Select
               </span>
-              <span className="text-gray-300">→</span>
+              <span className="text-fg-faint-alt">→</span>
               <span
                 className={`px-2.5 py-0.5 rounded-full transition-colors ${
                   addItemStep === 2
-                    ? "bg-blue-600 text-white shadow-2xs font-bold"
-                    : "bg-gray-100 text-gray-400"
+                    ? "bg-primary-600 text-fg-on-emphasis shadow-2xs font-bold"
+                    : "bg-surface-muted-alt text-fg-subtle-alt"
                 }`}
               >
                 2. Label & Icon
@@ -1681,8 +1681,8 @@ export default function SidebarTemplateDrawer({
             <div className="space-y-3.5">
               {/* Item Category Dropdown */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-700">
-                  Item Category <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-fg-secondary-alt">
+                  Item Category <span className="text-danger-fg-500">*</span>
                 </label>
                 <select
                   value={addItemCategory}
@@ -1697,7 +1697,7 @@ export default function SidebarTemplateDrawer({
                       setCustomItemIcon("ExternalLink");
                     }
                   }}
-                  className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                 >
                   <option value="workflows">Workflows</option>
                   <option value="pages">Pages</option>
@@ -1711,8 +1711,8 @@ export default function SidebarTemplateDrawer({
                 <>
                   {/* Entity Dropdown (Strictly entity-wise, no All Entities filter) */}
                   <div className="space-y-1">
-                    <label className="text-xs font-bold text-gray-700">
-                      Select Entity <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-fg-secondary-alt">
+                      Select Entity <span className="text-danger-fg-500">*</span>
                     </label>
                     <select
                       value={selectedEntity}
@@ -1720,7 +1720,7 @@ export default function SidebarTemplateDrawer({
                         setSelectedEntity(e.target.value);
                         setSelectedWorkflowProcess(null);
                       }}
-                      className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                     >
                       {ENTITY_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -1732,20 +1732,20 @@ export default function SidebarTemplateDrawer({
 
                   {/* Workflow Search */}
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={workflowSearchQuery}
                       onChange={(e) => setWorkflowSearchQuery(e.target.value)}
                       placeholder="Search workflows by name..."
-                      className="w-full text-xs pl-8.5 pr-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="w-full text-xs pl-8.5 pr-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                     />
                   </div>
 
                   {/* Workflows List - NAME ONLY */}
-                  <div className="max-h-52 overflow-y-auto divide-y divide-gray-100 border border-gray-200 rounded-xl bg-white">
+                  <div className="max-h-52 overflow-y-auto divide-y divide-line-subtle-alt border border-line-alt rounded-xl bg-surface">
                     {workflowsForEntity.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-gray-400">
+                      <div className="p-4 text-center text-xs text-fg-subtle-alt">
                         No workflows found for the selected entity.
                       </div>
                     ) : (
@@ -1780,24 +1780,24 @@ export default function SidebarTemplateDrawer({
                             }}
                             className={`px-3.5 py-2.5 flex items-center justify-between transition-colors ${
                               alreadyInSection
-                                ? "bg-gray-50/80 opacity-60 cursor-not-allowed"
+                                ? "bg-surface-subtle/80 opacity-60 cursor-not-allowed"
                                 : isSelected
-                                ? "bg-blue-50/70 border-l-4 border-l-blue-600 cursor-pointer font-semibold"
-                                : "hover:bg-gray-50 cursor-pointer"
+                                ? "bg-primary-50/70 border-l-4 border-l-primary-600 cursor-pointer font-semibold"
+                                : "hover:bg-surface-subtle cursor-pointer"
                             }`}
                           >
-                            <span className="text-xs text-gray-900 truncate">
+                            <span className="text-xs text-fg-alt truncate">
                               {process.name}
                             </span>
 
                             <div className="flex items-center gap-2 shrink-0 ml-2">
                               {alreadyInSection && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                                <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-warning-50 text-warning-fg-700 border border-warning-200">
                                   Already in {alreadyInSection}
                                 </span>
                               )}
                               {isSelected && !alreadyInSection && (
-                                <Check className="w-4 h-4 text-blue-600" />
+                                <Check className="w-4 h-4 text-primary-fg-600" />
                               )}
                             </div>
                           </div>
@@ -1811,10 +1811,10 @@ export default function SidebarTemplateDrawer({
                 <div className="space-y-3">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-gray-700">
-                        Navigation Path <span className="text-red-500">*</span>
+                      <label className="text-xs font-bold text-fg-secondary-alt">
+                        Navigation Path <span className="text-danger-fg-500">*</span>
                       </label>
-                      <span className="text-[11px] text-gray-400">
+                      <span className="text-[11px] text-fg-subtle-alt">
                         {isCustomPathSelected ? "Custom Route Mode" : "Select workspace route"}
                       </span>
                     </div>
@@ -1831,7 +1831,7 @@ export default function SidebarTemplateDrawer({
                           handleSelectPathOption(val);
                         }
                       }}
-                      className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                     >
                       <option value="">-- Choose an available page path --</option>
                       <optgroup label="Available Workspace Pages">
@@ -1860,7 +1860,7 @@ export default function SidebarTemplateDrawer({
                           value={customItemPath}
                           onChange={(e) => setCustomItemPath(e.target.value)}
                           placeholder="e.g. /custom-page or /integrations/analytics"
-                          className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                          className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"
                         />
                       </div>
                     )}
@@ -1869,11 +1869,11 @@ export default function SidebarTemplateDrawer({
               )}
 
               {/* Step 1 Actions */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
                 <button
                   type="button"
                   onClick={() => setShowAddItemModal(false)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1887,7 +1887,7 @@ export default function SidebarTemplateDrawer({
                       : !customItemPath || customItemPath.trim() === ""
                   }
                   onClick={() => setAddItemStep(2)}
-                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer shadow-xs"
+                  className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 disabled:opacity-40 cursor-pointer shadow-xs"
                 >
                   Continue to Label & Icon →
                 </button>
@@ -1897,12 +1897,12 @@ export default function SidebarTemplateDrawer({
             /* STEP 2: DISPLAY LABEL & ICON LIBRARY */
             <div className="space-y-4">
               {/* Selected Item Info Card */}
-              <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-100 flex items-center justify-between">
+              <div className="p-3 bg-primary-50/70 rounded-xl border border-primary-100 flex items-center justify-between">
                 <div className="min-w-0 flex-1 pr-2">
-                  <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">
+                  <span className="text-[10px] font-bold text-primary-fg-700 uppercase tracking-wider block">
                     Selected {addItemCategory === "workflows" ? "Workflow" : addItemCategory === "external" ? "External Link" : "Page Route"}
                   </span>
-                  <p className="text-xs font-bold text-gray-900 truncate">
+                  <p className="text-xs font-bold text-fg-alt truncate">
                     {addItemCategory === "workflows"
                       ? selectedWorkflowProcess?.name
                       : addItemCategory === "external"
@@ -1913,7 +1913,7 @@ export default function SidebarTemplateDrawer({
                 <button
                   type="button"
                   onClick={() => setAddItemStep(1)}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 shadow-2xs cursor-pointer shrink-0"
+                  className="px-2.5 py-1 text-xs font-semibold rounded-md bg-surface border border-primary-200 text-primary-fg-700 hover:bg-primary-50 shadow-2xs cursor-pointer shrink-0"
                 >
                   Change
                 </button>
@@ -1921,8 +1921,8 @@ export default function SidebarTemplateDrawer({
 
               {/* Display Label Input */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-700">
-                  Display Label <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-fg-secondary-alt">
+                  Display Label <span className="text-danger-fg-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -1935,7 +1935,7 @@ export default function SidebarTemplateDrawer({
                     }
                   }}
                   placeholder="e.g. Client Intake, Invoices, Orders"
-                  className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
 
@@ -1952,11 +1952,11 @@ export default function SidebarTemplateDrawer({
               />
 
               {/* Step 2 Actions */}
-              <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between pt-2 border-t border-line-subtle-alt">
                 <button
                   type="button"
                   onClick={() => setAddItemStep(1)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
                 >
                   ← Back to Selection
                 </button>
@@ -1965,7 +1965,7 @@ export default function SidebarTemplateDrawer({
                   <button
                     type="button"
                     onClick={() => setShowAddItemModal(false)}
-                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1978,7 +1978,7 @@ export default function SidebarTemplateDrawer({
                         ? handleConfirmAddExternal
                         : handleConfirmAddCustomItem
                     }
-                    className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer shadow-xs"
+                    className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 cursor-pointer shadow-xs"
                   >
                     {addItemCategory === "workflows" ? "Pin Workflow" : addItemCategory === "external" ? "Add Link" : "Add Page"}
                   </button>
@@ -1999,7 +1999,7 @@ export default function SidebarTemplateDrawer({
         >
           <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
             <div className="space-y-1">
-              <label className="text-xs font-bold text-gray-700">Display Label</label>
+              <label className="text-xs font-bold text-fg-secondary-alt">Display Label</label>
               <input
                 type="text"
                 value={editingItem.item.label}
@@ -2009,7 +2009,7 @@ export default function SidebarTemplateDrawer({
                     item: { ...editingItem.item, label: e.target.value },
                   })
                 }
-                className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20"
               />
             </div>
 
@@ -2034,7 +2034,7 @@ export default function SidebarTemplateDrawer({
               />
             ) : (
               <div className="space-y-1">
-                <label className="text-xs font-bold text-gray-700">Navigation Path</label>
+                <label className="text-xs font-bold text-fg-secondary-alt">Navigation Path</label>
                 <input
                   type="text"
                   value={editingItem.item.path}
@@ -2044,7 +2044,7 @@ export default function SidebarTemplateDrawer({
                       item: { ...editingItem.item, path: e.target.value },
                     })
                   }
-                  className="w-full text-xs px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full text-xs px-3 py-2 border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                 />
               </div>
             )}
@@ -2059,18 +2059,18 @@ export default function SidebarTemplateDrawer({
               }
             />
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleSaveItemEdit}
-                className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer"
+                className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 cursor-pointer"
               >
                 Update Item
               </button>

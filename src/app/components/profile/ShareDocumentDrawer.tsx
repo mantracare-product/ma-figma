@@ -106,25 +106,25 @@ function CustomDropdown({
   return (
     <div className="space-y-1.5 relative" ref={dropdownRef}>
       {label && (
-        <label className="block text-xs font-bold text-slate-700" style={LABEL_STYLE}>
+        <label className="block text-xs font-bold text-fg-secondary" style={LABEL_STYLE}>
           {label}
         </label>
       )}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer shadow-2xs text-left"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 bg-surface border border-line hover:border-line-strong rounded-xl text-xs font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all cursor-pointer shadow-2xs text-left"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOpt?.icon}
           <span className="truncate">{selectedOpt?.label || placeholder}</span>
         </div>
-        <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1 max-h-56 overflow-y-auto animate-in fade-in-50 zoom-in-95 duration-100">
+        <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 py-1 max-h-56 overflow-y-auto animate-in fade-in-50 zoom-in-95 duration-100">
           {options.map((opt) => {
             const isSelected = opt.value === value;
             return (
@@ -136,7 +136,7 @@ function CustomDropdown({
                   setIsOpen(false);
                 }}
                 className={`w-full flex items-center justify-between px-3.5 py-2 text-xs text-left transition-colors cursor-pointer ${
-                  isSelected ? "bg-blue-50 text-blue-900 font-bold" : "text-slate-700 hover:bg-slate-50 font-medium"
+                  isSelected ? "bg-primary-50 text-primary-fg-900 font-bold" : "text-fg-secondary hover:bg-surface-subtle font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -144,10 +144,10 @@ function CustomDropdown({
                   {opt.icon}
                   <div className="truncate">
                     <p className="truncate">{opt.label}</p>
-                    {opt.subLabel && <p className="text-[10px] text-slate-400 font-normal">{opt.subLabel}</p>}
+                    {opt.subLabel && <p className="text-[10px] text-fg-subtle font-normal">{opt.subLabel}</p>}
                   </div>
                 </div>
-                {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />}
+                {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />}
               </button>
             );
           })}
@@ -187,7 +187,7 @@ function SmsPanel({
     <div className="space-y-3">
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="text-xs font-bold text-slate-800" style={LABEL_STYLE}>SMS Message</label>
+          <label className="text-xs font-bold text-fg-soft" style={LABEL_STYLE}>SMS Message</label>
           <VariablePickerButton
             targetRef={textareaRef}
             value={message}
@@ -201,10 +201,10 @@ function SmsPanel({
           onChange={e => setMessage(e.target.value)}
           rows={4}
           placeholder="Type your SMS message..."
-          className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-white resize-none focus:outline-none focus:border-slate-500 font-medium leading-relaxed"
+          className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-line bg-surface resize-none focus:outline-none focus:border-line-max font-medium leading-relaxed"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
-        <p className="text-[11px] mt-1 text-right text-slate-400" style={MUTED_STYLE}>
+        <p className="text-[11px] mt-1 text-right text-fg-subtle" style={MUTED_STYLE}>
           {charCount} chars · {smsSegments} SMS segment{smsSegments !== 1 ? "s" : ""}
         </p>
       </div>
@@ -252,20 +252,20 @@ function EmailPanel({
   return (
     <div className="space-y-3">
       <div>
-        <label className="block text-xs font-bold text-slate-800 mb-1" style={LABEL_STYLE}>Email Subject</label>
+        <label className="block text-xs font-bold text-fg-soft mb-1" style={LABEL_STYLE}>Email Subject</label>
         <input
           type="text"
           value={subject}
           onChange={e => setSubject(e.target.value)}
           placeholder="Email subject..."
-          className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-slate-500 font-medium"
+          className="w-full px-3 py-2 border border-line rounded-xl text-xs text-fg focus:outline-none focus:border-line-max font-medium"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="text-xs font-bold text-slate-800" style={LABEL_STYLE}>Email Body</label>
+          <label className="text-xs font-bold text-fg-soft" style={LABEL_STYLE}>Email Body</label>
           <VariablePickerButton
             targetRef={bodyRef}
             value={body}
@@ -279,7 +279,7 @@ function EmailPanel({
           onChange={e => setBody(e.target.value)}
           rows={5}
           placeholder="Hello..."
-          className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 bg-white resize-none focus:outline-none focus:border-slate-500 font-medium leading-relaxed"
+          className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-line bg-surface resize-none focus:outline-none focus:border-line-max font-medium leading-relaxed"
           style={{ fontFamily: "Outfit, sans-serif" }}
         />
       </div>
@@ -310,12 +310,12 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
   return (
     <div className="space-y-3">
       {templates.length === 0 ? (
-        <div className="text-xs text-slate-500 p-3 bg-slate-50 rounded-xl border border-dashed border-slate-200 space-y-2">
+        <div className="text-xs text-fg-muted p-3 bg-surface-subtle rounded-xl border border-dashed border-line space-y-2">
           <p style={{ fontFamily: "Outfit, sans-serif" }}>No WhatsApp templates configured yet.</p>
           <button
             type="button"
             onClick={handleNavigateToCreateTemplate}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 transition-colors cursor-pointer"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             <Plus className="w-3.5 h-3.5" /> Create new template
@@ -334,7 +334,7 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
           <button
             type="button"
             onClick={handleNavigateToCreateTemplate}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-fg-600 hover:text-primary-fg-700 transition-colors cursor-pointer"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             <Plus className="w-3 h-3" /> Create new template
@@ -347,10 +347,10 @@ function WhatsAppPanel({ onCloseDrawer }: { onCloseDrawer: () => void }) {
 
 // ─── Main Drawer ──────────────────────────────────────────────────────────────
 const CHANNEL_CONFIG: Record<ShareChannel, { label: string; icon: React.ReactNode }> = {
-  sms: { label: "SMS", icon: <MessageSquare className="w-4 h-4 text-emerald-600" /> },
-  whatsapp: { label: "WhatsApp", icon: <MessageCircle className="w-4 h-4 text-emerald-600" /> },
-  email: { label: "Email", icon: <Mail className="w-4 h-4 text-blue-600" /> },
-  patient_app: { label: "Patient Companion App", icon: <MessageSquare className="w-4 h-4 text-blue-600" /> },
+  sms: { label: "SMS", icon: <MessageSquare className="w-4 h-4 text-success-fg-600" /> },
+  whatsapp: { label: "WhatsApp", icon: <MessageCircle className="w-4 h-4 text-success-fg-600" /> },
+  email: { label: "Email", icon: <Mail className="w-4 h-4 text-primary-fg-600" /> },
+  patient_app: { label: "Patient Companion App", icon: <MessageSquare className="w-4 h-4 text-primary-fg-600" /> },
 };
 
 export interface ShareDocumentDrawerProps {
@@ -442,15 +442,15 @@ export default function ShareDocumentDrawer({
   };
 
   const formatOptions: CustomDropdownOption[] = [
-    { value: "pdf", label: "PDF Document", subLabel: ".pdf File Attachment", icon: <FileText className="w-4 h-4 text-rose-500" /> },
-    { value: "word", label: "Word Document", subLabel: ".docx File Attachment", icon: <FileCode className="w-4 h-4 text-blue-500" /> },
-    { value: "link", label: "Web Link", subLabel: "Online Interactive Viewer", icon: <Link2 className="w-4 h-4 text-slate-500" /> },
+    { value: "pdf", label: "PDF Document", subLabel: ".pdf File Attachment", icon: <FileText className="w-4 h-4 text-accent-rose-fg-500" /> },
+    { value: "word", label: "Word Document", subLabel: ".docx File Attachment", icon: <FileCode className="w-4 h-4 text-primary-fg-500" /> },
+    { value: "link", label: "Web Link", subLabel: "Online Interactive Viewer", icon: <Link2 className="w-4 h-4 text-fg-muted" /> },
   ];
 
   const channelOptions: CustomDropdownOption[] = [
-    { value: "email", label: "Email", icon: <Mail className="w-4 h-4 text-blue-500" /> },
-    { value: "sms", label: "SMS", icon: <MessageSquare className="w-4 h-4 text-emerald-500" /> },
-    { value: "whatsapp", label: "WhatsApp", icon: <MessageCircle className="w-4 h-4 text-emerald-500" /> },
+    { value: "email", label: "Email", icon: <Mail className="w-4 h-4 text-primary-fg-500" /> },
+    { value: "sms", label: "SMS", icon: <MessageSquare className="w-4 h-4 text-success-fg-500" /> },
+    { value: "whatsapp", label: "WhatsApp", icon: <MessageCircle className="w-4 h-4 text-success-fg-500" /> },
   ];
 
   const accountOptions: CustomDropdownOption[] = CONNECTED_ACCOUNTS[channel].map((acc) => ({
@@ -463,12 +463,12 @@ export default function ShareDocumentDrawer({
     {
       value: client.id,
       label: client.name,
-      icon: <User className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <User className="w-3.5 h-3.5 text-primary-fg-600" />,
     },
     ...ALL_CRM_CLIENTS.filter(c => c.id !== client.id && c.name !== client.name).map((c) => ({
       value: c.id,
       label: c.name,
-      icon: <User className="w-3.5 h-3.5 text-slate-400" />,
+      icon: <User className="w-3.5 h-3.5 text-fg-subtle" />,
     })),
   ];
 
@@ -536,29 +536,29 @@ export default function ShareDocumentDrawer({
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-[750] bg-black/40 backdrop-blur-xs" onClick={onClose} />
+      <div className="fixed inset-0 z-[750] bg-scrim/40 backdrop-blur-xs" onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 bottom-0 z-[800] w-full max-w-[520px] bg-white shadow-2xl flex flex-col border-l border-slate-200">
+      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-[800] w-full max-w-[520px] bg-surface shadow-2xl flex flex-col border-l border-line">
         {/* Header */}
-        <div className="px-6 py-4.5 border-b border-slate-200 flex-shrink-0 bg-slate-50/80">
+        <div className="px-6 py-4.5 border-b border-line flex-shrink-0 bg-surface-subtle/80">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold flex-shrink-0 shadow-xs">
+              <div className="w-8 h-8 rounded-xl bg-primary-600 text-fg-on-emphasis flex items-center justify-center font-bold flex-shrink-0 shadow-xs">
                 <Share2 className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5" style={MUTED_STYLE}>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-fg-subtle mb-0.5" style={MUTED_STYLE}>
                   SHARE DOCUMENT
                 </p>
-                <h2 className="text-sm font-bold truncate text-slate-900" style={LABEL_STYLE}>
+                <h2 className="text-sm font-bold truncate text-fg" style={LABEL_STYLE}>
                   {documentTitle}
                 </h2>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500 transition-colors flex-shrink-0 cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-surface-strong text-fg-muted transition-colors flex-shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -578,18 +578,18 @@ export default function ShareDocumentDrawer({
           {/* 2. Format Details & Attachment Indicator */}
           {shareFormat === "link" ? (
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700" style={LABEL_STYLE}>
+              <label className="block text-xs font-bold text-fg-secondary" style={LABEL_STYLE}>
                 Document Web Link
               </label>
-              <div className="flex items-center gap-3 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl">
-                <Link2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="text-xs font-mono truncate flex-1 text-slate-600">
+              <div className="flex items-center gap-3 px-3.5 py-2 bg-surface-subtle border border-line rounded-xl">
+                <Link2 className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
+                <span className="text-xs font-mono truncate flex-1 text-fg-tertiary">
                   {docUrl}
                 </span>
                 <button
                   type="button"
                   onClick={() => { navigator.clipboard.writeText(docUrl); toast.success("Document link copied to clipboard"); }}
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 bg-white hover:bg-blue-50 rounded-lg border border-slate-200 shrink-0 transition-colors cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-primary-fg-600 bg-surface hover:bg-primary-50 rounded-lg border border-line shrink-0 transition-colors cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Copy className="w-3 h-3" />
@@ -598,25 +598,25 @@ export default function ShareDocumentDrawer({
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+            <div className="flex items-center gap-3 p-2.5 bg-surface-subtle border border-line rounded-xl text-xs">
               {shareFormat === "pdf" ? (
-                <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-accent-rose-100 text-accent-rose-fg-600 flex items-center justify-center shrink-0">
                   <FileText className="w-3.5 h-3.5" />
                 </div>
               ) : (
-                <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-primary-100 text-primary-fg-600 flex items-center justify-center shrink-0">
                   <FileCode className="w-3.5 h-3.5" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-slate-900 truncate text-xs">
+                <p className="font-bold text-fg truncate text-xs">
                   {documentTitle}.{shareFormat === "pdf" ? "pdf" : "docx"}
                 </p>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[10px] text-fg-muted">
                   {shareFormat === "pdf" ? "Attached as portable PDF file" : "Attached as editable Word document file"}
                 </p>
               </div>
-              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-md shrink-0">
+              <span className="px-2 py-0.5 bg-success-100 text-success-fg-800 text-[10px] font-bold rounded-md shrink-0">
                 Attached
               </span>
             </div>
@@ -640,18 +640,18 @@ export default function ShareDocumentDrawer({
 
           {/* 5. Unified Recipients Multi-Select Dropdown */}
           <div className="space-y-1.5 relative" ref={recipientDropdownRef}>
-            <label className="block text-xs font-bold text-slate-700" style={LABEL_STYLE}>
+            <label className="block text-xs font-bold text-fg-secondary" style={LABEL_STYLE}>
               Recipients ({totalRecipientsCount})
             </label>
 
             {/* Main Interactive Dropdown Trigger Box */}
             <div
               onClick={() => setIsRecipientDropdownOpen((prev) => !prev)}
-              className="w-full min-h-[42px] px-3 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs transition-all"
+              className="w-full min-h-[42px] px-3 py-2 bg-surface border border-line hover:border-line-strong rounded-xl flex items-center justify-between gap-2 cursor-pointer shadow-2xs transition-all"
             >
               <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                 {totalRecipientsCount === 0 ? (
-                  <span className="text-xs text-slate-400 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-xs text-fg-subtle font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Select recipients from list...
                   </span>
                 ) : (
@@ -660,10 +660,10 @@ export default function ShareDocumentDrawer({
                       <span
                         key={c.id}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-900 border border-blue-200/80 rounded-lg text-xs font-semibold shadow-2xs"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-primary-50 text-primary-fg-900 border border-primary-200/80 rounded-lg text-xs font-semibold shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        <User className="w-3 h-3 text-blue-600" />
+                        <User className="w-3 h-3 text-primary-fg-600" />
                         <span>{c.name}</span>
                         <button
                           type="button"
@@ -671,7 +671,7 @@ export default function ShareDocumentDrawer({
                             e.stopPropagation();
                             handleRemoveClient(c.id);
                           }}
-                          className="ml-1 text-blue-600 hover:text-blue-900 rounded-full hover:bg-blue-200 p-0.5 transition-colors cursor-pointer"
+                          className="ml-1 text-primary-fg-600 hover:text-primary-fg-900 rounded-full hover:bg-primary-200 p-0.5 transition-colors cursor-pointer"
                           title="Remove recipient"
                         >
                           <X className="w-3 h-3" />
@@ -683,10 +683,10 @@ export default function ShareDocumentDrawer({
                       <span
                         key={lit.id}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-xs font-semibold shadow-2xs"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-muted text-fg-soft border border-line rounded-lg text-xs font-semibold shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        {channel === "email" ? <Mail className="w-3 h-3 text-slate-600" /> : <MessageSquare className="w-3 h-3 text-slate-600" />}
+                        {channel === "email" ? <Mail className="w-3 h-3 text-fg-tertiary" /> : <MessageSquare className="w-3 h-3 text-fg-tertiary" />}
                         <span>{lit.value}</span>
                         <button
                           type="button"
@@ -694,7 +694,7 @@ export default function ShareDocumentDrawer({
                             e.stopPropagation();
                             handleRemoveLiteral(lit.id);
                           }}
-                          className="ml-1 text-slate-600 hover:text-slate-900 rounded-full hover:bg-slate-300 p-0.5 transition-colors cursor-pointer"
+                          className="ml-1 text-fg-tertiary hover:text-fg rounded-full hover:bg-surface-stronger p-0.5 transition-colors cursor-pointer"
                           title="Remove recipient"
                         >
                           <X className="w-3 h-3" />
@@ -706,7 +706,7 @@ export default function ShareDocumentDrawer({
               </div>
 
               <ChevronDown
-                className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
+                className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform duration-150 ${
                   isRecipientDropdownOpen ? "rotate-180" : ""
                 }`}
               />
@@ -716,7 +716,7 @@ export default function ShareDocumentDrawer({
             {isRecipientDropdownOpen && (
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-2 max-h-72 overflow-y-auto animate-in fade-in-50 zoom-in-95 duration-100 space-y-2"
+                className="absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 p-2 max-h-72 overflow-y-auto animate-in fade-in-50 zoom-in-95 duration-100 space-y-2"
               >
                 <div className="space-y-0.5 max-h-44 overflow-y-auto">
                   {clientOptionsList.map((c) => {
@@ -728,23 +728,23 @@ export default function ShareDocumentDrawer({
                         onClick={() => handleToggleClient(c.value)}
                         className={`w-full flex items-center justify-between px-3 py-2 text-xs text-left rounded-lg transition-colors cursor-pointer ${
                           isSelected
-                            ? "bg-blue-50 text-blue-900 font-bold"
-                            : "text-slate-700 hover:bg-slate-50 font-medium"
+                            ? "bg-primary-50 text-primary-fg-900 font-bold"
+                            : "text-fg-secondary hover:bg-surface-subtle font-medium"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <div className="flex items-center gap-2 truncate">
-                          <User className={`w-3.5 h-3.5 ${isSelected ? "text-blue-600" : "text-slate-400"}`} />
+                          <User className={`w-3.5 h-3.5 ${isSelected ? "text-primary-fg-600" : "text-fg-subtle"}`} />
                           <span className="truncate">{c.label}</span>
                         </div>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
 
                 {/* Inline custom recipient input inside dropdown */}
-                <div className="pt-2 border-t border-slate-100">
+                <div className="pt-2 border-t border-line-subtle">
                   <div className="flex items-center gap-1.5 px-0.5">
                     <input
                       type={channel === "email" ? "email" : "tel"}
@@ -757,14 +757,14 @@ export default function ShareDocumentDrawer({
                         }
                       }}
                       placeholder={channel === "email" ? "Add email address..." : "Add phone number..."}
-                      className="flex-1 px-3 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-slate-500 font-medium bg-white"
+                      className="flex-1 px-3 py-1.5 border border-line rounded-lg text-xs text-fg focus:outline-none focus:border-line-max font-medium bg-surface"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
                     <button
                       type="button"
                       onClick={handleAddCustomRecipient}
                       disabled={!customInputVal.trim()}
-                      className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs shrink-0"
+                      className="flex items-center gap-1 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-xs font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs shrink-0"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Plus className="w-3 h-3" />
@@ -783,11 +783,11 @@ export default function ShareDocumentDrawer({
         </div>
 
         {/* Sticky footer */}
-        <div className="border-t border-slate-200 px-6 py-4 flex items-center justify-between flex-shrink-0 bg-white">
+        <div className="border-t border-line px-6 py-4 flex items-center justify-between flex-shrink-0 bg-surface">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold hover:bg-slate-50 transition-colors text-slate-600 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-line text-xs font-semibold hover:bg-surface-subtle transition-colors text-fg-tertiary cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -796,7 +796,7 @@ export default function ShareDocumentDrawer({
             type="button"
             onClick={handlePrimaryAction}
             disabled={!hasValidRecipient}
-            className="flex items-center gap-1.5 px-5 py-2 bg-[#1F2937] text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-5 py-2 bg-emphasis-soft-alt text-fg-on-emphasis rounded-xl text-xs font-bold hover:bg-emphasis-soft transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
             style={{ fontFamily: "DM Sans, sans-serif" }}
           >
             <Send className="w-3.5 h-3.5" />

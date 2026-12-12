@@ -64,8 +64,59 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover, 
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-  -webkit-text-fill-color: #0f172a !important;
-  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--input-bg, #ffffff) inset !important;
+  -webkit-text-fill-color: var(--fg, #0f172a) !important;
+  box-shadow: 0 0 0 1000px var(--input-bg, #ffffff) inset !important;
   transition: background-color 5000s ease-in-out 0s !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Mobile foundations. Everything below is gated to < lg (1024px) and/or
+   touch pointers, so the desktop (>= 1024px) rendering is unchanged.
+   Breakpoints mirror Tailwind (sm 640 / md 768 / lg 1024 / xl 1280).
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 1023px) {
+  /* iOS Safari zooms the page on focus when an input's font-size is < 16px. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* 44x44px touch targets without changing layout: expand the hit area with an
+     invisible pseudo-element centred on the control. */
+  button:not(:disabled),
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="switch"],
+  summary {
+    position: relative;
+  }
+  button:not(:disabled)::after,
+  [role="button"]::after,
+  [role="tab"]::after,
+  [role="menuitem"]::after,
+  [role="switch"]::after,
+  summary::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
 }

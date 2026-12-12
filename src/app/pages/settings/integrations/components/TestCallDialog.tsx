@@ -38,7 +38,7 @@ export default function TestCallDialog({ number, onClose }: Props) {
         footer={<button type="button" className={`${B.base} ${B.primary}`} onClick={onClose}>Done</button>}
       >
         <div className="flex items-center justify-center gap-3 py-2">
-          <span className="text-2xl text-[#1E293B] tabular-nums" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
+          <span className="text-2xl text-fg-soft-alt tabular-nums" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
             {number.phoneNumber}
           </span>
           <button
@@ -48,9 +48,9 @@ export default function TestCallDialog({ number, onClose }: Props) {
               navigator.clipboard?.writeText(number.phoneNumber);
               setCopied(true);
             }}
-            className="w-8 h-8 rounded-lg border border-[#E2E8F0] hover:bg-slate-50 flex items-center justify-center text-[#475569] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1456f0]"
+            className="w-8 h-8 rounded-lg border border-line hover:bg-surface-subtle flex items-center justify-center text-fg-tertiary-alt2 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand"
           >
-            {copied ? <Check className="w-4 h-4 text-[#047857]" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-success-fg-700-alt" /> : <Copy className="w-4 h-4" />}
           </button>
         </div>
         <p className="m-0 text-center">Call this number from any phone to talk to your AI agent.</p>
@@ -78,19 +78,19 @@ export default function TestCallDialog({ number, onClose }: Props) {
       }
     >
       {triggered ? (
-        <DialogPanel icon={<CheckCircle2 className="text-emerald-600" />}>
-          <div className="font-semibold text-[#1E293B]">Call triggered</div>
-          Your agent is calling <strong>{SAMPLE_CLIENT.name}</strong> under {SAMPLE_CLIENT.process} › {SAMPLE_CLIENT.stage}. The transcript will appear in Calls.
+        <DialogPanel icon={<CheckCircle2 className="text-success-fg-600" />}>
+          <div className="font-semibold text-fg-soft-alt">Call triggered</div>
+          Your agent is calling <strong>{SAMPLE_CLIENT.name}</strong> under {SAMPLE_CLIENT.process} › {SAMPLE_CLIENT.stage}. The transcript will appear in Call Logs.
         </DialogPanel>
       ) : (
         <DialogPanel>
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-full bg-[#1E293B] text-white text-sm font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
+            <span className="w-10 h-10 rounded-full bg-emphasis-soft-alt3 text-fg-on-emphasis text-sm font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
               {initials(SAMPLE_CLIENT.name)}
             </span>
             <div className="min-w-0">
-              <div className="font-semibold text-[#1E293B]">{SAMPLE_CLIENT.name}</div>
-              <div className="text-[13px] text-[#64748b] inline-flex items-center gap-1.5">
+              <div className="font-semibold text-fg-soft-alt">{SAMPLE_CLIENT.name}</div>
+              <div className="text-[13px] text-fg-muted-alt2 inline-flex items-center gap-1.5">
                 <PhoneOutgoing className="w-3.5 h-3.5" /> {SAMPLE_CLIENT.process} › {SAMPLE_CLIENT.stage}
               </div>
             </div>

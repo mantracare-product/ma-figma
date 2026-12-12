@@ -53,13 +53,13 @@ export const StageProgressBar: React.FC<StageProgressBarProps> = ({
               {/* Hover effect overlay */}
               <span
                 className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-150"
-                style={{ backgroundColor: '#FFFFFF' }}
+                style={{ backgroundColor: 'var(--surface)' }}
               />
             </button>
 
             {/* Tooltip on hover */}
             <div
-              className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50"
+              className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-emphasis-alt text-fg-on-emphasis text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50"
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
               {stage.label.includes(':') ? stage.label.split(': ')[1] : stage.label}

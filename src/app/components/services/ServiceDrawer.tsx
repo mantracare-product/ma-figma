@@ -563,12 +563,12 @@ export default function ServiceDrawer({
   const renderDrawerTabs = () => {
     if (!availableForAppointment) {
       return (
-        <div className="flex items-center p-1 bg-slate-100 rounded-xl">
+        <div className="flex items-center p-1 bg-surface-muted rounded-xl">
           <div
-            className="flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs bg-white text-slate-900 shadow-2xs font-bold"
+            className="flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs bg-surface text-fg shadow-2xs font-bold"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Layers className="w-3.5 h-3.5 text-blue-600" />
+            <Layers className="w-3.5 h-3.5 text-primary-fg-600" />
             <span>Overview</span>
           </div>
         </div>
@@ -576,18 +576,18 @@ export default function ServiceDrawer({
     }
 
     return (
-      <div className="flex items-center p-1 bg-slate-100 rounded-xl gap-1">
+      <div className="flex items-center p-1 bg-surface-muted rounded-xl gap-1">
         <button
           type="button"
           onClick={() => setDrawerActiveTab("overview")}
           className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs transition-all cursor-pointer ${
             drawerActiveTab === "overview"
-              ? "bg-white text-slate-900 shadow-2xs font-bold"
-              : "text-slate-500 hover:text-slate-800 font-semibold"
+              ? "bg-surface text-fg shadow-2xs font-bold"
+              : "text-fg-muted hover:text-fg-soft font-semibold"
           }`}
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
-          <Layers className="w-3.5 h-3.5 text-blue-600" />
+          <Layers className="w-3.5 h-3.5 text-primary-fg-600" />
           <span>Overview</span>
         </button>
         <button
@@ -595,15 +595,15 @@ export default function ServiceDrawer({
           onClick={() => setDrawerActiveTab("availability")}
           className={`flex-1 flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs transition-all cursor-pointer ${
             drawerActiveTab === "availability"
-              ? "bg-white text-slate-900 shadow-2xs font-bold"
-              : "text-slate-500 hover:text-slate-800 font-semibold"
+              ? "bg-surface text-fg shadow-2xs font-bold"
+              : "text-fg-muted hover:text-fg-soft font-semibold"
           }`}
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
-          <Clock className="w-3.5 h-3.5 text-blue-600" />
+          <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
           <span>Availability</span>
           {availabilityRules.length > 0 && (
-            <span className="px-1.5 py-0.2 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">
+            <span className="px-1.5 py-0.2 bg-primary-100 text-primary-fg-700 text-[10px] font-bold rounded-full">
               {availabilityRules.length}
             </span>
           )}
@@ -624,30 +624,30 @@ export default function ServiceDrawer({
         {/* Availability Header info */}
         <div className="flex items-center justify-between pb-1">
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h3 className="text-xs font-bold text-fg-soft uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               Appointment Availability & Locations
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-fg-muted mt-0.5">
               Configure slot duration and branch availability rules for booking appointments.
             </p>
           </div>
-          <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-semibold text-fg-muted bg-surface-muted px-2 py-0.5 rounded-full">
             {availabilityRules.length} {availabilityRules.length === 1 ? "location" : "locations"}
           </span>
         </div>
 
         {/* ── Slot Duration (Above Locations, Common for All Locations) ── */}
-        <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-2.5">
+        <div className="bg-surface-subtle/90 border border-line rounded-2xl p-4 shadow-2xs space-y-2.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-              <Clock className="w-3.5 h-3.5 text-blue-600" />
-              <span>Slot Duration <span className="text-rose-500">*</span></span>
+            <label className="text-xs font-bold text-fg-soft flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
+              <span>Slot Duration <span className="text-accent-rose-fg-500">*</span></span>
             </label>
-            <span className="text-[10px] font-medium text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200/80">
+            <span className="text-[10px] font-medium text-fg-muted bg-surface px-2 py-0.5 rounded-md border border-line/80">
               Common across all locations
             </span>
           </div>
-          <p className="text-[11px] text-slate-500 leading-normal">
+          <p className="text-[11px] text-fg-muted leading-normal">
             The booking slot duration for appointments of this service across all clinic locations.
           </p>
           <div className="flex items-center gap-3 pt-1">
@@ -663,11 +663,11 @@ export default function ServiceDrawer({
                   setSlotDuration(finalVal);
                   setFieldValues((prev) => ({ ...prev, duration: finalVal, slotDuration: finalVal }));
                 }}
-                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-xl text-xs font-bold text-slate-800 transition-all outline-none shadow-2xs pr-12"
+                className="w-full px-3.5 py-2.5 bg-surface border border-line hover:border-line-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-100 rounded-xl text-xs font-bold text-fg-soft transition-all outline-none shadow-2xs pr-12"
                 style={{ fontFamily: "Outfit, sans-serif" }}
                 placeholder="30"
               />
-              <span className="absolute right-3.5 top-3 text-[11px] font-semibold text-slate-400 pointer-events-none">
+              <span className="absolute right-3.5 top-3 text-[11px] font-semibold text-fg-subtle pointer-events-none">
                 mins
               </span>
             </div>
@@ -675,14 +675,14 @@ export default function ServiceDrawer({
         </div>
 
         {/* ── Consultation Mode & Video Settings ── */}
-        <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
+        <div className="bg-surface-subtle/90 border border-line rounded-2xl p-4 shadow-2xs space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                <Video className="w-3.5 h-3.5 text-blue-600" />
+              <label className="text-xs font-bold text-fg-soft flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <Video className="w-3.5 h-3.5 text-primary-fg-600" />
                 <span>Consultation Mode & Telehealth</span>
               </label>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 Choose whether this service is delivered In-Person, via Online Teleconsultation, or both.
               </p>
             </div>
@@ -704,8 +704,8 @@ export default function ServiceDrawer({
                   onClick={() => setDeliveryModes(opt.modes)}
                   className={`py-2 px-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                     active
-                      ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                      ? "bg-emphasis text-fg-on-emphasis border-emphasis shadow-2xs"
+                      : "bg-surface text-fg-secondary border-line hover:border-line-strong"
                   }`}
                 >
                   {opt.label}
@@ -715,20 +715,20 @@ export default function ServiceDrawer({
           </div>
 
           {deliveryModes.includes("video") && (
-            <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+            <div className="pt-2 border-t border-line/80 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-700">Default Video Platform</span>
-                <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200/60">
+                <span className="text-[11px] font-semibold text-fg-secondary">Default Video Platform</span>
+                <span className="text-[11px] font-semibold text-primary-fg-700 bg-primary-50 px-2.5 py-1 rounded-lg border border-primary-200/60">
                   Google Meet
                 </span>
               </div>
 
               <label className="flex items-center justify-between gap-3 pt-1 cursor-pointer">
                 <div>
-                  <span className="text-xs font-semibold text-slate-800 block">
+                  <span className="text-xs font-semibold text-fg-soft block">
                     Lock Video Join Until Paid
                   </span>
-                  <span className="text-[10px] text-slate-500">
+                  <span className="text-[10px] text-fg-muted">
                     Withhold Client Portal "Join Call" button until the linked invoice is settled
                   </span>
                 </div>
@@ -738,11 +738,11 @@ export default function ServiceDrawer({
                   aria-checked={requirePaymentForOnlineJoin}
                   onClick={() => setRequirePaymentForOnlineJoin((v) => !v)}
                   className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                    requirePaymentForOnlineJoin ? "bg-blue-600" : "bg-slate-300"
+                    requirePaymentForOnlineJoin ? "bg-primary-600" : "bg-surface-stronger"
                   }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-surface shadow transition ${
                       requirePaymentForOnlineJoin ? "translate-x-4" : "translate-x-0"
                     }`}
                   />
@@ -754,24 +754,24 @@ export default function ServiceDrawer({
 
         {/* ── Prepaid Appointment / Upfront Collection Card ── */}
         <div className={`border rounded-2xl p-4 shadow-2xs transition-all space-y-3 ${
-          isPrepaid ? "bg-blue-50/50 border-blue-200" : "bg-slate-50/90 border-slate-200"
+          isPrepaid ? "bg-primary-50/50 border-primary-200" : "bg-surface-subtle/90 border-line"
         }`}>
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                  <CreditCard className="w-3.5 h-3.5 text-blue-600" />
+                <label className="text-xs font-bold text-fg-soft flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <CreditCard className="w-3.5 h-3.5 text-primary-fg-600" />
                   <span>Require Upfront Payment (Prepaid)</span>
                 </label>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
                   isPrepaid 
-                    ? "bg-blue-100 text-blue-800 border-blue-200" 
-                    : "bg-white text-slate-500 border-slate-200/80"
+                    ? "bg-primary-100 text-primary-fg-800 border-primary-200" 
+                    : "bg-surface text-fg-muted border-line/80"
                 }`}>
                   {isPrepaid ? "Prepaid Active" : "Pay at Visit (Default)"}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-normal">
+              <p className="text-[11px] text-fg-muted leading-normal">
                 Collect payment from clients upfront when scheduling this appointment in the client portal. When active, booking confirmation is issued only upon successful payment.
               </p>
             </div>
@@ -782,12 +782,12 @@ export default function ServiceDrawer({
               role="switch"
               aria-checked={isPrepaid}
               onClick={() => setIsPrepaid(!isPrepaid)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 shrink-0 ${
-                isPrepaid ? "bg-blue-600" : "bg-slate-300"
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 shrink-0 ${
+                isPrepaid ? "bg-primary-600" : "bg-surface-stronger"
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow-md ring-0 transition duration-200 ease-in-out ${
                   isPrepaid ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -796,9 +796,9 @@ export default function ServiceDrawer({
 
           {/* Conditional Options when Prepaid is enabled */}
           {isPrepaid && (
-            <div className="pt-2 border-t border-blue-100 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
+            <div className="pt-2 border-t border-primary-100 space-y-3 animate-in fade-in slide-in-from-top-1 duration-200">
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-slate-700 block uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="text-[11px] font-bold text-fg-secondary block uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Collection Requirement
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -807,8 +807,8 @@ export default function ServiceDrawer({
                     onClick={() => setPrepaidDepositType("full")}
                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
                       prepaidDepositType === "full"
-                        ? "bg-white border-blue-500 shadow-xs ring-1 ring-blue-500/20"
-                        : "bg-white/80 border-slate-200 hover:border-slate-300"
+                        ? "bg-surface border-primary-500 shadow-xs ring-1 ring-primary-500/20"
+                        : "bg-surface/80 border-line hover:border-line-strong"
                     }`}
                   >
                     <input
@@ -816,13 +816,13 @@ export default function ServiceDrawer({
                       name="prepaidDepositType"
                       checked={prepaidDepositType === "full"}
                       onChange={() => setPrepaidDepositType("full")}
-                      className="mt-0.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="mt-0.5 text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                     />
                     <div className="space-y-0.5">
-                      <span className="text-xs font-bold text-slate-800 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs font-bold text-fg-soft block" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Full Service Amount (${Number(fieldValues.price || 0).toFixed(2)})
                       </span>
-                      <span className="text-[10px] text-slate-500 block leading-tight">
+                      <span className="text-[10px] text-fg-muted block leading-tight">
                         Client pays total price configured in Overview.
                       </span>
                     </div>
@@ -833,8 +833,8 @@ export default function ServiceDrawer({
                     onClick={() => setPrepaidDepositType("deposit")}
                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all ${
                       prepaidDepositType === "deposit"
-                        ? "bg-white border-blue-500 shadow-xs ring-1 ring-blue-500/20"
-                        : "bg-white/80 border-slate-200 hover:border-slate-300"
+                        ? "bg-surface border-primary-500 shadow-xs ring-1 ring-primary-500/20"
+                        : "bg-surface/80 border-line hover:border-line-strong"
                     }`}
                   >
                     <input
@@ -842,13 +842,13 @@ export default function ServiceDrawer({
                       name="prepaidDepositType"
                       checked={prepaidDepositType === "deposit"}
                       onChange={() => setPrepaidDepositType("deposit")}
-                      className="mt-0.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                      className="mt-0.5 text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                     />
                     <div className="space-y-0.5 flex-1">
-                      <span className="text-xs font-bold text-slate-800 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs font-bold text-fg-soft block" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Partial Deposit Fee
                       </span>
-                      <span className="text-[10px] text-slate-500 block leading-tight">
+                      <span className="text-[10px] text-fg-muted block leading-tight">
                         Fixed booking deposit to reserve the slot.
                       </span>
                     </div>
@@ -859,11 +859,11 @@ export default function ServiceDrawer({
               {/* Deposit Amount input if "deposit" is selected */}
               {prepaidDepositType === "deposit" && (
                 <div className="space-y-1 pt-1 animate-in fade-in duration-150">
-                  <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    <span>Deposit Amount <span className="text-rose-500">*</span></span>
+                  <label className="text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span>Deposit Amount <span className="text-accent-rose-fg-500">*</span></span>
                   </label>
                   <div className="relative w-44">
-                    <span className="absolute left-3.5 top-2.5 text-xs font-bold text-slate-400 pointer-events-none">
+                    <span className="absolute left-3.5 top-2.5 text-xs font-bold text-fg-subtle pointer-events-none">
                       $
                     </span>
                     <input
@@ -875,7 +875,7 @@ export default function ServiceDrawer({
                         const val = parseFloat(e.target.value);
                         setPrepaidDepositAmount(isNaN(val) ? 0 : Math.max(0, val));
                       }}
-                      className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-xl text-xs font-bold text-slate-800 transition-all outline-none shadow-2xs"
+                      className="w-full pl-8 pr-3 py-2 bg-surface border border-line hover:border-line-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-100 rounded-xl text-xs font-bold text-fg-soft transition-all outline-none shadow-2xs"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       placeholder="50.00"
                     />
@@ -884,8 +884,8 @@ export default function ServiceDrawer({
               )}
 
               {/* Helpful Banner */}
-              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-blue-100/60 border border-blue-200/80 text-[11px] text-blue-900 leading-normal">
-                <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 p-2.5 rounded-xl bg-primary-100/60 border border-primary-200/80 text-[11px] text-primary-fg-900 leading-normal">
+                <ShieldCheck className="w-4 h-4 text-primary-fg-600 shrink-0 mt-0.5" />
                 <span>
                   <strong>Client Portal View:</strong> In the patient booking screen, clients selecting this service will be guided to a payment step to pay {prepaidDepositType === "full" ? `$${Number(fieldValues.price || 0).toFixed(2)}` : `$${Number(prepaidDepositAmount || 0).toFixed(2)}`} before their appointment booking is confirmed.
                 </span>
@@ -897,18 +897,18 @@ export default function ServiceDrawer({
         {/* Location Availability Rules Cards */}
         <div className="space-y-3 pt-1">
           <div className="flex items-center justify-between">
-            <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h4 className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               Location Rules
             </h4>
           </div>
 
           {availabilityRules.length === 0 ? (
-            <div className="p-6 text-center bg-slate-50 border border-dashed border-slate-300 rounded-2xl space-y-2">
-              <MapPin className="w-6 h-6 text-slate-400 mx-auto" />
-              <p className="text-xs font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="p-6 text-center bg-surface-subtle border border-dashed border-line-strong rounded-2xl space-y-2">
+              <MapPin className="w-6 h-6 text-fg-subtle mx-auto" />
+              <p className="text-xs font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 No availability locations configured
               </p>
-              <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
+              <p className="text-[11px] text-fg-subtle max-w-xs mx-auto">
                 Add an availability rule to define where clients can book this service and who provides it.
               </p>
             </div>
@@ -922,18 +922,18 @@ export default function ServiceDrawer({
               return (
                 <div
                   key={rule.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs hover:border-slate-300 transition-all space-y-3 relative group"
+                  className="bg-surface border border-line rounded-2xl p-4 shadow-2xs hover:border-line-strong transition-all space-y-3 relative group"
                 >
                   {/* Card Header */}
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center justify-between border-b border-line-subtle pb-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-primary-50 text-primary-fg-600 text-[10px] font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {fullOrgLocations.find((l) => l.id === rule.locationId || l.name === rule.locationId)?.name || "Location Configuration"}
                       </span>
-                      <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">
+                      <span className="text-[10px] font-medium text-fg-muted bg-surface-muted px-1.5 py-0.5 rounded-md">
                         Branch Configuration
                       </span>
                     </div>
@@ -942,7 +942,7 @@ export default function ServiceDrawer({
                     <button
                       type="button"
                       onClick={() => handleDeleteRule(rule.id)}
-                      className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      className="p-1 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded-lg transition-colors cursor-pointer"
                       title="Remove this location"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -953,14 +953,14 @@ export default function ServiceDrawer({
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
                     {/* Location */}
                     <div className="sm:col-span-8 space-y-1">
-                      <label className="block text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <MapPin className="w-3 h-3 text-blue-600" />
-                        <span>Location <span className="text-rose-500">*</span></span>
+                      <label className="block text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <MapPin className="w-3 h-3 text-primary-fg-600" />
+                        <span>Location <span className="text-accent-rose-fg-500">*</span></span>
                       </label>
                       <select
                         value={rule.locationId}
                         onChange={(e) => handleUpdateRuleField(rule.id, "locationId", e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-semibold text-slate-800 transition-colors cursor-pointer outline-none shadow-2xs"
+                        className="w-full px-3 py-2 bg-surface-subtle border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-semibold text-fg-soft transition-colors cursor-pointer outline-none shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {fullOrgLocations.map((loc) => (
@@ -973,16 +973,16 @@ export default function ServiceDrawer({
 
                     {/* Seat Capacity */}
                     <div className="sm:col-span-4 space-y-1">
-                      <label className="block text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Users className="w-3 h-3 text-blue-600" />
-                        <span>Seats <span className="text-rose-500">*</span></span>
+                      <label className="block text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Users className="w-3 h-3 text-primary-fg-600" />
+                        <span>Seats <span className="text-accent-rose-fg-500">*</span></span>
                       </label>
                       <input
                         type="number"
                         min={1}
                         value={rule.seats}
                         onChange={(e) => handleUpdateRuleField(rule.id, "seats", parseInt(e.target.value, 10) || 1)}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-bold text-slate-800 text-center transition-colors outline-none shadow-2xs"
+                        className="w-full px-3 py-2 bg-surface-subtle border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-bold text-fg-soft text-center transition-colors outline-none shadow-2xs"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
@@ -999,8 +999,8 @@ export default function ServiceDrawer({
                       rule.locationId.toLowerCase() === "online";
                     if (isVirtualLoc) {
                       return (
-                        <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200/70 flex items-center gap-2.5 text-xs text-blue-900">
-                          <Video className="w-4 h-4 text-blue-600 shrink-0" />
+                        <div className="p-3 rounded-xl bg-primary-50/60 border border-primary-200/70 flex items-center gap-2.5 text-xs text-primary-fg-900">
+                          <Video className="w-4 h-4 text-primary-fg-600 shrink-0" />
                           <span>
                             Virtual Teleconsultation location — Google Meet link will be generated automatically at booking.
                           </span>
@@ -1011,8 +1011,8 @@ export default function ServiceDrawer({
                       <>
                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start pt-1">
                           <div className="sm:col-span-5 space-y-1">
-                            <label className="block text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                              <Building2 className="w-3 h-3 text-blue-600" />
+                            <label className="block text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <Building2 className="w-3 h-3 text-primary-fg-600" />
                               <span>Room Number</span>
                             </label>
                             <input
@@ -1020,14 +1020,14 @@ export default function ServiceDrawer({
                               value={rule.roomNumber || ""}
                               onChange={(e) => handleUpdateRuleField(rule.id, "roomNumber", e.target.value)}
                               placeholder="e.g. 101, Suite 4B"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-medium text-slate-800 transition-colors outline-none shadow-2xs"
+                              className="w-full px-3 py-2 bg-surface-subtle border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-medium text-fg-soft transition-colors outline-none shadow-2xs"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             />
                           </div>
 
                           <div className="sm:col-span-7 space-y-1">
-                            <label className="block text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                              <Layers className="w-3 h-3 text-blue-600" />
+                            <label className="block text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <Layers className="w-3 h-3 text-primary-fg-600" />
                               <span>Label (Name of the room)</span>
                             </label>
                             <input
@@ -1035,15 +1035,15 @@ export default function ServiceDrawer({
                               value={rule.roomName || ""}
                               onChange={(e) => handleUpdateRuleField(rule.id, "roomName", e.target.value)}
                               placeholder="e.g. Consultation Room 1"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-medium text-slate-800 transition-colors outline-none shadow-2xs"
+                              className="w-full px-3 py-2 bg-surface-subtle border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-medium text-fg-soft transition-colors outline-none shadow-2xs"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             />
                           </div>
                         </div>
 
                         <div className="space-y-1 pt-1">
-                          <label className="block text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                            <Navigation className="w-3 h-3 text-blue-600" />
+                          <label className="block text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <Navigation className="w-3 h-3 text-primary-fg-600" />
                             <span>Directions</span>
                           </label>
                           <input
@@ -1051,7 +1051,7 @@ export default function ServiceDrawer({
                             value={rule.direction || ""}
                             onChange={(e) => handleUpdateRuleField(rule.id, "direction", e.target.value)}
                             placeholder="e.g. Ground floor, turn left past main reception desk"
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-xl text-xs font-medium text-slate-800 transition-colors outline-none shadow-2xs"
+                            className="w-full px-3 py-2 bg-surface-subtle border border-line hover:border-line-strong focus:border-primary-500 rounded-xl text-xs font-medium text-fg-soft transition-colors outline-none shadow-2xs"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           />
                         </div>
@@ -1060,13 +1060,13 @@ export default function ServiceDrawer({
                   })()}
 
                   {/* Assign User Section */}
-                  <div className="pt-2 border-t border-slate-100 space-y-2 relative">
+                  <div className="pt-2 border-t border-line-subtle space-y-2 relative">
                     <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <UserPlus className="w-3 h-3 text-blue-600" />
+                      <label className="text-[11px] font-semibold text-fg-secondary flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <UserPlus className="w-3 h-3 text-primary-fg-600" />
                         <span>Assign User(s)</span>
                         {assignedUsers.length > 0 && (
-                          <span className="text-[10px] text-slate-400 font-normal">
+                          <span className="text-[10px] text-fg-subtle font-normal">
                             ({assignedUsers.length} assigned)
                           </span>
                         )}
@@ -1078,7 +1078,7 @@ export default function ServiceDrawer({
                           setStaffSearchQuery("");
                           setActiveStaffDropdownLocId(isStaffPickerOpen ? null : rule.id);
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-primary-fg-600 bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <UserPlus className="w-3 h-3" />
@@ -1092,18 +1092,18 @@ export default function ServiceDrawer({
                         {assignedUsers.map((emp) => (
                           <div
                             key={emp.id}
-                            className="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg group/chip hover:border-slate-300 transition-colors"
+                            className="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 bg-surface-subtle border border-line rounded-lg group/chip hover:border-line-strong transition-colors"
                           >
-                            <div className="w-4 h-4 rounded-full bg-slate-800 text-white text-[8px] font-bold flex items-center justify-center shrink-0">
+                            <div className="w-4 h-4 rounded-full bg-emphasis-soft text-fg-on-emphasis text-[8px] font-bold flex items-center justify-center shrink-0">
                               {emp.initials}
                             </div>
-                            <span className="text-xs font-semibold text-slate-800 leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                            <span className="text-xs font-semibold text-fg-soft leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                               {emp.name}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleRemoveRuleUser(rule.id, emp.id)}
-                              className="ml-0.5 text-slate-400 hover:text-rose-600 cursor-pointer p-0.5 rounded hover:bg-rose-50 transition-colors"
+                              className="ml-0.5 text-fg-subtle hover:text-accent-rose-fg-600 cursor-pointer p-0.5 rounded hover:bg-accent-rose-50 transition-colors"
                               title="Remove user"
                             >
                               <X className="w-2.5 h-2.5" />
@@ -1112,7 +1112,7 @@ export default function ServiceDrawer({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[11px] text-slate-400 italic">
+                      <p className="text-[11px] text-fg-subtle italic">
                         No specific practitioner assigned. Available to all team members.
                       </p>
                     )}
@@ -1121,29 +1121,29 @@ export default function ServiceDrawer({
                     {isStaffPickerOpen && (
                       <div
                         ref={staffDropdownRef}
-                        className="absolute z-50 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl p-2.5 space-y-2 animate-in fade-in-80 zoom-in-95 max-w-sm"
+                        className="absolute z-50 left-0 right-0 mt-1 bg-surface border border-line rounded-xl shadow-xl p-2.5 space-y-2 animate-in fade-in-80 zoom-in-95 max-w-sm"
                       >
-                        <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
-                          <span className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <div className="flex items-center justify-between pb-1.5 border-b border-line-subtle">
+                          <span className="text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Assign Practitioners
                           </span>
                           <button
                             type="button"
                             onClick={() => setActiveStaffDropdownLocId(null)}
-                            className="text-slate-400 hover:text-slate-600 p-1 rounded-md cursor-pointer"
+                            className="text-fg-subtle hover:text-fg-tertiary p-1 rounded-md cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
                         <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                          <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-2.5" />
                           <input
                             type="text"
                             placeholder="Search by name or role..."
                             value={staffSearchQuery}
                             onChange={(e) => setStaffSearchQuery(e.target.value)}
-                            className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white"
+                            className="w-full pl-8 pr-3 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:ring-1 focus:ring-primary-500 focus:bg-surface"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                             autoFocus
                           />
@@ -1151,7 +1151,7 @@ export default function ServiceDrawer({
 
                         <div className="max-h-48 overflow-y-auto space-y-1">
                           {filteredStaffList.length === 0 ? (
-                            <div className="text-center py-3 text-xs text-slate-400">
+                            <div className="text-center py-3 text-xs text-fg-subtle">
                               No practitioners matching "{staffSearchQuery}"
                             </div>
                           ) : (
@@ -1163,42 +1163,42 @@ export default function ServiceDrawer({
                                   type="button"
                                   onClick={() => handleToggleRuleUser(rule.id, emp.id)}
                                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
-                                    isChecked ? "bg-blue-50/80 text-blue-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                                    isChecked ? "bg-primary-50/80 text-primary-fg-900 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
                                   }`}
                                 >
                                   <div className="flex items-center gap-2">
                                     <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${
-                                      isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
+                                      isChecked ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                                     }`}>
                                       {isChecked && <Check className="w-2.5 h-2.5" />}
                                     </div>
-                                    <div className="w-5 h-5 rounded-full bg-slate-700 text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                                    <div className="w-5 h-5 rounded-full bg-emphasis-muted text-fg-on-emphasis text-[9px] font-bold flex items-center justify-center shrink-0">
                                       {emp.initials}
                                     </div>
                                     <div className="text-left">
-                                      <span className="text-xs font-bold text-slate-800 block" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                      <span className="text-xs font-bold text-fg-soft block" style={{ fontFamily: "Outfit, sans-serif" }}>
                                         {emp.name}
                                       </span>
-                                      <span className="text-[10px] text-slate-400 block leading-tight">
+                                      <span className="text-[10px] text-fg-subtle block leading-tight">
                                         {emp.role}
                                       </span>
                                     </div>
                                   </div>
-                                  {isChecked && <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                                  {isChecked && <UserCheck className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
                                 </button>
                               );
                             })
                           )}
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                          <span className="text-[11px] text-slate-500 font-medium">
+                        <div className="pt-2 border-t border-line-subtle flex items-center justify-between">
+                          <span className="text-[11px] text-fg-muted font-medium">
                             {assignedUsers.length} selected
                           </span>
                           <button
                             type="button"
                             onClick={() => setActiveStaffDropdownLocId(null)}
-                            className="px-3 py-1 bg-slate-800 text-white text-xs font-semibold rounded-lg hover:bg-slate-900 transition-colors cursor-pointer"
+                            className="px-3 py-1 bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold rounded-lg hover:bg-emphasis transition-colors cursor-pointer"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             Done
@@ -1218,10 +1218,10 @@ export default function ServiceDrawer({
           <button
             type="button"
             onClick={handleAddAvailabilityRule}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg border border-blue-200/80 transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-98"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 hover:bg-primary-100 text-primary-fg-700 text-xs font-semibold rounded-lg border border-primary-200/80 transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-98"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <Plus className="w-3.5 h-3.5 text-blue-600" />
+            <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
             <span>Add Location</span>
           </button>
         </div>
@@ -1244,9 +1244,9 @@ export default function ServiceDrawer({
               setDrawerActiveTab("overview");
             }
           }}
-          className="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer transition-colors"
+          className="w-4 h-4 rounded text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer transition-colors"
         />
-        <span className="text-xs font-semibold text-slate-700 group-hover:text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs font-semibold text-fg-secondary group-hover:text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
           Available for appointment
         </span>
       </label>
@@ -1256,7 +1256,7 @@ export default function ServiceDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+          className="px-4 py-2 border border-line-alt rounded-lg text-sm font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           Cancel
@@ -1264,7 +1264,7 @@ export default function ServiceDrawer({
         <button
           type="button"
           onClick={handleSave}
-          className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs"
+          className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors cursor-pointer shadow-xs"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {mode === "edit" ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -1281,7 +1281,7 @@ export default function ServiceDrawer({
         onClose={onClose}
         title={mode === "edit" ? "Product Details" : "Add New Product"}
         subtitle={mode === "edit" ? (service?.name || "Edit offering") : "Define a product or service offering for your team"}
-        icon={mode === "edit" ? <Briefcase className="w-4 h-4 text-blue-600" /> : <Plus className="w-4 h-4 text-blue-600" />}
+        icon={mode === "edit" ? <Briefcase className="w-4 h-4 text-primary-fg-600" /> : <Plus className="w-4 h-4 text-primary-fg-600" />}
         width="max-w-xl"
         zIndex={zIndex}
         tabs={renderDrawerTabs()}

@@ -106,6 +106,8 @@ export interface StagePortalReceptionSettings {
 
 export interface Stage {
   id: string;
+  /** Longer name for tooltips when `name` is short to fit a ribbon */
+  fullName?: string;
   name: string;
   description: string;
   status: string;
@@ -789,10 +791,12 @@ export const DEFAULT_ENTITY_PROCESSES: Record<Exclude<EntityType, "client">, Pro
     stages: [
       { id: "ins-1", name: "Draft & Intake", description: "Patient policy info collected and claim intake prepared", status: "active", color: "#64748B", systemCategory: "draft", stageCategory: "in_progress", isSystemCategoryRequired: true, isInitial: true, stagePosition: "initial" },
       { id: "ins-2", name: "Coverage Verified", description: "Eligibility, benefits, copay and deductible verified", status: "active", color: "#06B6D4", systemCategory: "verified_coverage", stageCategory: "in_progress", stagePosition: "intermediate" },
+      { id: "ins-prior-auth", name: "Prior auth", description: "Prior authorisation requested from the payer", status: "active", color: "#8B5CF6", systemCategory: "preauth", stageCategory: "in_progress", stagePosition: "intermediate" },
       { id: "ins-3", name: "Submitted (837P)", description: "Electronic claim submitted to clearinghouse / payer", status: "active", color: "#3B82F6", systemCategory: "submitted", stageCategory: "in_progress", isSystemCategoryRequired: true, stagePosition: "intermediate" },
       { id: "ins-4", name: "Under Review", description: "Payer adjudication and claims review in progress", status: "active", color: "#F59E0B", systemCategory: "in_review", stageCategory: "in_progress", stagePosition: "intermediate" },
       { id: "ins-5", name: "Paid & Settled", description: "Claim paid in full and reconciled with billing", status: "active", color: "#10B981", systemCategory: "paid", stageCategory: "success", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
       { id: "ins-6", name: "Denied", description: "Claim denied or coverage verification failed", status: "active", color: "#EF4444", systemCategory: "failed", stageCategory: "lost", isSystemCategoryRequired: true, isFinal: true, isFinalStage: true, stagePosition: "final" },
+      { id: "ins-cancelled", name: "Cancelled", description: "Claim cancelled", status: "active", color: "#9CA3AF", systemCategory: "cancelled", stageCategory: "lost", isFinal: true, isFinalStage: true, stagePosition: "final" },
     ],
   },
   claim: {

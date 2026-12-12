@@ -62,7 +62,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
           <button
             type="button"
             onClick={() => onEditRule?.(row)}
-            className="text-xs font-bold text-slate-900 hover:text-blue-600 transition-colors text-left truncate block max-w-full cursor-pointer"
+            className="text-xs font-bold text-fg hover:text-primary-fg-600 transition-colors text-left truncate block max-w-full cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {row.name}
@@ -76,7 +76,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
       align: "left",
       render: (row) => (
         <Tooltip content={row.phone_numbers.length ? row.phone_numbers.join(", ") : "No phone numbers attached"} position="top">
-          <span className="text-xs font-medium text-slate-600 cursor-help">
+          <span className="text-xs font-medium text-fg-muted cursor-help">
             {row.direction === "inbound" ? "Inbound" : "Outbound"}
           </span>
         </Tooltip>
@@ -92,7 +92,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
         if (conditionCount === 0) {
           return (
             <Tooltip content={!row.handoff_enabled ? "Transfer disabled (0 conditions)" : "0 transfer conditions"} position="top">
-              <span className="text-xs font-medium text-slate-400 cursor-help">0</span>
+              <span className="text-xs font-medium text-fg-subtle cursor-help">0</span>
             </Tooltip>
           );
         }
@@ -101,7 +101,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
           .join("\n\n");
         return (
           <Tooltip content={tooltipContent} position="top">
-            <span className="text-xs font-medium text-slate-600 cursor-help">
+            <span className="text-xs font-medium text-fg-muted cursor-help">
               {conditionCount} {conditionCount === 1 ? "condition" : "conditions"}
             </span>
           </Tooltip>
@@ -124,7 +124,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
               }}
               className="sr-only peer"
             />
-            <div className="w-8 h-4.5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-slate-900 relative"></div>
+            <div className="w-8 h-4.5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary-600 relative"></div>
           </label>
         </Tooltip>
       ),
