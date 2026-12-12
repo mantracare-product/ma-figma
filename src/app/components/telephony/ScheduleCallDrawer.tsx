@@ -253,17 +253,17 @@ export default function ScheduleCallDrawer({
                     {selectedClients.map((c) => (
                       <span
                         key={c.id}
-                        className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200"
+                        className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full text-xs font-medium bg-accent-indigo-50 text-accent-indigo-fg-700 border border-accent-indigo-200"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
-                        <span className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-[10px]">
+                        <span className="w-5 h-5 rounded-full bg-accent-indigo-100 flex items-center justify-center text-accent-indigo-fg-600 font-semibold text-[10px]">
                           {c.name.charAt(0)}
                         </span>
                         <span>{c.name}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveClient(c.id)}
-                          className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                          className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                           title="Remove"
                         >
                           <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -273,35 +273,35 @@ export default function ScheduleCallDrawer({
                   </div>
                 )}
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
                   <input
                     type="text"
                     placeholder="Search client by email, phone or name..."
                     value={values.clientSearch}
                     onChange={(e) => onChange({ clientSearch: e.target.value })}
-                    className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full pl-9 pr-4 py-3 border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo-400"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     autoFocus
                   />
                 </div>
                 {filteredClients.length > 0 && (
-                  <div className="bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+                  <div className="bg-surface border border-line-alt rounded-xl shadow-lg overflow-hidden">
                     {filteredClients.slice(0, 8).map((client) => (
                       <button
                         key={client.id}
                         onClick={() => handleAddClient(client)}
-                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-indigo-50 transition-colors border-b border-gray-50 last:border-0 cursor-pointer"
+                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-accent-indigo-50 transition-colors border-b border-line-faint last:border-0 cursor-pointer"
                       >
-                        <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-sm flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-accent-indigo-100 flex items-center justify-center text-accent-indigo-fg-600 font-semibold text-sm flex-shrink-0">
                           {client.name.charAt(0)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-gray-800 truncate">{client.name}</p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-sm font-medium text-fg-soft-alt2 truncate">{client.name}</p>
+                          <p className="text-xs text-fg-subtle-alt truncate">
                             {client.email} · {client.countryCode} {client.phone}
                           </p>
                         </div>
-                        <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 flex-shrink-0">
+                        <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-indigo-100 text-accent-indigo-fg-600 flex-shrink-0">
                           {client.status}
                         </span>
                       </button>
@@ -417,9 +417,9 @@ export default function ScheduleCallDrawer({
           {agents && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <Bot className="w-4 h-4 text-indigo-500" />
+                <Bot className="w-4 h-4 text-accent-indigo-fg-500" />
                 <span
-                  className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
+                  className="text-[11px] font-bold tracking-widest text-fg-subtle-alt uppercase"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Select Agent

@@ -103,7 +103,7 @@ export default function HandoffConditionsSection({
   scopingRules,
   targetMode = "assignees",
   allowAddPhoneNumbers = true,
-  toggleOnClass = "peer-checked:bg-blue-600",
+  toggleOnClass = "peer-checked:bg-primary-600",
 }: HandoffConditionsSectionProps) {
   // Draft phone number per condition (phone_numbers mode)
   const [phoneDrafts, setPhoneDrafts] = useState<Record<string, string>>({});
@@ -390,9 +390,9 @@ export default function HandoffConditionsSection({
                       {/* 2. Transfer target: phone numbers (call agents) or assignees */}
                       {targetMode === "phone_numbers" ? (
                         <div>
-                          <label className="flex items-center text-[13px] font-medium text-slate-700 mb-1.5">
+                          <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                             <span>Transfer to phone numbers</span>
-                            <span className="text-red-500 ml-0.5">*</span>
+                            <span className="text-danger-fg-500 ml-0.5">*</span>
                             <SectionInfoTip text="Phone numbers the call is transferred to when this condition triggers." />
                           </label>
                           {(() => {
@@ -422,8 +422,8 @@ export default function HandoffConditionsSection({
                                         onChange={(val) => setPhoneDrafts((prev) => ({ ...prev, [cond.id]: val }))}
                                         borderClass={
                                           assigneeErr
-                                            ? "border-red-400 bg-red-50/20"
-                                            : "border-slate-200 bg-white focus-within:border-blue-500"
+                                            ? "border-danger-400 bg-danger-50/20"
+                                            : "border-line bg-surface focus-within:border-primary-500"
                                         }
                                       />
                                     </div>
@@ -431,27 +431,27 @@ export default function HandoffConditionsSection({
                                       type="button"
                                       onClick={handleAdd}
                                       disabled={draftDigits.length === 0}
-                                      className="h-[34px] inline-flex items-center gap-1 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                                      className="h-[34px] inline-flex items-center gap-1 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                                     >
                                       <Plus className="w-3.5 h-3.5" />
                                       <span>Add</span>
                                     </button>
                                   </div>
                                 ) : (
-                                  <p className="text-xs text-slate-500">Numbers are added by the client.</p>
+                                  <p className="text-xs text-fg-muted">Numbers are added by the client.</p>
                                 )}
                                 {numbers.length > 0 && (
                                   <div className="flex flex-wrap gap-1.5">
                                     {numbers.map((num) => (
                                       <span
                                         key={num}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border bg-blue-50 text-blue-700 border-blue-200"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border bg-primary-50 text-primary-fg-700 border-primary-200"
                                       >
                                         <span className="font-mono">{num}</span>
                                         <button
                                           type="button"
                                           onClick={() => setNumbers(numbers.filter((n) => n !== num))}
-                                          className="ml-0.5 p-0.5 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
+                                          className="ml-0.5 p-0.5 hover:bg-scrim/5 rounded-full transition-colors cursor-pointer"
                                           title="Remove"
                                         >
                                           <X className="w-3 h-3 opacity-60 hover:opacity-100" />
@@ -463,7 +463,7 @@ export default function HandoffConditionsSection({
                               </div>
                             );
                           })()}
-                          {assigneeErr && <p className="text-xs text-red-500 mt-1">{assigneeErr}</p>}
+                          {assigneeErr && <p className="text-xs text-danger-fg-500 mt-1">{assigneeErr}</p>}
                         </div>
                       ) : (
                       <div>

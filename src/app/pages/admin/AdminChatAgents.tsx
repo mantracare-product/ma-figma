@@ -816,7 +816,7 @@ export default function AdminChatAgents() {
           {activeChannel === "calls" && (
             <TableComponent<{ id: string; name: string }>
               data={[]}
-              columns={[{ id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> }]}
+              columns={[{ id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> }]}
               enableSelection={false}
               emptyMessage="No call templates yet."
             />

@@ -143,7 +143,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
     },
     {
       label: "Delete Rule",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (r) => {
         deleteRule(r.id);
@@ -155,7 +155,7 @@ export default function CallAgentRulesView({ searchQuery = "", filterType = "all
   const bulkActions = [
     {
       label: "Delete Selected",
-      icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
       isDanger: true,
       onClick: (ids: Set<any>) => {
         ids.forEach((id) => deleteRule(id));

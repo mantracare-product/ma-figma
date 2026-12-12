@@ -4526,8 +4526,8 @@ export default function StepParametersFields({
               }
               return (
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-medium text-slate-700">
-                    Select Agent <span className="text-red-500">*</span>
+                  <label className="block text-[13px] font-medium text-fg-secondary">
+                    Select Agent <span className="text-danger-fg-500">*</span>
                   </label>
                   <PremiumSelect
                     ariaLabel="Select Agent"

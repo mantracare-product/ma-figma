@@ -58,7 +58,7 @@ export default function CallSettingsSections({
   onChange,
   showRecordCalls = false,
   showDetectVoicemail = true,
-  toggleOnClass = "peer-checked:bg-blue-600",
+  toggleOnClass = "peer-checked:bg-primary-600",
 }: CallSettingsSectionsProps) {
   const navigate = useNavigate();
   const [callingHoursDropdownOpen, setCallingHoursDropdownOpen] = useState(false);
@@ -157,7 +157,7 @@ export default function CallSettingsSections({
                     type="time"
                     value={callingHoursStart}
                     onChange={(e) => setCallingHoursStart(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
 
@@ -172,7 +172,7 @@ export default function CallSettingsSections({
                     type="time"
                     value={callingHoursEnd}
                     onChange={(e) => setCallingHoursEnd(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
               </div>
@@ -229,7 +229,7 @@ export default function CallSettingsSections({
                         setHangupWindowMinutes(Math.max(1, val - 1));
                       }
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
 
@@ -255,7 +255,7 @@ export default function CallSettingsSections({
                         }
                         setHangupWindowMinutes(val);
                       }}
-                      className="flex-1 h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                      className="flex-1 h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
                     <span className="text-xs text-fg-muted whitespace-nowrap">
                       {hangupWindowMinutes === 1 ? "min" : "mins"}
@@ -311,7 +311,7 @@ export default function CallSettingsSections({
                     checked={recordCalls}
                     onChange={(e) => setRecordCalls(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
             </div>
@@ -363,7 +363,7 @@ export default function CallSettingsSections({
                     checked={detectVoicemail}
                     onChange={(e) => setDetectVoicemail(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
             </div>
@@ -412,7 +412,7 @@ export default function CallSettingsSections({
                     }
                     setSelectedAIModel(e.target.value);
                   }}
-                  className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                 >
                   {activeAIModels.map((m) => (
                     <option key={m.id} value={m.name}>
@@ -420,7 +420,7 @@ export default function CallSettingsSections({
                     </option>
                   ))}
                   <option disabled value="">──────────</option>
-                  <option value="__view_more_models__" className="text-blue-600 font-semibold">
+                  <option value="__view_more_models__" className="text-primary-fg-600 font-semibold">
                     Choose from library →
                   </option>
                 </select>
@@ -495,7 +495,7 @@ export default function CallSettingsSections({
                   step="0.1"
                   value={stageVoiceSpeed}
                   onChange={(e) => setStageVoiceSpeed(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-blue-600"
+                  className="w-full h-1.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-primary-600"
                 />
                 <div className="flex items-center justify-between text-[10px] font-medium text-fg-subtle">
                   <span>Slow (0.5x)</span>
@@ -573,7 +573,7 @@ export default function CallSettingsSections({
                     checked={retryRulesEnabled}
                     onChange={(e) => setRetryRulesEnabled(e.target.checked)}
                   />
-                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
+                  <div className={`w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${toggleOnClass} cursor-pointer`} />
                 </label>
               </div>
 
@@ -589,7 +589,7 @@ export default function CallSettingsSections({
                       max={10}
                       value={retryAttempts}
                       onChange={(e) => setRetryAttempts(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
                   </div>
 
@@ -602,7 +602,7 @@ export default function CallSettingsSections({
                       min={1}
                       value={retryDelay}
                       onChange={(e) => setRetryDelay(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-fg"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
                   </div>
                 </div>

@@ -57,7 +57,7 @@ export interface CallAgentDrawerProps {
 }
 
 /** "On" colour for every toggle in this drawer (app's dark primary). */
-const TOGGLE_ON_CLASS = "peer-checked:bg-slate-900";
+const TOGGLE_ON_CLASS = "peer-checked:bg-emphasis";
 
 function InfoTip({ text }: { text: string }) {
   return (
@@ -102,7 +102,7 @@ function AccordionSection({
           {index}. {title}
         </span>
         <div className="flex items-center gap-2">
-          {isValid && <Check className="w-4 h-4 text-emerald-600" />}
+          {isValid && <Check className="w-4 h-4 text-success-fg-600" />}
           {isOpen ? <ChevronUp className="w-4 h-4 text-fg-subtle" /> : <ChevronDown className="w-4 h-4 text-fg-subtle" />}
         </div>
       </button>
@@ -130,7 +130,7 @@ function ToggleRow({
       </label>
       <label className="relative inline-flex items-center cursor-pointer">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only peer" />
-        <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-slate-900"></div>
+        <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emphasis"></div>
       </label>
     </div>
   );
@@ -139,9 +139,9 @@ function ToggleRow({
 type PromptField = "greeting" | "systemPrompt" | "signOff";
 
 const inputClass =
-  "w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors";
+  "w-full h-10 px-3 py-2 text-sm rounded-lg border bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors";
 const textareaClass =
-  "w-full p-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-y";
+  "w-full p-3 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-y";
 
 export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelete, isAdminMode = false, scopingRules = [], onScopingRulesChange }: CallAgentDrawerProps) {
   const isEditing = Boolean(rule);
@@ -424,7 +424,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                   toast.success(`Agent rule "${rule.name}" deleted`);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50 border border-accent-rose-200 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete Agent Rule</span>
@@ -443,7 +443,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               type="button"
               onClick={handleSave}
               disabled={!canCreate}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#1456f0]"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-brand"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{isEditing ? "Save Changes" : "Create Agent Rule"}</span>
@@ -458,7 +458,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
           <div>
             <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Agent name</span>
-              <span className="text-red-500 ml-0.5">*</span>
+              <span className="text-danger-fg-500 ml-0.5">*</span>
               <InfoTip text="Shown in the agent list and in call history." />
             </label>
             <input
@@ -469,9 +469,9 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                 if (errors.name) setErrors((prev) => ({ ...prev, name: "" }));
               }}
               placeholder="e.g. Inbound receptionist"
-              className={`${inputClass} ${errors.name ? "border-red-400 bg-red-50/20" : "border-line text-fg"}`}
+              className={`${inputClass} ${errors.name ? "border-danger-400 bg-danger-50/20" : "border-line text-fg"}`}
             />
-            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
+            {errors.name && <p className="text-xs text-danger-fg-500 mt-1">{errors.name}</p>}
           </div>
 
           <div>
@@ -484,14 +484,14 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Answers incoming calls and books appointments"
-              className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+              className="w-full p-2.5 text-sm rounded-lg border border-line bg-surface text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors resize-none"
             />
           </div>
 
           <div>
             <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
               <span>Call Direction</span>
-              <span className="text-red-500 ml-0.5">*</span>
+              <span className="text-danger-fg-500 ml-0.5">*</span>
               <InfoTip text="Outbound agents place calls. Inbound agents answer calls to their phone numbers." />
             </label>
             <PremiumSelect
@@ -503,9 +503,9 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                 { value: "inbound", label: "Inbound" },
               ]}
               onChange={(val) => handleDirectionChange(val as CallAgentDirection)}
-              className={errors.direction ? "!border-red-400" : ""}
+              className={errors.direction ? "!border-danger-400" : ""}
             />
-            {errors.direction && <p className="text-xs text-red-500 mt-1">{errors.direction}</p>}
+            {errors.direction && <p className="text-xs text-danger-fg-500 mt-1">{errors.direction}</p>}
           </div>
 
           <div>
@@ -616,7 +616,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
             allowAddPhoneNumbers={!isAdminMode}
             toggleOnClass={TOGGLE_ON_CLASS}
           />
-          {errors.handoff && <p className="text-xs text-red-500">{errors.handoff}</p>}
+          {errors.handoff && <p className="text-xs text-danger-fg-500">{errors.handoff}</p>}
         </AccordionSection>
 
         {/* ── 4. CALL SETTINGS ── */}
@@ -648,7 +648,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               <button
                 type="button"
                 onClick={() => setShowKbDropdown((v) => !v)}
-                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg flex items-center justify-between gap-2 hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                className="w-full h-10 px-3 py-2 text-sm rounded-lg border border-line bg-surface text-fg flex items-center justify-between gap-2 hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
               >
                 <span className="truncate">
                   {kbIds.length === 0
@@ -682,7 +682,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                             <span className="truncate">{src.name}</span>
                             <span
                               className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                                isChecked ? "bg-[#1456f0] border-[#1456f0] text-white" : "border-line-strong bg-surface"
+                                isChecked ? "bg-brand border-brand text-fg-on-emphasis" : "border-line-strong bg-surface"
                               }`}
                             >
                               {isChecked && <Check className="w-3 h-3" />}
@@ -726,7 +726,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
               <div>
                 <label className="flex items-center text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Contact type</span>
-                  {crm.create_contact_enabled && <span className="text-red-500 ml-0.5">*</span>}
+                  {crm.create_contact_enabled && <span className="text-danger-fg-500 ml-0.5">*</span>}
                   <InfoTip text="Type assigned to newly created contacts." />
                 </label>
                 <PremiumSelect
@@ -740,7 +740,7 @@ export default function CallAgentDrawer({ isOpen, onClose, rule, onSave, onDelet
                     if (errors.contactType) setErrors((prev) => ({ ...prev, contactType: "" }));
                   }}
                 />
-                {errors.contactType && <p className="text-xs text-red-500 mt-1">{errors.contactType}</p>}
+                {errors.contactType && <p className="text-xs text-danger-fg-500 mt-1">{errors.contactType}</p>}
               </div>
             </>
           )}

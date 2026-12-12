@@ -754,14 +754,14 @@ function renderStageOutcomeTag(stage: Stage): React.ReactNode {
 
     if (isSuccess) {
       return (
-        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-emerald-50 text-emerald-600 border border-emerald-200/60 shrink-0">
+        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-success-50 text-success-fg-600 border border-success-200/60 shrink-0">
           Success
         </span>
       );
     }
     if (isLost) {
       return (
-        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-rose-50 text-rose-600 border border-rose-200/60 shrink-0">
+        <span className="px-1 py-0.2 rounded text-[8.5px] font-semibold tracking-wide bg-accent-rose-50 text-accent-rose-fg-600 border border-accent-rose-200/60 shrink-0">
           Lost
         </span>
       );
@@ -3905,7 +3905,7 @@ export default function Process() {
                     {/* Process Description */}
                     {process.description && (
                       <p
-                        className="text-xs text-gray-500 font-normal leading-relaxed line-clamp-2 mt-2"
+                        className="text-xs text-fg-muted-alt font-normal leading-relaxed line-clamp-2 mt-2"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {process.description}
@@ -4034,7 +4034,7 @@ export default function Process() {
                               <p className="text-sm font-semibold text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 No stages defined for this process yet
                               </p>
-                              <p className="text-xs text-gray-500 mt-1 mb-4 max-w-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <p className="text-xs text-fg-muted-alt mt-1 mb-4 max-w-sm" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 Define your workflow by adding sequential stages or final outcome stages (Success / Lost).
                               </p>
                               <div className="flex items-center gap-2.5">
@@ -5026,8 +5026,8 @@ export default function Process() {
 
             {/* Stage Category: In Progress / Success / Lost */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Stage Category <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary mb-1.5">
+                Stage Category <span className="text-danger-fg-500">*</span>
               </label>
               <PremiumSelect
                 ariaLabel="Stage Category"

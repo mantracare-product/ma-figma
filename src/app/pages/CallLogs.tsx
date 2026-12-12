@@ -1501,7 +1501,7 @@ export default function CallLogs() {
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {tab === "Inbound" ? (
-                      <PiPhoneIncoming className="w-3.5 h-3.5 text-[#22C55E]" />
+                      <PiPhoneIncoming className="w-3.5 h-3.5 text-accent-green-fg-500-alt" />
                     ) : (
                       <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8]" />
                     )}
@@ -2157,7 +2157,7 @@ export default function CallLogs() {
                 {
                   id: "phone",
                   header: "Phone Number",
-                  render: (log) => <span className="text-[#64748B] text-xs whitespace-nowrap">{getCallPhone(log)}</span>,
+                  render: (log) => <span className="text-fg-muted-alt2 text-xs whitespace-nowrap">{getCallPhone(log)}</span>,
                 },
                 ...(callDirectionTab === "Outbound"
                   ? [
@@ -2165,7 +2165,7 @@ export default function CallLogs() {
                       id: "scheduledAt",
                       header: "Scheduled At",
                       render: (log: CallLog) => (
-                        <span className="text-[#64748B] text-xs whitespace-nowrap">
+                        <span className="text-fg-muted-alt2 text-xs whitespace-nowrap">
                           {log.scheduledAt || (log.hasScheduledCall ? log.date : "—")}
                         </span>
                       ),
@@ -2190,13 +2190,13 @@ export default function CallLogs() {
                   header: "Action",
                   render: (log) => {
                     const actions = getCallActions(log);
-                    if (actions.length === 0) return <span className="text-xs text-[#94A3B8]">—</span>;
+                    if (actions.length === 0) return <span className="text-xs text-fg-subtle-alt4">—</span>;
                     return (
                       <div className="flex flex-wrap gap-1 max-w-[170px] py-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {actions.map((a, i) => (
                           <span
                             key={i}
-                            className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap bg-slate-100 text-slate-700"
+                            className="inline-block px-2 py-0.5 rounded-md text-[10px] font-semibold whitespace-nowrap bg-surface-muted text-fg-secondary"
                             title={a.type === "stage_update" && a.stage ? `Moved to ${a.stage}` : undefined}
                           >
                             {a.type === "stage_update"

@@ -66,7 +66,7 @@ function generate(): string {
 const css = generate();
 if (process.argv.includes("--check")) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
-  if (cur !== css) { console.error(`${OUT} is stale: run npm run theme:build`); process.exit(1); }
+  if (cur.replace(/\r\n/g, "\n") !== css) { console.error(`${OUT} is stale: run npm run theme:build`); process.exit(1); }
   console.log(`${OUT} is up to date.`);
 } else {
   fs.writeFileSync(OUT, css);
