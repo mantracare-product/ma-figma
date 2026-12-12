@@ -64,7 +64,7 @@ export function MetricCapsule({
         className="text-xs sm:text-sm font-bold flex-1 text-center font-mono tabular-nums truncate px-1"
         style={{
           fontFamily: "DM Sans, sans-serif",
-          color: valueColor || "#0F172A",
+          color: valueColor || "var(--fg)",
         }}
       >
         {value}
@@ -76,7 +76,7 @@ export function MetricCapsule({
           className="text-[10px] shrink-0 whitespace-nowrap font-medium text-fg-subtle"
           style={{
             fontFamily: "Outfit, sans-serif",
-            color: subLabelColor || "#94A3B8",
+            color: subLabelColor || "var(--fg-subtle)",
           }}
         >
           {subLabel}
