@@ -190,13 +190,13 @@ export default function TargetUserLocationBar({
 
   return (
     <div
-      className={`bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}
+      className={`bg-surface rounded-3xl border border-line/80 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${className}`}
     >
       <div>
-        <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
           Target User &amp; Location
         </h3>
-        <p className="text-xs text-slate-400 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <p className="text-xs text-fg-subtle mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
           Select whose availability you are managing and for which clinic location
         </p>
       </div>
@@ -204,14 +204,14 @@ export default function TargetUserLocationBar({
       <div className="flex flex-wrap items-center gap-3">
         {/* Subtabs: Manage Slots | Days Off */}
         {onTabChange && (
-          <div className="inline-flex items-center p-1 bg-slate-100/90 rounded-xl border border-slate-200/80 shadow-2xs">
+          <div className="inline-flex items-center p-1 bg-surface-muted/90 rounded-xl border border-line/80 shadow-2xs">
             <button
               type="button"
               onClick={() => onTabChange("slots")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 activeTab === "slots"
-                  ? "bg-[#181e25] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+                  ? "bg-brand-navy text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface/50"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -222,8 +222,8 @@ export default function TargetUserLocationBar({
               onClick={() => onTabChange("days-off")}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                 activeTab === "days-off"
-                  ? "bg-[#181e25] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+                  ? "bg-brand-navy text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface/50"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -243,11 +243,11 @@ export default function TargetUserLocationBar({
           <button
             type="button"
             onClick={() => setIsLocationDropdownOpen(!isLocationDropdownOpen)}
-            className="w-full sm:w-auto min-w-[200px] flex items-center justify-between gap-2.5 px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/20 text-slate-800 transition-all shadow-2xs cursor-pointer text-left"
+            className="w-full sm:w-auto min-w-[200px] flex items-center justify-between gap-2.5 px-3.5 py-2 text-xs font-semibold bg-surface border border-line rounded-xl hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary/20 text-fg-soft transition-all shadow-2xs cursor-pointer text-left"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${selectedLocation?.isOnline ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-500"}`}>
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${selectedLocation?.isOnline ? "bg-primary-50 text-primary-fg-600" : "bg-surface-muted text-fg-muted"}`}>
                 {selectedLocation?.isOnline ? <Video className="w-3 h-3" /> : <Building2 className="w-3 h-3" />}
               </div>
               <span className="truncate">
@@ -255,7 +255,7 @@ export default function TargetUserLocationBar({
               </span>
             </div>
             <ChevronDown
-              className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
+              className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform duration-150 ${
                 isLocationDropdownOpen ? "rotate-180" : ""
               }`}
             />
@@ -264,11 +264,11 @@ export default function TargetUserLocationBar({
           {/* Clean Dropdown Menu */}
           {isLocationDropdownOpen && (
             <div
-              className="absolute right-0 sm:left-0 top-full mt-1.5 w-full sm:w-[260px] bg-white rounded-2xl border border-slate-200/90 shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 sm:left-0 top-full mt-1.5 w-full sm:w-[260px] bg-surface rounded-2xl border border-line/90 shadow-xl z-50 overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-100"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
-              <div className="p-2 border-b border-slate-100 bg-slate-50/60">
-                <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-1">
+              <div className="p-2 border-b border-line-subtle bg-surface-subtle/60">
+                <div className="text-[10px] font-bold text-fg-muted uppercase tracking-wider px-1">
                   Assigned Locations
                 </div>
               </div>
@@ -287,15 +287,15 @@ export default function TargetUserLocationBar({
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left transition-colors cursor-pointer text-xs ${
                         isSelected
-                          ? "bg-blue-50/80 text-primary font-semibold"
-                          : "hover:bg-slate-50 text-slate-700 font-medium"
+                          ? "bg-primary-50/80 text-primary font-semibold"
+                          : "hover:bg-surface-subtle text-fg-secondary font-medium"
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         {loc.isOnline ? (
-                          <Video className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                          <Video className="w-3.5 h-3.5 text-primary-fg-500 shrink-0" />
                         ) : (
-                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                         )}
                         <span className="truncate">{loc.name}</span>
                       </div>
@@ -307,8 +307,8 @@ export default function TargetUserLocationBar({
 
               {/* If there are unassigned locations in the organization */}
               {unassignedLocations.length > 0 && (
-                <div className="p-1.5 border-t border-slate-100 bg-slate-50/40">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">
+                <div className="p-1.5 border-t border-line-subtle bg-surface-subtle/40">
+                  <div className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-2 py-1">
                     Add Unassigned Location
                   </div>
                   {unassignedLocations.map((loc) => (
@@ -316,7 +316,7 @@ export default function TargetUserLocationBar({
                       key={loc.id}
                       type="button"
                       onClick={() => handleAssignLocationToUser(loc)}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs text-slate-600 hover:bg-blue-50 hover:text-primary transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs text-fg-tertiary hover:bg-primary-50 hover:text-primary transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-1.5 truncate">
                         <Plus className="w-3.5 h-3.5 text-primary shrink-0" />

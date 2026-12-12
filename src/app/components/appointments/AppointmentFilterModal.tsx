@@ -45,7 +45,7 @@ export default function AppointmentFilterModal({
       onClick={onClose}
     >
       <div
-        className="bg-white relative"
+        className="bg-surface relative"
         style={{
           width: "480px",
           borderRadius: "12px",
@@ -59,7 +59,7 @@ export default function AppointmentFilterModal({
             style={{
               fontSize: "18px",
               fontWeight: "bold",
-              color: "#111827",
+              color: "var(--fg-alt)",
               fontFamily: "DM Sans, sans-serif",
             }}
           >
@@ -68,7 +68,7 @@ export default function AppointmentFilterModal({
           <button
             onClick={onClose}
             className="hover:opacity-70 transition-opacity"
-            style={{ color: "#6B7280" }}
+            style={{ color: "var(--fg-muted-alt4)" }}
           >
             <X className="w-5 h-5" />
           </button>
@@ -82,7 +82,7 @@ export default function AppointmentFilterModal({
               style={{
                 display: "block",
                 fontSize: "14px",
-                color: "#374151",
+                color: "var(--fg-secondary-alt2)",
                 marginBottom: "8px",
                 fontFamily: "Outfit, sans-serif",
                 fontWeight: 500,
@@ -97,12 +97,12 @@ export default function AppointmentFilterModal({
                 style={{
                   width: "100%",
                   height: "48px",
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "var(--surface)",
                   border: "1px solid #CBD5E1",
                   borderRadius: "8px",
                   padding: "0 40px 0 16px",
                   fontSize: "14px",
-                  color: "#374151",
+                  color: "var(--fg-secondary-alt2)",
                   fontFamily: "Outfit, sans-serif",
                   appearance: "none",
                   cursor: "pointer",
@@ -126,7 +126,7 @@ export default function AppointmentFilterModal({
               style={{
                 display: "block",
                 fontSize: "14px",
-                color: "#374151",
+                color: "var(--fg-secondary-alt2)",
                 marginBottom: "8px",
                 fontFamily: "Outfit, sans-serif",
                 fontWeight: 500,
@@ -143,12 +143,12 @@ export default function AppointmentFilterModal({
                 style={{
                   width: "100%",
                   height: "48px",
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "var(--surface)",
                   border: "1px solid #CBD5E1",
                   borderRadius: "8px",
                   padding: "0 40px 0 16px",
                   fontSize: "14px",
-                  color: "#374151",
+                  color: "var(--fg-secondary-alt2)",
                   fontFamily: "Outfit, sans-serif",
                   appearance: "none",
                   cursor: "pointer",
@@ -174,7 +174,7 @@ export default function AppointmentFilterModal({
               style={{
                 display: "block",
                 fontSize: "14px",
-                color: "#374151",
+                color: "var(--fg-secondary-alt2)",
                 marginBottom: "8px",
                 fontFamily: "Outfit, sans-serif",
                 fontWeight: 500,
@@ -189,12 +189,12 @@ export default function AppointmentFilterModal({
                 style={{
                   width: "100%",
                   height: "48px",
-                  backgroundColor: "#FFFFFF",
+                  backgroundColor: "var(--surface)",
                   border: "1px solid #CBD5E1",
                   borderRadius: "8px",
                   padding: "0 40px 0 16px",
                   fontSize: "14px",
-                  color: "#374151",
+                  color: "var(--fg-secondary-alt2)",
                   fontFamily: "Outfit, sans-serif",
                   appearance: "none",
                   cursor: "pointer",
@@ -221,7 +221,7 @@ export default function AppointmentFilterModal({
             width: "100%",
             height: "48px",
             background: "linear-gradient(90deg, #06B6D4 0%, #1A73E8 100%)",
-            color: "#FFFFFF",
+            color: "var(--fg-on-emphasis)",
             fontSize: "15px",
             fontWeight: "bold",
             fontFamily: "Outfit, sans-serif",

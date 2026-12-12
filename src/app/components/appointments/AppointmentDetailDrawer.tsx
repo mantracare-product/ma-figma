@@ -785,9 +785,9 @@ export default function AppointmentDetailDrawer({
   if (!isOpen || !appointment) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full bg-white h-full shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
+        className="w-full bg-surface h-full shadow-2xl flex flex-col border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
         style={{
           width: "68vw",
           minWidth: "780px",
@@ -798,7 +798,7 @@ export default function AppointmentDetailDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close drawer"
         >
@@ -806,15 +806,15 @@ export default function AppointmentDetailDrawer({
         </button>
 
         {/* ── Pearl-White Top Header ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
           <div className="min-w-0">
             <h1
-              className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
+              className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {effectiveAppt.title || `${effectiveAppt.clientName || "Client"}_Appointment_${effectiveAppt.date || "2026-10-15"}`}
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
               {[
                 formattedApptId.startsWith("#") ? formattedApptId : `#${formattedApptId}`,
                 isOnlineAppointment(effectiveAppt)
@@ -828,7 +828,7 @@ export default function AppointmentDetailDrawer({
         </div>
 
         {/* ── Stage Pipeline Bar (Chevron Stage Ribbon identical to Process Tab) ── */}
-        <div className="flex-shrink-0 px-7 py-2 bg-[#FCFCFD]">
+        <div className="flex-shrink-0 px-7 py-2 bg-surface-subtle-alt">
           <ChevronStageRibbon
             stages={stages.map((s) => ({
               id: s.id,
@@ -851,12 +851,12 @@ export default function AppointmentDetailDrawer({
             showAddButton={true}
           />
           {!currentStage && (
-            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-amber-50/90 border border-amber-200/90 rounded-lg text-xs font-medium text-amber-800">
+            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-warning-50/90 border border-warning-200/90 rounded-lg text-xs font-medium text-warning-fg-800">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse" />
                 Stage not marked — please build the automation first
               </span>
-              <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+              <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
                 Build automation &rarr;
               </Link>
             </div>
@@ -864,7 +864,7 @@ export default function AppointmentDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 flex border-b border-slate-100 gap-7">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
           {(
             [
               { id: "overview", label: "Overview", icon: <FileText className="w-3.5 h-3.5" /> },
@@ -888,8 +888,8 @@ export default function AppointmentDetailDrawer({
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
                   isSelected
-                    ? "text-[#1456f0] font-semibold"
-                    : "text-slate-400 hover:text-slate-700 font-medium"
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -897,20 +897,20 @@ export default function AppointmentDetailDrawer({
                 {typeof (tab as any).count === "number" && (tab as any).count > 0 && (
                   <span
                     className={`text-[11px] font-semibold ${
-                      isSelected ? "text-[#1456f0]" : "text-slate-400"
+                      isSelected ? "text-brand-fg" : "text-fg-subtle"
                     }`}
                   >
                     ({(tab as any).count})
                   </span>
                 )}
-                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
+                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
               </button>
             );
           })}
         </div>
 
         {/* ── Scrollable Tab Body ── */}
-        <div className="flex-1 overflow-y-auto bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto bg-surface-subtle">
           {/* ─────────────────────────────────────────────────────────────
               TAB 1: OVERVIEW (Animated Collapsible Activity Shutter)
              ───────────────────────────────────────────────────────────── */}
@@ -966,21 +966,21 @@ export default function AppointmentDetailDrawer({
                     };
 
                     return (
-                      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-2xs space-y-3">
+                      <div className="bg-surface rounded-xl border border-line p-4 shadow-2xs space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
                               className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                                isOnline ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-600"
+                                isOnline ? "bg-primary-50 text-primary-fg-600" : "bg-surface-muted text-fg-tertiary"
                               }`}
                             >
                               {isOnline ? <Video className="w-4 h-4" /> : <Building2 className="w-4 h-4" />}
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-xs font-bold text-slate-900 truncate">
+                              <h3 className="text-xs font-bold text-fg truncate">
                                 {isOnline ? "Teleconsultation Room" : "In-Person Clinic Visit"}
                               </h3>
-                              <p className="text-[11px] text-slate-500 truncate">
+                              <p className="text-[11px] text-fg-muted truncate">
                                 {isOnline
                                   ? "Google Meet"
                                   : effectiveAppt.roomNumber
@@ -993,19 +993,19 @@ export default function AppointmentDetailDrawer({
                           <button
                             type="button"
                             onClick={handleSwitchModality}
-                            className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+                            className="text-[11px] font-semibold text-fg-tertiary hover:text-fg px-2.5 py-1 rounded-lg border border-line hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
                           >
                             {isOnline ? "Switch to In-Person" : "Switch to Online"}
                           </button>
                         </div>
 
                         {isOnline && (
-                          <div className="space-y-2 pt-2.5 border-t border-slate-100">
+                          <div className="space-y-2 pt-2.5 border-t border-line-subtle">
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => setJoinPopupAppt({ ...effectiveAppt, meetingUrl: ensureUrl })}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 <Video className="w-3.5 h-3.5" />
                                 <span>Join Call</span>
@@ -1018,7 +1018,7 @@ export default function AppointmentDetailDrawer({
                                   navigator.clipboard?.writeText(ensureUrl);
                                   toast.success("Google Meet link copied");
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-medium cursor-pointer"
                                 title={ensureUrl}
                               >
                                 <Copy className="w-3.5 h-3.5" />
@@ -1027,7 +1027,7 @@ export default function AppointmentDetailDrawer({
                             </div>
 
                             {payLock.isLocked && (
-                              <p className="text-[11px] text-amber-700 flex items-center gap-1.5">
+                              <p className="text-[11px] text-warning-fg-700 flex items-center gap-1.5">
                                 <Lock className="w-3 h-3 shrink-0" />
                                 <span>
                                   Payment pending ({payLock.currency}{payLock.amountDue.toFixed(2)}) — client portal join locked.
@@ -1082,7 +1082,7 @@ export default function AppointmentDetailDrawer({
                   exportFilenamePrefix={appointment.clientName || "appointment"}
                   motionKeyPrefix="appointment"
                 >
-                  <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                  <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs">
                     <ActivityTab
                       activity={activities}
                       clientId={effectiveClientId}
@@ -1153,20 +1153,20 @@ export default function AppointmentDetailDrawer({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap flex-1">
                   <div className="relative min-w-[200px] max-w-xs">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
                     <input
                       type="text"
                       placeholder="Search invoice # or description..."
                       value={invoiceSearchQuery}
                       onChange={(e) => setInvoiceSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                      className="w-full pl-9 pr-3 py-1.5 border border-line rounded-xl text-xs bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500 font-medium"
                     />
                   </div>
 
                   <select
                     value={invoiceStatusFilter}
                     onChange={(e) => setInvoiceStatusFilter(e.target.value)}
-                    className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                    className="px-3 py-1.5 bg-surface border border-line rounded-xl text-xs font-semibold text-fg-secondary focus:outline-none focus:ring-2 focus:ring-primary-500 cursor-pointer"
                   >
                     <option value="all">All Statuses</option>
                     <option value="draft">Draft</option>
@@ -1187,7 +1187,7 @@ export default function AppointmentDetailDrawer({
                       }
                       setIsCreateInvoiceDrawerOpen(true);
                     }}
-                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-1.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> + Create Invoice
                   </button>
@@ -1195,23 +1195,23 @@ export default function AppointmentDetailDrawer({
               </div>
 
               {/* Stats Strip */}
-              <div className="grid grid-cols-3 gap-3 p-3 bg-white border border-slate-200 rounded-xl text-xs shadow-2xs">
+              <div className="grid grid-cols-3 gap-3 p-3 bg-surface border border-line rounded-xl text-xs shadow-2xs">
                 <div>
-                  <span className="text-slate-400 font-medium block">Total Invoiced</span>
-                  <span className="text-sm font-bold text-slate-900">${invoiceStats.total.toFixed(2)}</span>
+                  <span className="text-fg-subtle font-medium block">Total Invoiced</span>
+                  <span className="text-sm font-bold text-fg">${invoiceStats.total.toFixed(2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-medium block">Paid</span>
-                  <span className="text-sm font-bold text-emerald-600">${invoiceStats.paid.toFixed(2)}</span>
+                  <span className="text-fg-subtle font-medium block">Paid</span>
+                  <span className="text-sm font-bold text-success-fg-600">${invoiceStats.paid.toFixed(2)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 font-medium block">Outstanding</span>
-                  <span className="text-sm font-bold text-amber-600">${invoiceStats.outstanding.toFixed(2)}</span>
+                  <span className="text-fg-subtle font-medium block">Outstanding</span>
+                  <span className="text-sm font-bold text-warning-fg-600">${invoiceStats.outstanding.toFixed(2)}</span>
                 </div>
               </div>
 
               {/* Invoices Table Component */}
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-2xs">
                 <TableComponent
                   data={filteredInvoices}
                   columns={[
@@ -1225,7 +1225,7 @@ export default function AppointmentDetailDrawer({
                             setSelectedInvoiceForDrawer(inv);
                             setIsInvoiceDrawerOpen(true);
                           }}
-                          className="font-bold text-blue-600 hover:underline"
+                          className="font-bold text-primary-fg-600 hover:underline"
                         >
                           {inv.id}
                         </button>
@@ -1236,7 +1236,7 @@ export default function AppointmentDetailDrawer({
                       accessorKey: "appointmentTitle",
                       align: "left",
                       render: (inv: any) => (
-                        <span className="font-semibold text-slate-800">
+                        <span className="font-semibold text-fg-soft">
                           {inv.appointmentTitle || inv.lineItems?.[0]?.description || "Consultation Invoice"}
                         </span>
                       ),
@@ -1245,7 +1245,7 @@ export default function AppointmentDetailDrawer({
                       header: "Amount",
                       accessorKey: "total",
                       align: "left",
-                      render: (inv: any) => <span className="font-bold text-slate-900">${inv.total.toFixed(2)}</span>,
+                      render: (inv: any) => <span className="font-bold text-fg">${inv.total.toFixed(2)}</span>,
                     },
                     {
                       header: "Status",
@@ -1253,17 +1253,17 @@ export default function AppointmentDetailDrawer({
                       align: "left",
                       render: (inv: any) => {
                         const statusColors: Record<string, string> = {
-                          paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                          sent: "bg-blue-50 text-blue-700 border-blue-200",
-                          draft: "bg-slate-50 text-slate-700 border-slate-200",
-                          overdue: "bg-rose-50 text-rose-700 border-rose-200",
-                          viewed: "bg-cyan-50 text-cyan-700 border-cyan-200",
-                          void: "bg-slate-100 text-slate-500 border-slate-200",
+                          paid: "bg-success-50 text-success-fg-700 border-success-200",
+                          sent: "bg-primary-50 text-primary-fg-700 border-primary-200",
+                          draft: "bg-surface-subtle text-fg-secondary border-line",
+                          overdue: "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200",
+                          viewed: "bg-accent-cyan-50 text-accent-cyan-fg-700 border-accent-cyan-200",
+                          void: "bg-surface-muted text-fg-muted border-line",
                         };
                         return (
                           <span
                             className={`px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider ${
-                              statusColors[inv.status] || "bg-slate-50 text-slate-700 border-slate-200"
+                              statusColors[inv.status] || "bg-surface-subtle text-fg-secondary border-line"
                             }`}
                           >
                             {inv.status}
@@ -1275,7 +1275,7 @@ export default function AppointmentDetailDrawer({
                       header: "Due Date",
                       accessorKey: "dueDate",
                       align: "left",
-                      render: (inv: any) => <span className="text-slate-600 text-xs">{inv.dueDate || "—"}</span>,
+                      render: (inv: any) => <span className="text-fg-tertiary text-xs">{inv.dueDate || "—"}</span>,
                     },
                   ]}
                   getRowId={(inv: any) => inv.id}
@@ -1292,7 +1292,7 @@ export default function AppointmentDetailDrawer({
                     },
                     {
                       label: "Collect Payment",
-                      icon: <DollarSign className="w-3.5 h-3.5 text-emerald-600" />,
+                      icon: <DollarSign className="w-3.5 h-3.5 text-success-fg-600" />,
                       onClick: (inv: any) => {
                         setSelectedInvoiceForPayment(inv);
                         setIsRecordPaymentOpen(true);
@@ -1309,14 +1309,14 @@ export default function AppointmentDetailDrawer({
              ───────────────────────────────────────────────────────────── */}
           {activeTab === "calls" && (
             <div className="p-6 space-y-4">
-              <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
+              <div className="flex items-center justify-between pb-1 border-b border-line">
+                <span className="text-xs font-bold text-fg-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <PhoneCall className="w-3.5 h-3.5 text-primary-fg-600" />
                   Call History & Recordings ({clientCalls.length})
                 </span>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-2xs">
                 <TableComponent
                   data={clientCalls}
                   columns={[
@@ -1344,7 +1344,7 @@ export default function AppointmentDetailDrawer({
                           {call.type === "Outbound" ? (
                             <PhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
                           ) : (
-                            <PhoneIncoming className="w-3.5 h-3.5 text-[#22C55E] shrink-0" />
+                            <PhoneIncoming className="w-3.5 h-3.5 text-accent-green-fg-500-alt shrink-0" />
                           )}
                           <span className="text-[#1A73E8]">{call.client || appointment.clientName}</span>
                         </div>
@@ -1358,12 +1358,12 @@ export default function AppointmentDetailDrawer({
                         <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {call.lastStage && call.lastStage !== "N/A" ? (
                             <span className="flex items-center gap-1">
-                              <span className="text-[#94A3B8]">{call.lastStage}</span>
-                              <span className="text-[#94A3B8]">→</span>
-                              <span className="text-[#111827]">{call.currentStage}</span>
+                              <span className="text-fg-subtle-alt4">{call.lastStage}</span>
+                              <span className="text-fg-subtle-alt4">→</span>
+                              <span className="text-fg-alt">{call.currentStage}</span>
                             </span>
                           ) : (
-                            <span className="text-[#111827]">{call.currentStage}</span>
+                            <span className="text-fg-alt">{call.currentStage}</span>
                           )}
                         </span>
                       ),
@@ -1376,10 +1376,10 @@ export default function AppointmentDetailDrawer({
                         <span
                           className={`inline-block px-2 py-0.5 rounded-none text-[10px] font-semibold whitespace-nowrap ${
                             call.status === "Completed"
-                              ? "bg-emerald-50 text-emerald-700"
+                              ? "bg-success-50 text-success-fg-700"
                               : call.status === "Pending"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-rose-50 text-rose-700"
+                              ? "bg-warning-50 text-warning-fg-700"
+                              : "bg-accent-rose-50 text-accent-rose-fg-700"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -1391,14 +1391,14 @@ export default function AppointmentDetailDrawer({
                       header: "Date & Time",
                       accessorKey: "date",
                       align: "left",
-                      render: (call: CallLog) => <span className="text-[#64748B] text-xs">{call.date}</span>,
+                      render: (call: CallLog) => <span className="text-fg-muted-alt2 text-xs">{call.date}</span>,
                     },
                     {
                       header: "Duration",
                       accessorKey: "duration",
                       align: "left",
                       render: (call: CallLog) => (
-                        <span className="text-[#64748B] text-xs tabular-nums">{call.duration || "0:00"}</span>
+                        <span className="text-fg-muted-alt2 text-xs tabular-nums">{call.duration || "0:00"}</span>
                       ),
                     },
                   ]}

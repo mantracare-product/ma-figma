@@ -219,18 +219,18 @@ function CustomDropdown({
         type="button"
         disabled={disabled}
         onClick={handleToggle}
-        className={`w-full flex items-center justify-between px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-lg text-xs text-left transition-all ${
+        className={`w-full flex items-center justify-between px-3 py-2 bg-surface-subtle/70 border border-line rounded-lg text-xs text-left transition-all ${
           disabled
             ? "opacity-40 cursor-not-allowed"
-            : "hover:bg-white hover:border-slate-300 cursor-pointer focus:outline-none focus:border-slate-400"
+            : "hover:bg-surface hover:border-line-strong cursor-pointer focus:outline-none focus:border-line-stronger"
         }`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
-        <span className={selected ? "text-slate-800 font-medium" : "text-slate-400"}>
+        <span className={selected ? "text-fg-soft font-medium" : "text-fg-subtle"}>
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 flex-shrink-0 ml-2 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`w-3.5 h-3.5 text-fg-subtle flex-shrink-0 ml-2 transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -248,10 +248,10 @@ function CustomDropdown({
               zIndex: 100000,
               maxHeight: "220px",
             }}
-            className="bg-white border border-slate-200 rounded-xl shadow-xl overflow-y-auto py-1"
+            className="bg-surface border border-line rounded-xl shadow-xl overflow-y-auto py-1"
           >
             {options.length === 0 ? (
-              <div className="px-3 py-2.5 text-xs text-slate-400 text-center">No options available</div>
+              <div className="px-3 py-2.5 text-xs text-fg-subtle text-center">No options available</div>
             ) : (
               options.map((opt) => {
                 const isSelected = opt.value === value;
@@ -265,24 +265,24 @@ function CustomDropdown({
                     }}
                     className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${
                       isSelected
-                        ? "bg-slate-100/80 text-slate-900 font-medium"
-                        : "hover:bg-slate-50 text-slate-700"
+                        ? "bg-surface-muted/80 text-fg font-medium"
+                        : "hover:bg-surface-subtle text-fg-secondary"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <div className="min-w-0 pr-2">
                       <p className="text-xs font-medium truncate">{opt.label}</p>
                       {opt.meta && (
-                        <p className="text-[10px] text-slate-400 mt-0.5 truncate">{opt.meta}</p>
+                        <p className="text-[10px] text-fg-subtle mt-0.5 truncate">{opt.meta}</p>
                       )}
                     </div>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-slate-800 flex-shrink-0 ml-2" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-fg-soft flex-shrink-0 ml-2" />}
                   </button>
                 );
               })
             )}
             {actionCta && (
-              <div className="p-1.5 border-t border-slate-100 bg-slate-50 sticky bottom-0 z-10">
+              <div className="p-1.5 border-t border-line-subtle bg-surface-subtle sticky bottom-0 z-10">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -290,7 +290,7 @@ function CustomDropdown({
                     setOpen(false);
                     actionCta.onClick();
                   }}
-                  className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50/80 hover:bg-blue-100 transition-colors cursor-pointer shadow-2xs"
+                  className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 bg-primary-50/80 hover:bg-primary-100 transition-colors cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -307,18 +307,18 @@ function CustomDropdown({
 
 // ─── Sub-components matching Client Profile card style ─────────────────────────
 
-/** Section card — matches the rounded-xl border shadow-xs bg-white card in client profile */
+/** Section card — matches the rounded-xl border shadow-xs bg-surface card in client profile */
 const SectionCard = ({ children }: { children: React.ReactNode }) => (
-  <div className="bg-white rounded-xl border border-slate-200 shadow-xs">
+  <div className="bg-surface rounded-xl border border-line shadow-xs">
     {children}
   </div>
 );
 
 /** Section header row — matches "CLIENT DETAILS" uppercase header with border-b */
 const SectionHeader = ({ title }: { title: string }) => (
-  <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-2 bg-white">
+  <div className="px-4 py-3 border-b border-line-subtle flex items-center gap-2 bg-surface">
     <h3
-      className="text-xs font-bold text-slate-600 uppercase tracking-wider"
+      className="text-xs font-bold text-fg-tertiary uppercase tracking-wider"
       style={{ fontFamily: "Outfit, sans-serif" }}
     >
       {title}
@@ -338,14 +338,14 @@ const FieldRow = ({
   tooltip?: string;
   children: React.ReactNode;
 }) => (
-  <div className="p-2 rounded-lg hover:bg-slate-50/60 transition-colors">
+  <div className="p-2 rounded-lg hover:bg-surface-subtle/60 transition-colors">
     <label
-      className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5"
+      className="flex items-center gap-1 text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1.5"
       style={{ fontFamily: "Outfit, sans-serif" }}
     >
       <span>{label}</span>
       {tooltip && <InfoTooltip text={tooltip} size="sm" />}
-      {required && <span className="text-red-400 ml-0.5">*</span>}
+      {required && <span className="text-danger-fg-400 ml-0.5">*</span>}
     </label>
     {children}
   </div>
@@ -355,7 +355,7 @@ const FieldRow = ({
 const FieldInput = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
   <input
     {...props}
-    className="w-full px-3 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-400 focus:ring-0 transition-all"
+    className="w-full px-3 py-1.5 bg-surface-subtle/70 border border-line rounded-lg text-xs font-medium text-fg-soft placeholder:text-fg-subtle focus:outline-none focus:bg-surface focus:border-line-stronger focus:ring-0 transition-all"
     style={{ fontFamily: "Outfit, sans-serif" }}
   />
 );
@@ -1343,10 +1343,10 @@ export default function ScheduleAppointmentDrawer({
       maxWidth="max-w-full sm:max-w-[40vw]"
       title={
         <div>
-          <h2 className="text-[17px] font-semibold text-[#222222]" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <h2 className="text-[17px] font-semibold text-fg-display" style={{ fontFamily: "Outfit, sans-serif" }}>
             {mode === "reschedule" ? "Reschedule Appointment" : "Schedule Appointment"}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
+          <p className="text-xs text-fg-muted mt-0.5" style={{ fontFamily: "DM Sans, sans-serif" }}>
             {mode === "reschedule" ? "Update the appointment details" : "Create a new appointment with a client"}
           </p>
         </div>
@@ -1354,16 +1354,16 @@ export default function ScheduleAppointmentDrawer({
       footer={
         <div className="space-y-2.5">
           {isFormComplete && summaryText && (
-            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="text-xs text-slate-600 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{summaryText}</span>
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-subtle border border-line">
+              <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-500 shrink-0" />
+              <span className="text-xs text-fg-tertiary truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{summaryText}</span>
             </div>
           )}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium text-sm transition-colors"
+              className="px-4 py-2.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-tertiary font-medium text-sm transition-colors"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               Cancel
@@ -1389,12 +1389,12 @@ export default function ScheduleAppointmentDrawer({
     >
       <div className="space-y-3 pb-4">
         {mode !== "reschedule" && !appointmentAutomationConfigured && (
-          <div className="px-4 py-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs font-medium text-amber-800 flex items-center justify-between">
+          <div className="px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
               Appointment booking is locked — please build the automation first in the Automation page.
             </span>
-            <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+            <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
               Build automation &rarr;
             </Link>
           </div>
@@ -1434,8 +1434,8 @@ export default function ScheduleAppointmentDrawer({
                 onClick={() => handleSessionModeToggle("inPerson")}
                 className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   values.sessionType === "inPerson"
-                    ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                    : "bg-slate-50/70 text-slate-600 border-slate-200 hover:bg-white hover:text-slate-900"
+                    ? "bg-emphasis text-fg-on-emphasis border-emphasis shadow-2xs"
+                    : "bg-surface-subtle/70 text-fg-tertiary border-line hover:bg-surface hover:text-fg"
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -1446,8 +1446,8 @@ export default function ScheduleAppointmentDrawer({
                 onClick={() => handleSessionModeToggle("video")}
                 className={`py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   values.sessionType === "video"
-                    ? "bg-blue-600 text-white border-blue-600 shadow-2xs"
-                    : "bg-slate-50/70 text-slate-600 border-slate-200 hover:bg-white hover:text-slate-900"
+                    ? "bg-primary-600 text-fg-on-emphasis border-primary-600 shadow-2xs"
+                    : "bg-surface-subtle/70 text-fg-tertiary border-line hover:bg-surface hover:text-fg"
                 }`}
               >
                 <Video className="w-3.5 h-3.5" />
@@ -1468,13 +1468,13 @@ export default function ScheduleAppointmentDrawer({
 
             {/* Teleconsultation Video Link & Payment Gate Settings */}
             {values.sessionType === "video" && (
-              <div className="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-3 animate-in fade-in duration-150">
+              <div className="p-3.5 rounded-xl bg-primary-50/50 border border-primary-200/80 space-y-3 animate-in fade-in duration-150">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
-                    <Video className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary-fg-900 flex items-center gap-1.5">
+                    <Video className="w-3.5 h-3.5 text-primary-fg-600" />
                     Teleconsultation Room
                   </span>
-                  <span className="text-[11px] font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-200/60">
+                  <span className="text-[11px] font-semibold text-primary-fg-700 bg-primary-100 px-2 py-0.5 rounded-full border border-primary-200/60">
                     Google Meet
                   </span>
                 </div>
@@ -1485,12 +1485,12 @@ export default function ScheduleAppointmentDrawer({
                     value={values.meetingUrl || ""}
                     onChange={(e) => onChange({ meetingUrl: e.target.value })}
                     placeholder="https://meet.google.com/..."
-                    className="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-blue-200 rounded-lg text-xs font-mono text-slate-800 focus:outline-none focus:border-blue-500"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface border border-primary-200 rounded-lg text-xs font-mono text-fg-soft focus:outline-none focus:border-primary-500"
                   />
                   <button
                     type="button"
                     onClick={() => handleVideoProviderChange(values.meetingProvider || "google_meet")}
-                    className="p-1.5 rounded-lg bg-white border border-blue-200 text-slate-600 hover:text-blue-700 hover:bg-blue-50 cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg bg-surface border border-primary-200 text-fg-tertiary hover:text-primary-fg-700 hover:bg-primary-50 cursor-pointer shrink-0"
                     title="Regenerate Meeting Link"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -1503,7 +1503,7 @@ export default function ScheduleAppointmentDrawer({
                         toast.success("Meeting link copied");
                       }
                     }}
-                    className="p-1.5 rounded-lg bg-white border border-blue-200 text-slate-600 hover:text-blue-700 hover:bg-blue-50 cursor-pointer shrink-0"
+                    className="p-1.5 rounded-lg bg-surface border border-primary-200 text-fg-tertiary hover:text-primary-fg-700 hover:bg-primary-50 cursor-pointer shrink-0"
                     title="Copy Link"
                   >
                     <Copy className="w-3.5 h-3.5" />
@@ -1511,7 +1511,7 @@ export default function ScheduleAppointmentDrawer({
                 </div>
 
                 {mode !== "reschedule" && (
-                  <div className="pt-2 border-t border-blue-200/70">
+                  <div className="pt-2 border-t border-primary-200/70">
                     <FieldRow label="Payment & Join Link Gating">
                       <CustomDropdown
                         value={values.paymentRequirement || (values.generateInvoice ? "require_before_join" : "bill_after_visit")}
@@ -1584,30 +1584,30 @@ export default function ScheduleAppointmentDrawer({
             {/* Auto-allocated Room Box — displayed if a responsible person is selected and mapped */}
             {hasResponsible && values.sessionType !== "video" && values.location && values.serviceId && (
               allocatedRoom ? (
-                <div className="mt-2.5 p-2.5 rounded-lg border border-blue-200/80 bg-blue-50/60 flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-md bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                <div className="mt-2.5 p-2.5 rounded-lg border border-primary-200/80 bg-primary-50/60 flex items-start gap-2.5">
+                  <div className="w-7 h-7 rounded-md bg-primary-600 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                     #{allocatedRoom.roomNumber}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-slate-900">{allocatedRoom.name}</span>
-                      <span className="text-[10px] font-semibold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded border border-blue-200/60">
+                      <span className="text-xs font-bold text-fg">{allocatedRoom.name}</span>
+                      <span className="text-[10px] font-semibold bg-primary-100 text-primary-fg-700 px-1.5 py-0.5 rounded border border-primary-200/60">
                         Auto-allocated Room
                       </span>
-                      <span className="text-[11px] text-slate-500 font-medium">
+                      <span className="text-[11px] text-fg-muted font-medium">
                         • {allocatedRoom.location}
                       </span>
                     </div>
                     {allocatedRoom.direction && (
-                      <p className="text-[11px] text-slate-600 mt-1 leading-snug">
-                        <strong className="text-slate-700">Directions:</strong> {allocatedRoom.direction}
+                      <p className="text-[11px] text-fg-tertiary mt-1 leading-snug">
+                        <strong className="text-fg-secondary">Directions:</strong> {allocatedRoom.direction}
                       </p>
                     )}
                   </div>
                 </div>
               ) : (
-                <div className="mt-2.5 p-2.5 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 text-xs text-slate-500 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
+                <div className="mt-2.5 p-2.5 rounded-lg border border-dashed border-line bg-surface-subtle/70 text-xs text-fg-muted flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-fg-subtle shrink-0" />
                   <span style={{ fontFamily: "DM Sans, sans-serif" }}>
                     No room mapped for this location & responsible person.
                   </span>
@@ -1630,7 +1630,7 @@ export default function ScheduleAppointmentDrawer({
                 type="date"
                 value={values.date}
                 onChange={(e) => onChange({ date: e.target.value })}
-                className="w-full px-3 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:bg-white focus:border-slate-400 transition-all"
+                className="w-full px-3 py-1.5 bg-surface-subtle/70 border border-line rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:bg-surface focus:border-line-stronger transition-all"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
             </FieldRow>
@@ -1638,20 +1638,20 @@ export default function ScheduleAppointmentDrawer({
             {/* Available Slots */}
             <FieldRow label="Available Slots" required>
               {!values.serviceId ? (
-                <div className="py-2.5 px-3 bg-slate-50 border border-dashed border-slate-200 rounded-lg text-xs text-slate-400" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <div className="py-2.5 px-3 bg-surface-subtle border border-dashed border-line rounded-lg text-xs text-fg-subtle" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Select a service above to view available time slots.
                 </div>
               ) : !values.location && values.sessionType === "inPerson" ? (
-                <div className="py-2.5 px-3 bg-slate-50 border border-dashed border-slate-200 rounded-lg text-xs text-slate-400" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <div className="py-2.5 px-3 bg-surface-subtle border border-dashed border-line rounded-lg text-xs text-fg-subtle" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Select a location above to view available time slots.
                 </div>
               ) : !values.date ? (
-                <div className="py-2.5 px-3 bg-slate-50 border border-dashed border-slate-200 rounded-lg text-xs text-slate-400" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <div className="py-2.5 px-3 bg-surface-subtle border border-dashed border-line rounded-lg text-xs text-fg-subtle" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Select an appointment date above to view available time slots.
                 </div>
               ) : activeSlots.length === 0 ? (
-                <div className="py-2.5 px-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <div className="py-2.5 px-3 bg-warning-50 border border-warning-200 rounded-lg text-xs text-warning-fg-800 flex items-center gap-2" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning-fg-600 shrink-0" />
                   <span>
                     {hasResponsible
                       ? (dayOffNotice || `No open slots found for ${values.provider?.name} on this date.`)
@@ -1671,10 +1671,10 @@ export default function ScheduleAppointmentDrawer({
                           onClick={() => onChange({ startHour: slot.hour, startMinute: slot.minute })}
                           className={`py-1.5 px-2 rounded-lg text-xs transition-all text-center flex flex-col items-center justify-center cursor-pointer ${
                             isSelected
-                              ? "bg-slate-900 text-white font-semibold shadow-xs"
+                              ? "bg-emphasis text-fg-on-emphasis font-semibold shadow-xs"
                               : slot.disabled
-                              ? "bg-slate-100 text-slate-400 border border-slate-200/60 line-through cursor-not-allowed opacity-60"
-                              : "bg-slate-50/80 hover:bg-white text-slate-700 border border-slate-200 hover:border-slate-300 font-medium"
+                              ? "bg-surface-muted text-fg-subtle border border-line/60 line-through cursor-not-allowed opacity-60"
+                              : "bg-surface-subtle/80 hover:bg-surface text-fg-secondary border border-line hover:border-line-strong font-medium"
                           }`}
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                           title={
@@ -1692,10 +1692,10 @@ export default function ScheduleAppointmentDrawer({
                             <span
                               className={`text-[10px] font-medium mt-0.5 ${
                                 slot.disabled
-                                  ? "text-slate-400"
+                                  ? "text-fg-subtle"
                                   : isSelected
-                                  ? "text-slate-200"
-                                  : "text-emerald-600"
+                                  ? "text-fg-on-emphasis-muted"
+                                  : "text-success-fg-600"
                               }`}
                             >
                               {slot.remaining} left
@@ -1706,14 +1706,14 @@ export default function ScheduleAppointmentDrawer({
                     })}
                   </div>
 
-                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 bg-surface-subtle border border-line rounded-lg text-[11px] text-fg-tertiary">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-slate-500" />
+                      <Clock className="w-3.5 h-3.5 text-fg-muted" />
                       <span>
-                        Selected Time: <strong className="text-slate-900 font-semibold">{fmt12(values.startHour, values.startMinute)} – {fmt12(endHour, endMin)}</strong>
+                        Selected Time: <strong className="text-fg font-semibold">{fmt12(values.startHour, values.startMinute)} – {fmt12(endHour, endMin)}</strong>
                       </span>
                     </span>
-                    <span className="text-slate-400 font-medium">{activeSlotDuration} min</span>
+                    <span className="text-fg-subtle font-medium">{activeSlotDuration} min</span>
                   </div>
                 </div>
               )}
@@ -1724,14 +1724,14 @@ export default function ScheduleAppointmentDrawer({
               <div
                 className={`p-2.5 rounded-xl border flex items-center gap-2 text-xs transition-all ${
                   providerAvailabilityNotice.type === "warning"
-                    ? "bg-amber-50 border-amber-200 text-amber-900"
-                    : "bg-emerald-50/70 border-emerald-200/80 text-emerald-900"
+                    ? "bg-warning-50 border-warning-200 text-warning-fg-900"
+                    : "bg-success-50/70 border-success-200/80 text-success-fg-900"
                 }`}
               >
                 {providerAvailabilityNotice.type === "warning" ? (
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning-fg-600 shrink-0" />
                 ) : (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600 shrink-0" />
                 )}
                 <span>{providerAvailabilityNotice.message}</span>
               </div>
