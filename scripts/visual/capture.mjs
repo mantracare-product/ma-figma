@@ -7,33 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dismissPopups } from "./helpers.mjs";
 
-export const ROUTES = [
-  ["overview", "/"],
-  ["clients", "/clients"],
-  ["call-logs", "/call-logs"],
-  ["deals", "/deals"],
-  ["process", "/process"],
-  ["tasks", "/tasks"],
-  ["appointments", "/appointments"],
-  ["chats", "/chats"],
-  ["claims", "/claims"],
-  ["invoices", "/invoices"],
-  ["payments", "/payments"],
-  ["reports", "/reports"],
-  ["services", "/services"],
-  ["users", "/users"],
-  ["web-forms", "/web-forms"],
-  ["automation", "/automation"],
-  ["knowledge-base", "/knowledge-base"],
-  ["settings", "/settings"],
-  ["settings-team", "/settings/team"],
-  ["settings-billing", "/settings/billing"],
-  ["settings-appearance", "/settings/appearance"],
-  ["profile", "/profile"],
-  ["admin-users", "/admin/users"],
-  ["login", "/login"],
-  ["patient-status", "/patient/status"],
-];
+import { ROUTES } from "./routes.mjs";
 
 const [outDir, vpArg = "1440x900", theme = "light", baseUrl = "http://localhost:5199"] = process.argv.slice(2);
 if (!outDir) throw new Error("outDir required");

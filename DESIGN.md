@@ -322,6 +322,8 @@ Classic light is pinned from `src/theme/generated/classic-light.json`. Names end
 
 Preset options beyond colour: `solidPrimary` (the seed is the action fill, ink chosen for contrast), `glass` (frosted material and the Ambient background), `sidebarScope` (a separate token set for the sidebar). Their decoration lives in `src/styles/presets.css`.
 
+Midnight is deep navy with cyan; Noir is true black with pastels. `npm run check:theme-distinct` fails when two presets read as the same product.
+
 Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied to stat cards.
 
 ### 9.6 Glass rules
@@ -330,3 +332,14 @@ Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied t
 - Never nest backdrop filters. Cards blur only over a custom background; over the ambient glow a blur is invisible.
 - Solid fallback without backdrop-filter support, under reduced transparency and forced colours. Below 1024px: 12px blur, no grain. Print is always Classic light.
 - `check:theme` measures text on the composited glass colour, over the ambient glow and over a white image behind the enforced scrim.
+
+### 9.7 Overlays, chrome and states
+- No raw colour in drawers, modals or popovers. Fallback variables (`var(--stage-bg, <literal>)`, `--act-*`, `--btn-ai-*`) keep Classic light exact and are set in `presets.css` for every other theme.
+- Indigo and Volt light give header, logo block and rail one dark frame (`sidebarScope`).
+- Invoice paper and printed documents stay light in every theme.
+- Exceptions: per-stage colours (user data), third-party brand colours (WhatsApp, Google, etc.), uploaded images.
+- Audit: `node scripts/theme/audit-offtheme.mjs <url> preset:mode,...`.
+
+### 9.8 Appearance marketplace
+A gallery (your theme, search, mode filters, Active / Light and Dark / Dark only). A card opens a drawer with a scoped preview and Overview, Colours and Background tabs. Nothing changes until **Apply theme**; Cancel or closing discards the draft.
+

@@ -148,6 +148,15 @@ html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .
 html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg { background: white; color: var(--sidebar-custom, var(--sidebar-bg)); }
 html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg :is(svg, span) { color: inherit; }
 
+/* Activity timeline statuses. Classic light keeps the literals written at the call sites. */
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --act-success-bg: var(--success-bg); --act-success-fg: var(--success-fg);
+  --act-info-bg: var(--info-bg); --act-info-fg: var(--info-fg);
+  --act-warning-bg: var(--warning-bg); --act-warning-fg: var(--warning-fg);
+  --act-danger-bg: var(--danger-bg); --act-danger-fg: var(--danger-fg);
+  --act-neutral-bg: var(--surface-muted); --act-neutral-fg: var(--fg-secondary);
+}
+
 /* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
   --stage-bg: var(--surface-muted);

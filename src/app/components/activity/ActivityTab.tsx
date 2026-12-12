@@ -171,31 +171,31 @@ const HEADING_BY_TYPE: Record<string, string> = {
 // ─── Status pill ──────────────────────────────────────────────────────────────
 
 const STATUS_PILL: Record<string, { bg: string; color: string; label: string }> = {
-  completed: { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
-  Completed: { bg: "#DCFCE7", color: "#16A34A", label: "Completed" },
-  done: { bg: "#DCFCE7", color: "#16A34A", label: "Done" },
-  success: { bg: "#DCFCE7", color: "#16A34A", label: "Success" },
-  confirmed: { bg: "#DCFCE7", color: "#16A34A", label: "Confirmed" },
-  read: { bg: "#DCFCE7", color: "#16A34A", label: "Read" },
-  opened: { bg: "#DCFCE7", color: "#16A34A", label: "Opened" },
-  delivered: { bg: "#DBF8FF", color: "#0891B2", label: "Delivered" },
-  scheduled: { bg: "#DBEAFE", color: "#2563EB", label: "Scheduled" },
-  pending: { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
-  Pending: { bg: "#FEF3C7", color: "#D97706", label: "Pending" },
-  overdue: { bg: "#FEE2E2", color: "#DC2626", label: "Overdue" },
-  partial: { bg: "#FEF3C7", color: "#D97706", label: "Partial" },
-  no_answer: { bg: "#FEF3C7", color: "#D97706", label: "No Answer" },
-  voicemail: { bg: "#FEF3C7", color: "#D97706", label: "Voicemail" },
-  failed: { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
-  Failed: { bg: "#FEE2E2", color: "#DC2626", label: "Failed" },
-  bounced: { bg: "#FEE2E2", color: "#DC2626", label: "Bounced" },
-  cancelled: { bg: "#F1F5F9", color: "#64748B", label: "Cancelled" },
-  no_show: { bg: "#FFF7ED", color: "#C2410C", label: "No Show" },
+  completed: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Completed" },
+  Completed: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Completed" },
+  done: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Done" },
+  success: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Success" },
+  confirmed: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Confirmed" },
+  read: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Read" },
+  opened: { bg: "var(--act-success-bg, #DCFCE7)", color: "var(--act-success-fg, #16A34A)", label: "Opened" },
+  delivered: { bg: "var(--act-info-bg, #DBF8FF)", color: "var(--act-info-fg, #0891B2)", label: "Delivered" },
+  scheduled: { bg: "var(--act-info-bg, #DBEAFE)", color: "var(--act-info-fg, #2563EB)", label: "Scheduled" },
+  pending: { bg: "var(--act-warning-bg, #FEF3C7)", color: "var(--act-warning-fg, #D97706)", label: "Pending" },
+  Pending: { bg: "var(--act-warning-bg, #FEF3C7)", color: "var(--act-warning-fg, #D97706)", label: "Pending" },
+  overdue: { bg: "var(--act-danger-bg, #FEE2E2)", color: "var(--act-danger-fg, #DC2626)", label: "Overdue" },
+  partial: { bg: "var(--act-warning-bg, #FEF3C7)", color: "var(--act-warning-fg, #D97706)", label: "Partial" },
+  no_answer: { bg: "var(--act-warning-bg, #FEF3C7)", color: "var(--act-warning-fg, #D97706)", label: "No Answer" },
+  voicemail: { bg: "var(--act-warning-bg, #FEF3C7)", color: "var(--act-warning-fg, #D97706)", label: "Voicemail" },
+  failed: { bg: "var(--act-danger-bg, #FEE2E2)", color: "var(--act-danger-fg, #DC2626)", label: "Failed" },
+  Failed: { bg: "var(--act-danger-bg, #FEE2E2)", color: "var(--act-danger-fg, #DC2626)", label: "Failed" },
+  bounced: { bg: "var(--act-danger-bg, #FEE2E2)", color: "var(--act-danger-fg, #DC2626)", label: "Bounced" },
+  cancelled: { bg: "var(--act-neutral-bg, #F1F5F9)", color: "var(--act-neutral-fg, #64748B)", label: "Cancelled" },
+  no_show: { bg: "var(--act-warning-bg, #FFF7ED)", color: "var(--act-warning-fg, #C2410C)", label: "No Show" },
 };
 
 function StatusPill({ status }: { status?: string }) {
   if (!status) return null;
-  const s = STATUS_PILL[status] ?? { bg: "#F1F5F9", color: "#64748B", label: status };
+  const s = STATUS_PILL[status] ?? { bg: "var(--act-neutral-bg, #F1F5F9)", color: "var(--act-neutral-fg, #64748B)", label: status };
   return (
     <span
       className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full"
@@ -259,8 +259,8 @@ function ChatBubble({ text, direction }: { text: string; direction: "sent" | "re
       <div
         className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed shadow-sm`}
         style={{
-          backgroundColor: sent ? "#E8F5E9" : "#F1F5F9",
-          color: sent ? "#1B5E20" : "#374151",
+          backgroundColor: sent ? "var(--act-success-bg, #E8F5E9)" : "var(--act-neutral-bg, #F1F5F9)",
+          color: sent ? "var(--act-success-fg, #1B5E20)" : "var(--act-neutral-fg, #374151)",
           borderRadius: sent ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
           fontFamily: "Outfit, sans-serif",
         }}
@@ -270,7 +270,7 @@ function ChatBubble({ text, direction }: { text: string; direction: "sent" | "re
           <button
             onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
             className="ml-1.5 text-[10px] font-semibold underline opacity-70 hover:opacity-100"
-            style={{ color: sent ? "#2E7D32" : "#3B82F6" }}
+            style={{ color: sent ? "var(--act-success-fg, #2E7D32)" : "var(--act-info-fg, #3B82F6)" }}
           >
             {expanded ? "Show less" : "View full"}
           </button>
