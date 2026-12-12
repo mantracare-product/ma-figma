@@ -84,6 +84,15 @@ describe("defaults", () => {
     expect(stored({ version: 3 }).mode).toBe("system");
   });
   it("lists Classic first in the fixed order", () => {
-    expect(PRESETS.map((p) => p.id)).toEqual(["classic", "slate", "crystal", "mint", "ember", "midnight", "noir", "volt", "orchid", "indigo"]);
+    expect(PRESETS.map((p) => p.id)).toEqual(["classic", "orchid", "mint", "azure", "slate", "crystal", "ember", "volt", "cobalt", "indigo", "midnight", "noir"]);
+  });
+});
+
+describe("newer presets", () => {
+  it.each(["cobalt", "azure"])("survive an export and import round trip: %s", (preset) => {
+    const file = buildThemeFile({ ...DEFAULT_CONFIG, preset, mode: "dark" }, "Mine");
+    const parsed = parseThemeFile(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    expect(toConfig(parsed.theme!)).toMatchObject({ preset, mode: "dark" });
   });
 });

@@ -307,24 +307,39 @@ Classic light is pinned from `src/theme/generated/classic-light.json`. Names end
 - User settings (mode, preset, colours, background) are stored only on the device. Uploaded images go to IndexedDB, are re-encoded (which strips metadata) and are never exported or sent.
 
 ### 9.5 Presets
+Twelve built-in presets, in registry and carousel order.
+
 | Preset | Modes | Design intent |
 | :--- | :--- | :--- |
 | MantraAssist Classic (default) | Light, Dark | The product's original clinical control-room look |
+| Orchid | Light, Dark | Soft lavender, violet and pink, floating cards |
+| Mint | Light, Dark | Crisp white with a green-teal primary |
+| Azure | Light, Dark | Airy sky blue and teal on a white rail |
 | Slate | Light, Dark | Quiet cool greys and hairline borders |
 | Crystal | Light, Dark | Monochrome frosted glass over a soft ambient light |
-| Mint | Light, Dark | Crisp white with a green-teal primary |
 | Ember | Light, Dark | Warm neutrals with a saffron accent |
+| Volt | Light, Dark | Black and soft sage lime, used sparingly |
+| Cobalt | Light, Dark | Periwinkle blue rail, lavender canvas, pastel accents for clinical dashboards |
+| Indigo | Light, Dark | Crisp B2B white with a deep indigo sidebar |
 | Midnight | Dark only | OLED black with electric blue |
 | Noir | Dark only | True black, pastel accents, electric blue actions |
-| Volt | Light, Dark | Black and lime; lime is only ever a fill on light |
-| Orchid | Light, Dark | Soft lavender, violet and pink, floating cards |
-| Indigo | Light, Dark | Crisp B2B white with a deep indigo sidebar |
 
 Preset options beyond colour: `solidPrimary` (the seed is the action fill, ink chosen for contrast), `glass` (frosted material and the Ambient background), `sidebarScope` (a separate token set for the sidebar). Their decoration lives in `src/styles/presets.css`.
 
 Midnight is deep navy with cyan; Noir is true black with pastels. `npm run check:theme-distinct` fails when two presets read as the same product.
 
 Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied to stat cards.
+
+**Cobalt and Azure rails.**
+- Cobalt: the rail and logo block share one solid blue panel in both modes (`railScope` + `sidebarScope`); the header stays on page tokens. Icons rest at about 75% white and reach full on hover and active. The active item is a white pill with a blue icon (a lighter blue pill in dark). The logo is drawn white.
+- Azure: the rail is white (petrol navy in dark) with no hairline, only a soft shadow; icons are slate blue; the active item is a pale sky pill with an azure icon.
+- Neither draws a line under the header. Azure's sky blue (`#007cab` light, `#1caae6` dark) is deliberately not a royal blue: anything nearer reads as Slate to `check:theme-distinct`.
+
+**Volt's palette.** Fill `#b7d95f`, hover `#a9cb52`, active `#9bbd45`, ink `#11150a`; accent text `#c5df86` on dark and olive `#4a6a10` on light (lime is never text on light). Flat fills: no lime glow or coloured shadow. Buttons, the active nav pill, small dots and focus use lime; large areas use an 8 to 12% tint or neutral greys; charts pair lime with greys. Success is an emerald, visibly different from the action colour.
+
+**Visual comfort** (`maxChroma`, enforced by `check:theme`): no Volt token above OKLCH chroma 0.20, anything painting more than a button at most 0.16, and success at least 25 degrees of hue from primary.
+
+**Feature tokens** (every preset): `panel-feature-bg`/`-fg` (blue or focal feature cards), `chip-accent-bg`/`-fg` (dropdown pills) and `gradient-accent` (progress fills).
 
 ### 9.6 Glass rules
 - Translucent: sidebar, header, summary and section cards, popovers, dropdowns, command list, toasts.
@@ -344,7 +359,7 @@ Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied t
 Settings > Appearance, top to bottom:
 - Title and `<Theme> · <Mode> · saved on this device`; one row with Settings | Preview, Import, Export (icons on phones) and Reset all.
 - Mode: Light (default), Dark, System. System applies only once chosen. Single-mode themes lock it.
-- Themes: one scrolling row of 300px cards (thumbnail from real tokens, title, tags, two-line description). Fixed order Classic, Slate, Crystal, Mint, Ember, Midnight, Noir, Volt, Orchid, Indigo, then imported themes, then an Import card. Arrow keys move focus, Enter or Space selects.
+- Themes: one scrolling row of 300px cards (thumbnail from real tokens, title, tags, two-line description). Fixed order Classic, Orchid, Mint, Azure, Slate, Crystal, Ember, Volt, Cobalt, Indigo, Midnight, Noir, then imported themes, then an Import card. Arrow keys move focus, Enter or Space selects.
 - Colours: Primary and Secondary in separate boxes. Background: type chips, options, Blur and Dim side by side, Remove.
 - Import and Export share one drawer (bottom sheet on phones). The profile menu opens the same page in a sheet.
 
