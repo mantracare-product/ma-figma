@@ -32,26 +32,26 @@ export default function UnlinkedPayments({ clientName }: { invoices?: ClientInvo
   const rows = useUnlinkedPayments();
   return (
     <div data-testid="unlinked-payments">
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
         <table className="w-full text-xs">
           <thead>
-            <tr className="bg-slate-800 text-left text-[11px] font-semibold uppercase tracking-wide text-white">
+            <tr className="bg-emphasis-soft text-left text-[11px] font-semibold uppercase tracking-wide text-fg-on-emphasis">
               <th className="px-3 py-2">Date</th><th className="px-3 py-2">Client</th><th className="px-3 py-2 text-right">Amount</th>
               <th className="px-3 py-2">Method</th><th className="px-3 py-2">Reference</th><th className="px-3 py-2 text-right">Age</th><th className="px-3 py-2" />
             </tr>
           </thead>
           <tbody>
-            {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-400">No unlinked payments</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={7} className="px-3 py-8 text-center text-fg-subtle">No unlinked payments</td></tr>}
             {rows.map((p) => (
-              <tr key={p.id} className="h-9 border-t border-slate-100" data-testid="unlinked-row">
-                <td className="px-3 font-mono text-slate-600">{fmtDate(p.paymentDate)}</td>
-                <td className="px-3 font-medium text-slate-800">{p.clientId ? clientName(p.clientId) : p.insurerName || "-"}</td>
-                <td className="px-3 text-right font-mono font-semibold tabular-nums text-slate-900">{fmtMoney(p.amount)}</td>
-                <td className="px-3 capitalize text-slate-600">{p.method.replace("_", " ")}</td>
-                <td className="px-3 font-mono text-slate-500">{p.utr || p.receiptNumber || "-"}</td>
-                <td className="px-3 text-right tabular-nums text-slate-500">{age(p.paymentDate)}</td>
+              <tr key={p.id} className="h-9 border-t border-line-subtle" data-testid="unlinked-row">
+                <td className="px-3 font-mono text-fg-tertiary">{fmtDate(p.paymentDate)}</td>
+                <td className="px-3 font-medium text-fg-soft">{p.clientId ? clientName(p.clientId) : p.insurerName || "-"}</td>
+                <td className="px-3 text-right font-mono font-semibold tabular-nums text-fg">{fmtMoney(p.amount)}</td>
+                <td className="px-3 capitalize text-fg-tertiary">{p.method.replace("_", " ")}</td>
+                <td className="px-3 font-mono text-fg-muted">{p.utr || p.receiptNumber || "-"}</td>
+                <td className="px-3 text-right tabular-nums text-fg-muted">{age(p.paymentDate)}</td>
                 <td className="whitespace-nowrap px-3 text-right">
-                  <button type="button" onClick={() => openLinkPayment(p.id)} data-testid="unlinked-link" className="h-7 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">Link</button>
+                  <button type="button" onClick={() => openLinkPayment(p.id)} data-testid="unlinked-link" className="h-7 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer">Link</button>
                 </td>
               </tr>
             ))}

@@ -34,7 +34,7 @@ export interface CardsCtx {
   stageIsLost: boolean;
 }
 
-const sub = "mb-2 mt-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400";
+const sub = "mb-2 mt-4 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle";
 const today = () => new Date().toISOString().slice(0, 10);
 
 /* ───────────── Next step ───────────── */
@@ -44,10 +44,10 @@ export function NextStepCard({ claim, payments, stage, mantra }: { claim: Claim;
   const shown = ns.missing.slice(0, 4);
   const more = ns.missing.length - shown.length;
   return (
-    <div className={`rounded-2xl border px-5 py-3.5 shadow-xs ${ns.done ? "border-slate-200 bg-white" : ns.missing.length ? "border-amber-200 bg-amber-50/60" : "border-blue-200 bg-blue-50/50"}`} data-testid="next-step-card">
-      <p className="text-sm font-semibold text-slate-900"><span className="text-slate-500">{ns.done ? "Status: " : "Next: "}</span><span data-testid="next-step-text">{ns.done ? ns.long : ns.long.charAt(0).toLowerCase() + ns.long.slice(1)}</span>{ns.done ? "" : "."}</p>
+    <div className={`rounded-2xl border px-5 py-3.5 shadow-xs ${ns.done ? "border-line bg-surface" : ns.missing.length ? "border-warning-200 bg-warning-50/60" : "border-primary-200 bg-primary-50/50"}`} data-testid="next-step-card">
+      <p className="text-sm font-semibold text-fg"><span className="text-fg-muted">{ns.done ? "Status: " : "Next: "}</span><span data-testid="next-step-text">{ns.done ? ns.long : ns.long.charAt(0).toLowerCase() + ns.long.slice(1)}</span>{ns.done ? "" : "."}</p>
       {ns.missing.length > 0 && (
-        <p className="mt-1 text-xs font-medium text-amber-800" data-testid="next-step-missing">Missing: {shown.join(", ")}{more > 0 ? ` +${more} more` : ""}.</p>
+        <p className="mt-1 text-xs font-medium text-warning-fg-800" data-testid="next-step-missing">Missing: {shown.join(", ")}{more > 0 ? ` +${more} more` : ""}.</p>
       )}
     </div>
   );
@@ -60,17 +60,17 @@ export function MoneyStrip({ claim, payments }: { claim: Claim; payments: Paymen
     ["Claimed", a.claimed], ["Approved", a.approved], ["Received", a.received], ["Patient pays", a.patientPays],
   ];
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-xs" data-testid="money-strip">
+    <div className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-xs" data-testid="money-strip">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-x-4 gap-y-3">
         {cells.map(([l, v]) => (
           <div key={l}>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">{l}</p>
-            <p className="mt-1 font-mono text-base font-semibold tabular-nums text-slate-900" data-testid={`money-${l.toLowerCase().replace(" ", "-")}`}>{claimMoney(claim, v)}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">{l}</p>
+            <p className="mt-1 font-mono text-base font-semibold tabular-nums text-fg" data-testid={`money-${l.toLowerCase().replace(" ", "-")}`}>{claimMoney(claim, v)}</p>
           </div>
         ))}
       </div>
       {a.patientPays > 0 && (
-        <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-semibold text-amber-700" data-testid="collect-from-patient">
+        <p className="mt-3 border-t border-line-subtle pt-3 text-xs font-semibold text-warning-fg-700" data-testid="collect-from-patient">
           Collect from patient {claimMoney(claim, a.patientPays)}
         </p>
       )}
@@ -167,14 +167,14 @@ function InsuranceCard({ claim, patch, readOnly, canCheckEligibility, onCheckEli
           options={[{ value: "mantra", label: "Mantra" }, { value: "self", label: "You" }]} />
       </Grid>
 
-      <div className="mt-3 rounded-xl border border-slate-100 px-3.5 py-2" data-testid="secondary-insurance-row">
+      <div className="mt-3 rounded-xl border border-line-subtle px-3.5 py-2" data-testid="secondary-insurance-row">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Secondary insurance</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">Secondary insurance</span>
           <span className="flex items-center gap-3">
-            <span className="truncate text-xs text-slate-600" data-testid="secondary-value">{secPolicy ? `${secPolicy.insurerName} · ${secPolicy.policyNo}` : "None"}</span>
+            <span className="truncate text-xs text-fg-tertiary" data-testid="secondary-value">{secPolicy ? `${secPolicy.insurerName} · ${secPolicy.policyNo}` : "None"}</span>
             {!readOnly && (
               <button type="button" onClick={() => setShowSecondary((v) => !v)} aria-expanded={showSecondary} data-testid="toggle-secondary"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+                className="inline-flex items-center gap-1 text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer">
                 {showSecondary ? "Done" : secPolicy ? "Change" : "+ Add"}
               </button>
             )}
@@ -197,15 +197,15 @@ function InsuranceCard({ claim, patch, readOnly, canCheckEligibility, onCheckEli
         if (!e) return null;
         return (
           <div className="mt-3 space-y-0.5">
-            {e.preauthEmail && <p className="truncate text-xs text-slate-500" data-testid="send-by" title={e.preauthEmail}>Send by: <span className="font-medium text-slate-700">Email {e.preauthEmail}</span></p>}
-            {e.hardCopyRequired && <p className="text-xs text-slate-500" data-testid="courier-note">Courier hard copy needed</p>}
+            {e.preauthEmail && <p className="truncate text-xs text-fg-muted" data-testid="send-by" title={e.preauthEmail}>Send by: <span className="font-medium text-fg-secondary">Email {e.preauthEmail}</span></p>}
+            {e.hardCopyRequired && <p className="text-xs text-fg-muted" data-testid="courier-note">Courier hard copy needed</p>}
           </div>
         );
       })()}
 
       <div className="mt-4 flex items-center justify-between">
         {claim.eligibility?.verified === true ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700" data-testid="eligibility-badge">
+          <span className="inline-flex items-center gap-1 rounded-full border border-success-200 bg-success-50 px-2.5 py-0.5 text-[11px] font-bold text-success-fg-700" data-testid="eligibility-badge">
             <BadgeCheck className="h-3.5 w-3.5" /> Verified
           </span>
         ) : <span />}
@@ -213,24 +213,24 @@ function InsuranceCard({ claim, patch, readOnly, canCheckEligibility, onCheckEli
           <button
             type="button" onClick={onCheckEligibility} disabled={!canCheckEligibility} data-testid="check-eligibility"
             title={canCheckEligibility ? "Costs 5 credits" : "Not available"}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
-            <Zap className="h-3.5 w-3.5 text-amber-500" /> Check eligibility · 5
+            <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> Check eligibility · 5
           </button>
         )}
       </div>
 
       {!readOnly && (
         adding ? (
-          <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+          <div className="mt-3 rounded-xl border border-line bg-surface-subtle/60 p-3.5">
             <Grid>
               <SelectField label="Insurer" value={draft.insurerId} options={payers.map((p) => ({ value: p.id, label: p.name }))} onCommit={(v) => setDraft({ ...draft, insurerId: v || payers[0].id })} />
               <TextField label="Policy no." value={draft.policyNo} onCommit={(v) => setDraft({ ...draft, policyNo: v })} />
               {india && <TextField label="TPA" value={draft.tpaName} onCommit={(v) => setDraft({ ...draft, tpaName: v })} />}
             </Grid>
             <div className="mt-3 flex justify-end gap-3">
-              <button type="button" onClick={() => setAdding(false)} className="text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">Cancel</button>
-              <button type="button" onClick={addPolicy} disabled={!draft.policyNo.trim() || !claim.patientId} className="text-xs font-semibold text-blue-600 hover:underline disabled:opacity-40 cursor-pointer">Save policy</button>
+              <button type="button" onClick={() => setAdding(false)} className="text-xs font-semibold text-fg-muted hover:text-fg-secondary cursor-pointer">Cancel</button>
+              <button type="button" onClick={addPolicy} disabled={!draft.policyNo.trim() || !claim.patientId} className="text-xs font-semibold text-primary-fg-600 hover:underline disabled:opacity-40 cursor-pointer">Save policy</button>
             </div>
           </div>
         ) : (
@@ -306,8 +306,8 @@ export function preauthCount(claim: Claim): [number, number] {
 }
 
 const Check = ({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
-  <label className="flex items-center gap-2 text-xs font-medium text-[#1E293B]">
-    <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 cursor-pointer rounded border-slate-300" />
+  <label className="flex items-center gap-2 text-xs font-medium text-fg-soft-alt">
+    <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 cursor-pointer rounded border-line-strong" />
     {label}
   </label>
 );
@@ -354,7 +354,7 @@ function PreauthCard({ claim, patch, readOnly }: CardsCtx) {
               {cur?.present === true && (
                 <input aria-label={`${l} since`} placeholder="Since" disabled={readOnly} defaultValue={cur.since}
                   onBlur={(e) => set({ chronicIllness: { ...pd.chronicIllness, [k]: { present: true, since: e.target.value } } })}
-                  className="h-6 w-20 rounded-md border border-slate-200 px-1.5 text-[11px]" />
+                  className="h-6 w-20 rounded-md border border-line px-1.5 text-[11px]" />
               )}
             </div>
           );
@@ -394,9 +394,9 @@ function PreauthCard({ claim, patch, readOnly }: CardsCtx) {
           <TextField key={k} label={l} money value={pd.estimate?.[k]} disabled={readOnly} onCommit={(v) => set({ estimate: { ...pd.estimate, [k]: n(v) } })} />
         ))}
       </Grid>
-      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
-        <span className="font-medium text-slate-500">Estimated total</span>
-        <span className="font-mono font-semibold tabular-nums text-slate-900" data-testid="estimate-total">{claimMoney(claim, total)}</span>
+      <div className="mt-3 flex items-center justify-between border-t border-line-subtle pt-3 text-sm">
+        <span className="font-medium text-fg-muted">Estimated total</span>
+        <span className="font-mono font-semibold tabular-nums text-fg" data-testid="estimate-total">{claimMoney(claim, total)}</span>
       </div>
 
       <p className={sub}>Other details</p>
@@ -483,21 +483,21 @@ function QueriesCard({ claim, patch, readOnly, moveToCategory, stageCategory }: 
 
   return (
     <div>
-      {list.length === 0 && !adding && <p className="text-xs text-slate-400">None</p>}
+      {list.length === 0 && !adding && <p className="text-xs text-fg-subtle">None</p>}
       <ul className="space-y-3">
         {list.map((q) => (
-          <li key={q.id} className="rounded-xl border border-slate-100 p-3.5" data-testid="query-row">
-            <div className="mb-2 flex items-center gap-2 text-[11px] text-slate-400">
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{q.round === "preauth" ? "Preauth" : "Final"}</span>
+          <li key={q.id} className="rounded-xl border border-line-subtle p-3.5" data-testid="query-row">
+            <div className="mb-2 flex items-center gap-2 text-[11px] text-fg-subtle">
+              <span className="rounded-full bg-surface-muted px-2 py-0.5 font-semibold text-fg-tertiary">{q.round === "preauth" ? "Preauth" : "Final"}</span>
               <span>Asked {fmtDate(q.askedOn)}</span>
               {q.repliedOn && <span>· Replied {fmtDate(q.repliedOn)}</span>}
             </div>
-            <p className="text-xs font-medium text-[#1E293B]">{q.asked}</p>
+            <p className="text-xs font-medium text-fg-soft-alt">{q.asked}</p>
             <div className="mt-3">
               <TextArea label="Reply" value={q.reply} disabled={readOnly} onCommit={(v) => update(q.id, { reply: v, repliedOn: v ? q.repliedOn || today() : undefined })} />
             </div>
             <div className="mt-3 space-y-2">
-              {(q.attachments || []).map((d) => <p key={d.id} className="truncate text-[11px] text-slate-500">{d.name}</p>)}
+              {(q.attachments || []).map((d) => <p key={d.id} className="truncate text-[11px] text-fg-muted">{d.name}</p>)}
               {!readOnly && (
                 <FileField label="Attach" value={undefined} onCommit={(d) => d && update(q.id, { attachments: [...(q.attachments || []), d as ClaimDocument] })} />
               )}
@@ -506,14 +506,14 @@ function QueriesCard({ claim, patch, readOnly, moveToCategory, stageCategory }: 
         ))}
       </ul>
       {!readOnly && (adding ? (
-        <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+        <div className="mt-3 rounded-xl border border-line bg-surface-subtle/60 p-3.5">
           <Grid>
             {!reimb && <SelectField label="Round" value={round} options={[{ value: "preauth", label: "Preauth" }, { value: "final", label: "Final" }]} onCommit={(v) => setRound((v || "preauth") as ClaimQuery["round"])} />}
             <TextArea label="What was asked" value={text} onCommit={setText} />
           </Grid>
           <div className="mt-3 flex justify-end gap-3">
-            <button type="button" onClick={() => setAdding(false)} className="text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">Cancel</button>
-            <button type="button" onClick={save} data-testid="save-query" className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">Save query</button>
+            <button type="button" onClick={() => setAdding(false)} className="text-xs font-semibold text-fg-muted hover:text-fg-secondary cursor-pointer">Cancel</button>
+            <button type="button" onClick={save} data-testid="save-query" className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer">Save query</button>
           </div>
         </div>
       ) : <AddLink onClick={() => setAdding(true)}>Add query</AddLink>)}

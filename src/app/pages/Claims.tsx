@@ -410,23 +410,23 @@ export default function Claims() {
   const getStatusBadge = (status: ClaimStatus) => {
     switch (status) {
       case "Paid":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap">Paid</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-success-50 text-success-fg-700 border border-success-200/80 whitespace-nowrap">Paid</span>;
       case "Accepted":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200/80 whitespace-nowrap">Accepted</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-fg-700 border border-primary-200/80 whitespace-nowrap">Accepted</span>;
       case "Submitted":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 whitespace-nowrap">Submitted (837P)</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-indigo-50 text-accent-indigo-fg-700 border border-accent-indigo-200/80 whitespace-nowrap">Submitted (837P)</span>;
       case "Ready to Submit":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 whitespace-nowrap">Ready to Submit</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-warning-50 text-warning-fg-700 border border-warning-200/80 whitespace-nowrap">Ready to Submit</span>;
       case "Under Review":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200/80 whitespace-nowrap">Under Review</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200/80 whitespace-nowrap">Under Review</span>;
       case "Draft":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">Draft</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-secondary border border-line whitespace-nowrap">Draft</span>;
       case "Rejected":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">Rejected</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-danger-50 text-danger-fg-700 border border-danger-200 whitespace-nowrap">Rejected</span>;
       case "Cancelled":
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Cancelled</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-tertiary border border-line whitespace-nowrap">Cancelled</span>;
       default:
-        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 whitespace-nowrap">{status}</span>;
+        return <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-muted text-fg-secondary whitespace-nowrap">{status}</span>;
     }
   };
 
@@ -440,7 +440,7 @@ export default function Claims() {
   const paginatedClaims = filteredClaims.slice(startIndex, endIndex);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
@@ -466,7 +466,7 @@ export default function Claims() {
                   setSelectedStatusTab(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {statusOptions.map((o) => (
@@ -480,7 +480,7 @@ export default function Claims() {
                   setSelectedPayerFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-[36px] text-xs px-3 bg-white border border-border rounded-xl font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+                className="h-[36px] text-xs px-3 bg-surface border border-border rounded-xl font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Payers</option>
@@ -496,7 +496,7 @@ export default function Claims() {
             <div className="relative shrink-0">
               {isProcessFixed ? (
                 <div
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 select-none cursor-default"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 select-none cursor-default"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Fixed workflow: ${insuranceProcess.name}`}
                 >
@@ -507,18 +507,18 @@ export default function Claims() {
                   <button
                     type="button"
                     onClick={() => setShowWorkflowMenu((v) => !v)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Select claim workflow"
                     data-testid="claim-workflow-select"
                   >
-                    <span className="truncate max-w-[220px] font-semibold text-gray-800">{insuranceProcess.name}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                    <span className="truncate max-w-[220px] font-semibold text-fg-soft-alt2">{insuranceProcess.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                   </button>
                   {showWorkflowMenu && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setShowWorkflowMenu(false)} />
-                      <div className="absolute top-full left-0 mt-1.5 w-96 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden" data-testid="workflow-dropdown-menu">
+                      <div className="absolute top-full left-0 mt-1.5 w-96 bg-surface border border-line-alt rounded-xl shadow-xl z-50 py-1.5 overflow-hidden" data-testid="workflow-dropdown-menu">
                         {insuranceProcesses.map((proc) => {
                           const active = proc.id === insuranceProcess.id;
                           const mantra = isMantraWorkflow(proc);
@@ -533,14 +533,14 @@ export default function Claims() {
                                 setCurrentPage(1);
                                 setShowWorkflowMenu(false);
                               }}
-                              className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${active ? "bg-blue-50/80 text-blue-600 font-semibold" : "text-gray-700 hover:bg-gray-50"}`}
+                              className={`w-full text-left px-3.5 py-2.5 text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${active ? "bg-primary-50/80 text-primary-fg-600 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"}`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <span className="leading-snug">{proc.name}</span>
-                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${mantra ? "bg-violet-50 text-violet-700" : "bg-slate-100 text-slate-600"}`}>
+                              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${mantra ? "bg-accent-violet-50 text-accent-violet-fg-700" : "bg-surface-muted text-fg-tertiary"}`}>
                                 {mantra ? "Mantra managed" : "You manage"}
                               </span>
-                              {active && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                              {active && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
                             </button>
                           );
                         })}
@@ -566,11 +566,11 @@ export default function Claims() {
                 <button
                   type="button"
                   onClick={() => setShowExportModal(true)}
-                  className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+                  className="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
                   aria-label="Export Claims"
                   title="Export Claims"
                 >
-                  <Download className="w-4 h-4 text-slate-600" />
+                  <Download className="w-4 h-4 text-fg-tertiary" />
                 </button>
               </Tooltip>
               <WorkflowGearDropdown
@@ -582,7 +582,7 @@ export default function Claims() {
                   { label: "Insurers", onClick: () => setShowDirectory(true), testId: "open-directory" },
                   { label: "Clinic", onClick: () => setShowClinic(true), testId: "open-clinic" },
                 ]}
-                buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+                buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
               />
             </div>
           }
@@ -629,15 +629,15 @@ export default function Claims() {
           const amounts = (c: Claim) => claimAmounts(c, payByClaim.get(c.id) || []);
           // Below 1360px wide the two money columns that are empty most of the time start hidden (column menu brings them back)
           const narrow = typeof window !== "undefined" && window.innerWidth < 1360;
-          const num = "font-mono tabular-nums text-[11px] text-slate-800";
-          const dash = <span className="text-slate-300">—</span>;
+          const num = "font-mono tabular-nums text-[11px] text-fg-soft";
+          const dash = <span className="text-fg-faint">—</span>;
           const age = (c: Claim) => Math.max(0, Math.floor((Date.now() - new Date(c.createdAt).getTime()) / 86400000));
           const claimColumns: TableColumn<Claim>[] = [
             {
               id: "claimNumber", header: "Claim ID", align: "left", width: 104,
               render: (claim) => (
                 <button type="button" onClick={() => { setDrawerTab("overview"); setSelectedClaimForDetail(claim); setIsDetailDrawerOpen(true); }}
-                  className="font-mono font-bold text-[#1456f0] hover:underline text-[11px] tracking-tighter cursor-pointer text-left transition-colors">
+                  className="font-mono font-bold text-brand-fg hover:underline text-[11px] tracking-tighter cursor-pointer text-left transition-colors">
                   {claim.claimNumber}
                 </button>
               ),
@@ -646,16 +646,16 @@ export default function Claims() {
               id: "patientName", header: "Patient", align: "left", maxWidth: 140,
               render: (claim) => (
                 <button type="button" onClick={() => handleEditClaim(claim)} title={claim.patientName}
-                  className="max-w-[110px] truncate font-semibold text-[#1456f0] hover:underline text-xs cursor-pointer text-left" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  className="max-w-[110px] truncate font-semibold text-brand-fg hover:underline text-xs cursor-pointer text-left" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {claim.patientName}
                 </button>
               ),
             },
             {
               id: "payer", header: "Insurer", align: "left", maxWidth: 130,
-              render: (claim) => <span className="inline-block max-w-[76px] truncate text-xs font-medium text-slate-700" title={claim.payer.name}>{claim.payer.name}</span>,
+              render: (claim) => <span className="inline-block max-w-[76px] truncate text-xs font-medium text-fg-secondary" title={claim.payer.name}>{claim.payer.name}</span>,
             },
-            { id: "tpa", header: "TPA", align: "left", maxWidth: 110, defaultVisible: false, render: (claim) => (claim.tpaName ? <span className="inline-block max-w-[100px] truncate text-xs text-slate-700">{claim.tpaName}</span> : dash) },
+            { id: "tpa", header: "TPA", align: "left", maxWidth: 110, defaultVisible: false, render: (claim) => (claim.tpaName ? <span className="inline-block max-w-[100px] truncate text-xs text-fg-secondary">{claim.tpaName}</span> : dash) },
             {
               id: "stage", header: "Stage", align: "left",
               render: (claim) => {
@@ -677,12 +677,12 @@ export default function Claims() {
               id: "nextStep", header: "Next step", align: "left",
               render: (claim) => {
                 const ns = nextStep(claim, stageOf(claim), amounts(claim), mantraManaged);
-                if (ns.text === "—") return <span className="text-slate-300" data-testid="next-step">—</span>;
+                if (ns.text === "—") return <span className="text-fg-faint" data-testid="next-step">—</span>;
                 const tip = ns.missing.length ? `${ns.long}. Missing: ${ns.missing.join(", ")}` : ns.long;
                 return (
                   <button type="button" title={tip} data-testid="next-step"
                     onClick={() => { setDrawerTab(ns.tab); setSelectedClaimForDetail(claim); setIsCreateMode(false); setIsDetailDrawerOpen(true); }}
-                    className={`block max-w-[105px] truncate text-left text-[11px] font-semibold hover:underline cursor-pointer ${ns.done ? "text-slate-400" : ns.missing.length ? "text-amber-700" : "text-slate-800"}`}>
+                    className={`block max-w-[105px] truncate text-left text-[11px] font-semibold hover:underline cursor-pointer ${ns.done ? "text-fg-subtle" : ns.missing.length ? "text-warning-fg-700" : "text-fg-soft"}`}>
                     {ns.text}
                   </button>
                 );
@@ -694,12 +694,12 @@ export default function Claims() {
             { id: "age", header: "Age", align: "right", defaultVisible: false, render: (claim) => <span className={num} title="Days since created">{age(claim)}d</span> },
             {
               id: "invoice", header: "Invoice", align: "left", defaultVisible: false,
-              render: (claim) => (claim.invoiceNumber || claim.invoiceId ? <span className="block max-w-[76px] truncate font-mono text-xs text-slate-700" title={claim.invoiceNumber || claim.invoiceId}>{claim.invoiceNumber || claim.invoiceId}</span> : dash),
+              render: (claim) => (claim.invoiceNumber || claim.invoiceId ? <span className="block max-w-[76px] truncate font-mono text-xs text-fg-secondary" title={claim.invoiceNumber || claim.invoiceId}>{claim.invoiceNumber || claim.invoiceId}</span> : dash),
             },
-            { id: "serviceDate", header: "Service date", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-slate-600">{fmtDate(claim.serviceDate)}</span> },
-            { id: "claimType", header: "Claim type", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-slate-700">{claim.claimType || "—"}</span> },
-            { id: "created", header: "Created", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-slate-600">{fmtDate(claim.createdAt)}</span> },
-            { id: "responsible", header: "Responsible", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-slate-700">{isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses)) ? "Mantra" : claim.renderingProviderName || "—"}</span> },
+            { id: "serviceDate", header: "Service date", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.serviceDate)}</span> },
+            { id: "claimType", header: "Claim type", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{claim.claimType || "—"}</span> },
+            { id: "created", header: "Created", align: "left", defaultVisible: false, render: (claim) => <span className="font-mono text-xs text-fg-tertiary">{fmtDate(claim.createdAt)}</span> },
+            { id: "responsible", header: "Responsible", align: "left", defaultVisible: false, render: (claim) => <span className="text-xs text-fg-secondary">{isMantraWorkflow(workflowOfClaim(claim, insuranceProcesses)) ? "Mantra" : claim.renderingProviderName || "—"}</span> },
           ];
 
           const claimRowActions: TableRowAction<Claim>[] = [

@@ -30,12 +30,12 @@ export default function UnlinkedBanner({ clientId, clientName, card = false }: {
   if (!list.length) return null;
   const first = (clientName || "Client").split(" ")[0];
   return (
-    <div data-testid="unlinked-banner" className={`flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 ${card ? "py-3" : "py-2"}`}>
-      <span className="text-sm font-semibold text-amber-900">
+    <div data-testid="unlinked-banner" className={`flex items-center justify-between gap-3 rounded-xl border border-warning-200 bg-warning-50 px-4 ${card ? "py-3" : "py-2"}`}>
+      <span className="text-sm font-semibold text-warning-fg-900">
         {card ? <>Unlinked: <span className="tabular-nums">{fmtMoney(total)}</span></> : <>{first} has <span className="tabular-nums">{fmtMoney(total)}</span> unlinked</>}
-        {list.length > 1 && <span className="ml-1.5 text-xs font-medium text-amber-700">({list.length} payments)</span>}
+        {list.length > 1 && <span className="ml-1.5 text-xs font-medium text-warning-fg-700">({list.length} payments)</span>}
       </span>
-      <button type="button" onClick={() => openLinkPayment(list[0].id)} data-testid="unlinked-banner-link" className="h-8 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">Link</button>
+      <button type="button" onClick={() => openLinkPayment(list[0].id)} data-testid="unlinked-banner-link" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer">Link</button>
     </div>
   );
 }

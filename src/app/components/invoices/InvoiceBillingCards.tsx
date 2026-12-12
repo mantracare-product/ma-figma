@@ -329,23 +329,23 @@ export default function InvoiceBillingCards({
     <div className="space-y-5" data-testid="invoice-billing">
       {/* Money Strip */}
       <div
-        className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-xs"
+        className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-xs"
         data-testid="invoice-money-strip"
       >
         <div className="grid grid-cols-4 gap-4">
           {strip.map(([l, v]) => (
             <div key={l}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">
                 {l}
               </p>
-              <p className="mt-1 font-mono text-base font-semibold tabular-nums text-slate-900">
+              <p className="mt-1 font-mono text-base font-semibold tabular-nums text-fg">
                 {money(r, v)}
               </p>
             </div>
           ))}
         </div>
         {pays.insurance > 0 && (
-          <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-semibold text-slate-600">
+          <p className="mt-3 border-t border-line-subtle pt-3 text-xs font-semibold text-fg-tertiary">
             Insurance pays {money(r, pays.insurance)}
           </p>
         )}
@@ -386,14 +386,14 @@ export default function InvoiceBillingCards({
         <div className="space-y-3">
           {invoice.appointmentId ? (
             <div
-              className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 px-3.5 py-2.5 text-xs"
+              className="flex items-center justify-between rounded-xl border border-primary-200 bg-primary-50/60 px-3.5 py-2.5 text-xs"
               data-testid="linked-appointment-badge"
             >
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-fg">
                   {invoice.appointmentTitle || linkedAppt?.serviceLabel || "Linked Appointment"}
                 </p>
-                <p className="text-[11px] text-slate-600">
+                <p className="text-[11px] text-fg-tertiary">
                   {[
                     linkedAppt?.date,
                     invoice.doctorName || linkedAppt?.doctor,
@@ -413,7 +413,7 @@ export default function InvoiceBillingCards({
                     })
                   }
                   data-testid="remove-linked-appointment"
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-fg-tertiary hover:bg-surface-subtle cursor-pointer"
                 >
                   <X className="h-3 w-3" /> Remove
                 </button>
@@ -444,7 +444,7 @@ export default function InvoiceBillingCards({
       {/* c) Billing */}
       <ClaimCard id="billing" title="Billing">
         <div
-          className="mb-4 inline-flex rounded-xl bg-slate-100 p-0.5 text-xs font-semibold"
+          className="mb-4 inline-flex rounded-xl bg-surface-muted p-0.5 text-xs font-semibold"
           role="tablist"
           aria-label="Billing type"
         >
@@ -460,8 +460,8 @@ export default function InvoiceBillingCards({
               className={
                 "rounded-[10px] px-3 py-1.5 capitalize cursor-pointer " +
                 ((invoice.billingType || "cash") === t
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-800")
+                  ? "bg-surface text-fg shadow-sm"
+                  : "text-fg-muted hover:text-fg-soft")
               }
             >
               {t}
@@ -494,7 +494,7 @@ export default function InvoiceBillingCards({
                   type="button"
                   data-testid="add-policy-btn"
                   onClick={() => setAddingPolicy((v) => !v)}
-                  className="mb-0.5 inline-flex h-9 items-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer shrink-0"
+                  className="mb-0.5 inline-flex h-9 items-center gap-1 rounded-xl border border-primary-200 bg-primary-50 px-3 text-xs font-semibold text-primary-fg-700 hover:bg-primary-100 cursor-pointer shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add policy
                 </button>
@@ -503,7 +503,7 @@ export default function InvoiceBillingCards({
 
             {addingPolicy && !readOnly && (
               <div
-                className="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-3"
+                className="rounded-xl border border-primary-200 bg-primary-50/40 p-3.5 space-y-3"
                 data-testid="add-policy-form"
               >
                 <Grid>
@@ -537,7 +537,7 @@ export default function InvoiceBillingCards({
                   <button
                     type="button"
                     onClick={() => setAddingPolicy(false)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 cursor-pointer"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg-tertiary cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -545,7 +545,7 @@ export default function InvoiceBillingCards({
                     type="button"
                     data-testid="save-policy-btn"
                     onClick={handleSaveNewPolicy}
-                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                    className="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer"
                   >
                     Save policy
                   </button>
@@ -620,7 +620,7 @@ export default function InvoiceBillingCards({
                 onChange={(e) => {
                   if (e.target.value) handleAddRow(e.target.value);
                 }}
-                className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 outline-none cursor-pointer"
+                className="h-7 rounded-lg border border-line bg-surface px-2 text-[11px] font-semibold text-fg-secondary outline-none cursor-pointer"
               >
                 <option value="">+ Service...</option>
                 {services.map((s) => (
@@ -633,7 +633,7 @@ export default function InvoiceBillingCards({
                 type="button"
                 data-testid="add-line-item"
                 onClick={() => handleAddRow()}
-                className="inline-flex h-7 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="inline-flex h-7 items-center gap-1 rounded-lg border border-line bg-surface px-2.5 text-[11px] font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
               >
                 <Plus className="h-3 w-3" /> Add row
               </button>
@@ -644,7 +644,7 @@ export default function InvoiceBillingCards({
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-[10px] font-semibold uppercase text-slate-400">
+              <tr className="text-left text-[10px] font-semibold uppercase text-fg-subtle">
                 <th className="pb-1.5 pr-2 w-24">Code</th>
                 <th className="pb-1.5 pr-2">Description</th>
                 <th className="pb-1.5 pr-2 w-16 text-right">Qty</th>
@@ -661,7 +661,7 @@ export default function InvoiceBillingCards({
                     (Number(li.discountAmount) || 0)
                 );
                 return (
-                  <tr key={li.id} className="border-t border-slate-100">
+                  <tr key={li.id} className="border-t border-line-subtle">
                     <td className="py-1.5 pr-2">
                       <input
                         type="text"
@@ -672,7 +672,7 @@ export default function InvoiceBillingCards({
                         onBlur={(e) =>
                           handleUpdateRow(idx, { code: e.target.value })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 font-mono text-[11px] text-slate-700 outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+                        className="w-full rounded-md border border-line bg-surface px-2 py-1 font-mono text-[11px] text-fg-secondary outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
                       />
                     </td>
                     <td className="py-1.5 pr-2">
@@ -686,7 +686,7 @@ export default function InvoiceBillingCards({
                             description: e.target.value || "Item",
                           })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800 outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+                        className="w-full rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-fg-soft outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
                       />
                     </td>
                     <td className="py-1.5 pr-2">
@@ -701,7 +701,7 @@ export default function InvoiceBillingCards({
                             quantity: Math.max(1, Number(e.target.value) || 1),
                           })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+                        className="w-full rounded-md border border-line bg-surface px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
                       />
                     </td>
                     <td className="py-1.5 pr-2">
@@ -716,7 +716,7 @@ export default function InvoiceBillingCards({
                             unitPrice: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-right font-mono tabular-nums text-xs outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+                        className="w-full rounded-md border border-line bg-surface px-2 py-1 text-right font-mono tabular-nums text-xs outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
                       />
                     </td>
                     <td className="py-1.5 pr-2">
@@ -731,10 +731,10 @@ export default function InvoiceBillingCards({
                             taxPercent: Math.max(0, Number(e.target.value) || 0),
                           })
                         }
-                        className="w-full rounded-md border border-slate-200 bg-white px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+                        className="w-full rounded-md border border-line bg-surface px-2 py-1 text-right tabular-nums text-xs outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
                       />
                     </td>
-                    <td className="py-1.5 text-right font-mono tabular-nums font-medium text-slate-900">
+                    <td className="py-1.5 text-right font-mono tabular-nums font-medium text-fg">
                       {money(r, rowAmt)}
                     </td>
                     {!readOnly && (
@@ -743,7 +743,7 @@ export default function InvoiceBillingCards({
                           type="button"
                           aria-label={`Remove item ${idx + 1}`}
                           onClick={() => handleRemoveRow(idx)}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          className="rounded p-1 text-fg-subtle hover:bg-accent-rose-50 hover:text-accent-rose-fg-600 cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -756,7 +756,7 @@ export default function InvoiceBillingCards({
                 <tr>
                   <td
                     colSpan={readOnly ? 6 : 7}
-                    className="py-3 text-center text-xs text-slate-400"
+                    className="py-3 text-center text-xs text-fg-subtle"
                   >
                     No line items yet — click &ldquo;+ Add row&rdquo; or link an appointment.
                   </td>
@@ -766,7 +766,7 @@ export default function InvoiceBillingCards({
           </table>
         </div>
 
-        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+        <div className="mt-3 space-y-2 border-t border-line-subtle pt-3 text-xs text-fg-tertiary">
           <div className="flex justify-between">
             <span>Subtotal</span>
             <span className="font-mono tabular-nums" data-testid="line-items-subtotal">
@@ -776,7 +776,7 @@ export default function InvoiceBillingCards({
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <span>Discount</span>
-              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-semibold">
+              <div className="inline-flex rounded-lg bg-surface-muted p-0.5 text-[10px] font-semibold">
                 {(["amount", "percent"] as const).map((dt) => (
                   <button
                     key={dt}
@@ -793,8 +793,8 @@ export default function InvoiceBillingCards({
                     className={
                       "rounded-md px-1.5 py-0.5 cursor-pointer " +
                       ((invoice.discountType || "amount") === dt
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-500")
+                        ? "bg-surface text-fg shadow-xs"
+                        : "text-fg-muted")
                     }
                   >
                     {dt === "percent" ? "%" : currencySymbol}
@@ -817,7 +817,7 @@ export default function InvoiceBillingCards({
                   Math.max(0, Number(e.target.value) || 0)
                 )
               }
-              className="h-7 w-28 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono tabular-nums text-xs text-slate-800 outline-none focus:border-blue-500 disabled:border-transparent disabled:bg-transparent"
+              className="h-7 w-28 rounded-lg border border-line bg-surface px-2 text-right font-mono tabular-nums text-xs text-fg-soft outline-none focus:border-primary-500 disabled:border-transparent disabled:bg-transparent"
             />
           </div>
           <div className="flex justify-between">
@@ -826,7 +826,7 @@ export default function InvoiceBillingCards({
               {money(r, invoice.taxAmount ?? invoice.tax ?? 0)}
             </span>
           </div>
-          <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900">
+          <div className="flex justify-between border-t border-line-subtle pt-2 font-semibold text-fg">
             <span>Total</span>
             <span className="font-mono tabular-nums" data-testid="line-items-total">
               {money(r, invoice.total)}
@@ -848,7 +848,7 @@ export default function InvoiceBillingCards({
           {invoice.billingType === "insurance" && (
             <Field label="Copay">
               <div className="flex items-center gap-1.5">
-                <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-semibold shrink-0">
+                <div className="inline-flex rounded-lg bg-surface-muted p-0.5 text-[11px] font-semibold shrink-0">
                   {(["percent", "amount"] as const).map((ct) => (
                     <button
                       key={ct}
@@ -861,8 +861,8 @@ export default function InvoiceBillingCards({
                       className={
                         "rounded-md px-1.5 py-1 cursor-pointer " +
                         ((invoice.copayType || "percent") === ct
-                          ? "bg-white text-slate-900 shadow-xs"
-                          : "text-slate-500")
+                          ? "bg-surface text-fg shadow-xs"
+                          : "text-fg-muted")
                       }
                     >
                       {ct === "percent" ? "%" : currencySymbol}
@@ -885,7 +885,7 @@ export default function InvoiceBillingCards({
                     }
                   }}
                   placeholder="0"
-                  className="h-9 min-w-0 flex-1 rounded-xl border border-[#E2E8F0] bg-white px-2.5 text-right text-xs font-medium tabular-nums text-[#1E293B] outline-none focus:border-blue-500"
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-line bg-surface px-2.5 text-right text-xs font-medium tabular-nums text-fg-soft-alt outline-none focus:border-primary-500"
                 />
               </div>
             </Field>
@@ -898,7 +898,7 @@ export default function InvoiceBillingCards({
             onCommit={(v) => handleWhoPaysEdit("insurance", v)}
           />
           <Field label="Total">
-            <div className="flex h-9 items-center justify-end rounded-xl border border-[#E2E8F0] bg-slate-50 px-3.5 font-mono text-xs font-semibold tabular-nums text-slate-900">
+            <div className="flex h-9 items-center justify-end rounded-xl border border-line bg-surface-subtle px-3.5 font-mono text-xs font-semibold tabular-nums text-fg">
               {money(r, invoice.total)}
             </div>
           </Field>
@@ -906,7 +906,7 @@ export default function InvoiceBillingCards({
 
         {pays.mismatch && (
           <p
-            className="mt-2.5 text-xs font-semibold text-rose-600"
+            className="mt-2.5 text-xs font-semibold text-accent-rose-fg-600"
             data-testid="who-pays-mismatch"
           >
             Client pays + Insurance pays must equal Total (
@@ -916,7 +916,7 @@ export default function InvoiceBillingCards({
 
         {pays.needsConfirm && !readOnly && (
           <div
-            className="mt-3 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800"
+            className="mt-3 flex items-center justify-between rounded-xl border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-xs font-semibold text-warning-fg-800"
             data-testid="approval-confirm"
           >
             <span>
@@ -925,7 +925,7 @@ export default function InvoiceBillingCards({
             </span>
             <button
               type="button"
-              className="cursor-pointer rounded-lg bg-amber-600 px-3 py-1 text-white"
+              className="cursor-pointer rounded-lg bg-warning-600 px-3 py-1 text-fg-on-emphasis"
               onClick={() => {
                 patch({
                   insuranceExpected: pays.suggested,
@@ -983,7 +983,7 @@ export default function InvoiceBillingCards({
               value={link}
               aria-label="Payment link"
               data-testid="payment-link-url"
-              className="h-9 min-w-0 flex-1 rounded-xl border border-[#E2E8F0] bg-slate-50 px-3 font-mono text-xs text-slate-700 outline-none"
+              className="h-9 min-w-0 flex-1 rounded-xl border border-line bg-surface-subtle px-3 font-mono text-xs text-fg-secondary outline-none"
             />
             <button
               type="button"
@@ -992,12 +992,12 @@ export default function InvoiceBillingCards({
                 navigator.clipboard?.writeText(link);
                 toast.success("Link copied");
               }}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+              className="h-9 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer"
             >
               Copy
             </button>
           </div>
-          <p className="mt-2 text-xs text-slate-500">Pays {money(r, balance)}</p>
+          <p className="mt-2 text-xs text-fg-muted">Pays {money(r, balance)}</p>
         </ClaimCard>
       )}
 

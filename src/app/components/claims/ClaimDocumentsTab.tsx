@@ -62,14 +62,14 @@ export default function ClaimDocumentsTab({ claim, readOnly }: { claim: Claim; r
     const auto = s.ok && !mine;
     return (
       <li key={s.kind} className="flex items-center gap-3 py-2" data-testid={`doc-slot-${s.kind}`}>
-        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${s.ok ? "bg-emerald-100 text-emerald-700" : "border border-slate-300 text-transparent"}`}><Check className="h-3 w-3" /></span>
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${s.ok ? "bg-success-100 text-success-fg-700" : "border border-line-strong text-transparent"}`}><Check className="h-3 w-3" /></span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-slate-900">{s.label}</p>
-          <p className="truncate text-xs text-slate-500">{auto ? (s.kind === "bill" ? "From the linked invoice" : "Covered by the attached note") : s.hint}</p>
+          <p className="truncate text-sm font-medium text-fg">{s.label}</p>
+          <p className="truncate text-xs text-fg-muted">{auto ? (s.kind === "bill" ? "From the linked invoice" : "Covered by the attached note") : s.hint}</p>
         </div>
-        {!s.ok && s.required && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">Missing</span>}
+        {!s.ok && s.required && <span className="rounded-full bg-warning-50 px-2 py-0.5 text-[11px] font-medium text-warning-fg-700">Missing</span>}
         <button type="button" onClick={() => refs.current[s.kind]?.click()} disabled={busy === s.kind}
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer disabled:opacity-50">
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer disabled:opacity-50">
           <Upload className="h-3.5 w-3.5" /> {busy === s.kind ? "Adding" : "Upload"}
         </button>
         <input ref={(el) => { refs.current[s.kind] = el; }} type="file" multiple accept={DOC_KINDS.find((d) => d.kind === s.kind)?.accept || "*/*"} className="hidden"
@@ -87,40 +87,40 @@ export default function ClaimDocumentsTab({ claim, readOnly }: { claim: Claim; r
 
   return (
     <div className="space-y-5" data-testid="claim-documents">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5" data-testid="required-docs">
+      <div className="rounded-2xl border border-line bg-surface p-5" data-testid="required-docs">
         <div className="mb-1 flex items-center justify-between">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">Required documents</p>
-          <span className="text-xs font-semibold tabular-nums text-slate-500" data-testid="required-count">{done}/{required.length}</span>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">Required documents</p>
+          <span className="text-xs font-semibold tabular-nums text-fg-muted" data-testid="required-count">{done}/{required.length}</span>
         </div>
-        <ul className="divide-y divide-slate-100">{required.map(row)}</ul>
+        <ul className="divide-y divide-line-subtle">{required.map(row)}</ul>
         {optional.length > 0 && (
           <details className="mt-2">
-            <summary className="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800">Optional ({optional.length})</summary>
-            <ul className="divide-y divide-slate-100">{optional.map(row)}</ul>
+            <summary className="cursor-pointer text-xs font-semibold text-fg-muted hover:text-fg-soft">Optional ({optional.length})</summary>
+            <ul className="divide-y divide-line-subtle">{optional.map(row)}</ul>
           </details>
         )}
       </div>
 
       <ClaimFormDocs claim={claim} readOnly={readOnly} />
 
-      <div className="overflow-hidden rounded-2xl border border-gray-200/90 bg-white" data-testid="files-table">
+      <div className="overflow-hidden rounded-2xl border border-line-alt/90 bg-surface" data-testid="files-table">
         <table className="w-full border-collapse text-xs">
-          <thead className="bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white">
+          <thead className="bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis">
             <tr className="text-left uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               {["File", "Type", "Added", "Size", ""].map((h) => <th key={h} className="px-3.5 py-2 font-semibold whitespace-nowrap">{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {table.length === 0 ? (
-              <tr><td colSpan={5} className="px-3.5 py-6 text-center text-slate-400">No files yet</td></tr>
+              <tr><td colSpan={5} className="px-3.5 py-6 text-center text-fg-subtle">No files yet</td></tr>
             ) : table.map((r) => (
-              <tr key={r.key} className="h-[32px] border-b border-border/60 hover:bg-[#F1F5F9]" data-testid="file-row">
-                <td className="max-w-[320px] truncate px-3.5 py-1 font-medium text-slate-800" title={r.name}>{r.name}</td>
-                <td className="px-3.5 py-1 whitespace-nowrap text-slate-600">{r.type}</td>
-                <td className="px-3.5 py-1 whitespace-nowrap font-mono tabular-nums text-slate-600">{r.added}</td>
-                <td className="px-3.5 py-1 whitespace-nowrap font-mono tabular-nums text-slate-500">{r.size || "-"}</td>
+              <tr key={r.key} className="h-[32px] border-b border-border/60 hover:bg-surface-muted" data-testid="file-row">
+                <td className="max-w-[320px] truncate px-3.5 py-1 font-medium text-fg-soft" title={r.name}>{r.name}</td>
+                <td className="px-3.5 py-1 whitespace-nowrap text-fg-tertiary">{r.type}</td>
+                <td className="px-3.5 py-1 whitespace-nowrap font-mono tabular-nums text-fg-tertiary">{r.added}</td>
+                <td className="px-3.5 py-1 whitespace-nowrap font-mono tabular-nums text-fg-muted">{r.size || "-"}</td>
                 <td className="px-3.5 py-1 text-right whitespace-nowrap">
-                  {r.open ? <button type="button" onClick={r.open} className="font-semibold text-[#1456f0] hover:underline cursor-pointer">Open</button> : <span className="text-slate-400">{r.note || ""}</span>}
+                  {r.open ? <button type="button" onClick={r.open} className="font-semibold text-brand-fg hover:underline cursor-pointer">Open</button> : <span className="text-fg-subtle">{r.note || ""}</span>}
                 </td>
               </tr>
             ))}

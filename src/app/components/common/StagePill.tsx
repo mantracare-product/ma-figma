@@ -19,7 +19,7 @@ export function StagePill({
 }) {
   const [at, setAt] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLButtonElement>(null);
-  if (!stage) return <span className="text-slate-300">—</span>;
+  if (!stage) return <span className="text-fg-faint">—</span>;
   const color = stage.color || "#64748B";
   const style = { color, backgroundColor: `${color}1A`, borderColor: `${color}40` };
   const interactive = !!onSelect && !disabled && !!stages?.length;
@@ -44,12 +44,12 @@ export function StagePill({
       {at && createPortal(
         <>
           <div className="fixed inset-0 z-[1100]" onClick={() => setAt(null)} />
-          <div role="menu" className="fixed z-[1101] max-h-[300px] w-52 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl" style={{ top: at.top, left: at.left }}>
+          <div role="menu" className="fixed z-[1101] max-h-[300px] w-52 overflow-y-auto rounded-xl border border-line bg-surface py-1 shadow-xl" style={{ top: at.top, left: at.left }}>
             {stages!.map((s) => (
               <button
                 key={s.id} type="button" role="menuitem"
                 onClick={() => { setAt(null); if (s.id !== stage.id) onSelect!(s); }}
-                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-slate-50 cursor-pointer ${s.id === stage.id ? "font-bold text-slate-900" : "text-slate-700"}`}
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-surface-subtle cursor-pointer ${s.id === stage.id ? "font-bold text-fg" : "text-fg-secondary"}`}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color || "#64748B" }} />
                 <span className="truncate">{s.name}</span>

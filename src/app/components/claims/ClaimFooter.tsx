@@ -15,23 +15,23 @@ export default function ClaimFooter({
 }) {
   if (mantra) {
     return (
-      <div className="flex-shrink-0 border-t border-slate-200 bg-white px-7 py-3 text-xs font-semibold text-slate-500" data-testid="claim-footer">
+      <div className="flex-shrink-0 border-t border-line bg-surface px-7 py-3 text-xs font-semibold text-fg-muted" data-testid="claim-footer">
         Mantra moves this claim.
       </div>
     );
   }
   return (
-    <div className="flex flex-shrink-0 items-center justify-between border-t border-slate-200 bg-white px-7 py-3" data-testid="claim-footer">
-      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-50 px-3 text-xs font-semibold text-amber-800" data-testid="self-credits">
+    <div className="flex flex-shrink-0 items-center justify-between border-t border-line bg-surface px-7 py-3" data-testid="claim-footer">
+      <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-warning-50 px-3 text-xs font-semibold text-warning-fg-800" data-testid="self-credits">
         <Coins className="h-3.5 w-3.5" /> {credits} credits
       </span>
       <div className="flex items-center gap-2.5">
         {canExport && (
           <>
-            <button type="button" onClick={onDownload} data-testid="footer-download" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <button type="button" onClick={onDownload} data-testid="footer-download" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer">
               <Download className="h-3.5 w-3.5" /> Download
             </button>
-            <button type="button" onClick={onMail} data-testid="footer-mail" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <button type="button" onClick={onMail} data-testid="footer-mail" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer">
               <Mail className="h-3.5 w-3.5" /> Mail
             </button>
           </>
@@ -40,7 +40,7 @@ export default function ClaimFooter({
           <button
             type="button" disabled={busy || !!action.disabledReason} onClick={() => onRun(action.id)} title={action.disabledReason}
             data-testid="footer-primary"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <Zap className="h-3.5 w-3.5" /> {busy ? "Running…" : `${action.label} · ${action.cost}`}
           </button>

@@ -883,9 +883,9 @@ export default function InvoiceDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full bg-white h-full shadow-2xl flex flex-col border-l border-slate-200/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
+        className="w-full bg-surface h-full shadow-2xl flex flex-col border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-300 relative"
         style={{
           width: "68vw",
           minWidth: "780px",
@@ -896,7 +896,7 @@ export default function InvoiceDetailDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close drawer"
         >
@@ -904,10 +904,10 @@ export default function InvoiceDetailDrawer({
         </button>
 
         {/* ── Pearl-White Top Header ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 pt-5 pb-3 flex items-center justify-between">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 pt-5 pb-3 flex items-center justify-between">
           <div className="min-w-0">
             <h1
-              className="text-[17px] font-bold text-slate-900 tracking-tight truncate leading-snug"
+              className="text-[17px] font-bold text-fg tracking-tight truncate leading-snug"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {invoiceTitle(liveInvoice)}
@@ -916,7 +916,7 @@ export default function InvoiceDetailDrawer({
         </div>
 
         {/* ── Stage Pipeline Bar (Chevron Stage Ribbon) ── */}
-        <div className="flex-shrink-0 px-7 py-2 bg-[#FCFCFD]">
+        <div className="flex-shrink-0 px-7 py-2 bg-surface-subtle-alt">
           <ChevronStageRibbon
             stages={invoiceStages.map((s) => ({
               id: s.id,
@@ -939,12 +939,12 @@ export default function InvoiceDetailDrawer({
             showAddButton={true}
           />
           {!currentInvoiceStage && (
-            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-amber-50/90 border border-amber-200/90 rounded-lg text-xs font-medium text-amber-800">
+            <div className="mt-2.5 flex items-center justify-between px-3 py-1.5 bg-warning-50/90 border border-warning-200/90 rounded-lg text-xs font-medium text-warning-fg-800">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse" />
                 Stage not marked — please build the automation first
               </span>
-              <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+              <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
                 Build automation &rarr;
               </Link>
             </div>
@@ -952,7 +952,7 @@ export default function InvoiceDetailDrawer({
         </div>
 
         {/* ── Clean SaaS Tabs Bar ── */}
-        <div className="flex-shrink-0 bg-[#FCFCFD] px-7 flex border-b border-slate-100 gap-7">
+        <div className="flex-shrink-0 bg-surface-subtle-alt px-7 flex border-b border-line-subtle gap-7">
           {(
             [
               { id: "overview", label: "Overview", icon: <FileText className="w-3.5 h-3.5" /> },
@@ -968,8 +968,8 @@ export default function InvoiceDetailDrawer({
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`py-3 text-[13px] transition-colors flex items-center gap-1.5 relative cursor-pointer ${
                   isSelected
-                    ? "text-[#1456f0] font-semibold"
-                    : "text-slate-400 hover:text-slate-700 font-medium"
+                    ? "text-brand-fg font-semibold"
+                    : "text-fg-subtle hover:text-fg-secondary font-medium"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -977,20 +977,20 @@ export default function InvoiceDetailDrawer({
                 {isSaved && typeof (tab as any).count === "number" && (
                   <span
                     className={`text-[11px] font-semibold ${
-                      isSelected ? "text-[#1456f0]" : "text-slate-400"
+                      isSelected ? "text-brand-fg" : "text-fg-subtle"
                     }`}
                   >
                     ({(tab as any).count})
                   </span>
                 )}
-                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />}
+                {isSelected && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />}
               </button>
             );
           })}
         </div>
 
         {/* ── Scrollable Tab Body ── */}
-        <div className="flex-1 overflow-y-auto bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto bg-surface-subtle">
           
           {/* ─────────────────────────────────────────────────────────────
               TAB 1: OVERVIEW (Animated Collapsible Activity Shutter)
@@ -1041,24 +1041,24 @@ export default function InvoiceDetailDrawer({
           {activeTab === "documents" && (
             <div className="p-6 space-y-6">
               {!isSaved ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3">
+                  <div className="flex items-center justify-between border-b border-line-subtle pb-3">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                         Invoice Documents (Sample)
                       </h3>
-                      <p className="text-xs text-slate-500">Save the invoice to generate and attach permanent documents.</p>
+                      <p className="text-xs text-fg-muted">Save the invoice to generate and attach permanent documents.</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
+                  <div className="flex items-center justify-between rounded-lg border border-line bg-surface-subtle px-4 py-3 text-xs">
                     <div className="flex items-center gap-2.5">
-                      <FileText className="h-4 w-4 text-blue-600" />
+                      <FileText className="h-4 w-4 text-primary-fg-600" />
                       <div>
-                        <p className="font-semibold text-slate-800">{invoiceTitle(liveInvoice)} · Standard Invoice PDF</p>
-                        <p className="text-[11px] text-slate-500">Auto-generated template preview · Ready on save</p>
+                        <p className="font-semibold text-fg-soft">{invoiceTitle(liveInvoice)} · Standard Invoice PDF</p>
+                        <p className="text-[11px] text-fg-muted">Auto-generated template preview · Ready on save</p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200">
+                    <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[10px] font-semibold text-primary-fg-700 border border-primary-200">
                       Preview
                     </span>
                   </div>
@@ -1085,28 +1085,28 @@ export default function InvoiceDetailDrawer({
           {activeTab === "claims" && (
             <div className="p-6 space-y-3" data-testid="invoice-claims">
               {invoiceClaims.length === 0 && (
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium text-fg-muted">
                   Sample claim preview — save the invoice and click &ldquo;Create claim&rdquo; to attach a real claim.
                 </p>
               )}
-              <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div className="overflow-hidden rounded-xl border border-line bg-surface">
                 <table className="w-full text-xs">
-                  <thead><tr className="bg-slate-800 text-left text-[11px] font-semibold uppercase tracking-wide text-white">
+                  <thead><tr className="bg-emphasis-soft text-left text-[11px] font-semibold uppercase tracking-wide text-fg-on-emphasis">
                     <th className="px-3 py-2">Claim</th><th className="px-3 py-2">Insurer</th><th className="px-3 py-2">Stage</th>
                     <th className="px-3 py-2 text-right">Claimed</th><th className="px-3 py-2 text-right">Approved</th>
                   </tr></thead>
                   <tbody>
                     {displayClaims.map((c: any) => (
-                      <tr key={c.id} className="h-8 border-t border-slate-100">
+                      <tr key={c.id} className="h-8 border-t border-line-subtle">
                         <td className="px-3">
                           {c.isMock ? (
-                            <span className="font-mono font-bold text-slate-600">{c.claimNumber}</span>
+                            <span className="font-mono font-bold text-fg-tertiary">{c.claimNumber}</span>
                           ) : (
-                            <button type="button" onClick={() => navigate(`/claims?claim=${c.id}`)} className="font-mono font-bold text-[#1456f0] hover:underline cursor-pointer">{c.claimNumber}</button>
+                            <button type="button" onClick={() => navigate(`/claims?claim=${c.id}`)} className="font-mono font-bold text-brand-fg hover:underline cursor-pointer">{c.claimNumber}</button>
                           )}
                         </td>
-                        <td className="px-3 text-slate-700">{c.payer?.name}</td>
-                        <td className="px-3 text-slate-700">{c.statusLabel || c.status}</td>
+                        <td className="px-3 text-fg-secondary">{c.payer?.name}</td>
+                        <td className="px-3 text-fg-secondary">{c.statusLabel || c.status}</td>
                         <td className="px-3 text-right font-mono tabular-nums">{claimMoney(c, c.totalCharge)}</td>
                         <td className="px-3 text-right font-mono tabular-nums">{claimMoney(c, c.finalApprovedAmount ?? c.initialApprovedAmount ?? 0)}</td>
                       </tr>
@@ -1122,40 +1122,40 @@ export default function InvoiceDetailDrawer({
               {isSaved && <UnlinkedBanner clientId={effectiveClientId} clientName={liveInvoice.clientName} />}
               {/* Metric Summary Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-slate-500 font-medium">TOTAL AMOUNT</p>
-                  <p className="text-xl font-bold text-slate-900 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-fg-muted font-medium">TOTAL AMOUNT</p>
+                  <p className="text-xl font-bold text-fg mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {fmtMoney(liveInvoice.total)}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-emerald-600 font-medium">AMOUNT PAID</p>
-                  <p className="text-xl font-bold text-emerald-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-success-fg-600 font-medium">AMOUNT PAID</p>
+                  <p className="text-xl font-bold text-success-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {fmtMoney(liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-blue-600 font-medium">BALANCE DUE</p>
-                  <p className="text-xl font-bold text-blue-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-primary-fg-600 font-medium">BALANCE DUE</p>
+                  <p className="text-xl font-bold text-primary-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {fmtMoney(Math.max(0, liveInvoice.total - (liveInvoice.amountPaid || (liveInvoice.status === "paid" ? liveInvoice.total : 0))))}
                   </p>
                 </div>
-                <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs">
-                  <p className="text-xs text-purple-600 font-medium">CLIENT CREDIT</p>
-                  <p className="text-xl font-bold text-purple-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="bg-surface rounded-xl p-4 border border-line shadow-2xs">
+                  <p className="text-xs text-accent-purple-fg-600 font-medium">CLIENT CREDIT</p>
+                  <p className="text-xl font-bold text-accent-purple-fg-600 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {fmtMoney(availableCredit)}
                   </p>
                 </div>
               </div>
 
               {/* Settled Payments Table Section */}
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
-                <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-xs">
+                <div className="px-5 py-4 border-b border-line flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {settledPayments.length > 0 ? "Settled & Applied Payments" : "Payments (Sample Preview)"}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-fg-muted mt-0.5">
                       Itemized transaction records and attached receipts for {liveInvoice.id}
                     </p>
                   </div>
@@ -1164,7 +1164,7 @@ export default function InvoiceDetailDrawer({
                     <button
                       type="button"
                       onClick={() => setIsRecordPaymentOpen(true)}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Add payment
@@ -1180,7 +1180,7 @@ export default function InvoiceDetailDrawer({
                         id: "date",
                         header: "Date",
                         render: (row) => (
-                          <span className="text-xs font-medium text-slate-700">
+                          <span className="text-xs font-medium text-fg-secondary">
                             {row.date || "2026-10-10"}
                           </span>
                         ),
@@ -1190,10 +1190,10 @@ export default function InvoiceDetailDrawer({
                         header: "Method & Type",
                         render: (row) => (
                           <div>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-surface-muted text-fg-secondary">
                               {row.method || "Cash"}
                             </span>
-                            <p className="text-[10px] text-slate-400 mt-0.5">{row.status === "sample" ? "sample_preview" : "settled_pay"}</p>
+                            <p className="text-[10px] text-fg-subtle mt-0.5">{row.status === "sample" ? "sample_preview" : "settled_pay"}</p>
                           </div>
                         ),
                       },
@@ -1201,7 +1201,7 @@ export default function InvoiceDetailDrawer({
                         id: "receipt",
                         header: "Receipt / Ref",
                         render: (row) => (
-                          <span className="text-xs font-mono text-slate-600">
+                          <span className="text-xs font-mono text-fg-tertiary">
                             {row.reference || `REC-${row.id.slice(-5)}`}
                           </span>
                         ),
@@ -1211,12 +1211,12 @@ export default function InvoiceDetailDrawer({
                         header: "Status",
                         render: (row) =>
                           row.status === "sample" ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-fg-tertiary border border-line">
                               Sample
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Settled
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200">
+                              <CheckCircle2 className="w-3 h-3 text-success-fg-600" /> Settled
                             </span>
                           ),
                       },
@@ -1225,7 +1225,7 @@ export default function InvoiceDetailDrawer({
                         header: "Amount",
                         align: "right",
                         render: (row) => (
-                          <span className="text-xs font-bold text-emerald-600 font-mono">
+                          <span className="text-xs font-bold text-success-fg-600 font-mono">
                             +{fmtMoney(Number(row.amount || 0))}
                           </span>
                         ),
@@ -1250,13 +1250,13 @@ export default function InvoiceDetailDrawer({
 
         </div>
 
-        <div className="flex flex-shrink-0 items-center justify-end gap-2.5 border-t border-slate-200 bg-white px-7 py-3" data-testid="invoice-footer">
+        <div className="flex flex-shrink-0 items-center justify-end gap-2.5 border-t border-line bg-surface px-7 py-3" data-testid="invoice-footer">
           {!isSaved ? (
             <>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
               >
                 Cancel
               </button>
@@ -1265,8 +1265,8 @@ export default function InvoiceDetailDrawer({
                 onClick={() => handleCreateSave("draft")}
                 disabled={!hasInvoiceAutomation()}
                 data-testid="save-draft-invoice"
-                className={`h-9 rounded-lg bg-slate-100 px-4 text-xs font-semibold text-slate-800 ${
-                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-slate-200 cursor-pointer"
+                className={`h-9 rounded-lg bg-surface-muted px-4 text-xs font-semibold text-fg-soft ${
+                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-surface-strong cursor-pointer"
                 }`}
               >
                 Save draft
@@ -1276,8 +1276,8 @@ export default function InvoiceDetailDrawer({
                 onClick={() => handleCreateSave("sent")}
                 disabled={!hasInvoiceAutomation()}
                 data-testid="save-send-invoice"
-                className={`h-9 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs ${
-                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-blue-700 cursor-pointer"
+                className={`h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs ${
+                  !hasInvoiceAutomation() ? "opacity-50 cursor-not-allowed" : "hover:bg-primary-700 cursor-pointer"
                 }`}
               >
                 Save and send
@@ -1286,7 +1286,7 @@ export default function InvoiceDetailDrawer({
           ) : (
             <>
               {liveInvoice.status !== "void" && (
-                <button type="button" onClick={() => handleSendInvoice((liveInvoice.clientEmail ? "email" : "sms") as any)} data-testid="send-invoice" className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer">Send</button>
+                <button type="button" onClick={() => handleSendInvoice((liveInvoice.clientEmail ? "email" : "sms") as any)} data-testid="send-invoice" className="h-9 rounded-lg border border-line px-4 text-xs font-semibold text-fg-secondary shadow-2xs hover:bg-surface-subtle cursor-pointer">Send</button>
               )}
               <button
                 type="button"
@@ -1294,16 +1294,16 @@ export default function InvoiceDetailDrawer({
                 title={liveInvoice.billingType !== "insurance" ? "Create claim is only available for Insurance invoices" : undefined}
                 onClick={() => setIsCreateClaimOpen(true)}
                 data-testid="create-claim-from-invoice"
-                className={`h-9 rounded-lg border border-slate-200 px-4 text-xs font-semibold shadow-2xs ${
+                className={`h-9 rounded-lg border border-line px-4 text-xs font-semibold shadow-2xs ${
                   liveInvoice.billingType !== "insurance"
-                    ? "bg-slate-50 text-slate-400 opacity-60 cursor-not-allowed"
-                    : "text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    ? "bg-surface-subtle text-fg-subtle opacity-60 cursor-not-allowed"
+                    : "text-fg-secondary hover:bg-surface-subtle cursor-pointer"
                 }`}
               >
                 Create claim
               </button>
               {liveInvoice.status !== "paid" && liveInvoice.status !== "void" && (
-                <button type="button" onClick={() => setIsRecordPaymentOpen(true)} className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 cursor-pointer">Add payment</button>
+                <button type="button" onClick={() => setIsRecordPaymentOpen(true)} className="h-9 rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-primary-700 cursor-pointer">Add payment</button>
               )}
             </>
           )}

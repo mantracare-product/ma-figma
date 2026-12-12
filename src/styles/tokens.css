@@ -468,6 +468,7 @@
   --color-emphasis-soft-alt8: var(--emphasis-soft-alt8);
   --color-emphasis-soft-alt9: var(--emphasis-soft-alt9);
   --color-fg-alt: var(--fg-alt);
+  --color-fg-alt9: var(--fg-alt9);
   --color-fg-faint-alt: var(--fg-faint-alt);
   --color-fg-faint-alt2: var(--fg-faint-alt2);
   --color-fg-faint-alt3: var(--fg-faint-alt3);
@@ -477,6 +478,7 @@
   --color-fg-muted-alt2: var(--fg-muted-alt2);
   --color-fg-muted-alt3: var(--fg-muted-alt3);
   --color-fg-muted-alt4: var(--fg-muted-alt4);
+  --color-fg-muted-alt9: var(--fg-muted-alt9);
   --color-fg-on-emphasis-muted-alt: var(--fg-on-emphasis-muted-alt);
   --color-fg-on-emphasis-muted-alt2: var(--fg-on-emphasis-muted-alt2);
   --color-fg-on-emphasis-soft-alt: var(--fg-on-emphasis-soft-alt);
@@ -518,6 +520,9 @@
   --color-line-stronger-alt: var(--line-stronger-alt);
   --color-line-stronger-alt2: var(--line-stronger-alt2);
   --color-line-subtle-alt: var(--line-subtle-alt);
+  --color-link-alt: var(--link-alt);
+  --color-link-alt2: var(--link-alt2);
+  --color-link-alt3: var(--link-alt3);
   --color-neutral-solid-alt: var(--neutral-solid-alt);
   --color-neutral-solid-alt2: var(--neutral-solid-alt2);
   --color-neutral-solid-alt3: var(--neutral-solid-alt3);
@@ -567,11 +572,6 @@
   --color-warning-fg-500-alt: var(--warning-fg-500-alt);
   --color-warning-fg-600-alt: var(--warning-fg-600-alt);
   --color-warning-fg-800-alt: var(--warning-fg-800-alt);
-  --color-link-alt: var(--link-alt);
-  --color-link-alt2: var(--link-alt2);
-  --color-link-alt3: var(--link-alt3);
-  --color-fg-alt9: var(--fg-alt9);
-  --color-fg-muted-alt9: var(--fg-muted-alt9);
 }
 
 :root {
@@ -629,6 +629,7 @@
   --emphasis-soft-alt8: #22303e;
   --emphasis-soft-alt9: #26343f;
   --fg-alt: oklch(21% 0.034 264.665);
+  --fg-alt9: #111b21;
   --fg-faint-alt: oklch(87.2% 0.01 258.338);
   --fg-faint-alt2: oklch(87.1% 0.006 286.286);
   --fg-faint-alt3: #d6dce5;
@@ -638,6 +639,7 @@
   --fg-muted-alt2: #64748b;
   --fg-muted-alt3: oklch(55.2% 0.016 285.938);
   --fg-muted-alt4: #6b7280;
+  --fg-muted-alt9: #667781;
   --fg-on-emphasis-muted-alt: oklch(92% 0.004 286.32);
   --fg-on-emphasis-muted-alt2: oklch(92.8% 0.006 264.531);
   --fg-on-emphasis-soft-alt: oklch(96.7% 0.001 286.375);
@@ -679,6 +681,9 @@
   --line-stronger-alt: oklch(70.7% 0.022 261.325);
   --line-stronger-alt2: #94a3b8;
   --line-subtle-alt: oklch(96.7% 0.003 264.542);
+  --link-alt: #4f8ef7;
+  --link-alt2: #1d6ce0;
+  --link-alt3: #1a73e8;
   --neutral-solid-alt: #5f6b7a;
   --neutral-solid-alt2: #64748b;
   --neutral-solid-alt3: #6b7280;
@@ -728,11 +733,6 @@
   --warning-fg-500-alt: #f59e0b;
   --warning-fg-600-alt: #d97706;
   --warning-fg-800-alt: #92400e;
-  --link-alt: #4f8ef7;
-  --link-alt2: #1d6ce0;
-  --link-alt3: #1a73e8;
-  --fg-alt9: #111b21;
-  --fg-muted-alt9: #667781;
   --canvas: #fafafa;
   --surface: #fff;
   --surface-subtle: oklch(98.4% 0.003 247.858);
@@ -8364,6 +8364,7 @@
   --emphasis-soft-alt8: var(--emphasis-soft);
   --emphasis-soft-alt9: var(--emphasis-soft);
   --fg-alt: var(--fg);
+  --fg-alt9: var(--fg);
   --fg-faint-alt: var(--fg-faint);
   --fg-faint-alt2: var(--fg-faint);
   --fg-faint-alt3: var(--fg-faint);
@@ -8373,6 +8374,7 @@
   --fg-muted-alt2: var(--fg-muted);
   --fg-muted-alt3: var(--fg-muted);
   --fg-muted-alt4: var(--fg-muted);
+  --fg-muted-alt9: var(--fg-muted);
   --fg-on-emphasis-muted-alt: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-muted-alt2: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-soft-alt: var(--fg-on-emphasis-soft);
@@ -8414,6 +8416,9 @@
   --line-stronger-alt: var(--line-stronger);
   --line-stronger-alt2: var(--line-stronger);
   --line-subtle-alt: var(--line-subtle);
+  --link-alt: var(--link);
+  --link-alt2: var(--link);
+  --link-alt3: var(--link);
   --neutral-solid-alt: var(--neutral-solid);
   --neutral-solid-alt2: var(--neutral-solid);
   --neutral-solid-alt3: var(--neutral-solid);
@@ -8463,11 +8468,6 @@
   --warning-fg-500-alt: var(--warning-fg-500);
   --warning-fg-600-alt: var(--warning-fg-600);
   --warning-fg-800-alt: var(--warning-fg-800);
-  --link-alt: var(--link);
-  --link-alt2: var(--link);
-  --link-alt3: var(--link);
-  --fg-alt9: var(--fg);
-  --fg-muted-alt9: var(--fg-muted);
   --canvas: #0a0a0a;
   --surface: #131312;
   --surface-subtle: #0e0e0d;
@@ -8942,6 +8942,7 @@
   --emphasis-soft-alt8: var(--emphasis-soft);
   --emphasis-soft-alt9: var(--emphasis-soft);
   --fg-alt: var(--fg);
+  --fg-alt9: var(--fg);
   --fg-faint-alt: var(--fg-faint);
   --fg-faint-alt2: var(--fg-faint);
   --fg-faint-alt3: var(--fg-faint);
@@ -8951,6 +8952,7 @@
   --fg-muted-alt2: var(--fg-muted);
   --fg-muted-alt3: var(--fg-muted);
   --fg-muted-alt4: var(--fg-muted);
+  --fg-muted-alt9: var(--fg-muted);
   --fg-on-emphasis-muted-alt: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-muted-alt2: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-soft-alt: var(--fg-on-emphasis-soft);
@@ -8992,6 +8994,9 @@
   --line-stronger-alt: var(--line-stronger);
   --line-stronger-alt2: var(--line-stronger);
   --line-subtle-alt: var(--line-subtle);
+  --link-alt: var(--link);
+  --link-alt2: var(--link);
+  --link-alt3: var(--link);
   --neutral-solid-alt: var(--neutral-solid);
   --neutral-solid-alt2: var(--neutral-solid);
   --neutral-solid-alt3: var(--neutral-solid);
@@ -9041,11 +9046,6 @@
   --warning-fg-500-alt: var(--warning-fg-500);
   --warning-fg-600-alt: var(--warning-fg-600);
   --warning-fg-800-alt: var(--warning-fg-800);
-  --link-alt: var(--link);
-  --link-alt2: var(--link);
-  --link-alt3: var(--link);
-  --fg-alt9: var(--fg);
-  --fg-muted-alt9: var(--fg-muted);
   --canvas: #2a2780;
   --surface: #2e2a8f;
   --surface-subtle: #2a2780;
@@ -9521,6 +9521,7 @@
   --emphasis-soft-alt8: var(--emphasis-soft);
   --emphasis-soft-alt9: var(--emphasis-soft);
   --fg-alt: var(--fg);
+  --fg-alt9: var(--fg);
   --fg-faint-alt: var(--fg-faint);
   --fg-faint-alt2: var(--fg-faint);
   --fg-faint-alt3: var(--fg-faint);
@@ -9530,6 +9531,7 @@
   --fg-muted-alt2: var(--fg-muted);
   --fg-muted-alt3: var(--fg-muted);
   --fg-muted-alt4: var(--fg-muted);
+  --fg-muted-alt9: var(--fg-muted);
   --fg-on-emphasis-muted-alt: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-muted-alt2: var(--fg-on-emphasis-muted);
   --fg-on-emphasis-soft-alt: var(--fg-on-emphasis-soft);
@@ -9571,6 +9573,9 @@
   --line-stronger-alt: var(--line-stronger);
   --line-stronger-alt2: var(--line-stronger);
   --line-subtle-alt: var(--line-subtle);
+  --link-alt: var(--link);
+  --link-alt2: var(--link);
+  --link-alt3: var(--link);
   --neutral-solid-alt: var(--neutral-solid);
   --neutral-solid-alt2: var(--neutral-solid);
   --neutral-solid-alt3: var(--neutral-solid);
@@ -9620,11 +9625,6 @@
   --warning-fg-500-alt: var(--warning-fg-500);
   --warning-fg-600-alt: var(--warning-fg-600);
   --warning-fg-800-alt: var(--warning-fg-800);
-  --link-alt: var(--link);
-  --link-alt2: var(--link);
-  --link-alt3: var(--link);
-  --fg-alt9: var(--fg);
-  --fg-muted-alt9: var(--fg-muted);
 }
 
 @media print {
@@ -9683,6 +9683,7 @@
     --emphasis-soft-alt8: #22303e !important;
     --emphasis-soft-alt9: #26343f !important;
     --fg-alt: oklch(21% 0.034 264.665) !important;
+    --fg-alt9: #111b21 !important;
     --fg-faint-alt: oklch(87.2% 0.01 258.338) !important;
     --fg-faint-alt2: oklch(87.1% 0.006 286.286) !important;
     --fg-faint-alt3: #d6dce5 !important;
@@ -9692,6 +9693,7 @@
     --fg-muted-alt2: #64748b !important;
     --fg-muted-alt3: oklch(55.2% 0.016 285.938) !important;
     --fg-muted-alt4: #6b7280 !important;
+    --fg-muted-alt9: #667781 !important;
     --fg-on-emphasis-muted-alt: oklch(92% 0.004 286.32) !important;
     --fg-on-emphasis-muted-alt2: oklch(92.8% 0.006 264.531) !important;
     --fg-on-emphasis-soft-alt: oklch(96.7% 0.001 286.375) !important;
@@ -9733,6 +9735,9 @@
     --line-stronger-alt: oklch(70.7% 0.022 261.325) !important;
     --line-stronger-alt2: #94a3b8 !important;
     --line-subtle-alt: oklch(96.7% 0.003 264.542) !important;
+    --link-alt: #4f8ef7 !important;
+    --link-alt2: #1d6ce0 !important;
+    --link-alt3: #1a73e8 !important;
     --neutral-solid-alt: #5f6b7a !important;
     --neutral-solid-alt2: #64748b !important;
     --neutral-solid-alt3: #6b7280 !important;
@@ -9782,11 +9787,6 @@
     --warning-fg-500-alt: #f59e0b !important;
     --warning-fg-600-alt: #d97706 !important;
     --warning-fg-800-alt: #92400e !important;
-    --link-alt: #4f8ef7 !important;
-    --link-alt2: #1d6ce0 !important;
-    --link-alt3: #1a73e8 !important;
-    --fg-alt9: #111b21 !important;
-    --fg-muted-alt9: #667781 !important;
     --canvas: #fafafa !important;
     --surface: #fff !important;
     --surface-subtle: oklch(98.4% 0.003 247.858) !important;

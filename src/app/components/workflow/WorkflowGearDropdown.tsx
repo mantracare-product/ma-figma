@@ -319,7 +319,7 @@ export const WorkflowGearDropdown: React.FC<WorkflowGearDropdownProps> = ({
                 key={it.label}
                 onClick={it.onClick}
                 data-testid={it.testId}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100 hover:bg-slate-100 data-[highlighted]:bg-slate-100 rounded-lg cursor-pointer transition-colors outline-none"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-fg-secondary focus:bg-surface-muted hover:bg-surface-muted data-[highlighted]:bg-surface-muted rounded-lg cursor-pointer transition-colors outline-none"
               >
                 <span className="whitespace-nowrap">{it.label}</span>
               </DropdownMenuItem>

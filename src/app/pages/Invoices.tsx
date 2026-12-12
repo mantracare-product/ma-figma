@@ -403,12 +403,12 @@ export default function Invoices() {
       category: stg.systemCategory || "draft",
       title: stg.name,
       headerBg: stg.color || "#181e25",
-      badgeColor: "bg-slate-100 text-slate-800",
+      badgeColor: "bg-surface-muted text-fg-soft",
     }));
   }, [invoiceProcess]);
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title={isProcessFixed && invoiceProcess?.name ? invoiceProcess.name : "Invoices"}
@@ -421,43 +421,43 @@ export default function Invoices() {
 
         {/* Stats Cards — thin capsule style matching WebForms */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2">
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>TOTAL INVOICED</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{money(currentRegion(), totalInvoiced)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{invoices.length} inv</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOTAL INVOICED</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), totalInvoiced)}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.length} inv</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>OUTSTANDING</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{money(currentRegion(), outstandingAmount)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{invoices.filter(i => ["sent", "viewed", "partial", "overdue"].includes(i.status)).length} due</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OUTSTANDING</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), outstandingAmount)}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => ["sent", "viewed", "partial", "overdue"].includes(i.status)).length} due</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>PAID THIS MONTH</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{money(currentRegion(), paidThisMonth)}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{invoices.filter(i => i.status === "paid").length} paid</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>PAID THIS MONTH</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), paidThisMonth)}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{invoices.filter(i => i.status === "paid").length} paid</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>OVERDUE COUNT</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>OVERDUE COUNT</span>
             <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: overdueCount > 0 ? "#E11D48" : "#020817" }}>{overdueCount}</span>
-            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{overdueCount > 0 ? "Needs action" : "All clear"}</span>
+            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{overdueCount > 0 ? "Needs action" : "All clear"}</span>
           </div>
           <button
             type="button"
             data-testid="unlinked-chip"
             onClick={() => setViewMode("unlinked")}
-            className={`rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer shadow-xs transition-colors ${unlinkedRows.length ? "bg-amber-50 border-amber-300 hover:bg-amber-100" : "bg-white border-border hover:bg-slate-50"}`}
+            className={`rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer shadow-xs transition-colors ${unlinkedRows.length ? "bg-warning-50 border-warning-300 hover:bg-warning-100" : "bg-surface border-border hover:bg-surface-subtle"}`}
           >
             <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: unlinkedRows.length ? "#92400E" : "#94A3B8" }}>UNLINKED PAYMENTS ({unlinkedRows.length})</span>
-            <span className="text-base font-bold flex-1 text-right" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0))}</span>
+            <span className="text-base font-bold flex-1 text-right" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0))}</span>
           </button>
         </div>
         {!hasInvoiceAutomation() && (
-          <div className="flex items-center justify-between px-4 py-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs font-medium text-amber-800 shadow-2xs">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 shadow-2xs">
             <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
               Automated Invoicing is locked — please build the automation first in Automation to enable creating invoices and stage workflows.
             </span>
-            <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+            <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
               Build automation &rarr;
             </Link>
           </div>
@@ -527,11 +527,11 @@ export default function Invoices() {
                   setPaymentModalInvoice(null);
                   setIsRecordPaymentOpen(true);
                 }}
-                className="px-3.5 h-[36px] bg-white hover:bg-gray-50 text-slate-700 border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+                className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
                 style={{ fontFamily: "Outfit, sans-serif" }}
                 title="Add payment"
               >
-                <Wallet className="w-3.5 h-3.5 text-slate-600" />
+                <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
                 <span>Add payment</span>
               </button>
             </div>
@@ -547,7 +547,7 @@ export default function Invoices() {
               entityType="invoice"
               processId={invoiceProcess?.id || "process-invoice-default"}
               processName={invoiceProcess?.name || "Invoice Processing"}
-              buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 border border-border bg-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+              buttonClassName="p-2 h-[36px] w-[36px] flex items-center justify-center rounded-lg text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt border border-border bg-surface transition-colors shrink-0 cursor-pointer shadow-2xs"
             />
           }
         />
@@ -596,7 +596,7 @@ export default function Invoices() {
                 render: (inv) => (
                   <button
                     onClick={() => handleOpenDetail(inv)}
-                    className="hover:underline hover:text-blue-600 transition-colors text-left font-mono font-bold text-xs text-slate-700"
+                    className="hover:underline hover:text-primary-fg-600 transition-colors text-left font-mono font-bold text-xs text-fg-secondary"
                   >
                     {inv.invoiceNumber || inv.id}
                   </button>
@@ -622,10 +622,10 @@ export default function Invoices() {
                     return (
                       <div className="flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/80 tracking-tight whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-warning-50 text-warning-fg-700 border border-warning-200/80 tracking-tight whitespace-nowrap"
                           title="No stage marked — please build the automation first"
                         >
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-warning-500 animate-pulse" />
                           Please build the automation first
                         </span>
                       </div>
@@ -665,7 +665,7 @@ export default function Invoices() {
                 header: "Amount",
                 align: "right",
                 render: (inv) => (
-                  <span className="font-semibold text-xs text-slate-900 font-mono tabular-nums">
+                  <span className="font-semibold text-xs text-fg font-mono tabular-nums">
                     {money(currentRegion(), inv.total)}
                   </span>
                 ),
@@ -677,7 +677,7 @@ export default function Invoices() {
                 render: (inv) => {
                   const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
                   return (
-                    <span className="font-semibold text-xs text-slate-700 font-mono tabular-nums">
+                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
                       {money(currentRegion(), whoPays(inv, invClaims).patient)}
                     </span>
                   );
@@ -690,7 +690,7 @@ export default function Invoices() {
                 render: (inv) => {
                   const invClaims = getStoredClaims().filter((c) => c.invoiceId && String(c.invoiceId) === String(inv.id));
                   return (
-                    <span className="font-semibold text-xs text-slate-700 font-mono tabular-nums">
+                    <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
                       {money(currentRegion(), whoPays(inv, invClaims).insurance)}
                     </span>
                   );
@@ -701,7 +701,7 @@ export default function Invoices() {
                 header: "Balance",
                 align: "right",
                 render: (inv) => (
-                  <span className="font-semibold text-xs text-slate-700 font-mono tabular-nums">
+                  <span className="font-semibold text-xs text-fg-secondary font-mono tabular-nums">
                     {money(currentRegion(), inv.status === "paid" || inv.status === "void" ? 0 : Math.max(0, inv.total - (inv.amountPaid || 0)))}
                   </span>
                 ),
@@ -724,7 +724,7 @@ export default function Invoices() {
                 header: "Payment Mode",
                 align: "left",
                 render: (inv) => (
-                  <span className="text-xs font-medium text-slate-700" data-testid={`inv-payment-mode-${inv.id}`}>
+                  <span className="text-xs font-medium text-fg-secondary" data-testid={`inv-payment-mode-${inv.id}`}>
                     {displayInvoicePaymentMode(inv, getPaymentsByInvoice(inv.id), currentRegion())}
                   </span>
                 ),
@@ -735,7 +735,7 @@ export default function Invoices() {
                 align: "left",
                 defaultVisible: false,
                 render: (inv) => (
-                  <span className="text-[11px] text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-[11px] text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {inv.createdAt.replace("T", " ").substring(0, 16)}
                   </span>
                 ),
@@ -759,7 +759,7 @@ export default function Invoices() {
                 header: "Responsible",
                 align: "left",
                 render: (inv) => (
-                  <span className="text-xs font-medium text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-xs font-medium text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {inv.createdBy === "system" ? "Automated Flow" : inv.createdBy}
                   </span>
                 ),
@@ -769,7 +769,7 @@ export default function Invoices() {
             const invoiceRowActions: TableRowAction<ClientInvoice>[] = [
               {
                 label: "Add Payment",
-                icon: <CreditCard className="w-3.5 h-3.5 text-emerald-600" />,
+                icon: <CreditCard className="w-3.5 h-3.5 text-success-fg-600" />,
                 onClick: (inv) => {
                   if (inv.status !== "paid" && inv.status !== "void") {
                     setPaymentModalInvoice(inv);
@@ -813,8 +813,8 @@ export default function Invoices() {
 
         {viewMode === "unlinked" && (
           <div className="mb-2 flex items-center gap-3">
-            <button type="button" onClick={() => setViewMode("list")} data-testid="unlinked-back" className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">&larr; Invoices</button>
-            <span className="text-sm font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>Unlinked payments</span>
+            <button type="button" onClick={() => setViewMode("list")} data-testid="unlinked-back" className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer">&larr; Invoices</button>
+            <span className="text-sm font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>Unlinked payments</span>
           </div>
         )}
         {viewMode === "unlinked" && (
@@ -832,7 +832,7 @@ export default function Invoices() {
                   kanbanScrollRef.current.scrollBy({ left: -320, behavior: "smooth" });
                 }
               }}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-9 h-20 bg-white/95 hover:bg-white shadow-xl border border-slate-200 rounded-r-full flex items-center justify-center text-slate-700 transition-all opacity-80 hover:opacity-100 hover:scale-105"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-30 w-9 h-20 bg-surface/95 hover:bg-surface shadow-xl border border-line rounded-r-full flex items-center justify-center text-fg-secondary transition-all opacity-80 hover:opacity-100 hover:scale-105"
               title="Scroll Left"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -846,7 +846,7 @@ export default function Invoices() {
                   kanbanScrollRef.current.scrollBy({ left: 320, behavior: "smooth" });
                 }
               }}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-9 h-20 bg-white/95 hover:bg-white shadow-xl border border-slate-200 rounded-l-full flex items-center justify-center text-slate-700 transition-all opacity-80 hover:opacity-100 hover:scale-105"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-30 w-9 h-20 bg-surface/95 hover:bg-surface shadow-xl border border-line rounded-l-full flex items-center justify-center text-fg-secondary transition-all opacity-80 hover:opacity-100 hover:scale-105"
               title="Scroll Right"
             >
               <ChevronRight className="w-5 h-5" />
@@ -953,17 +953,17 @@ export default function Invoices() {
                     {/* Column Header (Matching Deals.tsx line 2566) */}
                     <div className="px-3 py-3" style={{ backgroundColor: col.headerBg }}>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-white font-bold" style={{ fontSize: "14px", fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-fg-on-emphasis font-bold" style={{ fontSize: "14px", fontFamily: "Outfit, sans-serif" }}>
                           {col.title}
                         </span>
                         <div
                           className="px-2 py-0.5 rounded-full text-xs font-semibold"
-                          style={{ backgroundColor: "#06B6D4", color: "#FFFFFF", minWidth: "20px", textAlign: "center" }}
+                          style={{ backgroundColor: "var(--accent-cyan-500-alt)", color: "var(--fg-on-emphasis)", minWidth: "20px", textAlign: "center" }}
                         >
                           {columnInvoices.length}
                         </div>
                       </div>
-                      <div style={{ fontSize: "10px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>
+                      <div style={{ fontSize: "10px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>
                         Subtotal: {money(currentRegion(), columnTotal)}
                       </div>
                     </div>
@@ -971,7 +971,7 @@ export default function Invoices() {
                     {/* Column Card Container (Matching Deals.tsx line 2584) */}
                     <div
                       className="p-3 flex-1"
-                      style={{ maxHeight: "560px", overflowY: "auto", backgroundColor: "#F8FAFC" }}
+                      style={{ maxHeight: "560px", overflowY: "auto", backgroundColor: "var(--surface-subtle)" }}
                     >
                       <div className="space-y-3">
                         {columnInvoices.map((inv) => {
@@ -984,7 +984,7 @@ export default function Invoices() {
                               draggable
                               onDragStart={() => setDraggedInvoiceId(inv.id)}
                               onDragEnd={() => setDraggedInvoiceId(null)}
-                              className="bg-white rounded-lg cursor-move transition-all group hover:shadow-md"
+                              className="bg-surface rounded-lg cursor-move transition-all group hover:shadow-md"
                               style={{
                                 boxShadow: draggedInvoiceId === inv.id
                                   ? "0 8px 24px rgba(0,0,0,0.15)"
@@ -1009,8 +1009,8 @@ export default function Invoices() {
                                       e.stopPropagation();
                                       setOpenCardMenuId(isCardMenuOpen ? null : inv.id);
                                     }}
-                                    className="p-0.5 rounded hover:bg-gray-100 transition-colors opacity-0 group-hover:opacity-100"
-                                    style={{ color: "#94A3B8" }}
+                                    className="p-0.5 rounded hover:bg-surface-muted-alt transition-colors opacity-0 group-hover:opacity-100"
+                                    style={{ color: "var(--fg-subtle-alt4)" }}
                                   >
                                     <MoreVertical className="w-3.5 h-3.5" />
                                   </button>
@@ -1018,15 +1018,15 @@ export default function Invoices() {
                                     <>
                                       <div className="fixed inset-0 z-40" onClick={() => setOpenCardMenuId(null)} />
                                       <div
-                                        className="absolute right-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1"
+                                        className="absolute right-0 bg-surface border border-line-alt rounded-lg shadow-lg z-50 py-1"
                                         style={{ top: "20px", minWidth: "130px" }}
                                         onClick={(e) => e.stopPropagation()}
                                       >
                                         <button
                                           onClick={() => handleOpenDocument(inv)}
-                                          className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                                          className="w-full text-left px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle flex items-center gap-2 transition-colors"
                                         >
-                                          <Eye className="w-3.5 h-3.5 text-gray-400" />
+                                          <Eye className="w-3.5 h-3.5 text-fg-subtle-alt" />
                                           View
                                         </button>
                                         {inv.status !== "paid" && inv.status !== "void" && (
@@ -1036,24 +1036,24 @@ export default function Invoices() {
                                                setPaymentModalInvoice(inv);
                                                setIsRecordPaymentOpen(true);
                                              }}
-                                             className="w-full text-left px-3 py-1.5 text-xs text-emerald-700 font-bold hover:bg-emerald-50 flex items-center gap-2 transition-colors border-b border-gray-100"
+                                             className="w-full text-left px-3 py-1.5 text-xs text-success-fg-700 font-bold hover:bg-success-50 flex items-center gap-2 transition-colors border-b border-line-subtle-alt"
                                            >
-                                             <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                                             <CreditCard className="w-3.5 h-3.5 text-success-fg-600" />
                                              Add Payment
                                            </button>
                                          )}
                                         {!isEditDisabled && (
                                           <button
                                             onClick={() => handleEditInvoice(inv)}
-                                            className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 transition-colors"
+                                            className="w-full text-left px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle flex items-center gap-2 transition-colors"
                                           >
-                                            <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                                            <Pencil className="w-3.5 h-3.5 text-fg-subtle-alt" />
                                             Edit
                                           </button>
                                         )}
                                         <button
                                           onClick={() => handleDeleteInvoice(inv)}
-                                          className="w-full text-left px-3 py-1.5 text-xs text-red-500 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                                          className="w-full text-left px-3 py-1.5 text-xs text-danger-fg-500 hover:bg-danger-50 flex items-center gap-2 transition-colors"
                                         >
                                           <Trash2 className="w-3.5 h-3.5" />
                                           Delete
@@ -1066,29 +1066,29 @@ export default function Invoices() {
 
                               {/* Row 2: Amount (Matching Deals.tsx metrics row) */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>Amount</span>
-                                <span style={{ fontSize: "12px", color: "#0F172A", fontFamily: "Outfit, sans-serif", fontWeight: 700 }}>
+                                <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Amount</span>
+                                <span style={{ fontSize: "12px", color: "var(--fg)", fontFamily: "Outfit, sans-serif", fontWeight: 700 }}>
                                   {money(currentRegion(), inv.total)}
                                 </span>
                               </div>
 
                               {/* Row 3: Status badge (Matching Deals.tsx line 2671) */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>Status</span>
+                                <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Status</span>
                                 {getStatusBadge(inv.status)}
                               </div>
 
                               {/* Row 4: Due date (Matching Deals.tsx line 2690) */}
                               <div className="flex items-center gap-1.5 mb-1.5">
-                                <span style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>Due Date</span>
+                                <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Due Date</span>
                                 <span style={{ fontSize: "11px", color: inv.status === "overdue" ? "#DC2626" : "#1C2B4A", fontFamily: "Outfit, sans-serif", fontWeight: inv.status === "overdue" ? 700 : 400 }}>
                                   {inv.dueDate}
                                 </span>
                               </div>
 
                               {/* Row 5: Stage Progress Bar */}
-                              <div className="flex items-center gap-1.5 mb-2 pt-1 border-t border-slate-100">
-                                <span style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>Stage</span>
+                              <div className="flex items-center gap-1.5 mb-2 pt-1 border-t border-line-subtle">
+                                <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Stage</span>
                                 <InvoiceProgressBar
                                   status={inv.status}
                                   currentStageId={inv.currentStageId}
@@ -1104,8 +1104,8 @@ export default function Invoices() {
                                 className="flex items-center justify-between pt-2"
                                 style={{ borderTop: "1px solid #F1F5F9" }}
                               >
-                                <span style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>Responsible</span>
-                                <span style={{ fontSize: "11px", color: "#64748B", fontFamily: "Outfit, sans-serif", fontWeight: 500 }}>
+                                <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Responsible</span>
+                                <span style={{ fontSize: "11px", color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif", fontWeight: 500 }}>
                                   {inv.createdBy === "system" ? "Automated Flow" : inv.createdBy}
                                 </span>
                               </div>
@@ -1114,7 +1114,7 @@ export default function Invoices() {
                         })}
 
                         {columnInvoices.length === 0 && (
-                          <div className="text-center py-10 border border-dashed border-slate-200 rounded-lg text-xs text-slate-400">
+                          <div className="text-center py-10 border border-dashed border-line rounded-lg text-xs text-fg-subtle">
                             No invoices
                           </div>
                         )}

@@ -81,21 +81,21 @@ export default function ClaimPaymentsTab({
 
   return (
     <div className="space-y-5 p-6" data-testid="claim-payments">
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white px-5 py-4 shadow-xs">
+      <div className="rounded-2xl border border-line bg-surface px-5 py-4 shadow-xs">
         <div className="grid grid-cols-5 gap-4">
           {summary.map(([l, v]) => (
             <div key={l}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">{l}</p>
-              <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-900">{money(v)}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">{l}</p>
+              <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-fg">{money(v)}</p>
             </div>
           ))}
         </div>
       </div>
 
       {offer && !alreadyPaid && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">
+        <div className="flex items-center justify-between rounded-xl border border-success-200 bg-success-50 px-4 py-3 text-xs font-semibold text-success-fg-800">
           <span>Payments cover the approved amount</span>
-          <button type="button" onClick={() => { onMoveToPaid(); setOffer(false); }} data-testid="move-to-paid" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 cursor-pointer">Move to Payment received</button>
+          <button type="button" onClick={() => { onMoveToPaid(); setOffer(false); }} data-testid="move-to-paid" className="rounded-lg bg-success-600 px-3 py-1.5 text-fg-on-emphasis hover:bg-success-700 cursor-pointer">Move to Payment received</button>
         </div>
       )}
 
@@ -103,17 +103,17 @@ export default function ClaimPaymentsTab({
 
       {!readOnly && (
         <div className="flex gap-2">
-          <button type="button" onClick={() => setModal(true)} data-testid="add-payment" className="h-8 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">Add payment</button>
+          <button type="button" onClick={() => setModal(true)} data-testid="add-payment" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer">Add payment</button>
           {canFetch && (
-            <button type="button" onClick={fetchAdvice} disabled={busy} data-testid="fetch-advice" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer">
-              <Zap className="h-3.5 w-3.5 text-amber-500" /> {busy ? "Fetching…" : "Fetch payment advice · 5"}
+            <button type="button" onClick={fetchAdvice} disabled={busy} data-testid="fetch-advice" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:opacity-50 cursor-pointer">
+              <Zap className="h-3.5 w-3.5 text-warning-fg-500" /> {busy ? "Fetching…" : "Fetch payment advice · 5"}
             </button>
           )}
         </div>
       )}
 
       {form && (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs" data-testid="payment-form">
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-xs" data-testid="payment-form">
           <Grid>
             <TextField label="Date" type="date" value={form.date} onCommit={(v) => set({ date: v })} />
             <TextField label="Received" money value={form.amount} onCommit={(v) => set({ amount: v })} />
@@ -125,15 +125,15 @@ export default function ClaimPaymentsTab({
             <TextField label="Bank" value={form.bank} onCommit={(v) => set({ bank: v })} />
           </Grid>
           <div className="mt-4 flex justify-end gap-3">
-            <button type="button" onClick={() => setForm(null)} className="text-xs font-semibold text-slate-500 hover:text-slate-700 cursor-pointer">Cancel</button>
-            <button type="button" onClick={save} disabled={!(Number(form.amount) > 0)} data-testid="save-payment" className="h-8 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40 cursor-pointer">Save payment</button>
+            <button type="button" onClick={() => setForm(null)} className="text-xs font-semibold text-fg-muted hover:text-fg-secondary cursor-pointer">Cancel</button>
+            <button type="button" onClick={save} disabled={!(Number(form.amount) > 0)} data-testid="save-payment" className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 disabled:opacity-40 cursor-pointer">Save payment</button>
           </div>
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-line-alt/90 bg-surface shadow-xs">
         <table className="w-full border-collapse text-xs">
-          <thead className="bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white">
+          <thead className="bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis">
             <tr className="text-left uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               {["Date", "Reference", "Received", "TDS", "Deductions", "Method", "Bank", ""].map((h, i) => (
                 <th key={h} className={`px-3.5 py-2 font-semibold whitespace-nowrap ${i >= 2 && i <= 4 ? "text-right" : ""}`}>{h}</th>
@@ -142,9 +142,9 @@ export default function ClaimPaymentsTab({
           </thead>
           <tbody>
             {payments.length === 0 ? (
-              <tr><td colSpan={8} className="px-3.5 py-6 text-center text-slate-400">No payments</td></tr>
+              <tr><td colSpan={8} className="px-3.5 py-6 text-center text-fg-subtle">No payments</td></tr>
             ) : payments.map((p) => (
-              <tr key={p.id} className="h-[32px] border-b border-border/60 hover:bg-[#F1F5F9]" data-testid="payment-row">
+              <tr key={p.id} className="h-[32px] border-b border-border/60 hover:bg-surface-muted" data-testid="payment-row">
                 <td className="px-3.5 py-1 whitespace-nowrap">{fmtDate(p.paymentDate)}</td>
                 <td className="px-3.5 py-1 font-mono">{p.utr || p.receiptNumber || "-"}</td>
                 <td className="px-3.5 py-1 text-right font-mono tabular-nums">{money(p.amount)}</td>

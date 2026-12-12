@@ -8,7 +8,7 @@ import {
 import { findInsurer } from "../../../lib/insurerDirectory";
 
 const dl = (href: string, name: string) => { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); };
-const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer disabled:opacity-50";
+const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer disabled:opacity-50";
 
 /** Claim form templates for this claim: generate, preview, download, mail, upload the signed copy. */
 export default function ClaimFormDocs({ claim, readOnly }: { claim: Claim; readOnly?: boolean }) {
@@ -47,15 +47,15 @@ export default function ClaimFormDocs({ claim, readOnly }: { claim: Claim; readO
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5" data-testid="claim-form-docs">
-      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#475569]">Form templates</p>
+    <div className="rounded-2xl border border-line bg-surface p-5" data-testid="claim-form-docs">
+      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2">Form templates</p>
       {formsForClaim(claim).map((kind) => {
         const rec = forms.find((f) => f.kind === kind);
         return (
-          <div key={kind} className="flex flex-wrap items-center gap-2 border-t border-slate-100 py-3 first:border-t-0 first:pt-0" data-testid={`form-${kind}`}>
-            <FileText className="h-4 w-4 text-slate-400" />
-            <span className="mr-auto text-sm font-semibold text-slate-900">{CLAIM_FORMS[kind].label}</span>
-            {rec?.signed && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Signed copy</span>}
+          <div key={kind} className="flex flex-wrap items-center gap-2 border-t border-line-subtle py-3 first:border-t-0 first:pt-0" data-testid={`form-${kind}`}>
+            <FileText className="h-4 w-4 text-fg-subtle" />
+            <span className="mr-auto text-sm font-semibold text-fg">{CLAIM_FORMS[kind].label}</span>
+            {rec?.signed && <span className="rounded-full border border-success-200 bg-success-50 px-2 py-0.5 text-[11px] font-bold text-success-fg-700">Signed copy</span>}
             <button type="button" className={btn} disabled={readOnly} onClick={() => generate(kind)} data-testid={`generate-${kind}`}>{kind === "insurer" ? (rec ? "Refresh" : "Add to claim") : rec ? "Regenerate" : "Generate"}</button>
             {rec && (
               <>
@@ -74,25 +74,25 @@ export default function ClaimFormDocs({ claim, readOnly }: { claim: Claim; readO
       })}
 
       {ask && (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/40" data-testid="missing-warning">
-          <div className="w-[440px] rounded-2xl bg-white p-5 shadow-2xl">
-            <h2 className="flex items-center gap-2 text-[15px] font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}><TriangleAlert className="h-4 w-4 text-amber-500" />These fields will stay blank</h2>
-            <ul className="mt-3 max-h-60 list-disc space-y-1 overflow-y-auto pl-5 text-xs text-slate-700">{ask.missing.map((m) => <li key={m}>{m}</li>)}</ul>
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-scrim/40" data-testid="missing-warning">
+          <div className="w-[440px] rounded-2xl bg-surface p-5 shadow-2xl">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}><TriangleAlert className="h-4 w-4 text-warning-fg-500" />These fields will stay blank</h2>
+            <ul className="mt-3 max-h-60 list-disc space-y-1 overflow-y-auto pl-5 text-xs text-fg-secondary">{ask.missing.map((m) => <li key={m}>{m}</li>)}</ul>
             <div className="mt-5 flex justify-end gap-2.5">
               <button type="button" className={btn} onClick={() => setAsk(null)}>Cancel</button>
-              <button type="button" className="h-8 cursor-pointer rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white" data-testid="generate-anyway" onClick={() => run(ask.kind)}>Generate anyway</button>
+              <button type="button" className="h-8 cursor-pointer rounded-lg bg-primary-600 px-4 text-xs font-semibold text-fg-on-emphasis" data-testid="generate-anyway" onClick={() => run(ask.kind)}>Generate anyway</button>
             </div>
           </div>
         </div>
       )}
 
       {preview && (
-        <div className="fixed inset-0 z-[1100] flex justify-end bg-black/40">
-          <div className="relative flex h-full flex-col bg-white shadow-2xl" style={{ width: "68vw", minWidth: 780, maxWidth: 1150 }}>
-            <button type="button" aria-label="Close preview" onClick={() => setPreview(null)} className="absolute top-4 -left-10 flex h-10 w-10 items-center justify-center rounded-l-full bg-[#1E293B] text-white cursor-pointer"><X className="h-4 w-4" /></button>
-            <div className="flex items-center justify-between bg-[#FCFCFD] px-7 py-4"><h1 className="text-[17px] font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>{CLAIM_FORMS[preview.kind].label}</h1>
+        <div className="fixed inset-0 z-[1100] flex justify-end bg-scrim/40">
+          <div className="relative flex h-full flex-col bg-surface shadow-2xl" style={{ width: "68vw", minWidth: 780, maxWidth: 1150 }}>
+            <button type="button" aria-label="Close preview" onClick={() => setPreview(null)} className="absolute top-4 -left-10 flex h-10 w-10 items-center justify-center rounded-l-full bg-emphasis-soft-alt3 text-fg-on-emphasis cursor-pointer"><X className="h-4 w-4" /></button>
+            <div className="flex items-center justify-between bg-surface-subtle-alt px-7 py-4"><h1 className="text-[17px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{CLAIM_FORMS[preview.kind].label}</h1>
               <button type="button" className={btn} onClick={() => dl(preview.pdf, preview.fileName)}><Download className="h-3.5 w-3.5" />Download</button></div>
-            <iframe title="Form preview" src={preview.pdf} className="min-h-0 flex-1 border-0 bg-[#F8FAFC]" />
+            <iframe title="Form preview" src={preview.pdf} className="min-h-0 flex-1 border-0 bg-surface-subtle" />
           </div>
         </div>
       )}

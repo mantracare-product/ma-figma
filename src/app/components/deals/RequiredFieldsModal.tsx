@@ -300,9 +300,9 @@ export function RequiredFieldsModal({
                           handleFieldChange(mf.key, { id: `doc-${Date.now()}`, name: f.name, mime: f.type, size: f.size, dataUrl: String(reader.result), at: Date.now() });
                         reader.readAsDataURL(f);
                       }}
-                      className={`w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 ${hasError ? "text-red-600" : "text-slate-600"}`}
+                      className={`w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-surface-muted file:px-3 file:py-2 file:text-xs file:font-semibold file:text-fg-secondary hover:file:bg-surface-strong ${hasError ? "text-danger-fg-600" : "text-fg-tertiary"}`}
                     />
-                    {val && typeof val === "object" && <p className="text-[11px] text-slate-500">{val.name}</p>}
+                    {val && typeof val === "object" && <p className="text-[11px] text-fg-muted">{val.name}</p>}
                   </div>
                 ) : inputType === "tel" ? (
                   <input

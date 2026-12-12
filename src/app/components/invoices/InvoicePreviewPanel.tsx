@@ -8,7 +8,7 @@ import { resolvePlaceholderValue } from "../profile/GenerateDocumentDrawer";
 import GenerateDocumentDrawer from "../profile/GenerateDocumentDrawer";
 import { saveClientDocument } from "../../../lib/clientDocumentsStore";
 
-const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer";
+const btn = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-fg-soft hover:bg-surface-subtle cursor-pointer";
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
 
 /** The invoice as a document, drawn from the invoice itself, so it changes when items or billing change. */
@@ -47,10 +47,10 @@ export default function InvoicePreviewPanel({ invoice }: { invoice: ClientInvoic
   };
 
   return (
-    <aside className="flex w-full flex-col rounded-xl border border-slate-200 bg-white shadow-xs lg:sticky lg:top-6 lg:w-[430px] lg:shrink-0" data-testid="invoice-preview-panel">
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
+    <aside className="flex w-full flex-col rounded-xl border border-line bg-surface shadow-xs lg:sticky lg:top-6 lg:w-[430px] lg:shrink-0" data-testid="invoice-preview-panel">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line-subtle p-3">
         <select value={tplId} onChange={(e) => setTplId(e.target.value)} aria-label="Templates" data-testid="preview-templates"
-          className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-800 outline-none">
+          className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-fg-soft outline-none">
           <option value="">Templates: Standard invoice</option>
           {invoiceTemplates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
@@ -61,7 +61,7 @@ export default function InvoicePreviewPanel({ invoice }: { invoice: ClientInvoic
           <button type="button" className={btn} onClick={download} data-testid="preview-download"><Download className="h-3.5 w-3.5" />Download</button>
         </div>
       </div>
-      <iframe ref={frame} title="Invoice preview" srcDoc={html} data-testid="invoice-preview-frame" className="h-[min(640px,calc(100vh-300px))] w-full rounded-b-xl border-0 bg-white" />
+      <iframe ref={frame} title="Invoice preview" srcDoc={html} data-testid="invoice-preview-frame" className="h-[min(640px,calc(100vh-300px))] w-full rounded-b-xl border-0 bg-surface" />
       {gen && (
         <GenerateDocumentDrawer
           isOpen={gen}

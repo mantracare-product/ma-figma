@@ -14,20 +14,20 @@ export function ClaimCard({
 }) {
   return (
     <div
-      className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs"
+      className="rounded-2xl border border-line bg-surface p-5 shadow-xs"
       data-testid={`card-${id}`}
       onDragOver={drag ? (e) => { e.preventDefault(); drag.onOver(); } : undefined}
       onDrop={drag ? (e) => { e.preventDefault(); drag.onDrop(); } : undefined}
     >
       <div className={`flex items-center justify-between ${collapsed ? "" : "mb-4"}`}>
         <div className="flex items-center gap-2">
-          <span draggable={!!drag} onDragStart={drag ? (e) => { e.dataTransfer.effectAllowed = "move"; drag.onStart(); } : undefined} className="cursor-grab"><GripVertical className="h-3.5 w-3.5 text-slate-300" /></span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h3>
+          <span draggable={!!drag} onDragStart={drag ? (e) => { e.dataTransfer.effectAllowed = "move"; drag.onStart(); } : undefined} className="cursor-grab"><GripVertical className="h-3.5 w-3.5 text-fg-faint" /></span>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h3>
         </div>
         <div className="flex items-center gap-2">
           {right}
           {onToggle && (
-            <button type="button" onClick={onToggle} aria-label={collapsed ? "Expand" : "Collapse"} className="text-slate-400 hover:text-slate-700 cursor-pointer">
+            <button type="button" onClick={onToggle} aria-label={collapsed ? "Expand" : "Collapse"} className="text-fg-subtle hover:text-fg-secondary cursor-pointer">
               <ChevronDown className={`h-4 w-4 transition-transform ${collapsed ? "-rotate-90" : ""}`} />
             </button>
           )}
@@ -38,9 +38,9 @@ export function ClaimCard({
   );
 }
 
-const label = "mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#475569]";
-const box = "relative flex items-center rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 transition-all hover:border-[#CBD5E1] focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10";
-const input = "min-w-0 flex-1 border-none bg-transparent text-xs font-medium text-[#1E293B] outline-none disabled:cursor-not-allowed disabled:text-slate-500";
+const label = "mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-fg-tertiary-alt2";
+const box = "relative flex items-center rounded-xl border border-line bg-surface px-3.5 py-2 transition-all hover:border-line-strong focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/10";
+const input = "min-w-0 flex-1 border-none bg-transparent text-xs font-medium text-fg-soft-alt outline-none disabled:cursor-not-allowed disabled:text-fg-muted";
 
 export const Grid = ({ children, cols = 2 }: { children: React.ReactNode; cols?: 1 | 2 | 3 }) => (
   <div className={`grid gap-x-4 gap-y-3.5 ${cols === 3 ? "grid-cols-3" : cols === 2 ? "grid-cols-2" : "grid-cols-1"}`}>{children}</div>
@@ -136,12 +136,12 @@ export function FileField({ label: l, value, onCommit, disabled, kind, span }: {
         <input ref={ref} type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden" disabled={disabled} aria-label={l} onChange={(e) => pick(e.target.files?.[0])} />
         {value ? (
           <>
-            <Paperclip className="mr-2 h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#1E293B]">{value.name}</span>
-            {!disabled && <button type="button" aria-label="Remove file" onClick={() => onCommit(undefined)} className="text-slate-400 hover:text-red-500 cursor-pointer"><X className="h-3.5 w-3.5" /></button>}
+            <Paperclip className="mr-2 h-3.5 w-3.5 shrink-0 text-fg-subtle" />
+            <span className="min-w-0 flex-1 truncate text-xs font-medium text-fg-soft-alt">{value.name}</span>
+            {!disabled && <button type="button" aria-label="Remove file" onClick={() => onCommit(undefined)} className="text-fg-subtle hover:text-danger-fg-500 cursor-pointer"><X className="h-3.5 w-3.5" /></button>}
           </>
         ) : (
-          <button type="button" disabled={disabled} onClick={() => ref.current?.click()} className="text-xs font-medium text-slate-500 hover:text-blue-600 disabled:cursor-not-allowed cursor-pointer">Upload file</button>
+          <button type="button" disabled={disabled} onClick={() => ref.current?.click()} className="text-xs font-medium text-fg-muted hover:text-primary-fg-600 disabled:cursor-not-allowed cursor-pointer">Upload file</button>
         )}
       </div>
     </Field>
@@ -151,7 +151,7 @@ export function FileField({ label: l, value, onCommit, disabled, kind, span }: {
 /** Subtle grey text button, per DESIGN.md 5.1. */
 export const AddLink = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
   <div className="mt-3 flex justify-end">
-    <button type="button" onClick={onClick} disabled={disabled} className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline disabled:hidden cursor-pointer transition-colors">
+    <button type="button" onClick={onClick} disabled={disabled} className="flex items-center gap-1 text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline disabled:hidden cursor-pointer transition-colors">
       <Plus className="h-3.5 w-3.5" />
       {children}
     </button>
@@ -165,12 +165,12 @@ export function SegToggle<T extends string>({ label: l, value, options, onPick, 
   return (
     <div data-testid={testId}>
       <label className={label}>{l}</label>
-      <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold" role="tablist" aria-label={l}>
+      <div className="inline-flex rounded-xl border border-line bg-surface-muted p-0.5 text-xs font-semibold" role="tablist" aria-label={l}>
         {options.map((o) => (
           <button
             key={o.value} type="button" role="tab" aria-selected={value === o.value} disabled={!onPick && value !== o.value}
             onClick={() => onPick && onPick(o.value)}
-            className={`rounded-[10px] px-3.5 py-1.5 transition-colors ${onPick ? "cursor-pointer" : "cursor-default"} ${value === o.value ? "bg-[#1E293B] text-white shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+            className={`rounded-[10px] px-3.5 py-1.5 transition-colors ${onPick ? "cursor-pointer" : "cursor-default"} ${value === o.value ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-sm" : "text-fg-muted hover:text-fg-soft"}`}
           >
             {o.label}
           </button>

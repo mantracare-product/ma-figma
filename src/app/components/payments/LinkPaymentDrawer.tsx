@@ -88,39 +88,39 @@ export function LinkPaymentDrawer({ paymentId, onClose }: { paymentId: string; o
       isOpen
       onClose={onClose}
       maxWidth="sm:max-w-[68vw] w-full max-w-[68vw]"
-      title={<h3 className="text-[17px] font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>Link payment</h3>}
-      footer={<div className="flex w-full justify-end"><button type="button" onClick={onClose} className="h-10 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Done</button></div>}
+      title={<h3 className="text-[17px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>Link payment</h3>}
+      footer={<div className="flex w-full justify-end"><button type="button" onClick={onClose} className="h-10 rounded-xl border border-line px-4 text-sm font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer">Done</button></div>}
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-4 py-2" data-testid="link-drawer">
-        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-4">
           {([
             ["Unlinked", fmtMoney(remaining)],
             ["Date", fmtDate(pay.paymentDate)],
             ["Method", pay.method.replace("_", " ")],
             ["Reference", pay.utr || pay.receiptNumber || "None"],
           ] as const).map(([l, v]) => (
-            <div key={l}><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{l}</p><p className="mt-1 text-sm font-semibold capitalize text-slate-900 tabular-nums" data-testid={`link-${l.toLowerCase()}`}>{v}</p></div>
+            <div key={l}><p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">{l}</p><p className="mt-1 text-sm font-semibold capitalize text-fg tabular-nums" data-testid={`link-${l.toLowerCase()}`}>{v}</p></div>
           ))}
         </div>
         {!unlinked ? (
-          <p className="text-sm text-slate-500">This payment is already linked.</p>
+          <p className="text-sm text-fg-muted">This payment is already linked.</p>
         ) : rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">No open invoices or claims for this {pay.clientId ? "client" : "insurer"}.</p>
+          <p className="rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center text-sm text-fg-muted">No open invoices or claims for this {pay.clientId ? "client" : "insurer"}.</p>
         ) : (
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Open bills</p>
-            <ul className="divide-y divide-slate-100">
+          <div className="rounded-2xl border border-line bg-surface p-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Open bills</p>
+            <ul className="divide-y divide-line-subtle">
               {shown.map((r) => (
                 <li key={r.key} className="flex items-center gap-3 py-2" data-testid={`link-row-${r.key}`}>
-                  <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-slate-900">{r.label}</div><div className="text-xs text-slate-500">{r.sub}</div></div>
-                  <span className="w-28 text-right text-xs tabular-nums text-slate-500">Due {fmtMoney(r.due)}</span>
+                  <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-fg">{r.label}</div><div className="text-xs text-fg-muted">{r.sub}</div></div>
+                  <span className="w-28 text-right text-xs tabular-nums text-fg-muted">Due {fmtMoney(r.due)}</span>
                   <input value={amountFor(r)} aria-label={`Amount for ${r.label}`} onChange={(e) => setAmounts((a) => ({ ...a, [r.key]: e.target.value.replace(/[^0-9.]/g, "") }))}
-                    className="h-8 w-24 rounded-lg border border-[#E2E8F0] px-2 text-right text-sm tabular-nums outline-none" />
-                  <button type="button" onClick={() => link(r)} data-testid={`link-btn-${r.key}`} className="h-8 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer">Link {fmtMoney(parseFloat(amountFor(r)) || 0)}</button>
+                    className="h-8 w-24 rounded-lg border border-line px-2 text-right text-sm tabular-nums outline-none" />
+                  <button type="button" onClick={() => link(r)} data-testid={`link-btn-${r.key}`} className="h-8 rounded-lg bg-primary-600 px-3 text-xs font-semibold text-fg-on-emphasis hover:bg-primary-700 cursor-pointer">Link {fmtMoney(parseFloat(amountFor(r)) || 0)}</button>
                 </li>
               ))}
             </ul>
-            {rows.length > 5 && !showAll && <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-xs font-semibold text-blue-600 hover:underline cursor-pointer">Show more ({rows.length - 5})</button>}
+            {rows.length > 5 && !showAll && <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer">Show more ({rows.length - 5})</button>}
           </div>
         )}
       </div>
