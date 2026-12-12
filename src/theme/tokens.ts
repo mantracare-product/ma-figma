@@ -12,7 +12,7 @@
  * only differ from their base token in the Classic light preset; everywhere else they alias it.
  */
 import {
-  SCALE_STEPS, ScaleStep, generateScale, hexToOklch, oklchToHex, mix, bestOn, ensureContrast, contrastHex, hexToRgb, OKLCH,
+  SCALE_STEPS, ScaleStep, generateScale, hexToOklch, oklchToHex, mix, bestOn, ensureContrast, contrastHex, hexToRgb, parseColor, rgbToOklch, OKLCH,
 } from "./color";
 import classicLight from "./generated/classic-light.json";
 
@@ -126,6 +126,8 @@ export interface PresetDefinition {
   exactLight?: TokenMap;
   /** The primary seed is used verbatim as the action fill, with black or white ink (whichever reads). */
   solidPrimary?: boolean;
+  /** Visual comfort: no generated colour of this preset exceeds this OKLCH chroma. */
+  maxChroma?: number;
   /** Frosted-glass material and the "Ambient" background. */
   glass?: boolean;
 }
@@ -419,7 +421,22 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     t.popover = t["surface-overlay"];
     t.sidebar = t["sidebar-bg"];
   }
+  if (preset.maxChroma) capChroma(t, preset.maxChroma, custom);
   return t;
+}
+
+/** Desaturates anything above the cap. Colours derived from a user's own pick are left as chosen. */
+function capChroma(t: TokenMap, max: number, custom?: { primary?: string; secondary?: string }) {
+  for (const [name, value] of Object.entries(t)) {
+    if (custom?.primary && /primary|brand|accent|link|ring|selection|table-row-selected|sidebar-item-active|chart-1$|series-1$/.test(name)) continue;
+    if (custom?.secondary && /secondary|brand-navy|sidebar-item-active|table-header/.test(name)) continue;
+    const c = parseColor(value);
+    if (!c) continue;
+    const lch = rgbToOklch(c.rgb);
+    if (lch.c <= max) continue;
+    const hex = oklchToHex({ ...lch, c: max - 0.002 });
+    t[name] = c.alpha < 1 ? `rgb(${hexToRgb(hex).map((v) => Math.round(v * 255)).join(" ")} / ${c.alpha})` : hex;
+  }
 }
 
 /** Dark-mode component tokens built on the surface ladder: canvas < chrome < cards < nested < overlay. */

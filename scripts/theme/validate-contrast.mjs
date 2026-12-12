@@ -7,7 +7,7 @@
  */
 import { presetModeTokens } from "./resolve";
 import { PRESETS, presetModes } from "../../src/theme/presets";
-import { checkTokens, checkGlass, checkLadder } from "./contrast-lib.mjs";
+import { checkTokens, checkGlass, checkLadder, checkComfort } from "./contrast-lib.mjs";
 import { sidebarTokens } from "../../src/theme/tokens";
 import { effectiveScrim } from "../../src/theme/background";
 
@@ -19,6 +19,8 @@ for (const p of PRESETS) for (const mode of presetModes(p)) {
   const panel = sidebarTokens(p, mode);
   const side = panel ? checkTokens(panel) : { checked: 0, failures: [] };
   const ladder = mode === "dark" ? checkLadder(tokens) : { checked: 0, failures: [] };
+  const comfort = p.maxChroma ? [checkComfort(tokens), ...(panel ? [checkComfort(panel)] : [])] : [];
+  for (const c of comfort) for (const f of c.failures) { failed++; console.log(`    FAIL  ${p.id} ${mode} comfort: ${f.pair} = ${f.ratio}`); }
   const checked = ladder.checked + result.checked + glass.checked + side.checked;
   const failures = [...ladder.failures, ...result.failures, ...glass.failures, ...side.failures.map((f) => ({ ...f, pair: `sidebar: ${f.pair}` }))];
   const legacy = p.id === "classic" && mode === "light";

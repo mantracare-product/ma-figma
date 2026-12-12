@@ -1,4 +1,4 @@
-import { parseColor, composite, contrastRatio, rgbToOklab } from "../../src/theme/color.ts";
+import { parseColor, composite, contrastRatio, rgbToOklab, rgbToOklch } from "../../src/theme/color.ts";
 
 /** [foreground token, background token, minimum]. */
 export const PAIRS = [
@@ -72,6 +72,33 @@ export function checkGlass(t, { imageScrim } = {}) {
       const ratio = contrastRatio(over(t[f], bg), bg);
       if (ratio < 4.5) failures.push({ pair: `${f} on ${name}`, ratio: Math.round(ratio * 100) / 100, min: 4.5 });
     }
+  }
+  return { checked, failures };
+}
+
+/** Tokens that paint areas larger than a button: tints, surfaces, chart and tile fills. */
+export const LARGE_FILL = /^(canvas|surface(-[a-z]+)*|card(-bg)?|input-bg|header-bg|sidebar-bg|table-header-(from|to|strong|navy)|table-row-(hover|selected)|selection|kpi-tile-\d|chart-\d|series-\d|[a-z-]+-bg|[a-z]+(-[a-z]+)*-(50|100|200))$/;
+export const COMFORT = { any: 0.2, largeFill: 0.16 };
+/** Least OKLCH hue distance (degrees) between the action colour and the success status. */
+export const STATUS_HUE_GAP = 25;
+
+/** Visual comfort (Volt): no token above 0.20 chroma, large fills at most 0.16, success unlike primary. */
+export function checkComfort(t) {
+  const failures = [];
+  let checked = 0;
+  const lch = (v) => { const c = parseColor(v ?? ""); return c && rgbToOklch(c.rgb); };
+  for (const [name, value] of Object.entries(t)) {
+    const c = lch(value);
+    if (!c) continue;
+    checked++;
+    const max = LARGE_FILL.test(name) ? COMFORT.largeFill : COMFORT.any;
+    if (c.c > max) failures.push({ pair: `${name} chroma`, ratio: Math.round(c.c * 1000) / 1000, max });
+  }
+  const [a, b] = [lch(t.primary), lch(t["success-solid"])];
+  if (a && b) {
+    checked++;
+    const gap = Math.abs(((a.h - b.h + 540) % 360) - 180);
+    if (gap < STATUS_HUE_GAP) failures.push({ pair: "success-solid hue vs primary", ratio: Math.round(gap), min: STATUS_HUE_GAP });
   }
   return { checked, failures };
 }

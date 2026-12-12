@@ -23,6 +23,10 @@ html[data-preset="volt"]:not([data-theme="dark"]) :is(button, a):is(.bg-primary-
   box-shadow: inset 0 0 0 1px var(--primary-border);
 }
 
+html[data-preset="volt"]:not([data-theme="dark"]) [data-theme-card][aria-checked="true"] { --tw-ring-color: var(--primary-border); }
+/* Volt is flat: no lime glow from coloured shadow utilities. */
+html[data-preset="volt"] [class*="shadow-primary"] { --tw-shadow-color: rgb(0 0 0 / 0.08) !important; }
+
 /* ── Orchid: floating cards with violet-tinted shadows ── */
 html[data-preset="orchid"] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not([class*="ring-"]) { box-shadow: var(--shadow-md); }
 
