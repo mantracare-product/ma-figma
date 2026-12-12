@@ -618,10 +618,10 @@ export default function AdminAnalyticsCalls() {
                       }
                     }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
                     <XAxis
                       dataKey="orgName"
-                      tick={{ fontSize: 11, fill: "#64748B" }}
+                      tick={{ fontSize: 11, fill: "var(--neutral-solid-alt2)" }}
                       interval={0}
                       angle={-20}
                       textAnchor="end"
@@ -631,7 +631,7 @@ export default function AdminAnalyticsCalls() {
                       }
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: "#64748B" }}
+                      tick={{ fontSize: 11, fill: "var(--neutral-solid-alt2)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -678,7 +678,7 @@ export default function AdminAnalyticsCalls() {
                     <Bar
                       dataKey="inbound"
                       name="Inbound"
-                      fill="#2563EB"
+                      fill="var(--primary-600-alt)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={36}
                       cursor="pointer"
@@ -686,7 +686,7 @@ export default function AdminAnalyticsCalls() {
                     <Bar
                       dataKey="outbound"
                       name="Outbound"
-                      fill="#8B5CF6"
+                      fill="var(--accent-violet-500-alt)"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={36}
                       cursor="pointer"
@@ -864,23 +864,23 @@ export default function AdminAnalyticsCalls() {
                 >
                   <defs>
                     <linearGradient id="inboundGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--primary-fg-600-alt)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--primary-fg-600-alt)" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="outboundGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="var(--accent-violet-fg-500-alt)" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="var(--accent-violet-fg-500-alt)" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--surface-muted)" />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fill: "#64748B" }}
+                    tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: "#64748B" }}
+                    tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -927,7 +927,7 @@ export default function AdminAnalyticsCalls() {
                     type="monotone"
                     dataKey="inbound"
                     name="Inbound"
-                    stroke="#2563EB"
+                    stroke="var(--primary-600-alt)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#inboundGrad)"
@@ -936,7 +936,7 @@ export default function AdminAnalyticsCalls() {
                     type="monotone"
                     dataKey="outbound"
                     name="Outbound"
-                    stroke="#8B5CF6"
+                    stroke="var(--accent-violet-500-alt)"
                     strokeWidth={2}
                     fillOpacity={1}
                     fill="url(#outboundGrad)"

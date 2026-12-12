@@ -1429,7 +1429,7 @@ export default function CustomReportBuilderModal({
                       ) : chartType === "pie" ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
-                            <Tooltip contentStyle={{ backgroundColor: "#0F172A", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
+                            <Tooltip contentStyle={{ backgroundColor: "var(--emphasis)", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
                             <Legend verticalAlign="top" height={36} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
                             <Pie
                               data={previewAggregation.chartData}
@@ -1448,17 +1448,17 @@ export default function CustomReportBuilderModal({
                       ) : chartType === "line" ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsLineChart data={previewAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                             <XAxis
                               dataKey="name"
-                              tick={{ fontSize: 10, fill: "#64748B" }}
-                              label={{ value: xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                              tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
+                              label={{ value: xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                             />
                             <YAxis
-                              tick={{ fontSize: 10, fill: "#64748B" }}
-                              label={{ value: yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                              tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
+                              label={{ value: yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                             />
-                            <Tooltip contentStyle={{ backgroundColor: "#0F172A", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
+                            <Tooltip contentStyle={{ backgroundColor: "var(--emphasis)", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
                             <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
                             {previewAggregation.seriesKeys.map((k, i) => (
                               <Line
@@ -1475,17 +1475,17 @@ export default function CustomReportBuilderModal({
                       ) : (
                         <ResponsiveContainer width="100%" height="100%">
                           <BarChart data={previewAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                             <XAxis
                               dataKey="name"
-                              tick={{ fontSize: 10, fill: "#64748B" }}
-                              label={{ value: xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                              tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
+                              label={{ value: xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                             />
                             <YAxis
-                              tick={{ fontSize: 10, fill: "#64748B" }}
-                              label={{ value: yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                              tick={{ fontSize: 10, fill: "var(--neutral-solid-alt2)" }}
+                              label={{ value: yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                             />
-                            <Tooltip contentStyle={{ backgroundColor: "#0F172A", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
+                            <Tooltip contentStyle={{ backgroundColor: "var(--emphasis)", borderRadius: "8px", border: "none", color: "#fff", fontSize: "11px" }} />
                             <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
                             {previewAggregation.seriesKeys.map((k, i) => (
                               <Bar

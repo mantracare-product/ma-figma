@@ -98,9 +98,9 @@ export default function Transactions({ hideHeader = false }: { hideHeader?: bool
         <h2 className="text-sm font-semibold mb-2">Credit Usage Over Time</h2>
         <ResponsiveContainer width="100%" height={180}>
           <LineChart data={usageData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-            <XAxis dataKey="date" stroke="#6B7280" tick={{ fontSize: 11 }} />
-            <YAxis stroke="#6B7280" tick={{ fontSize: 11 }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-strong-alt)" />
+            <XAxis dataKey="date" stroke="var(--neutral-solid-alt3)" tick={{ fontSize: 11 }} />
+            <YAxis stroke="var(--neutral-solid-alt3)" tick={{ fontSize: 11 }} />
             <ChartTooltip />
             <Line type="monotone" dataKey="credits" stroke="#4F8EF7" strokeWidth={2} />
           </LineChart>

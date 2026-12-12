@@ -60,10 +60,10 @@ interface ReportViewerModalProps {
 }
 
 const CUSTOM_TOOLTIP_STYLE = {
-  backgroundColor: "#0F172A",
+  backgroundColor: "var(--emphasis)",
   borderColor: "#1E293B",
   borderRadius: "12px",
-  color: "#F8FAFC",
+  color: "var(--surface-subtle)",
   fontSize: "12px",
   padding: "10px 14px",
   boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.2)",
@@ -637,17 +637,17 @@ export default function ReportViewerModal({
                     <ResponsiveContainer width="100%" height="100%">
                       {report.chartType === "line" ? (
                         <LineChart data={chartAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                           <XAxis
                             dataKey="name"
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <YAxis
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                           <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
@@ -683,17 +683,17 @@ export default function ReportViewerModal({
                         </RechartsPieChart>
                       ) : (
                         <BarChart data={chartAggregation.chartData} margin={{ top: 10, right: 30, left: 10, bottom: 25 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
                           <XAxis
                             dataKey="name"
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.xAxisLabel, position: "insideBottom", offset: -15, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <YAxis
-                            stroke="#64748B"
+                            stroke="var(--neutral-solid-alt2)"
                             fontSize={11}
-                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "#334155", fontSize: 11, fontWeight: 700 }}
+                            label={{ value: chartAggregation.yAxisLabel, angle: -90, position: "insideLeft", offset: -2, fill: "var(--emphasis-muted-alt4)", fontSize: 11, fontWeight: 700 }}
                           />
                           <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                           <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />

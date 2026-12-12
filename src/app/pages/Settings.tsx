@@ -3834,9 +3834,9 @@ export default function Settings() {
         return (
           <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center shrink-0 shadow-2xs">
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9.5" fill="#1D4ED8" />
+              <circle cx="12" cy="12" r="9.5" fill="var(--primary-700-alt)" />
               <path d="M7 14.5C8.5 12 11 11 13 11C15 11 16.5 12 17.5 13.5C18 12.5 18 11.5 17.5 10.5C16.5 8.5 14 7.5 11.5 8C9 8.5 7.5 10.5 7 12.5V14.5Z" fill="white" />
-              <circle cx="10" cy="11.5" r="1" fill="#1D4ED8" />
+              <circle cx="10" cy="11.5" r="1" fill="var(--primary-700-alt)" />
             </svg>
           </div>
         );
@@ -6785,11 +6785,11 @@ export default function Settings() {
                             ]}
                             margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
                           >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                            <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#6B7280" }} axisLine={{ stroke: "#E5E7EB" }} />
-                            <YAxis tick={{ fontSize: 12, fill: "#6B7280" }} axisLine={{ stroke: "#E5E7EB" }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted-alt)" />
+                            <XAxis dataKey="date" tick={{ fontSize: 12, fill: "var(--neutral-solid-alt3)" }} axisLine={{ stroke: "var(--surface-strong-alt)" }} />
+                            <YAxis tick={{ fontSize: 12, fill: "var(--neutral-solid-alt3)" }} axisLine={{ stroke: "var(--surface-strong-alt)" }} />
                             <ChartTooltip contentStyle={{ backgroundColor: "white", border: "1px solid #E5E7EB", borderRadius: "8px", fontSize: "13px" }} />
-                            <Line type="monotone" dataKey="usage" stroke="#2563EB" strokeWidth={2} dot={{ fill: "#2563EB", r: 4 }} />
+                            <Line type="monotone" dataKey="usage" stroke="var(--primary-600-alt)" strokeWidth={2} dot={{ fill: "var(--primary-600-alt)", r: 4 }} />
                           </LineChart>
                         </ResponsiveContainer>
                       </div>
@@ -6810,11 +6810,11 @@ export default function Settings() {
                                   ]}
                                   cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={2} dataKey="value"
                                 >
-                                  <Cell fill="#111827" />
-                                  <Cell fill="#2563EB" />
-                                  <Cell fill="#3B82F6" />
-                                  <Cell fill="#60A5FA" />
-                                  <Cell fill="#93C5FD" />
+                                  <Cell fill="var(--emphasis-alt)" />
+                                  <Cell fill="var(--primary-600-alt)" />
+                                  <Cell fill="var(--primary-500-alt)" />
+                                  <Cell fill="var(--primary-400-alt)" />
+                                  <Cell fill="var(--primary-300-alt)" />
                                 </Pie>
                                 <ChartTooltip contentStyle={{ backgroundColor: "white", border: "1px solid #E5E7EB", borderRadius: "8px", fontSize: "13px" }} />
                               </PieChart>
@@ -6826,11 +6826,11 @@ export default function Settings() {
                           </div>
                           <div className="space-y-3">
                             {[
-                              { label: "Domestic Call Outbound", color: "#111827" },
-                              { label: "Domestic Call Inbound", color: "#2563EB" },
-                              { label: "International Call Outbound", color: "#3B82F6" },
-                              { label: "International Call Inbound", color: "#60A5FA" },
-                              { label: "Webhook Usage", color: "#93C5FD" },
+                              { label: "Domestic Call Outbound", color: "var(--emphasis-alt)" },
+                              { label: "Domestic Call Inbound", color: "var(--primary-600-alt)" },
+                              { label: "International Call Outbound", color: "var(--primary-500-alt)" },
+                              { label: "International Call Inbound", color: "var(--primary-400-alt)" },
+                              { label: "Webhook Usage", color: "var(--primary-300-alt)" },
                             ].map((item) => (
                               <div key={item.label} className="flex items-center gap-2">
                                 <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />

@@ -87,10 +87,10 @@ import {
 import { toast } from "sonner";
 
 const CUSTOM_TOOLTIP_STYLE = {
-  backgroundColor: "#0F172A",
+  backgroundColor: "var(--emphasis)",
   borderColor: "#1E293B",
   borderRadius: "12px",
-  color: "#F8FAFC",
+  color: "var(--surface-subtle)",
   fontSize: "12px",
 };
 
@@ -269,16 +269,16 @@ function DashboardChartCard({ metric, onRemove }: DashboardChartCardProps) {
             <ResponsiveContainer width="100%" height="100%">
               {isLine ? (
                 <LineChart data={data} margin={{ top: 10, right: 20, left: -10, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#64748B" fontSize={10} />
-                  <YAxis stroke="#64748B" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
+                  <XAxis dataKey="name" stroke="var(--neutral-solid-alt2)" fontSize={10} />
+                  <YAxis stroke="var(--neutral-solid-alt2)" fontSize={11} />
                   <ChartTooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                   <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
                   <Line
                     type="monotone"
                     dataKey="value"
                     name={metric.yAxisLabel || "Value"}
-                    stroke="#1456f0"
+                    stroke="var(--brand)"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />
@@ -303,15 +303,15 @@ function DashboardChartCard({ metric, onRemove }: DashboardChartCardProps) {
                 </PieChart>
               ) : (
                 <BarChart data={data} margin={{ top: 10, right: 20, left: -10, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#64748B" fontSize={10} />
-                  <YAxis stroke="#64748B" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
+                  <XAxis dataKey="name" stroke="var(--neutral-solid-alt2)" fontSize={10} />
+                  <YAxis stroke="var(--neutral-solid-alt2)" fontSize={11} />
                   <ChartTooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                   <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: "11px", fontWeight: 600 }} />
                   <Bar
                     dataKey="value"
                     name={metric.yAxisLabel || "Value"}
-                    fill="#1456f0"
+                    fill="var(--brand)"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>
@@ -446,9 +446,9 @@ function PinnedReportChartCard({
                   data={chartAggregation.chartData}
                   margin={{ top: 10, right: 20, left: -10, bottom: 20 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#64748B" fontSize={10} />
-                  <YAxis stroke="#64748B" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
+                  <XAxis dataKey="name" stroke="var(--neutral-solid-alt2)" fontSize={10} />
+                  <YAxis stroke="var(--neutral-solid-alt2)" fontSize={11} />
                   <ChartTooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                   <Legend
                     verticalAlign="top"
@@ -494,9 +494,9 @@ function PinnedReportChartCard({
                   data={chartAggregation.chartData}
                   margin={{ top: 10, right: 20, left: -10, bottom: 20 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis dataKey="name" stroke="#64748B" fontSize={10} />
-                  <YAxis stroke="#64748B" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" />
+                  <XAxis dataKey="name" stroke="var(--neutral-solid-alt2)" fontSize={10} />
+                  <YAxis stroke="var(--neutral-solid-alt2)" fontSize={11} />
                   <ChartTooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                   <Legend
                     verticalAlign="top"
@@ -534,16 +534,16 @@ function PinnedReportChartCard({
 }
 
 const distributionData = [
-  { id: 1, name: "Skipped", value: 45, color: "#3b82f6" },
-  { id: 2, name: "Scheduled", value: 65, color: "#6366f1" },
-  { id: 3, name: "Triggered", value: 80, color: "#8b5cf6" },
-  { id: 4, name: "Failed", value: 21, color: "#94a3b8" },
-  { id: 5, name: "Queued", value: 35, color: "#a855f7" },
-  { id: 6, name: "Incomplete", value: 40, color: "#10b981" },
-  { id: 7, name: "Busy", value: 38, color: "#2dd4bf" },
-  { id: 8, name: "Completed", value: 179, color: "#2563eb" },
-  { id: 9, name: "Cancelled", value: 25, color: "#60a5fa" },
-  { id: 10, name: "No answer", value: 45, color: "#38bdf8" },
+  { id: 1, name: "Skipped", value: 45, color: "var(--primary-500-alt)" },
+  { id: 2, name: "Scheduled", value: 65, color: "var(--accent-indigo-500-alt)" },
+  { id: 3, name: "Triggered", value: 80, color: "var(--accent-violet-500-alt)" },
+  { id: 4, name: "Failed", value: 21, color: "var(--neutral-solid-muted-alt2)" },
+  { id: 5, name: "Queued", value: 35, color: "var(--accent-purple-500-alt)" },
+  { id: 6, name: "Incomplete", value: 40, color: "var(--success-500-alt)" },
+  { id: 7, name: "Busy", value: 38, color: "var(--accent-teal-400-alt)" },
+  { id: 8, name: "Completed", value: 179, color: "var(--primary-600-alt)" },
+  { id: 9, name: "Cancelled", value: 25, color: "var(--primary-400-alt)" },
+  { id: 10, name: "No answer", value: 45, color: "var(--info-400-alt)" },
 ];
 
 const conversionData = [
@@ -1740,11 +1740,11 @@ export default function Overview() {
                   <div className="h-56 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={conversionData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                        <XAxis dataKey="stage" stroke="#94a3b8" fontSize={10} interval={0} />
-                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--surface-muted)" vertical={false} />
+                        <XAxis dataKey="stage" stroke="var(--neutral-solid-muted-alt2)" fontSize={10} interval={0} />
+                        <YAxis stroke="var(--neutral-solid-muted-alt2)" fontSize={11} />
                         <ChartTooltip />
-                        <Bar dataKey="value" fill="#1456f0" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="value" fill="var(--brand)" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
