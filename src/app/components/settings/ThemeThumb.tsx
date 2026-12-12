@@ -17,7 +17,7 @@ export default function ThemeThumb({ preset, mode, primary, secondary }: { prese
   const edge = `1px solid ${v(glass ? "glass-border" : "line")}`;
   const panel = { background: v(glass ? "glass-bg" : "surface"), border: edge };
   return (
-    <span aria-hidden="true" style={style} className="block aspect-[16/10] w-full overflow-hidden rounded-xl">
+    <span aria-hidden="true" data-allow-offtheme style={style} className="block aspect-[16/10] w-full overflow-hidden rounded-xl">
       <span className="flex h-full w-full flex-col" style={{ background: glass ? `radial-gradient(70% 70% at 0% 0%, ${v("glass-ambient-1")}, transparent 70%), radial-gradient(70% 70% at 100% 100%, ${v("glass-ambient-2")}, transparent 70%), ${v("canvas")}` : v("canvas") }}>
         <span className="flex h-[14%] shrink-0 items-center gap-1.5 px-2" style={{ ...chrome, background: v(glass ? "glass-bg" : "header-bg") }}>
           <span className="h-1.5 w-8 rounded-full" style={{ background: v("fg") }} />

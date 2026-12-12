@@ -48,7 +48,7 @@ function ColorField({ which, label, value, swatches, current }: { which: "primar
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {swatches.map((hex) => (
-          <button key={hex} type="button" aria-label={`Use ${hex}`} aria-pressed={value === hex} onClick={() => { setDraft(null); setColor(which, hex); }}
+          <button key={hex} type="button" data-allow-offtheme aria-label={`Use ${hex}`} aria-pressed={value === hex} onClick={() => { setDraft(null); setColor(which, hex); }}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-line cursor-pointer sm:h-7 sm:w-7" style={{ background: hex }}>
             {value === hex && <Check className="h-3.5 w-3.5 text-fg-on-emphasis" aria-hidden="true" />}
           </button>

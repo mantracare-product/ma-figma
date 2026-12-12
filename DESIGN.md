@@ -309,9 +309,9 @@ Classic light is pinned from `src/theme/generated/classic-light.json`. Names end
 ### 9.5 Presets
 | Preset | Modes | Design intent |
 | :--- | :--- | :--- |
-| Crystal | Light, Dark | Monochrome frosted glass over a soft ambient light |
 | MantraAssist Classic (default) | Light, Dark | The product's original clinical control-room look |
 | Slate | Light, Dark | Quiet cool greys and hairline borders |
+| Crystal | Light, Dark | Monochrome frosted glass over a soft ambient light |
 | Mint | Light, Dark | Crisp white with a green-teal primary |
 | Ember | Light, Dark | Warm neutrals with a saffron accent |
 | Midnight | Dark only | OLED black with electric blue |
@@ -341,7 +341,21 @@ Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied t
 - Audit: `node scripts/theme/audit-offtheme.mjs <url> preset:mode,...`.
 
 ### 9.8 Appearance page
-Settings > Appearance: title and `<Theme> · <Mode> · saved on this device`, a Settings | Preview switch and Reset all, then Mode, Theme (mode filters, ten cards with live thumbnails), Colours, Background and Import/export. Changes apply at once. Single-mode themes lock Mode. The profile menu opens the same controls in a sheet.
+Settings > Appearance, top to bottom:
+- Title and `<Theme> · <Mode> · saved on this device`; one row with Settings | Preview, Import, Export (icons on phones) and Reset all.
+- Mode: Light (default), Dark, System. System applies only once chosen. Single-mode themes lock it.
+- Themes: one scrolling row of 300px cards (thumbnail from real tokens, title, tags, two-line description). Fixed order Classic, Slate, Crystal, Mint, Ember, Midnight, Noir, Volt, Orchid, Indigo, then imported themes, then an Import card. Arrow keys move focus, Enter or Space selects.
+- Colours: Primary and Secondary in separate boxes. Background: type chips, options, Blur and Dim side by side, Remove.
+- Import and Export share one drawer (bottom sheet on phones). The profile menu opens the same page in a sheet.
+
+A fresh install is Classic + Light. Config is version 3; an untouched version 2 default (Classic, System) becomes Light.
+
+**Header line.** No theme but Classic draws a line under the header or beside the logo; separation is tone plus a soft shadow (`audit-offtheme.mjs` checks it). There is no user glass toggle: glass chrome belongs to Crystal.
+
+**Theme files** (`.mantratheme.json`, `src/theme/themeFile.ts`): `format`, `version` 3, `name`, `basePreset`, `mode`, optional `primary`/`secondary`, `background` (none, color, gradient, pattern, image; ambient for glass presets only; blur 0-24, dim 0-80), optional `image` and `createdAt`.
+- Unknown keys, unknown ids, links, SVG and anything over 2 MB are rejected. Never accept CSS or token maps.
+- An imported image is decoded and re-encoded by the upload pipeline and kept in IndexedDB.
+- Up to 10 imported themes live in `mantraassist-custom-themes`.
 
 ### 9.9 Dark surfaces and borders
 - Depth, not outlines: canvas < chrome < cards < nested < overlay < cards in overlays, each a clear OKLCH lightness step in the theme's hue (`darkLadder` in `tokens.ts`; `check:theme` enforces the steps).

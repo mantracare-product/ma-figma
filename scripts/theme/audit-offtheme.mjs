@@ -45,6 +45,8 @@ async function scan(page) {
       if (!r.width || !r.height || el.closest("img, iframe, video, [data-allow-offtheme]")) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden") continue;
+      // Stage chevrons are filled from a tint mixed from the theme at the element, not listed on the root.
+      if (/var\(--stage-/.test(el.getAttribute("style") || "")) continue;
       const checks = [["color", el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ? cs.color : null], ["background", cs.backgroundColor], ["border", parseFloat(cs.borderTopWidth) ? cs.borderTopColor : null]];
       for (const [prop, value] of checks) {
         if (!value) continue;
