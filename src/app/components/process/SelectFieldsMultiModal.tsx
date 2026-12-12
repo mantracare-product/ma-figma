@@ -153,51 +153,51 @@ export default function SelectFieldsMultiModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-scrim/45 backdrop-blur-[2px] p-4 animate-in fade-in duration-150">
       {/* Backdrop click */}
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Modal Dialog */}
       <div
-        className="relative w-[480px] max-w-[92vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-10 overflow-hidden flex flex-col max-h-[82vh] text-left animate-in zoom-in-95 duration-150"
+        className="relative w-[480px] max-w-[92vw] bg-surface border border-line rounded-2xl shadow-2xl z-10 overflow-hidden flex flex-col max-h-[82vh] text-left animate-in zoom-in-95 duration-150"
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between flex-shrink-0">
+        <div className="p-4 border-b border-line-subtle bg-surface-subtle/80 flex items-center justify-between flex-shrink-0">
           <div>
             <h3
-              className="font-bold text-sm text-slate-900"
+              className="font-bold text-sm text-fg"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {title}
             </h3>
-            <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>
+            <p className="text-[11px] text-fg-muted mt-0.5">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-200/50 transition-colors cursor-pointer"
+            className="text-fg-subtle hover:text-fg-secondary p-1 rounded-lg hover:bg-surface-strong/50 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search Bar */}
-        <div className="p-3 border-b border-slate-100 flex-shrink-0 bg-white">
+        <div className="p-3 border-b border-line-subtle flex-shrink-0 bg-surface">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search fields across all categories..."
-              className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-slate-50/50 text-slate-800"
+              className="w-full pl-9 pr-3 py-2 border border-line rounded-xl text-xs focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 bg-surface-subtle/50 text-fg-soft"
             />
           </div>
         </div>
 
         {/* Modules List */}
-        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0 bg-[#fafafa]">
+        <div className="flex-1 overflow-y-auto p-3 space-y-2.5 min-h-0 bg-canvas">
           {groupedFieldsList.map((group) => {
             const isCollapsed = !!collapsedSections[group.module];
             const groupKeys = group.fields.map((f) => f.key);
@@ -210,23 +210,23 @@ export default function SelectFieldsMultiModal({
             return (
               <div
                 key={group.module}
-                className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs bg-white"
+                className="border border-line rounded-xl overflow-hidden shadow-2xs bg-surface"
               >
-                <div className="w-full flex items-center justify-between px-3 py-2.5 bg-slate-50/70 hover:bg-slate-100/70 transition-colors border-b border-slate-100">
+                <div className="w-full flex items-center justify-between px-3 py-2.5 bg-surface-subtle/70 hover:bg-surface-muted/70 transition-colors border-b border-line-subtle">
                   <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
                     <button
                       type="button"
                       onClick={() => toggleSection(group.module)}
-                      className="flex items-center gap-1.5 text-left cursor-pointer hover:text-blue-600 transition-colors"
+                      className="flex items-center gap-1.5 text-left cursor-pointer hover:text-primary-fg-600 transition-colors"
                     >
                       <span
-                        className="text-[11px] font-bold text-slate-700 uppercase tracking-wider"
+                        className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {group.label} ({group.fields.length})
                       </span>
                       {selectedCountInGroup > 0 && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 leading-none">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-100 text-primary-fg-700 leading-none">
                           {selectedCountInGroup} selected
                         </span>
                       )}
@@ -236,7 +236,7 @@ export default function SelectFieldsMultiModal({
                       const currentCat = selectedContactCategory || "all";
                       return (
                         <>
-                          <span className="text-slate-300 font-light text-xs">|</span>
+                          <span className="text-fg-faint font-light text-xs">|</span>
                           <div className="relative">
                             <button
                               type="button"
@@ -244,13 +244,13 @@ export default function SelectFieldsMultiModal({
                                 e.stopPropagation();
                                 setShowContactCategoryDropdown(!showContactCategoryDropdown);
                               }}
-                              className="h-6 px-2 bg-white border border-slate-200 rounded-md text-[10px] font-semibold text-slate-700 flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+                              className="h-6 px-2 bg-surface border border-line rounded-md text-[10px] font-semibold text-fg-secondary flex items-center gap-1 hover:bg-surface-subtle transition-colors cursor-pointer shadow-2xs"
                             >
-                              <span className="text-slate-400 font-normal">Category:</span>
-                              <span className="max-w-[100px] truncate text-blue-600 font-bold">
+                              <span className="text-fg-subtle font-normal">Category:</span>
+                              <span className="max-w-[100px] truncate text-primary-fg-600 font-bold">
                                 {currentCat === "all" ? "All Categories" : currentCat}
                               </span>
-                              <ChevronDown className={`w-2.5 h-2.5 text-slate-400 transition-transform ${showContactCategoryDropdown ? "rotate-180" : ""}`} />
+                              <ChevronDown className={`w-2.5 h-2.5 text-fg-subtle transition-transform ${showContactCategoryDropdown ? "rotate-180" : ""}`} />
                             </button>
 
                             {showContactCategoryDropdown && (
@@ -263,7 +263,7 @@ export default function SelectFieldsMultiModal({
                                   }}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl z-[10002] py-1 max-h-48 overflow-y-auto"
+                                  className="absolute left-0 top-full mt-1 w-48 bg-surface border border-line rounded-xl shadow-xl z-[10002] py-1 max-h-48 overflow-y-auto"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
@@ -273,11 +273,11 @@ export default function SelectFieldsMultiModal({
                                       setShowContactCategoryDropdown(false);
                                     }}
                                     className={`w-full text-left px-2.5 py-1 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                      currentCat === "all" ? "bg-blue-50 text-blue-600 font-bold" : "text-slate-700 hover:bg-slate-50"
+                                      currentCat === "all" ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary hover:bg-surface-subtle"
                                     }`}
                                   >
                                     <span>All Categories</span>
-                                    {currentCat === "all" && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                    {currentCat === "all" && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                   </button>
 
                                   {contactCategories.map((cat) => (
@@ -289,11 +289,11 @@ export default function SelectFieldsMultiModal({
                                         setShowContactCategoryDropdown(false);
                                       }}
                                       className={`w-full text-left px-2.5 py-1 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                        currentCat === cat ? "bg-blue-50 text-blue-600 font-bold" : "text-slate-700 hover:bg-slate-50"
+                                        currentCat === cat ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary hover:bg-surface-subtle"
                                       }`}
                                     >
                                       <span className="truncate">{cat}</span>
-                                      {currentCat === cat && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                      {currentCat === cat && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                     </button>
                                   ))}
                                 </div>
@@ -312,7 +312,7 @@ export default function SelectFieldsMultiModal({
 
                       return (
                         <>
-                          <span className="text-slate-300 font-light text-xs">|</span>
+                          <span className="text-fg-faint font-light text-xs">|</span>
                           <div className="relative">
                             <button
                               type="button"
@@ -320,15 +320,15 @@ export default function SelectFieldsMultiModal({
                                 e.stopPropagation();
                                 setOpenWorkflowDropdownModule(openWorkflowDropdownModule === group.module ? null : group.module);
                               }}
-                              className="h-6 px-2 bg-white border border-slate-200 rounded-md text-[10px] font-semibold text-slate-700 flex items-center gap-1 hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
+                              className="h-6 px-2 bg-surface border border-line rounded-md text-[10px] font-semibold text-fg-secondary flex items-center gap-1 hover:bg-surface-subtle transition-colors cursor-pointer shadow-2xs"
                             >
-                              <span className="text-slate-400 font-normal">
+                              <span className="text-fg-subtle font-normal">
                                 {group.module === "process" ? "Process:" : "Workflow:"}
                               </span>
-                              <span className="max-w-[100px] truncate text-blue-600 font-bold">
+                              <span className="max-w-[100px] truncate text-primary-fg-600 font-bold">
                                 {labelText}
                               </span>
-                              <ChevronDown className={`w-2.5 h-2.5 text-slate-400 transition-transform ${openWorkflowDropdownModule === group.module ? "rotate-180" : ""}`} />
+                              <ChevronDown className={`w-2.5 h-2.5 text-fg-subtle transition-transform ${openWorkflowDropdownModule === group.module ? "rotate-180" : ""}`} />
                             </button>
 
                             {openWorkflowDropdownModule === group.module && (
@@ -341,7 +341,7 @@ export default function SelectFieldsMultiModal({
                                   }}
                                 />
                                 <div
-                                  className="absolute left-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl z-[10002] py-1 max-h-48 overflow-y-auto"
+                                  className="absolute left-0 top-full mt-1 w-48 bg-surface border border-line rounded-xl shadow-xl z-[10002] py-1 max-h-48 overflow-y-auto"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
@@ -351,11 +351,11 @@ export default function SelectFieldsMultiModal({
                                       setOpenWorkflowDropdownModule(null);
                                     }}
                                     className={`w-full text-left px-2.5 py-1 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                      currentWfId === "all" ? "bg-blue-50 text-blue-600 font-bold" : "text-slate-700 hover:bg-slate-50"
+                                      currentWfId === "all" ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary hover:bg-surface-subtle"
                                     }`}
                                   >
                                     <span>{group.module === "process" ? "All Processes" : "All Workflows"}</span>
-                                    {currentWfId === "all" && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                    {currentWfId === "all" && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                   </button>
 
                                   {workflows.map((wf) => {
@@ -369,11 +369,11 @@ export default function SelectFieldsMultiModal({
                                           setOpenWorkflowDropdownModule(null);
                                         }}
                                         className={`w-full text-left px-2.5 py-1 text-xs font-medium transition-colors flex items-center justify-between cursor-pointer ${
-                                          isSel ? "bg-blue-50 text-blue-600 font-bold" : "text-slate-700 hover:bg-slate-50"
+                                          isSel ? "bg-primary-50 text-primary-fg-600 font-bold" : "text-fg-secondary hover:bg-surface-subtle"
                                         }`}
                                       >
                                         <span className="truncate">{wf.name}</span>
-                                        {isSel && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                                        {isSel && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                                       </button>
                                     );
                                   })}
@@ -391,7 +391,7 @@ export default function SelectFieldsMultiModal({
                       <button
                         type="button"
                         onClick={() => handleSelectAllInGroup(groupKeys)}
-                        className="text-[10px] text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
+                        className="text-[10px] text-primary-fg-600 hover:text-primary-fg-800 font-semibold cursor-pointer"
                       >
                         {allSelectedInGroup ? "Deselect All" : "Select All"}
                       </button>
@@ -399,7 +399,7 @@ export default function SelectFieldsMultiModal({
                     <button
                       type="button"
                       onClick={() => toggleSection(group.module)}
-                      className="p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                      className="p-0.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer"
                     >
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform ${
@@ -426,8 +426,8 @@ export default function SelectFieldsMultiModal({
                             }}
                             className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors border select-none ${
                               isChecked
-                                ? "bg-blue-50/80 border-blue-200 text-blue-950"
-                                : "hover:bg-slate-50 border-slate-100 text-slate-800"
+                                ? "bg-primary-50/80 border-primary-200 text-primary-fg-950"
+                                : "hover:bg-surface-subtle border-line-subtle text-fg-soft"
                             }`}
                           >
                             <input
@@ -435,13 +435,13 @@ export default function SelectFieldsMultiModal({
                               name={singleSelect ? "field-selection-radio" : undefined}
                               checked={isChecked}
                               onChange={() => handleToggleKey(f.key)}
-                              className="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer"
+                              className="w-3.5 h-3.5 rounded text-primary-fg-600 accent-primary-600 cursor-pointer"
                             />
                             <div className="flex flex-col min-w-0 flex-1">
-                              <span className="text-[11px] font-semibold text-slate-800 truncate">
+                              <span className="text-[11px] font-semibold text-fg-soft truncate">
                                 {f.label}
                               </span>
-                              <span className="text-[9px] text-slate-400 font-mono">
+                              <span className="text-[9px] text-fg-subtle font-mono">
                                 {"{"}
                                 {f.key}
                                 {"}"}
@@ -458,15 +458,15 @@ export default function SelectFieldsMultiModal({
           })}
 
           {totalFilteredCount === 0 && (
-            <div className="text-center py-8 text-xs text-slate-400">
+            <div className="text-center py-8 text-xs text-fg-subtle">
               No fields found matching &quot;{searchQuery}&quot;.
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-3.5 border-t border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
-          <span className="text-xs text-slate-600 font-semibold">
+        <div className="p-3.5 border-t border-line bg-surface flex items-center justify-between flex-shrink-0">
+          <span className="text-xs text-fg-tertiary font-semibold">
             {selectedKeys.length === 0
               ? "No field selected"
               : `${selectedKeys.length} field${selectedKeys.length === 1 ? "" : "s"} selected`}
@@ -476,14 +476,14 @@ export default function SelectFieldsMultiModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 border border-line hover:bg-surface-muted rounded-xl text-xs font-semibold text-fg-tertiary transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleApply}
-              className="px-4 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-xl text-xs font-bold bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Apply</span>

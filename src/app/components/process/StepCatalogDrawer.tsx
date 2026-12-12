@@ -48,24 +48,24 @@ export const ALL_WORKFLOW_STEPS: StepItem[] = [
 ];
 
 export const STEP_ICON_MAP: Record<string, React.ReactNode> = {
-  clock: <Clock className="w-4 h-4 text-white" />,
-  x: <X className="w-4 h-4 text-white" />,
-  zap: <Zap className="w-4 h-4 text-white" />,
-  edit: <Edit className="w-4 h-4 text-white" />,
-  usercheck: <UserCheck className="w-4 h-4 text-white" />,
-  phonecall: <PhoneCall className="w-4 h-4 text-white" />,
-  messagecircle: <MessageCircle className="w-4 h-4 text-white" />,
-  messagesquare: <MessageSquare className="w-4 h-4 text-white" />,
-  mail: <Mail className="w-4 h-4 text-white" />,
-  filetext: <FileText className="w-4 h-4 text-white" />,
-  globe: <Globe className="w-4 h-4 text-white" />,
-  calendar: <Calendar className="w-4 h-4 text-white" />,
-  layoutgrid: <LayoutGrid className="w-4 h-4 text-white" />,
-  gitbranch: <GitBranch className="w-4 h-4 text-white" />,
-  volume2: <Volume2 className="w-4 h-4 text-white" />,
-  webhook: <Webhook className="w-4 h-4 text-white" />,
-  phoneoff: <PhoneOff className="w-4 h-4 text-white" />,
-  creditcard: <CreditCard className="w-4 h-4 text-white" />,
+  clock: <Clock className="w-4 h-4 text-fg-on-emphasis" />,
+  x: <X className="w-4 h-4 text-fg-on-emphasis" />,
+  zap: <Zap className="w-4 h-4 text-fg-on-emphasis" />,
+  edit: <Edit className="w-4 h-4 text-fg-on-emphasis" />,
+  usercheck: <UserCheck className="w-4 h-4 text-fg-on-emphasis" />,
+  phonecall: <PhoneCall className="w-4 h-4 text-fg-on-emphasis" />,
+  messagecircle: <MessageCircle className="w-4 h-4 text-fg-on-emphasis" />,
+  messagesquare: <MessageSquare className="w-4 h-4 text-fg-on-emphasis" />,
+  mail: <Mail className="w-4 h-4 text-fg-on-emphasis" />,
+  filetext: <FileText className="w-4 h-4 text-fg-on-emphasis" />,
+  globe: <Globe className="w-4 h-4 text-fg-on-emphasis" />,
+  calendar: <Calendar className="w-4 h-4 text-fg-on-emphasis" />,
+  layoutgrid: <LayoutGrid className="w-4 h-4 text-fg-on-emphasis" />,
+  gitbranch: <GitBranch className="w-4 h-4 text-fg-on-emphasis" />,
+  volume2: <Volume2 className="w-4 h-4 text-fg-on-emphasis" />,
+  webhook: <Webhook className="w-4 h-4 text-fg-on-emphasis" />,
+  phoneoff: <PhoneOff className="w-4 h-4 text-fg-on-emphasis" />,
+  creditcard: <CreditCard className="w-4 h-4 text-fg-on-emphasis" />,
 };
 
 interface StepCatalogDrawerProps {
@@ -110,29 +110,29 @@ export default function StepCatalogDrawer({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 z-40 bg-scrim/30 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Slide-in Drawer */}
       <div
-        className="fixed top-0 right-0 h-screen z-50 flex flex-col bg-white border-l border-border shadow-2xl transition-transform"
+        className="fixed top-0 right-0 h-screen z-50 flex flex-col bg-surface border-l border-border shadow-2xl transition-transform"
         style={{ width: "55vw", minWidth: "600px", maxWidth: "900px" }}
       >
         {/* Header */}
         <div className="flex-shrink-0 px-6 pt-6 pb-4 border-b border-border">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-950" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h2 className="text-xl font-bold text-fg-max-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {title}
               </h2>
-              <p className="text-xs text-gray-500 mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <p className="text-xs text-fg-muted-alt mt-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {subtitle}
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-muted-alt transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -140,13 +140,13 @@ export default function StepCatalogDrawer({
 
           {/* Search Input */}
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search action steps (e.g. invoice, appointment, whatsapp)..."
-              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-lg border border-gray-200 bg-gray-50/50 text-gray-900 outline-none focus:border-blue-500 focus:bg-white transition-all"
+              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-lg border border-line-alt bg-surface-subtle/50 text-fg-alt outline-none focus:border-primary-500 focus:bg-surface transition-all"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             />
           </div>
@@ -155,7 +155,7 @@ export default function StepCatalogDrawer({
         {/* Content Body: Sidebar + List */}
         <div className="flex flex-1 overflow-hidden">
           {/* Categories Sidebar */}
-          <div className="w-56 shrink-0 border-r border-border overflow-y-auto py-2 bg-gray-50/30">
+          <div className="w-56 shrink-0 border-r border-border overflow-y-auto py-2 bg-surface-subtle/30">
             {categories.map((cat) => {
               const active = selectedCategory === cat.key;
               return (
@@ -164,12 +164,12 @@ export default function StepCatalogDrawer({
                   onClick={() => setSelectedCategory(cat.key)}
                   className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors border-l-3 ${
                     active
-                      ? "border-blue-600 bg-blue-50/80 text-blue-700 font-semibold"
-                      : "border-transparent text-gray-600 hover:bg-gray-100/60 font-medium"
+                      ? "border-primary-600 bg-primary-50/80 text-primary-fg-700 font-semibold"
+                      : "border-transparent text-fg-tertiary-alt hover:bg-surface-muted-alt/60 font-medium"
                   }`}
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
-                  <span className={active ? "text-blue-600" : "text-gray-400"}>{cat.icon}</span>
+                  <span className={active ? "text-primary-fg-600" : "text-fg-subtle-alt"}>{cat.icon}</span>
                   <span className="text-xs">{cat.name}</span>
                 </button>
               );
@@ -179,7 +179,7 @@ export default function StepCatalogDrawer({
           {/* Steps List */}
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
             {filteredSteps.length === 0 ? (
-              <div className="py-16 text-center text-sm text-gray-400">
+              <div className="py-16 text-center text-sm text-fg-subtle-alt">
                 No action steps match "{searchQuery}"
               </div>
             ) : (
@@ -187,29 +187,29 @@ export default function StepCatalogDrawer({
                 <button
                   key={step.key}
                   onClick={() => onSelectStep(step)}
-                  className="w-full flex items-start gap-4 p-4 text-left rounded-xl border border-gray-100 hover:border-blue-300 hover:bg-blue-50/30 transition-all cursor-pointer group"
+                  className="w-full flex items-start gap-4 p-4 text-left rounded-xl border border-line-subtle-alt hover:border-primary-300 hover:bg-primary-50/30 transition-all cursor-pointer group"
                 >
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
-                    style={{ backgroundColor: "#2563EB" }}
+                    style={{ backgroundColor: "var(--primary-600-alt)" }}
                   >
-                    {STEP_ICON_MAP[step.iconKey] || <Zap className="w-4 h-4 text-white" />}
+                    {STEP_ICON_MAP[step.iconKey] || <Zap className="w-4 h-4 text-fg-on-emphasis" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span
-                        className="text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors"
+                        className="text-sm font-bold text-fg-alt group-hover:text-primary-fg-600 transition-colors"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {step.name}
                       </span>
                       {step.popular && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-100 text-primary-fg-700">
                           Popular
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                    <p className="text-xs text-fg-muted-alt mt-1 leading-relaxed" style={{ fontFamily: "DM Sans, sans-serif" }}>
                       {step.desc}
                     </p>
                   </div>

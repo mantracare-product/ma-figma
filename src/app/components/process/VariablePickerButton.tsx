@@ -195,7 +195,7 @@ const VariablePickerButton: React.FC<VariablePickerButtonProps> = ({
         ref={buttonRef}
         type="button"
         onClick={() => (isOpen ? closeDropdown() : openDropdown())}
-        className="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
+        className="text-xs font-medium text-primary-fg-600 hover:text-primary-fg-700 transition-colors"
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {label}
@@ -205,18 +205,18 @@ const VariablePickerButton: React.FC<VariablePickerButtonProps> = ({
           <div className="fixed inset-0 cursor-default" style={{ zIndex: 9998 }} onClick={closeDropdown} />
           <div
             ref={dropdownPanelRef}
-            className="bg-white rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-gray-200 overflow-hidden flex flex-col"
+            className="bg-surface rounded-xl shadow-[0px_8px_32px_rgba(0,0,0,0.12)] border border-line-alt overflow-hidden flex flex-col"
             style={{ position: "fixed", top: dropdownPos.top, right: dropdownPos.right, width: "256px", maxHeight: "256px", zIndex: 9999 }}
           >
-            <div className="p-2 border-b border-gray-100 bg-gray-50/50">
-              <span className="text-[10px] font-semibold text-gray-400 tracking-wider uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="p-2 border-b border-line-subtle-alt bg-surface-subtle/50">
+              <span className="text-[10px] font-semibold text-fg-subtle-alt tracking-wider uppercase" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Insert Field Variable
               </span>
             </div>
             <div className="overflow-y-auto flex-1 py-1 max-h-[220px]">
               {variableGroups.map(group => (
                 <div key={group.value}>
-                  <div className="px-3 py-1.5 text-[10px] font-semibold text-gray-500 bg-gray-50/30 border-y border-gray-100/50 first:border-t-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div className="px-3 py-1.5 text-[10px] font-semibold text-fg-muted-alt bg-surface-subtle/30 border-y border-line-subtle-alt/50 first:border-t-0" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {group.label}
                   </div>
                   <div className="py-0.5">
@@ -225,11 +225,11 @@ const VariablePickerButton: React.FC<VariablePickerButtonProps> = ({
                         key={field.value}
                         type="button"
                         onClick={() => handleSelectField(field.value)}
-                        className="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors flex items-center justify-between"
+                        className="w-full text-left px-4 py-1.5 text-xs text-fg-secondary-alt hover:bg-primary-50 hover:text-primary-fg-600 transition-colors flex items-center justify-between"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <span>{field.label}</span>
-                        <span className="text-[9px] text-gray-400 font-mono">{`{{${field.value}}}`}</span>
+                        <span className="text-[9px] text-fg-subtle-alt font-mono">{`{{${field.value}}}`}</span>
                       </button>
                     ))}
                   </div>

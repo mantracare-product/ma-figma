@@ -145,7 +145,7 @@ export default function StepDetailDrawer({
 
       {/* Drawer panel */}
       <div
-        className="fixed top-0 right-0 h-screen z-[70] flex flex-col bg-white border-l border-border"
+        className="fixed top-0 right-0 h-screen z-[70] flex flex-col bg-surface border-l border-border"
         style={{
           width: "35vw",
           minWidth: "35vw",
@@ -154,19 +154,19 @@ export default function StepDetailDrawer({
         }}
       >
         {/* Header */}
-        <div className="flex-shrink-0 px-6 pt-5 pb-4 border-b border-slate-200 bg-white">
+        <div className="flex-shrink-0 px-6 pt-5 pb-4 border-b border-line bg-surface">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2
-                  className="text-lg font-bold text-slate-900"
+                  className="text-lg font-bold text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {step.name}
                 </h2>
               </div>
               <p
-                className="text-xs mt-0.5 text-slate-500"
+                className="text-xs mt-0.5 text-fg-muted"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {step.description}
@@ -177,10 +177,10 @@ export default function StepDetailDrawer({
                 <button
                   type="button"
                   onClick={onShowInFlowBuilder}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-semibold transition-colors cursor-pointer"
                   title="Open this step in the visual flow builder canvas"
                 >
-                  <GitBranch className="w-3.5 h-3.5 text-slate-500" />
+                  <GitBranch className="w-3.5 h-3.5 text-fg-muted" />
                   <span>Show in flow builder</span>
                 </button>
               )}
@@ -192,7 +192,7 @@ export default function StepDetailDrawer({
                     onClose();
                   }
                 }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -201,7 +201,7 @@ export default function StepDetailDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-surface" style={{ fontFamily: "Outfit, sans-serif" }}>
           {!onlyParameters && (
             <>
               {/* Trigger, Execution & Delay Row */}
@@ -211,7 +211,7 @@ export default function StepDetailDrawer({
                   <div className="flex items-center gap-1.5 mb-2">
                     <label
                       className="text-sm font-semibold"
-                      style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                      style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                     >
                       Trigger
                     </label>
@@ -222,7 +222,7 @@ export default function StepDetailDrawer({
                     <select
                       value={stepTrigger}
                       onChange={(e) => onStepTriggerChange(e.target.value)}
-                      className="w-full appearance-none px-3.5 py-2.5 pr-9 text-sm font-medium rounded-lg border border-border bg-white text-gray-900 shadow-xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer transition-colors"
+                      className="w-full appearance-none px-3.5 py-2.5 pr-9 text-sm font-medium rounded-lg border border-border bg-surface text-fg-alt shadow-xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 cursor-pointer transition-colors"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {triggerOptions.map((opt) => (
@@ -231,14 +231,14 @@ export default function StepDetailDrawer({
                         </option>
                       ))}
                     </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-fg-subtle-alt">
                       <ChevronDown className="w-4 h-4" />
                     </div>
                   </div>
 
                   <p
                     className="text-xs mt-2 leading-relaxed"
-                    style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                    style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
                   >
                     {subtitleText}
                   </p>
@@ -250,7 +250,7 @@ export default function StepDetailDrawer({
                     <div className="flex items-center gap-1.5 mb-2">
                       <label
                         className="text-sm font-semibold"
-                        style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                        style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                       >
                         Execution
                       </label>
@@ -258,11 +258,11 @@ export default function StepDetailDrawer({
                     </div>
                     <button
                       onClick={() => setExecutionTimingModalOpen(true)}
-                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-md border border-border bg-white hover:bg-muted/20 transition-colors text-left"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-md border border-border bg-surface hover:bg-muted/20 transition-colors text-left"
                     >
                       <span
                         className="text-sm truncate"
-                        style={{ color: "#020817", fontFamily: "Outfit, sans-serif" }}
+                        style={{ color: "var(--fg-max-alt)", fontFamily: "Outfit, sans-serif" }}
                       >
                         {executionType === "wait" ? "Wait" : executionType === "instant" ? "Instant" : "In Parallel"}
                       </span>
@@ -274,7 +274,7 @@ export default function StepDetailDrawer({
                     <div className="flex items-center gap-1.5 mb-2">
                       <label
                         className="text-sm font-semibold"
-                        style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                        style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                       >
                         Execution
                       </label>
@@ -282,11 +282,11 @@ export default function StepDetailDrawer({
                     </div>
                     <button
                       onClick={() => setExecutionTimingModalOpen(true)}
-                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-md border border-border bg-white hover:bg-muted/20 transition-colors text-left"
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-md border border-border bg-surface hover:bg-muted/20 transition-colors text-left"
                     >
                       <span
                         className="text-sm truncate"
-                        style={{ color: "#020817", fontFamily: "Outfit, sans-serif" }}
+                        style={{ color: "var(--fg-max-alt)", fontFamily: "Outfit, sans-serif" }}
                       >
                         {executionType === "wait" ? "Wait" : executionType === "instant" ? "Instant" : "In Parallel"}
                       </span>
@@ -297,7 +297,7 @@ export default function StepDetailDrawer({
                   <div className="w-fit flex-shrink-0">
                     <label
                       className="block text-sm font-semibold mb-2"
-                      style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                      style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                     >
                       Execution
                     </label>
@@ -305,10 +305,10 @@ export default function StepDetailDrawer({
                       className="w-full px-3 py-2.5 rounded-md border border-border bg-muted/10 flex items-center gap-2"
                       style={{ height: "42px" }}
                     >
-                      <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-warning-400 flex-shrink-0" />
                       <span
                         className="text-xs truncate whitespace-nowrap"
-                        style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                        style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
                       >
                         Event Driven · AI Action
                       </span>
@@ -322,13 +322,13 @@ export default function StepDetailDrawer({
                     <div className="flex items-center gap-1.5 mb-2">
                       <label
                         className="text-sm font-semibold"
-                        style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                        style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                       >
                         Delay
                       </label>
                       <InfoTooltip text="Time to wait after the previous step finishes before this one runs." />
                     </div>
-                    <div className="flex items-center border border-border rounded-lg bg-white overflow-hidden">
+                    <div className="flex items-center border border-border rounded-lg bg-surface overflow-hidden">
                       <input
                         type="number"
                         value={delayValue}
@@ -336,14 +336,14 @@ export default function StepDetailDrawer({
                           onDelayValueChange(parseInt(e.target.value) || 0)
                         }
                         className="w-16 px-3 py-2.5 text-sm outline-none bg-transparent border-none"
-                        style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}
+                        style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
                       />
-                      <div className="w-px h-5 bg-gray-300 flex-shrink-0" />
+                      <div className="w-px h-5 bg-surface-stronger-alt flex-shrink-0" />
                       <select
                         value={delayUnit}
                         onChange={(e) => onDelayUnitChange(e.target.value)}
-                        className="px-3 py-2.5 text-sm bg-transparent border-none outline-none hover:bg-gray-50 transition-colors"
-                        style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}
+                        className="px-3 py-2.5 text-sm bg-transparent border-none outline-none hover:bg-surface-subtle transition-colors"
+                        style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
                       >
                         {["Second", "Minute", "Hour", "Day", "Week", "Month"].map(
                           (unit) => (
@@ -364,7 +364,7 @@ export default function StepDetailDrawer({
                   <div className="flex items-center gap-1.5 mb-2">
                     <label
                       className="text-sm font-semibold"
-                      style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                      style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                     >
                       Connect After
                     </label>
@@ -376,8 +376,8 @@ export default function StepDetailDrawer({
                       const val = e.target.value;
                       onConnectAfterIdChange(val === "start" ? undefined : val);
                     }}
-                    className="w-full max-w-[360px] px-3 py-2.5 text-sm bg-white border border-border rounded-lg outline-none hover:bg-gray-50 transition-colors"
-                    style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}
+                    className="w-full max-w-[360px] px-3 py-2.5 text-sm bg-surface border border-border rounded-lg outline-none hover:bg-surface-subtle transition-colors"
+                    style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
                   >
                     <option value="start">Start of flow</option>
                     {availablePredecessors.map((p) => (
@@ -393,9 +393,9 @@ export default function StepDetailDrawer({
 
           {/* Wait / Delay step configuration */}
           {(step.stepKey === "wait" || step.stepKey === "delay") ? (
-            <div className="space-y-4 bg-gray-50/50 p-5 rounded-xl border border-gray-200">
-              <h3 className="text-sm font-bold text-gray-900">Wait Duration</h3>
-              <p className="text-xs text-gray-500">
+            <div className="space-y-4 bg-surface-subtle/50 p-5 rounded-xl border border-line-alt">
+              <h3 className="text-sm font-bold text-fg-alt">Wait Duration</h3>
+              <p className="text-xs text-fg-muted-alt">
                 Specify how long to pause before executing subsequent actions in this workflow.
               </p>
               <div className="flex items-center gap-3">
@@ -408,7 +408,7 @@ export default function StepDetailDrawer({
                     onParamsChange({ delayValue: val });
                     onDelayValueChange(val);
                   }}
-                  className="w-28 px-3.5 py-2.5 text-sm font-semibold border border-gray-200 rounded-lg outline-none focus:border-blue-500 bg-white"
+                  className="w-28 px-3.5 py-2.5 text-sm font-semibold border border-line-alt rounded-lg outline-none focus:border-primary-500 bg-surface"
                 />
                 <select
                   value={params.delayUnit ?? delayUnit ?? "minutes"}
@@ -416,7 +416,7 @@ export default function StepDetailDrawer({
                     onParamsChange({ delayUnit: e.target.value });
                     onDelayUnitChange(e.target.value);
                   }}
-                  className="px-3.5 py-2.5 text-sm font-semibold border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-500 cursor-pointer"
+                  className="px-3.5 py-2.5 text-sm font-semibold border border-line-alt rounded-lg bg-surface outline-none focus:border-primary-500 cursor-pointer"
                 >
                   <option value="seconds">Seconds</option>
                   <option value="minutes">Minutes</option>
@@ -442,17 +442,17 @@ export default function StepDetailDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex-shrink-0 border-t border-slate-200 px-6 py-4 bg-white flex items-center justify-end gap-2.5">
+        <div className="flex-shrink-0 border-t border-line px-6 py-4 bg-surface flex items-center justify-end gap-2.5">
           <button
             onClick={onBack}
-            className="px-4 py-2 text-xs font-semibold rounded-[8px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-[8px] border border-line bg-surface text-fg-tertiary hover:bg-surface-subtle transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Back
           </button>
           <button
             onClick={onSave}
-            className="px-5 py-2 text-xs font-semibold rounded-[8px] bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] text-white border border-slate-700/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
+            className="px-5 py-2 text-xs font-semibold rounded-[8px] bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 text-fg-on-emphasis border border-emphasis-muted/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(24,30,37,0.20)] transition-all cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Save Changes
@@ -465,19 +465,19 @@ export default function StepDetailDrawer({
         <div className="fixed inset-0 z-[60] flex items-center justify-center">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/50"
+            className="absolute inset-0 bg-scrim/50"
             onClick={() => setExecutionTimingModalOpen(false)}
           />
           {/* Modal */}
           <div
-            className="relative bg-white rounded-lg shadow-xl"
+            className="relative bg-surface rounded-lg shadow-xl"
             style={{ width: "500px", maxWidth: "90vw" }}
           >
             {/* Header */}
             <div className="px-6 pt-6 pb-4 border-b border-border">
               <h3
                 className="text-lg font-bold"
-                style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
               >
                 Execution Timing
               </h3>
@@ -495,13 +495,13 @@ export default function StepDetailDrawer({
                 <div>
                   <p
                     className="text-sm font-semibold"
-                    style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                    style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                   >
                     Instant
                   </p>
                   <p
                     className="text-xs mt-0.5"
-                    style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                    style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
                   >
                     This automation step starts immediately without delay.
                   </p>
@@ -518,13 +518,13 @@ export default function StepDetailDrawer({
                 <div>
                   <p
                     className="text-sm font-semibold"
-                    style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                    style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                   >
                     Wait
                   </p>
                   <p
                     className="text-xs mt-0.5"
-                    style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                    style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
                   >
                     This automation step will start only after the previous step
                     has completed execution.
@@ -542,13 +542,13 @@ export default function StepDetailDrawer({
                 <div>
                   <p
                     className="text-sm font-semibold"
-                    style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}
+                    style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}
                   >
                     In Parallel
                   </p>
                   <p
                     className="text-xs mt-0.5"
-                    style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}
+                    style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}
                   >
                     This automation step will run independently alongside other
                     active workflow steps.
@@ -561,15 +561,15 @@ export default function StepDetailDrawer({
               <button
                 onClick={() => setExecutionTimingModalOpen(false)}
                 className="px-4 py-2 text-sm rounded-md border border-border hover:bg-muted/30 transition-colors"
-                style={{ fontFamily: "DM Sans, sans-serif", color: "#64748B" }}
+                style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-muted-alt2)" }}
               >
                 Cancel
               </button>
               <button
                 onClick={() => setExecutionTimingModalOpen(false)}
-                className="px-4 py-2 text-sm rounded-md text-white transition-colors hover:opacity-90"
+                className="px-4 py-2 text-sm rounded-md text-fg-on-emphasis transition-colors hover:opacity-90"
                 style={{
-                  backgroundColor: "#2563EB",
+                  backgroundColor: "var(--primary-600-alt)",
                   fontFamily: "DM Sans, sans-serif",
                 }}
               >

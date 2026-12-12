@@ -449,7 +449,7 @@ export default function CallTriggerDrawer({
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg border border-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg hover:bg-surface-muted rounded-lg border border-line transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Defaults</span>
@@ -459,14 +459,14 @@ export default function CallTriggerDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-lg text-fg-tertiary hover:bg-surface-muted border border-line transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               <span>Save Settings</span>
@@ -477,40 +477,40 @@ export default function CallTriggerDrawer({
     >
       <div className="space-y-3.5" style={{ fontFamily: "Outfit, sans-serif" }}>
         {/* ── Calling Numbers ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setCallingNumberDropdownOpen(!callingNumberDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               callingNumberDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Calling Numbers</span>
+              <span className="text-sm font-bold text-fg">Calling Numbers</span>
               <Tooltip content="The integrated number the AI agent will use to initiate or receive calls in this stage." position="top">
-                <span tabIndex={0} role="button" className="inline-flex items-center text-slate-400 hover:text-slate-600 cursor-help ml-0.5">
+                <span tabIndex={0} role="button" className="inline-flex items-center text-fg-subtle hover:text-fg-tertiary cursor-help ml-0.5">
                   <Info className="w-3.5 h-3.5" />
                 </span>
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {callingNumbers.length > 1
                   ? `${callingNumbers.length} Numbers`
                   : callingNumbers[0] || "Select"}
               </span>
               {callingNumberDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {callingNumberDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <div>
-                <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                   Integrated numbers (Source)
                 </label>
                 <MultiSelectNumberDropdown
@@ -531,59 +531,59 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Trigger Call ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setTriggerDropdownOpen(!triggerDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               triggerDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">Trigger Call</span>
+            <span className="text-sm font-bold text-fg">Trigger Call</span>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {timingType === "immediate" ? "Immediate" : `Wait ${waitDuration} ${waitUnit}`}
               </span>
               {triggerDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {triggerDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
               {/* Option A: Immediately */}
               <div
                 onClick={() => setTimingType("immediate")}
                 className={`p-3 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                   timingType === "immediate"
-                    ? "border-blue-500 bg-blue-50/40"
-                    : "border-slate-200 bg-white hover:border-slate-300"
+                    ? "border-primary-500 bg-primary-50/40"
+                    : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <div
                     className={`w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
                       timingType === "immediate"
-                        ? "border-blue-600 bg-blue-600"
-                        : "border-slate-300 bg-white"
+                        ? "border-primary-600 bg-primary-600"
+                        : "border-line-strong bg-surface"
                     }`}
                   >
                     {timingType === "immediate" && (
-                      <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-surface" />
                     )}
                   </div>
-                  <span className="text-[13px] font-medium text-slate-900">
+                  <span className="text-[13px] font-medium text-fg">
                     Trigger Immediately
                   </span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-surface-muted text-fg-tertiary">
                     Default
                   </span>
                 </div>
                 <Tooltip content="Initiate outbound call immediately as soon as a lead enters this stage" position="left">
-                  <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                  <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-help" />
                 </Tooltip>
               </div>
 
@@ -592,8 +592,8 @@ export default function CallTriggerDrawer({
                 onClick={() => setTimingType("wait")}
                 className={`p-3 rounded-lg border transition-colors cursor-pointer space-y-3 ${
                   timingType === "wait"
-                    ? "border-blue-500 bg-blue-50/40"
-                    : "border-slate-200 bg-white hover:border-slate-300"
+                    ? "border-primary-500 bg-primary-50/40"
+                    : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -601,20 +601,20 @@ export default function CallTriggerDrawer({
                     <div
                       className={`w-4 h-4 rounded-full flex items-center justify-center border transition-all ${
                         timingType === "wait"
-                          ? "border-blue-600 bg-blue-600"
-                          : "border-slate-300 bg-white"
+                          ? "border-primary-600 bg-primary-600"
+                          : "border-line-strong bg-surface"
                       }`}
                     >
                       {timingType === "wait" && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-surface" />
                       )}
                     </div>
-                    <span className="text-[13px] font-medium text-slate-900">
+                    <span className="text-[13px] font-medium text-fg">
                       Wait / Delay Before Calling
                     </span>
                   </div>
                   <Tooltip content="Wait for a specified duration after lead enters stage before placing the call" position="left">
-                    <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-help" />
                   </Tooltip>
                 </div>
 
@@ -627,14 +627,14 @@ export default function CallTriggerDrawer({
                         max="999"
                         value={waitDuration}
                         onChange={(e) => setWaitDuration(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                        className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                       />
                     </div>
                     <div className="flex-1">
                       <select
                         value={waitUnit}
                         onChange={(e) => setWaitUnit(e.target.value as any)}
-                        className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 cursor-pointer"
+                        className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg cursor-pointer"
                       >
                         <option value="minutes">Minutes</option>
                         <option value="hours">Hours</option>
@@ -651,57 +651,57 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Calling Hours ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setCallingHoursDropdownOpen(!callingHoursDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               callingHoursDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
-            <span className="text-sm font-bold text-slate-900">Calling Hours</span>
+            <span className="text-sm font-bold text-fg">Calling Hours</span>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {callingHoursStart} – {callingHoursEnd}
               </span>
               {callingHoursDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {callingHoursDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100">
+            <div className="px-4 py-4 border-t border-line-subtle">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>From</span>
                     <Tooltip content="Earliest daily time outbound calls can be placed" position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-help" />
                     </Tooltip>
                   </label>
                   <input
                     type="time"
                     value={callingHoursStart}
                     onChange={(e) => setCallingHoursStart(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>To</span>
                     <Tooltip content="Latest daily time outbound calls can be placed" position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary cursor-help" />
                     </Tooltip>
                   </label>
                   <input
                     type="time"
                     value={callingHoursEnd}
                     onChange={(e) => setCallingHoursEnd(e.target.value)}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
               </div>
@@ -710,40 +710,40 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Call Duration ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setCallDurationDropdownOpen(!callDurationDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               callDurationDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Call Duration</span>
+              <span className="text-sm font-bold text-fg">Call Duration</span>
               <Tooltip content="Set the maximum call length and when the AI should start wrapping up the conversation." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {callDurationMinutes} min
               </span>
               {callDurationDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {callDurationDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Call duration (min)</span>
                     <Tooltip content="Maximum call duration allowed before the call automatically wraps up." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <input
@@ -758,19 +758,19 @@ export default function CallTriggerDrawer({
                         setHangupWindowMinutes(Math.max(1, val - 1));
                       }
                     }}
-                    className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                    className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Hangup window</span>
                     <Tooltip content="During the last X minutes of total call duration, the AI proactively wraps up gracefully." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500 whitespace-nowrap">Last</span>
+                    <span className="text-xs text-fg-muted whitespace-nowrap">Last</span>
                     <input
                       type="number"
                       min={1}
@@ -784,9 +784,9 @@ export default function CallTriggerDrawer({
                         }
                         setHangupWindowMinutes(val);
                       }}
-                      className="flex-1 h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="flex-1 h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
-                    <span className="text-xs text-slate-500 whitespace-nowrap">
+                    <span className="text-xs text-fg-muted whitespace-nowrap">
                       {hangupWindowMinutes === 1 ? "min" : "mins"}
                     </span>
                   </div>
@@ -797,39 +797,39 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Record Calls ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setRecordCallsDropdownOpen(!recordCallsDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               recordCallsDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Record Calls</span>
+              <span className="text-sm font-bold text-fg">Record Calls</span>
               <Tooltip content="Enable automated audio recording and AI transcription for calls in this stage." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {recordCalls ? "On" : "Off"}
               </span>
               {recordCallsDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {recordCallsDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable call recording</span>
                   <Tooltip content="Audio recordings and transcripts are saved securely with the contact record. Ensure compliance with local call recording laws." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -839,7 +839,7 @@ export default function CallTriggerDrawer({
                     checked={recordCalls}
                     onChange={(e) => setRecordCalls(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
             </div>
@@ -847,39 +847,39 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Detect Voicemail ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setDetectVoicemailDropdownOpen(!detectVoicemailDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               detectVoicemailDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Detect Voicemail</span>
+              <span className="text-sm font-bold text-fg">Detect Voicemail</span>
               <Tooltip content="Detect answering machines or voicemail inboxes and take appropriate actions." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {detectVoicemail ? "On" : "Off"}
               </span>
               {detectVoicemailDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {detectVoicemailDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable voicemail detection</span>
                   <Tooltip content="Allows AI to detect answering machine greetings and disconnect or leave a voice note." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -889,7 +889,7 @@ export default function CallTriggerDrawer({
                     checked={detectVoicemail}
                     onChange={(e) => setDetectVoicemail(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
             </div>
@@ -897,35 +897,35 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── AI Model & Voice Settings ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setAiModelDropdownOpen(!aiModelDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               aiModelDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">AI Model & Voice Settings</span>
+              <span className="text-sm font-bold text-fg">AI Model & Voice Settings</span>
               <Tooltip content="Fine-tune the AI agent's LLM model, voice profile, speed, tone, and conversational style." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             {aiModelDropdownOpen ? (
-              <ChevronUp className="w-4 h-4 text-slate-400" />
+              <ChevronUp className="w-4 h-4 text-fg-subtle" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-400" />
+              <ChevronDown className="w-4 h-4 text-fg-subtle" />
             )}
           </button>
 
           {aiModelDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
               {/* 1. AI Model */}
               <div>
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>AI model</span>
                   <Tooltip content="Select the underlying LLM that powers conversational logic." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <select
@@ -937,7 +937,7 @@ export default function CallTriggerDrawer({
                     }
                     setSelectedAIModel(e.target.value);
                   }}
-                  className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                  className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                 >
                   {activeAIModels.map((m) => (
                     <option key={m.id} value={m.name}>
@@ -945,7 +945,7 @@ export default function CallTriggerDrawer({
                     </option>
                   ))}
                   <option disabled value="">──────────</option>
-                  <option value="__view_more_models__" className="text-blue-600 font-semibold">
+                  <option value="__view_more_models__" className="text-primary-fg-600 font-semibold">
                     Choose from library →
                   </option>
                 </select>
@@ -953,10 +953,10 @@ export default function CallTriggerDrawer({
 
               {/* 2. Voice Engine */}
               <div>
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                   <span>Voice engine</span>
                   <Tooltip content="Select synthesized voice profile and test audio preview." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <div className="flex items-center gap-2">
@@ -969,7 +969,7 @@ export default function CallTriggerDrawer({
                       }
                       setStageVoice(e.target.value);
                     }}
-                    className="flex-1 h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                    className="flex-1 h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                   >
                     {activeConfiguredVoices.map((v) => (
                       <option key={v.id || v.name} value={v.name}>
@@ -977,7 +977,7 @@ export default function CallTriggerDrawer({
                       </option>
                     ))}
                     <option disabled value="">──────────</option>
-                    <option value="__view_more_voices__" className="text-blue-600 font-semibold">
+                    <option value="__view_more_voices__" className="text-primary-fg-600 font-semibold">
                       Choose from library →
                     </option>
                   </select>
@@ -992,9 +992,9 @@ export default function CallTriggerDrawer({
                         window.speechSynthesis.speak(utterance);
                       }
                     }}
-                    className="h-10 inline-flex items-center gap-1.5 px-3 border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-semibold text-slate-700 transition-colors cursor-pointer shrink-0"
+                    className="h-10 inline-flex items-center gap-1.5 px-3 border border-line hover:bg-surface-subtle rounded-lg text-xs font-semibold text-fg-secondary transition-colors cursor-pointer shrink-0"
                   >
-                    <Play className="w-3 h-3 text-slate-600" />
+                    <Play className="w-3 h-3 text-fg-tertiary" />
                     <span>Test</span>
                   </button>
                 </div>
@@ -1003,13 +1003,13 @@ export default function CallTriggerDrawer({
               {/* 3. Speech Speed */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary">
                     <span>Speech speed</span>
                     <Tooltip content="Adjust the cadence and pacing of AI speech output." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-xs font-medium text-fg-tertiary">
                     {stageVoiceSpeed.toFixed(1)}x
                   </span>
                 </div>
@@ -1020,9 +1020,9 @@ export default function CallTriggerDrawer({
                   step="0.1"
                   value={stageVoiceSpeed}
                   onChange={(e) => setStageVoiceSpeed(parseFloat(e.target.value))}
-                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                  className="w-full h-1.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-primary-600"
                 />
-                <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
+                <div className="flex items-center justify-between text-[10px] font-medium text-fg-subtle">
                   <span>Slow (0.5x)</span>
                   <span>Natural (1.0x)</span>
                   <span>Fast (1.5x)</span>
@@ -1032,16 +1032,16 @@ export default function CallTriggerDrawer({
               {/* 4. Tone & 5. Style */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Tone</span>
                     <Tooltip content="Set the emotional tone and demeanor of the AI agent during conversations." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <select
                     value={stageTone}
                     onChange={(e) => setStageTone(e.target.value)}
-                    className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                    className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                   >
                     <option value="Professional">Professional</option>
                     <option value="Friendly">Friendly</option>
@@ -1053,16 +1053,16 @@ export default function CallTriggerDrawer({
                 </div>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                     <span>Style</span>
                     <Tooltip content="Define how verbose or concise the AI's verbal responses should be." position="top">
-                      <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                      <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                     </Tooltip>
                   </label>
                   <select
                     value={stageStyle}
                     onChange={(e) => setStageStyle(e.target.value)}
-                    className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors cursor-pointer"
+                    className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-colors cursor-pointer"
                   >
                     <option value="Balanced">Balanced</option>
                     <option value="Concise">Concise</option>
@@ -1077,39 +1077,39 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Call Retries Settings ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setRetryRulesDropdownOpen(!retryRulesDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               retryRulesDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Call Retries Settings</span>
+              <span className="text-sm font-bold text-fg">Call Retries Settings</span>
               <Tooltip content="Automatically retry calling if the call fails." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {retryRulesEnabled ? "On" : "Off"}
               </span>
               {retryRulesDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {retryRulesDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable retry rules</span>
                   <Tooltip content="If call fails, automatically retry calling based on rules configured below." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1119,14 +1119,14 @@ export default function CallTriggerDrawer({
                     checked={retryRulesEnabled}
                     onChange={(e) => setRetryRulesEnabled(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
 
               {retryRulesEnabled && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       Retry attempts
                     </label>
                     <input
@@ -1135,12 +1135,12 @@ export default function CallTriggerDrawer({
                       max={10}
                       value={retryAttempts}
                       onChange={(e) => setRetryAttempts(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                       Delay between retries (min)
                     </label>
                     <input
@@ -1148,7 +1148,7 @@ export default function CallTriggerDrawer({
                       min={1}
                       value={retryDelay}
                       onChange={(e) => setRetryDelay(parseInt(e.target.value) || 1)}
-                      className="w-full h-10 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900"
+                      className="w-full h-10 px-3 py-2 bg-surface border border-line rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg"
                     />
                   </div>
                 </div>
@@ -1158,39 +1158,39 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Transfer Call ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setTransferCallDropdownOpen(!transferCallDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               transferCallDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Transfer Call</span>
+              <span className="text-sm font-bold text-fg">Transfer Call</span>
               <Tooltip content="Configure automatic call transfer to a human agent or AI agent." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-fg-muted">
                 {transferCallEnabled ? "On" : "Off"}
               </span>
               {transferCallDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {transferCallDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-4">
-              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-slate-200 bg-slate-50/50">
-                <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 cursor-pointer">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-4">
+              <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-line bg-surface-subtle/50">
+                <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary cursor-pointer">
                   <span>Enable transfer call</span>
                   <Tooltip content="When enabled, the AI will transfer the call to the configured destination." position="top">
-                    <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                    <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                   </Tooltip>
                 </label>
                 <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -1200,7 +1200,7 @@ export default function CallTriggerDrawer({
                     checked={transferCallEnabled}
                     onChange={(e) => setTransferCallEnabled(e.target.checked)}
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                 </label>
               </div>
 
@@ -1208,15 +1208,15 @@ export default function CallTriggerDrawer({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[13px] font-medium text-slate-700">Transfer numbers</span>
+                      <span className="text-[13px] font-medium text-fg-secondary">Transfer numbers</span>
                       <Tooltip content="First we try the number marked as Primary. If busy or skipped, the call transfers to the next number in order." position="top">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                        <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                       </Tooltip>
                     </div>
                     <button
                       type="button"
                       onClick={handleAddTransferNumber}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 bg-white border border-blue-200 rounded-md transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50 bg-surface border border-primary-200 rounded-md transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add number</span>
@@ -1227,19 +1227,19 @@ export default function CallTriggerDrawer({
                     {transferNumbers.map((num) => (
                       <div
                         key={num.id}
-                        className={`p-3.5 bg-slate-50/30 border rounded-lg space-y-3 transition-colors ${
-                          num.isPrimary ? "border-blue-300" : "border-slate-200"
+                        className={`p-3.5 bg-surface-subtle/30 border rounded-lg space-y-3 transition-colors ${
+                          num.isPrimary ? "border-primary-300" : "border-line"
                         }`}
                       >
                         <div className="grid grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-[13px] font-medium text-slate-700 mb-1.5">
+                            <label className="block text-[13px] font-medium text-fg-secondary mb-1.5">
                               Country code
                             </label>
                             <select
                               value={num.countryCode}
                               onChange={(e) => handleUpdateTransferNumber(num.id, { countryCode: e.target.value })}
-                              className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 cursor-pointer"
+                              className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg cursor-pointer"
                             >
                               {COUNTRY_CODES.map((c) => (
                                 <option key={c.value} value={c.value}>
@@ -1251,14 +1251,14 @@ export default function CallTriggerDrawer({
 
                           <div>
                             <div className="flex items-center justify-between mb-1.5">
-                              <label className="block text-[13px] font-medium text-slate-700">
+                              <label className="block text-[13px] font-medium text-fg-secondary">
                                 Phone number
                               </label>
                               {transferNumbers.length > 1 && (
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveTransferNumber(num.id)}
-                                  className="p-0.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                                  className="p-0.5 text-fg-subtle hover:text-accent-rose-fg-600 hover:bg-accent-rose-50 rounded transition-colors cursor-pointer"
                                   title="Remove Number"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1270,16 +1270,16 @@ export default function CallTriggerDrawer({
                               value={num.phoneNumber}
                               onChange={(e) => handleUpdateTransferNumber(num.id, { phoneNumber: e.target.value })}
                               placeholder="5551234567"
-                              className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 placeholder:text-slate-400"
+                              className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg placeholder:text-fg-subtle"
                             />
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                        <div className="flex items-center justify-between pt-2 border-t border-line-subtle">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[13px] font-medium text-slate-700">Set as primary number</span>
+                            <span className="text-[13px] font-medium text-fg-secondary">Set as primary number</span>
                             <Tooltip content="The number marked as Primary will be tried first. If busy or unanswered, the call fails over to the next number." position="top">
-                              <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                              <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                             </Tooltip>
                           </div>
 
@@ -1294,7 +1294,7 @@ export default function CallTriggerDrawer({
                                 }
                               }}
                             />
-                            <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 cursor-pointer" />
+                            <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600 cursor-pointer" />
                           </label>
                         </div>
                       </div>
@@ -1302,10 +1302,10 @@ export default function CallTriggerDrawer({
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Voice response</span>
                       <Tooltip content="Message the AI will speak to the caller just before transferring." position="top">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                        <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                       </Tooltip>
                     </label>
                     <input
@@ -1313,15 +1313,15 @@ export default function CallTriggerDrawer({
                       value={transferVoiceResponse}
                       onChange={(e) => setTransferVoiceResponse(e.target.value)}
                       placeholder="Please hold while I transfer your call"
-                      className="w-full h-10 px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 placeholder:text-slate-400"
+                      className="w-full h-10 px-3 py-2 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg placeholder:text-fg-subtle"
                     />
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700 mb-1.5">
+                    <label className="flex items-center gap-1.5 text-[13px] font-medium text-fg-secondary mb-1.5">
                       <span>Transfer reason</span>
                       <Tooltip content="Internal note explaining why this call is being transferred. Used for context and logging." position="top">
-                        <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                        <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                       </Tooltip>
                     </label>
                     <textarea
@@ -1329,7 +1329,7 @@ export default function CallTriggerDrawer({
                       onChange={(e) => setTransferReason(e.target.value)}
                       rows={2}
                       placeholder="Why this call is being transferred..."
-                      className="w-full p-2.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-slate-900 placeholder:text-slate-400 resize-none"
+                      className="w-full p-2.5 text-sm bg-surface border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg placeholder:text-fg-subtle resize-none"
                     />
                   </div>
                 </div>
@@ -1339,36 +1339,36 @@ export default function CallTriggerDrawer({
         </div>
 
         {/* ── Settings Scope & Defaults ── */}
-        <div className="border border-slate-200 rounded-lg bg-white">
+        <div className="border border-line rounded-lg bg-surface">
           <button
             type="button"
             onClick={() => setScopeDropdownOpen(!scopeDropdownOpen)}
-            className={`w-full flex items-center justify-between p-4 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer ${
+            className={`w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer ${
               scopeDropdownOpen ? "rounded-t-lg" : "rounded-lg"
             }`}
           >
             <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold text-slate-900">Settings Scope & Defaults</span>
+              <span className="text-sm font-bold text-fg">Settings Scope & Defaults</span>
               <Tooltip content="Choose whether these settings apply beyond this individual stage." position="top">
-                <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
               </Tooltip>
             </div>
             <div className="flex items-center gap-2">
               {(setAsDefault || applyToCurrentProcess) && (
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-fg-muted">
                   {setAsDefault ? "Global Default" : "Process Only"}
                 </span>
               )}
               {scopeDropdownOpen ? (
-                <ChevronUp className="w-4 h-4 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-fg-subtle" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-fg-subtle" />
               )}
             </div>
           </button>
 
           {scopeDropdownOpen && (
-            <div className="px-4 py-4 border-t border-slate-100 space-y-3">
+            <div className="px-4 py-4 border-t border-line-subtle space-y-3">
               <label className="flex items-center gap-2.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -1380,11 +1380,11 @@ export default function CallTriggerDrawer({
                       setApplyToCurrentProcess(false);
                     }
                   }}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer shrink-0"
+                  className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-0 cursor-pointer shrink-0"
                 />
-                <span className="text-[13px] font-medium text-slate-700">Set default</span>
+                <span className="text-[13px] font-medium text-fg-secondary">Set default</span>
                 <Tooltip content="Applicable to all stages of all processes. Whenever a new stage is configured, these settings will be applied automatically." position="top">
-                  <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                  <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                 </Tooltip>
               </label>
 
@@ -1398,16 +1398,16 @@ export default function CallTriggerDrawer({
                   checked={applyToCurrentProcess}
                   disabled={setAsDefault}
                   onChange={(e) => setApplyToCurrentProcess(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-0 cursor-pointer shrink-0"
+                  className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-0 cursor-pointer shrink-0"
                 />
-                <span className="text-[13px] font-medium text-slate-700">Apply to all</span>
+                <span className="text-[13px] font-medium text-fg-secondary">Apply to all</span>
                 <Tooltip
                   content={`Apply these call trigger settings to all stages in this process only${
                     processName ? ` (${processName})` : ""
                   }.`}
                   position="top"
                 >
-                  <Info className="w-3.5 h-3.5 text-slate-400 cursor-help" />
+                  <Info className="w-3.5 h-3.5 text-fg-subtle cursor-help" />
                 </Tooltip>
               </label>
             </div>

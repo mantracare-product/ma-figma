@@ -106,45 +106,45 @@ export function RequiredFieldsModal({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-emphasis/60 backdrop-blur-xs animate-in fade-in duration-200"
       style={{ zIndex }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+        className="bg-surface rounded-2xl shadow-2xl border border-line/80 w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
         role="dialog"
         aria-modal="true"
       >
         {/* Header */}
-        <div className="px-6 py-4.5 border-b border-slate-100 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent flex items-start justify-between">
+        <div className="px-6 py-4.5 border-b border-line-subtle bg-gradient-to-r from-warning-500/10 via-warning-500/5 to-transparent flex items-start justify-between">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-xl bg-warning-500/15 border border-warning-500/30 text-warning-fg-600 flex items-center justify-center shrink-0 mt-0.5">
               <AlertCircle className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-fg">
                   Required Fields Needed
                 </h3>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-warning-100 text-warning-fg-900 border border-warning-200">
                   {missingFields.length} {missingFields.length === 1 ? "field" : "fields"} required
                 </span>
               </div>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                To move <strong className="text-slate-900">{clientName}</strong> to stage{" "}
-                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 font-semibold border border-blue-200 text-[11px]">
+              <p className="text-xs text-fg-tertiary mt-1 leading-relaxed">
+                To move <strong className="text-fg">{clientName}</strong> to stage{" "}
+                <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-primary-50 text-primary-fg-700 font-semibold border border-primary-200 text-[11px]">
                   {targetStageName}
                 </span>{" "}
-                in <span className="text-slate-700 font-medium">{processName}</span>, please complete the required fields below.
+                in <span className="text-fg-secondary font-medium">{processName}</span>, please complete the required fields below.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -162,12 +162,12 @@ export function RequiredFieldsModal({
             return (
               <div key={mf.key} className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-800 flex items-center gap-1">
+                  <label className="text-xs font-semibold text-fg-soft flex items-center gap-1">
                     {mf.label || fieldDef?.label || mf.key}
-                    <span className="text-red-500 font-bold">*</span>
+                    <span className="text-danger-fg-500 font-bold">*</span>
                   </label>
                   {fieldDef?.tooltip && (
-                    <span className="text-[11px] text-slate-400" title={fieldDef.tooltip}>
+                    <span className="text-[11px] text-fg-subtle" title={fieldDef.tooltip}>
                       <Info className="w-3.5 h-3.5" />
                     </span>
                   )}
@@ -179,10 +179,10 @@ export function RequiredFieldsModal({
                     <select
                       value={val}
                       onChange={(e) => handleFieldChange(mf.key, e.target.value)}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all cursor-pointer ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all cursor-pointer ${
                         hasError
-                          ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                          : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                          ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                          : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                       }`}
                     >
                       <option value="">Select an option...</option>
@@ -209,9 +209,9 @@ export function RequiredFieldsModal({
                           className={`flex-1 py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                             isSelected
                               ? opt === "Yes"
-                                ? "bg-emerald-500 text-white border-emerald-600 shadow-2xs"
-                                : "bg-rose-500 text-white border-rose-600 shadow-2xs"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                                ? "bg-success-500 text-fg-on-emphasis border-success-600 shadow-2xs"
+                                : "bg-accent-rose-500 text-fg-on-emphasis border-accent-rose-600 shadow-2xs"
+                              : "bg-surface border-line text-fg-secondary hover:bg-surface-subtle"
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -226,10 +226,10 @@ export function RequiredFieldsModal({
                     onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                     placeholder={fieldDef?.placeholder || `Enter ${mf.label}...`}
                     rows={3}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all resize-none ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all resize-none ${
                       hasError
-                        ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                        : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                        ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                        : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
                 ) : inputType === "date" || inputType === "date_time" ? (
@@ -238,27 +238,27 @@ export function RequiredFieldsModal({
                       type="date"
                       value={val}
                       onChange={(e) => handleFieldChange(mf.key, e.target.value)}
-                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                         hasError
-                          ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                          : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                          ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                          : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                       }`}
                     />
-                    <Calendar className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
+                    <Calendar className="w-4 h-4 text-fg-subtle absolute right-3 pointer-events-none" />
                   </div>
                 ) : inputType === "money" ? (
                   <div className="relative flex items-center">
-                    <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                    <DollarSign className="w-4 h-4 text-fg-subtle absolute left-3 pointer-events-none" />
                     <input
                       type="number"
                       step="any"
                       value={val}
                       onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                       placeholder={fieldDef?.placeholder || "0.00"}
-                      className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                      className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                         hasError
-                          ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                          : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                          ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                          : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                       }`}
                     />
                   </div>
@@ -268,10 +268,10 @@ export function RequiredFieldsModal({
                     value={val}
                     onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                     placeholder={fieldDef?.placeholder || "Enter number..."}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                        : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                        ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                        : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
                 ) : inputType === "email" ? (
@@ -280,10 +280,10 @@ export function RequiredFieldsModal({
                     value={val}
                     onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                     placeholder={fieldDef?.placeholder || "example@email.com"}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                        : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                        ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                        : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
                 ) : inputType === "tel" ? (
@@ -292,10 +292,10 @@ export function RequiredFieldsModal({
                     value={val}
                     onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                     placeholder={fieldDef?.placeholder || "+1 (555) 000-0000"}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                        : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                        ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                        : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
                 ) : (
@@ -304,16 +304,16 @@ export function RequiredFieldsModal({
                     value={val}
                     onChange={(e) => handleFieldChange(mf.key, e.target.value)}
                     placeholder={fieldDef?.placeholder || `Enter ${mf.label || "value"}...`}
-                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-white focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs font-medium bg-surface focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:ring-red-400/20 focus:border-red-500"
-                        : "border-slate-200 focus:ring-blue-500/20 focus:border-blue-500"
+                        ? "border-danger-300 focus:ring-danger-400/20 focus:border-danger-500"
+                        : "border-line focus:ring-primary-500/20 focus:border-primary-500"
                     }`}
                   />
                 )}
 
                 {hasError && (
-                  <p className="text-[11px] text-red-500 font-medium">{errors[mf.key]}</p>
+                  <p className="text-[11px] text-danger-fg-500 font-medium">{errors[mf.key]}</p>
                 )}
               </div>
             );
@@ -321,11 +321,11 @@ export function RequiredFieldsModal({
         </form>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-3">
+        <div className="px-6 py-4 border-t border-line-subtle bg-surface-subtle flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-strong/60 rounded-xl transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -333,7 +333,7 @@ export function RequiredFieldsModal({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold rounded-xl shadow-md shadow-primary-500/20 hover:shadow-lg hover:shadow-primary-500/30 transition-all cursor-pointer disabled:opacity-50"
           >
             <span>Save & Move Stage</span>
             <ArrowRight className="w-3.5 h-3.5" />

@@ -76,15 +76,15 @@ function getTriggerBadge(trigger?: string) {
   if (trigger === "exit" || trigger === "exit_stage" || trigger === "stage.exit") {
     return {
       label: "On exit",
-      className: "bg-indigo-50 text-indigo-700 border-indigo-200",
-      dot: "bg-indigo-500",
+      className: "bg-accent-indigo-50 text-accent-indigo-fg-700 border-accent-indigo-200",
+      dot: "bg-accent-indigo-500",
       tooltip: "Runs automatically when a record exits this stage.",
     };
   }
   return {
     label: "On entry",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    dot: "bg-emerald-500",
+    className: "bg-success-50 text-success-fg-700 border-success-200",
+    dot: "bg-success-500",
     tooltip: "Runs automatically when a record enters this stage.",
   };
 }
@@ -199,19 +199,19 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
     <div
       ref={ref}
       onClick={onEdit}
-      className={`group relative flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border bg-white shadow-2xs hover:shadow-xs transition-all cursor-pointer ${
+      className={`group relative flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border bg-surface shadow-2xs hover:shadow-xs transition-all cursor-pointer ${
         isOver
-          ? "border-blue-400 bg-blue-50/30 scale-[1.005]"
+          ? "border-primary-400 bg-primary-50/30 scale-[1.005]"
           : isEnabled
-          ? "border-gray-200/90 hover:border-gray-300"
-          : "border-gray-200/60 bg-gray-50/50 opacity-60"
+          ? "border-line-alt/90 hover:border-line-strong-alt"
+          : "border-line-alt/60 bg-surface-subtle/50 opacity-60"
       } ${isDragging ? "opacity-30 scale-95" : ""}`}
       style={{ fontFamily: "DM Sans, sans-serif" }}
     >
       {/* Left: Drag Handle + Icon + Name + Lane Badge + Tooltip */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1">
         <div
-          className="text-gray-300 group-hover:text-gray-500 cursor-grab active:cursor-grabbing p-0.5 -ml-1 transition-colors"
+          className="text-fg-faint-alt group-hover:text-fg-muted-alt cursor-grab active:cursor-grabbing p-0.5 -ml-1 transition-colors"
           onClick={(e) => e.stopPropagation()}
           title="Drag to reorder"
         >
@@ -221,8 +221,8 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
         <div
           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
             isParallelStep(step)
-              ? "bg-purple-50 border-purple-200 text-purple-600"
-              : "bg-blue-50 border-blue-100 text-blue-600"
+              ? "bg-accent-purple-50 border-accent-purple-200 text-accent-purple-fg-600"
+              : "bg-primary-50 border-primary-100 text-primary-fg-600"
           }`}
         >
           {getStepIcon(step)}
@@ -231,7 +231,7 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
         <div className="min-w-0 flex-1 flex items-center gap-2">
           <span
             className={`text-sm font-semibold truncate ${
-              isEnabled ? "text-gray-900" : "text-gray-500 line-through"
+              isEnabled ? "text-fg-alt" : "text-fg-muted-alt line-through"
             }`}
           >
             {step.name}
@@ -247,7 +247,7 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
 
           {/* Fixed Action Badge */}
           {(step.isFixed || (step as any).isFixedAction) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-warning-50 text-warning-fg-700 border border-warning-200 shrink-0">
               <Lock className="w-2.5 h-2.5" />
               <span>Fixed Action</span>
             </span>
@@ -255,7 +255,7 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
 
           {/* Parallel Branch Badge */}
           {isParallelStep(step) && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200 shrink-0">
               <Layers className="w-3 h-3" />
               <span>{step.branches?.length || 2} branches</span>
             </span>
@@ -265,7 +265,7 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
           <Tooltip text={tooltipText} placement="top">
             <span
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center text-gray-400 hover:text-gray-600 cursor-help p-0.5"
+              className="inline-flex items-center text-fg-subtle-alt hover:text-fg-tertiary-alt cursor-help p-0.5"
             >
               <Info className="w-3.5 h-3.5" />
             </span>
@@ -279,14 +279,14 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
         <button
           type="button"
           onClick={onToggleEnabled}
-          className={`w-7 h-4 rounded-full transition-colors relative cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
-            isEnabled ? "bg-blue-600" : "bg-gray-300"
+          className={`w-7 h-4 rounded-full transition-colors relative cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500/40 ${
+            isEnabled ? "bg-primary-600" : "bg-surface-stronger-alt"
           }`}
           title={isEnabled ? "Active (click to pause)" : "Paused (click to activate)"}
           aria-label={isEnabled ? "Disable automation" : "Enable automation"}
         >
           <span
-            className={`absolute top-0.5 w-3 h-3 rounded-full bg-white transition-transform ${
+            className={`absolute top-0.5 w-3 h-3 rounded-full bg-surface transition-transform ${
               isEnabled ? "right-0.5" : "left-0.5"
             }`}
           />
@@ -297,7 +297,7 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="p-1 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+            className="p-1 rounded-lg hover:bg-surface-muted-alt text-fg-subtle-alt hover:text-fg-secondary-alt transition-colors cursor-pointer"
             title="More actions"
             aria-label="More actions"
           >
@@ -305,16 +305,16 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-32 bg-white rounded-xl border border-gray-200 shadow-lg py-1 z-30 animate-in fade-in zoom-in-95 duration-100">
+            <div className="absolute right-0 top-full mt-1 w-32 bg-surface rounded-xl border border-line-alt shadow-lg py-1 z-30 animate-in fade-in zoom-in-95 duration-100">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onEdit();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 transition-colors text-left cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle transition-colors text-left cursor-pointer"
               >
-                <Pencil className="w-3.5 h-3.5 text-gray-500" />
+                <Pencil className="w-3.5 h-3.5 text-fg-muted-alt" />
                 <span>Edit</span>
               </button>
 
@@ -325,9 +325,9 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
                     setMenuOpen(false);
                     onDuplicate();
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-50 transition-colors text-left cursor-pointer"
+                  className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-fg-secondary-alt hover:bg-surface-subtle transition-colors text-left cursor-pointer"
                 >
-                  <Copy className="w-3.5 h-3.5 text-gray-500" />
+                  <Copy className="w-3.5 h-3.5 text-fg-muted-alt" />
                   <span>Duplicate</span>
                 </button>
               )}
@@ -335,10 +335,10 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
               {onDelete && (
                 step.isFixed || (step as any).isFixedAction ? (
                   <div
-                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-gray-400 bg-gray-50/50 text-left border-t border-gray-100 cursor-not-allowed select-none"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-fg-subtle-alt bg-surface-subtle/50 text-left border-t border-line-subtle-alt cursor-not-allowed select-none"
                     title="System action is fixed for this stage and cannot be removed"
                   >
-                    <Lock className="w-3.5 h-3.5 text-gray-400" />
+                    <Lock className="w-3.5 h-3.5 text-fg-subtle-alt" />
                     <span>Fixed Action</span>
                   </div>
                 ) : (
@@ -348,9 +348,9 @@ const DraggableAutomationCard: React.FC<DraggableCardProps> = ({
                       setMenuOpen(false);
                       onDelete();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors text-left border-t border-gray-100 cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 text-xs text-danger-fg-600 hover:bg-danger-50 transition-colors text-left border-t border-line-subtle-alt cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />
                     <span>Delete</span>
                   </button>
                 )
@@ -389,14 +389,14 @@ export default function StageAutomationCards({
 
   if (steps.length === 0) {
     return (
-      <div className="flex items-center justify-between px-4 py-3.5 rounded-xl border border-dashed border-gray-300 bg-gray-50/50">
-        <span className="text-xs font-medium text-gray-500" style={{ fontFamily: "DM Sans, sans-serif" }}>
+      <div className="flex items-center justify-between px-4 py-3.5 rounded-xl border border-dashed border-line-strong-alt bg-surface-subtle/50">
+        <span className="text-xs font-medium text-fg-muted-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>
           No automations yet
         </span>
         <button
           type="button"
           onClick={onAddAutomation}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emphasis-soft-alt3 hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           style={{ fontFamily: "DM Sans, sans-serif" }}
         >
           <Plus className="w-3.5 h-3.5" />
