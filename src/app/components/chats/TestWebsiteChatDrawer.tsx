@@ -257,7 +257,7 @@ export default function TestWebsiteChatDrawer({
       <div className="fixed inset-0 bg-scrim/30 backdrop-blur-xs" onClick={onClose} />
 
       {/* Side Overlay Container */}
-      <div className="relative w-[480px] max-w-full h-full bg-surface-muted flex flex-col border-l border-line-alt shadow-2xl z-10">
+      <div data-drawer-panel className="relative w-[480px] max-w-full h-full bg-surface-muted flex flex-col border-l border-line-alt shadow-2xl z-10">
         {/* Drawer Header Bar */}
         <div className="px-4 py-3 bg-surface border-b border-line-alt flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2">

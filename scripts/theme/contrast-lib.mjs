@@ -89,7 +89,7 @@ export function checkLadder(t) {
     const step = L(above) - L(under);
     if (step < MIN_STEP) failures.push({ pair: `${above} above ${under} (lightness step)`, ratio: Math.round(step * 1000) / 1000, min: MIN_STEP });
   }
-  for (const [f, b, min] of [...["fg", "fg-muted", "fg-subtle", "link"].flatMap((f) => ["surface-muted", "surface-strong"].map((b) => [f, b, 4.5])), ["control-border", "surface-muted", 3]]) {
+  for (const [f, b, min] of [...["fg", "fg-muted", "fg-subtle", "link"].flatMap((f) => ["surface-muted", "surface-strong"].map((b) => [f, b, 4.5])), ["control-border", "surface-strong", 3]]) {
     checked++;
     const bg = over(t[b], [0, 0, 0]);
     const ratio = contrastRatio(over(t[f], bg), bg);

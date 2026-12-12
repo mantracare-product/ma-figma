@@ -97,7 +97,7 @@ export default function StageContentDrawer({
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-lg bg-surface shadow-2xl h-full flex flex-col z-50 border-l border-line animate-in slide-in-from-right duration-300">
+      <div data-drawer-panel className="relative w-full max-w-lg bg-surface shadow-2xl h-full flex flex-col z-50 border-l border-line animate-in slide-in-from-right duration-300">
         {/* Drawer Header */}
         <div className="p-5 sm:p-6 border-b border-line-subtle flex items-center justify-between bg-surface-subtle/70">
           <div className="space-y-1 min-w-0 pr-4">

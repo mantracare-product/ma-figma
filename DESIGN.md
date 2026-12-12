@@ -340,6 +340,13 @@ Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied t
 - Exceptions: per-stage colours (user data), third-party brand colours (WhatsApp, Google, etc.), uploaded images.
 - Audit: `node scripts/theme/audit-offtheme.mjs <url> preset:mode,...`.
 
-### 9.8 Appearance marketplace
-A gallery (your theme, search, mode filters, Active / Light and Dark / Dark only). A card opens a drawer with a scoped preview and Overview, Colours and Background tabs. Nothing changes until **Apply theme**; Cancel or closing discards the draft.
+### 9.8 Appearance page
+Settings > Appearance: title and `<Theme> · <Mode> · saved on this device`, a Settings | Preview switch and Reset all, then Mode, Theme (mode filters, ten cards with live thumbnails), Colours, Background and Import/export. Changes apply at once. Single-mode themes lock Mode. The profile menu opens the same controls in a sheet.
 
+### 9.9 Dark surfaces and borders
+- Depth, not outlines: canvas < chrome < cards < nested < overlay < cards in overlays, each a clear OKLCH lightness step in the theme's hue (`darkLadder` in `tokens.ts`; `check:theme` enforces the steps).
+- Hairlines are translucent white (0.05 to 0.11), never solid white or light grey. Cards carry a top edge light and soft shadow.
+- Controls keep a 3:1 boundary (`control-border`), whether on the input or its wrapper.
+- A drawer panel must have `data-drawer-panel` so it and its cards sit a level higher.
+- Light themes and the dark rail of Indigo/Volt Light do not use the ladder.
+- Detector: `node scripts/theme/audit-boundaries.mjs <url>`.

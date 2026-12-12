@@ -211,7 +211,7 @@ export default function CareBotDrawer({
       />
 
       {/* Drawer Container */}
-      <div className="relative w-full max-w-md sm:max-w-lg bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 ease-out select-none">
+      <div data-drawer-panel className="relative w-full max-w-md sm:max-w-lg bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 ease-out select-none">
         {/* Drawer Header */}
         <div
           className="p-4 text-fg-on-emphasis flex items-center justify-between shadow-xs shrink-0 transition-colors"

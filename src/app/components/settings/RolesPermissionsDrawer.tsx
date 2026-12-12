@@ -1303,7 +1303,7 @@ export function RolesPermissionsDrawer({
 
       {/* Drawer Panel: Width 50% of the screen */}
       <div
-        className="relative w-full sm:w-[50vw] max-w-[50vw] bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible"
+        data-drawer-panel className="relative w-full sm:w-[50vw] max-w-[50vw] bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Floating Outside-Left Close Button */}

@@ -1278,8 +1278,8 @@
   --table-row-selected: #1c2b46;
   --card-bg: #161f30;
   --input-bg: #161f30;
-  --input-border: #657185;
-  --control-border: #657185;
+  --input-border: #727e93;
+  --control-border: #727e93;
   --badge-bg: #1e2739;
   --badge-fg: #c5cfdd;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -1317,7 +1317,7 @@
   --destructive: #dd4f4b;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #ba413e;
-  --input: #657185;
+  --input: #727e93;
   --input-background: #161f30;
   --switch-background: #2b3548;
   --sidebar: #0e1727;
@@ -2120,8 +2120,8 @@
   --table-row-selected: #211f20;
   --card-bg: #131313;
   --input-bg: #131313;
-  --input-border: #666666;
-  --control-border: #666666;
+  --input-border: #717171;
+  --control-border: #717171;
   --badge-bg: #1a1a1a;
   --badge-fg: #d4d4d4;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -2159,7 +2159,7 @@
   --destructive: #c36765;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a45654;
-  --input: #666666;
+  --input: #717171;
   --input-background: #131313;
   --switch-background: #282828;
   --sidebar: #0b0b0b;
@@ -2962,8 +2962,8 @@
   --table-row-selected: #27313e;
   --card-bg: #232528;
   --input-bg: #232528;
-  --input-border: #747779;
-  --control-border: #747779;
+  --input-border: #838688;
+  --control-border: #838688;
   --badge-bg: #2c2e30;
   --badge-fg: #c4ccd4;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -3001,7 +3001,7 @@
   --destructive: #c46760;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a55650;
-  --input: #747779;
+  --input: #838688;
   --input-background: #232528;
   --switch-background: #3a3c3e;
   --sidebar: #1b1d1f;
@@ -3804,8 +3804,8 @@
   --table-row-selected: #172e25;
   --card-bg: #131f1b;
   --input-bg: #131f1b;
-  --input-border: #63716d;
-  --control-border: #63716d;
+  --input-border: #707e7a;
+  --control-border: #707e7a;
   --badge-bg: #1b2724;
   --badge-fg: #c2d3cc;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -3843,7 +3843,7 @@
   --destructive: #c9635e;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a9524e;
-  --input: #63716d;
+  --input: #707e7a;
   --input-background: #131f1b;
   --switch-background: #293531;
   --sidebar: #0b1613;
@@ -4646,8 +4646,8 @@
   --table-row-selected: #35261c;
   --card-bg: #221c18;
   --input-bg: #221c18;
-  --input-border: #746e68;
-  --control-border: #746e68;
+  --input-border: #817b75;
+  --control-border: #817b75;
   --badge-bg: #2a2520;
   --badge-fg: #d6cbbe;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -4685,7 +4685,7 @@
   --destructive: #c56759;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a6564a;
-  --input: #746e68;
+  --input: #817b75;
   --input-background: #221c18;
   --switch-background: #38322e;
   --sidebar: #191410;
@@ -5067,8 +5067,8 @@
   --table-row-selected: #1b3044;
   --card-bg: #182236;
   --input-bg: #182236;
-  --input-border: #67748c;
-  --control-border: #67748c;
+  --input-border: #75839b;
+  --control-border: #75839b;
   --badge-bg: #202b40;
   --badge-fg: #ccd8ee;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -5106,7 +5106,7 @@
   --destructive: #d3595d;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #b24a4d;
-  --input: #67748c;
+  --input: #75839b;
   --input-background: #182236;
   --switch-background: #2d394f;
   --sidebar: #101a2d;
@@ -5488,8 +5488,8 @@
   --table-row-selected: #141928;
   --card-bg: #0c0c0e;
   --input-bg: #0c0c0e;
-  --input-border: #616163;
-  --control-border: #616163;
+  --input-border: #696a6c;
+  --control-border: #696a6c;
   --badge-bg: #131315;
   --badge-fg: #d6dae3;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -5527,7 +5527,7 @@
   --destructive: #bb6c6c;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #9d5a5a;
-  --input: #616163;
+  --input: #696a6c;
   --input-background: #0c0c0e;
   --switch-background: #202022;
   --sidebar: #07060d;
@@ -6330,8 +6330,8 @@
   --table-row-selected: #21281c;
   --card-bg: #191918;
   --input-bg: #191918;
-  --input-border: #6b6c6a;
-  --control-border: #6b6c6a;
+  --input-border: #777876;
+  --control-border: #777876;
   --badge-bg: #222221;
   --badge-fg: #d6decf;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -6369,7 +6369,7 @@
   --destructive: #d35959;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #b24a4a;
-  --input: #6b6c6a;
+  --input: #777876;
   --input-background: #191918;
   --switch-background: #2f2f2e;
   --sidebar: #070707;
@@ -7172,8 +7172,8 @@
   --table-row-selected: #2a2546;
   --card-bg: #1e1b32;
   --input-bg: #1e1b32;
-  --input-border: #6e6d88;
-  --control-border: #6e6d88;
+  --input-border: #7c7b97;
+  --control-border: #7c7b97;
   --badge-bg: #26243b;
   --badge-fg: #d3cff0;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -7211,7 +7211,7 @@
   --destructive: #c36575;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a45462;
-  --input: #6e6d88;
+  --input: #7c7b97;
   --input-background: #1e1b32;
   --switch-background: #34324a;
   --sidebar: #0b0a14;
@@ -8014,8 +8014,8 @@
   --table-row-selected: #27255f;
   --card-bg: #1c1b4c;
   --input-bg: #1c1b4c;
-  --input-border: #696fa7;
-  --control-border: #696fa7;
+  --input-border: #777db6;
+  --control-border: #777db6;
   --badge-bg: #242556;
   --badge-fg: #cfd2ee;
   --badge-border: rgb(255 255 255 / 0.065);
@@ -8053,7 +8053,7 @@
   --destructive: #c06871;
   --destructive-foreground: #0b0f14;
   --destructive-hover: #a2575e;
-  --input: #696fa7;
+  --input: #777db6;
   --input-background: #1c1b4c;
   --switch-background: #313366;
   --sidebar: #0a0b1a;

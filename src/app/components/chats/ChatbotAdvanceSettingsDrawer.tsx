@@ -96,7 +96,7 @@ export default function ChatbotAdvanceSettingsDrawer({ isOpen, onClose, bot, onC
   return (
     <>
       <div className="fixed inset-0 bg-scrim/30 z-40" onClick={onClose} />
-      <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl" style={{ width: "560px" }}>
+      <div data-drawer-panel className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl" style={{ width: "560px" }}>
         <div className="px-6 py-4 border-b border-line-alt flex items-center justify-between bg-surface-subtle flex-shrink-0">
           <div>
             <h2 className="text-base font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>Advance Settings</h2>

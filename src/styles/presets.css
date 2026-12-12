@@ -161,7 +161,7 @@ html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-ite
 /* Small-text fixes found by the contrast scan. */
 html[data-preset="orchid"]:not([data-theme="dark"]) .text-success-fg-600 { color: var(--success-fg); }
 /* Noir's electric blue is a fill; as text on black it uses the lighter link tone. */
-html[data-preset="noir"] :is(.text-primary, .text-brand, .border-brand > span) { color: var(--link); }
+html[data-preset="noir"] :is(.text-primary, .text-brand) { color: var(--link); }
 
 /* Dark depth: cards float on an edge light and soft shadow; drawers and menus sit a level higher. */
 html[data-theme="dark"] :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, .shadow-2xl, .shadow-xl, [class*="ring-"]) {
@@ -169,6 +169,8 @@ html[data-theme="dark"] :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl,
 }
 html[data-theme="dark"] :is(.shadow-2xl, .shadow-xl):not([class*="ring-"]) { box-shadow: var(--shadow-lg); }
 html[data-theme="dark"] :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { border-color: var(--control-border); }
+/* Fields that draw their border on a wrapper around a borderless control. */
+html[data-theme="dark"] :is(div, label).border:has(> input:not([type="checkbox"], [type="radio"], [type="file"]), > select, > textarea):not(:focus-within) { border-color: var(--control-border); }
 /* Inside a drawer everything moves up one level, so its cards stand off the panel. */
 html[data-theme="dark"] [data-drawer-panel] {
   background: var(--surface-overlay);
@@ -180,6 +182,10 @@ html[data-theme="dark"] [data-drawer-panel] {
   --surface-subtle-alt: var(--surface-overlay);
   --line-surface: var(--surface-strong);
 }
+
+/* The sidebar is one level: its wrappers must not paint card-coloured bands across it. */
+html[data-theme="dark"] .app-sidebar :is(.bg-surface, .bg-canvas):not(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full) { background: transparent; }
+html[data-theme="dark"] .border-brand > span { color: var(--link); }
 
 /* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {

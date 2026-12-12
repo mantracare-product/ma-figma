@@ -369,7 +369,7 @@ export function AdvanceListDrawer({
 
       {/* Drawer Panel */}
       <div
-        className="relative w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-line"
+        data-drawer-panel className="relative w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-line"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

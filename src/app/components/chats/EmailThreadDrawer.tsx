@@ -132,7 +132,7 @@ export default function EmailThreadDrawer({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-scrim/40 backdrop-blur-xs flex justify-end transition-opacity">
-      <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+      <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
         
         {/* Header */}
         <div className="p-4 border-b border-line-alt bg-surface flex items-center justify-between shadow-xs">

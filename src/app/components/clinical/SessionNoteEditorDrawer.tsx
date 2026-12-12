@@ -409,7 +409,7 @@ export default function SessionNoteEditorDrawer({
         style={{ zIndex }}
       >
         {/* 65-70% Desktop Side Drawer */}
-        <div className="w-full md:w-[68vw] md:min-w-[740px] md:max-w-[1180px] bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line animate-in slide-in-from-right duration-250 ease-out">
+        <div data-drawer-panel className="w-full md:w-[68vw] md:min-w-[740px] md:max-w-[1180px] bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line animate-in slide-in-from-right duration-250 ease-out">
           {/* ── TOP HEADER ── */}
           <div className="px-6 py-4 border-b border-line flex items-center justify-between shrink-0 bg-surface">
             <div className="flex items-center gap-3 min-w-0">

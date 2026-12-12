@@ -241,7 +241,7 @@ export function AddOrganizationDrawer({ isOpen, onClose }: AddOrganizationDrawer
       onClick={() => step !== "processing" && onClose()}
     >
       <div
-        className="relative w-full max-w-[680px] bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line animate-in slide-in-from-right duration-200"
+        data-drawer-panel className="relative w-full max-w-[680px] bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >

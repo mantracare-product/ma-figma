@@ -1204,7 +1204,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
           />
 
           {/* Drawer panel */}
-          <div className="relative w-full max-w-md bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250">
+          <div data-drawer-panel className="relative w-full max-w-md bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250">
             {/* Header */}
             <div className="px-6 py-5 border-b border-line-subtle flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -1419,7 +1419,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
           onClick={() => drawerPhase === "form" && setSubscribeTarget(null)}
         >
           <div
-            className="w-full max-w-md bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
+            data-drawer-panel className="w-full max-w-md bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-5 border-b border-line flex items-center justify-between bg-surface-subtle/70 shrink-0">

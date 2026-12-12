@@ -865,7 +865,7 @@ export default function ReportViewerModal({
 
         {/* Collapsible Right-Side Filter Panel (Section 3g) */}
         {isFilterPanelOpen && (
-          <div className="absolute top-0 right-0 bottom-0 w-80 bg-surface border-l border-line shadow-2xl p-5 z-20 flex flex-col space-y-4 rounded-r-2xl overflow-y-auto">
+          <div data-drawer-panel className="absolute top-0 right-0 bottom-0 w-80 bg-surface border-l border-line shadow-2xl p-5 z-20 flex flex-col space-y-4 rounded-r-2xl overflow-y-auto">
             <div className="flex items-center justify-between border-b border-line-subtle pb-3">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-primary-fg-600" />

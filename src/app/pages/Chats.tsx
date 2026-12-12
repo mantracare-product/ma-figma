@@ -4939,7 +4939,7 @@ export default function Chats() {
       {viewDrawerOpen && viewingCampaign && (
         <>
           <div className="fixed inset-0 bg-scrim/30 z-40" onClick={() => setViewDrawerOpen(false)} />
-          <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl" style={{ width: '560px' }}>
+          <div data-drawer-panel className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl" style={{ width: '560px' }}>
             <div className="px-6 py-5 border-b border-line-alt flex items-center justify-between bg-gradient-to-r from-surface-subtle to-surface flex-shrink-0">
               <div>
                 <div className="flex items-center gap-3">

@@ -161,7 +161,7 @@ export default function TestAsContactDrawer({
       <div className="fixed inset-0 bg-scrim/40 backdrop-blur-xs" onClick={onClose} />
 
       {/* Left Drawer */}
-      <div className="relative w-full max-w-md bg-background border-r border-border shadow-2xl flex flex-col h-full z-10 animate-in slide-in-from-left duration-200">
+      <div data-drawer-panel className="relative w-full max-w-md bg-background border-r border-border shadow-2xl flex flex-col h-full z-10 animate-in slide-in-from-left duration-200">
 
         {/* Header */}
         <div className="p-4 border-b border-border bg-muted/30 flex items-center justify-between">

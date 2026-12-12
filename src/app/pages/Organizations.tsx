@@ -1389,7 +1389,7 @@ export default function Organizations() {
           ───────────────────────────────────────────────────────────── */}
       {isAddDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
+          <div data-drawer-panel className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
             {/* Drawer Header (Description removed) */}
             <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70">
               <div className="flex items-center justify-between mb-3">
@@ -2270,7 +2270,7 @@ export default function Organizations() {
           ───────────────────────────────────────────────────────────── */}
       {isPlanDrawerOpen && selectedOrgForPlan && (
         <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
             {/* Header */}
             <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70 flex items-center justify-between">
               <div>

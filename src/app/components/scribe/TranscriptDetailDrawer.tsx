@@ -386,7 +386,7 @@ export default function TranscriptDetailDrawer({
 
       {/* Slide-over Drawer Panel */}
       <div
-        className="relative w-full max-w-3xl sm:max-w-4xl lg:max-w-5xl bg-surface-subtle h-full shadow-2xl border-l border-line/80 flex flex-col z-10 overflow-visible animate-in slide-in-from-right duration-300"
+        data-drawer-panel className="relative w-full max-w-3xl sm:max-w-4xl lg:max-w-5xl bg-surface-subtle h-full shadow-2xl border-l border-line/80 flex flex-col z-10 overflow-visible animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >
         {/* Floating Outside-Left Close Button */}

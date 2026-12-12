@@ -33,7 +33,7 @@ export default function ClaimCreditsDrawer({ isOpen, onClose }: { isOpen: boolea
 
   return (
     <div className="fixed inset-0 z-[1000] flex justify-end bg-emphasis/40" onClick={onClose} data-testid="credits-drawer">
-      <div className="flex h-full w-[460px] max-w-full flex-col bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div data-drawer-panel className="flex h-full w-[460px] max-w-full flex-col bg-surface shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-line-subtle px-6 py-4">
           <p className="text-base font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>Credits</p>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-fg-subtle hover:bg-surface-muted cursor-pointer"><X className="h-5 w-5" /></button>

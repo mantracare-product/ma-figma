@@ -110,7 +110,7 @@ function CustomSideDrawer({
 
       {/* Side Panel Drawer */}
       <div
-        className={`relative w-full ${maxWidth} bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible ${
+        data-drawer-panel className={`relative w-full ${maxWidth} bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible ${
           animate ? "translate-x-0" : "translate-x-full"
         }`}
       >

@@ -37,7 +37,7 @@ export default function FormFlowDrawer({
   return (
     <>
       <div className="fixed inset-0 z-40 bg-scrim/40 backdrop-blur-2xs" onClick={onClose} />
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[680px] bg-surface shadow-2xl flex flex-col animate-in slide-in-from-right duration-250 border-l border-line">
+      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[680px] bg-surface shadow-2xl flex flex-col animate-in slide-in-from-right duration-250 border-l border-line">
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border flex-wrap bg-surface shrink-0">
           <h2 className="text-base font-bold mr-1 truncate max-w-[280px]" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>

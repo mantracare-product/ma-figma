@@ -433,7 +433,7 @@ function darkComponents(t: TokenMap, n: Record<NeutralRole, string>, overlay: st
     "table-header-from": headerFill, "table-header-to": headerFill, "table-header-strong": headerFill, "table-header-navy": headerFill,
     "table-header-fg": ensureContrast(n["fg-secondary"], headerFill, 4.5), "table-header-icon": ensureContrast(n["fg-secondary"], headerFill, 4.5),
     "table-header-border": n["line-subtle"], "table-row-hover": mix(n.surface, white, 0.035), "table-row-selected": mix(n.surface, primary, 0.13),
-    "control-border": ensureContrast(n["surface-stronger"], n["surface-muted"], 3),
+    "control-border": ensureContrast(n["surface-stronger"], n["surface-strong"], 3),
     link: ensureContrast(t.link, n["surface-strong"], 4.5), "link-hover": ensureContrast(t["link-hover"], n["surface-strong"], 4.5),
     "glass-bg": n.surface, "glass-bg-strong": n.surface, "glass-border": n.line, "glass-border-highlight": n.line,
     "shadow-sm": "inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.4)",

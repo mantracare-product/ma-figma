@@ -2544,7 +2544,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       />
 
       {/* Drawer panel */}
-      <div className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-surface-subtle z-50 shadow-2xl flex flex-col overflow-visible border-l border-line/80">
+      <div data-drawer-panel className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-surface-subtle z-50 shadow-2xl flex flex-col overflow-visible border-l border-line/80">
         {/* Floating Outside-Left Action Rail */}
         <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
           <button

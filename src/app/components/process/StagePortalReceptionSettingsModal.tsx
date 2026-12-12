@@ -221,7 +221,7 @@ export default function StagePortalReceptionSettingsModal({
 
       {/* Drawer Panel */}
       <div
-        className="relative w-full max-w-xl sm:max-w-2xl bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line animate-in slide-in-from-right duration-300"
+        data-drawer-panel className="relative w-full max-w-xl sm:max-w-2xl bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Drawer Header */}

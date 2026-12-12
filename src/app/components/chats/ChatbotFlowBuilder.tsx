@@ -1434,7 +1434,7 @@ export default function ChatbotFlowBuilder({
         {configNode && (
           <>
             <div className="fixed inset-0 bg-scrim/30 z-40" onClick={() => setConfigNode(null)} />
-            <div className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl overflow-hidden" style={{ width: "40vw" }}>
+            <div data-drawer-panel className="fixed top-0 right-0 h-full z-50 flex flex-col bg-surface border-l border-line-alt shadow-2xl overflow-hidden" style={{ width: "40vw" }}>
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-150 flex-shrink-0 bg-surface-subtle">
                 <div>

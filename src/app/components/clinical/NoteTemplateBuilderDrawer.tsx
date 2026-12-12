@@ -558,7 +558,7 @@ export default function NoteTemplateBuilderDrawer({
       onClick={onClose}
     >
       <div
-        className="w-full md:w-[76vw] md:min-w-[820px] md:max-w-[1260px] h-full bg-surface-subtle shadow-2xl border-l border-line flex flex-col overflow-hidden"
+        data-drawer-panel className="w-full md:w-[76vw] md:min-w-[820px] md:max-w-[1260px] h-full bg-surface-subtle shadow-2xl border-l border-line flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ── TOP HEADER BAR (FormBuilder style) ── */}

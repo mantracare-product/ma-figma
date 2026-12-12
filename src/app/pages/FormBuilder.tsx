@@ -2518,7 +2518,7 @@ export default function FormBuilder({
         />
 
         {/* Drawer Panel: about 1100px max or 80% of viewport, anchored to right */}
-        <div className="relative w-[80vw] max-w-[1100px] h-full bg-surface-subtle shadow-2xl flex flex-col z-50 border-l border-line-alt overflow-hidden transform transition-transform duration-300 ease-out">
+        <div data-drawer-panel className="relative w-[80vw] max-w-[1100px] h-full bg-surface-subtle shadow-2xl flex flex-col z-50 border-l border-line-alt overflow-hidden transform transition-transform duration-300 ease-out">
           {contentJSX}
         </div>
       </div>

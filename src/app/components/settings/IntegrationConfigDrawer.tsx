@@ -548,7 +548,7 @@ export default function IntegrationConfigDrawer({
 
   return (
     <div className="fixed inset-0 z-[1100] overflow-hidden bg-emphasis/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
+      <div data-drawer-panel className="relative w-full max-w-3xl bg-surface h-full shadow-2xl flex flex-col justify-between border-l border-line/80 overflow-visible animate-in slide-in-from-right duration-250 ease-out">
         {/* Floating Outside-Left Action Rail */}
         <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
           <button

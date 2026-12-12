@@ -29,7 +29,7 @@ export default function ChatbotLibraryDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
+      <div data-drawer-panel className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
         {/* Header */}
         <div className="px-6 py-5 border-b border-line-subtle-alt flex items-center justify-between bg-gradient-to-r from-primary-50/50 to-accent-indigo-50/30">
           <div>

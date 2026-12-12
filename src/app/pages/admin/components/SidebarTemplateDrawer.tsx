@@ -923,7 +923,7 @@ export default function SidebarTemplateDrawer({
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-scrim/40 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
       <div
-        className="w-full max-w-2xl bg-surface shadow-2xl flex flex-col h-full border-l border-line-alt animate-in slide-in-from-right duration-300"
+        data-drawer-panel className="w-full max-w-2xl bg-surface shadow-2xl flex flex-col h-full border-l border-line-alt animate-in slide-in-from-right duration-300"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Drawer Header */}

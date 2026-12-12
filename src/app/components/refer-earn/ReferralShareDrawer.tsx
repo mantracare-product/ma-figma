@@ -282,7 +282,7 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
       <div className="fixed inset-0 z-40 bg-scrim/40" onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
+      <div data-drawer-panel className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[520px] bg-surface shadow-2xl flex flex-col">
         {/* Header */}
         <div className="px-6 py-5 border-b border-border flex-shrink-0">
           <div className="flex items-start justify-between gap-4">

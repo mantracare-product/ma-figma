@@ -1393,7 +1393,7 @@ export default function Appointments() {
               }}
             />
 
-            <div className="fixed right-0 top-0 h-full w-[540px] max-w-full bg-surface z-50 shadow-2xl flex flex-col animate-slide-in-right">
+            <div data-drawer-panel className="fixed right-0 top-0 h-full w-[540px] max-w-full bg-surface z-50 shadow-2xl flex flex-col animate-slide-in-right">
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle-alt">
                 <div className="flex items-center gap-3">

@@ -31,7 +31,7 @@ const scan = () => {
     for (let n = el; n; n = n.parentElement) chain.unshift(rgba(getComputedStyle(n).backgroundColor));
     return chain.reduce((under, c) => over(c, under), [0, 0, 0]);
   };
-  const CONTROL = "button, input, select, textarea, a, label, [role=button], [role=tab], [role=radio], [role=switch], [role=checkbox], [role=combobox], [aria-selected=true], [data-state=active], img, iframe, .rounded-full";
+  const CONTROL = "button, input, select, textarea, a, label, [role=button], [role=tab], [role=radio], [role=switch], [role=checkbox], [role=combobox], [aria-selected=true], [data-state=active], img, iframe, .rounded-full, .border-input, .border-l-brand, :has(> input), :has(> select), :has(> textarea)";
   const found = new Set();
   for (const el of document.querySelectorAll("body *")) {
     if (el.matches(CONTROL) || el.closest("button, a, [role=radio]")) continue;

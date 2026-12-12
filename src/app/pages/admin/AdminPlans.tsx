@@ -3351,7 +3351,7 @@ export default function AdminPlans() {
       {/* ── CREATE / EDIT CREDIT PACKAGE DRAWER ── */}
       {isCreditDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
             <div className="p-5 border-b border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle/50">
               <div>
                 <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -3532,7 +3532,7 @@ export default function AdminPlans() {
       {/* ── CREATE / EDIT TEAM MEMBER PACK DRAWER ── */}
       {isTeamPackDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
             <div className="p-5 border-b border-line-alt flex items-center justify-between shrink-0 bg-surface-subtle/50">
               <div>
                 <h2 className="text-lg font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -3802,7 +3802,7 @@ export default function AdminPlans() {
       {/* ── CREATE / EDIT PLAN CATEGORY DRAWER ── */}
       {isCategoryDrawerOpen && (
         <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
+          <div data-drawer-panel className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
             <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70">
               <div className="flex items-center justify-between">

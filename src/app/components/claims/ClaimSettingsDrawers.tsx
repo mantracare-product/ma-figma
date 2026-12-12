@@ -7,7 +7,7 @@ import { Grid, TextField } from "./ClaimUi";
 
 const Shell = ({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) => (
   <div className="fixed inset-0 z-[1000] flex justify-end bg-scrim/40">
-    <div className="relative flex h-full flex-col border-l border-line bg-surface shadow-2xl" style={{ width: "68vw", minWidth: 780, maxWidth: 1150 }}>
+    <div data-drawer-panel className="relative flex h-full flex-col border-l border-line bg-surface shadow-2xl" style={{ width: "68vw", minWidth: 780, maxWidth: 1150 }}>
       <button type="button" onClick={onClose} aria-label="Close drawer" className="absolute top-4 -left-10 z-50 flex h-10 w-10 items-center justify-center rounded-l-full bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-lg cursor-pointer"><X className="h-4 w-4" /></button>
       <div className="bg-surface-subtle-alt px-7 pt-5 pb-3"><h1 className="text-[17px] font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h1></div>
       <div className="min-h-0 flex-1 overflow-y-auto bg-surface-subtle p-6"><div className="mx-auto max-w-3xl rounded-2xl border border-line bg-surface p-5">{children}</div></div>
