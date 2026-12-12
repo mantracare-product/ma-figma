@@ -4911,6 +4911,7 @@ export default function Settings() {
               "settings-voices",
               "settings-reception",
               "settings-audit",
+              "settings-appearance",
               "settings-notifications",
               "settings-billing",
             ];
@@ -4951,10 +4952,28 @@ export default function Settings() {
               return "organization";
             };
 
-            // Appearance is a per-device preference: always listed, independent of the configurable sidebar.
-            const navItems = rawItems.some((it) => it.path.includes("/appearance"))
-              ? rawItems
-              : [...rawItems, { id: "settings-appearance", label: "Appearance", iconName: "Palette", path: "/settings/appearance", visible: true } as (typeof rawItems)[number]];
+            // Appearance is a per-device preference: always listed right above Notifications, independent of the configurable sidebar.
+            const appearanceItem = {
+              id: "settings-appearance",
+              label: "Appearance",
+              iconName: "Palette",
+              path: "/settings/appearance",
+              visible: true,
+            } as (typeof rawItems)[number];
+            const navItems = (() => {
+              if (rawItems.some((it) => it.path.includes("/appearance"))) {
+                return rawItems;
+              }
+              const notifIdx = rawItems.findIndex(
+                (it) => it.id === "settings-notifications" || it.path.includes("/notifications")
+              );
+              if (notifIdx === -1) {
+                return [...rawItems, appearanceItem];
+              }
+              const next = [...rawItems];
+              next.splice(notifIdx, 0, appearanceItem);
+              return next;
+            })();
 
             return navItems.map((item) => {
               const IconComp = item.id === "settings-appearance" ? Palette : getSidebarIcon(item.iconName);
