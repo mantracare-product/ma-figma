@@ -12,6 +12,7 @@ const TAGS: Record<string, string[]> = {
   classic: ["Default", "Navy focal"], slate: ["Hairline"], crystal: ["Glass", "Monochrome"], mint: ["Green"], ember: ["Warm"],
   midnight: ["Deep navy"], noir: ["Pastel"], volt: ["Lime"], orchid: ["Violet"], indigo: ["Deep sidebar"],
   cobalt: ["EHR", "Blue rail"],
+  azure: ["EHR", "Airy"],
 };
 export const modeLabel = (p: PresetDefinition) => {
   const modes = presetModes(p);

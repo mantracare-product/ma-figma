@@ -2,8 +2,8 @@
    nothing here changes sizing, and nothing matches Classic, Slate, Mint, Ember or Midnight. */
 
 /* ── Solid primary presets: actions take the primary fill and its readable ink ── */
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand),
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"], [data-preset="azure"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand),
+html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"], [data-preset="cobalt"], [data-preset="azure"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
   color: var(--fg-on-primary);
 }
 html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5),
@@ -233,3 +233,18 @@ html[data-preset="cobalt"] [data-slot="progress-indicator"] { background: var(--
 
 /* Count badge on a primary wash: the label uses the body ink so it stays readable. */
 html:is([data-preset="volt"], [data-preset="cobalt"], [data-preset="azure"]) .bg-primary\/20.text-primary { color: var(--fg); }
+
+/* ── Azure: white rail and header, separated by soft blue-tinted shadows ── */
+html[data-preset="azure"] .app-sidebar { border-color: transparent; box-shadow: 1px 0 14px rgb(0 124 171 / 0.08); }
+html[data-preset="azure"]:not([data-theme="dark"]) .app-header { box-shadow: 0 6px 16px -10px rgb(0 124 171 / 0.24); }
+html[data-preset="azure"] .app-sidebar :is(a, button):not(.bg-sidebar-item-active-bg) > svg { opacity: 0.82; transition: opacity 150ms; }
+html[data-preset="azure"] .app-sidebar :is(a, button):is(:hover, :focus-visible) > svg { opacity: 1; }
+html[data-preset="azure"] .app-sidebar :is(a, button):disabled > svg { opacity: 0.45; }
+html[data-preset="azure"] .app-header .app-search-pill { background: var(--surface-subtle); border-color: transparent; }
+html[data-preset="azure"] .app-header .app-search-pill:focus-within { border-color: var(--ring); }
+html[data-preset="azure"]:not([data-theme="dark"]) .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(button, a, input, select, textarea, [class*="ring-"], [class*="border-dashed"]) {
+  box-shadow: var(--shadow-md);
+}
+html[data-preset="azure"] tr.bg-table-row-selected > td:first-child { box-shadow: inset 2px 0 0 var(--primary); }
+/* Sky blue is a fill; as text on tints it uses the deeper link tone. */
+html[data-preset="azure"]:not([data-theme="dark"]) :is(.text-primary, .text-brand, .border-brand > span) { color: var(--link); }
