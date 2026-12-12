@@ -152,6 +152,7 @@ export default function DrawerShell({
 
       {/* Drawer Panel */}
       <div
+        data-drawer-panel
         className={`relative w-full ${width} max-md:max-w-none! bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible`}
         style={{ fontFamily: "DM Sans, sans-serif" }}
       >

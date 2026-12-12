@@ -168,7 +168,7 @@ function DashboardKpiCard({ metric, onRemove }: DashboardKpiCardProps) {
   const styles = getKpiColorStyles(metric.kpiColor);
 
   return (
-    <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center justify-between gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] group relative">
+    <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center justify-between gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] group relative">
       <div className="flex items-center gap-4 min-w-0">
         <div className={`w-12 h-12 rounded-2xl ${styles.bg} border ${styles.border} flex items-center justify-center ${styles.text} shrink-0`}>
           <IconComponent className="w-5 h-5" />
@@ -215,7 +215,7 @@ function DashboardChartCard({ metric, onRemove }: DashboardChartCardProps) {
   const data = metric.chartData || [];
 
   return (
-    <div className="bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-6 flex flex-col justify-between transition-all hover:shadow-xs group">
+    <div className="bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-6 flex flex-col justify-between transition-all hover:shadow-xs group">
       <div>
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle-alt pb-3 mb-3">
@@ -370,7 +370,7 @@ function PinnedReportChartCard({
   const isLine = report.chartType === "line";
 
   return (
-    <div className="bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-6 flex flex-col justify-between transition-all hover:shadow-xs group">
+    <div className="bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-6 flex flex-col justify-between transition-all hover:shadow-xs group">
       <div>
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle-alt pb-3 mb-3">
@@ -1017,7 +1017,7 @@ export default function Overview() {
         {/* Strict 6-Column Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 items-start">
           {/* LEFT HALF: ACTIVE TASKS (Recent tasks, maximum 3) */}
-          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
+          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle-alt pb-3 mb-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center shrink-0">
@@ -1146,7 +1146,7 @@ export default function Overview() {
           </div>
 
           {/* RIGHT HALF: VERY RECENT NOTIFICATIONS (maximum 3) */}
-          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
+          <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)] h-full flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle-alt pb-3 mb-3.5">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-accent-indigo-50 text-accent-indigo-fg-600 flex items-center justify-center shrink-0">
@@ -1262,7 +1262,7 @@ export default function Overview() {
           {/* DASHBOARD TABS & FILTER BAR (Matching reference image media_1795257999016_c7ec24cf.png) */}
           <div
             ref={filterBarRef}
-            className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/95 backdrop-blur-xl rounded-[22px] border border-line-on-emphasis/80 shadow-[0_2px_14px_rgba(0,0,0,0.02)] p-2.5 sm:px-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 relative z-20"
+            className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/95 backdrop-blur-xl rounded-[22px] border border-line-surface/80 shadow-[0_2px_14px_rgba(0,0,0,0.02)] p-2.5 sm:px-4 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 relative z-20"
           >
             {/* Left: Dashboard Tabs Switcher + Plus Button wrapped in a clean greyish pill tray */}
             <div className="flex items-center min-w-0 max-w-full">
@@ -1543,7 +1543,7 @@ export default function Overview() {
               {/* ROW: 4 Core Call Stat Cards (Span 6, 4 columns) */}
               <div className="col-span-1 md:col-span-2 lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Card 1: Total Calls */}
-                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                   <div className="w-12 h-12 rounded-2xl bg-primary-50 border border-primary-100/80 flex items-center justify-center text-brand-fg flex-shrink-0">
                     <Phone className="w-5 h-5" />
                   </div>
@@ -1564,7 +1564,7 @@ export default function Overview() {
                 </div>
 
                 {/* Card 2: Completed */}
-                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                   <div className="w-12 h-12 rounded-2xl bg-success-50 border border-success-100/80 flex items-center justify-center text-success-fg-500-alt flex-shrink-0">
                     <CheckCircle className="w-5 h-5" />
                   </div>
@@ -1585,7 +1585,7 @@ export default function Overview() {
                 </div>
 
                 {/* Card 3: Failed / Missed */}
-                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                   <div className="w-12 h-12 rounded-2xl bg-accent-rose-50 border border-accent-rose-100/80 flex items-center justify-center text-danger-fg-500-alt flex-shrink-0">
                     <AlertCircle className="w-5 h-5" />
                   </div>
@@ -1606,7 +1606,7 @@ export default function Overview() {
                 </div>
 
                 {/* Card 4: Avg Duration */}
-                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-on-emphasis/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+                <div className="bg-surface/80 backdrop-blur-xl rounded-[24px] border border-line-surface/80 shadow-[0_2px_16px_rgba(0,0,0,0.02)] p-5 flex items-center gap-4 transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                   <div className="w-12 h-12 rounded-2xl bg-surface-muted border border-line/80 flex items-center justify-center text-fg-tertiary flex-shrink-0">
                     <Clock className="w-5 h-5" />
                   </div>
@@ -1641,7 +1641,7 @@ export default function Overview() {
               )}
 
               {/* ROW: Call Distribution (Span 3) + Conversion Overview (Span 3) - Strictly 2 graphs per row */}
-              <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-6 flex flex-col justify-between">
+              <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-6 flex flex-col justify-between">
                 <div>
                   <h3
                     className="text-base font-bold text-fg-display mb-1"
@@ -1720,7 +1720,7 @@ export default function Overview() {
               </div>
 
               {/* Conversion Overview */}
-              <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-6">
+              <div className="col-span-1 md:col-span-1 lg:col-span-3 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-2xl bg-primary-50 text-brand-fg flex items-center justify-center">
@@ -1760,7 +1760,7 @@ export default function Overview() {
               </div>
 
               {/* Performance Analysis */}
-              <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-6 space-y-4">
+              <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-6 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-2xl bg-accent-purple-50 text-accent-purple-fg-600 flex items-center justify-center">
                     <Sparkles className="w-4 h-4" />
@@ -1845,7 +1845,7 @@ export default function Overview() {
             <>
               {currentTab.metrics.length === 0 ? (
                 /* Empty state when dashboard has no metrics yet */
-                <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-on-emphasis/80 shadow-2xs p-10 flex flex-col items-center justify-center text-center">
+                <div className="col-span-1 md:col-span-2 lg:col-span-6 bg-surface/80 backdrop-blur-xl rounded-[28px] border border-line-surface/80 shadow-2xs p-10 flex flex-col items-center justify-center text-center">
                   <div className="w-14 h-14 rounded-2xl bg-primary-50 text-brand-fg flex items-center justify-center mb-3">
                     <LayoutDashboard className="w-7 h-7" />
                   </div>

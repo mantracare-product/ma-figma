@@ -414,7 +414,7 @@ const ChevronStageItem: React.FC<ChevronStageItemProps> = ({
         onDoubleClick={() => onEdit(stage)}
         className={`relative flex items-center h-10 select-none cursor-pointer transition-all ${isFlexible ? "w-full min-w-0" : "flex-shrink-0"
           } ${isFirst ? "rounded-l-lg" : ""} ${isDragging ? "opacity-35 scale-95" : "opacity-100"} ${isOver ? "ring-2 ring-line-surface scale-105 z-20" : ""
-          } ${isSelected ? "brightness-110 shadow-md ring-2 ring-line-on-emphasis/80 z-20" : "hover:brightness-105 hover:z-10"}`}
+          } ${isSelected ? "brightness-110 shadow-md ring-2 ring-line-surface/80 z-20" : "hover:brightness-105 hover:z-10"}`}
         style={{
           backgroundColor: color || stage.color || CHEVRON_PALETTE[index % CHEVRON_PALETTE.length],
           clipPath: chevronClip,

@@ -19,7 +19,7 @@ export const MotionCard: React.FC<MotionCardProps> = ({
     glass: "glass-card text-fg-display",
     subtle: "glass-subtle text-fg-display",
     solid: "bg-surface border border-line/80 shadow-xs text-fg-display",
-    elevated: "bg-surface/90 backdrop-blur-md border border-line-on-emphasis/80 shadow-md text-fg-display",
+    elevated: "bg-surface/90 backdrop-blur-md border border-line-surface/80 shadow-md text-fg-display",
   };
 
   return (

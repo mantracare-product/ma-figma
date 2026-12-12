@@ -537,7 +537,7 @@ export default function PatientMessagesScreen() {
                         <div
                           className={`mb-2 p-2 rounded-xl text-xs border-l-2 ${
                             isMe
-                              ? "bg-fg-on-emphasis/15 border-line-on-emphasis/80 text-fg-on-emphasis"
+                              ? "bg-fg-on-emphasis/15 border-line-surface/80 text-fg-on-emphasis"
                               : "bg-surface-subtle border-brand text-fg-secondary"
                           }`}
                         >

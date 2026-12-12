@@ -76,7 +76,7 @@ export default function GettingStartedHero({
               <button
                 type="button"
                 onClick={() => onViewCategory(cat.id)}
-                className="self-start h-[30px] px-3 rounded-[10px] text-xs font-semibold border border-line-on-emphasis/40 bg-transparent text-fg-on-emphasis hover:bg-fg-on-emphasis/10 hover:brightness-110 transition-all cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="self-start h-[30px] px-3 rounded-[10px] text-xs font-semibold border border-line-surface/40 bg-transparent text-fg-on-emphasis hover:bg-fg-on-emphasis/10 hover:brightness-110 transition-all cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 View all {count}
               </button>

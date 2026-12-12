@@ -129,7 +129,7 @@ export const SettingsSubnav: React.FC<SettingsSubnavProps> = ({
 
   return (
     <div
-      className={`w-[230px] flex-shrink-0 bg-surface/80 backdrop-blur-xl border border-line-on-emphasis/80 shadow-[0_4px_24px_rgba(0,0,0,0.03)] rounded-[28px] p-3.5 space-y-1 self-start ${className}`}
+      className={`w-[230px] flex-shrink-0 bg-surface/80 backdrop-blur-xl border border-line-surface/80 shadow-[0_4px_24px_rgba(0,0,0,0.03)] rounded-[28px] p-3.5 space-y-1 self-start ${className}`}
     >
       {/* Header Label */}
       <div className="px-3.5 pt-1.5 pb-2 text-[10px] font-bold uppercase tracking-widest text-[#8e8e93] font-display">

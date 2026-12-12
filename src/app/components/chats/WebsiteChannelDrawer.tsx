@@ -1561,7 +1561,7 @@ export default function WebsiteChannelDrawer({
                                 <span
                                   key={memberId}
                                   title={mName}
-                                  className="w-5.5 h-5.5 rounded-full ring-2 ring-line-on-emphasis/80 bg-fg-on-emphasis/20 backdrop-blur-xs overflow-hidden flex items-center justify-center text-[8px] font-bold text-fg-on-emphasis shadow-2xs"
+                                  className="w-5.5 h-5.5 rounded-full ring-2 ring-line-surface/80 bg-fg-on-emphasis/20 backdrop-blur-xs overflow-hidden flex items-center justify-center text-[8px] font-bold text-fg-on-emphasis shadow-2xs"
                                 >
                                   {mAvatar ? (
                                     <img
@@ -1905,7 +1905,7 @@ export default function WebsiteChannelDrawer({
                     type="button"
                     onClick={() => setPreviewExpanded(false)}
                     title="Minimize preview widget"
-                    className={`absolute ${launcherAnchorClass} z-20 w-10 h-10 rounded-full text-fg-on-emphasis shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer overflow-hidden border-2 border-line-on-emphasis/80`}
+                    className={`absolute ${launcherAnchorClass} z-20 w-10 h-10 rounded-full text-fg-on-emphasis shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer overflow-hidden border-2 border-line-surface/80`}
                     style={{ backgroundColor: themeColor }}
                   >
                     {renderLauncherGlyph("w-4 h-4")}

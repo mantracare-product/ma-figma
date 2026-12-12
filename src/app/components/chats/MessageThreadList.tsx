@@ -110,7 +110,7 @@ export default function MessageThreadList({
                         isWhatsApp
                           ? `bg-scrim/5 border-l-4 ${isMe ? "border-success-400-alt" : "border-[#00a884]"} text-inherit`
                           : isMe
-                          ? "bg-fg-on-emphasis/15 border-l-2 border-line-on-emphasis/80 text-fg-on-emphasis"
+                          ? "bg-fg-on-emphasis/15 border-l-2 border-line-surface/80 text-fg-on-emphasis"
                           : "bg-surface-subtle border-l-2 border-brand text-fg-secondary"
                       }`}
                     >
