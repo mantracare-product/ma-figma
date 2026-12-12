@@ -447,7 +447,7 @@ export default function Invoices() {
             onClick={() => setViewMode("unlinked")}
             className={`rounded-xl border px-3 py-1.5 flex items-center gap-2 text-left cursor-pointer shadow-xs transition-colors ${unlinkedRows.length ? "bg-warning-50 border-warning-300 hover:bg-warning-100" : "bg-surface border-border hover:bg-surface-subtle"}`}
           >
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: unlinkedRows.length ? "#92400E" : "#94A3B8" }}>UNLINKED PAYMENTS ({unlinkedRows.length})</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: unlinkedRows.length ? "var(--chip-warn-fg, #92400E)" : "var(--chip-idle-fg, #94A3B8)" }}>UNLINKED PAYMENTS ({unlinkedRows.length})</span>
             <span className="text-base font-bold flex-1 text-right" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{money(currentRegion(), unlinkedRows.reduce((n, p) => n + p.amount, 0))}</span>
           </button>
         </div>

@@ -155,7 +155,13 @@ html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-ite
   --act-warning-bg: var(--warning-bg); --act-warning-fg: var(--warning-fg);
   --act-danger-bg: var(--danger-bg); --act-danger-fg: var(--danger-fg);
   --act-neutral-bg: var(--surface-muted); --act-neutral-fg: var(--fg-secondary);
+  --chip-warn-fg: var(--warning-fg); --chip-idle-fg: var(--fg-muted);
 }
+
+/* Small-text fixes found by the contrast scan. */
+html[data-preset="orchid"]:not([data-theme="dark"]) .text-success-fg-600 { color: var(--success-fg); }
+/* Noir's electric blue is a fill; as text on black it uses the lighter link tone. */
+html[data-preset="noir"] :is(.text-primary, .text-brand, .border-brand > span) { color: var(--link); }
 
 /* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
