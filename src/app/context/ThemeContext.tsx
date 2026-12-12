@@ -109,7 +109,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const update = useCallback((patch: (c: ThemeConfig) => ThemeConfig) => setConfig((c) => parseConfig(patch(c))), []);
   const setPreference = useCallback((mode: ThemePreference) => update((c) => ({ ...c, mode })), [update]);
   // A new preset starts from its own colours.
-  const setPreset = useCallback((preset: string) => update((c) => ({ ...c, preset, primary: undefined, secondary: undefined })), [update]);
+  // Glass presets start on their ambient glow with glass on; leaving one removes what it added.
+  const setPreset = useCallback((preset: string) => update((c) => {
+    let background = c.background;
+    if (getPreset(preset).glass) {
+      if (background.type === "none" || background.type === "ambient") background = { ...background, type: "ambient", value: undefined, glass: true };
+    } else if (background.type === "ambient") background = { ...background, type: "none", glass: false };
+    return { ...c, preset, primary: undefined, secondary: undefined, background };
+  }), [update]);
   const setColor = useCallback((which: "primary" | "secondary", hex: string | undefined) => update((c) => ({ ...c, [which]: hex })), [update]);
   const setBackground = useCallback((patch: Partial<BackgroundConfig>) => update((c) => ({ ...c, background: { ...c.background, ...patch } })), [update]);
   const uploadImage = useCallback(async (file: File) => {

@@ -13,7 +13,7 @@
  *   @media print    -> Classic light, !important (printed output is always light)
  */
 import fs from "node:fs";
-import { buildTokens, allTokenNames, variantNames, isColorToken, REGISTRY, type TokenMap, type Mode } from "../../src/theme/tokens";
+import { buildTokens, sidebarTokens, allTokenNames, variantNames, isColorToken, REGISTRY, type TokenMap, type Mode } from "../../src/theme/tokens";
 import { PRESETS, presetModes } from "../../src/theme/presets";
 import { classic } from "../../src/theme/presets/classic";
 import { resolveValue, classicLightTokens } from "./resolve";
@@ -48,6 +48,13 @@ function generate(): string {
       out.push(block(`:root[data-preset="${p.id}"]`, buildTokens(p, "light"), "  color-scheme: light;\n"));
       out.push(block(`:root[data-preset="${p.id}"][data-theme="dark"]`, buildTokens(p, "dark"), "  color-scheme: dark;\n"));
     }
+  }
+  // Sidebar panels. Variants are redeclared so they resolve against the scoped base tokens.
+  for (const p of PRESETS) for (const mode of presetModes(p)) {
+    const t = sidebarTokens(p, mode);
+    if (!t) continue;
+    const sel = `:root[data-preset="${p.id}"]${mode === "dark" ? '[data-theme="dark"]' : ':not([data-theme="dark"])'} .app-sidebar`;
+    out.push(block(sel, t, variants.map(([v, b]) => `  --${v}: var(--${b});\n`).join("")));
   }
   // Outside Classic light, variants are plain aliases of their base token.
   out.push(`:root[data-theme="dark"],\n:root[data-preset]:not([data-preset="classic"]) {\n${variants.map(([v, b]) => `  --${v}: var(--${b});`).join("\n")}\n}\n`);

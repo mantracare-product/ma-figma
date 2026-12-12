@@ -99,7 +99,9 @@ describe("backgrounds", () => {
       const a = effectiveScrim(bg, t);
       for (const under of worstCaseColors(bg, t.canvas, t["line-strong"])) {
         const mixed = composite({ rgb: parseColor(t.canvas)!.rgb, alpha: a }, parseColor(under)!.rgb);
-        expect(contrastRatio(parseColor(t["fg-secondary"])!.rgb, mixed), `${p.id} ${mode} ${under}`).toBeGreaterThanOrEqual(4.45);
+        // Glass presets put muted text on a translucent panel over that backdrop.
+        const bgRgb = p.glass ? composite(parseColor(t["glass-bg"])!, mixed) : mixed;
+        expect(contrastRatio(parseColor(t[p.glass ? "fg-muted" : "fg-secondary"])!.rgb, bgRgb), `${p.id} ${mode} ${under}`).toBeGreaterThanOrEqual(4.45);
       }
     }
     expect(requiredScrim("#000000", "#ffffff", ["#ffffff"])).toBe(0);

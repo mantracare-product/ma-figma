@@ -4,7 +4,7 @@
  */
 import { buildTokens, allTokenNames, variantNames, type Mode, type TokenMap } from "./tokens";
 import { getPreset, effectiveMode } from "./presets";
-import { contrastHex } from "./color";
+import { contrastHex, ensureContrast } from "./color";
 
 export function buildOverrides(presetId: string, requested: Mode, custom: { primary?: string; secondary?: string }): TokenMap {
   if (!custom.primary && !custom.secondary) return {};
@@ -17,6 +17,8 @@ export function buildOverrides(presetId: string, requested: Mode, custom: { prim
   for (const name of known) if (next[name] !== undefined && next[name] !== base[name]) out[name] = next[name];
   // Classic light gives variants their own literal values; point them at the recoloured base.
   for (const [variant, baseName] of variantNames()) if (out[baseName] !== undefined) out[variant] = `var(--${baseName})`;
+  // A custom secondary also recolours a preset's sidebar panel, darkened enough for its light text.
+  if (custom.secondary && preset.modes[mode]?.sidebarScope) out["sidebar-custom"] = ensureContrast(custom.secondary, "#ffffff", 7);
   return out;
 }
 

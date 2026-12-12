@@ -10,7 +10,7 @@ import { parseThemePreference, THEME_STORAGE_KEY as LEGACY_KEY, type ThemePrefer
 export const CONFIG_KEY = "mantraassist-theme-config";
 export const CONFIG_VERSION = 2;
 
-export type BackgroundType = "none" | "color" | "gradient" | "pattern" | "image";
+export type BackgroundType = "none" | "ambient" | "color" | "gradient" | "pattern" | "image";
 export interface BackgroundConfig {
   type: BackgroundType;
   /** color: hex; gradient/pattern: id; image: unused (the blob lives in IndexedDB). */
@@ -43,7 +43,7 @@ export function normalizeHex(v: unknown): string | undefined {
 
 export function parseBackground(raw: unknown): BackgroundConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const types: BackgroundType[] = ["none", "color", "gradient", "pattern", "image"];
+  const types: BackgroundType[] = ["none", "ambient", "color", "gradient", "pattern", "image"];
   let type = types.includes(r.type as BackgroundType) ? (r.type as BackgroundType) : "none";
   let value: string | undefined;
   if (type === "color") value = normalizeHex(r.value);

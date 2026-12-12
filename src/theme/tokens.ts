@@ -64,6 +64,9 @@ export const COMPONENT_TOKENS = [
   "series-1", "series-2", "series-3", "series-4", "series-5", "series-6", "series-7", "series-8", "series-9",
   "table-row-hover", "table-row-selected", "card-bg", "input-bg", "input-border", "control-border",
   "badge-bg", "badge-fg", "badge-border", "glass-bg", "glass-border",
+  "glass-bg-strong", "glass-border-highlight", "glass-inset-highlight", "glass-blur", "glass-saturate", "glass-noise-opacity",
+  "glass-shadow", "glass-ambient-1", "glass-ambient-2", "surface-spotlight", "surface-spotlight-fg",
+  "kpi-tile-1", "kpi-tile-2", "kpi-tile-3", "kpi-tile-4", "kpi-tile-fg", "primary-border",
 ] as const;
 
 /** Variables the existing (shadcn + legacy palette) utilities read: kept so nothing breaks. */
@@ -106,6 +109,12 @@ export interface ModeSpec {
   tableHeader?: "quiet" | "navy" | "tinted";
   /** Sidebar active item: filled emphasis pill vs subtle primary tint. */
   navActive?: "emphasis" | "tint";
+  /** Chart / series palette (8 colours). */
+  chart?: string[];
+  /** Like `overrides`, but dropped when the user picks their own primary colour. */
+  primaryOverrides?: TokenMap;
+  /** A separate (dark) token set scoped to the app sidebar. */
+  sidebarScope?: ModeSpec;
 }
 
 export interface PresetDefinition {
@@ -115,6 +124,10 @@ export interface PresetDefinition {
   modes: Partial<Record<Mode, ModeSpec>>;
   /** Exact light values (Classic only): every token pinned to what the UI rendered before theming. */
   exactLight?: TokenMap;
+  /** The primary seed is used verbatim as the action fill, with black or white ink (whichever reads). */
+  solidPrimary?: boolean;
+  /** Frosted-glass material and the "Ambient" background. */
+  glass?: boolean;
 }
 
 // ─────────────────────────── tone ramps ───────────────────────────
@@ -292,9 +305,9 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
   t["shadow-md"] = dark ? `0 0 0 1px ${n.line}, inset 0 1px 0 rgb(255 255 255 / 0.04), 0 4px 12px rgb(0 0 0 / 0.35)` : "0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.05)";
   t["shadow-lg"] = dark ? `0 0 0 1px ${n.line}, inset 0 1px 0 rgb(255 255 255 / 0.05), 0 16px 40px rgb(0 0 0 / 0.5)` : "0 16px 40px -8px rgb(15 23 42 / 0.16), 0 4px 12px -4px rgb(15 23 42 / 0.08)";
 
-  const chart = dark ? CHART_DARK : CHART_LIGHT;
+  const chart = spec.chart ?? (dark ? CHART_DARK : CHART_LIGHT);
   chart.forEach((c, i) => (t[`chart-${i + 1}`] = c));
-  t["chart-1"] = dark ? t.link : primaryFill;
+  if (!spec.chart) t["chart-1"] = dark ? t.link : primaryFill;
   t["chart-grid"] = n.line;
   t["chart-axis"] = n["fg-muted"];
 
@@ -340,6 +353,16 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
   t["glass-bg"] = dark ? "rgb(255 255 255 / 0.04)" : "rgb(255 255 255 / 0.6)";
   t["glass-border"] = dark ? "rgb(255 255 255 / 0.08)" : "rgb(226 232 240 / 0.7)";
 
+  // Material tokens. Opaque equivalents unless a preset overrides them, so other presets cost nothing.
+  Object.assign(t, {
+    "glass-bg": n.surface, "glass-bg-strong": n.surface, "glass-border": n.line, "glass-border-highlight": n.line,
+    "glass-inset-highlight": "transparent", "glass-blur": "0px", "glass-saturate": "100%", "glass-noise-opacity": "0",
+    "glass-shadow": t["shadow-md"], "glass-ambient-1": "transparent", "glass-ambient-2": "transparent",
+    "surface-spotlight": n["surface-muted"], "surface-spotlight-fg": n.fg,
+    "kpi-tile-1": n["surface-muted"], "kpi-tile-2": n["surface-muted"], "kpi-tile-3": n["surface-muted"], "kpi-tile-4": n["surface-muted"],
+    "kpi-tile-fg": n.fg, "primary-border": primaryFill,
+  });
+
   // Compat (shadcn + legacy palette names), derived from the semantic layer.
   Object.assign(t, {
     background: n.canvas, foreground: n.fg, card: n.surface, "card-foreground": n.fg,
@@ -359,8 +382,39 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
   });
   t.success = t["success-solid"]; t.warning = t["warning-solid"];
 
-  Object.assign(t, spec.overrides ?? {});
+  if (preset.solidPrimary) applySolidPrimary(t, custom?.primary ?? spec.seeds.primary, n.surface, dark);
+  for (const [name, value] of Object.entries(spec.overrides ?? {})) {
+    if (custom?.secondary && /secondary/.test(name)) continue;
+    t[name] = value;
+  }
+  if (!custom?.primary) Object.assign(t, spec.primaryOverrides ?? {});
+  if (preset.solidPrimary) {
+    t.popover = t["surface-overlay"];
+    t.sidebar = t["sidebar-bg"];
+  }
   return t;
+}
+
+/** Uses the seed itself as the action fill (white, lime, violet...), with whichever ink reads on it. */
+function applySolidPrimary(t: TokenMap, seed: string, surface: string, dark: boolean) {
+  let fill = dark ? ensureContrast(seed, surface, 3) : seed;
+  if (contrastHex(bestOn(fill), fill) < 4.5) fill = ensureContrast(fill, bestOn(fill), 4.5);
+  const ink = bestOn(fill);
+  const hover = mix(fill, "#000000", 0.12);
+  const active = mix(fill, "#000000", 0.2);
+  Object.assign(t, {
+    primary: fill, "fg-on-primary": ink, "primary-hover": hover, "primary-active": active,
+    "primary-500": fill, "primary-600": fill, "primary-700": hover, brand: fill, "brand-fg": t.link,
+    accent: fill, "accent-foreground": ink, "accent-primary": fill, "primary-foreground": ink,
+    "sidebar-primary": fill, "sidebar-primary-foreground": ink,
+    "primary-border": ensureContrast(fill, surface, 3),
+  });
+}
+
+/** Tokens scoped to the app sidebar, for presets with a panel that differs from the page. */
+export function sidebarTokens(preset: PresetDefinition, mode: Mode): TokenMap | null {
+  const scope = preset.modes[mode]?.sidebarScope;
+  return scope ? buildTokens({ ...preset, solidPrimary: false, glass: false, modes: { dark: scope } }, "dark") : null;
 }
 
 /** Token names that are written for every preset (variants excluded). */
@@ -378,5 +432,5 @@ export function variantNames(): Array<[string, string]> {
 
 /** Tokens that should be exposed as Tailwind colour utilities (excludes shadows / non-colours). */
 export function isColorToken(name: string): boolean {
-  return !/^shadow-/.test(name);
+  return !/^(shadow-|glass-(blur|saturate|noise-opacity|shadow)$)/.test(name);
 }

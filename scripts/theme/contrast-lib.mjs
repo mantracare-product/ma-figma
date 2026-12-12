@@ -14,7 +14,9 @@ export const PAIRS = [
   ["table-header-fg", "table-header-from", 4.5], ["table-header-fg", "table-header-to", 4.5],
   ["table-header-fg", "table-header-strong", 4.5], ["table-header-fg", "table-header-navy", 4.5],
   ["fg-on-emphasis", "emphasis", 4.5], ["fg-on-emphasis", "brand-navy", 4.5],
-  ["ring", "surface", 3], ["ring", "canvas", 3], ["primary", "surface", 3], ["control-border", "surface", 3],
+  ["ring", "surface", 3], ["ring", "canvas", 3], ["primary-border", "surface", 3], ["control-border", "surface", 3],
+  ["surface-spotlight-fg", "surface-spotlight", 4.5],
+  ...[1, 2, 3, 4].map((n) => ["kpi-tile-fg", `kpi-tile-${n}`, 4.5]),
 ];
 
 export function checkTokens(t) {
@@ -34,6 +36,42 @@ export function checkTokens(t) {
     checked++;
     const ratio = contrastRatio(fg, bg);
     if (ratio < min) failures.push({ pair: `${f} on ${b}`, ratio: Math.round(ratio * 100) / 100, min });
+  }
+  return { checked, failures };
+}
+
+/** Alpha-composites a CSS colour over an opaque RGB backdrop. */
+export function over(color, under) {
+  const c = parseColor(color);
+  return !c ? under : c.alpha < 1 ? composite(c, under) : c.rgb;
+}
+
+/**
+ * Text on translucent surfaces, measured on the composited colour.
+ * Ambient: canvas plus the brightest glow. Image: a white image behind the enforced scrim.
+ */
+export function checkGlass(t, { imageScrim } = {}) {
+  const failures = [];
+  let checked = 0;
+  if (!t["glass-blur"] || t["glass-blur"] === "0px") return { checked, failures };
+  const canvas = over(t.canvas, [1, 1, 1]);
+  const ambient = over(t["glass-ambient-1"], canvas);
+  const cases = [
+    ["glass-bg over ambient", over(t["glass-bg"], ambient), ["fg", "fg-muted", "fg-subtle", "link"]],
+    ["glass-bg-strong over ambient", over(t["glass-bg-strong"], ambient), ["fg", "fg-muted", "fg-subtle", "link"]],
+    ["sidebar item on glass", over(t["sidebar-item-active-bg"], over(t["glass-bg"], ambient)), ["sidebar-item-active-fg"]],
+  ];
+  if (imageScrim !== undefined) {
+    const image = composite({ rgb: canvas, alpha: imageScrim }, [1, 1, 1]);
+    cases.push(["glass-bg over bright image", over(t["glass-bg"], image), ["fg", "fg-muted"]]);
+    cases.push(["glass-bg-strong over bright image", over(t["glass-bg-strong"], image), ["fg", "fg-muted"]]);
+  }
+  for (const [name, bg, texts] of cases) {
+    for (const f of texts) {
+      checked++;
+      const ratio = contrastRatio(over(t[f], bg), bg);
+      if (ratio < 4.5) failures.push({ pair: `${f} on ${name}`, ratio: Math.round(ratio * 100) / 100, min: 4.5 });
+    }
   }
   return { checked, failures };
 }

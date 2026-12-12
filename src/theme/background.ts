@@ -23,6 +23,7 @@ export const PATTERNS: Array<{ id: string; name: string }> = [
 
 /** CSS `background` shorthand for the non-image types. Patterns use the theme's line colour. */
 export function backgroundCss(bg: BackgroundConfig): string | null {
+  if (bg.type === "ambient") return AMBIENT_CSS;
   switch (bg.type) {
     case "color":
       return bg.value ?? null;
@@ -41,6 +42,10 @@ export function backgroundCss(bg: BackgroundConfig): string | null {
 }
 
 /** The colours that can sit under text for a background (images: assume pure black and pure white). */
+/** The built-in glow of glass presets: two soft radial lights over the canvas. */
+export const AMBIENT_CSS =
+  "radial-gradient(60% 55% at 0% 0%, var(--glass-ambient-1), transparent 70%), radial-gradient(60% 55% at 100% 100%, var(--glass-ambient-2), transparent 70%), var(--canvas)";
+
 export function worstCaseColors(bg: BackgroundConfig, canvas: string, lineStrong: string): string[] {
   if (bg.type === "color" && bg.value) return [bg.value];
   if (bg.type === "gradient") return GRADIENTS.find((x) => x.id === bg.value)?.stops ?? [canvas];
@@ -52,8 +57,12 @@ export function worstCaseColors(bg: BackgroundConfig, canvas: string, lineStrong
 const toRgb = (c: string): RGB => parseColor(c)?.rgb ?? hexToRgb("#808080");
 
 /** Smallest scrim opacity (0..1) keeping `text` at >= `min` contrast over every colour in `under`. */
-export function requiredScrim(text: string, canvas: string, under: string[], min = 4.5): number {
-  const ok = (a: number) => under.every((u) => contrastRatio(toRgb(text), composite({ rgb: toRgb(canvas), alpha: a }, toRgb(u))) >= min);
+export function requiredScrim(text: string, canvas: string, under: string[], min = 4.5, layer?: string): number {
+  const top = layer ? parseColor(layer) : null;
+  const ok = (a: number) => under.every((u) => {
+    const backdrop = composite({ rgb: toRgb(canvas), alpha: a }, toRgb(u));
+    return contrastRatio(toRgb(text), top ? composite(top, backdrop) : backdrop) >= min;
+  });
   if (ok(0)) return 0;
   let lo = 0, hi = 1;
   for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (ok(mid)) hi = mid; else lo = mid; }
@@ -61,8 +70,13 @@ export function requiredScrim(text: string, canvas: string, under: string[], min
 }
 
 export function effectiveScrim(bg: BackgroundConfig, tokens: Record<string, string>): number {
-  if (bg.type === "none") return 0;
-  const need = requiredScrim(tokens["fg-secondary"], tokens.canvas, worstCaseColors(bg, tokens.canvas, tokens["line-strong"]));
+  if (bg.type === "none" || bg.type === "ambient") return 0; // the ambient glow is validated with the preset
+  const under = worstCaseColors(bg, tokens.canvas, tokens["line-strong"]);
+  // Glass panels let the backdrop through, so their muted text has to be covered too.
+  const glass = !!tokens["glass-blur"] && tokens["glass-blur"] !== "0px";
+  const need = glass
+    ? requiredScrim(tokens["fg-muted"], tokens.canvas, under, 4.5, tokens["glass-bg"])
+    : requiredScrim(tokens["fg-secondary"], tokens.canvas, under);
   return Math.max(bg.dim / 100, need);
 }
 
