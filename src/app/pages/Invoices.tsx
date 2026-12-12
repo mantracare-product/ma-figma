@@ -653,7 +653,7 @@ export default function Invoices() {
                     type="button"
                     data-testid="invoice-client-link"
                     onClick={(e) => { e.stopPropagation(); if (inv.clientId) setClientDrawerId(String(inv.clientId)); }}
-                    className="text-left font-bold hover:underline text-xs text-[#1A73E8] cursor-pointer"
+                    className="text-left font-bold hover:underline text-xs text-link-alt3 cursor-pointer"
                     style={{ fontFamily: 'DM Sans, sans-serif' }}
                   >
                     {inv.clientName}
@@ -713,7 +713,7 @@ export default function Invoices() {
                 render: (inv) => (
                   <span
                     className="text-xs font-semibold"
-                    style={{ color: inv.status === "overdue" ? "#DC2626" : "#475569", fontFamily: "Outfit, sans-serif" }}
+                    style={{ color: inv.status === "overdue" ? "var(--danger-fg-600)" : "var(--fg-tertiary)", fontFamily: "Outfit, sans-serif" }}
                   >
                     {inv.dueDate}
                   </span>
@@ -859,7 +859,7 @@ export default function Invoices() {
               style={{
                 scrollBehavior: "smooth",
                 scrollbarWidth: "thin",
-                scrollbarColor: "#94A3B8 #F1F5F9",
+                scrollbarColor: "var(--fg-subtle) var(--line-subtle)",
               }}
             >
               {kanbanColumns.map((col) => {
@@ -873,7 +873,7 @@ export default function Invoices() {
                     style={{ width: "235px", border: "1px solid transparent" }}
                     onDragOver={(e) => {
                       e.preventDefault();
-                      e.currentTarget.style.borderColor = "#1A73E8";
+                      e.currentTarget.style.borderColor = "var(--link-alt3)";
                       e.currentTarget.style.borderStyle = "dashed";
                     }}
                     onDragLeave={(e) => {
@@ -991,7 +991,7 @@ export default function Invoices() {
                                   : "0 1px 4px rgba(0,0,0,0.07)",
                                 transform: draggedInvoiceId === inv.id ? "rotate(2deg)" : "none",
                                 padding: "12px",
-                                border: "1px solid #E2E8F0",
+                                border: "1px solid var(--line)",
                               }}
                             >
                               {/* Row 1: Client name + ⋯ menu (Matching Deals.tsx line 2611) */}
@@ -999,7 +999,7 @@ export default function Invoices() {
                                 <span
                                   onClick={() => handleOpenDetail(inv)}
                                   className="font-bold leading-tight flex-1 pr-1 text-left cursor-pointer hover:underline"
-                                  style={{ fontSize: "13px", color: "#1A73E8", fontFamily: "Outfit, sans-serif", padding: 0 }}
+                                  style={{ fontSize: "13px", color: "var(--link-alt3)", fontFamily: "Outfit, sans-serif", padding: 0 }}
                                 >
                                   {inv.clientName}
                                 </span>
@@ -1081,7 +1081,7 @@ export default function Invoices() {
                               {/* Row 4: Due date (Matching Deals.tsx line 2690) */}
                               <div className="flex items-center gap-1.5 mb-1.5">
                                 <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Due Date</span>
-                                <span style={{ fontSize: "11px", color: inv.status === "overdue" ? "#DC2626" : "#1C2B4A", fontFamily: "Outfit, sans-serif", fontWeight: inv.status === "overdue" ? 700 : 400 }}>
+                                <span style={{ fontSize: "11px", color: inv.status === "overdue" ? "var(--danger-fg-600)" : "var(--fg-soft)", fontFamily: "Outfit, sans-serif", fontWeight: inv.status === "overdue" ? 700 : 400 }}>
                                   {inv.dueDate}
                                 </span>
                               </div>
@@ -1102,7 +1102,7 @@ export default function Invoices() {
                               {/* Footer: Responsible (Matching Deals.tsx line 2702) */}
                               <div
                                 className="flex items-center justify-between pt-2"
-                                style={{ borderTop: "1px solid #F1F5F9" }}
+                                style={{ borderTop: "1px solid var(--line-subtle)" }}
                               >
                                 <span style={{ fontSize: "11px", color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>Responsible</span>
                                 <span style={{ fontSize: "11px", color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif", fontWeight: 500 }}>
