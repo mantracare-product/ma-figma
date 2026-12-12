@@ -11,7 +11,7 @@ import { DEFAULT_CONFIG, DEFAULT_BACKGROUND, loadConfig, saveConfig, parseConfig
 import { getPreset, effectiveMode } from "../../theme/presets";
 import { BOOT_KEY, buildBootCache } from "../../theme/boot";
 import { processImage, saveImage, loadImage, deleteImage } from "../../theme/background";
-import { withPreset } from "../../theme/draft";
+import { withPreset } from "../../theme/presetSwitch";
 
 export type { ThemePreference, ResolvedTheme };
 
