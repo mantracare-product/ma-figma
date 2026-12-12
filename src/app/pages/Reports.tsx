@@ -332,7 +332,7 @@ export default function Reports() {
             return [
               {
                 label: "View Report",
-                icon: <Eye className="w-3.5 h-3.5 text-[#1A73E8]" />,
+                icon: <Eye className="w-3.5 h-3.5 text-link-alt3" />,
                 onClick: (r) => handleViewReport(r),
               },
               {

@@ -1893,7 +1893,7 @@ export default function CallLogs() {
                     setSelectedCallForDetails(log);
                     setShowCallDetailsDrawer(true);
                   }}
-                  className="hover:underline font-medium cursor-pointer text-[#1A73E8]"
+                  className="hover:underline font-medium cursor-pointer text-link-alt3"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   #{log.id}
@@ -1924,11 +1924,11 @@ export default function CallLogs() {
               render: (log) => (
                 <div className="flex items-center gap-1.5 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   {log.type === "Outbound" ? (
-                    <PiPhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
+                    <PiPhoneOutgoing className="w-3.5 h-3.5 text-link-alt3 shrink-0" />
                   ) : (
                     <PiPhoneIncoming className="w-3.5 h-3.5 text-accent-green-fg-500-alt shrink-0" />
                   )}
-                  <span className="text-[#1A73E8]">{log.client}</span>
+                  <span className="text-link-alt3">{log.client}</span>
                 </div>
               ),
             },

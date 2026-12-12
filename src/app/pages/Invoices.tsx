@@ -641,7 +641,7 @@ export default function Invoices() {
                 render: (inv) => (
                   <button
                     onClick={() => handleOpenDetail(inv)}
-                    className="text-left font-bold hover:underline text-xs text-[#1A73E8]"
+                    className="text-left font-bold hover:underline text-xs text-link-alt3"
                     style={{ fontFamily: 'DM Sans, sans-serif' }}
                   >
                     {inv.clientName}
@@ -939,7 +939,7 @@ export default function Invoices() {
                                 <span
                                   onClick={() => handleOpenDetail(inv)}
                                   className="font-bold leading-tight flex-1 pr-1 text-left cursor-pointer hover:underline"
-                                  style={{ fontSize: "13px", color: "#1A73E8", fontFamily: "Outfit, sans-serif", padding: 0 }}
+                                  style={{ fontSize: "13px", color: "var(--link-alt3)", fontFamily: "Outfit, sans-serif", padding: 0 }}
                                 >
                                   {inv.clientName}
                                 </span>

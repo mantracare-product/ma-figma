@@ -190,7 +190,7 @@ export default function VerifyNumberModal({
                       width: "32px",
                       height: "32px",
                       borderRadius: "50%",
-                      backgroundColor: step.number <= currentStep ? "#4F8EF7" : "#E5E7EB",
+                      backgroundColor: step.number <= currentStep ? "var(--link-alt)" : "#E5E7EB",
                       color: step.number <= currentStep ? "#FFFFFF" : "#6B7280",
                       fontWeight: "bold",
                       fontSize: "14px",
@@ -206,7 +206,7 @@ export default function VerifyNumberModal({
                   <div
                     style={{
                       fontSize: "11px",
-                      color: step.number === currentStep ? "#4F8EF7" : "#6B7280",
+                      color: step.number === currentStep ? "var(--link-alt)" : "#6B7280",
                       fontWeight: step.number === currentStep ? "600" : "400",
                       textAlign: "center",
                       whiteSpace: "nowrap",
@@ -220,7 +220,7 @@ export default function VerifyNumberModal({
                     style={{
                       flex: 1,
                       height: "2px",
-                      backgroundColor: step.number < currentStep ? "#4F8EF7" : "#E5E7EB",
+                      backgroundColor: step.number < currentStep ? "var(--link-alt)" : "#E5E7EB",
                       marginBottom: "30px",
                       marginLeft: "4px",
                       marginRight: "4px",
@@ -241,7 +241,7 @@ export default function VerifyNumberModal({
               padding: "12px",
             }}
           >
-            <Info className="w-4 h-4" style={{ color: "#4F8EF7", flexShrink: 0, marginTop: "2px" }} />
+            <Info className="w-4 h-4" style={{ color: "var(--link-alt)", flexShrink: 0, marginTop: "2px" }} />
             <p style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", lineHeight: "1.5" }}>
               🇺🇸 US numbers only — Business Verification, Spam Call Protection, and Caller ID are only applicable for US phone numbers.
             </p>
@@ -960,7 +960,7 @@ export default function VerifyNumberModal({
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
-                    color: "#4F8EF7",
+                    color: "var(--link-alt)",
                     fontSize: "14px",
                     fontWeight: "500",
                   }}
@@ -1215,7 +1215,7 @@ export default function VerifyNumberModal({
                   padding: "12px",
                 }}
               >
-                <Info className="w-4 h-4" style={{ color: "#4F8EF7", flexShrink: 0, marginTop: "2px" }} />
+                <Info className="w-4 h-4" style={{ color: "var(--link-alt)", flexShrink: 0, marginTop: "2px" }} />
                 <p style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", lineHeight: "1.5" }}>
                   🇺🇸 US numbers only — Only US phone numbers are shown here. Add a US number to assign display names.
                 </p>
@@ -1326,12 +1326,12 @@ export default function VerifyNumberModal({
                       </div>
                       <div>
                         <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Website URL</div>
-                        <div style={{ fontSize: "14px", color: "#4F8EF7" }}>{businessProfile.websiteUrl}</div>
+                        <div style={{ fontSize: "14px", color: "var(--link-alt)" }}>{businessProfile.websiteUrl}</div>
                       </div>
                       {businessProfile.socialMediaUrl !== "https://" && (
                         <div>
                           <div style={{ fontSize: "12px", color: "var(--fg-muted-alt4)", marginBottom: "4px" }}>Social Media</div>
-                          <div style={{ fontSize: "14px", color: "#4F8EF7" }}>{businessProfile.socialMediaUrl}</div>
+                          <div style={{ fontSize: "14px", color: "var(--link-alt)" }}>{businessProfile.socialMediaUrl}</div>
                         </div>
                       )}
                     </div>
@@ -1519,11 +1519,11 @@ export default function VerifyNumberModal({
                 }}
                 style={{
                   padding: "10px 20px",
-                  border: "1px solid #4F8EF7",
+                  border: "1px solid var(--link-alt)",
                   borderRadius: "6px",
                   fontSize: "14px",
                   fontWeight: "500",
-                  color: "#4F8EF7",
+                  color: "var(--link-alt)",
                   backgroundColor: "var(--surface)",
                 }}
                 className="hover:bg-primary-50 transition-colors"
@@ -1540,7 +1540,7 @@ export default function VerifyNumberModal({
                   fontSize: "14px",
                   fontWeight: "500",
                   color: "var(--fg-on-emphasis)",
-                  backgroundColor: "#4F8EF7",
+                  backgroundColor: "var(--link-alt)",
                 }}
                 className="hover:opacity-90 transition-opacity"
               >
@@ -1556,7 +1556,7 @@ export default function VerifyNumberModal({
                 fontSize: "14px",
                 fontWeight: "500",
                 color: "var(--fg-on-emphasis)",
-                backgroundColor: "#4F8EF7",
+                backgroundColor: "var(--link-alt)",
               }}
               className="hover:opacity-90 transition-opacity"
             >

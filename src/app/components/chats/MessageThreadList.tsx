@@ -94,7 +94,7 @@ export default function MessageThreadList({
                       ? `rounded-xl px-3.5 py-2 text-[13.5px] leading-relaxed shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${
                           isMe
                             ? "bg-[#d9fdd3] text-[#111b21] rounded-tr-xs"
-                            : "bg-surface text-[#111b21] rounded-tl-xs"
+                            : "bg-surface text-fg-alt9 rounded-tl-xs"
                         }`
                       : `rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                           isMe
@@ -108,7 +108,7 @@ export default function MessageThreadList({
                     <div
                       className={`mb-2 p-2 rounded-lg text-xs ${
                         isWhatsApp
-                          ? `bg-scrim/5 border-l-4 ${isMe ? "border-success-400-alt" : "border-[#00a884]"} text-[#111b21]`
+                          ? `bg-scrim/5 border-l-4 ${isMe ? "border-success-400-alt" : "border-[#00a884]"} text-inherit`
                           : isMe
                           ? "bg-fg-on-emphasis/15 border-l-2 border-line-on-emphasis/80 text-fg-on-emphasis"
                           : "bg-surface-subtle border-l-2 border-brand text-fg-secondary"
@@ -137,7 +137,7 @@ export default function MessageThreadList({
                     <div
                       className={`mb-2 p-2.5 rounded-lg flex items-center justify-between gap-3 border ${
                         isWhatsApp
-                          ? "bg-scrim/5 border-scrim/10 text-[#111b21]"
+                          ? "bg-scrim/5 border-scrim/10 text-inherit"
                           : isMe
                           ? "bg-fg-on-emphasis/15 border-line-on-emphasis/30 text-fg-on-emphasis rounded-xl"
                           : "bg-surface-subtle border-line-alt text-fg rounded-xl"

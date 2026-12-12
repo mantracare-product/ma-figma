@@ -92,14 +92,14 @@ describe("backgrounds", () => {
     for (const p of PATTERNS) expect(backgroundCss({ type: "pattern", value: p.id, blur: 0, dim: 0, glass: false })).toBeTruthy();
     expect(backgroundCss({ type: "none", blur: 0, dim: 0, glass: false })).toBeNull();
   });
-  it("chooses a scrim that keeps muted text at 4.5:1 over black and white images", () => {
+  it("chooses a scrim that keeps canvas text at 4.5:1 over black and white images", () => {
     for (const p of PRESETS) for (const mode of presetModes(p)) {
       const t = buildTokens(p, mode);
       const bg = { type: "image" as const, blur: 0, dim: 0, glass: false };
       const a = effectiveScrim(bg, t);
       for (const under of worstCaseColors(bg, t.canvas, t["line-strong"])) {
         const mixed = composite({ rgb: parseColor(t.canvas)!.rgb, alpha: a }, parseColor(under)!.rgb);
-        expect(contrastRatio(parseColor(t["fg-muted"])!.rgb, mixed), `${p.id} ${mode} ${under}`).toBeGreaterThanOrEqual(4.45);
+        expect(contrastRatio(parseColor(t["fg-secondary"])!.rgb, mixed), `${p.id} ${mode} ${under}`).toBeGreaterThanOrEqual(4.45);
       }
     }
     expect(requiredScrim("#000000", "#ffffff", ["#ffffff"])).toBe(0);

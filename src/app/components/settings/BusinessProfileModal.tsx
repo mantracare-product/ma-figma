@@ -104,7 +104,7 @@ export default function BusinessProfileModal({
             padding: "12px",
           }}
         >
-          <Info className="w-4 h-4" style={{ color: "#1A73E8", flexShrink: 0, marginTop: "2px" }} />
+          <Info className="w-4 h-4" style={{ color: "var(--link-alt3)", flexShrink: 0, marginTop: "2px" }} />
           <p
             style={{
               fontSize: "13px",
@@ -305,7 +305,7 @@ export default function BusinessProfileModal({
                 rel="noopener noreferrer"
                 style={{
                   fontSize: "14px",
-                  color: "#1A73E8",
+                  color: "var(--link-alt3)",
                   fontFamily: "Outfit, sans-serif",
                   textDecoration: "underline",
                 }}
@@ -334,7 +334,7 @@ export default function BusinessProfileModal({
                 rel="noopener noreferrer"
                 style={{
                   fontSize: "14px",
-                  color: "#1A73E8",
+                  color: "var(--link-alt3)",
                   fontFamily: "Outfit, sans-serif",
                   textDecoration: "underline",
                 }}

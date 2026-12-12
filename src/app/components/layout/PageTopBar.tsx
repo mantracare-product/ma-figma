@@ -268,8 +268,8 @@ export function PageTopBar({
                     className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-medium whitespace-nowrap shrink-0 animate-in fade-in zoom-in-95 duration-100"
                     style={{
                       backgroundColor: "var(--accent-indigo-50-alt2)",
-                      borderColor: "#4F8EF7",
-                      color: "#4F8EF7",
+                      borderColor: "var(--link-alt)",
+                      color: "var(--link-alt)",
                       fontFamily: "Outfit, sans-serif",
                       fontSize: "12.5px",
                     }}
@@ -513,7 +513,7 @@ export function PageTopBar({
                                 <button
                                   type="button"
                                   onClick={() => setShowAddFieldDropdown((v) => !v)}
-                                  className="w-full h-[38px] border-2 border-dashed border-[#4F8EF7]/50 hover:border-[#4F8EF7] text-[#4F8EF7] bg-primary-50/30 hover:bg-primary-50/60 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                                  className="w-full h-[38px] border-2 border-dashed border-link-alt/50 hover:border-link-alt text-link-alt bg-primary-50/30 hover:bg-primary-50/60 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <Plus className="w-3.5 h-3.5" />

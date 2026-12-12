@@ -737,7 +737,7 @@ export default function Clients() {
                 className="font-medium text-xs hover:underline cursor-pointer text-left"
                 style={{
                   fontFamily: 'DM Sans, sans-serif',
-                  color: '#4F8EF7',
+                  color: 'var(--link-alt)',
                   fontWeight: 500
                 }}
               >
@@ -1819,7 +1819,7 @@ export default function Clients() {
                                               />
                                               <div
                                                 className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
-                                                style={{ backgroundColor: '#4F8EF7' }}
+                                                style={{ backgroundColor: 'var(--link-alt)' }}
                                               >
                                                 {initials}
                                               </div>
@@ -2012,7 +2012,7 @@ export default function Clients() {
                                   <button
                                     onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
                                     className="w-full h-[42px] px-4 flex items-center gap-2 border border-dashed rounded-lg hover:bg-surface-subtle transition-colors add-field-button"
-                                    style={{ borderColor: '#4F8EF7', color: '#4F8EF7', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
+                                    style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '14px' }}
                                   >
                                     <Plus className="w-4 h-4" />
                                     Add field
@@ -2049,7 +2049,7 @@ export default function Clients() {
                                                   }
                                                 }}
                                                 className="w-4 h-4"
-                                                style={{ accentColor: '#4F8EF7' }}
+                                                style={{ accentColor: 'var(--link-alt)' }}
                                               />
                                               <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
                                                 {field}
@@ -2061,7 +2061,7 @@ export default function Clients() {
                                           <button
                                             onClick={() => setShowAddFieldPopup(false)}
                                             className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
-                                            style={{ backgroundColor: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                                            style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                                           >
                                             Done
                                           </button>
@@ -2281,7 +2281,7 @@ export default function Clients() {
                                     }
                                   }}
                                   className="w-4 h-4"
-                                  style={{ accentColor: '#4F8EF7' }}
+                                  style={{ accentColor: 'var(--link-alt)' }}
                                 />
                                 <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{name}</span>
                               </label>
@@ -2348,7 +2348,7 @@ export default function Clients() {
                                 }
                               }}
                               className="w-4 h-4"
-                              style={{ accentColor: '#4F8EF7' }}
+                              style={{ accentColor: 'var(--link-alt)' }}
                             />
                             <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
                           </label>
@@ -2381,12 +2381,12 @@ export default function Clients() {
                                       }
                                     }}
                                     className="w-4 h-4"
-                                    style={{ accentColor: '#4F8EF7' }}
+                                    style={{ accentColor: 'var(--link-alt)' }}
                                   />
                                   <div className="flex items-center gap-2">
                                     <div
                                       className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-fg-on-emphasis"
-                                      style={{ backgroundColor: '#4F8EF7' }}
+                                      style={{ backgroundColor: 'var(--link-alt)' }}
                                     >
                                       {initials}
                                     </div>
@@ -2553,7 +2553,7 @@ export default function Clients() {
                                 }
                               }}
                               className="w-4 h-4"
-                              style={{ accentColor: '#4F8EF7' }}
+                              style={{ accentColor: 'var(--link-alt)' }}
                             />
                             <span className="text-sm font-medium" style={{ fontFamily: 'Outfit, sans-serif' }}>Select all</span>
                           </label>
@@ -2582,7 +2582,7 @@ export default function Clients() {
                                   }
                                 }}
                                 className="w-4 h-4"
-                                style={{ accentColor: '#4F8EF7' }}
+                                style={{ accentColor: 'var(--link-alt)' }}
                               />
                               <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>{process}</span>
                             </label>
@@ -2599,7 +2599,7 @@ export default function Clients() {
                   <button
                     onClick={() => setShowAddFieldPopup(!showAddFieldPopup)}
                     className="h-10 px-4 flex items-center gap-2 border border-dashed rounded-md hover:bg-surface-subtle transition-colors add-field-button"
-                    style={{ borderColor: '#4F8EF7', color: '#4F8EF7', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
+                    style={{ borderColor: 'var(--link-alt)', color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif', fontSize: '13px' }}
                   >
                     <Plus className="w-4 h-4" />
                     Add field
@@ -2637,7 +2637,7 @@ export default function Clients() {
                                   }
                                 }}
                                 className="w-4 h-4"
-                                style={{ accentColor: '#4F8EF7' }}
+                                style={{ accentColor: 'var(--link-alt)' }}
                               />
                               <span className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-secondary-alt2)' }}>
                                 {field}
@@ -2649,7 +2649,7 @@ export default function Clients() {
                           <button
                             onClick={() => setShowAddFieldPopup(false)}
                             className="w-full px-4 py-2 rounded-md text-fg-on-emphasis text-sm font-medium hover:opacity-90 transition-opacity"
-                            style={{ backgroundColor: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                            style={{ backgroundColor: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                           >
                             Done
                           </button>
@@ -2739,7 +2739,7 @@ export default function Clients() {
                                       setActiveFilters([...activeFilters, { field: 'lastContact', label: 'Last Contact', values: [dateRange] }]);
                                     }
                                   }}
-                                  style={{ backgroundColor: '#4F8EF7', fontSize: '13px' }}
+                                  style={{ backgroundColor: 'var(--link-alt)', fontSize: '13px' }}
                                 >
                                   Apply
                                 </Button>
@@ -2858,7 +2858,7 @@ export default function Clients() {
                       }
                     }}
                     className="w-4 h-4"
-                    style={{ accentColor: '#4F8EF7' }}
+                    style={{ accentColor: 'var(--link-alt)' }}
                   />
                   <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>select all</span>
                 </label>
@@ -2870,7 +2870,7 @@ export default function Clients() {
                       setShowFilterPanel(false);
                       toast.success('Filters applied');
                     }}
-                    style={{ backgroundColor: '#4F8EF7', height: '36px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
+                    style={{ backgroundColor: 'var(--link-alt)', height: '36px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
                   >
                     <Search className="w-4 h-4" />
                     Search
@@ -2897,7 +2897,7 @@ export default function Clients() {
 
                   <button
                     className="text-sm hover:underline"
-                    style={{ color: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}
+                    style={{ color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}
                     onClick={() => toast.info('Save filter feature coming soon')}
                   >
                     Save filter
@@ -2919,7 +2919,7 @@ export default function Clients() {
                     className="font-medium text-xs hover:underline cursor-pointer"
                     style={{
                       fontFamily: "DM Sans, sans-serif",
-                      color: "#4F8EF7",
+                      color: "var(--link-alt)",
                       fontWeight: 500,
                     }}
                   >
@@ -4731,8 +4731,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.client ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.client ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.client ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.client ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.client ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4744,8 +4744,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.process ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.process ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.process ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.process ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.process ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4757,8 +4757,8 @@ export default function Clients() {
                     className="px-4 py-2 rounded-full border text-sm font-medium transition-all"
                     style={{
                       backgroundColor: filterFieldCategories.activity ? '#E8F0FE' : 'white',
-                      borderColor: filterFieldCategories.activity ? '#4F8EF7' : '#E2E8F0',
-                      color: filterFieldCategories.activity ? '#4F8EF7' : '#6B7280',
+                      borderColor: filterFieldCategories.activity ? 'var(--link-alt)' : '#E2E8F0',
+                      color: filterFieldCategories.activity ? 'var(--link-alt)' : '#6B7280',
                       fontFamily: 'Outfit, sans-serif',
                       borderRadius: '20px'
                     }}
@@ -4794,7 +4794,7 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
                             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
@@ -4827,7 +4827,7 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
                             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
@@ -4873,7 +4873,7 @@ export default function Clients() {
                                 }
                               }}
                               className="flex-shrink-0"
-                              style={{ accentColor: '#4F8EF7', width: '16px', height: '16px', borderRadius: '3px' }}
+                              style={{ accentColor: 'var(--link-alt)', width: '16px', height: '16px', borderRadius: '3px' }}
                             />
                             <span style={{ fontFamily: 'Outfit, sans-serif', fontSize: '14px', color: 'var(--fg-secondary-alt2)' }}>{field}</span>
                           </label>
@@ -4896,7 +4896,7 @@ export default function Clients() {
                         }
                       }}
                       className="w-4 h-4"
-                      style={{ accentColor: '#4F8EF7' }}
+                      style={{ accentColor: 'var(--link-alt)' }}
                     />
                     <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Outfit, sans-serif' }}>select all</span>
                   </label>
@@ -4950,7 +4950,7 @@ export default function Clients() {
                         setShowFilterFieldSettings(false);
                         toast.success('Filter fields updated');
                       }}
-                      style={{ backgroundColor: '#4F8EF7', height: '40px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
+                      style={{ backgroundColor: 'var(--link-alt)', height: '40px', borderRadius: '6px', fontFamily: 'Outfit, sans-serif' }}
                     >
                       APPLY
                     </Button>

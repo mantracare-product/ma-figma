@@ -1879,7 +1879,7 @@ export default function Deals() {
             navigate(`/clients/${log.clientId || getClientIdByName(log.client)}`);
           }}
           className="cursor-pointer hover:underline hover:text-primary-fg-700 transition-colors font-semibold"
-          style={{ color: '#1A73E8', fontFamily: 'DM Sans, sans-serif' }}
+          style={{ color: 'var(--link-alt3)', fontFamily: 'DM Sans, sans-serif' }}
           title="Click to view Client Profile"
         >
           {log.client}
@@ -2982,7 +2982,7 @@ export default function Deals() {
                                     navigate(`/clients/${getClientIdByName(deal.clientName)}`);
                                   }}
                                   className="font-bold leading-tight flex-1 pr-1 text-left cursor-pointer hover:underline hover:text-primary-fg-700 transition-colors"
-                                  style={{ fontSize: '13px', color: '#1A73E8', fontFamily: 'Outfit, sans-serif', padding: 0 }}
+                                  style={{ fontSize: '13px', color: 'var(--link-alt3)', fontFamily: 'Outfit, sans-serif', padding: 0 }}
                                   title="Click to view Client Profile"
                                 >
                                   {deal.clientName}

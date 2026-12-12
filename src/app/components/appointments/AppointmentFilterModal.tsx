@@ -115,7 +115,7 @@ export default function AppointmentFilterModal({
               </select>
               <ChevronDown
                 className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                style={{ color: "#1A73E8", width: "20px", height: "20px" }}
+                style={{ color: "var(--link-alt3)", width: "20px", height: "20px" }}
               />
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function AppointmentFilterModal({
               </select>
               <ChevronDown
                 className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                style={{ color: "#1A73E8", width: "20px", height: "20px" }}
+                style={{ color: "var(--link-alt3)", width: "20px", height: "20px" }}
               />
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function AppointmentFilterModal({
               </select>
               <ChevronDown
                 className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
-                style={{ color: "#1A73E8", width: "20px", height: "20px" }}
+                style={{ color: "var(--link-alt3)", width: "20px", height: "20px" }}
               />
             </div>
           </div>

@@ -396,7 +396,7 @@ export default function VoiceSearchFilter({
                 width: "100%",
                 backgroundColor: "transparent",
                 border: "none",
-                color: "#1A73E8",
+                color: "var(--link-alt3)",
                 fontSize: "12px",
                 fontFamily: "Outfit, sans-serif",
                 marginTop: "8px",

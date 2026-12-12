@@ -2524,7 +2524,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
           <button
             onClick={handleClose}
             className="mt-4 text-sm"
-            style={{ color: "#4F8EF7", fontFamily: "Outfit, sans-serif" }}
+            style={{ color: "var(--link-alt)", fontFamily: "Outfit, sans-serif" }}
           >
             ← Back to Clients
           </button>
@@ -2900,7 +2900,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     render: (log) => (
                       <span
                         className="cursor-pointer hover:underline font-semibold text-xs"
-                        style={{ color: "#1A73E8", fontFamily: "DM Sans, sans-serif" }}
+                        style={{ color: "var(--link-alt3)", fontFamily: "DM Sans, sans-serif" }}
                       >
                         {log.client || client.name}
                       </span>
@@ -3815,7 +3815,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 align: "left",
                 render: (inv) => (
                   <span
-                    className="text-left font-bold text-xs text-[#1A73E8]"
+                    className="text-left font-bold text-xs text-link-alt3"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     {inv.clientName || client.name}

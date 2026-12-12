@@ -3027,7 +3027,7 @@ export default function MyAIReceptionist() {
                       <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Create Custom Voice
                       </h3>
-                      <p className="text-sm mb-6" style={{ color: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm mb-6" style={{ color: 'var(--link-alt)', fontFamily: 'Outfit, sans-serif' }}>
                         Upload an audio file or record directly to create your own voice clone
                       </p>
 

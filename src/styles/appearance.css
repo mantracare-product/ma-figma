@@ -30,8 +30,8 @@ html[data-bg] .app-canvas,
 html[data-bg] .app-canvas .min-h-screen.bg-canvas {
   background-color: transparent;
 }
-/* Faint text placed directly on the canvas is raised to the guaranteed level. */
-html[data-bg] .app-canvas .min-h-screen.bg-canvas { --color-fg-subtle: var(--fg-muted); }
+/* Faint text placed directly on the canvas is raised to the level the scrim guarantees. */
+html[data-bg] .app-canvas .min-h-screen.bg-canvas { --fg-subtle: var(--fg-secondary); --fg-muted: var(--fg-secondary); }
 
 /* ── Optional glass sidebar/header (solid without backdrop-filter support) ── */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -80,3 +80,7 @@ html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) :is(inp
 html[data-theme="dark"] :is(.shadow-xl, .shadow-2xl) {
   box-shadow: var(--shadow-lg);
 }
+/* Status words use the readable text shade, not the solid fill. */
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-error { color: var(--danger-fg); }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-success { color: var(--success-fg); }
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-warning { color: var(--warning-fg); }

@@ -401,7 +401,7 @@ export default function AIScribeConsole() {
               align: "left",
               render: (s) => (
                 <span
-                  className="font-medium text-xs text-[#1A73E8] hover:underline cursor-pointer"
+                  className="font-medium text-xs text-link-alt3 hover:underline cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   onClick={() => handleOpenDetailDrawer(s)}
                 >
@@ -473,12 +473,12 @@ export default function AIScribeConsole() {
           const rowActions: TableRowAction<ScribeSession>[] = [
             {
               label: "View Transcript",
-              icon: <Eye className="w-3.5 h-3.5 text-[#1A73E8]" />,
+              icon: <Eye className="w-3.5 h-3.5 text-link-alt3" />,
               onClick: (s) => handleOpenDetailDrawer(s),
             },
             {
               label: "Download PDF",
-              icon: <Download className="w-3.5 h-3.5 text-[#1A73E8]" />,
+              icon: <Download className="w-3.5 h-3.5 text-link-alt3" />,
               onClick: (s) => {
                 issuePrescriptionDocument(s);
                 toast.success(`Prescription downloaded for ${s.clientName}!`);

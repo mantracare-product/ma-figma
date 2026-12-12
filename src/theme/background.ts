@@ -62,7 +62,7 @@ export function requiredScrim(text: string, canvas: string, under: string[], min
 
 export function effectiveScrim(bg: BackgroundConfig, tokens: Record<string, string>): number {
   if (bg.type === "none") return 0;
-  const need = requiredScrim(tokens["fg-muted"], tokens.canvas, worstCaseColors(bg, tokens.canvas, tokens["line-strong"]));
+  const need = requiredScrim(tokens["fg-secondary"], tokens.canvas, worstCaseColors(bg, tokens.canvas, tokens["line-strong"]));
   return Math.max(bg.dim / 100, need);
 }
 

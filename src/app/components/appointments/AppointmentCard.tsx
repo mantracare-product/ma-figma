@@ -213,7 +213,7 @@ export default function AppointmentCard({
             <div
               style={{
                 fontSize: "13px",
-                color: "#1A73E8",
+                color: "var(--link-alt3)",
                 fontFamily: "Outfit, sans-serif",
               }}
             >
@@ -323,7 +323,7 @@ export default function AppointmentCard({
                 cursor: "pointer",
               }}
             >
-              <CalendarIcon className="w-4 h-4" style={{ color: "#1A73E8" }} />
+              <CalendarIcon className="w-4 h-4" style={{ color: "var(--link-alt3)" }} />
               <span style={{ fontSize: "13px", color: "var(--fg-secondary-alt2)", fontFamily: "Outfit, sans-serif" }}>
                 Reschedule
               </span>

@@ -119,12 +119,12 @@ export default function ConversationHeader({
         </div>
         <div>
           <h3
-            className={`text-sm font-bold ${isWhatsApp ? "text-[#111b21]" : "text-fg-soft-alt"}`}
+            className={`text-sm font-bold ${isWhatsApp ? "text-fg-alt9" : "text-fg-soft-alt"}`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {conversation.contactName || "Contact"}
           </h3>
-          <p className={`text-xs tabular-nums ${isWhatsApp ? "text-[#667781]" : "text-fg-muted-alt2 font-mono"}`}>
+          <p className={`text-xs tabular-nums ${isWhatsApp ? "text-fg-muted-alt9" : "text-fg-muted-alt2 font-mono"}`}>
             {conversation.phoneNumber}
           </p>
         </div>

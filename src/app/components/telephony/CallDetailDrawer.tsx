@@ -698,7 +698,7 @@ export default function CallDetailDrawer({
                     <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
+                          <div className="w-6 h-6 rounded-md bg-primary-50 text-link-alt3 flex items-center justify-center">
                             <Headphones className="w-3.5 h-3.5" />
                           </div>
                           <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
@@ -779,7 +779,7 @@ export default function CallDetailDrawer({
                     {/* Summary Card */}
                     <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs space-y-3.5">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-md bg-primary-50 text-link-alt3 flex items-center justify-center">
                           <FileText className="w-3.5 h-3.5" />
                         </div>
                         <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
@@ -803,7 +803,7 @@ export default function CallDetailDrawer({
                     <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs flex flex-col h-full min-h-[500px]">
                       <div className="flex items-center justify-between pb-3 border-b border-line-subtle flex-shrink-0">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
+                          <div className="w-6 h-6 rounded-md bg-primary-50 text-link-alt3 flex items-center justify-center">
                             <MessageSquare className="w-3.5 h-3.5" />
                           </div>
                           <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>

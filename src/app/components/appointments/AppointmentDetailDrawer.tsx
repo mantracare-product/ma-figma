@@ -1328,7 +1328,7 @@ export default function AppointmentDetailDrawer({
                         <button
                           type="button"
                           onClick={() => setSelectedCallId(call.id)}
-                          className="hover:underline font-medium cursor-pointer text-[#1A73E8]"
+                          className="hover:underline font-medium cursor-pointer text-link-alt3"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           #{call.id}
@@ -1342,11 +1342,11 @@ export default function AppointmentDetailDrawer({
                       render: (call: CallLog) => (
                         <div className="flex items-center gap-1.5 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           {call.type === "Outbound" ? (
-                            <PhoneOutgoing className="w-3.5 h-3.5 text-[#1A73E8] shrink-0" />
+                            <PhoneOutgoing className="w-3.5 h-3.5 text-link-alt3 shrink-0" />
                           ) : (
                             <PhoneIncoming className="w-3.5 h-3.5 text-accent-green-fg-500-alt shrink-0" />
                           )}
-                          <span className="text-[#1A73E8]">{call.client || appointment.clientName}</span>
+                          <span className="text-link-alt3">{call.client || appointment.clientName}</span>
                         </div>
                       ),
                     },

@@ -872,8 +872,8 @@ export default function TeamAvailabilityTab({
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <div className="w-5 h-5 text-[#1A73E8] flex items-center justify-center shrink-0 mt-0.5">
-                  <Calendar className="w-4 h-4 text-[#1A73E8]" />
+                <div className="w-5 h-5 text-link-alt3 flex items-center justify-center shrink-0 mt-0.5">
+                  <Calendar className="w-4 h-4 text-link-alt3" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
@@ -904,7 +904,7 @@ export default function TeamAvailabilityTab({
             {/* INLINE NEW DAY OFF SECTION */}
             {showAddDayOffInline && (
               <div className="p-5 rounded-2xl border border-line bg-surface-subtle-alt shadow-2xs space-y-4 animate-in fade-in duration-200">
-                <h5 className="text-xs font-bold text-[#1A73E8]" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <h5 className="text-xs font-bold text-link-alt3" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   New Day Off
                 </h5>
 

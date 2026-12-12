@@ -327,7 +327,7 @@ export default function ReferralShareDrawer({ target, onClose, onSend }: Referra
             </div>
             <div className="flex items-center justify-between text-xs font-medium px-1 text-fg-muted-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
               <span>Code: <span className="font-mono text-fg-max-alt font-semibold">{target.code}</span></span>
-              <span>Commission Rate: <span className="text-[#4F8EF7] font-semibold">{target.rate}</span></span>
+              <span>Commission Rate: <span className="text-link-alt font-semibold">{target.rate}</span></span>
             </div>
           </div>
 

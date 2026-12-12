@@ -620,7 +620,7 @@ export function TableComponent<T>({
                         if (el) el.indeterminate = somePageSelected;
                       }}
                       onChange={handleToggleSelectAll}
-                      className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-[#4F8EF7] checked:border-[#4F8EF7]"
+                      className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-link-alt checked:border-link-alt"
                       aria-label="Select all on this page"
                     />
                   </div>
@@ -844,7 +844,7 @@ export function TableComponent<T>({
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => handleToggleRow(rowId)}
-                            className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-[#4F8EF7] checked:border-[#4F8EF7]"
+                            className="w-3.5 h-3.5 cursor-pointer rounded-none border-[1.5px] border-line-alt checked:bg-link-alt checked:border-link-alt"
                           />
                         </div>
                       </td>
