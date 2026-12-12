@@ -124,12 +124,17 @@ function ColorField({ which, label, value, swatches, current }: { which: "primar
   );
 }
 
-function Section({ title, description, className = "", children }: { title: string; description?: string; className?: string; children: ReactNode }) {
+function Section({ title, description, headerRight, className = "", children }: { title: string; description?: string; headerRight?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className={`${card} ${className}`}>
-      <h3 className={heading}>{title}</h3>
-      {description && <p className={help}>{description}</p>}
-      <div className="mt-3">{children}</div>
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h3 className={heading}>{title}</h3>
+          {description && <p className={help}>{description}</p>}
+        </div>
+        {headerRight && <div className="shrink-0">{headerRight}</div>}
+      </div>
+      <div className="mt-3.5">{children}</div>
     </section>
   );
 }
@@ -228,24 +233,70 @@ export default function AppearanceSettings({ compact = false }: { compact?: bool
         </Section>
       )}
 
-      <Section title="Theme" description="Each theme has its own surfaces, borders and accents.">
-        <div role="group" aria-label="Filter themes by mode" className="mb-3 flex flex-wrap gap-1.5">
-          {FILTERS.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}
-              className={`min-h-11 cursor-pointer rounded-full border px-3 text-xs font-semibold sm:min-h-7 ${filter === id ? "border-primary-border bg-surface-muted text-fg" : "border-line text-fg-muted hover:text-fg"}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <RadioGroupPrimitive.Root value={config.preset} onValueChange={(id) => { theme.setPreset(id); setTab(getPreset(id).glass ? "ambient" : bg.type === "ambient" ? "none" : bg.type); }} aria-label="Theme" className={`grid gap-3 ${grid}`}>
+      <Section
+        title="Theme"
+        description="Each theme has its own surfaces, borders and accents."
+        headerRight={
+          <div
+            role="group"
+            aria-label="Filter themes by mode"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface-muted p-1"
+          >
+            {FILTERS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filter === id}
+                onClick={() => setFilter(id)}
+                className={`min-h-8 sm:min-h-7 cursor-pointer rounded-full px-3 text-xs font-semibold transition-colors ${
+                  filter === id
+                    ? "bg-surface text-fg shadow-xs"
+                    : "text-fg-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <RadioGroupPrimitive.Root
+          value={config.preset}
+          onValueChange={(id) => {
+            theme.setPreset(id);
+            setTab(getPreset(id).glass ? "ambient" : bg.type === "ambient" ? "none" : bg.type);
+          }}
+          aria-label="Theme"
+          className={`grid gap-3 ${grid}`}
+        >
           {PRESETS.filter((p) => supports(p, filter)).map((p) => (
-            <RadioGroupPrimitive.Item key={p.id} value={p.id} className={`${option} p-2`}>
-              <PresetPreview preset={p} mode={resolvedTheme} />
-              <span className="mt-2 flex flex-wrap items-center justify-between gap-1">
-                <span className="text-sm font-semibold text-fg">{p.name}</span>
-                <span className="rounded-full border border-line bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold text-fg-muted">{modeBadge(p)}</span>
-              </span>
-              <span className="block text-xs text-fg-muted">{p.description}</span>
+            <RadioGroupPrimitive.Item
+              key={p.id}
+              value={p.id}
+              className="group flex flex-col cursor-pointer rounded-2xl border border-line bg-surface p-2.5 text-left transition-all hover:border-line-alt hover:bg-surface-subtle/50 data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/25"
+            >
+              <div className="relative w-full">
+                <PresetPreview preset={p} mode={resolvedTheme} />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-fg-on-primary opacity-0 shadow-xs transition-opacity group-data-[state=checked]:opacity-100"
+                >
+                  <Check className="h-3 w-3 stroke-[2.75]" />
+                </span>
+              </div>
+              <div className="mt-2.5 flex flex-1 flex-col px-0.5">
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="truncate text-[13px] font-semibold text-fg leading-tight">
+                    {p.name}
+                  </span>
+                  <span className="shrink-0 rounded-full border border-line bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-fg-muted">
+                    {modeBadge(p)}
+                  </span>
+                </div>
+                <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-fg-muted">
+                  {p.description}
+                </span>
+              </div>
             </RadioGroupPrimitive.Item>
           ))}
         </RadioGroupPrimitive.Root>
