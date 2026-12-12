@@ -159,14 +159,14 @@ export default function ScheduleCallDrawer({
         className="fixed top-0 right-0 h-full z-50 flex flex-col overflow-hidden"
         style={{
           width: "520px",
-          background: "#ffffff",
+          background: "var(--surface)",
           boxShadow: "-8px 0 40px rgba(0,0,0,0.15)",
         }}
       >
         {/* Header */}
         <div
-          className="flex items-center justify-between px-6 py-5 border-b border-gray-100"
-          style={{ background: "#F8F9FF" }}
+          className="flex items-center justify-between px-6 py-5 border-b border-line-subtle-alt"
+          style={{ background: "var(--surface-subtle-alt4)" }}
         >
           <div className="flex items-center gap-3">
             <div
@@ -175,10 +175,10 @@ export default function ScheduleCallDrawer({
                 background: "linear-gradient(135deg,#6366F1,#4F46E5)",
               }}
             >
-              <CalendarClock className="w-5 h-5 text-white" />
+              <CalendarClock className="w-5 h-5 text-fg-on-emphasis" />
             </div>
             <h2
-              className="text-[17px] font-semibold text-gray-900"
+              className="text-[17px] font-semibold text-fg-alt"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               {title}
@@ -186,9 +186,9 @@ export default function ScheduleCallDrawer({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full bg-red-100 hover:bg-red-200 transition-colors cursor-pointer"
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-danger-100 hover:bg-danger-200 transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4 text-red-600" />
+            <X className="w-4 h-4 text-danger-fg-600" />
           </button>
         </div>
 
@@ -197,9 +197,9 @@ export default function ScheduleCallDrawer({
           {/* ── SELECT CLIENT ── */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <User className="w-4 h-4 text-indigo-500" />
+              <User className="w-4 h-4 text-accent-indigo-fg-500" />
               <span
-                className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
+                className="text-[11px] font-bold tracking-widest text-fg-subtle-alt uppercase"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Select Client
@@ -209,13 +209,13 @@ export default function ScheduleCallDrawer({
             {!values.client ? (
               <div className="relative">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
                   <input
                     type="text"
                     placeholder="Search client by email, phone or name..."
                     value={values.clientSearch}
                     onChange={(e) => onChange({ clientSearch: e.target.value })}
-                    className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full pl-9 pr-4 py-3 border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo-400"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     autoFocus
                   />
@@ -223,25 +223,25 @@ export default function ScheduleCallDrawer({
 
                 {/* Search Results */}
                 {filteredClients.length > 0 && (
-                  <div className="mt-2 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+                  <div className="mt-2 bg-surface border border-line-alt rounded-xl shadow-lg overflow-hidden">
                     {filteredClients.slice(0, 8).map((client) => (
                       <button
                         key={client.id}
                         onClick={() => handleSelectClient(client)}
-                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-indigo-50 transition-colors border-b border-gray-50 last:border-0 cursor-pointer"
+                        className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-accent-indigo-50 transition-colors border-b border-line-faint last:border-0 cursor-pointer"
                       >
-                        <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-sm flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-accent-indigo-100 flex items-center justify-center text-accent-indigo-fg-600 font-semibold text-sm flex-shrink-0">
                           {client.name.charAt(0)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-gray-800 truncate">
+                          <p className="text-sm font-medium text-fg-soft-alt2 truncate">
                             {client.name}
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-fg-subtle-alt truncate">
                             {client.email} · {client.countryCode} {client.phone}
                           </p>
                         </div>
-                        <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600 flex-shrink-0">
+                        <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-indigo-100 text-accent-indigo-fg-600 flex-shrink-0">
                           {client.status}
                         </span>
                       </button>
@@ -252,23 +252,23 @@ export default function ScheduleCallDrawer({
             ) : (
               /* Selected Client Card */
               <div
-                className="bg-white border border-gray-200 rounded-xl p-4"
+                className="bg-surface border border-line-alt rounded-xl p-4"
                 style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-base">
+                    <div className="w-10 h-10 rounded-full bg-accent-indigo-100 flex items-center justify-center text-accent-indigo-fg-600 font-bold text-base">
                       {values.client.name.charAt(0)}
                     </div>
                     <div>
-                      <p className="font-semibold text-gray-900 text-sm">
+                      <p className="font-semibold text-fg-alt text-sm">
                         {values.client.name}
                       </p>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-600">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-indigo-100 text-accent-indigo-fg-600">
                           {values.client.status || "Active"}
                         </span>
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-fg-subtle-alt">
                           {values.client.countryFlag || "🇺🇸"}{" "}
                           {values.client.country || "USA"}
                         </span>
@@ -279,29 +279,29 @@ export default function ScheduleCallDrawer({
                     onClick={() =>
                       onChange({ client: null, process: "", stage: "" })
                     }
-                    className="text-xs font-medium px-3 py-1.5 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="text-xs font-medium px-3 py-1.5 border border-line-alt rounded-lg text-fg-muted-alt hover:bg-surface-subtle transition-colors cursor-pointer"
                   >
                     Change
                   </button>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[10px] font-bold text-gray-400 tracking-wider uppercase">
+                  <p className="text-[10px] font-bold text-fg-subtle-alt tracking-wider uppercase">
                     Contact Details
                   </p>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                      <Phone className="w-3.5 h-3.5 text-green-600" />
+                    <div className="w-7 h-7 rounded-full bg-accent-green-100 flex items-center justify-center flex-shrink-0">
+                      <Phone className="w-3.5 h-3.5 text-accent-green-fg-600" />
                     </div>
-                    <span className="text-sm text-gray-700">
+                    <span className="text-sm text-fg-secondary-alt">
                       {values.client.countryCode} {values.client.phone}
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                      <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+                    <div className="w-7 h-7 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                      <MessageSquare className="w-3.5 h-3.5 text-primary-fg-600" />
                     </div>
-                    <span className="text-sm text-gray-700">
+                    <span className="text-sm text-fg-secondary-alt">
                       {values.client.email}
                     </span>
                   </div>
@@ -314,9 +314,9 @@ export default function ScheduleCallDrawer({
           {values.client && (
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-1">
-                <GitBranch className="w-4 h-4 text-indigo-500" />
+                <GitBranch className="w-4 h-4 text-accent-indigo-fg-500" />
                 <span
-                  className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
+                  className="text-[11px] font-bold tracking-widest text-fg-subtle-alt uppercase"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Process &amp; Stage
@@ -325,13 +325,13 @@ export default function ScheduleCallDrawer({
 
               {/* Process Dropdown */}
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-1.5">
+                <label className="block text-xs font-medium text-fg-muted-alt mb-1.5">
                   Process
                 </label>
                 <select
                   value={values.process}
                   onChange={(e) => handleProcessChange(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white cursor-pointer"
+                  className="w-full px-3 py-2.5 border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo-400 bg-surface cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="">— Select a process —</option>
@@ -349,13 +349,13 @@ export default function ScheduleCallDrawer({
               {/* Stage Dropdown — only appears after a process is chosen */}
               {values.process && processStagesMap[values.process] && (
                 <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1.5">
+                  <label className="block text-xs font-medium text-fg-muted-alt mb-1.5">
                     Stage (Active)
                   </label>
                   <select
                     value={values.stage}
                     onChange={(e) => onChange({ stage: e.target.value })}
-                    className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white cursor-pointer"
+                    className="w-full px-3 py-2.5 border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-indigo-400 bg-surface cursor-pointer"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {processStagesMap[values.process].map((stage) => (
@@ -364,7 +364,7 @@ export default function ScheduleCallDrawer({
                       </option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-gray-400 mt-1.5">
+                  <p className="text-[11px] text-fg-subtle-alt mt-1.5">
                     Choose the active stage at which this call should be scheduled.
                   </p>
                 </div>
@@ -375,9 +375,9 @@ export default function ScheduleCallDrawer({
           {/* ── SELECT DATE & TIME ── */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Clock className="w-4 h-4 text-indigo-500" />
+              <Clock className="w-4 h-4 text-accent-indigo-fg-500" />
               <span
-                className="text-[11px] font-bold tracking-widest text-gray-400 uppercase"
+                className="text-[11px] font-bold tracking-widest text-fg-subtle-alt uppercase"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Select Date &amp; Time
@@ -386,34 +386,34 @@ export default function ScheduleCallDrawer({
 
             {/* Calendar */}
             <div
-              className="bg-white border border-gray-200 rounded-2xl p-4"
+              className="bg-surface border border-line-alt rounded-2xl p-4"
               style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}
             >
               {/* Calendar Header */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <span
-                    className="font-semibold text-gray-800 text-sm"
+                    className="font-semibold text-fg-soft-alt2 text-sm"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {monthNames[month]} {year}
                   </span>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-fg-subtle-alt" />
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={handlePrevMonth}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                    <ChevronLeft className="w-4 h-4 text-fg-muted-alt" />
                   </button>
                   <button
                     type="button"
                     onClick={handleNextMonth}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors"
                   >
-                    <ChevronRight className="w-4 h-4 text-gray-500" />
+                    <ChevronRight className="w-4 h-4 text-fg-muted-alt" />
                   </button>
                 </div>
               </div>
@@ -423,7 +423,7 @@ export default function ScheduleCallDrawer({
                 {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
                   <div
                     key={i}
-                    className="text-center text-[11px] font-semibold text-gray-400 py-1"
+                    className="text-center text-[11px] font-semibold text-fg-subtle-alt py-1"
                   >
                     {d}
                   </div>
@@ -456,18 +456,18 @@ export default function ScheduleCallDrawer({
                         }}
                         className={`w-8 h-8 flex items-center justify-center text-sm rounded-full transition-all font-medium ${
                           isSelected
-                            ? "bg-indigo-600 text-white font-semibold shadow-md"
+                            ? "bg-accent-indigo-600 text-fg-on-emphasis font-semibold shadow-md"
                             : isToday
-                            ? "text-indigo-600 font-semibold ring-2 ring-indigo-400 ring-offset-1"
+                            ? "text-accent-indigo-fg-600 font-semibold ring-2 ring-accent-indigo-400 ring-offset-1"
                             : isPast
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-700 hover:bg-indigo-50 cursor-pointer"
+                            ? "text-fg-faint-alt cursor-not-allowed"
+                            : "text-fg-secondary-alt hover:bg-accent-indigo-50 cursor-pointer"
                         }`}
                       >
                         {day}
                       </button>
                       {isToday && !isSelected && (
-                        <span className="w-1 h-1 rounded-full bg-red-400 mt-0.5" />
+                        <span className="w-1 h-1 rounded-full bg-danger-400 mt-0.5" />
                       )}
                     </div>
                   );
@@ -475,8 +475,8 @@ export default function ScheduleCallDrawer({
               </div>
 
               {/* Time Picker */}
-              <div className="mt-5 pt-4 border-t border-gray-100">
-                <p className="text-[10px] font-bold tracking-widest text-gray-400 uppercase text-center mb-3">
+              <div className="mt-5 pt-4 border-t border-line-subtle-alt">
+                <p className="text-[10px] font-bold tracking-widest text-fg-subtle-alt uppercase text-center mb-3">
                   Time (24H Format)
                 </p>
                 <div className="flex items-center justify-center gap-3">
@@ -487,13 +487,13 @@ export default function ScheduleCallDrawer({
                       onClick={() =>
                         onChange({ hour: (values.hour + 1) % 24 })
                       }
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt text-fg-subtle-alt transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 rotate-90" />
                     </button>
-                    <div className="w-14 h-12 bg-gray-900 rounded-xl flex items-center justify-center">
+                    <div className="w-14 h-12 bg-emphasis-alt rounded-xl flex items-center justify-center">
                       <span
-                        className="text-2xl font-bold text-white"
+                        className="text-2xl font-bold text-fg-on-emphasis"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {String(values.hour).padStart(2, "0")}
@@ -504,13 +504,13 @@ export default function ScheduleCallDrawer({
                       onClick={() =>
                         onChange({ hour: (values.hour - 1 + 24) % 24 })
                       }
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt text-fg-subtle-alt transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 -rotate-90" />
                     </button>
                   </div>
 
-                  <span className="text-2xl font-bold text-gray-800">:</span>
+                  <span className="text-2xl font-bold text-fg-soft-alt2">:</span>
 
                   {/* Minute */}
                   <div className="flex flex-col items-center gap-1">
@@ -519,13 +519,13 @@ export default function ScheduleCallDrawer({
                       onClick={() =>
                         onChange({ minute: (values.minute + 1) % 60 })
                       }
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt text-fg-subtle-alt transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 rotate-90" />
                     </button>
-                    <div className="w-14 h-12 bg-gray-900 rounded-xl flex items-center justify-center">
+                    <div className="w-14 h-12 bg-emphasis-alt rounded-xl flex items-center justify-center">
                       <span
-                        className="text-2xl font-bold text-white"
+                        className="text-2xl font-bold text-fg-on-emphasis"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {String(values.minute).padStart(2, "0")}
@@ -536,7 +536,7 @@ export default function ScheduleCallDrawer({
                       onClick={() =>
                         onChange({ minute: (values.minute - 1 + 60) % 60 })
                       }
-                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-400 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt text-fg-subtle-alt transition-colors"
                     >
                       <ChevronLeft className="w-4 h-4 -rotate-90" />
                     </button>
@@ -545,15 +545,15 @@ export default function ScheduleCallDrawer({
 
                 {/* Formatted Preview */}
                 {values.selectedDate && (
-                  <p className="text-center text-xs text-gray-500 mt-3">
+                  <p className="text-center text-xs text-fg-muted-alt mt-3">
                     {monthNames[values.selectedDate.getMonth()]}{" "}
                     {values.selectedDate.getDate()},{" "}
                     {values.selectedDate.getFullYear()} at{" "}
-                    <span className="font-semibold text-indigo-600">
+                    <span className="font-semibold text-accent-indigo-fg-600">
                       {String(values.hour).padStart(2, "0")}:
                       {String(values.minute).padStart(2, "0")}
                     </span>{" "}
-                    <span className="text-indigo-400">IST</span>
+                    <span className="text-accent-indigo-fg-400">IST</span>
                   </p>
                 )}
               </div>
@@ -563,13 +563,13 @@ export default function ScheduleCallDrawer({
 
         {/* Footer */}
         <div
-          className="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3"
-          style={{ background: "#FAFAFA" }}
+          className="px-6 py-4 border-t border-line-subtle-alt flex items-center justify-end gap-3"
+          style={{ background: "var(--canvas)" }}
         >
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl text-sm font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -578,7 +578,7 @@ export default function ScheduleCallDrawer({
             type="button"
             onClick={onSave}
             disabled={isSaving || !values.client || !values.selectedDate}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="px-6 py-2.5 rounded-xl text-sm font-semibold text-fg-on-emphasis transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             style={{
               background: "linear-gradient(135deg,#1A1A2E 0%,#16213E 100%)",
               fontFamily: "Outfit, sans-serif",

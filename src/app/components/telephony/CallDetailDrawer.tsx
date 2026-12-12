@@ -13,9 +13,9 @@ import { TableComponent, TableColumn } from "../ui/TableComponent";
 export type MetricTone = "success" | "neutral" | "warning";
 
 const metricToneStyles: Record<MetricTone, { bg: string; text: string }> = {
-  success: { bg: "bg-emerald-50 border border-emerald-200", text: "text-emerald-700" },
-  neutral: { bg: "bg-slate-50 border border-slate-200", text: "text-slate-700" },
-  warning: { bg: "bg-amber-50 border border-amber-200", text: "text-amber-700" },
+  success: { bg: "bg-success-50 border border-success-200", text: "text-success-fg-700" },
+  neutral: { bg: "bg-surface-subtle border border-line", text: "text-fg-secondary" },
+  warning: { bg: "bg-warning-50 border border-warning-200", text: "text-warning-fg-700" },
 };
 
 function MetricTile({
@@ -31,7 +31,7 @@ function MetricTile({
   tooltip?: string;
 }) {
   const { bg, text } = metricToneStyles[tone];
-  const mutedLabel = tone === "neutral" ? "text-slate-500" : text;
+  const mutedLabel = tone === "neutral" ? "text-fg-muted" : text;
 
   return (
     <div className={`min-w-0 rounded-xl p-3.5 ${bg} h-full flex flex-col justify-between`}>
@@ -43,7 +43,7 @@ function MetricTile({
           {label}
         </p>
         <Tooltip text={tooltip || label}>
-          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
         </Tooltip>
       </div>
       <p
@@ -77,7 +77,7 @@ function MetricGroup({
         aria-expanded={open}
       >
         <p
-          className="text-[12px] text-slate-400 group-hover:text-slate-600 transition-colors"
+          className="text-[12px] text-fg-subtle group-hover:text-fg-tertiary transition-colors"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {label}
@@ -107,7 +107,7 @@ function MetricSection({
   return (
     <div>
       <p
-        className="text-[12px] text-slate-400 mb-2"
+        className="text-[12px] text-fg-subtle mb-2"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {label}
@@ -547,7 +547,7 @@ export default function CallDetailDrawer({
       id: "callType",
       header: "CALL TYPE",
       render: (r) => (
-        <span className="text-slate-800 text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-fg-soft text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
           {r.callType}
         </span>
       ),
@@ -556,7 +556,7 @@ export default function CallDetailDrawer({
       id: "process",
       header: "PROCESS",
       render: (r) => (
-        <span className="text-slate-600 text-xs tracking-wider font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-fg-tertiary text-xs tracking-wider font-semibold" style={{ fontFamily: "Outfit, sans-serif" }}>
           {r.process}
         </span>
       ),
@@ -565,7 +565,7 @@ export default function CallDetailDrawer({
       id: "initialStage",
       header: "INITIAL STAGE",
       render: (r) => (
-        <span className="text-slate-700 text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-fg-secondary text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
           {r.initialStage}
         </span>
       ),
@@ -574,7 +574,7 @@ export default function CallDetailDrawer({
       id: "updatedStage",
       header: "UPDATED STAGE",
       render: (r) => (
-        <span className="text-slate-800 text-xs font-medium truncate max-w-[160px] inline-block" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-fg-soft text-xs font-medium truncate max-w-[160px] inline-block" style={{ fontFamily: "Outfit, sans-serif" }}>
           {r.updatedStage}
         </span>
       ),
@@ -589,10 +589,10 @@ export default function CallDetailDrawer({
           <span
             className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase whitespace-nowrap ${
               isCompleted
-                ? "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]"
+                ? "bg-success-50 text-success-fg-600-alt border border-success-200-alt"
                 : isBusy
-                ? "bg-[#FFF1F2] text-[#E11D48] border border-[#FECDD3]"
-                : "bg-slate-100 text-slate-700 border border-slate-200"
+                ? "bg-accent-rose-50 text-accent-rose-fg-600-alt border border-accent-rose-200"
+                : "bg-surface-muted text-fg-secondary border border-line"
             }`}
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
@@ -605,7 +605,7 @@ export default function CallDetailDrawer({
       id: "createdAt",
       header: "CREATED AT",
       render: (r) => (
-        <span className="text-slate-500 text-xs font-mono" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+        <span className="text-fg-muted text-xs font-mono" style={{ fontFamily: "JetBrains Mono, monospace" }}>
           {r.createdAt}
         </span>
       ),
@@ -614,7 +614,7 @@ export default function CallDetailDrawer({
       id: "scheduledOn",
       header: "SCHEDULED ON",
       render: (r) => (
-        <span className="text-slate-400 text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-fg-subtle text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
           {r.scheduledOn}
         </span>
       ),
@@ -626,25 +626,25 @@ export default function CallDetailDrawer({
       isOpen={isOpen}
       onClose={handleClose}
       maxWidth="sm:max-w-4xl lg:max-w-5xl"
-      bodyClassName="p-0 bg-[#F8FAFC]"
+      bodyClassName="p-0 bg-surface-subtle"
       title={
         <div className="flex items-center gap-3.5">
           {selectedCall ? (
             <>
-              <div className="w-10 h-10 rounded-full bg-[#1456f0] text-white flex items-center justify-center font-bold text-sm shadow-xs flex-shrink-0">
+              <div className="w-10 h-10 rounded-full bg-brand text-fg-on-emphasis flex items-center justify-center font-bold text-sm shadow-xs flex-shrink-0">
                 {selectedCall.client ? selectedCall.client.charAt(0).toUpperCase() : "F"}
               </div>
               <div className="min-w-0">
-                <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                <h2 className="text-[17px] font-bold text-fg truncate leading-snug" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                   {selectedCall.client || "Conversation Details"}
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: 'Outfit, sans-serif' }}>
                   {[clientPhone, `#${selectedCall.id}`].filter(Boolean).join(" · ")}
                 </p>
               </div>
             </>
           ) : (
-            <h2 className="text-[17px] font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+            <h2 className="text-[17px] font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
               Conversation Details
             </h2>
           )}
@@ -657,28 +657,28 @@ export default function CallDetailDrawer({
               onClick={() => setActiveDrawerTab("overview")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
                 activeDrawerTab === "overview"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
               }`}
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
               Overview
               {activeDrawerTab === "overview" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
               )}
             </button>
             <button
               onClick={() => setActiveDrawerTab("retry-history")}
               className={`py-3 text-[13px] relative transition-colors cursor-pointer ${
                 activeDrawerTab === "retry-history"
-                  ? "text-[#1456f0] font-semibold"
-                  : "text-slate-400 hover:text-slate-700 font-medium"
+                  ? "text-brand-fg font-semibold"
+                  : "text-fg-subtle hover:text-fg-secondary font-medium"
               }`}
               style={{ fontFamily: 'Outfit, sans-serif' }}
             >
               Retry History
               {activeDrawerTab === "retry-history" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
               )}
             </button>
           </div>
@@ -686,7 +686,7 @@ export default function CallDetailDrawer({
       }
     >
       {selectedCall ? (
-        <div className="flex flex-col h-full bg-[#F8FAFC]">
+        <div className="flex flex-col h-full bg-surface-subtle">
           {/* Tab Content - Scrollable */}
           <div className="flex-1 overflow-y-auto">
             {activeDrawerTab === "overview" && (
@@ -695,17 +695,17 @@ export default function CallDetailDrawer({
                   {/* Column 1: Recording, Summary, AI Summary */}
                   <div className="space-y-5">
                     {/* Recording Player Card */}
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-4">
+                    <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-blue-50 text-[#1A73E8] flex items-center justify-center">
+                          <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
                             <Headphones className="w-3.5 h-3.5" />
                           </div>
-                          <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                          <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                             Recording
                           </h3>
                         </div>
-                        <span className="text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-lg" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        <span className="text-[11px] font-medium text-fg-muted bg-surface-subtle border border-line/80 px-2.5 py-1 rounded-lg" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           {selectedCall.date || "Oct 10, 2026, 07:26 PM"}
                         </span>
                       </div>
@@ -714,27 +714,27 @@ export default function CallDetailDrawer({
                         <button
                           type="button"
                           onClick={() => setIsPlaying(!isPlaying)}
-                          className="w-10 h-10 bg-slate-900 hover:bg-slate-800 text-white rounded-full flex items-center justify-center transition-transform hover:scale-105 flex-shrink-0 cursor-pointer shadow-xs"
+                          className="w-10 h-10 bg-emphasis hover:bg-emphasis-soft text-fg-on-emphasis rounded-full flex items-center justify-center transition-transform hover:scale-105 flex-shrink-0 cursor-pointer shadow-xs"
                         >
                           {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                         </button>
                         <div className="flex-1 space-y-1">
-                          <div className="relative h-1.5 bg-slate-100 rounded-full overflow-hidden cursor-pointer">
-                            <div className="h-full bg-slate-900 rounded-full transition-all" style={{ width: isPlaying ? '50%' : '15%' }} />
+                          <div className="relative h-1.5 bg-surface-muted rounded-full overflow-hidden cursor-pointer">
+                            <div className="h-full bg-emphasis rounded-full transition-all" style={{ width: isPlaying ? '50%' : '15%' }} />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                          <div className="flex items-center justify-between text-[11px] text-fg-subtle font-mono">
                             <span>00:00</span>
                             <span>{selectedCall.duration || "2:11"}</span>
                           </div>
                         </div>
                         <Tooltip text="Download Audio">
-                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-400 hover:text-slate-600">
+                          <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-fg-subtle hover:text-fg-tertiary">
                             <Download className="w-4 h-4" />
                           </Button>
                         </Tooltip>
                       </div>
 
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                      <div className="flex items-center justify-between pt-1 border-t border-line-subtle">
                         <div className="flex items-center gap-1.5">
                           {[1, 1.25, 1.5, 2].map((spd) => (
                             <button
@@ -743,8 +743,8 @@ export default function CallDetailDrawer({
                               onClick={() => setPlaybackSpeed(spd)}
                               className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
                                 playbackSpeed === spd
-                                  ? "bg-slate-900 text-white border-slate-900"
-                                  : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                  ? "bg-emphasis text-fg-on-emphasis border-emphasis"
+                                  : "bg-surface text-fg-tertiary border-line hover:bg-surface-subtle"
                               }`}
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
@@ -753,7 +753,7 @@ export default function CallDetailDrawer({
                           ))}
                         </div>
 
-                        <div className="flex items-center gap-1 px-2.5 py-1 bg-slate-50 border border-slate-200/80 rounded-lg">
+                        <div className="flex items-center gap-1 px-2.5 py-1 bg-surface-subtle border border-line/80 rounded-lg">
                           {[1, 2, 3, 4, 5].map((starIdx) => (
                             <button
                               key={starIdx}
@@ -766,8 +766,8 @@ export default function CallDetailDrawer({
                               <Star
                                 className={`w-3.5 h-3.5 transition-colors ${
                                   (hoverRating || rating) >= starIdx
-                                    ? "fill-amber-400 text-amber-400"
-                                    : "text-slate-300 hover:text-slate-400"
+                                    ? "fill-warning-fg-400 text-warning-fg-400"
+                                    : "text-fg-faint hover:text-fg-subtle"
                                 }`}
                               />
                             </button>
@@ -777,22 +777,22 @@ export default function CallDetailDrawer({
                     </div>
 
                     {/* Summary Card */}
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-3.5">
+                    <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs space-y-3.5">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-md bg-blue-50 text-[#1A73E8] flex items-center justify-center">
+                        <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
                           <FileText className="w-3.5 h-3.5" />
                         </div>
-                        <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                        <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                           Summary
                         </h3>
                       </div>
 
                       <div>
-                        <h4 className="text-xs font-semibold text-slate-800" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                        <h4 className="text-xs font-semibold text-fg-soft" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                           Call Summary MantraCare {selectedCall.process || "Consultation"} ({selectedCall.client})
                         </h4>
-                        <p className="text-xs text-slate-600 leading-relaxed mt-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                          <strong className="text-slate-800 font-semibold">Reason for Call / Intent:</strong> This was an outbound follow-up call from MantraCare to a prospective customer, {selectedCall.client}, who had recently submitted an enquiry with us. The primary purpose was to understand their needs and offer assistance; the caller's underlying goal was to establish intent and transition the stage ({selectedCall.currentStage}).
+                        <p className="text-xs text-fg-tertiary leading-relaxed mt-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <strong className="text-fg-soft font-semibold">Reason for Call / Intent:</strong> This was an outbound follow-up call from MantraCare to a prospective customer, {selectedCall.client}, who had recently submitted an enquiry with us. The primary purpose was to understand their needs and offer assistance; the caller's underlying goal was to establish intent and transition the stage ({selectedCall.currentStage}).
                         </p>
                       </div>
                     </div>
@@ -800,17 +800,17 @@ export default function CallDetailDrawer({
 
                   {/* Column 2: Transcription Card */}
                   <div className="space-y-5">
-                    <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs flex flex-col h-full min-h-[500px]">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-100 flex-shrink-0">
+                    <div className="bg-surface rounded-2xl p-5 border border-line/90 shadow-xs flex flex-col h-full min-h-[500px]">
+                      <div className="flex items-center justify-between pb-3 border-b border-line-subtle flex-shrink-0">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-blue-50 text-[#1A73E8] flex items-center justify-center">
+                          <div className="w-6 h-6 rounded-md bg-primary-50 text-[#1A73E8] flex items-center justify-center">
                             <MessageSquare className="w-3.5 h-3.5" />
                           </div>
-                          <h3 className="text-sm font-bold text-slate-900" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                          <h3 className="text-sm font-bold text-fg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                             Transcription
                           </h3>
                         </div>
-                        <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 rounded-full px-2.5 py-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        <span className="text-[11px] font-semibold text-fg-muted bg-surface-muted rounded-full px-2.5 py-0.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           17 Messages
                         </span>
                       </div>
@@ -823,15 +823,15 @@ export default function CallDetailDrawer({
                               {/* Label + Avatar Icon */}
                               <div className="flex items-center gap-1.5 mb-1 px-1">
                                 {!isAI && (
-                                  <div className="w-4 h-4 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center">
+                                  <div className="w-4 h-4 rounded-full bg-surface-strong text-fg-tertiary flex items-center justify-center">
                                     <User className="w-2.5 h-2.5" />
                                   </div>
                                 )}
-                                <span className="text-[11px] font-medium text-slate-500" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <span className="text-[11px] font-medium text-fg-muted" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   {isAI ? "AI Assistant" : "Client"}
                                 </span>
                                 {isAI && (
-                                  <div className="w-4 h-4 rounded-full bg-slate-800 text-white flex items-center justify-center">
+                                  <div className="w-4 h-4 rounded-full bg-emphasis-soft text-fg-on-emphasis flex items-center justify-center">
                                     <Bot className="w-2.5 h-2.5" />
                                   </div>
                                 )}
@@ -841,8 +841,8 @@ export default function CallDetailDrawer({
                               <div
                                 className={`rounded-2xl p-3.5 text-xs leading-relaxed max-w-[88%] border ${
                                   isAI
-                                    ? "bg-slate-50 border-slate-200/80 text-slate-800 rounded-tr-xs"
-                                    : "bg-white border-slate-200/80 text-slate-800 rounded-tl-xs shadow-xs"
+                                    ? "bg-surface-subtle border-line/80 text-fg-soft rounded-tr-xs"
+                                    : "bg-surface border-line/80 text-fg-soft rounded-tl-xs shadow-xs"
                                 }`}
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               >
@@ -859,7 +859,7 @@ export default function CallDetailDrawer({
             )}
 
             {activeDrawerTab === "retry-history" && (
-              <div className="p-4 sm:p-6 bg-white min-h-[420px] space-y-4">
+              <div className="p-4 sm:p-6 bg-surface min-h-[420px] space-y-4">
                 <TableComponent
                   data={retryHistoryData}
                   columns={retryColumns}
@@ -883,18 +883,18 @@ export default function CallDetailDrawer({
                     <div className="grid grid-cols-2 gap-3 items-stretch">
                       <div
                         className={`p-4 rounded-xl border transition-all h-full flex flex-col justify-between ${m.callOutcome.tone === "success"
-                          ? "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+                          ? "bg-success-50/70 border-success-200 text-success-fg-950"
                           : m.callOutcome.tone === "warning"
-                            ? "bg-amber-50/70 border-amber-200 text-amber-950"
-                            : "bg-slate-50 border-slate-200 text-slate-900"
+                            ? "bg-warning-50/70 border-warning-200 text-warning-fg-950"
+                            : "bg-surface-subtle border-line text-fg"
                           }`}
                       >
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <p className="text-[12px] text-slate-500 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <p className="text-[12px] text-fg-muted font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Call Outcome
                           </p>
                           <Tooltip text="Whether this call moved the client forward in their pipeline stage.">
-                            <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+                            <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
                           </Tooltip>
                         </div>
                         <p className="text-[26px] font-bold break-words leading-tight" style={{ fontFamily: "DM Sans, sans-serif" }}>
@@ -902,13 +902,13 @@ export default function CallDetailDrawer({
                         </p>
                       </div>
 
-                      <div className="p-4 rounded-xl border border-slate-200 bg-white h-full flex flex-col justify-between">
+                      <div className="p-4 rounded-xl border border-line bg-surface h-full flex flex-col justify-between">
                         <div className="flex items-start justify-between gap-2 mb-1">
-                          <p className="text-[12px] text-slate-500 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <p className="text-[12px] text-fg-muted font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Client happiness
                           </p>
                           <Tooltip text="Estimated satisfaction based on tone and word choice during the call.">
-                            <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help mt-0.5" />
+                            <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help mt-0.5" />
                           </Tooltip>
                         </div>
                         <p className="text-[26px] font-bold break-words leading-tight" style={{ fontFamily: "DM Sans, sans-serif" }}>
@@ -946,30 +946,30 @@ export default function CallDetailDrawer({
                       />
                     </MetricSection>
 
-                    <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <div className="p-4 rounded-xl border border-line bg-surface space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-[12px] text-slate-400 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-[12px] text-fg-subtle font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Fields updated from this call
                         </p>
                         <Tooltip text="CRM fields created or changed by this call.">
-                          <Info className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-help" />
+                          <Info className="w-3.5 h-3.5 text-fg-subtle hover:text-fg-tertiary flex-shrink-0 cursor-help" />
                         </Tooltip>
                       </div>
                       {updatedFields.length === 0 ? (
-                        <p className="text-xs text-slate-500 italic" style={{ fontFamily: "Outfit, sans-serif" }}>No fields were updated from this call.</p>
+                        <p className="text-xs text-fg-muted italic" style={{ fontFamily: "Outfit, sans-serif" }}>No fields were updated from this call.</p>
                       ) : (
                         <table className="w-full text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
                           <thead>
-                            <tr className="text-left text-slate-400 uppercase text-[10px] tracking-wide">
+                            <tr className="text-left text-fg-subtle uppercase text-[10px] tracking-wide">
                               <th className="pb-2 font-medium">Field</th>
                               <th className="pb-2 font-medium">Value</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-line-subtle">
                             {updatedFields.map((f, i) => (
                               <tr key={i}>
                                 <td className="py-2 text-primary font-medium">{f.field}</td>
-                                <td className="py-2 text-slate-700">{f.value}</td>
+                                <td className="py-2 text-fg-secondary">{f.value}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -1004,12 +1004,12 @@ export default function CallDetailDrawer({
                       />
                     </MetricGroup>
 
-                    <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <div className="pt-3 border-t border-line flex items-center justify-between text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                       <div className="flex items-center gap-2">
-                        <CalendarClock className="w-4 h-4 text-slate-400" />
+                        <CalendarClock className="w-4 h-4 text-fg-subtle" />
                         <span>{m.whatNext.phrase}</span>
                       </div>
-                      <span className="font-semibold text-slate-700">{m.whatNext.value}</span>
+                      <span className="font-semibold text-fg-secondary">{m.whatNext.value}</span>
                     </div>
                   </div>
                 );
