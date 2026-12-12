@@ -252,3 +252,5 @@ html:is([data-preset="azure"], [data-preset="cobalt"]):not([data-theme="dark"]) 
 html:is([data-preset="volt"], [data-preset="cobalt"], [data-preset="azure"])[data-theme="dark"] [data-drawer-panel] [role="tab"][aria-selected="false"] { color: var(--fg-secondary); }
 /* The collapsed symbol mark is navy artwork: draw it white on the petrol chrome. */
 html[data-preset="azure"][data-theme="dark"] .app-chrome-logo button img { filter: brightness(0) invert(1); }
+/* The phone header mark is the same navy artwork. */
+html:is([data-preset="azure"], [data-preset="cobalt"])[data-theme="dark"] .app-header a[aria-label="MantraAssist home"] img { filter: brightness(0) invert(1); }
