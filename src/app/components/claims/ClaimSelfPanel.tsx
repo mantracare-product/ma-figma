@@ -38,25 +38,25 @@ export default function ClaimSelfPanel({ claim, stages, currentStage }: { claim:
   const closed = ["Paid", "Rejected"].includes(claim.status);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5" data-testid="self-panel">
+    <div className="rounded-2xl border border-line bg-surface p-5" data-testid="self-panel">
       <div className="flex items-start justify-between gap-6">
         <div>
-          <p className="text-sm font-semibold text-slate-900">Handled by you</p>
-          <p className="mt-0.5 text-xs text-slate-500">{readiness.done}/{readiness.total} details</p>
+          <p className="text-sm font-semibold text-fg">Handled by you</p>
+          <p className="mt-0.5 text-xs text-fg-muted">{readiness.done}/{readiness.total} details</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-50 px-3 text-xs font-semibold text-amber-800" data-testid="self-credits">
+          <span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-warning-50 px-3 text-xs font-semibold text-warning-fg-800" data-testid="self-credits">
             <Coins className="h-3.5 w-3.5" /> {credits} credits
           </span>
           {access.canManageCredits && (
-            <button type="button" onClick={() => addCredits(100)} className="text-xs text-slate-400 underline hover:text-slate-700 cursor-pointer" title="Demo only">
+            <button type="button" onClick={() => addCredits(100)} className="text-xs text-fg-subtle underline hover:text-fg-secondary cursor-pointer" title="Demo only">
               + 100
             </button>
           )}
         </div>
       </div>
 
-      <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-100">
+      <ul className="mt-4 divide-y divide-line-subtle rounded-xl border border-line-subtle">
         {/* Only the steps this workflow has a stage for (reimbursement has no pre-auth) */}
         {CREDIT_ACTIONS.filter((a) => stages.some((s) => s.systemCategory === a.stageCategory)).map((a) => {
           const here = currentStage?.systemCategory === a.stageCategory;
@@ -66,9 +66,9 @@ export default function ClaimSelfPanel({ claim, stages, currentStage }: { claim:
           return (
             <li key={a.id} className="flex items-center justify-between gap-4 px-4 py-3">
               <div>
-                <p className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                <p className="flex items-center gap-2 text-sm font-medium text-fg">
                   {a.label}
-                  {here && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Now</span>}
+                  {here && <span className="rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary-fg-700">Now</span>}
                 </p>
               </div>
               <button
@@ -77,9 +77,9 @@ export default function ClaimSelfPanel({ claim, stages, currentStage }: { claim:
                 onClick={() => run(a.id, a.label)}
                 title={blocked ? "Your role can't use credits" : off ? "Turned off" : low ? "Not enough credits" : closed ? "This claim is closed" : `Costs ${a.cost} credits`}
                 data-testid={`action-${a.id}`}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-xs font-semibold text-fg-soft hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
               >
-                <Zap className="h-3.5 w-3.5 text-amber-500" />
+                <Zap className="h-3.5 w-3.5 text-warning-fg-500" />
                 {busy === a.id ? "Running…" : off ? "Off" : `${a.cost} credits`}
               </button>
             </li>

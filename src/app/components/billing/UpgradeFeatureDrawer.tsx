@@ -105,39 +105,39 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
         ];
 
   const customHeader = showUpgradeBanner ? (
-    <section className="relative p-5 bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white border-b border-white/10 flex flex-col items-center text-center gap-3 shrink-0">
-      <span className="inline-flex items-center bg-white/10 border border-white/15 text-white text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
+    <section className="relative p-5 bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis border-b border-line-on-emphasis/10 flex flex-col items-center text-center gap-3 shrink-0">
+      <span className="inline-flex items-center bg-fg-on-emphasis/10 border border-line-on-emphasis/15 text-fg-on-emphasis text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
         {targetCategory} · {targetTier}
       </span>
 
       <h2
         id="upgrade-drawer-title"
         style={{ fontFamily: "Outfit, sans-serif" }}
-        className="text-lg font-semibold text-white leading-snug px-8"
+        className="text-lg font-semibold text-fg-on-emphasis leading-snug px-8"
       >
         Upgrade your plan to use {displayFeature}
       </h2>
 
-      <p className="text-xs text-slate-300 leading-relaxed max-w-md">
+      <p className="text-xs text-fg-faint leading-relaxed max-w-md">
         {displayFeature} is included in {targetCategory} · {targetTier} and above.
       </p>
 
       <button
         type="button"
         onClick={() => onExplorePlans(targetCategory, targetTier)}
-        className="px-4 py-1.5 !rounded-lg bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#181e25]"
+        className="px-4 py-1.5 !rounded-lg bg-brand hover:bg-primary-700-alt text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-line-surface focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
       >
         Upgrade now
       </button>
     </section>
   ) : (
-    <section className="relative px-6 py-4 bg-white border-b border-[#E2E8F0] flex flex-col gap-1.5 shrink-0">
+    <section className="relative px-6 py-4 bg-surface border-b border-line flex flex-col gap-1.5 shrink-0">
       {/* Row 1: Heading + Star Rating */}
       <div className="flex items-center justify-between gap-3">
         <h2
           id="upgrade-drawer-title"
           style={{ fontFamily: "Outfit, sans-serif" }}
-          className="m-0 text-lg font-semibold text-[#1E293B] leading-snug truncate"
+          className="m-0 text-lg font-semibold text-fg-soft-alt leading-snug truncate"
         >
           {headerTitle}
         </h2>
@@ -152,12 +152,12 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                   <Star
                     key={idx}
                     className={`w-3.5 h-3.5 ${
-                      idx < filled ? "fill-amber-400 text-amber-500" : "fill-slate-200 text-slate-200"
+                      idx < filled ? "fill-warning-fg-400 text-warning-fg-500" : "fill-fg-on-emphasis-muted text-fg-on-emphasis-muted"
                     }`}
                   />
                 ))}
               </div>
-              <span className="text-xs font-semibold text-[#1E293B]">{rating}</span>
+              <span className="text-xs font-semibold text-fg-soft-alt">{rating}</span>
             </div>
           );
         })()}
@@ -165,7 +165,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
 
       {/* Row 2: Description */}
       {headerDescription && (
-        <p className="m-0 text-xs text-[#475569] leading-[1.45]">
+        <p className="m-0 text-xs text-fg-tertiary-alt2 leading-[1.45]">
           {headerDescription}
         </p>
       )}
@@ -174,12 +174,12 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       {(isRecommended || includedInPlan) && (
         <div className="flex items-center gap-2 flex-wrap pt-0.5">
           {isRecommended && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700-alt">
               Recommended
             </span>
           )}
           {includedInPlan && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#047857]">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700-alt">
               Included in your plan
             </span>
           )}
@@ -193,7 +193,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       <button
         type="button"
         onClick={() => onExplorePlans(targetCategory, targetTier)}
-        className="h-9 px-5 rounded-xl bg-[#1456f0] hover:bg-[#1d4ed8] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1456f0] focus-visible:ring-offset-2"
+        className="h-9 px-5 rounded-xl bg-brand hover:bg-primary-700-alt text-fg-on-emphasis text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
       >
         Upgrade now
       </button>
@@ -208,26 +208,26 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       width="max-w-[540px]"
       zIndex={99999}
       customHeader={customHeader}
-      bodyClassName="p-5 space-y-5 bg-slate-50/50"
+      bodyClassName="p-5 space-y-5 bg-surface-subtle/50"
       footer={footer}
     >
       {sections.map((section) => (
             <div
               key={section.id}
-              className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-4"
+              className="bg-surface rounded-2xl border border-line p-5 shadow-xs space-y-4"
             >
               {(section.heading || section.description) && (
                 <div className="space-y-1.5">
                   {section.heading && (
                     <h3
                       style={{ fontFamily: "Outfit, sans-serif" }}
-                      className="text-xs font-bold uppercase tracking-wider text-[#1E293B]"
+                      className="text-xs font-bold uppercase tracking-wider text-fg-soft-alt"
                     >
                       {section.heading}
                     </h3>
                   )}
                   {section.description && (
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-fg-tertiary-alt2 leading-relaxed">
                       {section.description}
                     </p>
                   )}
@@ -245,16 +245,16 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                     return (
                       <li
                         key={item.id}
-                        className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3"
+                        className="rounded-2xl border border-line bg-surface p-4 space-y-3"
                       >
                         <div className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-[#047857] shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-success-fg-700-alt shrink-0 mt-0.5" />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-gray-800 leading-snug">
+                            <p className="text-xs font-semibold text-fg-soft-alt2 leading-snug">
                               {item.title}
                             </p>
                             {item.description && (
-                              <p className="text-xs text-[#64748B] mt-1 leading-relaxed">
+                              <p className="text-xs text-fg-muted-alt2 mt-1 leading-relaxed">
                                 {item.description}
                               </p>
                             )}
@@ -264,7 +264,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                         {item.resourceType !== "none" && item.resourceValue && (
                           <div className="pl-6">
                             {item.resourceType === "image" && (
-                              <div className="w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-slate-50">
+                              <div className="w-full rounded-xl overflow-hidden border border-line bg-surface-subtle">
                                 <img
                                   src={item.resourceValue}
                                   alt={item.title}
@@ -274,7 +274,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                             )}
 
                             {item.resourceType === "video" && (
-                              <div className="w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-black">
+                              <div className="w-full rounded-xl overflow-hidden border border-line bg-scrim">
                                 {itemEmbedUrl ? (
                                   <iframe
                                     src={itemEmbedUrl}
@@ -298,7 +298,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                                 href={item.resourceValue}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-[#E2E8F0] text-xs font-semibold text-[#2563eb] hover:text-[#1d4ed8] transition-colors"
+                                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-muted border border-line text-xs font-semibold text-primary-fg-600-alt hover:text-primary-fg-700-alt transition-colors"
                               >
                                 <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                                 <span className="truncate">{item.resourceValue}</span>
@@ -309,10 +309,10 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
                               <a
                                 href={item.resourceValue}
                                 download={item.resourceName || "resource"}
-                                className="w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-[#E2E8F0] text-xs font-semibold text-[#2563eb] hover:text-[#1d4ed8] transition-colors"
+                                className="w-full flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-surface-subtle hover:bg-surface-muted border border-line text-xs font-semibold text-primary-fg-600-alt hover:text-primary-fg-700-alt transition-colors"
                               >
                                 <span className="flex items-center gap-2 min-w-0">
-                                  <FileText className="w-3.5 h-3.5 text-[#64748B] shrink-0" />
+                                  <FileText className="w-3.5 h-3.5 text-fg-muted-alt2 shrink-0" />
                                   <span className="truncate">
                                     {item.resourceName || "Download resource"}
                                   </span>
@@ -323,7 +323,7 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
 
                             {item.resourceType === "html" && (
                               <div
-                                className="w-full rounded-xl border border-[#E2E8F0] bg-slate-50/50 p-3 text-xs text-[#475569]"
+                                className="w-full rounded-xl border border-line bg-surface-subtle/50 p-3 text-xs text-fg-tertiary-alt2"
                                 dangerouslySetInnerHTML={{ __html: item.resourceValue }}
                               />
                             )}

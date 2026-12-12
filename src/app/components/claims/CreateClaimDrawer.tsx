@@ -680,21 +680,21 @@ export default function CreateClaimDrawer({
   const fmt = (n: number) => cur + (Number(n) || 0).toLocaleString(isIN ? "en-IN" : "en-US");
   const payers = isIN ? INDIA_PAYERS : POPULAR_PAYERS;
   const payer = payers.find((p) => p.id === selectedPayerId) || payers[0];
-  const input = "w-full h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1456f0] focus:ring-2 focus:ring-[#1456f0]/10";
+  const input = "w-full h-10 px-3 rounded-lg border border-line bg-surface text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10";
 
   return (
-    <div className="fixed inset-0 z-[1000] flex justify-end bg-slate-900/40 animate-in fade-in duration-200">
-      <div className="flex h-full w-[min(1240px,95vw)] flex-col bg-white shadow-2xl">
+    <div className="fixed inset-0 z-[1000] flex justify-end bg-emphasis/40 animate-in fade-in duration-200">
+      <div className="flex h-full w-[min(1240px,95vw)] flex-col bg-surface shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-8 py-4">
+        <div className="flex items-center justify-between border-b border-line px-8 py-4">
           <div>
-            <h3 className="text-lg font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h3 className="text-lg font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
               {claimToEdit ? `Edit claim ${claimToEdit.claimNumber}` : "New insurance claim"}
             </h3>
-            <p className="text-sm text-slate-500">Pick a visit to auto-fill.</p>
+            <p className="text-sm text-fg-muted">Pick a visit to auto-fill.</p>
           </div>
           <div className="flex items-center gap-4">
-            <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="tablist" aria-label="Region">
+            <div className="inline-flex rounded-lg bg-surface-muted p-0.5 text-xs font-medium" role="tablist" aria-label="Region">
               {(["IN", "US"] as const).map((r) => (
                 <button
                   key={r}
@@ -702,13 +702,13 @@ export default function CreateClaimDrawer({
                   role="tab"
                   aria-selected={region === r}
                   onClick={() => changeRegion(r)}
-                  className={"rounded-md px-3 py-1.5 transition-colors cursor-pointer " + (region === r ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}
+                  className={"rounded-md px-3 py-1.5 transition-colors cursor-pointer " + (region === r ? "bg-surface text-fg shadow-sm" : "text-fg-muted hover:text-fg-soft")}
                 >
                   {r === "IN" ? "India · ₹" : "US · $"}
                 </button>
               ))}
             </div>
-            <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+            <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-fg-subtle hover:bg-surface-muted hover:text-fg-secondary cursor-pointer">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -746,9 +746,9 @@ export default function CreateClaimDrawer({
                   </Field>
                 </div>
                 {(scribeSessionMatch || selectedInvoice) && (
-                  <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                    {scribeSessionMatch && <span className="inline-flex items-center gap-1 text-purple-700"><Sparkles className="h-3.5 w-3.5" /> AI scribe note attached</span>}
-                    {selectedInvoice && <span className="inline-flex items-center gap-1 text-emerald-700"><Receipt className="h-3.5 w-3.5" /> {selectedInvoice.lineItems?.length || 0} invoice lines copied</span>}
+                  <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted">
+                    {scribeSessionMatch && <span className="inline-flex items-center gap-1 text-accent-purple-fg-700"><Sparkles className="h-3.5 w-3.5" /> AI scribe note attached</span>}
+                    {selectedInvoice && <span className="inline-flex items-center gap-1 text-success-fg-700"><Receipt className="h-3.5 w-3.5" /> {selectedInvoice.lineItems?.length || 0} invoice lines copied</span>}
                   </p>
                 )}
               </Section>
@@ -777,7 +777,7 @@ export default function CreateClaimDrawer({
                     <Field label="Group number"><input value={groupNumber} onChange={(e) => setGroupNumber(e.target.value)} placeholder="Optional" className={input} /></Field>
                   )}
                   <div className="col-span-3">
-                    <p className="mb-1.5 text-xs font-medium text-slate-600">Handled by</p>
+                    <p className="mb-1.5 text-xs font-medium text-fg-tertiary">Handled by</p>
                     <div className="grid grid-cols-2 gap-3" data-testid="handled-by">
                       {([
                         { id: "mantra", title: "Mantra", sub: "We handle it end to end" },
@@ -789,14 +789,14 @@ export default function CreateClaimDrawer({
                           disabled={workflowLocked}
                           onClick={() => setHandledBy(o.id)}
                           aria-pressed={handledBy === o.id}
-                          className={"rounded-xl border p-3 text-left transition-colors " + (handledBy === o.id ? "border-[#1456f0] bg-blue-50/50" : "border-slate-200 bg-white hover:bg-slate-50") + (workflowLocked ? " opacity-60 cursor-not-allowed" : " cursor-pointer")}
+                          className={"rounded-xl border p-3 text-left transition-colors " + (handledBy === o.id ? "border-brand bg-primary-50/50" : "border-line bg-surface hover:bg-surface-subtle") + (workflowLocked ? " opacity-60 cursor-not-allowed" : " cursor-pointer")}
                         >
-                          <span className="block text-sm font-semibold text-slate-900">{o.title}</span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">{o.sub}</span>
+                          <span className="block text-sm font-semibold text-fg">{o.title}</span>
+                          <span className="mt-0.5 block text-xs leading-relaxed text-fg-muted">{o.sub}</span>
                         </button>
                       ))}
                     </div>
-                    {workflowLocked && <p className="mt-1.5 text-xs text-slate-400">Locked once raised.</p>}
+                    {workflowLocked && <p className="mt-1.5 text-xs text-fg-subtle">Locked once raised.</p>}
                   </div>
                   {isIN && claimType === "Cashless" && (
                     <Field label="Pre-auth reference"><input value={preauthRef} onChange={(e) => setPreauthRef(e.target.value)} placeholder="If the insurer has approved one" className={input} /></Field>
@@ -808,7 +808,7 @@ export default function CreateClaimDrawer({
                 <div className="space-y-2">
                   {diagnoses.map((diag, index) => (
                     <div key={diag.pointer} className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-xs font-semibold text-slate-600">{diag.pointer}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-surface-muted text-xs font-semibold text-fg-tertiary">{diag.pointer}</span>
                       <div className="w-48 shrink-0">
                         <ICDCodeInput region={region} value={diag.code} onChange={(code) => handleDiagnosisCodeChange(index, code)} placeholder={isIN ? "e.g. H25.1" : "e.g. H25.11"} />
                       </div>
@@ -819,12 +819,12 @@ export default function CreateClaimDrawer({
                         className={input}
                       />
                       {diagnoses.length > 1 && (
-                        <button type="button" onClick={() => handleRemoveDiagnosis(index)} aria-label="Remove diagnosis" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => handleRemoveDiagnosis(index)} aria-label="Remove diagnosis" className="rounded-lg p-2 text-fg-subtle hover:bg-danger-50 hover:text-danger-fg-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
                       )}
                     </div>
                   ))}
                   {diagnoses.length < 4 && (
-                    <button type="button" onClick={handleAddDiagnosis} className="inline-flex items-center gap-1 text-sm font-medium text-[#1456f0] hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add diagnosis</button>
+                    <button type="button" onClick={handleAddDiagnosis} className="inline-flex items-center gap-1 text-sm font-medium text-brand-fg hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add diagnosis</button>
                   )}
                 </div>
               </Section>
@@ -842,9 +842,9 @@ export default function CreateClaimDrawer({
                     {INDIA_PROCEDURES.map((p) => <option key={p.name} value={p.name}>{p.category}</option>)}
                   </datalist>
                 )}
-                <div className="overflow-hidden rounded-xl border border-slate-200">
+                <div className="overflow-hidden rounded-xl border border-line">
                   <table className="w-full text-sm">
-                    <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                    <thead className="bg-surface-subtle text-left text-xs text-fg-muted">
                       <tr>
                         <th className="px-3 py-2 font-medium">{isIN ? "Package code" : "CPT code"}</th>
                         <th className="px-3 py-2 font-medium">Description</th>
@@ -855,7 +855,7 @@ export default function CreateClaimDrawer({
                     </thead>
                     <tbody>
                       {lines.map((line) => (
-                        <tr key={line.id} className="border-t border-slate-100 align-middle">
+                        <tr key={line.id} className="border-t border-line-subtle align-middle">
                           <td className="w-44 px-3 py-2">
                             {isIN ? (
                               <input value={line.cptCode} onChange={(e) => handleLineChange(line.id, "cptCode", e.target.value)} placeholder="Insurer code (optional)" className={input} />
@@ -867,15 +867,15 @@ export default function CreateClaimDrawer({
                           <td className="px-3 py-2"><input type="number" min="1" value={line.units} onChange={(e) => handleLineChange(line.id, "units", parseInt(e.target.value) || 1)} className={input} /></td>
                           <td className="px-3 py-2"><input type="number" value={line.chargeAmount} onChange={(e) => handleLineChange(line.id, "chargeAmount", parseFloat(e.target.value) || 0)} className={input + " text-right"} /></td>
                           <td className="px-2">
-                            {lines.length > 1 && <button type="button" onClick={() => handleRemoveLine(line.id)} aria-label="Remove line" className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>}
+                            {lines.length > 1 && <button type="button" onClick={() => handleRemoveLine(line.id)} aria-label="Remove line" className="rounded-lg p-2 text-fg-subtle hover:bg-danger-50 hover:text-danger-fg-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-3 py-2">
-                    <button type="button" onClick={handleAddLine} className="inline-flex items-center gap-1 text-sm font-medium text-[#1456f0] hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add line</button>
-                    <span className="text-sm text-slate-500">Total <strong className="ml-1 text-base text-slate-900">{fmt(totalCharge)}</strong></span>
+                  <div className="flex items-center justify-between border-t border-line-subtle bg-surface-subtle px-3 py-2">
+                    <button type="button" onClick={handleAddLine} className="inline-flex items-center gap-1 text-sm font-medium text-brand-fg hover:underline cursor-pointer"><Plus className="h-4 w-4" /> Add line</button>
+                    <span className="text-sm text-fg-muted">Total <strong className="ml-1 text-base text-fg">{fmt(totalCharge)}</strong></span>
                   </div>
                 </div>
               </Section>
@@ -907,40 +907,40 @@ export default function CreateClaimDrawer({
           </div>
 
           {/* Summary rail */}
-          <aside className="flex w-[360px] shrink-0 flex-col border-l border-slate-200 bg-slate-50/70" data-testid="claim-readiness">
+          <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-surface-subtle/70" data-testid="claim-readiness">
             <div className="flex-1 overflow-y-auto p-6">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Claim</p>
-              <p className="mt-1 text-3xl font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>{fmt(totalCharge)}</p>
-              <p className="mt-1 text-sm text-slate-600">{patientName || "No patient yet"}</p>
-              <p className="text-xs text-slate-500">{payer.name}{insuredId ? ` · ${insuredId}` : ""}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-fg-subtle">Claim</p>
+              <p className="mt-1 text-3xl font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{fmt(totalCharge)}</p>
+              <p className="mt-1 text-sm text-fg-tertiary">{patientName || "No patient yet"}</p>
+              <p className="text-xs text-fg-muted">{payer.name}{insuredId ? ` · ${insuredId}` : ""}</p>
 
               <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-900">Checklist</p>
-                <p className="text-sm text-slate-500">{readiness.done} of {readiness.total}</p>
+                <p className="text-sm font-semibold text-fg">Checklist</p>
+                <p className="text-sm text-fg-muted">{readiness.done} of {readiness.total}</p>
               </div>
-              <div className="mt-2 h-1.5 rounded-full bg-slate-200">
-                <div className="h-1.5 rounded-full bg-emerald-500 transition-all" style={{ width: `${(readiness.done / readiness.total) * 100}%` }} />
+              <div className="mt-2 h-1.5 rounded-full bg-surface-strong">
+                <div className="h-1.5 rounded-full bg-success-500 transition-all" style={{ width: `${(readiness.done / readiness.total) * 100}%` }} />
               </div>
               <ul className="mt-4 space-y-2">
                 {readiness.items.map((i) => (
                   <li key={i.key} className="flex items-start gap-2 text-sm">
-                    {i.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-amber-400" />}
-                    <span className={i.ok ? "text-slate-700" : "text-slate-900"}>
+                    {i.ok ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-success-fg-600" /> : <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 border-warning-400" />}
+                    <span className={i.ok ? "text-fg-secondary" : "text-fg"}>
                       {i.label}
-                      {!i.ok && i.hint && <span className="block text-xs text-slate-500">{i.hint}</span>}
+                      {!i.ok && i.hint && <span className="block text-xs text-fg-muted">{i.hint}</span>}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-5 text-xs text-slate-400">Missing items? Mantra will ask.</p>
+              <p className="mt-5 text-xs text-fg-subtle">Missing items? Mantra will ask.</p>
             </div>
 
-            <div className="space-y-2 border-t border-slate-200 bg-white p-5">
+            <div className="space-y-2 border-t border-line bg-surface p-5">
               {handledBy === "mantra" ? (
                 <button
                   type="button"
                   onClick={() => handleSave("Ready to Submit", false, true)}
-                  className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+                  className="h-11 w-full rounded-lg bg-brand text-sm font-semibold text-fg-on-emphasis hover:bg-primary-800-alt3 cursor-pointer"
                 >
                   Raise to Mantra
                 </button>
@@ -948,17 +948,17 @@ export default function CreateClaimDrawer({
                 <button
                   type="button"
                   onClick={() => handleSave("Draft", false)}
-                  className="h-11 w-full rounded-lg bg-[#1456f0] text-sm font-semibold text-white hover:bg-[#0f47cc] cursor-pointer"
+                  className="h-11 w-full rounded-lg bg-brand text-sm font-semibold text-fg-on-emphasis hover:bg-primary-800-alt3 cursor-pointer"
                 >
                   Create claim
                 </button>
               )}
               <div className="flex gap-2">
-                <button type="button" onClick={() => handleSave("Draft", false)} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Save draft</button>
-                <button type="button" onClick={onClose} className="h-10 flex-1 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Cancel</button>
+                <button type="button" onClick={() => handleSave("Draft", false)} className="h-10 flex-1 rounded-lg border border-line text-sm font-medium text-fg-secondary hover:bg-surface-subtle cursor-pointer">Save draft</button>
+                <button type="button" onClick={onClose} className="h-10 flex-1 rounded-lg border border-line text-sm font-medium text-fg-secondary hover:bg-surface-subtle cursor-pointer">Cancel</button>
               </div>
               {!isIN && (
-                <button type="button" onClick={() => handleSave("Ready to Submit", true)} className="w-full pt-1 text-center text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline cursor-pointer">
+                <button type="button" onClick={() => handleSave("Ready to Submit", true)} className="w-full pt-1 text-center text-xs font-medium text-fg-muted hover:text-fg-soft hover:underline cursor-pointer">
                   Or submit it yourself (837P / CMS-1500)
                 </button>
               )}
@@ -976,9 +976,9 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
   return (
     <section>
       <div className="mb-4 flex items-baseline gap-3">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">{n}</span>
-        <h4 className="text-base font-semibold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h4>
-        {hint && <span className="text-xs text-slate-500">{hint}</span>}
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emphasis text-xs font-semibold text-fg-on-emphasis">{n}</span>
+        <h4 className="text-base font-semibold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>{title}</h4>
+        {hint && <span className="text-xs text-fg-muted">{hint}</span>}
       </div>
       {children}
     </section>
@@ -988,7 +988,7 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-slate-600">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-fg-tertiary">{label}</span>
       {children}
     </label>
   );

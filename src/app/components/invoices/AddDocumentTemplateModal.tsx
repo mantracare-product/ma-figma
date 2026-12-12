@@ -34,17 +34,17 @@ export default function AddDocumentTemplateModal({
       maxWidth="sm"
       title={
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+          <div className="w-9 h-9 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600">
             <FileText className="w-5 h-5" />
           </div>
           <div>
             <h3
-              className="text-lg font-bold text-slate-900"
+              className="text-lg font-bold text-fg"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Add Document Template
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-muted">
               Create a new session template definition
             </p>
           </div>
@@ -54,13 +54,13 @@ export default function AddDocumentTemplateModal({
         <div className="flex items-center justify-end gap-2.5 w-full">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold"
+            className="px-4 py-2 border border-line text-fg-secondary hover:bg-surface-subtle rounded-xl text-xs font-semibold"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5"
+            className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Plus className="w-4 h-4" /> Save Template
@@ -68,9 +68,9 @@ export default function AddDocumentTemplateModal({
         </div>
       }
     >
-      <div className="space-y-4 text-xs text-slate-700">
+      <div className="space-y-4 text-xs text-fg-secondary">
         <div className="space-y-1.5">
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+          <label className="block text-xs font-bold text-fg-secondary uppercase tracking-wider">
             Template Name *
           </label>
           <input
@@ -78,11 +78,11 @@ export default function AddDocumentTemplateModal({
             placeholder="e.g. Hospital Receipt A5, Discharge Summary"
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-xl text-sm font-medium text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
             autoFocus
           />
         </div>
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-fg-subtle">
           This template will be added to the document action menu for the current session.
         </p>
       </div>

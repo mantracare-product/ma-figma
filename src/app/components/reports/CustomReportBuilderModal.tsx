@@ -458,16 +458,16 @@ export default function CustomReportBuilderModal({
       title={
         <div className="flex items-center justify-between w-full pr-6" style={{ fontFamily: "Outfit, sans-serif" }}>
           <div>
-            <h3 className="text-base font-bold text-slate-900">Create Report</h3>
+            <h3 className="text-base font-bold text-fg">Create Report</h3>
             {/* Step Breadcrumb matching Screenshot 3: (1) Data Source (CALLS) -> (2) Fields & Rules */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-0.5">
-              <span className={`flex items-center gap-1 font-semibold ${step === 1 ? "text-blue-600 font-bold" : "text-emerald-700"}`}>
-                {step > 1 ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <span className="w-4 h-4 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px]">1</span>}
+            <div className="flex items-center gap-1.5 text-xs text-fg-muted mt-0.5">
+              <span className={`flex items-center gap-1 font-semibold ${step === 1 ? "text-primary-fg-600 font-bold" : "text-success-fg-700"}`}>
+                {step > 1 ? <Check className="w-3.5 h-3.5 text-success-fg-600" /> : <span className="w-4 h-4 rounded-full bg-primary-100 text-primary-fg-700 flex items-center justify-center text-[10px]">1</span>}
                 Data Source ({dataSource.toUpperCase()})
               </span>
               <span>→</span>
-              <span className={`flex items-center gap-1 font-semibold ${step === 2 ? "text-blue-600 font-bold" : "text-slate-400"}`}>
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${step === 2 ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-600"}`}>2</span>
+              <span className={`flex items-center gap-1 font-semibold ${step === 2 ? "text-primary-fg-600 font-bold" : "text-fg-subtle"}`}>
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${step === 2 ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface-strong text-fg-tertiary"}`}>2</span>
                 Fields & Rules
               </span>
             </div>
@@ -480,7 +480,7 @@ export default function CustomReportBuilderModal({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+              className="px-4 py-2 border border-line text-fg-secondary hover:bg-surface-subtle rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
             >
               ← Back to Data Source
             </button>
@@ -492,7 +492,7 @@ export default function CustomReportBuilderModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-xs font-semibold cursor-pointer transition-colors"
+              className="px-4 py-2 text-fg-tertiary hover:bg-surface-muted rounded-xl text-xs font-semibold cursor-pointer transition-colors"
             >
               Cancel
             </button>
@@ -501,7 +501,7 @@ export default function CustomReportBuilderModal({
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs"
+                className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer shadow-xs"
               >
                 Next: Fields & Rules <ChevronRight className="w-4 h-4" />
               </button>
@@ -509,7 +509,7 @@ export default function CustomReportBuilderModal({
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-5 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="px-5 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
                 Save Report
               </button>
@@ -522,7 +522,7 @@ export default function CustomReportBuilderModal({
         {/* ── STEP 1: DATA SOURCE SELECTION ───────────────────────────────── */}
         {step === 1 && (
           <div className="py-2 space-y-4">
-            <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <p className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
               Select Primary Operational Data Source:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -543,20 +543,20 @@ export default function CustomReportBuilderModal({
                     onClick={() => handleSelectDataSource(ds.id as any)}
                     className={`p-4 text-left rounded-2xl border transition-all cursor-pointer ${
                       isSelected
-                        ? "border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20 shadow-xs"
-                        : "border-slate-200 hover:border-slate-300 bg-white"
+                        ? "border-primary-600 bg-primary-50/60 ring-2 ring-primary-500/20 shadow-xs"
+                        : "border-line hover:border-line-strong bg-surface"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-2.5">
-                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}`}>
+                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isSelected ? "bg-primary-600 text-fg-on-emphasis" : "bg-surface-muted text-fg-secondary"}`}>
                           <Icon className="w-4 h-4" />
                         </div>
-                        <span className="font-bold text-sm text-slate-900">{ds.name}</span>
+                        <span className="font-bold text-sm text-fg">{ds.name}</span>
                       </div>
-                      {isSelected && <Check className="w-4 h-4 text-blue-600" />}
+                      {isSelected && <Check className="w-4 h-4 text-primary-fg-600" />}
                     </div>
-                    <p className="text-xs text-slate-500 pl-10.5">{ds.desc}</p>
+                    <p className="text-xs text-fg-muted pl-10.5">{ds.desc}</p>
                   </button>
                 );
               })}
@@ -570,7 +570,7 @@ export default function CustomReportBuilderModal({
             {/* Top Inputs: Report Name & Description */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-soft uppercase tracking-wider mb-1.5">
                   Report Name *
                 </label>
                 <input
@@ -578,12 +578,12 @@ export default function CustomReportBuilderModal({
                   value={reportName}
                   onChange={(e) => setReportName(e.target.value)}
                   placeholder="e.g. Monthly Calls Breakdown"
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400"
+                  className="w-full px-3.5 py-2 bg-surface border border-line rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder:text-fg-subtle"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-fg-soft uppercase tracking-wider mb-1.5">
                   Description (Optional)
                 </label>
                 <input
@@ -591,26 +591,26 @@ export default function CustomReportBuilderModal({
                   value={reportDescription}
                   onChange={(e) => setReportDescription(e.target.value)}
                   placeholder="Brief description of this report"
-                  className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-slate-400"
+                  className="w-full px-3.5 py-2 bg-surface border border-line rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder:text-fg-subtle"
                 />
               </div>
             </div>
 
             {/* 1. REPORTING PERIOD */}
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
-              <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-blue-600" /> 1. Reporting Period
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-2xl space-y-3">
+              <span className="text-xs font-bold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-primary-fg-600" /> 1. Reporting Period
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">
                     Period Selection
                   </label>
                   <select
                     value={periodType}
                     onChange={(e) => setPeriodType(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     <option value="this_month">This Month</option>
                     <option value="last_month">Last Month</option>
@@ -623,7 +623,7 @@ export default function CustomReportBuilderModal({
 
                 {periodType === "custom" && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">
                       Number of Days
                     </label>
                     <input
@@ -632,7 +632,7 @@ export default function CustomReportBuilderModal({
                       max={365}
                       value={customDays}
                       onChange={(e) => setCustomDays(parseInt(e.target.value) || 30)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                   </div>
                 )}
@@ -640,22 +640,22 @@ export default function CustomReportBuilderModal({
             </div>
 
             {/* 2. COLUMNS TABLE & REPLACED SEARCHABLE FIELD PICKER */}
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-blue-600" /> 2. Columns & Per-Field Aggregations
+                  <span className="text-xs font-bold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-primary-fg-600" /> 2. Columns & Per-Field Aggregations
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-fg-muted">
                     {selectedFields.length} active columns in report
                   </span>
                 </div>
               </div>
 
               {/* Table matching Screenshot 3: ORDER | COLUMN / CUSTOM NAME | CALCULATE | CALCULATION TYPE | % TOTAL | ACTION */}
-              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+              <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-2xs">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-[#1E293B] text-white">
+                  <thead className="bg-emphasis-soft-alt3 text-fg-on-emphasis">
                     <tr className="h-8">
                       <th className="py-1 px-3 w-16 text-center font-semibold text-[10px] uppercase tracking-wider">ORDER</th>
                       <th className="py-1 px-3 font-semibold text-[10px] uppercase tracking-wider">COLUMN / CUSTOM NAME</th>
@@ -665,7 +665,7 @@ export default function CustomReportBuilderModal({
                       <th className="py-1 px-3 text-center w-16 font-semibold text-[10px] uppercase tracking-wider">ACTION</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line-subtle">
                     {selectedFields.map((fieldKey, idx) => {
                       const fMeta = allSourceFields.find((f) => f.key === fieldKey);
                       const label = fMeta?.label || getFieldLabel(fieldKey);
@@ -673,15 +673,15 @@ export default function CustomReportBuilderModal({
                       const calcOptions = getCalcOptionsForField(fieldKey);
 
                       return (
-                        <tr key={fieldKey} className="h-9 hover:bg-slate-50/70 transition-colors">
+                        <tr key={fieldKey} className="h-9 hover:bg-surface-subtle/70 transition-colors">
                           {/* ORDER REORDERING */}
                           <td className="py-1 px-3 text-center">
-                            <div className="flex items-center justify-center gap-0.5 text-slate-400">
+                            <div className="flex items-center justify-center gap-0.5 text-fg-subtle">
                               <button
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => handleMoveField(idx, "up")}
-                                className="p-0.5 hover:text-slate-800 disabled:opacity-20 cursor-pointer"
+                                className="p-0.5 hover:text-fg-soft disabled:opacity-20 cursor-pointer"
                                 title="Move Up"
                               >
                                 <ArrowUp className="w-3 h-3" />
@@ -690,7 +690,7 @@ export default function CustomReportBuilderModal({
                                 type="button"
                                 disabled={idx === selectedFields.length - 1}
                                 onClick={() => handleMoveField(idx, "down")}
-                                className="p-0.5 hover:text-slate-800 disabled:opacity-20 cursor-pointer"
+                                className="p-0.5 hover:text-fg-soft disabled:opacity-20 cursor-pointer"
                                 title="Move Down"
                               >
                                 <ArrowDown className="w-3 h-3" />
@@ -700,11 +700,11 @@ export default function CustomReportBuilderModal({
 
                           {/* COLUMN NAME */}
                           <td className="py-1 px-3">
-                            <span className="font-semibold text-slate-800">
+                            <span className="font-semibold text-fg-soft">
                               {label}
                             </span>
                             {fMeta?.category === "custom" && (
-                              <span className="ml-2 text-[10px] font-bold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.2 rounded">
+                              <span className="ml-2 text-[10px] font-bold text-accent-purple-fg-700 bg-accent-purple-50 border border-accent-purple-200 px-1.5 py-0.2 rounded">
                                 Custom
                               </span>
                             )}
@@ -728,9 +728,9 @@ export default function CustomReportBuilderModal({
                                     setFieldCalculations(next);
                                   }
                                 }}
-                                className="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                                className="w-3.5 h-3.5 text-primary-fg-600 rounded border-line-strong focus:ring-primary-500 cursor-pointer"
                               />
-                              <span className="text-[11px] text-slate-600">Calculate</span>
+                              <span className="text-[11px] text-fg-tertiary">Calculate</span>
                             </label>
                           </td>
 
@@ -745,7 +745,7 @@ export default function CustomReportBuilderModal({
                                     [fieldKey]: e.target.value as any,
                                   })
                                 }
-                                className="w-full px-2 py-1 bg-blue-50/80 border border-blue-200 rounded-lg text-xs font-bold text-blue-700 focus:outline-none"
+                                className="w-full px-2 py-1 bg-primary-50/80 border border-primary-200 rounded-lg text-xs font-bold text-primary-fg-700 focus:outline-none"
                               >
                                 {calcOptions.map((opt) => (
                                   <option key={opt.id} value={opt.id}>
@@ -754,7 +754,7 @@ export default function CustomReportBuilderModal({
                                 ))}
                               </select>
                             ) : (
-                              <span className="text-slate-400 text-xs italic">None</span>
+                              <span className="text-fg-subtle text-xs italic">None</span>
                             )}
                           </td>
 
@@ -766,7 +766,7 @@ export default function CustomReportBuilderModal({
                               onChange={(e) =>
                                 setPercentTotals({ ...percentTotals, [fieldKey]: e.target.checked })
                               }
-                              className="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                              className="w-3.5 h-3.5 text-primary-fg-600 rounded border-line-strong focus:ring-primary-500 cursor-pointer"
                             />
                           </td>
 
@@ -775,7 +775,7 @@ export default function CustomReportBuilderModal({
                             <button
                               type="button"
                               onClick={() => handleRemoveField(fieldKey)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-rose-50 transition-colors cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-accent-rose-fg-600 rounded-md hover:bg-accent-rose-50 transition-colors cursor-pointer"
                               title="Delete column"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -794,16 +794,16 @@ export default function CustomReportBuilderModal({
                   <button
                     type="button"
                     onClick={() => setIsFieldDropdownOpen(!isFieldDropdownOpen)}
-                    className="flex-1 px-3.5 py-2 bg-white border border-slate-300 hover:border-blue-500 rounded-xl text-xs text-left font-medium text-slate-700 flex items-center justify-between transition-all cursor-pointer shadow-2xs"
+                    className="flex-1 px-3.5 py-2 bg-surface border border-line-strong hover:border-primary-500 rounded-xl text-xs text-left font-medium text-fg-secondary flex items-center justify-between transition-all cursor-pointer shadow-2xs"
                   >
-                    <span className="text-slate-500">Select a field to add...</span>
-                    <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isFieldDropdownOpen ? "rotate-180" : ""}`} />
+                    <span className="text-fg-muted">Select a field to add...</span>
+                    <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform ${isFieldDropdownOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setIsFieldDropdownOpen(true)}
-                    className="px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs shrink-0"
+                    className="px-4 py-2 bg-primary-50 hover:bg-primary-100 text-primary-fg-700 border border-primary-200 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Column
                   </button>
@@ -811,23 +811,23 @@ export default function CustomReportBuilderModal({
 
                 {/* Popover Dropdown with Search & Categorized Sections */}
                 {isFieldDropdownOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 space-y-3 max-h-72 overflow-y-auto">
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-surface border border-line rounded-2xl shadow-xl p-3 space-y-3 max-h-72 overflow-y-auto">
                     {/* Search Input */}
                     <div className="relative">
-                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                      <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={fieldSearchQuery}
                         onChange={(e) => setFieldSearchQuery(e.target.value)}
                         placeholder="Search field name or category..."
                         autoFocus
-                        className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full pl-8 pr-3 py-1.5 bg-surface-subtle border border-line rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-primary-500"
                       />
                     </div>
 
                     {/* Section: Standard Fields */}
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block px-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-fg-muted block px-1">
                         📌 Standard {dataSource.toUpperCase()} Fields
                       </span>
                       {allSourceFields
@@ -841,10 +841,10 @@ export default function CustomReportBuilderModal({
                           <div
                             key={f.key}
                             onClick={() => handleAddFieldFromDropdown(f.key)}
-                            className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 cursor-pointer text-xs transition-colors"
+                            className="flex items-center justify-between p-2 rounded-xl hover:bg-surface-subtle cursor-pointer text-xs transition-colors"
                           >
-                            <span className="font-semibold text-slate-800">+ {f.label}</span>
-                            <span className="text-[10px] font-mono bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">
+                            <span className="font-semibold text-fg-soft">+ {f.label}</span>
+                            <span className="text-[10px] font-mono bg-surface-muted text-fg-tertiary px-1.5 py-0.5 rounded">
                               {f.type}
                             </span>
                           </div>
@@ -853,8 +853,8 @@ export default function CustomReportBuilderModal({
 
                     {/* Section: Custom Registry Fields */}
                     {allSourceFields.some((f) => f.category === "custom") && (
-                      <div className="space-y-1 pt-1 border-t border-slate-100">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 block px-1">
+                      <div className="space-y-1 pt-1 border-t border-line-subtle">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-accent-purple-fg-600 block px-1">
                           🏷️ Custom Registry Fields
                         </span>
                         {allSourceFields
@@ -868,10 +868,10 @@ export default function CustomReportBuilderModal({
                             <div
                               key={f.key}
                               onClick={() => handleAddFieldFromDropdown(f.key)}
-                              className="flex items-center justify-between p-2 rounded-xl hover:bg-purple-50 cursor-pointer text-xs transition-colors"
+                              className="flex items-center justify-between p-2 rounded-xl hover:bg-accent-purple-50 cursor-pointer text-xs transition-colors"
                             >
-                              <span className="font-semibold text-slate-800">+ {f.label}</span>
-                              <span className="text-[10px] font-mono bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">
+                              <span className="font-semibold text-fg-soft">+ {f.label}</span>
+                              <span className="text-[10px] font-mono bg-accent-purple-100 text-accent-purple-fg-800 px-1.5 py-0.5 rounded">
                                 custom ({f.type})
                               </span>
                             </div>
@@ -884,20 +884,20 @@ export default function CustomReportBuilderModal({
             </div>
 
             {/* 3. SORT BY COLUMN */}
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
-              <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <ArrowUpDown className="w-4 h-4 text-blue-600" /> 3. Sort by Column
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-2xl space-y-3">
+              <span className="text-xs font-bold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                <ArrowUpDown className="w-4 h-4 text-primary-fg-600" /> 3. Sort by Column
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">
                     Sort Column
                   </label>
                   <select
                     value={sortByField}
                     onChange={(e) => setSortByField(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     {selectedFields.map((fKey) => {
                       const fMeta = allSourceFields.find((f) => f.key === fKey);
@@ -911,13 +911,13 @@ export default function CustomReportBuilderModal({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-fg-tertiary mb-1">
                     Direction
                   </label>
                   <select
                     value={sortByDir}
                     onChange={(e) => setSortByDir(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-xl text-xs font-semibold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     <option value="desc">Descending (High to Low / Z to A)</option>
                     <option value="asc">Ascending (Low to High / A to Z)</option>
@@ -927,13 +927,13 @@ export default function CustomReportBuilderModal({
             </div>
 
             {/* 4. FILTER CONDITIONS (With Range / Between and Preset Shortcuts) */}
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-3">
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-2xl space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <Filter className="w-4 h-4 text-blue-600" /> 4. Filter Conditions
+                  <span className="text-xs font-bold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                    <Filter className="w-4 h-4 text-primary-fg-600" /> 4. Filter Conditions
                   </span>
-                  <p className="text-[11px] text-slate-500">Record-level filtering rules (shifts, durations, statuses, dates)</p>
+                  <p className="text-[11px] text-fg-muted">Record-level filtering rules (shifts, durations, statuses, dates)</p>
                 </div>
 
                 {/* Quick 1-Click Filter Shortcuts */}
@@ -943,14 +943,14 @@ export default function CustomReportBuilderModal({
                       <button
                         type="button"
                         onClick={() => handleApplyFilterPreset({ field: "timeOfDay", operator: "equals", value: "Working Hours (9AM - 6PM)" })}
-                        className="px-2 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-lg text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 bg-primary-50 hover:bg-primary-100 text-primary-fg-700 border border-primary-200 rounded-lg text-[10px] font-bold cursor-pointer"
                       >
                         + Working Hours
                       </button>
                       <button
                         type="button"
                         onClick={() => handleApplyFilterPreset({ field: "duration", operator: "between", value: "60", val2: "120" })}
-                        className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[10px] font-bold cursor-pointer"
+                        className="px-2 py-1 bg-warning-50 hover:bg-warning-100 text-warning-fg-800 border border-warning-200 rounded-lg text-[10px] font-bold cursor-pointer"
                       >
                         + 1–2 Min Calls
                       </button>
@@ -960,7 +960,7 @@ export default function CustomReportBuilderModal({
                     <button
                       type="button"
                       onClick={() => handleApplyFilterPreset({ field: "status", operator: "equals", value: "Completed" })}
-                      className="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-lg text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 bg-success-50 hover:bg-success-100 text-success-fg-800 border border-success-200 rounded-lg text-[10px] font-bold cursor-pointer"
                     >
                       + Completed Only
                     </button>
@@ -969,7 +969,7 @@ export default function CustomReportBuilderModal({
                     <button
                       type="button"
                       onClick={() => handleApplyFilterPreset({ field: "status", operator: "equals", value: "Pending" })}
-                      className="px-2 py-1 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg text-[10px] font-bold cursor-pointer"
+                      className="px-2 py-1 bg-accent-purple-50 hover:bg-accent-purple-100 text-accent-purple-fg-800 border border-accent-purple-200 rounded-lg text-[10px] font-bold cursor-pointer"
                     >
                       + Active Deals
                     </button>
@@ -979,23 +979,23 @@ export default function CustomReportBuilderModal({
 
               <div className="space-y-2">
                 {filterConditions.length === 0 ? (
-                  <p className="text-xs text-slate-500 italic py-1">
+                  <p className="text-xs text-fg-muted italic py-1">
                     No filter conditions applied. All matching records will be included.
                   </p>
                 ) : (
                   filterConditions.map((cond, idx) => (
                     <div
                       key={cond.id}
-                      className="flex items-center gap-2 bg-white p-2.5 border border-slate-200 rounded-xl text-xs shadow-2xs flex-wrap"
+                      className="flex items-center gap-2 bg-surface p-2.5 border border-line rounded-xl text-xs shadow-2xs flex-wrap"
                     >
                       {/* Left-edge connector pill */}
                       <div className="w-16 flex-shrink-0 flex items-center justify-center">
                         {idx === 0 ? (
-                          <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md font-bold text-[10px] uppercase">
+                          <span className="px-2 py-0.5 bg-surface-muted text-fg-tertiary rounded-md font-bold text-[10px] uppercase">
                             WHERE
                           </span>
                         ) : (
-                          <div className="flex items-center bg-slate-100 rounded-md p-0.5 border border-slate-200">
+                          <div className="flex items-center bg-surface-muted rounded-md p-0.5 border border-line">
                             <button
                               type="button"
                               onClick={() =>
@@ -1007,8 +1007,8 @@ export default function CustomReportBuilderModal({
                               }
                               className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
                                 (cond.logic || "AND") === "AND"
-                                  ? "bg-blue-600 text-white"
-                                  : "text-slate-500"
+                                  ? "bg-primary-600 text-fg-on-emphasis"
+                                  : "text-fg-muted"
                               }`}
                             >
                               AND
@@ -1024,8 +1024,8 @@ export default function CustomReportBuilderModal({
                               }
                               className={`px-1.5 py-0.2 rounded text-[10px] font-bold ${
                                 cond.logic === "OR"
-                                  ? "bg-blue-600 text-white"
-                                  : "text-slate-500"
+                                  ? "bg-primary-600 text-fg-on-emphasis"
+                                  : "text-fg-muted"
                               }`}
                             >
                               OR
@@ -1044,7 +1044,7 @@ export default function CustomReportBuilderModal({
                             )
                           )
                         }
-                        className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none"
+                        className="px-2.5 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs font-semibold text-fg-soft focus:outline-none"
                       >
                         {allSourceFields.map((f) => (
                           <option key={f.key} value={f.key}>
@@ -1063,7 +1063,7 @@ export default function CustomReportBuilderModal({
                             )
                           )
                         }
-                        className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 focus:outline-none"
+                        className="px-2.5 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs font-semibold text-fg-tertiary focus:outline-none"
                       >
                         <option value="equals">equals</option>
                         <option value="between">is between (range)</option>
@@ -1086,9 +1086,9 @@ export default function CustomReportBuilderModal({
                               )
                             }
                             placeholder="Min (e.g. 60)"
-                            className="w-1/2 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-1/2 px-2.5 py-1.5 border border-line rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary-500"
                           />
-                          <span className="text-[11px] text-slate-400 font-semibold">to</span>
+                          <span className="text-[11px] text-fg-subtle font-semibold">to</span>
                           <input
                             type="text"
                             value={cond.val2 || ""}
@@ -1100,7 +1100,7 @@ export default function CustomReportBuilderModal({
                               )
                             }
                             placeholder="Max (e.g. 120)"
-                            className="w-1/2 px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-1/2 px-2.5 py-1.5 border border-line rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary-500"
                           />
                         </div>
                       ) : (
@@ -1115,14 +1115,14 @@ export default function CustomReportBuilderModal({
                             )
                           }
                           placeholder="Filter value..."
-                          className="flex-1 min-w-[140px] px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="flex-1 min-w-[140px] px-3 py-1.5 border border-line rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary-500"
                         />
                       )}
 
                       <button
                         type="button"
                         onClick={() => setFilterConditions(filterConditions.filter((fc) => fc.id !== cond.id))}
-                        className="text-slate-400 hover:text-rose-600 p-1"
+                        className="text-fg-subtle hover:text-accent-rose-fg-600 p-1"
                         title="Remove condition"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1146,7 +1146,7 @@ export default function CustomReportBuilderModal({
                       },
                     ])
                   }
-                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-surface-muted hover:bg-surface-strong text-fg-secondary rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Condition Row
                 </button>
@@ -1154,29 +1154,29 @@ export default function CustomReportBuilderModal({
             </div>
 
             {/* 5. VISUAL CHART SUMMARY (X vs Y Graph Builder with Clear Keys) */}
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-2xl space-y-4">
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-2xl space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <BarChart3 className="w-4 h-4 text-blue-600" /> 5. Visual Chart Summary (X vs Y Graph)
+                  <span className="text-xs font-bold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                    <BarChart3 className="w-4 h-4 text-primary-fg-600" /> 5. Visual Chart Summary (X vs Y Graph)
                   </span>
-                  <p className="text-[11px] text-slate-500">Configure horizontal and vertical axes with explicit data keys & labels</p>
+                  <p className="text-[11px] text-fg-muted">Configure horizontal and vertical axes with explicit data keys & labels</p>
                 </div>
               </div>
 
               {/* Checkbox: Render Visual Chart on Report */}
-              <label className="flex items-center gap-3 cursor-pointer p-3 bg-white border border-slate-200 rounded-xl shadow-2xs">
+              <label className="flex items-center gap-3 cursor-pointer p-3 bg-surface border border-line rounded-xl shadow-2xs">
                 <input
                   type="checkbox"
                   checked={showChart}
                   onChange={(e) => setShowChart(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
+                  className="w-4 h-4 text-primary-fg-600 rounded border-line-strong focus:ring-primary-500 cursor-pointer"
                 />
                 <div>
-                  <span className="text-xs font-bold text-slate-900 block">
+                  <span className="text-xs font-bold text-fg block">
                     Render Visual Chart on Report
                   </span>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-fg-muted">
                     Display dynamic graphical overview with X-Axis & Y-Axis labels above data table
                   </span>
                 </div>
@@ -1200,30 +1200,30 @@ export default function CustomReportBuilderModal({
                           onClick={() => setChartType(ct.id as any)}
                           className={`p-3 rounded-xl border cursor-pointer transition-all ${
                             isSelected
-                              ? "border-blue-600 bg-blue-50/60 ring-2 ring-blue-500/20 shadow-2xs"
-                              : "border-slate-200 bg-white hover:bg-slate-50"
+                              ? "border-primary-600 bg-primary-50/60 ring-2 ring-primary-500/20 shadow-2xs"
+                              : "border-line bg-surface hover:bg-surface-subtle"
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-1">
-                            <Icon className={`w-4 h-4 ${isSelected ? "text-blue-600" : "text-slate-400"}`} />
-                            <span className="font-bold text-xs text-slate-900">{ct.label}</span>
+                            <Icon className={`w-4 h-4 ${isSelected ? "text-primary-fg-600" : "text-fg-subtle"}`} />
+                            <span className="font-bold text-xs text-fg">{ct.label}</span>
                           </div>
-                          <span className="text-[10px] text-slate-500 block">{ct.desc}</span>
+                          <span className="text-[10px] text-fg-muted block">{ct.desc}</span>
                         </div>
                       );
                     })}
                   </div>
 
                   {/* ── EXPLICIT X vs Y AXIS SELECTION CARDS ────────────────── */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-4 border border-slate-200 rounded-xl shadow-2xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface p-4 border border-line rounded-xl shadow-2xs">
                     {/* CARD 1: X-AXIS (Horizontal Dimension) */}
-                    <div className="space-y-2 p-3 bg-slate-50/80 border border-slate-200 rounded-xl">
+                    <div className="space-y-2 p-3 bg-surface-subtle/80 border border-line rounded-xl">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Sliders className="w-3.5 h-3.5 text-blue-600" />
+                        <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+                          <Sliders className="w-3.5 h-3.5 text-primary-fg-600" />
                           X-Axis Dimension
                         </span>
-                        <span className="text-[10px] font-mono font-bold bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] font-mono font-bold bg-primary-100 text-primary-fg-800 px-1.5 py-0.2 rounded">
                           HORIZONTAL
                         </span>
                       </div>
@@ -1231,7 +1231,7 @@ export default function CustomReportBuilderModal({
                       <select
                         value={xAxisField}
                         onChange={(e) => setXAxisField(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-bold text-fg-soft focus:outline-none focus:ring-2 focus:ring-primary-500"
                       >
                         {allSourceFields.map((f) => (
                           <option key={f.key} value={f.key}>
@@ -1240,14 +1240,14 @@ export default function CustomReportBuilderModal({
                         ))}
                       </select>
 
-                      <div className="text-[11px] text-slate-500 pt-0.5">
-                        Axis Key: <strong className="text-slate-800">{xAxisLabel}</strong>
+                      <div className="text-[11px] text-fg-muted pt-0.5">
+                        Axis Key: <strong className="text-fg-soft">{xAxisLabel}</strong>
                       </div>
 
                       {/* Date Interval selection if date field */}
                       {(xAxisField === "date" || xAxisField === "created") && (
                         <div className="flex items-center gap-1 text-[10px] pt-1">
-                          <span className="text-slate-400 font-semibold">Interval:</span>
+                          <span className="text-fg-subtle font-semibold">Interval:</span>
                           {[
                             { id: "dayOfWeek", label: "Day of Week" },
                             { id: "day", label: "Exact Date" },
@@ -1259,8 +1259,8 @@ export default function CustomReportBuilderModal({
                               onClick={() => setTimeGrouping(int.id as any)}
                               className={`px-1.5 py-0.5 rounded font-bold ${
                                 timeGrouping === int.id
-                                  ? "bg-blue-600 text-white"
-                                  : "bg-white border border-slate-200 text-slate-600"
+                                  ? "bg-primary-600 text-fg-on-emphasis"
+                                  : "bg-surface border border-line text-fg-tertiary"
                               }`}
                             >
                               {int.label}
@@ -1271,19 +1271,19 @@ export default function CustomReportBuilderModal({
                     </div>
 
                     {/* CARD 2: Y-AXIS (Vertical Metric / Actual Data) */}
-                    <div className="space-y-2 p-3 bg-slate-50/80 border border-slate-200 rounded-xl">
+                    <div className="space-y-2 p-3 bg-surface-subtle/80 border border-line rounded-xl">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Activity className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5 text-success-fg-600" />
                           Y-Axis Metric / Data
                         </span>
-                        <span className="text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">
+                        <span className="text-[10px] font-mono font-bold bg-success-100 text-success-fg-800 px-1.5 py-0.2 rounded">
                           VERTICAL
                         </span>
                       </div>
 
                       {/* Mode Choice: Count vs Actual Data Field */}
-                      <div className="grid grid-cols-2 gap-1 bg-white p-1 rounded-lg border border-slate-200 text-[11px]">
+                      <div className="grid grid-cols-2 gap-1 bg-surface p-1 rounded-lg border border-line text-[11px]">
                         <button
                           type="button"
                           onClick={() => {
@@ -1292,8 +1292,8 @@ export default function CustomReportBuilderModal({
                           }}
                           className={`py-1 rounded font-bold transition-colors ${
                             yAxisMode === "count"
-                              ? "bg-emerald-600 text-white shadow-2xs"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-success-600 text-fg-on-emphasis shadow-2xs"
+                              : "text-fg-tertiary hover:text-fg"
                           }`}
                         >
                           Record Count
@@ -1308,8 +1308,8 @@ export default function CustomReportBuilderModal({
                           }}
                           className={`py-1 rounded font-bold transition-colors ${
                             yAxisMode === "field"
-                              ? "bg-emerald-600 text-white shadow-2xs"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "bg-success-600 text-fg-on-emphasis shadow-2xs"
+                              : "text-fg-tertiary hover:text-fg"
                           }`}
                         >
                           Data Field
@@ -1322,7 +1322,7 @@ export default function CustomReportBuilderModal({
                           <select
                             value={yAxisField}
                             onChange={(e) => setYAxisField(e.target.value)}
-                            className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none"
+                            className="flex-1 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs font-bold text-fg-soft focus:outline-none"
                           >
                             {numericFields.map((f) => (
                               <option key={f.key} value={f.key}>
@@ -1333,7 +1333,7 @@ export default function CustomReportBuilderModal({
                           <select
                             value={yAxisAggregation}
                             onChange={(e) => setYAxisAggregation(e.target.value as any)}
-                            className="w-24 px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-emerald-700 focus:outline-none"
+                            className="w-24 px-2 py-1.5 bg-surface border border-line rounded-lg text-xs font-bold text-success-fg-700 focus:outline-none"
                           >
                             <option value="sum">Sum</option>
                             <option value="avg">Avg</option>
@@ -1342,24 +1342,24 @@ export default function CustomReportBuilderModal({
                           </select>
                         </div>
                       ) : (
-                        <div className="py-1 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-600">
+                        <div className="py-1 px-2.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-tertiary">
                           Count volume of records per {xAxisLabel}
                         </div>
                       )}
 
-                      <div className="text-[11px] text-slate-500 pt-0.5">
-                        Axis Key: <strong className="text-emerald-700">{yAxisLabel}</strong>
+                      <div className="text-[11px] text-fg-muted pt-0.5">
+                        Axis Key: <strong className="text-success-fg-700">{yAxisLabel}</strong>
                       </div>
                     </div>
 
                     {/* CARD 3: SECONDARY BREAKDOWN (Stack / Series Legend) */}
-                    <div className="space-y-2 p-3 bg-slate-50/80 border border-slate-200 rounded-xl">
+                    <div className="space-y-2 p-3 bg-surface-subtle/80 border border-line rounded-xl">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-purple-600" />
+                        <span className="text-xs font-bold text-fg flex items-center gap-1.5">
+                          <Layers className="w-3.5 h-3.5 text-accent-purple-fg-600" />
                           Breakdown (Series / Legend)
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">
+                        <span className="text-[10px] font-mono text-fg-subtle">
                           OPTIONAL
                         </span>
                       </div>
@@ -1367,7 +1367,7 @@ export default function CustomReportBuilderModal({
                       <select
                         value={breakdownBy}
                         onChange={(e) => setBreakdownBy(e.target.value)}
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-bold text-fg-soft focus:outline-none focus:ring-2 focus:ring-accent-purple-500"
                       >
                         <option value="none">-- None (Single Series) --</option>
                         {allSourceFields
@@ -1379,42 +1379,42 @@ export default function CustomReportBuilderModal({
                           ))}
                       </select>
 
-                      <div className="text-[11px] text-slate-500 pt-0.5">
+                      <div className="text-[11px] text-fg-muted pt-0.5">
                         Series Key:{" "}
-                        <strong className="text-purple-700">
+                        <strong className="text-accent-purple-fg-700">
                           {seriesBreakdownLabel ? seriesBreakdownLabel : "None (Single Metric)"}
                         </strong>
                       </div>
-                      <p className="text-[10px] text-slate-400 leading-tight">
+                      <p className="text-[10px] text-fg-subtle leading-tight">
                         Used for multi-bar comparisons (e.g. Appointment Type vs Day of Week)
                       </p>
                     </div>
                   </div>
 
                   {/* ── REAL-TIME LIVE CHART PREVIEW WITH EXPLICIT AXIS KEYS & LEGENDS ── */}
-                  <div className="bg-white p-4 border border-slate-200 rounded-xl space-y-3 shadow-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="bg-surface p-4 border border-line rounded-xl space-y-3 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle pb-2.5">
                       <div className="flex items-center gap-2">
-                        <Eye className="w-4 h-4 text-blue-600" />
-                        <span className="text-xs font-bold text-slate-900">
+                        <Eye className="w-4 h-4 text-primary-fg-600" />
+                        <span className="text-xs font-bold text-fg">
                           Live Graph Preview
                         </span>
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-fg-subtle">
                           ({previewAggregation.chartData.length} categories · {previewAggregation.totalRecords} records)
                         </span>
                       </div>
 
                       {/* Graph Keys Indicator Bar */}
                       <div className="flex items-center gap-1.5 text-[11px] flex-wrap">
-                        <span className="px-2 py-0.5 bg-blue-50 border border-blue-200 text-blue-700 rounded-md font-bold">
+                        <span className="px-2 py-0.5 bg-primary-50 border border-primary-200 text-primary-fg-700 rounded-md font-bold">
                           X: {xAxisLabel}
                         </span>
-                        <span className="text-slate-300">vs</span>
-                        <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md font-bold">
+                        <span className="text-fg-faint">vs</span>
+                        <span className="px-2 py-0.5 bg-success-50 border border-success-200 text-success-fg-800 rounded-md font-bold">
                           Y: {yAxisLabel}
                         </span>
                         {seriesBreakdownLabel && (
-                          <span className="px-2 py-0.5 bg-purple-50 border border-purple-200 text-purple-700 rounded-md font-bold">
+                          <span className="px-2 py-0.5 bg-accent-purple-50 border border-accent-purple-200 text-accent-purple-fg-700 rounded-md font-bold">
                             Series: {seriesBreakdownLabel}
                           </span>
                         )}
@@ -1423,7 +1423,7 @@ export default function CustomReportBuilderModal({
 
                     <div className="h-56 w-full pt-1">
                       {previewAggregation.chartData.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-slate-400 text-xs">
+                        <div className="h-full flex items-center justify-center text-fg-subtle text-xs">
                           No matching records for live preview. Check filter conditions.
                         </div>
                       ) : chartType === "pie" ? (
@@ -1503,24 +1503,24 @@ export default function CustomReportBuilderModal({
                     </div>
 
                     {/* Live Records Table Sample */}
-                    <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50 mt-3">
-                      <div className="px-3 py-2 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between text-xs">
-                        <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                          <TableIcon className="w-3.5 h-3.5 text-slate-500" />
+                    <div className="border border-line rounded-xl overflow-hidden bg-surface-subtle/50 mt-3">
+                      <div className="px-3 py-2 bg-surface-muted/80 border-b border-line flex items-center justify-between text-xs">
+                        <span className="font-bold text-fg-secondary flex items-center gap-1.5">
+                          <TableIcon className="w-3.5 h-3.5 text-fg-muted" />
                           Live Data Sample ({filteredRows.length} matching records)
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-fg-muted">
                           Showing first {Math.min(5, filteredRows.length)} rows
                         </span>
                       </div>
                       {filteredRows.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-slate-400">
+                        <div className="p-4 text-center text-xs text-fg-subtle">
                           No records match current filters or timeframe.
                         </div>
                       ) : (
                         <div className="overflow-x-auto max-h-44">
                           <table className="w-full text-left text-[11px] border-collapse">
-                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 font-bold uppercase tracking-wider sticky top-0">
+                            <thead className="bg-surface-subtle text-fg-muted border-b border-line font-bold uppercase tracking-wider sticky top-0">
                               <tr>
                                 {selectedFields.slice(0, 7).map((fKey) => (
                                   <th key={fKey} className="py-1.5 px-3 whitespace-nowrap">
@@ -1529,9 +1529,9 @@ export default function CustomReportBuilderModal({
                                 ))}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 bg-white text-slate-700">
+                            <tbody className="divide-y divide-line-subtle bg-surface text-fg-secondary">
                               {filteredRows.slice(0, 5).map((row, rIdx) => (
-                                <tr key={rIdx} className="hover:bg-slate-50/80">
+                                <tr key={rIdx} className="hover:bg-surface-subtle/80">
                                   {selectedFields.slice(0, 7).map((fKey) => (
                                     <td key={fKey} className="py-1.5 px-3 truncate max-w-[140px]">
                                       {String(row[fKey] ?? "")}

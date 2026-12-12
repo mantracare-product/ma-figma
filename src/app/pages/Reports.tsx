@@ -121,7 +121,7 @@ export default function Reports() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         <PageHeader
           title="Reports"
@@ -261,22 +261,22 @@ export default function Reports() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleViewReport(report)}
-                      className="font-semibold text-slate-900 hover:text-blue-600 text-xs text-left truncate max-w-xs cursor-pointer"
+                      className="font-semibold text-fg hover:text-primary-fg-600 text-xs text-left truncate max-w-xs cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {report.name}
                     </button>
                     {isPinned && (
                       <span
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#1456f0] border border-blue-200/80 shrink-0"
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary-50 text-brand-fg border border-primary-200/80 shrink-0"
                         title="Pinned to Overview dashboard"
                       >
-                        <Pin className="w-2.5 h-2.5 fill-[#1456f0]" />
+                        <Pin className="w-2.5 h-2.5 fill-brand-fg" />
                         <span>Pinned</span>
                       </span>
                     )}
                     {report.sharedWith && report.sharedWith.length > 0 && (
-                      <span className="px-1.5 py-0.2 bg-purple-50 border border-purple-200 rounded text-[10px] text-purple-700 font-medium">
+                      <span className="px-1.5 py-0.2 bg-accent-purple-50 border border-accent-purple-200 rounded text-[10px] text-accent-purple-fg-700 font-medium">
                         Shared
                       </span>
                     )}
@@ -291,14 +291,14 @@ export default function Reports() {
               render: (report) =>
                 report.type === "template" ? (
                   <span
-                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Template
                   </span>
                 ) : (
                   <span
-                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200"
+                    className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Custom
@@ -310,7 +310,7 @@ export default function Reports() {
               header: "DATA SOURCE",
               align: "center",
               render: (report) => (
-                <span className="font-mono text-[11px] font-semibold text-slate-700 uppercase">
+                <span className="font-mono text-[11px] font-semibold text-fg-secondary uppercase">
                   {report.dataSource}
                 </span>
               ),
@@ -320,7 +320,7 @@ export default function Reports() {
               header: "LAST RUN",
               align: "center",
               render: (report) => (
-                <span className="text-xs text-slate-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-xs text-fg-tertiary" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {report.lastRun}
                 </span>
               ),
@@ -340,7 +340,7 @@ export default function Reports() {
                 icon: (
                   <Pin
                     className={`w-3.5 h-3.5 ${
-                      isPinned ? "text-[#1456f0] fill-[#1456f0]" : "text-slate-600"
+                      isPinned ? "text-brand-fg fill-brand-fg" : "text-fg-tertiary"
                     }`}
                   />
                 ),
@@ -358,18 +358,18 @@ export default function Reports() {
               },
               {
                 label: "Edit Custom Report",
-                icon: <Pencil className="w-3.5 h-3.5 text-slate-600" />,
+                icon: <Pencil className="w-3.5 h-3.5 text-fg-tertiary" />,
                 hidden: (r) => r.type !== "custom",
                 onClick: (r) => handleEditReport(r),
               },
               {
                 label: "Duplicate Report",
-                icon: <Copy className="w-3.5 h-3.5 text-slate-600" />,
+                icon: <Copy className="w-3.5 h-3.5 text-fg-tertiary" />,
                 onClick: (r) => handleDuplicateReport(r),
               },
               {
                 label: "Delete",
-                icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+                icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
                 isDanger: true,
                 hidden: (r) => r.type !== "custom",
                 onClick: (r) => handleDelete(r.id, r.name),

@@ -51,7 +51,7 @@ export default function PlanCancelModal({ workspaceId, subscription, isTrial, on
 
   const B = dialogBtn;
   const errorBox = error ? (
-    <p className="m-0 text-[13px] leading-5 text-[#b91c1c] bg-[#FEF2F2] border border-red-200 rounded-xl px-4 py-3">{error}</p>
+    <p className="m-0 text-[13px] leading-5 text-danger-fg-700-alt bg-danger-50 border border-danger-200 rounded-xl px-4 py-3">{error}</p>
   ) : null;
 
   let title: React.ReactNode = "";
@@ -97,18 +97,18 @@ export default function PlanCancelModal({ workspaceId, subscription, isTrial, on
                 role="radio"
                 aria-checked={on}
                 onClick={() => setMonths(m)}
-                className={`h-16 rounded-xl text-sm font-semibold cursor-pointer transition-colors flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456f0] ${
-                  on ? "border-[1.5px] border-[#1E293B] bg-[#F8FAFC] text-[#1E293B]" : "border border-[#E2E8F0] bg-white text-[#475569] hover:border-slate-300"
+                className={`h-16 rounded-xl text-sm font-semibold cursor-pointer transition-colors flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                  on ? "border-[1.5px] border-emphasis-soft-alt3 bg-surface-subtle text-fg-soft-alt" : "border border-line bg-surface text-fg-tertiary-alt2 hover:border-line-strong"
                 }`}
               >
                 <span className="text-lg leading-6 font-semibold">{m}</span>
-                <span className="text-xs font-medium text-[#64748b]">{m === 1 ? "month" : "months"}</span>
+                <span className="text-xs font-medium text-fg-muted-alt2">{m === 1 ? "month" : "months"}</span>
               </button>
             );
           })}
         </div>
         <DialogPanel icon={<Info />}>
-          Billing stops today. Your data, agents and settings are kept. While paused, your workspace is read-only: you can view data, but AI calling and automations are off. Your plan resumes automatically on <strong className="text-[#1E293B]">{fmt(resumeAt)}</strong> and billing restarts then.
+          Billing stops today. Your data, agents and settings are kept. While paused, your workspace is read-only: you can view data, but AI calling and automations are off. Your plan resumes automatically on <strong className="text-fg-soft-alt">{fmt(resumeAt)}</strong> and billing restarts then.
         </DialogPanel>
         {errorBox}
       </>
@@ -128,21 +128,21 @@ export default function PlanCancelModal({ workspaceId, subscription, isTrial, on
     body = (
       <>
         <div className="flex flex-col gap-3">
-          <label htmlFor="cancel-reason" className="text-sm font-semibold text-[#1E293B]">Reason for leaving (optional)</label>
-          <select id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full h-11 px-3.5 border border-[#E2E8F0] rounded-[10px] text-sm bg-white text-[#1E293B] focus-visible:outline-2 focus-visible:outline-[#1456f0]">
+          <label htmlFor="cancel-reason" className="text-sm font-semibold text-fg-soft-alt">Reason for leaving (optional)</label>
+          <select id="cancel-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="w-full h-11 px-3.5 border border-line rounded-[10px] text-sm bg-surface text-fg-soft-alt focus-visible:outline-2 focus-visible:outline-brand">
             <option value="">Select a reason</option>
             {REASONS.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
           </select>
           {reason === "Other" && (
-            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} placeholder="Tell us more (optional)" className="w-full px-3.5 py-3 border border-[#E2E8F0] rounded-[10px] text-sm focus-visible:outline-2 focus-visible:outline-[#1456f0]" />
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} placeholder="Tell us more (optional)" className="w-full px-3.5 py-3 border border-line rounded-[10px] text-sm focus-visible:outline-2 focus-visible:outline-brand" />
           )}
         </div>
         <DialogPanel icon={<Info />}>
-          Your plan stays active until <strong className="text-[#1E293B]">{fmt(periodEnd)}</strong>. You won&apos;t be charged again. After that, your account moves to the Free plan limits. You can reactivate before {fmt(periodEnd)}.
+          Your plan stays active until <strong className="text-fg-soft-alt">{fmt(periodEnd)}</strong>. You won&apos;t be charged again. After that, your account moves to the Free plan limits. You can reactivate before {fmt(periodEnd)}.
         </DialogPanel>
-        <label className="flex items-start gap-3 text-sm leading-[22px] text-[#475569] cursor-pointer">
+        <label className="flex items-start gap-3 text-sm leading-[22px] text-fg-tertiary-alt2 cursor-pointer">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-[3px] w-4 h-4 shrink-0" />
           <span>I understand my access ends on {fmt(periodEnd)}</span>
         </label>

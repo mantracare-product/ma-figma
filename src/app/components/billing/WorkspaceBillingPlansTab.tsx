@@ -521,9 +521,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       {/* ── Control Bar: Categories Filter (before Monthly/Yearly) + Cadence Toggle + Cart ── */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface border border-line/80 rounded-xl p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Categories selector pills placed BEFORE monthly / yearly (matching Monthly/Yearly segmented toggle) */}
-        <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200/80 overflow-x-auto max-w-full scrollbar-none">
+        <div className="inline-flex items-center p-1 bg-surface-muted rounded-full border border-line/80 overflow-x-auto max-w-full scrollbar-none">
           {availableCategories.map((cat) => {
             const isSelected = isCategoryMatch(selectedCategory, cat);
             return (
@@ -533,8 +533,8 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   isSelected
-                    ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-surface text-fg shadow-2xs border border-line/70"
+                    : "text-fg-tertiary hover:text-fg"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -546,14 +546,14 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
         {/* Right side: Billing Interval Toggle and Cart Button */}
         <div className="flex items-center gap-2.5 self-end md:self-auto shrink-0">
-          <div className="inline-flex items-center p-1 bg-slate-100 rounded-full border border-slate-200/80">
+          <div className="inline-flex items-center p-1 bg-surface-muted rounded-full border border-line/80">
             <button
               type="button"
               onClick={() => setBillingCycle("monthly")}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 billingCycle === "monthly"
-                  ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs border border-line/70"
+                  : "text-fg-tertiary hover:text-fg"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
@@ -564,13 +564,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               onClick={() => setBillingCycle("yearly")}
               className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 billingCycle === "yearly"
-                  ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-surface text-fg shadow-2xs border border-line/70"
+                  : "text-fg-tertiary hover:text-fg"
               }`}
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <span>Yearly</span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-slate-200 text-[#1E293B]">
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-surface-strong text-fg-soft-alt">
                 20%
               </span>
             </button>
@@ -580,13 +580,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 hover:border-slate-300 text-slate-700 hover:text-slate-900 shadow-2xs text-xs font-bold transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface border border-line/90 hover:border-line-strong text-fg-secondary hover:text-fg shadow-2xs text-xs font-bold transition-all cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <ShoppingCart className="w-4 h-4 text-[#1E293B]" />
+            <ShoppingCart className="w-4 h-4 text-fg-soft-alt" />
             <span>Cart</span>
             {cartItems.length > 0 && (
-              <span className="w-5 h-5 rounded-full bg-[#1E293B] text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">
+              <span className="w-5 h-5 rounded-full bg-emphasis-soft-alt3 text-fg-on-emphasis text-[10px] font-extrabold flex items-center justify-center shrink-0">
                 {cartItems.length}
               </span>
             )}
@@ -612,22 +612,22 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
           return (
             <div
               key={plan.id}
-              className={`bg-white rounded-[28px] border-2 transition-all duration-200 p-7 flex flex-col justify-between relative shadow-2xs hover:shadow-md ${
+              className={`bg-surface rounded-[28px] border-2 transition-all duration-200 p-7 flex flex-col justify-between relative shadow-2xs hover:shadow-md ${
                 isCurrentPlan
-                  ? "border-[#1E293B] shadow-[0_6px_24px_rgba(30,41,59,0.14)] ring-1 ring-[#1E293B]/10"
+                  ? "border-emphasis-soft-alt3 shadow-[0_6px_24px_rgba(30,41,59,0.14)] ring-1 ring-emphasis-soft-alt3/10"
                   : isPopular
-                  ? "border-[#1E293B] shadow-[0_6px_24px_rgba(30,41,59,0.10)]"
-                  : "border-slate-200/85 hover:border-slate-300"
+                  ? "border-emphasis-soft-alt3 shadow-[0_6px_24px_rgba(30,41,59,0.10)]"
+                  : "border-line/85 hover:border-line-strong"
               }`}
             >
               {/* Highlight as Popular - Ribbon on Pricing Card (No Recommended badge) */}
               {isPopular && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
                   <span
-                    className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-[11px] font-bold bg-[#1E293B] text-white shadow-md border border-slate-700 tracking-wider uppercase whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-[11px] font-bold bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-md border border-emphasis-muted tracking-wider uppercase whitespace-nowrap"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                    <Sparkles className="w-3.5 h-3.5 text-warning-fg-400 fill-warning-fg-400" />
                     Popular
                   </span>
                 </div>
@@ -637,13 +637,13 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 {/* Plan Title & Description */}
                 <div>
                   <h3
-                    className="text-2xl font-bold text-slate-900 tracking-tight"
+                    className="text-2xl font-bold text-fg tracking-tight"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {plan.name}
                   </h3>
                   <p
-                    className="text-sm text-slate-500 mt-1 min-h-[36px] leading-relaxed"
+                    className="text-sm text-fg-muted mt-1 min-h-[36px] leading-relaxed"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     {plan.description}
@@ -656,7 +656,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     <div>
                       <div className="flex items-baseline gap-1">
                         <span
-                          className="text-4xl font-extrabold text-slate-900 tracking-tight"
+                          className="text-4xl font-extrabold text-fg tracking-tight"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           Custom
@@ -666,14 +666,14 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   ) : (
                     <div>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-2xl font-bold text-slate-900">{pricing.currencySymbol}</span>
+                        <span className="text-2xl font-bold text-fg">{pricing.currencySymbol}</span>
                         <span
-                          className="text-4xl font-extrabold text-slate-900 tracking-tight"
+                          className="text-4xl font-extrabold text-fg tracking-tight"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           {displayPrice.toLocaleString()}
                         </span>
-                        <span className="text-sm text-slate-500 font-medium ml-1">
+                        <span className="text-sm text-fg-muted font-medium ml-1">
                           /{isYearly ? "yr" : "mo"}
                         </span>
                       </div>
@@ -682,19 +682,19 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 </div>
 
                 {/* Resource Allocation Box with Icons */}
-                <div className="bg-[#f8fafc] border border-slate-100 rounded-2xl p-4.5 space-y-2.5 mt-5">
+                <div className="bg-surface-subtle border border-line-subtle rounded-2xl p-4.5 space-y-2.5 mt-5">
                   <div className="flex items-center gap-2.5">
-                    <Coins className="w-4 h-4 text-amber-500 shrink-0" />
+                    <Coins className="w-4 h-4 text-warning-fg-500 shrink-0" />
                     <span
-                      className="text-base font-bold text-slate-900"
+                      className="text-base font-bold text-fg"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {credits.toLocaleString()} credits
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    <Users className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span className="text-sm font-semibold text-slate-600">
+                    <Users className="w-4 h-4 text-fg-muted shrink-0" />
+                    <span className="text-sm font-semibold text-fg-tertiary">
                       {includedSeats} team member{includedSeats > 1 ? "s" : ""}
                     </span>
                   </div>
@@ -703,7 +703,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 {/* WHAT'S INCLUDED Feature List */}
                 <div className="space-y-3 pt-2">
                   <p
-                    className="text-[11px] font-bold text-slate-400 uppercase tracking-wider"
+                    className="text-[11px] font-bold text-fg-subtle uppercase tracking-wider"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     WHAT&apos;S INCLUDED
@@ -711,9 +711,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <ul className="space-y-2.5">
                     {plan.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2.5">
-                        <Check className="w-4 h-4 text-[#1E293B] shrink-0 mt-0.5 stroke-[2.5]" />
+                        <Check className="w-4 h-4 text-fg-soft-alt shrink-0 mt-0.5 stroke-[2.5]" />
                         <span
-                          className="text-sm text-slate-700 font-medium leading-relaxed"
+                          className="text-sm text-fg-secondary font-medium leading-relaxed"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           {feature}
@@ -725,7 +725,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
 
               {/* Bottom CTA Button */}
-              <div className="pt-6 mt-6 border-t border-slate-100">
+              <div className="pt-6 mt-6 border-t border-line-subtle">
                 {isCurrentPlan ? (
                   (() => {
                     const lc = subscription ? getLifecycleStatus(subscription) : "active";
@@ -743,7 +743,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     if (lc === "paused") {
                       return (
                         <div className="flex items-center gap-2">
-                          {pill("bg-amber-50 text-amber-800 border-amber-200", `Paused until ${fmtD(subscription?.lifecycle?.pause?.resumeAt)}`)}
+                          {pill("bg-warning-50 text-warning-fg-800 border-warning-200", `Paused until ${fmtD(subscription?.lifecycle?.pause?.resumeAt)}`)}
                           {canManageBilling && (
                             <button
                               type="button"
@@ -756,7 +756,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                                   toast.error(e?.message || "Could not resume the plan");
                                 }
                               }}
-                              className={`${act} bg-[#1E293B] hover:bg-slate-900 text-white`}
+                              className={`${act} bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               Resume plan
@@ -768,7 +768,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     if (lc === "cancel_at_period_end") {
                       return (
                         <div className="flex items-center gap-2">
-                          {pill("bg-slate-50 text-slate-700 border-slate-200", `Ends on ${fmtD(subscription?.lifecycle?.cancel?.endsAt)}`)}
+                          {pill("bg-surface-subtle text-fg-secondary border-line", `Ends on ${fmtD(subscription?.lifecycle?.cancel?.endsAt)}`)}
                           {canManageBilling && (
                             <button
                               type="button"
@@ -781,7 +781,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                                   toast.error(e?.message || "Could not reactivate the plan");
                                 }
                               }}
-                              className={`${act} bg-[#1E293B] hover:bg-slate-900 text-white`}
+                              className={`${act} bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               Reactivate plan
@@ -794,12 +794,12 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                       canManageBilling && subscription && !isFreeTierFn(subscription.tier) && canCancelLifecycle(subscription);
                     return (
                       <div className="flex items-center gap-2">
-                        {pill("bg-emerald-50 text-emerald-700 border-emerald-200", "✓ Active Plan")}
+                        {pill("bg-success-50 text-success-fg-700 border-success-200", "✓ Active Plan")}
                         {showCancel && (
                           <button
                             type="button"
                             onClick={() => setCancelModalOpen(true)}
-                            className={`${act} bg-white text-slate-700 border border-slate-300 hover:border-red-300 hover:text-[#b91c1c] hover:bg-red-50/40`}
+                            className={`${act} bg-surface text-fg-secondary border border-line-strong hover:border-danger-300 hover:text-danger-fg-700-alt hover:bg-danger-50/40`}
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             {lc === "trialing" ? "Cancel trial" : "Cancel plan"}
@@ -812,10 +812,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <button
                     type="button"
                     onClick={() => setIsCartOpen(true)}
-                    className="w-full py-3.5 rounded-full text-xs font-bold bg-[#1E293B] hover:bg-slate-900 text-white cursor-pointer text-center flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    className="w-full py-3.5 rounded-full text-xs font-bold bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis cursor-pointer text-center flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    <ShoppingCart className="w-4 h-4 text-white" />
+                    <ShoppingCart className="w-4 h-4 text-fg-on-emphasis" />
                     <span>In Cart (Review &amp; Pay)</span>
                   </button>
                 ) : (
@@ -839,7 +839,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         });
                         toast.success(`Added ${plan.name} (${planCategory}) to cart! ✓`);
                       }}
-                      className="flex-1 py-3 rounded-full text-xs font-bold bg-white hover:bg-slate-50 text-[#1E293B] border border-slate-300 hover:border-slate-400 cursor-pointer transition-all shadow-2xs flex items-center justify-center gap-1.5"
+                      className="flex-1 py-3 rounded-full text-xs font-bold bg-surface hover:bg-surface-subtle text-fg-soft-alt border border-line-strong hover:border-line-stronger cursor-pointer transition-all shadow-2xs flex items-center justify-center gap-1.5"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <ShoppingCart className="w-3.5 h-3.5" />
@@ -848,7 +848,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     <button
                       type="button"
                       onClick={() => handleSelectPlan(plan, pricing)}
-                      className="flex-1 py-3 rounded-full text-xs font-bold bg-[#1E293B] hover:bg-slate-900 text-white cursor-pointer transition-all shadow-xs text-center"
+                      className="flex-1 py-3 rounded-full text-xs font-bold bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis cursor-pointer transition-all shadow-xs text-center"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {plan.id.startsWith("enterprise-contact-")
@@ -866,14 +866,14 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       </div>
 
       {scopedPlanItems.length === 0 && (
-        <div className="bg-white rounded-[28px] border border-slate-200 p-10 text-center space-y-3 shadow-2xs">
-          <div className="w-12 h-12 rounded-full bg-slate-100 text-[#1E293B] flex items-center justify-center mx-auto">
+        <div className="bg-surface rounded-[28px] border border-line p-10 text-center space-y-3 shadow-2xs">
+          <div className="w-12 h-12 rounded-full bg-surface-muted text-fg-soft-alt flex items-center justify-center mx-auto">
             <CreditCard className="w-6 h-6" />
           </div>
-          <h4 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <h4 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
             No Plans Configured Yet
           </h4>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <p className="text-xs text-fg-muted max-w-md mx-auto">
             All plans have been cleared. New plans can be created in Admin Console (Plans &amp; Credits &gt; Create Industry Plan).
           </p>
         </div>
@@ -882,7 +882,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       {/* ── Two Column Add-ons Layout (Sidebar Highlighter #1E293B Theme with Lever) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 items-start">
         {/* Column 1: Buy More Credits */}
-        <div className={`bg-white rounded-[28px] border border-slate-200/90 p-6 sm:p-7 shadow-2xs transition-all duration-200 ${isCreditSectionOpen ? "space-y-6 sm:space-y-7" : ""}`}>
+        <div className={`bg-surface rounded-[28px] border border-line/90 p-6 sm:p-7 shadow-2xs transition-all duration-200 ${isCreditSectionOpen ? "space-y-6 sm:space-y-7" : ""}`}>
           {/* Header with Cart icon and Chevron toggle (entire row clickable) */}
           <button
             type="button"
@@ -890,17 +890,17 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             className="w-full flex items-center justify-between text-left cursor-pointer transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-slate-100 text-[#1E293B] flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
-                <ShoppingCart className="w-5 h-5 text-[#1E293B]" />
+              <div className="w-10 h-10 rounded-2xl bg-surface-muted text-fg-soft-alt flex items-center justify-center shrink-0 group-hover:bg-surface-strong transition-colors">
+                <ShoppingCart className="w-5 h-5 text-fg-soft-alt" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-black transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-lg font-bold text-fg group-hover:text-black transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Buy More Credits
                 </h3>
-                <p className="text-xs text-slate-500">Add voice and AI credits directly to your organization</p>
+                <p className="text-xs text-fg-muted">Add voice and AI credits directly to your organization</p>
               </div>
             </div>
-            <div className="p-2 text-slate-400 group-hover:text-slate-700 rounded-xl group-hover:bg-slate-100 transition-colors shrink-0">
+            <div className="p-2 text-fg-subtle group-hover:text-fg-secondary rounded-xl group-hover:bg-surface-muted transition-colors shrink-0">
               <ChevronDown className={`w-5 h-5 transition-transform duration-200 ${isCreditSectionOpen ? "rotate-180" : ""}`} />
             </div>
           </button>
@@ -909,7 +909,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             <div className="space-y-4 animate-in fade-in duration-150 pt-1">
               {/* Preset options */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-700 leading-none" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs font-bold text-fg-secondary leading-none" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Quick Select Credits
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-0.5">
@@ -925,8 +925,8 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         }}
                         className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer border text-center ${
                           isSelected
-                            ? "border-[#1E293B] bg-[#1E293B] text-white shadow-2xs"
-                            : "border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50"
+                            ? "border-emphasis-soft-alt3 bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-2xs"
+                            : "border-line/90 bg-surface text-fg-secondary hover:bg-surface-subtle"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -938,15 +938,15 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
 
               {/* Custom Value with Lever (Range Slider) */}
-              <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 space-y-3.5">
+              <div className="bg-surface-subtle rounded-2xl p-4.5 border border-line-subtle space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <span className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Custom Amount
                     </span>
-                    <p className="text-[11px] text-slate-400">Drag lever or type value below</p>
+                    <p className="text-[11px] text-fg-subtle">Drag lever or type value below</p>
                   </div>
-                  <div className="flex items-center border border-slate-200 rounded-xl px-3 py-1.5 bg-white shadow-2xs">
+                  <div className="flex items-center border border-line rounded-xl px-3 py-1.5 bg-surface shadow-2xs">
                     <input
                       type="number"
                       min={1000}
@@ -958,10 +958,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         setCustomCreditAmount(val);
                         setSelectedCreditAmount(val);
                       }}
-                      className="w-24 text-xs font-bold text-slate-900 outline-none text-right pr-1"
+                      className="w-24 text-xs font-bold text-fg outline-none text-right pr-1"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
-                    <span className="text-[11px] text-slate-400 font-semibold">credits</span>
+                    <span className="text-[11px] text-fg-subtle font-semibold">credits</span>
                   </div>
                 </div>
 
@@ -978,21 +978,21 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                       setCustomCreditAmount(val);
                       setSelectedCreditAmount(val);
                     }}
-                    className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#1E293B]"
+                    className="w-full h-2.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-emphasis-soft-alt3"
                   />
                 </div>
               </div>
 
               {/* Summary Box */}
-              <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-surface-subtle rounded-2xl p-4.5 border border-line-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block">Add-on</span>
+                  <span className="text-xs text-fg-subtle font-medium block">Add-on</span>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-3xl font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-3xl font-extrabold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       ${creditCost.toFixed(2)}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 mt-1 block">
+                  <span className="text-[11px] text-fg-subtle mt-1 block">
                     {customCreditAmount.toLocaleString()} credits · billed monthly · cancel anytime
                   </span>
                 </div>
@@ -1012,7 +1012,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                       });
                       toast.success(`Added ${customCreditAmount.toLocaleString()} Credits to Cart! ✓`);
                     }}
-                    className="px-5 py-3 rounded-full bg-white hover:bg-slate-50 text-[#1E293B] border border-slate-300 text-xs font-bold cursor-pointer transition-colors shadow-2xs text-center flex items-center gap-1.5"
+                    className="px-5 py-3 rounded-full bg-surface hover:bg-surface-subtle text-fg-soft-alt border border-line-strong text-xs font-bold cursor-pointer transition-colors shadow-2xs text-center flex items-center gap-1.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <ShoppingCart className="w-3.5 h-3.5" />
@@ -1021,7 +1021,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <button
                     type="button"
                     onClick={handleBuyCredits}
-                    className="px-6 py-3 rounded-full bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer transition-colors shadow-xs shrink-0 text-center"
+                    className="px-6 py-3 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer transition-colors shadow-xs shrink-0 text-center"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Buy Now
@@ -1030,7 +1030,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
 
               {/* Footer note */}
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-fg-subtle leading-relaxed">
                 Credits are added to your org wallet immediately after purchase and never expire. Charged to your default payment method on file.
               </p>
             </div>
@@ -1038,7 +1038,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
         </div>
 
         {/* Column 2: Add More Team Members (Sidebar Highlighter #1E293B Theme with Lever) */}
-        <div className={`bg-white rounded-[28px] border border-slate-200/90 p-6 sm:p-7 shadow-2xs transition-all duration-200 ${isMemberSectionOpen ? "space-y-6 sm:space-y-7" : ""}`}>
+        <div className={`bg-surface rounded-[28px] border border-line/90 p-6 sm:p-7 shadow-2xs transition-all duration-200 ${isMemberSectionOpen ? "space-y-6 sm:space-y-7" : ""}`}>
           {/* Header with Users icon and Chevron toggle (entire row clickable) */}
           <button
             type="button"
@@ -1046,17 +1046,17 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             className="w-full flex items-center justify-between text-left cursor-pointer transition-colors group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-slate-100 text-[#1E293B] flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
-                <Users className="w-5 h-5 text-[#1E293B]" />
+              <div className="w-10 h-10 rounded-2xl bg-surface-muted text-fg-soft-alt flex items-center justify-center shrink-0 group-hover:bg-surface-strong transition-colors">
+                <Users className="w-5 h-5 text-fg-soft-alt" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-black transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-lg font-bold text-fg group-hover:text-black transition-colors" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Add More Team Members
                 </h3>
-                <p className="text-xs text-slate-500">Expand team seats with instant access</p>
+                <p className="text-xs text-fg-muted">Expand team seats with instant access</p>
               </div>
             </div>
-            <div className="p-2 text-slate-400 group-hover:text-slate-700 rounded-xl group-hover:bg-slate-100 transition-colors shrink-0">
+            <div className="p-2 text-fg-subtle group-hover:text-fg-secondary rounded-xl group-hover:bg-surface-muted transition-colors shrink-0">
               <ChevronDown className={`w-5 h-5 transition-transform duration-200 ${isMemberSectionOpen ? "rotate-180" : ""}`} />
             </div>
           </button>
@@ -1065,7 +1065,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             <div className="space-y-4 animate-in fade-in duration-150 pt-1">
               {/* Preset options */}
               <div className="space-y-3">
-                <label className="block text-xs font-bold text-slate-700 leading-none" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <label className="block text-xs font-bold text-fg-secondary leading-none" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Quick Select Team Seats
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
@@ -1081,8 +1081,8 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         }}
                         className={`py-2 rounded-full text-xs font-bold transition-all cursor-pointer border text-center ${
                           isSelected
-                            ? "border-[#1E293B] bg-[#1E293B] text-white shadow-2xs"
-                            : "border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50"
+                            ? "border-emphasis-soft-alt3 bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-2xs"
+                            : "border-line/90 bg-surface text-fg-secondary hover:bg-surface-subtle"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -1094,15 +1094,15 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
 
               {/* Custom Value with Lever (Range Slider) */}
-              <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 space-y-3.5">
+              <div className="bg-surface-subtle rounded-2xl p-4.5 border border-line-subtle space-y-3.5">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <span className="text-xs font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-xs font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Custom Seats
                     </span>
-                    <p className="text-[11px] text-slate-400">Drag lever or type value below</p>
+                    <p className="text-[11px] text-fg-subtle">Drag lever or type value below</p>
                   </div>
-                  <div className="flex items-center border border-slate-200 rounded-xl px-3 py-1.5 bg-white shadow-2xs">
+                  <div className="flex items-center border border-line rounded-xl px-3 py-1.5 bg-surface shadow-2xs">
                     <input
                       type="number"
                       min={1}
@@ -1114,10 +1114,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         setCustomMemberAmount(val);
                         setSelectedMemberAmount(val);
                       }}
-                      className="w-16 text-xs font-bold text-slate-900 outline-none text-right pr-1"
+                      className="w-16 text-xs font-bold text-fg outline-none text-right pr-1"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     />
-                    <span className="text-[11px] text-slate-400 font-semibold">seats</span>
+                    <span className="text-[11px] text-fg-subtle font-semibold">seats</span>
                   </div>
                 </div>
 
@@ -1134,21 +1134,21 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                       setCustomMemberAmount(val);
                       setSelectedMemberAmount(val);
                     }}
-                    className="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#1E293B]"
+                    className="w-full h-2.5 bg-surface-strong rounded-lg appearance-none cursor-pointer accent-emphasis-soft-alt3"
                   />
                 </div>
               </div>
 
               {/* Summary Box */}
-              <div className="bg-[#f8fafc] rounded-2xl p-4.5 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-surface-subtle rounded-2xl p-4.5 border border-line-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block">Add-on</span>
+                  <span className="text-xs text-fg-subtle font-medium block">Add-on</span>
                   <div className="flex items-baseline gap-1 mt-0.5">
-                    <span className="text-3xl font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <span className="text-3xl font-extrabold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                       ${memberCost.toFixed(2)}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 mt-1 block">
+                  <span className="text-[11px] text-fg-subtle mt-1 block">
                     +{customMemberAmount} extra team seats · billed monthly · cancel anytime
                   </span>
                 </div>
@@ -1168,7 +1168,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                       });
                       toast.success(`Added +${customMemberAmount} Team Seats to Cart! ✓`);
                     }}
-                    className="px-5 py-3 rounded-full bg-white hover:bg-slate-50 text-[#1E293B] border border-slate-300 text-xs font-bold cursor-pointer transition-colors shadow-2xs text-center flex items-center gap-1.5"
+                    className="px-5 py-3 rounded-full bg-surface hover:bg-surface-subtle text-fg-soft-alt border border-line-strong text-xs font-bold cursor-pointer transition-colors shadow-2xs text-center flex items-center gap-1.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <ShoppingCart className="w-3.5 h-3.5" />
@@ -1177,7 +1177,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   <button
                     type="button"
                     onClick={handleAddMembers}
-                    className="px-6 py-3 rounded-full bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer transition-colors shadow-xs text-center"
+                    className="px-6 py-3 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer transition-colors shadow-xs text-center"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Add Now
@@ -1186,7 +1186,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               </div>
 
               {/* Footer note */}
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-[11px] text-fg-subtle leading-relaxed">
                 Team seats are allocated immediately and allow new user invites to this workspace. Charged to your default payment method on file.
               </p>
             </div>
@@ -1199,23 +1199,23 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
         <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity"
             onClick={() => setIsCartOpen(false)}
           />
 
           {/* Drawer panel */}
-          <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250">
+          <div className="relative w-full max-w-md bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250">
             {/* Header */}
-            <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-line-subtle flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 text-[#1E293B] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-surface-muted text-fg-soft-alt flex items-center justify-center">
                   <ShoppingCart className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Your Billing Cart
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-fg-muted">
                     {cartItems.length} {cartItems.length === 1 ? "item" : "items"} selected for checkout
                   </p>
                 </div>
@@ -1223,7 +1223,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
               <button
                 type="button"
                 onClick={() => setIsCartOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1233,19 +1233,19 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               {cartItems.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                  <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-2xl bg-surface-muted text-fg-subtle flex items-center justify-center">
                     <ShoppingBag className="w-8 h-8" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <h4 className="text-sm font-bold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                     Your cart is empty
                   </h4>
-                  <p className="text-xs text-slate-500 max-w-xs">
+                  <p className="text-xs text-fg-muted max-w-xs">
                     Add plans across categories (AI Scribe, AI Receptionist, EHR, RCM) or top-up credits to pay together in a single checkout.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsCartOpen(false)}
-                    className="mt-2 px-5 py-2 rounded-full bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer transition-colors"
+                    className="mt-2 px-5 py-2 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer transition-colors"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Browse Plans
@@ -1253,9 +1253,9 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="bg-slate-100/90 border border-slate-200/80 rounded-xl p-3 flex items-start gap-2.5">
-                    <Sparkles className="w-4 h-4 text-[#1E293B] shrink-0 mt-0.5" />
-                    <p className="text-[11px] text-slate-700 leading-relaxed">
+                  <div className="bg-surface-muted/90 border border-line/80 rounded-xl p-3 flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-fg-soft-alt shrink-0 mt-0.5" />
+                    <p className="text-[11px] text-fg-secondary leading-relaxed">
                       <strong>Single Active Plan:</strong> Any plan in your cart will become your active organization plan upon checkout. Credit packs and team seats will be added immediately.
                     </p>
                   </div>
@@ -1263,42 +1263,42 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   {cartItems.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-2xs hover:border-slate-300 transition-all flex items-start justify-between gap-3"
+                      className="bg-surface rounded-2xl border border-line/90 p-4 shadow-2xs hover:border-line-strong transition-all flex items-start justify-between gap-3"
                     >
                       <div className="space-y-1.5 flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                               item.type === "plan"
-                                ? "bg-slate-100 text-[#1E293B] border border-slate-300"
+                                ? "bg-surface-muted text-fg-soft-alt border border-line-strong"
                                 : item.type === "custom_credits" || item.type === "credit_pack"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-purple-50 text-purple-700 border border-purple-200"
+                                ? "bg-success-50 text-success-fg-700 border border-success-200"
+                                : "bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200"
                             }`}
                           >
                             {item.type === "plan" ? item.category || "Plan" : item.type.replace("_", " ")}
                           </span>
                           {item.billingCycle && (
-                            <span className="text-[10px] text-slate-400 font-semibold capitalize">
+                            <span className="text-[10px] text-fg-subtle font-semibold capitalize">
                               {item.billingCycle}
                             </span>
                           )}
                         </div>
 
-                        <h5 className="text-sm font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <h5 className="text-sm font-bold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {item.title}
                         </h5>
 
-                        <div className="text-[11px] text-slate-500 space-y-0.5">
+                        <div className="text-[11px] text-fg-muted space-y-0.5">
                           {item.credits && (
                             <p className="flex items-center gap-1">
-                              <Coins className="w-3 h-3 text-amber-500" />
+                              <Coins className="w-3 h-3 text-warning-fg-500" />
                               <span>{item.credits.toLocaleString()} Credits</span>
                             </p>
                           )}
                           {item.members && (
                             <p className="flex items-center gap-1">
-                              <Users className="w-3 h-3 text-slate-500" />
+                              <Users className="w-3 h-3 text-fg-muted" />
                               <span>{item.members} Team {item.members === 1 ? "Member" : "Members"}</span>
                             </p>
                           )}
@@ -1314,18 +1314,18 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                             setCartItems(next);
                             toast.info(`Removed ${item.title} from cart.`);
                           }}
-                          className="p-1 rounded-md text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                          className="p-1 rounded-md text-fg-faint hover:text-accent-rose-fg-500 hover:bg-accent-rose-50 transition-colors cursor-pointer"
                           title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
 
                         <div className="text-right">
-                          <span className="text-sm font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <span className="text-sm font-extrabold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                             {item.currencySymbol || "$"}{item.price.toFixed(2)}
                           </span>
                           {item.billingCycle && (
-                            <span className="text-[10px] text-slate-400 block font-medium">
+                            <span className="text-[10px] text-fg-subtle block font-medium">
                               /{item.billingCycle === "yearly" ? "yr" : "mo"}
                             </span>
                           )}
@@ -1339,23 +1339,23 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
             {/* Footer */}
             {cartItems.length > 0 && (
-              <div className="p-6 border-t border-slate-100 bg-slate-50/70 space-y-3">
+              <div className="p-6 border-t border-line-subtle bg-surface-subtle/70 space-y-3">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-fg-muted">
                     <span>Subtotal ({cartItems.length} items)</span>
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-fg-soft">
                       {cartItems[0]?.currencySymbol || "$"}
                       {cartItems.reduce((sum, item) => sum + (item.price || 0), 0).toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
+                  <div className="flex items-center justify-between text-xs text-fg-muted">
                     <span>Estimated Tax</span>
-                    <span className="font-semibold text-slate-800">$0.00</span>
+                    <span className="font-semibold text-fg-soft">$0.00</span>
                   </div>
-                  <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between">
+                  <div className="pt-2 border-t border-line/80 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-slate-400 block uppercase tracking-wider">Total Due Today</span>
-                      <span className="text-xl font-extrabold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs font-bold text-fg-subtle block uppercase tracking-wider">Total Due Today</span>
+                      <span className="text-xl font-extrabold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {cartItems[0]?.currencySymbol || "$"}
                         {cartItems.reduce((sum, item) => sum + (item.price || 0), 0).toFixed(2)}
                       </span>
@@ -1368,7 +1368,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                         setCartItems([]);
                         toast.info("Cleared all items from cart.");
                       }}
-                      className="text-xs text-slate-400 hover:text-rose-600 font-semibold cursor-pointer transition-colors"
+                      className="text-xs text-fg-subtle hover:text-accent-rose-fg-600 font-semibold cursor-pointer transition-colors"
                     >
                       Clear Cart
                     </button>
@@ -1387,10 +1387,10 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                     setIsCartOpen(false);
                     toast.success(`Payment successful ($${total.toFixed(2)})! All ${count} items have been activated. ✓`);
                   }}
-                  className="w-full py-3.5 rounded-full bg-[#1E293B] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis text-xs font-bold cursor-pointer transition-all shadow-md flex items-center justify-center gap-2"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
-                  <CreditCard className="w-4 h-4 text-slate-300" />
+                  <CreditCard className="w-4 h-4 text-fg-faint" />
                   <span>Pay &amp; Activate All (${cartItems.reduce((sum, item) => sum + (item.price || 0), 0).toFixed(2)})</span>
                   <ArrowRight className="w-4 h-4 ml-1" />
                 </button>
@@ -1415,19 +1415,19 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
       {/* ── Subscribe & Payment Drawer ── */}
       {subscribeTarget && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs"
           onClick={() => drawerPhase === "form" && setSubscribeTarget(null)}
         >
           <div
-            className="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
+            className="w-full max-w-md bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70 shrink-0">
+            <div className="p-5 border-b border-line flex items-center justify-between bg-surface-subtle/70 shrink-0">
               <div>
-                <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Subscribe to {subscribeTarget.plan.name}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   {subscribeTarget.pricing.currencySymbol}
                   {(billingCycle === "yearly"
                     ? subscribeTarget.pricing.yearlyPrice
@@ -1440,7 +1440,7 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 <button
                   type="button"
                   onClick={() => setSubscribeTarget(null)}
-                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="p-2 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-xl cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1449,20 +1449,20 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
 
             {drawerPhase === "processing" ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
-                <div className="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-[#0F172A] animate-spin" />
+                <div className="w-10 h-10 rounded-full border-[3px] border-line border-t-emphasis animate-spin" />
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Processing payment...</p>
-                  <p className="text-xs text-slate-500 mt-1">Verifying card and upgrading your workspace plan.</p>
+                  <p className="text-sm font-semibold text-fg">Processing payment...</p>
+                  <p className="text-xs text-fg-muted mt-1">Verifying card and upgrading your workspace plan.</p>
                 </div>
               </div>
             ) : drawerPhase === "verified" ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4 animate-in fade-in duration-200">
-                <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                <div className="w-14 h-14 rounded-full bg-success-50 border border-success-200 flex items-center justify-center text-success-fg-600">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
                 <div>
-                  <p className="text-base font-semibold text-slate-900">Payment verified</p>
-                  <p className="text-xs text-slate-500 mt-1">Plan upgraded to {subscribeTarget.plan.name}</p>
+                  <p className="text-base font-semibold text-fg">Payment verified</p>
+                  <p className="text-xs text-fg-muted mt-1">Plan upgraded to {subscribeTarget.plan.name}</p>
                 </div>
               </div>
             ) : (
@@ -1470,14 +1470,14 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 {/* Payment Method Section */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
                       Payment Method
                     </span>
                     {savedCards.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setAttachNewCard(!attachNewCard)}
-                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
                       >
                         {attachNewCard ? "Use saved card" : "+ Attach new card"}
                       </button>
@@ -1491,8 +1491,8 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                           key={pm.id}
                           className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
                             selectedCardId === pm.id
-                              ? "border-[#0F172A] bg-slate-50"
-                              : "border-slate-200 hover:border-slate-300"
+                              ? "border-emphasis bg-surface-subtle"
+                              : "border-line hover:border-line-strong"
                           }`}
                         >
                           <div className="flex items-center gap-3">
@@ -1501,35 +1501,35 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                               name="selectedCard"
                               checked={selectedCardId === pm.id}
                               onChange={() => setSelectedCardId(pm.id)}
-                              className="accent-[#0F172A]"
+                              className="accent-emphasis"
                             />
                             <div>
-                              <div className="text-xs font-semibold text-slate-900">
+                              <div className="text-xs font-semibold text-fg">
                                 {pm.provider} ending in {pm.last4}
                               </div>
-                              <div className="text-[11px] text-slate-500">Expires {pm.expiryDate}</div>
+                              <div className="text-[11px] text-fg-muted">Expires {pm.expiryDate}</div>
                             </div>
                           </div>
                           {pm.isDefault && (
-                            <span className="text-[10px] font-semibold text-slate-500">Default</span>
+                            <span className="text-[10px] font-semibold text-fg-muted">Default</span>
                           )}
                         </label>
                       ))}
                     </div>
                   ) : (
-                    <div className="space-y-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                    <div className="space-y-3 p-4 rounded-xl border border-line bg-surface-subtle/50">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Cardholder name *</label>
+                        <label className="block text-xs font-semibold text-fg-secondary mb-1">Cardholder name *</label>
                         <input
                           type="text"
                           value={newCard.cardholderName}
                           onChange={(e) => setNewCard({ ...newCard, cardholderName: e.target.value })}
                           placeholder="Name on card"
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Card number *</label>
+                        <label className="block text-xs font-semibold text-fg-secondary mb-1">Card number *</label>
                         <input
                           type="text"
                           value={newCard.cardNumber}
@@ -1539,12 +1539,12 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                           }}
                           placeholder="1234 1234 1234 1234"
                           maxLength={19}
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                          className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-mono"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Expiry *</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Expiry *</label>
                           <input
                             type="text"
                             value={newCard.expiry}
@@ -1555,18 +1555,18 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                             }}
                             placeholder="MM/YY"
                             maxLength={5}
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-mono"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">CVC *</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">CVC *</label>
                           <input
                             type="password"
                             value={newCard.cvc}
                             onChange={(e) => setNewCard({ ...newCard, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })}
                             placeholder="123"
                             maxLength={4}
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-mono"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs font-mono"
                           />
                         </div>
                       </div>
@@ -1577,14 +1577,14 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                 {/* Billing Details Section */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <span className="text-xs font-bold uppercase tracking-wider text-fg-tertiary">
                       Billing Details
                     </span>
                     {savedAddress && (
                       <button
                         type="button"
                         onClick={() => setEditingBillingInDrawer(!editingBillingInDrawer)}
-                        className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-primary-fg-600 hover:underline cursor-pointer"
                       >
                         {editingBillingInDrawer ? "Done" : "Edit"}
                       </button>
@@ -1592,64 +1592,64 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
                   </div>
 
                   {!editingBillingInDrawer && savedAddress ? (
-                    <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs text-slate-700 space-y-0.5">
-                      {savedAddress.billingName && <div className="font-semibold text-slate-900">{savedAddress.billingName}</div>}
+                    <div className="p-3.5 rounded-xl border border-line bg-surface-subtle/70 text-xs text-fg-secondary space-y-0.5">
+                      {savedAddress.billingName && <div className="font-semibold text-fg">{savedAddress.billingName}</div>}
                       <div>{[savedAddress.street, savedAddress.city, savedAddress.state, savedAddress.postalCode].filter(Boolean).join(", ") || savedAddress.country}</div>
-                      {savedAddress.country && <div className="text-slate-500">{savedAddress.country}</div>}
+                      {savedAddress.country && <div className="text-fg-muted">{savedAddress.country}</div>}
                     </div>
                   ) : (
-                    <div className="space-y-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+                    <div className="space-y-3 p-4 rounded-xl border border-line bg-surface-subtle/50">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Street address *</label>
+                        <label className="block text-xs font-semibold text-fg-secondary mb-1">Street address *</label>
                         <input
                           type="text"
                           value={drawerBillingForm.street}
                           onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, street: e.target.value })}
                           placeholder="123 Main St, Suite 100"
-                          className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                          className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">City *</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">City *</label>
                           <input
                             type="text"
                             value={drawerBillingForm.city}
                             onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, city: e.target.value })}
                             placeholder="City"
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">State / Province</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">State / Province</label>
                           <input
                             type="text"
                             value={drawerBillingForm.state}
                             onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, state: e.target.value })}
                             placeholder="State"
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Postal code</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Postal code</label>
                           <input
                             type="text"
                             value={drawerBillingForm.postalCode}
                             onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, postalCode: e.target.value })}
                             placeholder="Postal code"
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">Country</label>
+                          <label className="block text-xs font-semibold text-fg-secondary mb-1">Country</label>
                           <input
                             type="text"
                             value={drawerBillingForm.country}
                             onChange={(e) => setDrawerBillingForm({ ...drawerBillingForm, country: e.target.value })}
                             placeholder="Country"
-                            className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs"
+                            className="w-full h-10 px-3 bg-surface border border-line rounded-xl text-xs"
                           />
                         </div>
                       </div>
@@ -1660,20 +1660,20 @@ export default function WorkspaceBillingPlansTab({ hideHeader = true }: { hideHe
             )}
 
             {drawerPhase === "form" && (
-              <div className="p-5 border-t border-slate-200 bg-white flex items-center gap-3 shrink-0">
+              <div className="p-5 border-t border-line bg-surface flex items-center gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSubscribeTarget(null)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   form="subscribe-payment-form"
-                  className="flex-1 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                  className="flex-1 py-2.5 rounded-xl bg-emphasis hover:bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Lock className="w-3.5 h-3.5 text-slate-300" />
+                  <Lock className="w-3.5 h-3.5 text-fg-faint" />
                   <span>
                     Pay {subscribeTarget.pricing.currencySymbol}
                     {(billingCycle === "yearly"
