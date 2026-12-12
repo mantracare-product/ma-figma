@@ -229,7 +229,7 @@ export default function IntegrationDetailsDrawer({
       onClose={onClose}
       title={headerTitle}
       width="max-w-[540px]"
-      zIndex={1050}
+      zIndex={10050}
       customHeader={customHeader}
       outsideLeftActions={outsideLeftActions}
       bodyClassName="p-5 space-y-5 bg-surface-subtle/50"

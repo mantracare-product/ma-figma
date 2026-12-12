@@ -277,7 +277,12 @@ export default function TaskDetailPage() {
             };
           })
         : items;
-      updateTask(task.id, { studioItems: updatedStudioItems });
+      updateTask(task.id, {
+        studioItems: updatedStudioItems,
+        status: "completed",
+        stageId: "task-stg-completed",
+        stageName: "Task Completed",
+      });
       markNurtureCompleted(task.id, currentUserId);
       toast.success("Task marked as completed");
       return;

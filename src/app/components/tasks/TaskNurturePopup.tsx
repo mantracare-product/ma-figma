@@ -121,13 +121,24 @@ export default function TaskNurturePopup({
               completion: {
                 ...(it.completion || {}),
                 [userId]: { done: true, doneAt: nowStr },
+                ...(userName ? { [userName]: { done: true, doneAt: nowStr } } : {}),
               },
             }
           : it
       );
-      updateTask(activeTask.id, { studioItems: updatedItems });
 
       const allItemsDone = updatedItems.every((it) => isItemDone(it));
+      updateTask(activeTask.id, {
+        studioItems: updatedItems,
+        ...(allItemsDone
+          ? {
+              status: "completed",
+              stageId: "task-stg-completed",
+              stageName: "Task Completed",
+            }
+          : {}),
+      });
+
       if (!allItemsDone) {
         markNurtureStarted(activeTask.id, userId);
         // Smoothly slide to the next item (or next incomplete item) without closing/re-opening the popup
@@ -139,6 +150,12 @@ export default function TaskNurturePopup({
         }
         return;
       }
+    } else {
+      updateTask(activeTask.id, {
+        status: "completed",
+        stageId: "task-stg-completed",
+        stageName: "Task Completed",
+      });
     }
 
     markNurtureCompleted(activeTask.id, userId);

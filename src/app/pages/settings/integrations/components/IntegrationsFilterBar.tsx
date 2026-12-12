@@ -19,6 +19,7 @@ export default function IntegrationsFilterBar({
   onRequestIntegration,
 }: IntegrationsFilterBarProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [searchUnlocked, setSearchUnlocked] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,7 +47,12 @@ export default function IntegrationsFilterBar({
     CATEGORY_DEFINITIONS.map((c) => ({ id: c.id as MarketplaceCategoryId, label: c.label }));
 
   return (
-    <div className="bg-surface border border-line rounded-2xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-2xs">
+    <form
+      autoComplete="off"
+      role="search"
+      onSubmit={(e) => e.preventDefault()}
+      className="bg-surface border border-line rounded-2xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 shadow-2xs"
+    >
       {/* Category Dropdown + Mobile Request Button row */}
       <div className="w-full sm:w-[178px] shrink-0 order-1 flex items-center gap-2">
         <div ref={dropdownRef} className="relative flex-1 sm:w-[178px]">
@@ -114,7 +120,15 @@ export default function IntegrationsFilterBar({
       <div className="w-full sm:flex-1 order-3 sm:order-2 relative min-w-0">
         <Search className="w-4 h-4 text-fg-muted-alt2 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
+          id="integration-marketplace-search"
+          name="integration-marketplace-search"
           type="search"
+          autoComplete="new-password"
+          readOnly={!searchUnlocked}
+          onFocus={() => setSearchUnlocked(true)}
+          onPointerDown={() => setSearchUnlocked(true)}
+          data-lpignore="true"
+          data-form-type="other"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search integrations (e.g. Cliniko, Healthie, WhatsApp, Epic)"
@@ -132,6 +146,6 @@ export default function IntegrationsFilterBar({
         <Plus className="w-4 h-4" />
         Request integration
       </button>
-    </div>
+    </form>
   );
 }
