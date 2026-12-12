@@ -1062,7 +1062,7 @@ export default function AdminUserManagement() {
             <div className="rounded-xl border border-line-alt overflow-hidden shadow-2xs bg-surface">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-emphasis-soft-alt3 text-fg-on-emphasis text-[11px] font-bold uppercase tracking-wider">
+                  <tr className="bg-table-header-navy text-table-header-fg text-[11px] font-bold uppercase tracking-wider">
                     <th className="py-3 px-4 w-[34%]">ADMIN MODULE</th>
                     <th className="py-3 px-4 w-[42%]">PERMISSIONS</th>
                     <th className="py-3 px-4 w-[24%]">SCOPE</th>

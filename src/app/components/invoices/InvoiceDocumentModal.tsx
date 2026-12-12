@@ -188,7 +188,7 @@ export default function InvoiceDocumentModal({
         {/* Itemized Table */}
         <div className="border border-line rounded-xl overflow-hidden text-xs">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-emphasis text-fg-on-emphasis font-bold uppercase text-[10px] tracking-wider">
+            <thead className="bg-table-header-strong text-table-header-fg font-bold uppercase text-[10px] tracking-wider">
               <tr>
                 <th className="py-3 px-4">Description</th>
                 <th className="py-3 px-4 text-center">Qty</th>

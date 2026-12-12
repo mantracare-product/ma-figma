@@ -548,7 +548,7 @@ export default function RecordPaymentModal({
             ) : (
               <div className="border border-line rounded-xl overflow-hidden text-xs">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-emphasis text-fg-on-emphasis text-[10px] uppercase font-bold tracking-wider">
+                  <thead className="bg-table-header-strong text-table-header-fg text-[10px] uppercase font-bold tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3 w-8 text-center">
                         <input

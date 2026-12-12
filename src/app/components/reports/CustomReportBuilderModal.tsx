@@ -655,7 +655,7 @@ export default function CustomReportBuilderModal({
               {/* Table matching Screenshot 3: ORDER | COLUMN / CUSTOM NAME | CALCULATE | CALCULATION TYPE | % TOTAL | ACTION */}
               <div className="bg-surface rounded-xl border border-line overflow-hidden shadow-2xs">
                 <table className="w-full text-left border-collapse text-xs">
-                  <thead className="bg-emphasis-soft-alt3 text-fg-on-emphasis">
+                  <thead className="bg-table-header-navy text-table-header-fg">
                     <tr className="h-8">
                       <th className="py-1 px-3 w-16 text-center font-semibold text-[10px] uppercase tracking-wider">ORDER</th>
                       <th className="py-1 px-3 font-semibold text-[10px] uppercase tracking-wider">COLUMN / CUSTOM NAME</th>

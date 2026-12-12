@@ -60,8 +60,9 @@ export const CORE_TOKENS = [
 /** Component tokens: decoration a preset can restyle without touching structure. */
 export const COMPONENT_TOKENS = [
   "sidebar-bg", "sidebar-fg", "sidebar-item-active-bg", "sidebar-item-active-fg", "sidebar-item-hover-bg",
-  "header-bg", "table-header-from", "table-header-to", "table-header-fg", "table-header-icon", "table-header-border",
-  "table-row-hover", "table-row-selected", "card-bg", "input-bg", "input-border",
+  "header-bg", "table-header-from", "table-header-to", "table-header-fg", "table-header-icon", "table-header-border", "table-header-strong", "table-header-navy",
+  "series-1", "series-2", "series-3", "series-4", "series-5", "series-6", "series-7", "series-8", "series-9",
+  "table-row-hover", "table-row-selected", "card-bg", "input-bg", "input-border", "control-border",
   "badge-bg", "badge-fg", "badge-border", "glass-bg", "glass-border",
 ] as const;
 
@@ -324,11 +325,15 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     t["table-header-border"] = n.line;
   }
   t["table-header-icon"] = t["table-header-fg"];
+  t["table-header-strong"] = t["table-header-navy"] = t["table-header-from"];
+  for (let i = 1; i <= 9; i++) t[`series-${i}`] = t[`chart-${((i - 1) % 8) + 1}`];
   t["table-row-hover"] = t.hover;
   t["table-row-selected"] = t.selection;
   t["card-bg"] = n.surface;
   t["input-bg"] = n.surface;
   t["input-border"] = n.line;
+  // Boundary that identifies a form control: 3:1 (WCAG 1.4.11). Hairline dividers stay decorative.
+  t["control-border"] = ensureContrast(n["line-strong"], n.surface, 3);
   t["badge-bg"] = n["surface-muted"];
   t["badge-fg"] = n["fg-secondary"];
   t["badge-border"] = n.line;
