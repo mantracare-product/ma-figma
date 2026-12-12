@@ -51,23 +51,23 @@ export default function SlotDurationPicker({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={`h-9 flex items-center justify-between gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-[#1877f2] transition-all cursor-pointer text-xs shadow-2xs ${
+        className={`h-9 flex items-center justify-between gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-[#1877f2] transition-all cursor-pointer text-xs shadow-2xs ${
           isOpen ? "ring-1 ring-[#1877f2] border-[#1877f2]" : ""
         }`}
       >
         <span
-          className="font-mono text-xs font-semibold text-slate-800"
+          className="font-mono text-xs font-semibold text-fg-soft"
           style={{ fontFamily: "JetBrains Mono, monospace" }}
         >
           {value}m
         </span>
-        <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+        <ChevronDown className="w-3 h-3 text-fg-subtle shrink-0" />
       </button>
 
       {/* Simple Dropdown */}
       {isOpen && (
         <div
-          className="absolute z-50 mt-1.5 w-44 bg-white border border-slate-300 shadow-xl rounded-xl p-2 space-y-1 text-xs select-none"
+          className="absolute z-50 mt-1.5 w-44 bg-surface border border-line-strong shadow-xl rounded-xl p-2 space-y-1 text-xs select-none"
           style={{ top: "100%", left: 0 }}
         >
           {/* Preset options */}
@@ -84,8 +84,8 @@ export default function SlotDurationPicker({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                     isSelected
-                      ? "bg-blue-50 text-[#1877f2] font-bold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary-50 text-[#1877f2] font-bold"
+                      : "text-fg-secondary hover:bg-surface-subtle"
                   }`}
                 >
                   <span>{m} min</span>
@@ -96,9 +96,9 @@ export default function SlotDurationPicker({
           </div>
 
           {/* Simple custom number minute input */}
-          <div className="pt-1.5 border-t border-slate-100">
+          <div className="pt-1.5 border-t border-line-subtle">
             <div className="flex items-center gap-1.5 px-1 py-1">
-              <span className="text-[11px] text-slate-500 font-medium shrink-0">Custom:</span>
+              <span className="text-[11px] text-fg-muted font-medium shrink-0">Custom:</span>
               <div className="flex items-center gap-1 flex-1">
                 <input
                   type="number"
@@ -111,9 +111,9 @@ export default function SlotDurationPicker({
                       setIsOpen(false);
                     }
                   }}
-                  className="w-16 px-1.5 py-0.5 text-xs font-mono font-bold border border-slate-200 rounded text-center focus:outline-none focus:ring-1 focus:ring-[#1877f2]"
+                  className="w-16 px-1.5 py-0.5 text-xs font-mono font-bold border border-line rounded text-center focus:outline-none focus:ring-1 focus:ring-[#1877f2]"
                 />
-                <span className="text-[11px] text-slate-500">min</span>
+                <span className="text-[11px] text-fg-muted">min</span>
               </div>
             </div>
           </div>

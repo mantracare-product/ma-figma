@@ -39,7 +39,7 @@ const CLASSIC_SEMANTIC_LIGHT: TokenMap = {
   "info-fg": "tw:sky-700", "info-bg": "tw:sky-50", "info-border": "tw:sky-200", "info-solid": "tw:sky-600", "info-on-solid": "#FFFFFF",
   "chart-6": "#d55e00", "chart-7": "#7c3aed", "chart-8": "#0f766e", "chart-grid": "#E2E8F0", "chart-axis": "#64748B",
   "sidebar-fg": "#475569", "sidebar-item-active-bg": "#1E293B", "sidebar-item-active-fg": "#FFFFFF", "sidebar-item-hover-bg": "tw:gray-50",
-  "header-bg": "#FFFFFF", "table-header-from": "#181e25", "table-header-to": "#2c3e50", "table-header-fg": "#FFFFFF", "table-header-border": "#E2E8F0",
+  "header-bg": "#FFFFFF", "table-header-from": "#181e25", "table-header-to": "#2c3e50", "table-header-fg": "#FFFFFF", "table-header-icon": "tw:gray-200", "table-header-border": "#E2E8F0",
   "table-row-hover": "#F1F5F9", "table-row-selected": "#E8F0FE", "card-bg": "#FFFFFF", "input-bg": "#FFFFFF", "input-border": "#E2E8F0",
   "badge-bg": "tw:slate-100", "badge-fg": "tw:slate-700", "badge-border": "tw:slate-200",
   "glass-bg": "rgb(255 255 255 / 0.6)", "glass-border": "rgb(226 232 240 / 0.7)",

@@ -4,16 +4,16 @@ import { VariantProps, cva } from "class-variance-authority";
 import { cn } from "./utils";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 select-none",
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 select-none",
   {
     variants: {
       variant: {
-        primary: "bg-gradient-to-r from-[#181e25] to-[#2c3e50] hover:from-[#222a35] hover:to-[#384c60] text-white shadow-xs hover:shadow-sm",
-        blue: "bg-gradient-to-r from-[#1456f0] to-[#3b82f6] hover:from-[#1147cc] hover:to-[#2563eb] text-white shadow-xs hover:shadow-sm",
-        secondary: "bg-white/80 hover:bg-white text-[#222222] border border-slate-200 shadow-2xs",
-        outline: "border border-slate-200/90 bg-white/60 hover:bg-white text-[#45515e] hover:text-[#222222] shadow-2xs",
-        ghost: "text-[#45515e] hover:text-[#222222] hover:bg-slate-100/70",
-        destructive: "bg-gradient-to-r from-red-600 to-rose-600 text-white hover:from-red-700 hover:to-rose-700 shadow-xs",
+        primary: "bg-gradient-to-r from-brand-navy to-brand-navy-2 hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5 text-fg-on-emphasis shadow-xs hover:shadow-sm",
+        blue: "bg-gradient-to-r from-brand to-primary-500-alt hover:from-primary-800-alt4 hover:to-primary-600-alt text-fg-on-emphasis shadow-xs hover:shadow-sm",
+        secondary: "bg-surface/80 hover:bg-surface text-fg-display border border-line shadow-2xs",
+        outline: "border border-line/90 bg-surface/60 hover:bg-surface text-fg-body hover:text-fg-display shadow-2xs",
+        ghost: "text-fg-body hover:text-fg-display hover:bg-surface-muted/70",
+        destructive: "bg-gradient-to-r from-danger-600 to-accent-rose-600 text-fg-on-emphasis hover:from-danger-700 hover:to-accent-rose-700 shadow-xs",
       },
       size: {
         sm: "px-3.5 py-1.5 text-xs h-8",

@@ -69,23 +69,23 @@ export default function ClockTimePicker({
         type="button"
         disabled={disabled}
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-32 h-9 flex items-center justify-between px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-[#1877f2] transition-all cursor-pointer text-xs shadow-2xs ${
+        className={`w-32 h-9 flex items-center justify-between px-3 py-1.5 rounded-full border border-line bg-surface hover:border-line-strong focus:outline-none focus:ring-1 focus:ring-[#1877f2] transition-all cursor-pointer text-xs shadow-2xs ${
           isOpen ? "ring-1 ring-[#1877f2] border-[#1877f2]" : ""
         }`}
       >
         <span
-          className="font-mono text-xs font-semibold text-slate-800 tracking-wide"
+          className="font-mono text-xs font-semibold text-fg-soft tracking-wide"
           style={{ fontFamily: "JetBrains Mono, monospace" }}
         >
           {currentHour}:{currentMinute}
         </span>
-        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <Clock className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
       </button>
 
       {/* 2-Column Dropdown matching user's attached image */}
       {isOpen && (
         <div
-          className="absolute z-50 mt-1.5 bg-white border border-slate-300 shadow-xl flex overflow-hidden text-xs select-none rounded-lg"
+          className="absolute z-50 mt-1.5 bg-surface border border-line-strong shadow-xl flex overflow-hidden text-xs select-none rounded-lg"
           style={{
             top: "100%",
             left: 0,
@@ -96,7 +96,7 @@ export default function ClockTimePicker({
           {/* Hours Column */}
           <div
             ref={hourColRef}
-            className="flex-1 overflow-y-auto border-r border-slate-200 py-1 scrollbar-thin"
+            className="flex-1 overflow-y-auto border-r border-line py-1 scrollbar-thin"
           >
             {hours.map((h) => {
               const isSelected = h === currentHour;
@@ -107,8 +107,8 @@ export default function ClockTimePicker({
                   onClick={() => handleSelectHour(h)}
                   className={`h-7 flex items-center justify-center font-mono cursor-pointer transition-colors text-xs ${
                     isSelected
-                      ? "bg-[#1877f2] text-white font-bold"
-                      : "text-slate-800 hover:bg-slate-100"
+                      ? "bg-[#1877f2] text-fg-on-emphasis font-bold"
+                      : "text-fg-soft hover:bg-surface-muted"
                   }`}
                   style={{ fontFamily: "JetBrains Mono, monospace" }}
                 >
@@ -132,8 +132,8 @@ export default function ClockTimePicker({
                   onClick={() => handleSelectMinute(m)}
                   className={`h-7 flex items-center justify-center font-mono cursor-pointer transition-colors text-xs ${
                     isSelected
-                      ? "bg-[#1877f2] text-white font-bold"
-                      : "text-slate-800 hover:bg-slate-100"
+                      ? "bg-[#1877f2] text-fg-on-emphasis font-bold"
+                      : "text-fg-soft hover:bg-surface-muted"
                   }`}
                   style={{ fontFamily: "JetBrains Mono, monospace" }}
                 >

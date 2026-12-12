@@ -53,11 +53,11 @@ export function WorkspaceTypewriterStatus({
   }, [text, isDeleting, wordIdx]);
 
   return (
-    <div className="flex items-center justify-center text-sm sm:text-base font-medium text-slate-600 mt-9 tracking-tight select-none">
+    <div className="flex items-center justify-center text-sm sm:text-base font-medium text-fg-tertiary mt-9 tracking-tight select-none">
       <span>Setting up&nbsp;</span>
-      <span className="font-semibold text-slate-900 inline-flex items-center">
+      <span className="font-semibold text-fg inline-flex items-center">
         {text}
-        <span className="inline-block w-[2px] h-4.5 bg-slate-900 ml-1 animate-pulse" />
+        <span className="inline-block w-[2px] h-4.5 bg-emphasis ml-1 animate-pulse" />
       </span>
     </div>
   );
@@ -139,18 +139,18 @@ export function WorkspaceSetupLoader({
         {/* Concentric Rotating Precision Rings (Light mode, scaled up) */}
         <div className="relative w-56 h-56 sm:w-68 sm:h-68 md:w-76 md:h-76 flex items-center justify-center">
           {/* Outer rotating dashed ring */}
-          <div className="absolute inset-0 border border-dashed border-slate-300 rounded-full animate-[spin_24s_linear_infinite]" />
+          <div className="absolute inset-0 border border-dashed border-line-strong rounded-full animate-[spin_24s_linear_infinite]" />
           {/* Middle counter-rotating dashed ring */}
-          <div className="absolute inset-6 border border-dashed border-slate-200 rounded-full animate-[spin_32s_linear_infinite_reverse]" />
+          <div className="absolute inset-6 border border-dashed border-line rounded-full animate-[spin_32s_linear_infinite_reverse]" />
           {/* Inner subtle guideline circle */}
-          <div className="absolute inset-13 border border-slate-200/60 rounded-full" />
+          <div className="absolute inset-13 border border-line/60 rounded-full" />
 
           {/* Center core icon: clean, crisp, executive slate */}
           <div
-            className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] bg-[#182230] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.16)] animate-bounce"
+            className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[22px] bg-emphasis-soft-alt5 text-fg-on-emphasis flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.16)] animate-bounce"
             style={{ animationDuration: "2.6s" }}
           >
-            <Building2 className="w-8 h-8 sm:w-9 sm:h-9 text-white stroke-[1.8]" />
+            <Building2 className="w-8 h-8 sm:w-9 sm:h-9 text-fg-on-emphasis stroke-[1.8]" />
           </div>
 
           {/* 4 Orbiting Satellite Nodes */}
@@ -158,13 +158,13 @@ export function WorkspaceSetupLoader({
           <div
             className={`absolute -top-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
               activeBuildStage >= 1
-                ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                : "bg-white/70 border-slate-200/80 text-slate-400"
+                ? "bg-surface border-line-strong text-fg shadow-sm"
+                : "bg-surface/70 border-line/80 text-fg-subtle"
             }`}
           >
             <Layers
               className={`w-4 h-4 transition-colors duration-500 ${
-                activeBuildStage >= 1 ? "text-blue-600" : "text-slate-400"
+                activeBuildStage >= 1 ? "text-primary-fg-600" : "text-fg-subtle"
               }`}
             />
             <span>Workspace</span>
@@ -174,13 +174,13 @@ export function WorkspaceSetupLoader({
           <div
             className={`absolute -left-16 sm:-left-20 md:-left-22 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
               activeBuildStage >= 2
-                ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                : "bg-white/70 border-slate-200/80 text-slate-400"
+                ? "bg-surface border-line-strong text-fg shadow-sm"
+                : "bg-surface/70 border-line/80 text-fg-subtle"
             }`}
           >
             <FileCheck2
               className={`w-4 h-4 transition-colors duration-500 ${
-                activeBuildStage >= 2 ? "text-emerald-600" : "text-slate-400"
+                activeBuildStage >= 2 ? "text-success-fg-600" : "text-fg-subtle"
               }`}
             />
             <span>Knowledge</span>
@@ -190,13 +190,13 @@ export function WorkspaceSetupLoader({
           <div
             className={`absolute -right-14 sm:-right-18 md:-right-20 top-1/2 -translate-y-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
               activeBuildStage >= 3
-                ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                : "bg-white/70 border-slate-200/80 text-slate-400"
+                ? "bg-surface border-line-strong text-fg shadow-sm"
+                : "bg-surface/70 border-line/80 text-fg-subtle"
             }`}
           >
             <Calendar
               className={`w-4 h-4 transition-colors duration-500 ${
-                activeBuildStage >= 3 ? "text-indigo-600" : "text-slate-400"
+                activeBuildStage >= 3 ? "text-accent-indigo-fg-600" : "text-fg-subtle"
               }`}
             />
             <span>Schedule</span>
@@ -206,13 +206,13 @@ export function WorkspaceSetupLoader({
           <div
             className={`absolute -bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold border transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center gap-2 shadow-xs ${
               activeBuildStage >= 4
-                ? "bg-white border-slate-300 text-slate-900 shadow-sm"
-                : "bg-white/70 border-slate-200/80 text-slate-400"
+                ? "bg-surface border-line-strong text-fg shadow-sm"
+                : "bg-surface/70 border-line/80 text-fg-subtle"
             }`}
           >
             <Headphones
               className={`w-4 h-4 transition-colors duration-500 ${
-                activeBuildStage >= 4 ? "text-sky-600" : "text-slate-400"
+                activeBuildStage >= 4 ? "text-info-fg-600" : "text-fg-subtle"
               }`}
             />
             <span>AI Reception</span>

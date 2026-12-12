@@ -16,10 +16,10 @@ export const MotionCard: React.FC<MotionCardProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    glass: "glass-card text-[#222222]",
-    subtle: "glass-subtle text-[#222222]",
-    solid: "bg-white border border-slate-200/80 shadow-xs text-[#222222]",
-    elevated: "bg-white/90 backdrop-blur-md border border-white/80 shadow-md text-[#222222]",
+    glass: "glass-card text-fg-display",
+    subtle: "glass-subtle text-fg-display",
+    solid: "bg-surface border border-line/80 shadow-xs text-fg-display",
+    elevated: "bg-surface/90 backdrop-blur-md border border-line-on-emphasis/80 shadow-md text-fg-display",
   };
 
   return (

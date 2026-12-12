@@ -95,21 +95,21 @@ export default function NotificationPopup() {
       onClick={handleOpenDrawer}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="fixed top-4 right-4 z-[99999] w-[356px] max-w-[calc(100vw-32px)] bg-white border border-gray-200/90 rounded-xl shadow-lg shadow-black/5 overflow-hidden cursor-pointer hover:border-slate-300 transition-all select-none animate-in fade-in slide-in-from-top-2 duration-200"
+      className="fixed top-4 right-4 z-[99999] w-[356px] max-w-[calc(100vw-32px)] bg-surface border border-line-alt/90 rounded-xl shadow-lg shadow-scrim/5 overflow-hidden cursor-pointer hover:border-line-strong transition-all select-none animate-in fade-in slide-in-from-top-2 duration-200"
     >
       <div className="p-3.5 flex items-start gap-3">
         {/* Check-circle icon at the left in existing emerald tone */}
-        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+        <CheckCircle2 className="w-4 h-4 text-success-fg-500 shrink-0 mt-0.5" />
 
         {/* Center Content */}
         <div className="flex-1 min-w-0 pr-1">
           {/* Top Line: Bold Title + Mono Timestamp + Close Button */}
           <div className="flex items-start justify-between gap-2">
-            <h4 className="text-xs font-bold text-slate-900 truncate">
+            <h4 className="text-xs font-bold text-fg truncate">
               {displayTitle}
             </h4>
             <div className="flex items-center gap-1.5 shrink-0 -mt-0.5">
-              <span className="text-[10px] font-mono tabular-nums text-slate-400">
+              <span className="text-[10px] font-mono tabular-nums text-fg-subtle">
                 Just now
               </span>
               <button
@@ -118,7 +118,7 @@ export default function NotificationPopup() {
                   e.stopPropagation();
                   dismiss();
                 }}
-                className="p-1 -mr-1 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
+                className="p-1 -mr-1 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-md transition-colors cursor-pointer shrink-0"
                 title="Close"
                 aria-label="Close"
               >
@@ -129,14 +129,14 @@ export default function NotificationPopup() {
 
           {/* Message Line: Truncated to one line with ellipsis and tooltip */}
           <Tooltip content={displayMessage}>
-            <p className="text-xs text-slate-600 truncate block mt-0.5 cursor-default">
+            <p className="text-xs text-fg-tertiary truncate block mt-0.5 cursor-default">
               {displayMessage}
             </p>
           </Tooltip>
 
           {/* Click to open notifications link */}
           <div className="mt-2.5">
-            <span className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1">
+            <span className="text-xs font-semibold text-fg-tertiary hover:text-fg flex items-center gap-1">
               <span>Click to open notifications</span>
               <span className="font-normal">→</span>
             </span>
@@ -145,9 +145,9 @@ export default function NotificationPopup() {
       </div>
 
       {/* Auto-dismiss progress bar along the bottom edge in neutral slate tone */}
-      <div className="w-full bg-slate-100 h-1 overflow-hidden">
+      <div className="w-full bg-surface-muted h-1 overflow-hidden">
         <div
-          className="bg-slate-400 h-full transition-all duration-100 ease-linear"
+          className="bg-neutral-solid-muted h-full transition-all duration-100 ease-linear"
           style={{ width: `${progressPercent}%` }}
         />
       </div>

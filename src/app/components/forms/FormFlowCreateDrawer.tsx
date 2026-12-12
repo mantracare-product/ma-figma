@@ -109,28 +109,28 @@ export default function FormFlowCreateDrawer({
     <div className="fixed inset-0 z-50 flex justify-end overflow-hidden select-none">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity duration-300"
+        className="fixed inset-0 bg-scrim/40 backdrop-blur-xs transition-opacity duration-300"
         onClick={onClose}
       />
 
       {/* Slide-out Panel */}
-      <div className="relative w-full max-w-[560px] bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-slate-200">
+      <div className="relative w-full max-w-[560px] bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-line">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle bg-surface shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center border border-purple-100 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-accent-purple-50 text-accent-purple-fg-700 flex items-center justify-center border border-accent-purple-100 shrink-0">
               <GitMerge className="w-4.5 h-4.5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900 leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h2 className="text-base font-bold text-fg leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Create Form Flow
                 </h2>
-                <span className="px-2 py-0.5 text-[10px] font-semibold bg-purple-50 text-purple-700 rounded-md border border-purple-100" style={{ fontFamily: "JetBrains Mono, monospace" }}>
+                <span className="px-2 py-0.5 text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 rounded-md border border-accent-purple-100" style={{ fontFamily: "JetBrains Mono, monospace" }}>
                   FLOW DRAFT
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs text-fg-muted mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Sequence forms into a guided step-by-step path for clients
               </p>
             </div>
@@ -138,23 +138,23 @@ export default function FormFlowCreateDrawer({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg text-fg-subtle hover:text-fg-tertiary hover:bg-surface-muted flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-[#F8FAFC]">
+        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-surface-subtle">
           {/* 1. Basic Flow Info */}
-          <div className="bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs space-y-3.5">
-            <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <div className="bg-surface rounded-xl p-4.5 border border-line shadow-2xs space-y-3.5">
+            <h3 className="text-xs font-semibold text-fg-soft uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
               Flow Details
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                Flow Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Flow Name <span className="text-danger-fg-500">*</span>
               </label>
               <input
                 type="text"
@@ -165,59 +165,59 @@ export default function FormFlowCreateDrawer({
                 }}
                 placeholder="e.g. New Patient Onboarding Flow"
                 className={`w-full px-3 py-2 text-xs border rounded-lg outline-none transition-all ${
-                  error ? "border-red-500 ring-1 ring-red-500" : "border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                } bg-white text-slate-900`}
+                  error ? "border-danger-500 ring-1 ring-danger-500" : "border-line focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                } bg-surface text-fg`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
                 autoFocus
               />
-              {error && <p className="text-[11px] text-red-500 mt-1 font-medium">{error}</p>}
+              {error && <p className="text-[11px] text-danger-fg-500 mt-1 font-medium">{error}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
-                Description <span className="text-slate-400 font-normal">(optional)</span>
+              <label className="block text-xs font-semibold text-fg-secondary mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                Description <span className="text-fg-subtle font-normal">(optional)</span>
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Briefly describe the purpose of this flow..."
                 rows={2}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
+                className="w-full px-3 py-2 text-xs border border-line rounded-lg outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-surface text-fg"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
             </div>
           </div>
 
           {/* 2. Welcome Message (FIRST) */}
-          <div className="bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs space-y-3">
+          <div className="bg-surface rounded-xl p-4.5 border border-line shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h3 className="text-xs font-semibold text-fg-soft uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                 1. Welcome Message
               </h3>
-              <span className="text-[10px] font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
+              <span className="text-[10px] font-semibold text-accent-purple-fg-600 bg-accent-purple-50 px-2 py-0.5 rounded border border-accent-purple-100">
                 Always First
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-fg-muted">
               The opening greeting screen that clients see before starting the forms.
             </p>
             <textarea
               value={welcomeMessage}
               onChange={(e) => setWelcomeMessage(e.target.value)}
               rows={2}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
+              className="w-full px-3 py-2 text-xs border border-line rounded-lg outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-surface text-fg"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
 
           {/* 3. Forms Selection via Add Form (THEN) */}
-          <div className="bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs space-y-3.5">
+          <div className="bg-surface rounded-xl p-4.5 border border-line shadow-2xs space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h3 className="text-xs font-semibold text-fg-soft uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                   2. Forms in Flow ({selectedFormSteps.length})
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                <p className="text-[11px] text-fg-muted mt-0.5">
                   Choose which forms to include in this flow using the Add Form option.
                 </p>
               </div>
@@ -225,8 +225,8 @@ export default function FormFlowCreateDrawer({
 
             {/* List of Added Forms */}
             {selectedFormSteps.length === 0 ? (
-              <div className="p-4 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center">
-                <p className="text-xs text-slate-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <div className="p-4 bg-surface-subtle border border-dashed border-line rounded-xl text-center">
+                <p className="text-xs text-fg-subtle" style={{ fontFamily: "Outfit, sans-serif" }}>
                   No forms added yet. Choose a form below to add it to this flow.
                 </p>
               </div>
@@ -237,17 +237,17 @@ export default function FormFlowCreateDrawer({
                   return (
                     <div
                       key={step.formId}
-                      className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl gap-2.5"
+                      className="flex items-center justify-between p-2.5 bg-surface-subtle border border-line rounded-xl gap-2.5"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center justify-center shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-surface-strong text-fg-secondary text-[11px] font-bold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <p className="text-xs font-semibold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                             {form?.name ?? `Form #${step.formId}`}
                           </p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[10px] text-fg-subtle">
                             {form?.fields?.length || form?.fieldCount || 0} fields
                           </p>
                         </div>
@@ -255,12 +255,12 @@ export default function FormFlowCreateDrawer({
 
                       <div className="flex items-center gap-2 shrink-0">
                         {/* Required toggle (optional by default) */}
-                        <label className="flex items-center gap-1 text-[11px] text-slate-600 font-medium cursor-pointer">
+                        <label className="flex items-center gap-1 text-[11px] text-fg-tertiary font-medium cursor-pointer">
                           <input
                             type="checkbox"
                             checked={step.required}
                             onChange={() => handleToggleRequired(idx)}
-                            className="rounded border-slate-300 w-3.5 h-3.5 text-blue-600"
+                            className="rounded border-line-strong w-3.5 h-3.5 text-primary-fg-600"
                           />
                           <span>Required</span>
                         </label>
@@ -270,7 +270,7 @@ export default function FormFlowCreateDrawer({
                           <button
                             type="button"
                             onClick={() => handleMoveStep(idx, idx - 1)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded hover:bg-slate-200 transition-colors"
+                            className="p-1 text-fg-subtle hover:text-fg-secondary rounded hover:bg-surface-strong transition-colors"
                             title="Move up"
                           >
                             <ArrowUp className="w-3 h-3" />
@@ -280,7 +280,7 @@ export default function FormFlowCreateDrawer({
                           <button
                             type="button"
                             onClick={() => handleMoveStep(idx, idx + 1)}
-                            className="p-1 text-slate-400 hover:text-slate-700 rounded hover:bg-slate-200 transition-colors"
+                            className="p-1 text-fg-subtle hover:text-fg-secondary rounded hover:bg-surface-strong transition-colors"
                             title="Move down"
                           >
                             <ArrowDown className="w-3 h-3" />
@@ -291,7 +291,7 @@ export default function FormFlowCreateDrawer({
                         <button
                           type="button"
                           onClick={() => handleRemoveStep(idx)}
-                          className="p-1 text-red-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors"
+                          className="p-1 text-danger-fg-400 hover:text-danger-fg-600 rounded hover:bg-danger-50 transition-colors"
                           title="Remove from flow"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -304,15 +304,15 @@ export default function FormFlowCreateDrawer({
             )}
 
             {/* Choose Form & Add Form Option */}
-            <div className="pt-2 border-t border-slate-100 space-y-2">
-              <label className="block text-[11px] font-semibold text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <div className="pt-2 border-t border-line-subtle space-y-2">
+              <label className="block text-[11px] font-semibold text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Add Form to Flow
               </label>
               <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                 <select
                   value={formToSelect}
                   onChange={(e) => setFormToSelect(e.target.value ? Number(e.target.value) : "")}
-                  className="flex-1 min-w-[180px] h-9 px-3 text-xs border border-slate-200 rounded-lg outline-none bg-white text-slate-900 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 min-w-[180px] h-9 px-3 text-xs border border-line rounded-lg outline-none bg-surface text-fg focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="">Select a form...</option>
@@ -325,12 +325,12 @@ export default function FormFlowCreateDrawer({
                     ))}
                 </select>
 
-                <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer shrink-0">
+                <label className="flex items-center gap-1.5 text-xs text-fg-tertiary cursor-pointer shrink-0">
                   <input
                     type="checkbox"
                     checked={stepIsRequired}
                     onChange={(e) => setStepIsRequired(e.target.checked)}
-                    className="rounded border-slate-300 w-3.5 h-3.5 text-blue-600"
+                    className="rounded border-line-strong w-3.5 h-3.5 text-primary-fg-600"
                   />
                   <span>Mark as required</span>
                 </label>
@@ -339,7 +339,7 @@ export default function FormFlowCreateDrawer({
                   type="button"
                   onClick={handleAddFormStep}
                   disabled={!formToSelect}
-                  className="h-9 px-3.5 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                  className="h-9 px-3.5 bg-emphasis hover:bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -350,34 +350,34 @@ export default function FormFlowCreateDrawer({
           </div>
 
           {/* 4. Greeting Message / Thank You Message (THEN) */}
-          <div className="bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs space-y-3">
+          <div className="bg-surface rounded-xl p-4.5 border border-line shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h3 className="text-xs font-semibold text-fg-soft uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                 3. Thank You / Greeting Message
               </h3>
-              <span className="text-[10px] font-semibold text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
+              <span className="text-[10px] font-semibold text-accent-purple-fg-600 bg-accent-purple-50 px-2 py-0.5 rounded border border-accent-purple-100">
                 Always Last
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-fg-muted">
               The completion message shown to clients once all steps are submitted.
             </p>
             <textarea
               value={thankYouMessage}
               onChange={(e) => setThankYouMessage(e.target.value)}
               rows={2}
-              className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white text-slate-900"
+              className="w-full px-3 py-2 text-xs border border-line rounded-lg outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 bg-surface text-fg"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-200 bg-white flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 border-t border-line bg-surface flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-fg-secondary border border-line rounded-lg hover:bg-surface-subtle transition-colors cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Cancel
@@ -385,7 +385,7 @@ export default function FormFlowCreateDrawer({
           <button
             type="button"
             onClick={handleCreate}
-            className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-black rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-emphasis hover:bg-scrim rounded-lg transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Plus className="w-3.5 h-3.5" />

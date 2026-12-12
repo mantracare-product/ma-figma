@@ -102,7 +102,7 @@ export default function DocumentSelectFieldsModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px] animate-in fade-in duration-150"
       style={{ zIndex }}
     >
       {/* Backdrop */}
@@ -110,36 +110,36 @@ export default function DocumentSelectFieldsModal({
 
       {/* Modal Card - Styled identically to Document Template Builder Select Fields modal */}
       <div
-        className="relative w-[480px] max-w-[92vw] bg-white border border-slate-200 rounded-2xl shadow-2xl z-10 overflow-hidden flex flex-col max-h-[82vh] text-left animate-in zoom-in-95 duration-100"
+        className="relative w-[480px] max-w-[92vw] bg-surface border border-line rounded-2xl shadow-2xl z-10 overflow-hidden flex flex-col max-h-[82vh] text-left animate-in zoom-in-95 duration-100"
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
         {/* Header */}
-        <div className="p-3.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between flex-shrink-0">
+        <div className="p-3.5 border-b border-line-subtle bg-surface-subtle/80 flex items-center justify-between flex-shrink-0">
           <div>
-            <h4 className="font-bold text-xs text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+            <h4 className="font-bold text-xs text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
               {title}
             </h4>
-            <p className="text-[10px] text-slate-500 mt-0.5">{subtitle}</p>
+            <p className="text-[10px] text-fg-muted mt-0.5">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700 text-xs p-1 rounded hover:bg-slate-100 cursor-pointer transition-colors"
+            className="text-fg-subtle hover:text-fg-secondary text-xs p-1 rounded hover:bg-surface-muted cursor-pointer transition-colors"
           >
             ✕
           </button>
         </div>
 
         {/* Search Input */}
-        <div className="p-2.5 border-b border-slate-100 flex-shrink-0 bg-white">
+        <div className="p-2.5 border-b border-line-subtle flex-shrink-0 bg-surface">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle" />
             <input
               type="text"
               value={fieldSearchQuery}
               onChange={(e) => setFieldSearchQuery(e.target.value)}
               placeholder="Search fields across all categories..."
-              className="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-blue-500 bg-slate-50/50 text-slate-800"
+              className="w-full pl-8 pr-3 py-1.5 border border-line rounded-lg text-xs focus:outline-none focus:border-primary-500 bg-surface-subtle/50 text-fg-soft"
               style={{ fontFamily: "DM Sans, sans-serif" }}
               autoFocus
             />
@@ -147,29 +147,29 @@ export default function DocumentSelectFieldsModal({
         </div>
 
         {/* Collapsible Modules List */}
-        <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-[#fafafa]">
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 bg-canvas">
           {groupedFieldsList.map((group) => {
             const isCollapsed = !!collapsedSections[group.module];
             const groupSelectedCount = group.fields.filter((f) => selectedFields.includes(f.key)).length;
 
             return (
-              <div key={group.module} className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs bg-white">
+              <div key={group.module} className="border border-line rounded-xl overflow-hidden shadow-2xs bg-surface">
                 <button
                   type="button"
                   onClick={() => toggleSection(group.module)}
-                  className="w-full flex items-center justify-between px-3 py-2 bg-slate-50/70 hover:bg-slate-100/70 transition-colors border-b border-slate-100 text-left cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted/70 transition-colors border-b border-line-subtle text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider">
                       {group.label} ({group.fields.length})
                     </span>
                     {groupSelectedCount > 0 && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100 text-blue-700 leading-none">
+                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-primary-100 text-primary-fg-700 leading-none">
                         {groupSelectedCount} selected
                       </span>
                     )}
                   </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform ${isCollapsed ? "-rotate-90" : ""}`} />
                 </button>
 
                 {!isCollapsed && (
@@ -182,7 +182,7 @@ export default function DocumentSelectFieldsModal({
                             key={`${group.module}-${f.key}`}
                             onDoubleClick={() => handleDoubleClickField(f.key)}
                             className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors border select-none ${
-                              isChecked ? "bg-blue-50/70 border-blue-200" : "hover:bg-slate-50 border-transparent"
+                              isChecked ? "bg-primary-50/70 border-primary-200" : "hover:bg-surface-subtle border-transparent"
                             }`}
                             title="Double-click to insert immediately"
                           >
@@ -196,16 +196,16 @@ export default function DocumentSelectFieldsModal({
                                   setSelectedFields((prev) => prev.filter((k) => k !== f.key));
                                 }
                               }}
-                              className="w-3.5 h-3.5 rounded text-blue-600 accent-blue-600 cursor-pointer"
+                              className="w-3.5 h-3.5 rounded text-primary-fg-600 accent-primary-600 cursor-pointer"
                             />
                             <div className="flex flex-col min-w-0 flex-1">
                               <span
-                                className="text-[11px] font-semibold text-slate-800 truncate"
+                                className="text-[11px] font-semibold text-fg-soft truncate"
                                 style={{ fontFamily: "DM Sans, sans-serif" }}
                               >
                                 {f.label}
                               </span>
-                              <span className="text-[9px] text-slate-400 font-mono">
+                              <span className="text-[9px] text-fg-subtle font-mono">
                                 {"{"}{f.key}{"}"}
                               </span>
                             </div>
@@ -214,11 +214,11 @@ export default function DocumentSelectFieldsModal({
                       })}
                     </div>
 
-                    <div className="pt-1.5 border-t border-slate-100 flex justify-end">
+                    <div className="pt-1.5 border-t border-line-subtle flex justify-end">
                       <button
                         type="button"
                         onClick={() => setCreateFieldModalOpenFor(group.module as FieldModule)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded border border-dashed border-blue-200 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold text-primary-fg-600 hover:text-primary-fg-700 hover:bg-primary-50 rounded border border-dashed border-primary-200 transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Create Field</span>
@@ -231,15 +231,15 @@ export default function DocumentSelectFieldsModal({
           })}
 
           {totalFilteredCount === 0 && (
-            <div className="text-center py-6 text-xs text-slate-400">
+            <div className="text-center py-6 text-xs text-fg-subtle">
               No fields found matching &quot;{fieldSearchQuery}&quot;.
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-slate-200 bg-white flex items-center justify-between flex-shrink-0">
-          <span className="text-xs text-slate-600 font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
+        <div className="p-3 border-t border-line bg-surface flex items-center justify-between flex-shrink-0">
+          <span className="text-xs text-fg-tertiary font-semibold" style={{ fontFamily: "DM Sans, sans-serif" }}>
             {selectedFields.length} selected
           </span>
 
@@ -247,7 +247,7 @@ export default function DocumentSelectFieldsModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-600 transition-colors cursor-pointer"
+              className="px-3 py-1.5 border border-line hover:bg-surface-muted rounded-lg text-xs font-semibold text-fg-tertiary transition-colors cursor-pointer"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               CANCEL
@@ -258,8 +258,8 @@ export default function DocumentSelectFieldsModal({
               disabled={selectedFields.length === 0}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
                 selectedFields.length > 0
-                  ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-xs"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  ? "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis cursor-pointer shadow-xs"
+                  : "bg-surface-strong text-fg-subtle cursor-not-allowed"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >

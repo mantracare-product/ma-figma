@@ -8,20 +8,20 @@ import { X } from "lucide-react";
  */
 
 export const dialogBtn = {
-  base: "h-11 px-5 rounded-[10px] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456f0] disabled:opacity-50 disabled:cursor-not-allowed",
-  primary: "bg-[#1E293B] hover:bg-[#0f172a] text-white border border-[#1E293B]",
-  secondary: "bg-white hover:bg-slate-50 text-[#1E293B] border border-[#E2E8F0]",
-  danger: "bg-white hover:bg-[#FEF2F2] text-[#b91c1c] border border-[#E2E8F0] hover:border-red-200",
-  dangerSolid: "bg-[#b91c1c] hover:bg-[#991b1b] text-white border border-[#b91c1c]",
-  ghost: "h-10 bg-transparent hover:bg-slate-100 text-[#64748b] border border-transparent",
+  base: "h-11 px-5 rounded-[10px] text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-50 disabled:cursor-not-allowed",
+  primary: "bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis border border-emphasis-soft-alt3",
+  secondary: "bg-surface hover:bg-surface-subtle text-fg-soft-alt border border-line",
+  danger: "bg-surface hover:bg-danger-50 text-danger-fg-700-alt border border-line hover:border-danger-200",
+  dangerSolid: "bg-danger-700-alt hover:bg-danger-800-alt text-fg-on-emphasis border border-danger-700-alt",
+  ghost: "h-10 bg-transparent hover:bg-surface-muted text-fg-muted-alt2 border border-transparent",
 } as const;
 
 /** Info panel: #F8FAFC, 1px #E8ECF1, 12px radius, 16px padding, 20px icon + 12px gap. */
 export function DialogPanel({ icon, children, className = "" }: { icon?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={`flex items-start gap-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E8ECF1] ${className}`}>
-      {icon && <span className="w-5 h-5 shrink-0 mt-0.5 text-[#475569] [&>svg]:w-5 [&>svg]:h-5">{icon}</span>}
-      <div className="min-w-0 flex-1 text-sm leading-[22px] text-[#475569]">{children}</div>
+    <div className={`flex items-start gap-3 p-4 rounded-xl bg-surface-subtle border border-line-alt3 ${className}`}>
+      {icon && <span className="w-5 h-5 shrink-0 mt-0.5 text-fg-tertiary-alt2 [&>svg]:w-5 [&>svg]:h-5">{icon}</span>}
+      <div className="min-w-0 flex-1 text-sm leading-[22px] text-fg-tertiary-alt2">{children}</div>
     </div>
   );
 }
@@ -98,7 +98,7 @@ export default function PremiumDialog({ open, onClose, title, subtitle, size = "
         aria-labelledby={titleId}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="pd-dialog relative bg-white flex flex-col outline-none"
+        className="pd-dialog relative bg-surface flex flex-col outline-none"
         style={{
           width: `min(${size === "lg" ? 520 : 480}px, 100vw - 32px)`,
           minHeight,
@@ -116,16 +116,16 @@ export default function PremiumDialog({ open, onClose, title, subtitle, size = "
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-5 right-5 w-8 h-8 rounded-lg flex items-center justify-center text-[#64748b] hover:bg-[#F1F5F9] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1456f0]"
+            className="absolute top-5 right-5 w-8 h-8 rounded-lg flex items-center justify-center text-fg-muted-alt2 hover:bg-surface-muted cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <X className="w-4 h-4" />
           </button>
         )}
-        <h2 id={titleId} className="m-0 pr-10 text-xl leading-7 font-semibold text-[#1E293B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <h2 id={titleId} className="m-0 pr-10 text-xl leading-7 font-semibold text-fg-soft-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
           {title}
         </h2>
-        {subtitle && <p className="m-0 mt-2 text-sm leading-[22px] text-[#64748b]">{subtitle}</p>}
-        <div className="mt-6 flex-1 min-h-0 overflow-y-auto flex flex-col gap-4 text-sm leading-[22px] text-[#475569]">{children}</div>
+        {subtitle && <p className="m-0 mt-2 text-sm leading-[22px] text-fg-muted-alt2">{subtitle}</p>}
+        <div className="mt-6 flex-1 min-h-0 overflow-y-auto flex flex-col gap-4 text-sm leading-[22px] text-fg-tertiary-alt2">{children}</div>
         {footer && (
           <div className="mt-7 flex items-center justify-end gap-3 max-[479px]:flex-col-reverse max-[479px]:items-stretch [&>button]:max-[479px]:w-full">
             {footer}

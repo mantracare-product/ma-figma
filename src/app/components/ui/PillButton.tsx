@@ -23,12 +23,12 @@ export const PillButton: React.FC<PillButtonProps> = ({
   ...props
 }) => {
   const variantStyles = {
-    navy: "bg-gradient-to-r from-[#181e25] to-[#2c3e50] text-white shadow-sm hover:shadow-md hover:from-[#222a35] hover:to-[#384c60]",
-    primary: "bg-gradient-to-r from-[#1456f0] to-[#3b82f6] text-white shadow-sm hover:shadow-md hover:from-[#1147cc] hover:to-[#2563eb]",
-    secondary: "bg-white/80 hover:bg-white text-[#222222] border border-slate-200 shadow-2xs",
-    outline: "bg-transparent hover:bg-slate-100 text-[#45515e] hover:text-[#222222] border border-slate-200",
-    ghost: "bg-transparent hover:bg-slate-100/70 text-[#45515e] hover:text-[#222222]",
-    danger: "bg-gradient-to-r from-[#ef4444] to-[#dc2626] text-white shadow-sm hover:shadow-md",
+    navy: "bg-gradient-to-r from-brand-navy to-brand-navy-2 text-fg-on-emphasis shadow-sm hover:shadow-md hover:from-emphasis-soft-alt7 hover:to-emphasis-muted-alt5",
+    primary: "bg-gradient-to-r from-brand to-primary-500-alt text-fg-on-emphasis shadow-sm hover:shadow-md hover:from-primary-800-alt4 hover:to-primary-600-alt",
+    secondary: "bg-surface/80 hover:bg-surface text-fg-display border border-line shadow-2xs",
+    outline: "bg-transparent hover:bg-surface-muted text-fg-body hover:text-fg-display border border-line",
+    ghost: "bg-transparent hover:bg-surface-muted/70 text-fg-body hover:text-fg-display",
+    danger: "bg-gradient-to-r from-danger-500-alt to-danger-600-alt text-fg-on-emphasis shadow-sm hover:shadow-md",
   };
 
   const sizeStyles = {

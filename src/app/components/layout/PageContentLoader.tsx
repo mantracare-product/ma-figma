@@ -234,13 +234,13 @@ export default function PageContentLoader() {
 
         {/* Concentric Rotating Precision Rings */}
         <div className="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-          <div className="absolute inset-0 border border-dashed border-slate-300 rounded-full animate-[spin_24s_linear_infinite]" />
-          <div className="absolute inset-4 border border-dashed border-slate-200 rounded-full animate-[spin_32s_linear_infinite_reverse]" />
-          <div className="absolute inset-9 border border-slate-200/60 rounded-full" />
+          <div className="absolute inset-0 border border-dashed border-line-strong rounded-full animate-[spin_24s_linear_infinite]" />
+          <div className="absolute inset-4 border border-dashed border-line rounded-full animate-[spin_32s_linear_infinite_reverse]" />
+          <div className="absolute inset-9 border border-line/60 rounded-full" />
 
           {/* Center core node */}
           <div
-            className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-[#182230] text-white flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.18)]"
+            className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] bg-emphasis-soft-alt5 text-fg-on-emphasis flex items-center justify-center shadow-[0_8px_24px_rgba(24,34,48,0.18)]"
             style={{
               animation: "pulseCore 2.4s ease-in-out infinite",
             }}
@@ -251,7 +251,7 @@ export default function PageContentLoader() {
                 50% { transform: scale(1.05); }
               }
             `}</style>
-            <CenterIcon className="w-7 h-7 sm:w-8 sm:h-8 text-white stroke-[1.8]" />
+            <CenterIcon className="w-7 h-7 sm:w-8 sm:h-8 text-fg-on-emphasis stroke-[1.8]" />
           </div>
 
           {/* 4 Orbiting Satellite Badges */}
@@ -274,13 +274,13 @@ export default function PageContentLoader() {
                 key={sat.label}
                 className={`absolute ${posClass} px-3 py-1 rounded-full text-xs font-semibold border transition-all duration-300 flex items-center gap-1.5 shadow-2xs ${
                   isActive
-                    ? "bg-white border-slate-300 text-slate-900 shadow-xs scale-105"
-                    : "bg-white/80 border-slate-200/80 text-slate-400"
+                    ? "bg-surface border-line-strong text-fg shadow-xs scale-105"
+                    : "bg-surface/80 border-line/80 text-fg-subtle"
                 }`}
               >
                 <SatIcon
                   className={`w-3.5 h-3.5 transition-colors duration-300 ${
-                    isActive ? "text-blue-600" : "text-slate-400"
+                    isActive ? "text-primary-fg-600" : "text-fg-subtle"
                   }`}
                 />
                 <span className="hidden sm:inline">{sat.label}</span>
@@ -291,11 +291,11 @@ export default function PageContentLoader() {
       </div>
 
       {/* Typewriter Status Text */}
-      <div className="flex items-center justify-center text-sm font-medium text-slate-500 mt-6 tracking-tight select-none">
+      <div className="flex items-center justify-center text-sm font-medium text-fg-muted mt-6 tracking-tight select-none">
         <span>Loading&nbsp;</span>
-        <span className="font-semibold text-slate-900 inline-flex items-center">
+        <span className="font-semibold text-fg inline-flex items-center">
           {typedText}
-          <span className="inline-block w-[2px] h-4 bg-slate-900 ml-1 animate-pulse" />
+          <span className="inline-block w-[2px] h-4 bg-emphasis ml-1 animate-pulse" />
         </span>
       </div>
     </div>

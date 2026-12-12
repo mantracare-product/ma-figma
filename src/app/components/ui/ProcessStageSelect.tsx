@@ -163,14 +163,14 @@ export default function ProcessStageSelect({
   }, [selectedProcess, storedProcesses]);
 
   const selectClass = theme === "crm"
-    ? "w-full pl-4 pr-10 py-3 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-medium cursor-pointer"
-    : "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-gray-100 disabled:cursor-not-allowed cursor-pointer";
+    ? "w-full pl-4 pr-10 py-3 bg-surface border-2 border-line-alt rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-medium cursor-pointer"
+    : "w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-surface-muted-alt disabled:cursor-not-allowed cursor-pointer";
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
         <div className="flex items-center gap-1 mb-1.5">
-          <label className={theme === "crm" ? "text-sm font-semibold text-foreground" : "text-xs font-medium text-gray-500"} style={{ fontFamily: "Outfit, sans-serif" }}>
+          <label className={theme === "crm" ? "text-sm font-semibold text-foreground" : "text-xs font-medium text-fg-muted-alt"} style={{ fontFamily: "Outfit, sans-serif" }}>
             {processLabel}
           </label>
           {theme === "standard" && <InfoTooltip text="New clients from this form start here in your workflow." />}
@@ -195,7 +195,7 @@ export default function ProcessStageSelect({
 
       <div>
         <div className="flex items-center gap-1 mb-1.5">
-          <label className={theme === "crm" ? "text-sm font-semibold text-foreground" : "text-xs font-medium text-gray-500"} style={{ fontFamily: "Outfit, sans-serif" }}>
+          <label className={theme === "crm" ? "text-sm font-semibold text-foreground" : "text-xs font-medium text-fg-muted-alt"} style={{ fontFamily: "Outfit, sans-serif" }}>
             {stageLabel}
           </label>
           {theme === "standard" && <InfoTooltip text="New clients from this form start here in your workflow." />}

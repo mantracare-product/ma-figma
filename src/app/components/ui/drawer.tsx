@@ -102,7 +102,7 @@ function CustomSideDrawer({
     >
       {/* Backdrop overlay */}
       <div
-        className={`fixed inset-0 bg-slate-900/40 transition-opacity duration-300 ease-out ${
+        className={`fixed inset-0 bg-emphasis/40 transition-opacity duration-300 ease-out ${
           animate ? "opacity-100" : "opacity-0"
         }`}
         onClick={onClose}
@@ -110,7 +110,7 @@ function CustomSideDrawer({
 
       {/* Side Panel Drawer */}
       <div
-        className={`relative w-full ${maxWidth} bg-white shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-slate-200/80 overflow-visible ${
+        className={`relative w-full ${maxWidth} bg-surface shadow-2xl h-full flex flex-col z-50 transform transition-transform duration-300 ease-out border-l border-line/80 overflow-visible ${
           animate ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -118,7 +118,7 @@ function CustomSideDrawer({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close drawer"
         >
@@ -128,14 +128,14 @@ function CustomSideDrawer({
         {/* Pearl-White Header */}
         <div
           className={cn(
-            "flex items-center justify-between gap-3 px-6 bg-[#FCFCFD] flex-shrink-0",
-            tabs ? "pt-5 pb-3" : "py-4 border-b border-slate-100",
+            "flex items-center justify-between gap-3 px-6 bg-surface-subtle-alt flex-shrink-0",
+            tabs ? "pt-5 pb-3" : "py-4 border-b border-line-subtle",
             headerClassName
           )}
         >
           <div className="flex-1 min-w-0">
             {typeof title === "string" ? (
-              <h2 className="text-[17px] font-bold text-slate-900 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h2 className="text-[17px] font-bold text-fg truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {title}
               </h2>
             ) : (
@@ -149,19 +149,19 @@ function CustomSideDrawer({
 
         {/* Optional Seamless Tabs Bar */}
         {tabs && (
-          <div className="flex-shrink-0 bg-[#FCFCFD] border-b border-slate-100 px-6">
+          <div className="flex-shrink-0 bg-surface-subtle-alt border-b border-line-subtle px-6">
             {tabs}
           </div>
         )}
 
         {/* Body */}
-        <div className={cn("flex-1 overflow-y-auto p-6 min-h-0 bg-white", bodyClassName)}>
+        <div className={cn("flex-1 overflow-y-auto p-6 min-h-0 bg-surface", bodyClassName)}>
           {children}
         </div>
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50 flex-shrink-0">
+          <div className="flex items-center justify-end gap-3 p-6 border-t border-line-subtle-alt bg-surface-subtle flex-shrink-0">
             {footer}
           </div>
         )}
@@ -233,7 +233,7 @@ function DrawerOverlay({
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-scrim/50",
         className,
       )}
       {...props}

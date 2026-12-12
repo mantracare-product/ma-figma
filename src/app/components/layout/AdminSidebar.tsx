@@ -347,7 +347,7 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
   }, [location.pathname, visibleSections]);
 
   return (
-    <aside className="h-full w-64 min-w-[256px] max-w-[256px] bg-white flex flex-col shrink-0 select-none z-30 relative border-r border-gray-200/80">
+    <aside className="h-full w-64 min-w-[256px] max-w-[256px] bg-surface flex flex-col shrink-0 select-none z-30 relative border-r border-line-alt/80">
       <div className="h-full w-full flex flex-col justify-between overflow-hidden">
         {/* ── Middle Scrollable Navigation List (Starts right below the topbar) ── */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
@@ -363,17 +363,17 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                   onClick={() => toggleSection(section.id)}
                   className={`w-full px-3 py-1.5 flex items-center justify-between text-[11px] font-bold tracking-wider rounded-lg transition-all cursor-pointer group ${
                     hasActiveChild && !isExpanded
-                      ? "text-gray-900 bg-gray-100/70"
-                      : "text-gray-700 hover:text-gray-900 hover:bg-gray-50/80"
+                      ? "text-fg-alt bg-surface-muted-alt/70"
+                      : "text-fg-secondary-alt hover:text-fg-alt hover:bg-surface-subtle/80"
                   }`}
                 >
-                  <span className="group-hover:text-gray-900 transition-colors">
+                  <span className="group-hover:text-fg-alt transition-colors">
                     {section.title}
                   </span>
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                    <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt transition-colors" />
                   ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-colors" />
+                    <ChevronRight className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt transition-colors" />
                   )}
                 </button>
 
@@ -391,18 +391,18 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                           onClick={onClose}
                           className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-[13px] font-medium transition-all group ${
                             active
-                              ? "bg-[#1E293B] text-white font-semibold shadow-xs"
-                              : "text-[#475569] hover:text-[#0F172A] hover:bg-gray-50"
+                              ? "bg-emphasis-soft-alt3 text-fg-on-emphasis font-semibold shadow-xs"
+                              : "text-fg-tertiary-alt2 hover:text-fg hover:bg-surface-subtle"
                           }`}
                         >
                           <Icon
                             className={`w-4 h-4 shrink-0 transition-colors ${
-                              active ? "text-white" : "text-[#64748B] group-hover:text-[#0F172A]"
+                              active ? "text-fg-on-emphasis" : "text-fg-muted-alt2 group-hover:text-fg"
                             }`}
                           />
                           <span className="truncate flex-1">{item.label}</span>
                           {item.id === "support-int-requests" && newRequestCount > 0 && (
-                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-accent-rose-500 text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center tabular-nums">
                               {newRequestCount}
                             </span>
                           )}
@@ -417,10 +417,10 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
         </div>
 
         {/* ── Fixed/Pinned Bottom Admin Profile Card (Matches MA Sidebar) ── */}
-        <div className="shrink-0 p-3 border-t border-gray-100 bg-[#FAFAFA] relative" ref={userMenuRef}>
+        <div className="shrink-0 p-3 border-t border-line-subtle-alt bg-canvas relative" ref={userMenuRef}>
           {/* Upward Dropdown Menu */}
           {showUserMenu && (
-            <div className="absolute bottom-full left-3 right-3 mb-2 bg-white/95 backdrop-blur-xl border border-gray-200/90 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
+            <div className="absolute bottom-full left-3 right-3 mb-2 bg-surface/95 backdrop-blur-xl border border-line-alt/90 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in slide-in-from-bottom-2 duration-150">
               <button
                 type="button"
                 onClick={() => {
@@ -428,22 +428,22 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
                   window.dispatchEvent(new CustomEvent(OPEN_USER_PROFILE_DRAWER_EVENT));
                   if (onClose) onClose();
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-gray-700 hover:text-[#1456f0] hover:bg-blue-50/60 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
               >
-                <User className="w-4 h-4 text-gray-500" />
+                <User className="w-4 h-4 text-fg-muted-alt" />
                 <span>Profile</span>
               </button>
 
-              <div className="border-t border-gray-100 pt-1">
+              <div className="border-t border-line-subtle-alt pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setShowUserMenu(false);
                     handleSignOut();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50/60 transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-accent-rose-fg-600 hover:bg-accent-rose-50/60 transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4 text-rose-500" />
+                  <LogOut className="w-4 h-4 text-accent-rose-fg-500" />
                   <span>Log out</span>
                 </button>
               </div>
@@ -454,22 +454,22 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
           <button
             type="button"
             onClick={() => setShowUserMenu((prev) => !prev)}
-            className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-gray-200/60 transition-all text-left cursor-pointer group"
+            className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-surface-strong-alt/60 transition-all text-left cursor-pointer group"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#1E293B] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-lg bg-emphasis-soft-alt3 text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                 {user?.name ? user.name.slice(0, 2).toUpperCase() : "AD"}
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-gray-900 truncate">
+                <div className="text-xs font-bold text-fg-alt truncate">
                   {user?.name || "Admin"}
                 </div>
-                <div className="text-[10px] text-gray-500 font-medium truncate">
+                <div className="text-[10px] text-fg-muted-alt font-medium truncate">
                   {user?.role || "SystemAdmin"}
                 </div>
               </div>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt shrink-0" />
           </button>
         </div>
       </div>

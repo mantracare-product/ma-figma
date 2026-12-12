@@ -18,7 +18,6 @@
   --text: var(--foreground);
   --focus-ring: var(--ring);
   --brand-blue: var(--brand);
-  --brand-navy: var(--brand-navy);
 }
 
 /* Colour-only, short theme transition (class is added by ThemeProvider for ~160ms). */

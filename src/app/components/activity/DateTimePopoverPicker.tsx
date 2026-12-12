@@ -212,15 +212,15 @@ export default function DateTimePopoverPicker({
         ref={triggerRef}
         type="button"
         onClick={handleOpen}
-        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium bg-white transition-all cursor-pointer ${
+        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium bg-surface transition-all cursor-pointer ${
           isOpen
-            ? "border-[#1F2937] ring-1 ring-[#1F2937]/15 text-gray-900"
-            : "border-gray-200 hover:border-gray-300 text-gray-700"
+            ? "border-emphasis-soft-alt ring-1 ring-emphasis-soft-alt/15 text-fg-alt"
+            : "border-line-alt hover:border-line-strong-alt text-fg-secondary-alt"
         }`}
         style={{ fontFamily: "Outfit, sans-serif" }}
       >
-        <Calendar className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-        <span className={date && time ? "text-gray-800 font-medium" : "text-gray-400"}>
+        <Calendar className="w-3.5 h-3.5 text-fg-muted-alt shrink-0" />
+        <span className={date && time ? "text-fg-soft-alt2 font-medium" : "text-fg-subtle-alt"}>
           {formatUnifiedDateTimeLabel(date, time)}
         </span>
       </button>
@@ -230,7 +230,7 @@ export default function DateTimePopoverPicker({
         createPortal(
           <div
             ref={popoverRef}
-            className="fixed w-[272px] bg-white rounded-xl border border-gray-200 shadow-2xl p-3 z-[9999] select-none"
+            className="fixed w-[272px] bg-surface rounded-xl border border-line-alt shadow-2xl p-3 z-[9999] select-none"
             style={{
               top: `${coords.top}px`,
               left: `${coords.left}px`,
@@ -243,7 +243,7 @@ export default function DateTimePopoverPicker({
               <button
                 type="button"
                 onClick={goPrevMonth}
-                className="w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 cursor-pointer transition-colors"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt cursor-pointer transition-colors"
                 aria-label="Previous month"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -253,7 +253,7 @@ export default function DateTimePopoverPicker({
                 <select
                   value={viewMonth}
                   onChange={(e) => setViewMonth(Number(e.target.value))}
-                  className="text-xs font-semibold text-gray-800 bg-transparent hover:bg-gray-100 rounded px-1 py-0.5 cursor-pointer focus:outline-none"
+                  className="text-xs font-semibold text-fg-soft-alt2 bg-transparent hover:bg-surface-muted-alt rounded px-1 py-0.5 cursor-pointer focus:outline-none"
                 >
                   {MONTH_NAMES.map((m, idx) => (
                     <option key={m} value={idx}>
@@ -264,7 +264,7 @@ export default function DateTimePopoverPicker({
                 <select
                   value={viewYear}
                   onChange={(e) => setViewYear(Number(e.target.value))}
-                  className="text-xs font-semibold text-gray-800 bg-transparent hover:bg-gray-100 rounded px-1 py-0.5 cursor-pointer focus:outline-none"
+                  className="text-xs font-semibold text-fg-soft-alt2 bg-transparent hover:bg-surface-muted-alt rounded px-1 py-0.5 cursor-pointer focus:outline-none"
                 >
                   {yearOptions.map((y) => (
                     <option key={y} value={y}>
@@ -277,7 +277,7 @@ export default function DateTimePopoverPicker({
               <button
                 type="button"
                 onClick={goNextMonth}
-                className="w-6 h-6 rounded-md flex items-center justify-center text-gray-500 hover:text-gray-900 hover:bg-gray-100 cursor-pointer transition-colors"
+                className="w-6 h-6 rounded-md flex items-center justify-center text-fg-muted-alt hover:text-fg-alt hover:bg-surface-muted-alt cursor-pointer transition-colors"
                 aria-label="Next month"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -285,9 +285,9 @@ export default function DateTimePopoverPicker({
             </div>
 
             {/* Day-of-week header */}
-            <div className="grid grid-cols-7 bg-gray-100/80 rounded-md py-1 mb-1 text-center">
+            <div className="grid grid-cols-7 bg-surface-muted-alt/80 rounded-md py-1 mb-1 text-center">
               {DAY_HEADERS.map((d) => (
-                <span key={d} className="text-[10px] font-semibold text-gray-500">
+                <span key={d} className="text-[10px] font-semibold text-fg-muted-alt">
                   {d}
                 </span>
               ))}
@@ -314,16 +314,16 @@ export default function DateTimePopoverPicker({
                     }}
                     className={`h-7 w-full rounded-md text-xs flex items-center justify-center transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-[#1F2937] text-white font-semibold"
+                        ? "bg-emphasis-soft-alt text-fg-on-emphasis font-semibold"
                         : isToday
-                        ? "bg-slate-200/80 text-gray-900 font-semibold"
+                        ? "bg-surface-strong/80 text-fg-alt font-semibold"
                         : !cell.inCurrentMonth
                         ? isWeekend
-                          ? "text-rose-300 hover:bg-gray-50"
-                          : "text-gray-300 hover:bg-gray-50"
+                          ? "text-accent-rose-fg-300 hover:bg-surface-subtle"
+                          : "text-fg-faint-alt hover:bg-surface-subtle"
                         : isWeekend
-                        ? "text-rose-500 hover:bg-rose-50/70"
-                        : "text-gray-700 hover:bg-gray-100"
+                        ? "text-accent-rose-fg-500 hover:bg-accent-rose-50/70"
+                        : "text-fg-secondary-alt hover:bg-surface-muted-alt"
                     }`}
                   >
                     {cell.day}
@@ -333,8 +333,8 @@ export default function DateTimePopoverPicker({
             </div>
 
             {/* Time picker row inside the same popover */}
-            <div className="mt-2.5 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-gray-500">Time</span>
+            <div className="mt-2.5 pt-2.5 border-t border-line-subtle-alt flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium text-fg-muted-alt">Time</span>
 
               <div className="flex items-center gap-1">
                 {/* Hour */}
@@ -343,7 +343,7 @@ export default function DateTimePopoverPicker({
                     <button
                       type="button"
                       onClick={() => stepHour(1)}
-                      className="text-gray-400 hover:text-gray-700 leading-none cursor-pointer"
+                      className="text-fg-subtle-alt hover:text-fg-secondary-alt leading-none cursor-pointer"
                       aria-label="Increase hour"
                     >
                       <ChevronUp className="w-3 h-3" />
@@ -351,7 +351,7 @@ export default function DateTimePopoverPicker({
                     <button
                       type="button"
                       onClick={() => stepHour(-1)}
-                      className="text-gray-400 hover:text-gray-700 leading-none cursor-pointer"
+                      className="text-fg-subtle-alt hover:text-fg-secondary-alt leading-none cursor-pointer"
                       aria-label="Decrease hour"
                     >
                       <ChevronDown className="w-3 h-3" />
@@ -370,11 +370,11 @@ export default function DateTimePopoverPicker({
                       }
                       setDraftHour(Math.min(23, Number(val)));
                     }}
-                    className="w-8 h-7 text-center text-xs font-semibold text-gray-800 border border-gray-200 rounded-md focus:outline-none focus:border-[#1F2937]"
+                    className="w-8 h-7 text-center text-xs font-semibold text-fg-soft-alt2 border border-line-alt rounded-md focus:outline-none focus:border-emphasis-soft-alt"
                   />
                 </div>
 
-                <span className="text-xs font-bold text-gray-500">:</span>
+                <span className="text-xs font-bold text-fg-muted-alt">:</span>
 
                 {/* Minute */}
                 <div className="flex items-center gap-0.5">
@@ -391,13 +391,13 @@ export default function DateTimePopoverPicker({
                       }
                       setDraftMinute(Math.min(59, Number(val)));
                     }}
-                    className="w-8 h-7 text-center text-xs font-semibold text-gray-800 border border-gray-200 rounded-md focus:outline-none focus:border-[#1F2937]"
+                    className="w-8 h-7 text-center text-xs font-semibold text-fg-soft-alt2 border border-line-alt rounded-md focus:outline-none focus:border-emphasis-soft-alt"
                   />
                   <div className="flex flex-col">
                     <button
                       type="button"
                       onClick={() => stepMinute(5)}
-                      className="text-gray-400 hover:text-gray-700 leading-none cursor-pointer"
+                      className="text-fg-subtle-alt hover:text-fg-secondary-alt leading-none cursor-pointer"
                       aria-label="Increase minute"
                     >
                       <ChevronUp className="w-3 h-3" />
@@ -405,7 +405,7 @@ export default function DateTimePopoverPicker({
                     <button
                       type="button"
                       onClick={() => stepMinute(-5)}
-                      className="text-gray-400 hover:text-gray-700 leading-none cursor-pointer"
+                      className="text-fg-subtle-alt hover:text-fg-secondary-alt leading-none cursor-pointer"
                       aria-label="Decrease minute"
                     >
                       <ChevronDown className="w-3 h-3" />
@@ -417,7 +417,7 @@ export default function DateTimePopoverPicker({
               <button
                 type="button"
                 onClick={handleClear}
-                className="p-1 text-gray-400 hover:text-gray-700 rounded cursor-pointer"
+                className="p-1 text-fg-subtle-alt hover:text-fg-secondary-alt rounded cursor-pointer"
                 title="Clear date and time"
                 aria-label="Clear date and time"
               >
@@ -426,18 +426,18 @@ export default function DateTimePopoverPicker({
             </div>
 
             {/* Select / Close actions */}
-            <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-center gap-2">
+            <div className="mt-2.5 pt-2 border-t border-line-subtle-alt flex items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={handleSelect}
-                className="px-3.5 py-1 bg-[#1F2937] hover:bg-gray-800 text-white text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                className="px-3.5 py-1 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis text-xs font-semibold rounded-md transition-colors cursor-pointer"
               >
                 Select
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="px-3.5 py-1 bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 text-xs font-medium rounded-md transition-colors cursor-pointer"
+                className="px-3.5 py-1 bg-surface hover:bg-surface-muted-alt text-fg-secondary-alt border border-line-alt text-xs font-medium rounded-md transition-colors cursor-pointer"
               >
                 Close
               </button>

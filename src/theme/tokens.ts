@@ -60,7 +60,7 @@ export const CORE_TOKENS = [
 /** Component tokens: decoration a preset can restyle without touching structure. */
 export const COMPONENT_TOKENS = [
   "sidebar-bg", "sidebar-fg", "sidebar-item-active-bg", "sidebar-item-active-fg", "sidebar-item-hover-bg",
-  "header-bg", "table-header-from", "table-header-to", "table-header-fg", "table-header-border",
+  "header-bg", "table-header-from", "table-header-to", "table-header-fg", "table-header-icon", "table-header-border",
   "table-row-hover", "table-row-selected", "card-bg", "input-bg", "input-border",
   "badge-bg", "badge-fg", "badge-border", "glass-bg", "glass-border",
 ] as const;
@@ -323,6 +323,7 @@ export function buildTokens(preset: PresetDefinition, mode: Mode, custom?: { pri
     t["table-header-fg"] = ensureContrast(n["fg-muted"], n["surface-subtle"], 4.5);
     t["table-header-border"] = n.line;
   }
+  t["table-header-icon"] = t["table-header-fg"];
   t["table-row-hover"] = t.hover;
   t["table-row-selected"] = t.selection;
   t["card-bg"] = n.surface;

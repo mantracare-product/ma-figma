@@ -275,29 +275,29 @@ ${row
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity animate-in fade-in"
+        className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in"
         onClick={onClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-lg w-full p-6 space-y-4 z-10 animate-in zoom-in-95 max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="relative bg-surface rounded-3xl shadow-2xl border border-line/80 max-w-lg w-full p-6 space-y-4 z-10 animate-in zoom-in-95 max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="flex items-start justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#1456f0] shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-brand-fg shrink-0">
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h2 className="text-lg font-bold text-fg leading-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {title}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+              <p className="text-xs text-fg-muted mt-0.5">{subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -308,7 +308,7 @@ ${row
         <div className="space-y-4 overflow-y-auto pr-1 flex-1">
           {/* Format Selection Cards */}
           <div>
-            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-2">
+            <label className="text-[11px] font-bold text-fg-tertiary uppercase tracking-wider block mb-2">
               Export Format
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -317,22 +317,22 @@ ${row
                 onClick={() => setExportFormat("xlsx")}
                 className={`p-3.5 rounded-2xl cursor-pointer transition-all border ${
                   exportFormat === "xlsx"
-                    ? "border-blue-500 bg-blue-50/30 shadow-xs ring-1 ring-blue-500"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                    ? "border-primary-500 bg-primary-50/30 shadow-xs ring-1 ring-primary-500"
+                    : "border-line bg-surface hover:border-line-strong hover:bg-surface-subtle/50"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900">Excel (.xlsx)</span>
+                    <FileSpreadsheet className="w-4 h-4 text-success-fg-600 shrink-0" />
+                    <span className="font-bold text-xs text-fg">Excel (.xlsx)</span>
                   </div>
                   {exportFormat === "xlsx" && (
-                    <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                    <div className="w-4 h-4 rounded-full bg-primary-600 text-fg-on-emphasis flex items-center justify-center">
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-fg-muted leading-relaxed">
                   Formatted spreadsheet with styled headers and native tables.
                 </p>
               </div>
@@ -342,22 +342,22 @@ ${row
                 onClick={() => setExportFormat("csv")}
                 className={`p-3.5 rounded-2xl cursor-pointer transition-all border ${
                   exportFormat === "csv"
-                    ? "border-blue-500 bg-blue-50/30 shadow-xs ring-1 ring-blue-500"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                    ? "border-primary-500 bg-primary-50/30 shadow-xs ring-1 ring-primary-500"
+                    : "border-line bg-surface hover:border-line-strong hover:bg-surface-subtle/50"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span className="font-bold text-xs text-slate-900">CSV (.csv)</span>
+                    <FileText className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                    <span className="font-bold text-xs text-fg">CSV (.csv)</span>
                   </div>
                   {exportFormat === "csv" && (
-                    <div className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center">
+                    <div className="w-4 h-4 rounded-full bg-primary-600 text-fg-on-emphasis flex items-center justify-center">
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-fg-muted leading-relaxed">
                   Universal text file with UTF-8 encoding for maximum compatibility.
                 </p>
               </div>
@@ -367,27 +367,27 @@ ${row
           {/* Date Inputs Row (From Date & Export Till Date) */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <label className="text-[11px] font-semibold text-fg-tertiary block mb-1">
                 From Date (Optional)
               </label>
               <input
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs"
+                className="w-full text-xs bg-surface border border-line rounded-xl px-3 py-2 text-fg-soft focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all shadow-2xs"
                 style={{ height: "38px" }}
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-blue-700 block mb-1">
+              <label className="text-[11px] font-bold text-primary-fg-700 block mb-1">
                 Export Till Date
               </label>
               <input
                 type="date"
                 value={tillDate}
                 onChange={(e) => setTillDate(e.target.value)}
-                className="w-full text-xs bg-white border-2 border-blue-400 rounded-xl px-3 py-2 text-slate-900 font-semibold focus:outline-hidden focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all shadow-2xs"
+                className="w-full text-xs bg-surface border-2 border-primary-400 rounded-xl px-3 py-2 text-fg font-semibold focus:outline-hidden focus:border-primary-600 focus:ring-1 focus:ring-primary-600 transition-all shadow-2xs"
                 style={{ height: "38px" }}
               />
             </div>
@@ -395,13 +395,13 @@ ${row
 
           {/* Clean Export Data Fields Dropdown */}
           <div className="space-y-2">
-            <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
+            <label className="text-[11px] font-bold text-fg-tertiary uppercase tracking-wider block">
               Export Data Fields
             </label>
             <select
               value={fieldsMode}
               onChange={(e) => setFieldsMode(e.target.value as "all" | "selected")}
-              className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs cursor-pointer"
+              className="w-full text-xs bg-surface border border-line rounded-xl px-3 py-2 text-fg-soft font-medium focus:outline-hidden focus:border-primary-500 focus:ring-1 focus:ring-primary-500 transition-all shadow-2xs cursor-pointer"
               style={{ height: "38px" }}
             >
               <option value="all">All Fields ({allFields.length})</option>
@@ -412,24 +412,24 @@ ${row
 
             {/* When specific fields selected, clean compact picker */}
             {fieldsMode === "selected" && (
-              <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 animate-in fade-in">
-                <div className="flex items-center justify-between pb-1 border-b border-slate-200 text-xs">
-                  <span className="text-slate-500 font-medium text-[11px]">
+              <div className="p-3 bg-surface-subtle border border-line rounded-2xl space-y-2 animate-in fade-in">
+                <div className="flex items-center justify-between pb-1 border-b border-line text-xs">
+                  <span className="text-fg-muted font-medium text-[11px]">
                     {selectedFieldKeys.length} of {allFields.length} selected
                   </span>
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       type="button"
                       onClick={() => setSelectedFieldKeys(allFields.map((f) => f.key))}
-                      className="text-blue-600 hover:underline font-semibold text-[11px] cursor-pointer"
+                      className="text-primary-fg-600 hover:underline font-semibold text-[11px] cursor-pointer"
                     >
                       Select All
                     </button>
-                    <span className="text-slate-300">|</span>
+                    <span className="text-fg-faint">|</span>
                     <button
                       type="button"
                       onClick={() => setSelectedFieldKeys([])}
-                      className="text-blue-600 hover:underline font-semibold text-[11px] cursor-pointer"
+                      className="text-primary-fg-600 hover:underline font-semibold text-[11px] cursor-pointer"
                     >
                       Clear
                     </button>
@@ -442,7 +442,7 @@ ${row
                     placeholder="Search field names..."
                     value={fieldSearchQuery}
                     onChange={(e) => setFieldSearchQuery(e.target.value)}
-                    className="w-full text-xs px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-hidden focus:border-blue-400"
+                    className="w-full text-xs px-2.5 py-1 bg-surface border border-line rounded-lg text-fg-secondary focus:outline-hidden focus:border-primary-400"
                   />
                 )}
 
@@ -453,7 +453,7 @@ ${row
                       <label
                         key={field.key}
                         className={`flex items-center gap-2 p-1.5 rounded-lg cursor-pointer transition-colors ${
-                          isChecked ? "bg-white border border-blue-200/60 shadow-2xs" : "hover:bg-white"
+                          isChecked ? "bg-surface border border-primary-200/60 shadow-2xs" : "hover:bg-surface"
                         }`}
                       >
                         <input
@@ -466,9 +466,9 @@ ${row
                               setSelectedFieldKeys(selectedFieldKeys.filter((k) => k !== field.key));
                             }
                           }}
-                          className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                          className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500"
                         />
-                        <span className="text-slate-700 font-medium text-[11px] truncate">{field.label}</span>
+                        <span className="text-fg-secondary font-medium text-[11px] truncate">{field.label}</span>
                       </label>
                     );
                   })}
@@ -479,7 +479,7 @@ ${row
         </div>
 
         {/* Clean Footer Actions */}
-        <div className="shrink-0 flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+        <div className="shrink-0 flex items-center justify-end gap-2.5 pt-2 border-t border-line-subtle">
           <Button
             variant="outline"
             onClick={onClose}
@@ -491,7 +491,7 @@ ${row
             type="button"
             onClick={handleExport}
             disabled={filteredData.length === 0}
-            className="bg-[#1E293B] hover:bg-slate-950 text-white px-5 py-2 rounded-xl font-semibold text-xs transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-emphasis-soft-alt3 hover:bg-emphasis-deep text-fg-on-emphasis px-5 py-2 rounded-xl font-semibold text-xs transition-all shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             <Download className="w-3.5 h-3.5" />

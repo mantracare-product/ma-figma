@@ -116,15 +116,15 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
   const getNotificationIcon = (type: NotificationType) => {
     switch (type) {
       case "task":
-        return <CheckSquare className="w-4 h-4 text-blue-600" />;
+        return <CheckSquare className="w-4 h-4 text-primary-fg-600" />;
       case "chat":
-        return <MessageCircle className="w-4 h-4 text-emerald-600" />;
+        return <MessageCircle className="w-4 h-4 text-success-fg-600" />;
       case "billing":
-        return <Receipt className="w-4 h-4 text-amber-600" />;
+        return <Receipt className="w-4 h-4 text-warning-fg-600" />;
       case "reminder":
-        return <BellRing className="w-4 h-4 text-amber-600" />;
+        return <BellRing className="w-4 h-4 text-warning-fg-600" />;
       default:
-        return <Bell className="w-4 h-4 text-slate-600" />;
+        return <Bell className="w-4 h-4 text-fg-tertiary" />;
     }
   };
 
@@ -159,20 +159,20 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
       ref={popupRef}
       role="dialog"
       aria-label="Notifications"
-      className="absolute right-0 top-full mt-2 w-[380px] max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-2xl border border-gray-200/90 z-[1000] overflow-hidden flex flex-col text-left animate-in fade-in zoom-in-95 duration-150 select-none"
+      className="absolute right-0 top-full mt-2 w-[380px] max-w-[calc(100vw-24px)] bg-surface rounded-2xl shadow-2xl border border-line-alt/90 z-[1000] overflow-hidden flex flex-col text-left animate-in fade-in zoom-in-95 duration-150 select-none"
       style={{ fontFamily: "DM Sans, sans-serif" }}
     >
       {/* ── Header ── */}
-      <div className="p-3.5 px-4 border-b border-gray-100 flex items-center justify-between bg-white">
+      <div className="p-3.5 px-4 border-b border-line-subtle-alt flex items-center justify-between bg-surface">
         <div className="flex items-center gap-2">
           <h3
-            className="text-sm font-bold text-slate-900 tracking-tight"
+            className="text-sm font-bold text-fg tracking-tight"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             Notifications
           </h3>
           {unreadCount > 0 && (
-            <span className="min-w-[18px] h-4 px-1.5 rounded-full bg-[#1456f0] text-white text-[10px] font-mono tabular-nums font-bold flex items-center justify-center">
+            <span className="min-w-[18px] h-4 px-1.5 rounded-full bg-brand text-fg-on-emphasis text-[10px] font-mono tabular-nums font-bold flex items-center justify-center">
               {unreadCount}
             </span>
           )}
@@ -184,9 +184,9 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="text-[11px] text-slate-500 hover:text-slate-800 hover:underline cursor-pointer flex items-center gap-1 font-semibold px-1.5 py-1"
+                className="text-[11px] text-fg-muted hover:text-fg-soft hover:underline cursor-pointer flex items-center gap-1 font-semibold px-1.5 py-1"
               >
-                <Check className="w-3.5 h-3.5 text-slate-400" />
+                <Check className="w-3.5 h-3.5 text-fg-subtle" />
                 <span>Mark read</span>
               </button>
             </Tooltip>
@@ -197,7 +197,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
               <button
                 type="button"
                 onClick={clearAll}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-lg transition-colors cursor-pointer"
                 aria-label="Clear all notifications"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer ml-0.5"
+            className="p-1.5 text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted rounded-lg transition-colors cursor-pointer ml-0.5"
             aria-label="Close"
           >
             <X className="w-3.5 h-3.5" />
@@ -217,14 +217,14 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
       </div>
 
       {/* ── Subheader Filter Tabs: All / Unread / Reminders ── */}
-      <div className="p-2 px-3 bg-slate-50/70 border-b border-gray-100 flex items-center gap-1.5">
+      <div className="p-2 px-3 bg-surface-subtle/70 border-b border-line-subtle-alt flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => setFilter("all")}
           className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
             filter === "all"
-              ? "bg-[#1E293B] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-200/60"
+              ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-2xs"
+              : "text-fg-tertiary hover:bg-surface-strong/60"
           }`}
         >
           All
@@ -234,15 +234,15 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
           onClick={() => setFilter("unread")}
           className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
             filter === "unread"
-              ? "bg-[#1E293B] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-200/60"
+              ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-2xs"
+              : "text-fg-tertiary hover:bg-surface-strong/60"
           }`}
         >
           <span>Unread</span>
           {unreadCount > 0 && (
             <span
               className={`text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full ${
-                filter === "unread" ? "bg-white/20 text-white" : "bg-slate-200 text-slate-700"
+                filter === "unread" ? "bg-fg-on-emphasis/20 text-fg-on-emphasis" : "bg-surface-strong text-fg-secondary"
               }`}
             >
               {unreadCount}
@@ -254,15 +254,15 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
           onClick={() => setFilter("reminders")}
           className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
             filter === "reminders"
-              ? "bg-[#1E293B] text-white shadow-2xs"
-              : "text-slate-600 hover:bg-slate-200/60"
+              ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-2xs"
+              : "text-fg-tertiary hover:bg-surface-strong/60"
           }`}
         >
           <span>Reminders</span>
           {pendingForMeCount > 0 && (
             <span
               className={`text-[10px] font-mono tabular-nums px-1.5 py-0.2 rounded-full ${
-                filter === "reminders" ? "bg-white/20 text-white" : "bg-amber-100 text-amber-800"
+                filter === "reminders" ? "bg-fg-on-emphasis/20 text-fg-on-emphasis" : "bg-warning-100 text-warning-fg-800"
               }`}
             >
               {pendingForMeCount}
@@ -272,15 +272,15 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
       </div>
 
       {/* ── Scrollable Notification / Reminders List ── */}
-      <div className="max-h-[380px] overflow-y-auto divide-y divide-gray-100">
+      <div className="max-h-[380px] overflow-y-auto divide-y divide-line-subtle-alt">
         {filter === "reminders" ? (
           relevantReminders.length === 0 ? (
             <div className="py-12 px-6 text-center space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 mx-auto flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-warning-50 text-warning-fg-500 mx-auto flex items-center justify-center">
                 <BellRing className="w-5 h-5" />
               </div>
-              <p className="text-xs font-medium text-slate-600">No reminders yet</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs font-medium text-fg-tertiary">No reminders yet</p>
+              <p className="text-[11px] text-fg-subtle">
                 Reminders assigned to you via @mention in client activity will appear here.
               </p>
             </div>
@@ -311,22 +311,22 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
               };
 
               return (
-                <div key={rem.id} className="p-3.5 px-4 space-y-2 bg-white hover:bg-slate-50/60 transition-colors">
+                <div key={rem.id} className="p-3.5 px-4 space-y-2 bg-surface hover:bg-surface-subtle/60 transition-colors">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {isForMe && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70">
+                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-primary-50 text-primary-fg-700 border border-primary-200/70">
                             For you
                           </span>
                         )}
                         <span
                           className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-full ${
                             isDone
-                              ? "bg-emerald-50 text-emerald-700"
+                              ? "bg-success-50 text-success-fg-700"
                               : overdue
-                              ? "bg-red-50 text-red-700"
-                              : "bg-amber-50 text-amber-800"
+                              ? "bg-danger-50 text-danger-fg-700"
+                              : "bg-warning-50 text-warning-fg-800"
                           }`}
                         >
                           {isDone ? "Done" : overdue ? "Overdue" : "Pending"}
@@ -338,7 +338,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                               onClose();
                               if (rem.clientId) navigate(`/clients/${rem.clientId}`);
                             }}
-                            className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-800 hover:text-[#1456f0] cursor-pointer truncate"
+                            className="inline-flex items-center gap-0.5 text-[11px] font-bold text-fg-soft hover:text-brand-fg cursor-pointer truncate"
                           >
                             <span>{rem.clientName}</span>
                             <ExternalLink className="w-2.5 h-2.5 shrink-0" />
@@ -346,8 +346,8 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                         )}
                       </div>
                       {dateDisplay && (
-                        <p className="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-slate-400" />
+                        <p className="text-[10px] text-fg-muted mt-1 flex items-center gap-1">
+                          <Calendar className="w-3 h-3 text-fg-subtle" />
                           <span>{dateDisplay}</span>
                           {rem.createdByName && <span>· by {rem.createdByName}</span>}
                         </p>
@@ -364,7 +364,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                             toast.success("Reminder marked as done");
                           }
                         }}
-                        className="px-2 py-1 rounded-lg text-[10px] font-semibold flex items-center gap-1 cursor-pointer shrink-0 transition-colors bg-[#1E293B] text-white hover:bg-black"
+                        className="px-2 py-1 rounded-lg text-[10px] font-semibold flex items-center gap-1 cursor-pointer shrink-0 transition-colors bg-emphasis-soft-alt3 text-fg-on-emphasis hover:bg-scrim"
                       >
                         <Check className="w-3 h-3" />
                         <span>Mark Done</span>
@@ -372,17 +372,17 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                     )}
                   </div>
 
-                  <p className={`text-xs leading-snug ${isDone ? "line-through text-slate-400" : "text-slate-800"}`}>
+                  <p className={`text-xs leading-snug ${isDone ? "line-through text-fg-subtle" : "text-fg-soft"}`}>
                     {renderTextWithMentions(rem.reminderNote, rem.assignedMembers, teamMembers)}
                   </p>
 
                   {comments.length > 0 && (
-                    <div className="space-y-1 pl-2 border-l-2 border-slate-200">
+                    <div className="space-y-1 pl-2 border-l-2 border-line">
                       {comments.slice(-2).map((c) => (
-                        <div key={c.id} className="text-[11px] text-slate-600">
-                          <span className="font-semibold text-slate-800">{c.authorName}: </span>
+                        <div key={c.id} className="text-[11px] text-fg-tertiary">
+                          <span className="font-semibold text-fg-soft">{c.authorName}: </span>
                           <span>{renderTextWithMentions(c.text, c.mentions || rem.assignedMembers, teamMembers)}</span>
-                          <span className="text-[9px] text-slate-400 ml-1">({formatTimestamp(c.createdAt)})</span>
+                          <span className="text-[9px] text-fg-subtle ml-1">({formatTimestamp(c.createdAt)})</span>
                         </div>
                       ))}
                     </div>
@@ -412,7 +412,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                     <button
                       type="button"
                       onClick={submitDrawerComment}
-                      className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-100 text-slate-700 cursor-pointer shrink-0"
+                      className="p-1.5 rounded-lg border border-line-alt bg-surface hover:bg-surface-muted-alt text-fg-secondary cursor-pointer shrink-0"
                       title="Post comment"
                       aria-label="Post comment"
                     >
@@ -425,11 +425,11 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
           )
         ) : filtered.length === 0 ? (
           <div className="py-12 px-6 text-center space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
-              <Bell className="w-5 h-5 text-slate-400" />
+            <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-subtle mx-auto flex items-center justify-center">
+              <Bell className="w-5 h-5 text-fg-subtle" />
             </div>
-            <p className="text-xs font-medium text-slate-600">No notifications</p>
-            <p className="text-[11px] text-slate-400">You're completely caught up with all updates.</p>
+            <p className="text-xs font-medium text-fg-tertiary">No notifications</p>
+            <p className="text-[11px] text-fg-subtle">You're completely caught up with all updates.</p>
           </div>
         ) : (
           filtered.map((item) => {
@@ -447,24 +447,24 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                 key={item.id}
                 onClick={() => handleNotificationClick(item)}
                 className={`p-3.5 px-4 flex items-start gap-3 transition-colors cursor-pointer ${
-                  item.read ? "bg-white hover:bg-slate-50" : "bg-blue-50/30 hover:bg-blue-50/60"
+                  item.read ? "bg-surface hover:bg-surface-subtle" : "bg-primary-50/30 hover:bg-primary-50/60"
                 }`}
               >
-                <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-8 h-8 rounded-lg bg-surface-muted border border-line/80 flex items-center justify-center shrink-0 mt-0.5">
                   {getNotificationIcon(item.type)}
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-0.5">
-                    <h4 className="text-xs font-bold text-slate-900 truncate">{displayTitle}</h4>
+                    <h4 className="text-xs font-bold text-fg truncate">{displayTitle}</h4>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] font-mono tabular-nums text-slate-400">
+                      <span className="text-[10px] font-mono tabular-nums text-fg-subtle">
                         {item.timestamp}
                       </span>
-                      {!item.read && <span className="w-1.5 h-1.5 rounded-full bg-[#1456f0]" />}
+                      {!item.read && <span className="w-1.5 h-1.5 rounded-full bg-brand" />}
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 leading-snug line-clamp-2">{displayMessage}</p>
+                  <p className="text-xs text-fg-tertiary leading-snug line-clamp-2">{displayMessage}</p>
                 </div>
               </div>
             );
@@ -474,23 +474,23 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
 
       {/* ── Footer Strip ── */}
       {!isFooterDismissed && (
-        <div className="bg-slate-50 border-t border-gray-100 p-2.5 px-3.5 flex flex-col gap-1.5">
+        <div className="bg-surface-subtle border-t border-line-subtle-alt p-2.5 px-3.5 flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-600 font-medium truncate">
+            <span className="text-[11px] text-fg-tertiary font-medium truncate">
               Get alerts while MantraAssist is open in the background
             </span>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowHowInfo((prev) => !prev)}
-                className="text-[11px] font-bold text-[#1456f0] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-brand-fg hover:underline cursor-pointer"
               >
                 How?
               </button>
               <button
                 type="button"
                 onClick={handleDismissFooter}
-                className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                className="text-[11px] font-semibold text-fg-muted hover:text-fg-soft cursor-pointer"
               >
                 Got it
               </button>
@@ -498,8 +498,8 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
           </div>
 
           {showHowInfo && (
-            <div className="p-2 bg-white rounded-lg border border-slate-200/80 text-[11px] text-slate-600 animate-in fade-in duration-100 flex items-start gap-1.5">
-              <Info className="w-3.5 h-3.5 text-[#1456f0] shrink-0 mt-0.5" />
+            <div className="p-2 bg-surface rounded-lg border border-line/80 text-[11px] text-fg-tertiary animate-in fade-in duration-100 flex items-start gap-1.5">
+              <Info className="w-3.5 h-3.5 text-brand-fg shrink-0 mt-0.5" />
               <span>
                 Enable native desktop notifications in{" "}
                 <strong
@@ -507,7 +507,7 @@ export default function NotificationDrawer({ isOpen, onClose, anchorRef }: Notif
                     onClose();
                     navigate("/settings/notifications");
                   }}
-                  className="text-[#1456f0] underline cursor-pointer"
+                  className="text-brand-fg underline cursor-pointer"
                 >
                   Settings → Notifications
                 </strong>{" "}

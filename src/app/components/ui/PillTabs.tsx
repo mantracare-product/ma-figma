@@ -33,7 +33,7 @@ export const PillTabs: React.FC<PillTabsProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-1 p-1 bg-white/70 backdrop-blur-md border border-slate-200/80 rounded-full shadow-2xs ${className}`}
+      className={`inline-flex items-center gap-1 p-1 bg-surface/70 backdrop-blur-md border border-line/80 rounded-full shadow-2xs ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
@@ -46,14 +46,14 @@ export const PillTabs: React.FC<PillTabsProps> = ({
               sizeClasses[size]
             } ${
               isActive
-                ? "text-white font-semibold"
-                : "text-[#45515e] hover:text-[#222222]"
+                ? "text-fg-on-emphasis font-semibold"
+                : "text-fg-body hover:text-fg-display"
             }`}
           >
             {isActive && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-0 bg-gradient-to-r from-[#181e25] to-[#2c3e50] rounded-full -z-10 shadow-sm"
+                className="absolute inset-0 bg-gradient-to-r from-brand-navy to-brand-navy-2 rounded-full -z-10 shadow-sm"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
@@ -63,8 +63,8 @@ export const PillTabs: React.FC<PillTabsProps> = ({
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
                   isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
+                    ? "bg-fg-on-emphasis/20 text-fg-on-emphasis"
+                    : "bg-surface-muted text-fg-tertiary"
                 }`}
               >
                 {tab.count}

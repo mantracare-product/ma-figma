@@ -24,13 +24,13 @@ export default function TopBarNotificationBell() {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           className={`relative w-9 h-9 rounded-[8px] transition-colors cursor-pointer flex items-center justify-center shrink-0 ${
-            isOpen ? "bg-slate-100 text-slate-900" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+            isOpen ? "bg-surface-muted text-fg" : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
           }`}
           aria-label="Open notifications"
         >
           <Bell className="w-[22px] h-[22px]" strokeWidth={1.85} />
           {unreadCount > 0 && (
-            <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#1E293B] text-white text-[9px] font-mono tabular-nums font-bold flex items-center justify-center ring-2 ring-white leading-none">
+            <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-emphasis-soft-alt3 text-fg-on-emphasis text-[9px] font-mono tabular-nums font-bold flex items-center justify-center ring-2 ring-line-surface leading-none">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           )}
