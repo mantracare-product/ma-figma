@@ -31,8 +31,8 @@ const dark: ModeSpec = {
 
 const light: ModeSpec = {
   neutrals: {
-    canvas: "#f4f4f5", surface: "#ffffff", "surface-subtle": "#fafafa", "surface-muted": "#ededf0", "surface-strong": "#e4e4e7", "surface-stronger": "#d4d4d8",
-    "line-subtle": "#ececef", line: "#e2e2e6", "line-strong": "#c6c6cd",
+    canvas: "#e9eef6", surface: "#ffffff", "surface-subtle": "#f6f8fc", "surface-muted": "#e6eaf2", "surface-strong": "#dbe1ec", "surface-stronger": "#cbd3e1",
+    "line-subtle": "#e3e8f0", line: "#d6dce7", "line-strong": "#bcc4d3",
     fg: "#0a0a0a", "fg-secondary": "#262626", "fg-muted": "#52525b", "fg-subtle": "#62626b", "fg-faint": "#8e8e96",
     emphasis: "#171717", "brand-navy": "#171717", "brand-navy-2": "#2b2b2b",
   },
@@ -41,10 +41,10 @@ const light: ModeSpec = {
   chart: ["#171717", "#059669", "#52525b", "#8e8e96", "#b4b4bb", "#333338", "#d4d4d8", "#6f6f78"],
   overrides: {
     "sidebar-item-active-bg": "rgb(10 10 10 / 0.07)", "sidebar-item-active-fg": "#0a0a0a",
-    "glass-bg": "rgb(255 255 255 / 0.65)", "glass-bg-strong": "rgb(255 255 255 / 0.94)", "glass-border": "rgb(0 0 0 / 0.06)",
+    "glass-bg": "rgb(255 255 255 / 0.55)", "glass-bg-strong": "rgb(255 255 255 / 0.94)", "glass-border": "rgb(0 0 0 / 0.06)",
     "glass-border-highlight": "rgb(255 255 255 / 0.9)", "glass-inset-highlight": "rgb(255 255 255 / 0.7)",
     "glass-blur": "18px", "glass-saturate": "140%", "glass-noise-opacity": "0.02", "glass-shadow": "0 8px 30px rgb(0 0 0 / 0.06)",
-    "glass-ambient-1": "rgb(255 255 255 / 0.9)", "glass-ambient-2": "rgb(82 82 91 / 0.07)",
+    "glass-ambient-1": "rgb(255 255 255 / 0.95)", "glass-ambient-2": "rgb(96 130 190 / 0.24)",
   },
 };
 

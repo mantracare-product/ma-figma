@@ -1,20 +1,21 @@
 import type { PresetDefinition } from "../tokens";
 
-/** Midnight: true dark (black canvas, OLED-friendly) with an electric blue accent and high contrast. */
+/** Midnight: deep navy surfaces with a cyan accent. Dark only. */
 export const midnight: PresetDefinition = {
   id: "midnight",
   name: "Midnight",
-  description: "True black, high contrast and an electric blue accent. Dark only.",
+  description: "Deep navy surfaces with a bright cyan accent. Dark only.",
+  solidPrimary: true,
   modes: {
     dark: {
       neutrals: {
-        canvas: "#000000", surface: "#0b0d12", "surface-subtle": "#06070a", "surface-muted": "#13161d", "surface-strong": "#1c2029", "surface-stronger": "#272c37",
-        "line-subtle": "#171b22", line: "#242a35", "line-strong": "#343b49",
-        fg: "#f3f6fb", "fg-secondary": "#d3dae5", "fg-muted": "#a7b1c0", "fg-subtle": "#8f9aab", "fg-faint": "#687284",
-        emphasis: "#1b2030", "brand-navy": "#18203a", "brand-navy-2": "#1f2a4a",
+        canvas: "#0b1220", surface: "#121c30", "surface-subtle": "#0e1728", "surface-muted": "#18243b", "surface-strong": "#22304c", "surface-stronger": "#2d3d5e",
+        "line-subtle": "#1a2740", line: "#263553", "line-strong": "#35476b",
+        fg: "#eef4ff", "fg-secondary": "#ccd8ee", "fg-muted": "#9fb0cf", "fg-subtle": "#8b9cbc", "fg-faint": "#657595",
+        emphasis: "#1d2b48", "brand-navy": "#17284a", "brand-navy-2": "#1f335c",
       },
-      seeds: { primary: "#2f7dff", secondary: "#8b6cff", success: "#2ed47a", warning: "#ffb020", danger: "#ff5a5f", info: "#35b8ff" },
-      chroma: 1, tableHeader: "quiet", navActive: "tint",
+      seeds: { primary: "#22d3ee", secondary: "#2dd4bf", success: "#2ed47a", warning: "#ffb020", danger: "#ff6b70", info: "#60a5fa" },
+      chroma: 0.9, tableHeader: "quiet", navActive: "tint",
     },
   },
 };

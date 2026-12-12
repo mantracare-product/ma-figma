@@ -22,7 +22,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] 
 export const BATCHES = {
   shell: [
     "src/app/components/layout/", "src/app/components/ui/", "src/app/components/common/", "src/app/components/shared/",
-    "src/app/components/ErrorBoundary.tsx", "src/app/components/StageProgressBar.tsx", "src/app/components/ThemeSwitcher.tsx",
+    "src/app/components/ErrorBoundary.tsx", "src/app/components/StageProgressBar.tsx",
     "src/app/components/fields/", "src/app/components/forms/", "src/app/components/help/", "src/app/components/activity/",
     "src/app/components/auth/", "src/app/components/figma/", "src/app/App.tsx", "src/app/routes.tsx",
   ],
