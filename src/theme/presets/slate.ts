@@ -13,7 +13,7 @@ export const slate: PresetDefinition = {
         fg: "#1d2329", "fg-secondary": "#383f47", "fg-muted": "#57606a", "fg-subtle": "#646d77", "fg-faint": "#8c959f",
         emphasis: "#24292f", "brand-navy": "#24292f", "brand-navy-2": "#32383f",
       },
-      seeds: { primary: "#0b64cf", secondary: "#7445d1", success: "#1a7f37", warning: "#9a6700", danger: "#cf222e", info: "#0969a8" },
+      seeds: { primary: "#0b64cf", secondary: "#7445d1", success: "#1a7f37", warning: "#9a6700", danger: "#cf222e", info: "#07608f" },
       tableHeader: "quiet", navActive: "tint",
     },
     dark: {

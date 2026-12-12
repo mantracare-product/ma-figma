@@ -13,7 +13,9 @@
     "test:webhook": "node utility/test-whatsapp-webhook.js",
     "theme:build": "vite-node scripts/theme/build-css.ts",
     "theme:tokenize": "node scripts/theme/tokenize.mjs",
-    "theme:audit": "node scripts/theme/audit-colors.mjs"
+    "theme:audit": "node scripts/theme/audit-colors.mjs",
+    "check:colors": "node scripts/theme/check-hardcoded-colors.mjs",
+    "check:theme": "vite-node scripts/theme/build-css.ts -- --check && vite-node scripts/theme/validate-contrast.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
