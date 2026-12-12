@@ -968,15 +968,15 @@ export default function AdminFeatureUpgrades() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-800">
-                Header Image URL <span className="text-[11px] font-normal text-slate-400">(optional, shown in a circle)</span>
+              <label className="block text-xs font-semibold text-fg-soft">
+                Header Image URL <span className="text-[11px] font-normal text-fg-subtle">(optional, shown in a circle)</span>
               </label>
               <input
                 type="url"
                 value={headerImageUrl}
                 onChange={(e) => setHeaderImageUrl(e.target.value)}
                 placeholder="https://example.com/logo.png"
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
               />
             </div>
 

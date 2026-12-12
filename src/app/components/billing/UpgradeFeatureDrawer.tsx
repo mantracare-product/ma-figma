@@ -230,16 +230,16 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
       footer={footer}
     >
       {previewMode && onPreviewModeChange && (
-        <div className="flex items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-xl px-3.5 py-2 shadow-2xs">
-          <span className="text-[11px] font-semibold text-[#475569]">Preview mode</span>
-          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200/80">
+        <div className="flex items-center justify-between gap-2 bg-surface border border-line rounded-xl px-3.5 py-2 shadow-2xs">
+          <span className="text-[11px] font-semibold text-fg-tertiary-alt2">Preview mode</span>
+          <div className="inline-flex items-center p-0.5 bg-surface-muted rounded-lg border border-line/80">
             <button
               type="button"
               onClick={() => onPreviewModeChange("normal")}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                 previewMode === "normal"
-                  ? "bg-white text-[#1E293B] shadow-2xs"
-                  : "text-[#64748b] hover:text-[#1E293B]"
+                  ? "bg-surface text-fg-soft-alt shadow-2xs"
+                  : "text-fg-muted-alt2 hover:text-fg-soft-alt"
               }`}
             >
               Normal
@@ -249,8 +249,8 @@ export const UpgradeFeatureDrawer: React.FC<UpgradeFeatureDrawerProps> = ({
               onClick={() => onPreviewModeChange("upgrade")}
               className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                 previewMode === "upgrade"
-                  ? "bg-white text-[#1E293B] shadow-2xs"
-                  : "text-[#64748b] hover:text-[#1E293B]"
+                  ? "bg-surface text-fg-soft-alt shadow-2xs"
+                  : "text-fg-muted-alt2 hover:text-fg-soft-alt"
               }`}
             >
               Plan upgrade mode

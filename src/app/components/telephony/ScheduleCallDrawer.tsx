@@ -179,7 +179,7 @@ export default function ScheduleCallDrawer({
               type="button"
               onClick={onSave}
               disabled={isSaving || !values.client || !values.selectedDate}
-              className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="px-6 py-2.5 rounded-xl text-sm font-semibold text-fg-on-emphasis transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               style={{
                 background: "linear-gradient(135deg,#1A1A2E 0%,#16213E 100%)",
                 fontFamily: "Outfit, sans-serif",
