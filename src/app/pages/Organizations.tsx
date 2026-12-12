@@ -308,15 +308,15 @@ function DrawerFieldLabel({
   return (
     <div className="flex items-center gap-1.5 mb-1.5">
       <label
-        className="block text-xs font-semibold text-slate-800"
+        className="block text-xs font-semibold text-fg-soft"
         style={{ fontFamily: "Inter, sans-serif" }}
       >
         {label}
-        {required && <span className="text-slate-400 font-normal ml-0.5">*</span>}
+        {required && <span className="text-fg-subtle font-normal ml-0.5">*</span>}
       </label>
       {tooltip && (
         <Tooltip content={tooltip} position="top">
-          <span className="text-slate-400 hover:text-slate-600 transition-colors p-0.5 cursor-help inline-flex items-center">
+          <span className="text-fg-subtle hover:text-fg-tertiary transition-colors p-0.5 cursor-help inline-flex items-center">
             <Info className="w-3.5 h-3.5" />
           </span>
         </Tooltip>
@@ -946,14 +946,14 @@ export default function Organizations() {
         toast.success(
           <div className="space-y-1">
             <div className="font-semibold text-sm">Invite sent to {newOrg.email}!</div>
-            <div className="text-xs text-gray-500 truncate max-w-xs">{inviteUrl}</div>
+            <div className="text-xs text-fg-muted-alt truncate max-w-xs">{inviteUrl}</div>
             <button
               type="button"
               onClick={() => {
                 navigator.clipboard.writeText(inviteUrl);
                 toast.info("Invite link copied to clipboard ✓");
               }}
-              className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 bg-gray-900 text-white rounded text-xs font-semibold hover:bg-black cursor-pointer"
+              className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 bg-emphasis-alt text-fg-on-emphasis rounded text-xs font-semibold hover:bg-scrim cursor-pointer"
             >
               <Copy className="w-3 h-3" />
               <span>Copy Link</span>
@@ -1003,7 +1003,7 @@ export default function Organizations() {
       id: "actions",
       header: (
         <span title="Actions" className="inline-flex items-center justify-center">
-          <Settings className="w-4 h-4 text-white" />
+          <Settings className="w-4 h-4 text-fg-on-emphasis" />
         </span>
       ),
       width: "56px",
@@ -1035,8 +1035,8 @@ export default function Organizations() {
               }}
               className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
                 isOpen
-                  ? "bg-slate-200 text-slate-800"
-                  : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  ? "bg-surface-strong text-fg-soft"
+                  : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted"
               }`}
               title="Actions"
               aria-label="Actions"
@@ -1055,7 +1055,7 @@ export default function Organizations() {
       width: "105px",
       minWidth: "95px",
       render: (org) => (
-        <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
+        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
           {org.orgCode}
         </span>
       ),
@@ -1067,7 +1067,7 @@ export default function Organizations() {
       header: "Name",
       render: (org) => (
         <span
-          className="font-semibold text-gray-900 text-xs sm:text-[13px] truncate block"
+          className="font-semibold text-fg-alt text-xs sm:text-[13px] truncate block"
           title={org.name}
         >
           {org.name}
@@ -1080,7 +1080,7 @@ export default function Organizations() {
       id: "email",
       header: "Email",
       render: (org) => (
-        <span className="text-xs text-gray-700 truncate block" title={org.email}>
+        <span className="text-xs text-fg-secondary-alt truncate block" title={org.email}>
           {org.email || "—"}
         </span>
       ),
@@ -1093,7 +1093,7 @@ export default function Organizations() {
       render: (org) => {
         const specificIndustry = org.specialty || org.serviceCategory || org.industry;
         return (
-          <span className="text-xs font-medium text-gray-800 truncate block" title={specificIndustry}>
+          <span className="text-xs font-medium text-fg-soft-alt2 truncate block" title={specificIndustry}>
             {specificIndustry}
           </span>
         );
@@ -1108,7 +1108,7 @@ export default function Organizations() {
       render: (org) => {
         const prov = org.aiProvider || "LiveKit";
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80 whitespace-nowrap">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-fg-secondary border border-line/80 whitespace-nowrap">
             {prov}
           </span>
         );
@@ -1124,15 +1124,15 @@ export default function Organizations() {
         const ids = org.responsibleMemberIds || [];
         const assigned = adminTeamMembers.filter((m) => ids.includes(m.id));
         if (assigned.length === 0) {
-          return <span className="text-xs text-slate-400">Unassigned</span>;
+          return <span className="text-xs text-fg-subtle">Unassigned</span>;
         }
         const primary = assigned[0];
         const extra = assigned.length - 1;
         return (
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs font-medium text-slate-800 truncate">{primary.name}</span>
+            <span className="text-xs font-medium text-fg-soft truncate">{primary.name}</span>
             {extra > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold shrink-0 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full bg-surface-muted text-fg-tertiary text-[10px] font-semibold shrink-0 tabular-nums">
                 +{extra}
               </span>
             )}
@@ -1147,7 +1147,7 @@ export default function Organizations() {
       header: "Created",
       width: "110px",
       render: (org) => (
-        <span className="text-xs font-medium text-gray-600 truncate whitespace-nowrap block">
+        <span className="text-xs font-medium text-fg-tertiary-alt truncate whitespace-nowrap block">
           {org.createdDate || "Recently"}
         </span>
       ),
@@ -1160,10 +1160,10 @@ export default function Organizations() {
       width: "115px",
       render: (org) => {
         const badgeStyles: Record<OrganizationStatus, string> = {
-          "Invite sent": "bg-amber-50 text-amber-700 border-amber-200/80",
-          "Onboarding": "bg-blue-50 text-blue-700 border-blue-200/80",
-          "Active": "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-          "Suspended": "bg-rose-50 text-rose-700 border-rose-200/80",
+          "Invite sent": "bg-warning-50 text-warning-fg-700 border-warning-200/80",
+          "Onboarding": "bg-primary-50 text-primary-fg-700 border-primary-200/80",
+          "Active": "bg-success-50 text-success-fg-700 border-success-200/80",
+          "Suspended": "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200/80",
         };
         const badgeStyle = badgeStyles[org.status] || badgeStyles["Active"];
         return (
@@ -1202,7 +1202,7 @@ export default function Organizations() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7 animate-in fade-in duration-200">
         {/* Page Heading & Actions in Topbar (G1, G2) */}
         <PageHeader
@@ -1229,13 +1229,13 @@ export default function Organizations() {
                 <select
                   value={filterAiProvider}
                   onChange={(e) => setFilterAiProvider(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
                 >
                   <option value="all">All AI Providers</option>
                   <option value="LiveKit">LiveKit</option>
                   <option value="Dograh">Dograh</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -1273,15 +1273,15 @@ export default function Organizations() {
               zIndex: 9999,
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-48 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 animate-in fade-in zoom-in-95 duration-100"
+            className="w-48 bg-surface rounded-xl shadow-xl border border-line py-1.5 animate-in fade-in zoom-in-95 duration-100"
           >
             {/* 1. Assign plan */}
             <button
               type="button"
               onClick={() => handleOpenAssignPlan(activeActionMenu.org)}
-              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
             >
-              <CreditCard className="w-4 h-4 text-blue-600 shrink-0" />
+              <CreditCard className="w-4 h-4 text-primary-fg-600 shrink-0" />
               <span>Assign plan</span>
             </button>
 
@@ -1289,9 +1289,9 @@ export default function Organizations() {
             <button
               type="button"
               onClick={() => handleOpenResponsibleDrawer(activeActionMenu.org)}
-              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
             >
-              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <UserCheck className="w-4 h-4 text-success-fg-600 shrink-0" />
               <span>Assign responsible</span>
             </button>
 
@@ -1300,9 +1300,9 @@ export default function Organizations() {
               <button
                 type="button"
                 onClick={() => handleOpenUpgradePlan(activeActionMenu.org)}
-                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-fg-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
               >
-                <TrendingUp className="w-4 h-4 text-indigo-600 shrink-0" />
+                <TrendingUp className="w-4 h-4 text-accent-indigo-fg-600 shrink-0" />
                 <span>Upgrade plan</span>
               </button>
             )}
@@ -1322,7 +1322,7 @@ export default function Organizations() {
                   });
                   setActiveActionMenu(null);
                 }}
-                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4 shrink-0" />
                 <span>Remove plan</span>
@@ -1341,7 +1341,7 @@ export default function Organizations() {
                   });
                   setActiveActionMenu(null);
                 }}
-                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-success-fg-600 hover:bg-success-50 transition-colors cursor-pointer"
               >
                 <Check className="w-4 h-4 shrink-0" />
                 <span>Reactivate organization</span>
@@ -1357,7 +1357,7 @@ export default function Organizations() {
                   });
                   setActiveActionMenu(null);
                 }}
-                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
               >
                 <Lock className="w-4 h-4 shrink-0" />
                 <span>Suspend organization</span>
@@ -1375,7 +1375,7 @@ export default function Organizations() {
                 });
                 setActiveActionMenu(null);
               }}
-              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+              className="w-full h-8.5 px-3 py-1.5 flex items-center gap-2.5 text-xs text-left font-medium text-accent-rose-fg-600 hover:bg-accent-rose-50 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4 shrink-0" />
               <span>Delete organization</span>
@@ -1388,13 +1388,13 @@ export default function Organizations() {
           PART 2: ADD ORGANIZATION DRAWER (4 STEPS, SUBTEXT REMOVED)
           ───────────────────────────────────────────────────────────── */}
       {isAddDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-gray-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
             {/* Drawer Header (Description removed) */}
-            <div className="p-5 border-b border-gray-200 shrink-0 bg-gray-50/70">
+            <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70">
               <div className="flex items-center justify-between mb-3">
                 <h2
-                  className="text-lg font-bold text-gray-900 tracking-tight"
+                  className="text-lg font-bold text-fg-alt tracking-tight"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Add Organization
@@ -1402,7 +1402,7 @@ export default function Organizations() {
                 <button
                   type="button"
                   onClick={handleAttemptCloseDrawer}
-                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
+                  className="p-1.5 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt rounded-lg transition-colors cursor-pointer"
                   title="Close drawer"
                 >
                   <X className="w-5 h-5" />
@@ -1421,10 +1421,10 @@ export default function Organizations() {
                     key={s.step}
                     className={`text-center py-1.5 px-1 rounded-lg text-xs font-semibold border transition-all ${
                       currentStep === s.step
-                        ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
+                        ? "bg-emphasis text-fg-on-emphasis border-emphasis shadow-2xs"
                         : currentStep > s.step
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : "bg-white text-gray-400 border-gray-200"
+                        ? "bg-success-50 text-success-fg-700 border-success-200"
+                        : "bg-surface text-fg-subtle-alt border-line-alt"
                     }`}
                   >
                     {s.label}
@@ -1439,8 +1439,8 @@ export default function Organizations() {
               {currentStep === 1 && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   {step1Error && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                    <div className="p-3 bg-accent-rose-50 border border-accent-rose-200 rounded-xl text-xs text-accent-rose-fg-700 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 text-accent-rose-fg-600" />
                       <span>{step1Error}</span>
                     </div>
                   )}
@@ -1460,7 +1460,7 @@ export default function Organizations() {
                         setStep1Error(null);
                       }}
                       placeholder="e.g. contact@eyemantra.com"
-                      className="w-full h-10 px-3.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                      className="w-full h-10 px-3.5 bg-surface border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                       autoFocus
                     />
                   </div>
@@ -1480,7 +1480,7 @@ export default function Organizations() {
                         setStep1Error(null);
                       }}
                       placeholder="e.g. https://www.eyemantra.com"
-                      className="w-full h-10 px-3.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-800"
+                      className="w-full h-10 px-3.5 bg-surface border border-line-alt rounded-xl text-sm text-fg-alt focus:outline-none focus:ring-2 focus:ring-emphasis/10 focus:border-emphasis-soft"
                     />
                   </div>
                 </div>
@@ -1496,22 +1496,22 @@ export default function Organizations() {
                         label="Fetched from"
                         websiteDisplay={inviteWebsite || "https://www.eyemantra.com"}
                       />
-                      <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="text-[11px] font-semibold text-success-fg-600 bg-success-50 px-2 py-0.5 rounded border border-success-200">
                         Auto-detected
                       </span>
                     </div>
                   )}
 
                   {step2Error && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                    <div className="p-3 bg-accent-rose-50 border border-accent-rose-200 rounded-xl text-xs text-accent-rose-fg-700 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 text-accent-rose-fg-600" />
                       <span>{step2Error}</span>
                     </div>
                   )}
 
                   {/* 1. Organization Details */}
-                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
-                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <div className="p-4 rounded-xl border border-line-alt bg-surface-subtle/50 space-y-3">
+                    <div className="text-xs font-bold uppercase tracking-wider text-fg-muted-alt">
                       Organization Details
                     </div>
 
@@ -1526,7 +1526,7 @@ export default function Organizations() {
                         value={orgName}
                         onChange={(e) => setOrgName(e.target.value)}
                         placeholder="e.g. Eye Mantra Clinic"
-                        className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-sm text-gray-900"
+                        className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-sm text-fg-alt"
                       />
                     </div>
 
@@ -1536,7 +1536,7 @@ export default function Organizations() {
                         <select
                           value={country}
                           onChange={(e) => setCountry(e.target.value)}
-                          className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800"
+                          className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-xs font-medium text-fg-soft-alt2"
                         >
                           {COUNTRIES.map((c) => (
                             <option key={c} value={c}>
@@ -1551,7 +1551,7 @@ export default function Organizations() {
                         <select
                           value={selectedIndustry}
                           onChange={(e) => setSelectedIndustry(e.target.value)}
-                          className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800"
+                          className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-xs font-medium text-fg-soft-alt2"
                         >
                           {INDUSTRY_OPTIONS.map((ind) => (
                             <option key={ind} value={ind}>
@@ -1571,7 +1571,7 @@ export default function Organizations() {
                       <select
                         value={selectedServiceCategory}
                         onChange={(e) => setSelectedServiceCategory(e.target.value)}
-                        className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800"
+                        className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-xs font-medium text-fg-soft-alt2"
                       >
                         {(CATEGORY_SPECIALTIES[selectedIndustry] || ["General Physician"]).map((spec) => (
                           <option key={spec} value={spec}>
@@ -1583,9 +1583,9 @@ export default function Organizations() {
                   </div>
 
                   {/* 2. Locations & Operating Hours (Supports Adding Multiple Locations) */}
-                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                  <div className="p-4 rounded-xl border border-line-alt bg-surface-subtle/50 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <span className="text-xs font-bold uppercase tracking-wider text-fg-muted-alt">
                         Locations & Operating Hours ({drawerLocations.length})
                       </span>
                       <button
@@ -1603,7 +1603,7 @@ export default function Organizations() {
                             },
                           ]);
                         }}
-                        className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add location</span>
@@ -1612,14 +1612,14 @@ export default function Organizations() {
 
                     <div className="space-y-3">
                       {drawerLocations.map((loc, lIdx) => (
-                        <div key={loc.id} className="p-3 bg-white border border-gray-200 rounded-xl space-y-2.5">
+                        <div key={loc.id} className="p-3 bg-surface border border-line-alt rounded-xl space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-gray-700">Location #{lIdx + 1}</span>
+                            <span className="text-xs font-bold text-fg-secondary-alt">Location #{lIdx + 1}</span>
                             {drawerLocations.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => setDrawerLocations((prev) => prev.filter((x) => x.id !== loc.id))}
-                                className="text-gray-400 hover:text-rose-600 p-1"
+                                className="text-fg-subtle-alt hover:text-accent-rose-fg-600 p-1"
                                 title="Remove location"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1638,7 +1638,7 @@ export default function Organizations() {
                                 setDrawerLocations(next);
                               }}
                               placeholder="e.g. Eye Mantra Super Specialty Clinic"
-                              className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-sm text-gray-900"
+                              className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-sm text-fg-alt"
                             />
                           </div>
 
@@ -1653,7 +1653,7 @@ export default function Organizations() {
                                 setDrawerLocations(next);
                               }}
                               placeholder="e.g. A-10, Paschim Vihar, New Delhi, 110063"
-                              className="w-full h-9.5 px-3 bg-white border border-gray-200 rounded-lg text-sm text-gray-900"
+                              className="w-full h-9.5 px-3 bg-surface border border-line-alt rounded-lg text-sm text-fg-alt"
                             />
                           </div>
 
@@ -1678,8 +1678,8 @@ export default function Organizations() {
                                     }}
                                     className={`w-8 h-8 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                       isSel
-                                        ? "bg-slate-900 text-white shadow-2xs"
-                                        : "bg-white border border-gray-200 text-gray-500 hover:border-gray-300"
+                                        ? "bg-emphasis text-fg-on-emphasis shadow-2xs"
+                                        : "bg-surface border border-line-alt text-fg-muted-alt hover:border-line-strong-alt"
                                     }`}
                                   >
                                     {d}
@@ -1700,7 +1700,7 @@ export default function Organizations() {
                                   next[lIdx].opensAt = e.target.value;
                                   setDrawerLocations(next);
                                 }}
-                                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs"
+                                className="w-full h-9 px-3 bg-surface border border-line-alt rounded-lg text-xs"
                               />
                             </div>
                             <div>
@@ -1713,7 +1713,7 @@ export default function Organizations() {
                                   next[lIdx].closesAt = e.target.value;
                                   setDrawerLocations(next);
                                 }}
-                                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs"
+                                className="w-full h-9 px-3 bg-surface border border-line-alt rounded-lg text-xs"
                               />
                             </div>
                           </div>
@@ -1736,7 +1736,7 @@ export default function Organizations() {
                           },
                         ]);
                       }}
-                      className="w-full py-2 px-3 border border-dashed border-gray-300 hover:border-blue-400 bg-white hover:bg-blue-50/30 rounded-xl text-blue-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="w-full py-2 px-3 border border-dashed border-line-strong-alt hover:border-primary-400 bg-surface hover:bg-primary-50/30 rounded-xl text-primary-fg-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>+ Add location</span>
@@ -1744,9 +1744,9 @@ export default function Organizations() {
                   </div>
 
                   {/* 3. Products & Services */}
-                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                  <div className="p-4 rounded-xl border border-line-alt bg-surface-subtle/50 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                      <span className="text-xs font-bold uppercase tracking-wider text-fg-muted-alt">
                         Products & Services ({servicesList.length})
                       </span>
                       <button
@@ -1761,7 +1761,7 @@ export default function Organizations() {
                             },
                           ]);
                         }}
-                        className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add service</span>
@@ -1770,7 +1770,7 @@ export default function Organizations() {
 
                     <div className="space-y-2">
                       {servicesList.map((srv, idx) => (
-                        <div key={srv.id} className="p-2.5 bg-white border border-gray-200 rounded-lg space-y-1.5">
+                        <div key={srv.id} className="p-2.5 bg-surface border border-line-alt rounded-lg space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <input
                               type="text"
@@ -1781,13 +1781,13 @@ export default function Organizations() {
                                 setServicesList(updated);
                               }}
                               placeholder="Service name *"
-                              className="font-semibold text-xs text-gray-900 border-b border-transparent focus:border-blue-500 outline-none w-full"
+                              className="font-semibold text-xs text-fg-alt border-b border-transparent focus:border-primary-500 outline-none w-full"
                             />
                             {servicesList.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => setServicesList((prev) => prev.filter((s) => s.id !== srv.id))}
-                                className="text-gray-400 hover:text-rose-600 p-1"
+                                className="text-fg-subtle-alt hover:text-accent-rose-fg-600 p-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1802,7 +1802,7 @@ export default function Organizations() {
                               setServicesList(updated);
                             }}
                             placeholder="Description / duration"
-                            className="text-[11px] text-gray-500 border-b border-transparent focus:border-blue-500 outline-none w-full"
+                            className="text-[11px] text-fg-muted-alt border-b border-transparent focus:border-primary-500 outline-none w-full"
                           />
                         </div>
                       ))}
@@ -1810,8 +1810,8 @@ export default function Organizations() {
                   </div>
 
                   {/* 4. Setup (All 5 fields) */}
-                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3.5">
-                    <div className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <div className="p-4 rounded-xl border border-line-alt bg-surface-subtle/50 space-y-3.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-fg-muted-alt">
                       Workspace Setup
                     </div>
 
@@ -1822,7 +1822,7 @@ export default function Organizations() {
                         <select
                           value={selectedTeamSize}
                           onChange={(e) => setSelectedTeamSize(e.target.value)}
-                          className="w-full h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs"
+                          className="w-full h-9 px-3 bg-surface border border-line-alt rounded-lg text-xs"
                         >
                           {["Just me (1)", "2–5", "6–10", "11–25", "25+"].map((ts) => (
                             <option key={ts} value={ts}>
@@ -1837,7 +1837,7 @@ export default function Organizations() {
                         <select
                           value={selectedCallVolume}
                           onChange={(e) => setSelectedCallVolume(e.target.value)}
-                          className="w-full h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs"
+                          className="w-full h-9 px-3 bg-surface border border-line-alt rounded-lg text-xs"
                         >
                           {["Under 25 a day", "25–100 a day", "100–300 a day", "300+ a day", "Not sure"].map((cv) => (
                             <option key={cv} value={cv}>
@@ -1858,7 +1858,7 @@ export default function Organizations() {
                           const options = Array.from(e.target.selectedOptions, (option) => option.value);
                           setSelectedOperatingCountries(options.length > 0 ? options : [e.target.value]);
                         }}
-                        className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs min-h-[75px]"
+                        className="w-full px-3 py-2 bg-surface border border-line-alt rounded-lg text-xs min-h-[75px]"
                       >
                         {COUNTRIES.map((c) => (
                           <option key={c} value={c}>
@@ -1866,7 +1866,7 @@ export default function Organizations() {
                           </option>
                         ))}
                       </select>
-                      <p className="text-[11px] text-gray-500 mt-1">Hold Ctrl / Cmd to select multiple countries.</p>
+                      <p className="text-[11px] text-fg-muted-alt mt-1">Hold Ctrl / Cmd to select multiple countries.</p>
                     </div>
 
                     {/* Row 3: AI Provider */}
@@ -1875,7 +1875,7 @@ export default function Organizations() {
                       <select
                         value={aiProvider}
                         onChange={(e) => setAiProvider(e.target.value as "LiveKit" | "Dograh")}
-                        className="w-full h-9 px-3 bg-white border border-gray-200 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                        className="w-full h-9 px-3 bg-surface border border-line-alt rounded-lg text-xs font-medium text-fg-soft focus:outline-none focus:ring-1 focus:ring-line-stronger"
                       >
                         <option value="LiveKit">LiveKit</option>
                         <option value="Dograh">Dograh</option>
@@ -1885,13 +1885,13 @@ export default function Organizations() {
                     {/* Row 4: Responsible Team Members */}
                     <div>
                       <DrawerFieldLabel label="Responsible" />
-                      <div className="border border-gray-200 rounded-lg bg-white p-2.5 max-h-36 overflow-y-auto space-y-1.5">
+                      <div className="border border-line-alt rounded-lg bg-surface p-2.5 max-h-36 overflow-y-auto space-y-1.5">
                         {adminTeamMembers.map((member) => {
                           const checked = selectedResponsibleIds.includes(member.id);
                           return (
                             <label
                               key={member.id}
-                              className="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer hover:bg-slate-50 px-1.5 py-1 rounded"
+                              className="flex items-center justify-between gap-2 text-xs text-fg-secondary cursor-pointer hover:bg-surface-subtle px-1.5 py-1 rounded"
                             >
                               <span className="flex items-center gap-2 min-w-0">
                                 <input
@@ -1904,13 +1904,13 @@ export default function Organizations() {
                                         : [...prev, member.id]
                                     )
                                   }
-                                  className="w-3.5 h-3.5 rounded border-gray-300 text-[#1456f0]"
+                                  className="w-3.5 h-3.5 rounded border-line-strong-alt text-brand-fg"
                                 />
-                                <span className="font-medium text-slate-800 truncate">
+                                <span className="font-medium text-fg-soft truncate">
                                   {member.name}
                                 </span>
                               </span>
-                              <span className="text-[10px] text-slate-400 shrink-0">
+                              <span className="text-[10px] text-fg-subtle shrink-0">
                                 {member.role}
                               </span>
                             </label>
@@ -1921,14 +1921,14 @@ export default function Organizations() {
                   </div>
 
                   {/* 5. Knowledge Base (New) */}
-                  <div className="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-3">
+                  <div className="p-4 rounded-xl border border-line-alt bg-surface-subtle/50 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <span className="text-xs font-bold uppercase tracking-wider text-fg-muted-alt">
                           Knowledge Base ({uploadedDocs.length})
                         </span>
                         <Tooltip content="Clinical documents, pricing guides, and protocols indexed for AI responses." position="top">
-                          <span className="text-slate-400 hover:text-slate-600 transition-colors p-0.5 cursor-help inline-flex items-center">
+                          <span className="text-fg-subtle hover:text-fg-tertiary transition-colors p-0.5 cursor-help inline-flex items-center">
                             <Info className="w-3.5 h-3.5" />
                           </span>
                         </Tooltip>
@@ -1937,7 +1937,7 @@ export default function Organizations() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 cursor-pointer"
                       >
                         <FileUp className="w-3.5 h-3.5" />
                         <span>Upload document</span>
@@ -1968,21 +1968,21 @@ export default function Organizations() {
                       {uploadedDocs.map((doc) => (
                         <div
                           key={doc.id}
-                          className="p-2.5 bg-white border border-gray-200 rounded-lg flex items-center justify-between gap-2.5 text-xs"
+                          className="p-2.5 bg-surface border border-line-alt rounded-lg flex items-center justify-between gap-2.5 text-xs"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                            <FileText className="w-4 h-4 text-primary-fg-600 shrink-0" />
                             <div className="min-w-0">
-                              <span className="font-semibold text-gray-800 truncate block">
+                              <span className="font-semibold text-fg-soft-alt2 truncate block">
                                 {doc.name}
                               </span>
-                              <span className="text-[10px] text-gray-400">{doc.sizeLabel}</span>
+                              <span className="text-[10px] text-fg-subtle-alt">{doc.sizeLabel}</span>
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => setUploadedDocs((prev) => prev.filter((d) => d.id !== doc.id))}
-                            className="p-1 text-gray-400 hover:text-rose-600 rounded"
+                            className="p-1 text-fg-subtle-alt hover:text-accent-rose-fg-600 rounded"
                             title="Remove document"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1998,7 +1998,7 @@ export default function Organizations() {
               {currentStep === 3 && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   {/* Category Filter Tabs (6 categories) */}
-                  <div className="flex flex-wrap gap-1.5 p-1 bg-gray-100 rounded-xl">
+                  <div className="flex flex-wrap gap-1.5 p-1 bg-surface-muted-alt rounded-xl">
                     {planCategories.map((cat) => (
                       <button
                         key={cat}
@@ -2006,8 +2006,8 @@ export default function Organizations() {
                         onClick={() => setPlanCategoryTab(cat)}
                         className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                           planCategoryTab === cat
-                            ? "bg-white text-gray-900 shadow-2xs font-bold"
-                            : "text-gray-500 hover:text-gray-800"
+                            ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                            : "text-fg-muted-alt hover:text-fg-soft-alt2"
                         }`}
                       >
                         {cat}
@@ -2038,7 +2038,7 @@ export default function Organizations() {
 
                       if (displayPlans.length === 0) {
                         return (
-                          <div className="p-6 text-center text-xs text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                          <div className="p-6 text-center text-xs text-fg-muted-alt bg-surface-subtle rounded-xl border border-dashed border-line-alt">
                             No plans configured for {planCategoryTab}.
                           </div>
                         );
@@ -2057,8 +2057,8 @@ export default function Organizations() {
                             onClick={() => setSelectedPlanForInvite(plan)}
                             className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
                               isSel
-                                ? "border-blue-500 bg-blue-50/40 ring-1 ring-blue-500/20 shadow-2xs"
-                                : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50"
+                                ? "border-primary-500 bg-primary-50/40 ring-1 ring-primary-500/20 shadow-2xs"
+                                : "border-line-alt bg-surface hover:border-line-strong-alt hover:bg-surface-subtle/50"
                             }`}
                           >
                             {/* Standard Radio Button */}
@@ -2068,7 +2068,7 @@ export default function Organizations() {
                                 name="plan-selection-radio"
                                 checked={isSel}
                                 onChange={() => setSelectedPlanForInvite(plan)}
-                                className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                                className="w-4 h-4 text-primary-fg-600 border-line-strong-alt focus:ring-primary-500 cursor-pointer"
                               />
                             </div>
 
@@ -2076,28 +2076,28 @@ export default function Organizations() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-bold text-sm text-gray-900">{plan.name}</span>
-                                  <span className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                                  <span className="font-bold text-sm text-fg-alt">{plan.name}</span>
+                                  <span className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase bg-surface-muted text-fg-secondary border border-line">
                                     {plan.tier}
                                   </span>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <span className="text-sm font-bold text-gray-900">
+                                  <span className="text-sm font-bold text-fg-alt">
                                     {inrPrice === 0 ? "Free" : `₹${inrPrice.toLocaleString("en-IN")}`}
                                   </span>
-                                  <span className="text-[11px] text-gray-400 ml-1">
+                                  <span className="text-[11px] text-fg-subtle-alt ml-1">
                                     {inrPrice === 0 ? "Included" : "/mo"}
                                   </span>
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-4 text-xs text-gray-500 mt-1.5">
+                              <div className="flex items-center gap-4 text-xs text-fg-muted-alt mt-1.5">
                                 <div className="flex items-center gap-1.5">
-                                  <Coins className="w-3.5 h-3.5 text-slate-400" />
+                                  <Coins className="w-3.5 h-3.5 text-fg-subtle" />
                                   <span>{(plan.monthlyCredits || 1000).toLocaleString("en-IN")} credits / mo</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                  <Users className="w-3.5 h-3.5 text-slate-400" />
+                                  <Users className="w-3.5 h-3.5 text-fg-subtle" />
                                   <span>Up to {plan.includedSeats || 8} seats</span>
                                 </div>
                               </div>
@@ -2110,11 +2110,11 @@ export default function Organizations() {
 
                   {/* Selected Plan Summary under picker */}
                   {selectedPlanForInvite && (
-                    <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1">
-                      <div className="text-xs font-semibold text-blue-900">
+                    <div className="p-3 bg-primary-50/70 border border-primary-200 rounded-xl space-y-1">
+                      <div className="text-xs font-semibold text-primary-fg-900">
                         Selected: {selectedPlanForInvite.name} ({selectedPlanForInvite.tier})
                       </div>
-                      <div className="text-[11px] text-blue-700">
+                      <div className="text-[11px] text-primary-fg-700">
                         {(selectedPlanForInvite.monthlyCredits || 1000).toLocaleString("en-IN")} credits/mo · Up to{" "}
                         {selectedPlanForInvite.includedSeats || 8} team members · Category: {selectedPlanForInvite.category}
                       </div>
@@ -2127,57 +2127,57 @@ export default function Organizations() {
               {currentStep === 4 && (
                 <div className="space-y-4 animate-in fade-in duration-150">
                   {sendInviteError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-                      <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                    <div className="p-3 bg-accent-rose-50 border border-accent-rose-200 rounded-xl text-xs text-accent-rose-fg-700 flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0 text-accent-rose-fg-600" />
                       <span>{sendInviteError}</span>
                     </div>
                   )}
 
-                  <div className="rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white text-xs">
+                  <div className="rounded-xl border border-line-alt divide-y divide-line-subtle-alt bg-surface text-xs">
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Organization Email</span>
-                      <span className="font-semibold text-gray-900">{inviteEmail}</span>
+                      <span className="text-fg-muted-alt font-medium">Organization Email</span>
+                      <span className="font-semibold text-fg-alt">{inviteEmail}</span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Website</span>
-                      <span className="font-semibold text-gray-900">{inviteWebsite}</span>
+                      <span className="text-fg-muted-alt font-medium">Website</span>
+                      <span className="font-semibold text-fg-alt">{inviteWebsite}</span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Organization Name</span>
-                      <span className="font-semibold text-gray-900">{orgName}</span>
+                      <span className="text-fg-muted-alt font-medium">Organization Name</span>
+                      <span className="font-semibold text-fg-alt">{orgName}</span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Industry</span>
-                      <span className="font-semibold text-gray-900">{selectedServiceCategory}</span>
+                      <span className="text-fg-muted-alt font-medium">Industry</span>
+                      <span className="font-semibold text-fg-alt">{selectedServiceCategory}</span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Locations</span>
-                      <span className="font-semibold text-gray-900">
+                      <span className="text-fg-muted-alt font-medium">Locations</span>
+                      <span className="font-semibold text-fg-alt">
                         {drawerLocations.map((l) => l.name).filter(Boolean).join(", ") || "1 location configured"}
                       </span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Assigned Plan</span>
-                      <span className="font-bold text-slate-900">
+                      <span className="text-fg-muted-alt font-medium">Assigned Plan</span>
+                      <span className="font-bold text-fg">
                         {selectedPlanForInvite?.name} ({selectedPlanForInvite?.tier})
                       </span>
                     </div>
 
                     <div className="p-3.5 flex items-center justify-between">
-                      <span className="text-gray-500 font-medium">Plan Quotas</span>
-                      <span className="font-semibold text-gray-900">
+                      <span className="text-fg-muted-alt font-medium">Plan Quotas</span>
+                      <span className="font-semibold text-fg-alt">
                         {(selectedPlanForInvite?.monthlyCredits || 1000).toLocaleString("en-IN")} credits/mo · Up to {selectedPlanForInvite?.includedSeats || 8} seats
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3.5 bg-success-50 border border-success-200 rounded-xl text-xs text-success-fg-800 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-success-fg-600 shrink-0" />
                     <span>
                       An email will be dispatched with a secure one-click link. Onboarding will open pre-filled with this information.
                     </span>
@@ -2187,12 +2187,12 @@ export default function Organizations() {
             </div>
 
             {/* Drawer Footer Actions */}
-            <div className="p-4 border-t border-gray-200 bg-gray-50/80 flex items-center justify-between shrink-0">
+            <div className="p-4 border-t border-line-alt bg-surface-subtle/80 flex items-center justify-between shrink-0">
               {currentStep > 1 ? (
                 <button
                   type="button"
                   onClick={() => setCurrentStep((prev) => (prev - 1) as any)}
-                  className="px-4 py-2 border border-gray-200 hover:bg-white text-gray-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-4 py-2 border border-line-alt hover:bg-surface text-fg-secondary-alt rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back</span>
@@ -2201,7 +2201,7 @@ export default function Organizations() {
                 <button
                   type="button"
                   onClick={handleAttemptCloseDrawer}
-                  className="px-4 py-2 border border-gray-200 hover:bg-white text-gray-700 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                  className="px-4 py-2 border border-line-alt hover:bg-surface text-fg-secondary-alt rounded-xl text-xs font-semibold transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2211,7 +2211,7 @@ export default function Organizations() {
                 <button
                   type="button"
                   onClick={handleProceedStep1}
-                  className="px-6 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-6 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Next: Confirm Information</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -2222,7 +2222,7 @@ export default function Organizations() {
                 <button
                   type="button"
                   onClick={handleProceedStep2}
-                  className="px-6 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-6 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Next: Plan Assignment</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -2233,7 +2233,7 @@ export default function Organizations() {
                 <button
                   type="button"
                   onClick={handleProceedStep3}
-                  className="px-6 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-6 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <span>Next: Review & Send</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -2245,11 +2245,11 @@ export default function Organizations() {
                   type="button"
                   disabled={isSendingInvite}
                   onClick={handleSendInvite}
-                  className="px-7 py-2 bg-[#182230] hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-75"
+                  className="px-7 py-2 bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer disabled:opacity-75"
                 >
                   {isSendingInvite ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
                       <span>Sending Invite...</span>
                     </>
                   ) : (
@@ -2269,17 +2269,17 @@ export default function Organizations() {
           ROW ACTION: ASSIGN PLAN & UPGRADE PLAN DRAWER
           ───────────────────────────────────────────────────────────── */}
       {isPlanDrawerOpen && selectedOrgForPlan && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-gray-200">
+        <div className="fixed inset-0 z-50 flex justify-end bg-scrim/40 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-xl bg-surface h-full shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-200 border-l border-line-alt">
             {/* Header */}
-            <div className="p-5 border-b border-gray-200 shrink-0 bg-gray-50/70 flex items-center justify-between">
+            <div className="p-5 border-b border-line-alt shrink-0 bg-surface-subtle/70 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <h2 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {planDrawerMode === "upgrade"
                     ? `Upgrade Plan: ${selectedOrgForPlan.name}`
                     : `Assign Plan: ${selectedOrgForPlan.name}`}
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-fg-muted-alt">
                   {planDrawerMode === "upgrade"
                     ? `Select a higher tier plan in ${planDrawerCategoryTab}. Current plan: ${selectedOrgForPlan.assignedPlanName || "Starter"}`
                     : "Select an active plan to apply directly to this organization."}
@@ -2288,7 +2288,7 @@ export default function Organizations() {
               <button
                 type="button"
                 onClick={() => setIsPlanDrawerOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-lg cursor-pointer"
+                className="p-1.5 text-fg-subtle-alt hover:text-fg-secondary-alt hover:bg-surface-strong-alt rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2298,7 +2298,7 @@ export default function Organizations() {
             <div className="p-5 overflow-y-auto flex-1 space-y-4">
               {/* Category Filter Tabs */}
               {planDrawerMode === "assign" ? (
-                <div className="flex flex-wrap gap-1.5 p-1 bg-gray-100 rounded-xl">
+                <div className="flex flex-wrap gap-1.5 p-1 bg-surface-muted-alt rounded-xl">
                   {planCategories.map((cat) => (
                     <button
                       key={cat}
@@ -2306,8 +2306,8 @@ export default function Organizations() {
                       onClick={() => setPlanDrawerCategoryTab(cat)}
                       className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                         planDrawerCategoryTab === cat
-                          ? "bg-white text-gray-900 shadow-2xs font-bold"
-                          : "text-gray-500 hover:text-gray-800"
+                          ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                          : "text-fg-muted-alt hover:text-fg-soft-alt2"
                       }`}
                     >
                       {cat}
@@ -2315,11 +2315,11 @@ export default function Organizations() {
                   ))}
                 </div>
               ) : (
-                <div className="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl flex items-center justify-between">
-                  <div className="text-xs font-semibold text-indigo-900">
+                <div className="p-3 bg-accent-indigo-50/70 border border-accent-indigo-200 rounded-xl flex items-center justify-between">
+                  <div className="text-xs font-semibold text-accent-indigo-fg-900">
                     Category: {planDrawerCategoryTab}
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100/70 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-accent-indigo-fg-600 bg-accent-indigo-100/70 px-2 py-0.5 rounded">
                     Upgrade Path
                   </span>
                 </div>
@@ -2363,8 +2363,8 @@ export default function Organizations() {
                         onClick={() => setSelectedPlanId(plan.id)}
                         className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
                           isSel
-                            ? "border-blue-500 bg-blue-50/40 ring-1 ring-blue-500/20 shadow-2xs"
-                            : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50"
+                            ? "border-primary-500 bg-primary-50/40 ring-1 ring-primary-500/20 shadow-2xs"
+                            : "border-line-alt bg-surface hover:border-line-strong-alt hover:bg-surface-subtle/50"
                         }`}
                       >
                         <div className="pt-0.5 shrink-0">
@@ -2373,7 +2373,7 @@ export default function Organizations() {
                             name="assign-plan-selection-radio"
                             checked={isSel}
                             onChange={() => setSelectedPlanId(plan.id)}
-                            className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                            className="w-4 h-4 text-primary-fg-600 border-line-strong-alt focus:ring-primary-500 cursor-pointer"
                           />
                         </div>
 
@@ -2382,28 +2382,28 @@ export default function Organizations() {
                           <div>
                             <div className="font-bold text-sm flex items-center gap-2">
                               <span>{plan.name}</span>
-                              <span className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                              <span className="text-[10px] px-2 py-0.5 rounded font-semibold uppercase bg-surface-muted text-fg-secondary border border-line">
                                 {plan.tier}
                               </span>
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className="text-base font-bold text-gray-900">
+                            <div className="text-base font-bold text-fg-alt">
                               {inrPrice === 0 ? "Free" : `₹${inrPrice.toLocaleString("en-IN")}`}
                             </div>
-                            <div className="text-[10px] text-gray-400">
+                            <div className="text-[10px] text-fg-subtle-alt">
                               {inrPrice === 0 ? "Included" : "per month"}
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-4 text-xs text-gray-500 pt-2 border-t border-gray-100">
+                        <div className="flex items-center gap-4 text-xs text-fg-muted-alt pt-2 border-t border-line-subtle-alt">
                           <div className="flex items-center gap-1.5">
-                            <Coins className="w-3.5 h-3.5 text-slate-400" />
+                            <Coins className="w-3.5 h-3.5 text-fg-subtle" />
                             <span>{(plan.monthlyCredits || 1000).toLocaleString("en-IN")} credits / mo</span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                            <Users className="w-3.5 h-3.5 text-fg-subtle" />
                             <span>Up to {plan.includedSeats || 8} seats</span>
                           </div>
                         </div>
@@ -2415,18 +2415,18 @@ export default function Organizations() {
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-gray-200 bg-gray-50/80 flex items-center justify-between shrink-0">
+            <div className="p-4 border-t border-line-alt bg-surface-subtle/80 flex items-center justify-between shrink-0">
               <button
                 type="button"
                 onClick={() => setIsPlanDrawerOpen(false)}
-                className="px-4 py-2 border border-gray-200 hover:bg-white text-gray-700 rounded-xl text-xs font-semibold transition-all cursor-pointer"
+                className="px-4 py-2 border border-line-alt hover:bg-surface text-fg-secondary-alt rounded-xl text-xs font-semibold transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleApplyPlan}
-                className="px-6 py-2 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-6 py-2 bg-emphasis hover:bg-scrim text-fg-on-emphasis rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <span>{planDrawerMode === "upgrade" ? "Apply Upgrade" : "Save Plan"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -2454,52 +2454,52 @@ export default function Organizations() {
       >
         <div className="space-y-4 pt-1">
           {confirmModal.type === "remove_plan" && (
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-fg-tertiary-alt">
               Are you sure you want to remove the assigned plan from{" "}
-              <strong className="text-gray-900">{confirmModal.org?.name}</strong>? The organization will return to its Free plan immediately.
+              <strong className="text-fg-alt">{confirmModal.org?.name}</strong>? The organization will return to its Free plan immediately.
             </p>
           )}
 
           {confirmModal.type === "suspend" && (
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-fg-tertiary-alt">
               Are you sure you want to suspend{" "}
-              <strong className="text-gray-900">{confirmModal.org?.name}</strong>? Suspended organizations cannot log in or access any workspace services until reactivated.
+              <strong className="text-fg-alt">{confirmModal.org?.name}</strong>? Suspended organizations cannot log in or access any workspace services until reactivated.
             </p>
           )}
 
           {confirmModal.type === "unsuspend" && (
-            <p className="text-sm text-gray-600">
-              Reactivate <strong className="text-gray-900">{confirmModal.org?.name}</strong>? Its users will immediately regain access to their workspace.
+            <p className="text-sm text-fg-tertiary-alt">
+              Reactivate <strong className="text-fg-alt">{confirmModal.org?.name}</strong>? Its users will immediately regain access to their workspace.
             </p>
           )}
 
           {confirmModal.type === "delete" && (
             <div className="space-y-2">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-fg-tertiary-alt">
                 Are you sure you want to delete{" "}
-                <strong className="text-gray-900">{confirmModal.org?.name}</strong>?
+                <strong className="text-fg-alt">{confirmModal.org?.name}</strong>?
               </p>
-              <p className="text-xs text-rose-600 font-medium">
+              <p className="text-xs text-accent-rose-fg-600 font-medium">
                 This action is irreversible. The organization and all its assigned workspace subscriptions will be removed from the table.
               </p>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line-subtle-alt">
             <button
               type="button"
               onClick={() => setConfirmModal({ isOpen: false, type: "remove_plan", org: null })}
-              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 border border-line-alt hover:bg-surface-subtle text-fg-secondary-alt text-xs font-semibold rounded-lg transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleConfirmAction}
-              className={`px-4 py-2 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+              className={`px-4 py-2 text-fg-on-emphasis text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                 confirmModal.type === "unsuspend"
-                  ? "bg-emerald-600 hover:bg-emerald-700"
-                  : "bg-rose-600 hover:bg-rose-700"
+                  ? "bg-success-600 hover:bg-success-700"
+                  : "bg-accent-rose-600 hover:bg-accent-rose-700"
               }`}
             >
               {confirmModal.type === "remove_plan"
@@ -2521,19 +2521,19 @@ export default function Organizations() {
         onClose={() => setDetailDrawerOrg(null)}
         title={detailDrawerOrg?.name || "Organization"}
         subtitle={detailDrawerOrg?.orgCode}
-        icon={<Building2 className="w-4 h-4 text-[#1456f0]" />}
+        icon={<Building2 className="w-4 h-4 text-brand-fg" />}
         width="max-w-2xl"
         headerRight={
           detailDrawerOrg ? (
             <span
               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                 detailDrawerOrg.status === "Invite sent"
-                  ? "bg-amber-50 text-amber-700 border-amber-200/80"
+                  ? "bg-warning-50 text-warning-fg-700 border-warning-200/80"
                   : detailDrawerOrg.status === "Onboarding"
-                    ? "bg-blue-50 text-blue-700 border-blue-200/80"
+                    ? "bg-primary-50 text-primary-fg-700 border-primary-200/80"
                     : detailDrawerOrg.status === "Suspended"
-                      ? "bg-rose-50 text-rose-700 border-rose-200/80"
-                      : "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                      ? "bg-accent-rose-50 text-accent-rose-fg-700 border-accent-rose-200/80"
+                      : "bg-success-50 text-success-fg-700 border-success-200/80"
               }`}
             >
               {detailDrawerOrg.status}
@@ -2545,7 +2545,7 @@ export default function Organizations() {
             <button
               type="button"
               onClick={() => setDetailDrawerOrg(null)}
-              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 border border-line-alt hover:bg-surface-subtle text-fg-secondary-alt text-xs font-semibold rounded-lg cursor-pointer"
             >
               Close
             </button>
@@ -2565,125 +2565,125 @@ export default function Organizations() {
           return (
             <div className="space-y-4">
               {/* Card 1: Core Identity */}
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Organization Details
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Name
                     </p>
-                    <p className="font-semibold text-slate-900 mt-0.5">{detailDrawerOrg.name}</p>
+                    <p className="font-semibold text-fg mt-0.5">{detailDrawerOrg.name}</p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       ORG ID
                     </p>
-                    <p className="font-mono font-semibold text-slate-800 mt-0.5">
+                    <p className="font-mono font-semibold text-fg-soft mt-0.5">
                       {detailDrawerOrg.orgCode}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Email
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5 break-all">
+                    <p className="font-medium text-fg-soft mt-0.5 break-all">
                       {detailDrawerOrg.email || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Website
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5 break-all">
+                    <p className="font-medium text-fg-soft mt-0.5 break-all">
                       {detailDrawerOrg.website || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Country
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.country || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Currency
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.currency || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Created Date
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5 tabular-nums">
+                    <p className="font-medium text-fg-soft mt-0.5 tabular-nums">
                       {detailDrawerOrg.createdDate || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Status
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">{detailDrawerOrg.status}</p>
+                    <p className="font-medium text-fg-soft mt-0.5">{detailDrawerOrg.status}</p>
                   </div>
                 </div>
               </div>
 
               {/* Card 2: Industry, AI Provider, Plan & Responsible */}
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Classification & Ownership
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Industry Category
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.industryCategory || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Industry
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.industry || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Specialty
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.specialty || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Service Category
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.serviceCategory || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       AI Provider
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.aiProvider || "LiveKit"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Assigned Plan
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.assignedPlanName || detailDrawerOrg.createdPlanName || "No plan"}
                       {detailDrawerOrg.assignedPlanCategory
                         ? ` (${detailDrawerOrg.assignedPlanCategory})`
@@ -2691,10 +2691,10 @@ export default function Organizations() {
                     </p>
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Responsible
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {responsibleNames.length > 0 ? responsibleNames.join(", ") : "Unassigned"}
                     </p>
                   </div>
@@ -2702,56 +2702,56 @@ export default function Organizations() {
               </div>
 
               {/* Card 3: Operations, Locations, Telephony & Knowledge Base */}
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="bg-surface rounded-2xl border border-line p-5 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Operations & Setup
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Team Size
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.teamSize || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Primary Location
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.primaryLocation || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Locations
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {locationList.length > 0 ? locationList.join(", ") : "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Operating Hours
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.operatingHours || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Call Volume
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.callVolume || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       International Calls
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.internationalCalls == null
                         ? "—"
                         : detailDrawerOrg.internationalCalls
@@ -2760,10 +2760,10 @@ export default function Organizations() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Operating Countries
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.operatingCountries &&
                       detailDrawerOrg.operatingCountries.length > 0
                         ? detailDrawerOrg.operatingCountries.join(", ")
@@ -2771,18 +2771,18 @@ export default function Organizations() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Telephony Choice
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.telephonyChoice || "—"}
                     </p>
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Primary Requirements
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.primaryRequirements &&
                       detailDrawerOrg.primaryRequirements.length > 0
                         ? detailDrawerOrg.primaryRequirements.join(", ")
@@ -2790,20 +2790,20 @@ export default function Organizations() {
                     </p>
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Services
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.services && detailDrawerOrg.services.length > 0
                         ? detailDrawerOrg.services.map((s) => s.name).join(", ")
                         : "—"}
                     </p>
                   </div>
                   <div className="sm:col-span-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                       Uploaded Documents
                     </p>
-                    <p className="font-medium text-slate-800 mt-0.5">
+                    <p className="font-medium text-fg-soft mt-0.5">
                       {detailDrawerOrg.uploadedDocuments &&
                       detailDrawerOrg.uploadedDocuments.length > 0
                         ? detailDrawerOrg.uploadedDocuments
@@ -2829,21 +2829,21 @@ export default function Organizations() {
             : "Assign Responsible"
         }
         subtitle="Select team members who will be notified and can join live support chats for this organization."
-        icon={<UserCheck className="w-4 h-4 text-emerald-600" />}
+        icon={<UserCheck className="w-4 h-4 text-success-fg-600" />}
         width="max-w-md"
         footer={
           <div className="flex items-center justify-end gap-2 w-full">
             <button
               type="button"
               onClick={() => setResponsibleDrawerOrg(null)}
-              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 border border-line-alt hover:bg-surface-subtle text-fg-secondary-alt text-xs font-semibold rounded-lg cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveResponsible}
-              className="px-4 py-2 bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold rounded-lg cursor-pointer"
             >
               Save Changes
             </button>
@@ -2864,8 +2864,8 @@ export default function Organizations() {
                 key={member.id}
                 className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                   checked
-                    ? "bg-[#eff6ff] border-[#1456f0]/30"
-                    : "bg-white border-slate-200 hover:bg-slate-50"
+                    ? "bg-primary-50 border-brand/30"
+                    : "bg-surface border-line hover:bg-surface-subtle"
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -2879,23 +2879,23 @@ export default function Organizations() {
                           : [...prev, member.id]
                       )
                     }
-                    className="w-4 h-4 rounded border-gray-300 text-[#1456f0]"
+                    className="w-4 h-4 rounded border-line-strong-alt text-brand-fg"
                   />
                   <span
-                    className={`w-7 h-7 rounded-full ${member.avatarColor || "bg-[#1E293B]"} text-white text-[10px] font-bold flex items-center justify-center shrink-0`}
+                    className={`w-7 h-7 rounded-full ${member.avatarColor || "bg-emphasis-soft-alt3"} text-fg-on-emphasis text-[10px] font-bold flex items-center justify-center shrink-0`}
                   >
                     {initials}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-semibold text-slate-900 truncate">
+                    <span className="block text-xs font-semibold text-fg truncate">
                       {member.name}
                     </span>
-                    <span className="block text-[11px] text-slate-500 truncate">
+                    <span className="block text-[11px] text-fg-muted truncate">
                       {member.email}
                     </span>
                   </span>
                 </span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-muted text-fg-tertiary shrink-0">
                   {member.role}
                 </span>
               </label>
@@ -2910,14 +2910,14 @@ export default function Organizations() {
         title="Discard Unsaved Changes?"
       >
         <div className="space-y-3 pt-1">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-fg-tertiary-alt">
             You have entered information in the Add Organization drawer. Closing now will discard all entered details.
           </p>
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line-subtle-alt">
             <button
               type="button"
               onClick={() => setShowDiscardPrompt(false)}
-              className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 border border-line-alt hover:bg-surface-subtle text-fg-secondary-alt text-xs font-semibold rounded-lg cursor-pointer"
             >
               Keep Editing
             </button>
@@ -2928,7 +2928,7 @@ export default function Organizations() {
                 setIsAddDrawerOpen(false);
                 resetDrawerState();
               }}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
+              className="px-4 py-2 bg-accent-rose-600 hover:bg-accent-rose-700 text-fg-on-emphasis text-xs font-semibold rounded-lg cursor-pointer"
             >
               Discard Changes
             </button>

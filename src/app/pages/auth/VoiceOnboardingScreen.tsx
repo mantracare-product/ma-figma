@@ -1478,22 +1478,22 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
     >
 
         {micNotice && (
-          <div className="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-3 shrink-0 z-10">
+          <div className="px-6 py-2.5 bg-warning-50 border-b border-warning-200 text-warning-fg-800 text-xs flex items-center justify-between gap-3 shrink-0 z-10">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-warning-fg-600 shrink-0" />
               <span>{micNotice}</span>
             </div>
             <button
               type="button"
               onClick={() => setMicNotice(null)}
-              className="text-amber-700 hover:text-amber-900"
+              className="text-warning-fg-700 hover:text-warning-fg-900"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50/40 relative">
+        <div className="flex-1 min-h-0 overflow-y-auto bg-surface-subtle/40 relative">
           <div className="p-6 sm:p-8 space-y-4">
             {(() => {
               let summaryMsgIndex = summaryMsgIdRef.current
@@ -1529,13 +1529,13 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                     <div
                       className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-3 text-sm leading-relaxed transition-all shadow-xs ${
                         isAssistant
-                          ? "bg-white text-slate-900 rounded-tl-xs border border-slate-200 shadow-slate-100"
-                          : "bg-[#182230] text-white rounded-tr-xs shadow-slate-900/10"
+                          ? "bg-surface text-fg rounded-tl-xs border border-line shadow-surface-muted"
+                          : "bg-emphasis-soft-alt5 text-fg-on-emphasis rounded-tr-xs shadow-emphasis/10"
                       }`}
                       style={{ fontFamily: "Inter, sans-serif" }}
                     >
                       {isAssistant && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 mb-1">
+                        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary-fg-600 mb-1">
                           <Sparkles className="w-3 h-3" />
                           <span>Aria</span>
                         </div>
@@ -1544,11 +1544,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                       <p className="whitespace-pre-wrap">{visibleText}</p>
 
                       {isAssistant && msg.isStreaming && (
-                        <span className="inline-block w-1.5 h-3.5 ml-1 bg-blue-500 rounded-xs animate-pulse align-middle" />
+                        <span className="inline-block w-1.5 h-3.5 ml-1 bg-primary-500 rounded-xs animate-pulse align-middle" />
                       )}
                     </div>
 
-                    <span className="text-[10px] text-slate-400 mt-1 px-1">{msg.timestamp}</span>
+                    <span className="text-[10px] text-fg-subtle mt-1 px-1">{msg.timestamp}</span>
                   </div>
                 );
               };
@@ -1559,29 +1559,29 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
 
                   {/* STEP 5: Knowledge Base Upload Card in Chat */}
                   {activeUiStep === "STEP5_KNOWLEDGE_BASE" && (
-                    <div className="bg-white rounded-2xl border border-blue-200 shadow-sm p-4 sm:p-5 my-2 animate-fadeIn max-w-[92%] sm:max-w-[85%]">
+                    <div className="bg-surface rounded-2xl border border-primary-200 shadow-sm p-4 sm:p-5 my-2 animate-fadeIn max-w-[92%] sm:max-w-[85%]">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-lg bg-primary-50 text-primary-fg-600 flex items-center justify-center">
                             <Upload className="w-4 h-4" />
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <h4 className="text-xs font-bold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                               Knowledge Base Upload
                             </h4>
-                            <p className="text-[11px] text-slate-500">Pricing, services, practice guidelines</p>
+                            <p className="text-[11px] text-fg-muted">Pricing, services, practice guidelines</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={handleSkipKb}
-                          className="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-fg-muted hover:text-fg-soft px-2.5 py-1 rounded-md hover:bg-surface-muted transition-colors cursor-pointer"
                         >
                           Skip
                         </button>
                       </div>
 
-                      <div className="relative border-2 border-dashed border-blue-300 rounded-xl bg-blue-50/50 hover:bg-blue-50 p-5 text-center cursor-pointer transition-colors">
+                      <div className="relative border-2 border-dashed border-primary-300 rounded-xl bg-primary-50/50 hover:bg-primary-50 p-5 text-center cursor-pointer transition-colors">
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -1590,32 +1590,32 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                           onChange={(e) => handleFileUpload(e.target.files)}
                           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                         />
-                        <Upload className="w-6 h-6 text-blue-600 mx-auto mb-1.5" />
-                        <p className="text-xs font-semibold text-slate-800">
+                        <Upload className="w-6 h-6 text-primary-fg-600 mx-auto mb-1.5" />
+                        <p className="text-xs font-semibold text-fg-soft">
                           Click or drag files here to upload
                         </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
+                        <p className="text-[10px] text-fg-subtle mt-0.5">
                           Supports PDF, DOC, DOCX, TXT, CSV
                         </p>
                       </div>
 
                       {uploadedDocsState.length > 0 && (
                         <div className="mt-3 space-y-2">
-                          <p className="text-[11px] font-semibold text-slate-600">Attached files:</p>
+                          <p className="text-[11px] font-semibold text-fg-tertiary">Attached files:</p>
                           {uploadedDocsState.map((doc) => (
                             <div
                               key={doc.id}
-                              className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                              className="flex items-center justify-between p-2 rounded-lg bg-surface-subtle border border-line text-xs"
                             >
                               <div className="flex items-center gap-2 truncate">
-                                <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                                <span className="font-medium text-slate-800 truncate">{doc.name}</span>
-                                <span className="text-[10px] text-slate-400 shrink-0">{doc.sizeLabel}</span>
+                                <FileText className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
+                                <span className="font-medium text-fg-soft truncate">{doc.name}</span>
+                                <span className="text-[10px] text-fg-subtle shrink-0">{doc.sizeLabel}</span>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => removeUploadedDoc(doc.id)}
-                                className="p-1 hover:bg-red-50 text-slate-400 hover:text-red-500 rounded transition-colors"
+                                className="p-1 hover:bg-danger-50 text-fg-subtle hover:text-danger-fg-500 rounded transition-colors"
                                 title="Remove file"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1625,7 +1625,7 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                           <button
                             type="button"
                             onClick={() => handleUserResponseRef.current("Attached documents")}
-                            className="w-full mt-2 py-2 px-3 rounded-lg bg-[#182230] hover:bg-black text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                            className="w-full mt-2 py-2 px-3 rounded-lg bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                           >
                             <span>Continue</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -1637,29 +1637,29 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
 
                   {/* STEP 7: Clean Summary Card (Only shows what user actually shared, no pending/skipped placeholders) */}
                   {(activeUiStep === "STEP7_SUMMARY_CONFIRM" || activeUiStep === "COMPLETED") && (
-                    <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-5 sm:p-6 my-3 animate-fadeIn max-w-[94%] sm:max-w-[88%] text-left">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <div className="bg-surface rounded-2xl border border-line shadow-md p-5 sm:p-6 my-3 animate-fadeIn max-w-[94%] sm:max-w-[88%] text-left">
+                      <div className="flex items-center justify-between pb-3 border-b border-line-subtle">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-lg bg-success-50 text-success-fg-600 flex items-center justify-center">
                             <CheckCircle2 className="w-4.5 h-4.5" />
                           </div>
                           <div>
-                            <h4 className="text-sm font-bold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                            <h4 className="text-sm font-bold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                               Onboarding Summary
                             </h4>
-                            <p className="text-[11px] text-slate-500">{orgName}</p>
+                            <p className="text-[11px] text-fg-muted">{orgName}</p>
                           </div>
                         </div>
                       </div>
 
-                      <div className="mt-4 space-y-3.5 text-xs text-slate-700">
+                      <div className="mt-4 space-y-3.5 text-xs text-fg-secondary">
                         {/* Category & Industry */}
                         <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                            <Building2 className="w-3.5 h-3.5 text-blue-600" />
+                          <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                            <Building2 className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>Specialty:</span>
                           </div>
-                          <span className="font-semibold text-slate-900 text-right">
+                          <span className="font-semibold text-fg text-right">
                             {summaryRecordState.category} ({summaryRecordState.industry})
                           </span>
                         </div>
@@ -1667,15 +1667,15 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Requirements (if any chosen) */}
                         {summaryRecordState.requirements.length > 0 && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Workflows:</span>
                             </div>
                             <div className="flex flex-wrap gap-1 justify-end">
                               {summaryRecordState.requirements.map((r) => (
                                 <span
                                   key={r}
-                                  className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px] border border-blue-100"
+                                  className="px-2 py-0.5 rounded bg-primary-50 text-primary-fg-700 font-semibold text-[10px] border border-primary-100"
                                 >
                                   {r}
                                 </span>
@@ -1687,11 +1687,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Call Details (ONLY rendered if provided) */}
                         {(summaryRecordState.callVolume || summaryRecordState.internationalCalls !== null) && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <PhoneCall className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Call Details:</span>
                             </div>
-                            <span className="font-semibold text-slate-900 text-right">
+                            <span className="font-semibold text-fg text-right">
                               {[
                                 summaryRecordState.callVolume,
                                 summaryRecordState.internationalCalls === true
@@ -1709,8 +1709,8 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Locations with Primary marked */}
                         {summaryRecordState.locations.length > 0 && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <MapPin className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Locations:</span>
                             </div>
                             <div className="text-right space-y-0.5">
@@ -1718,9 +1718,9 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                                 const isPrimary = loc === summaryRecordState.primaryLocation;
                                 return (
                                   <div key={loc} className="flex items-center gap-1.5 justify-end">
-                                    <span className="font-medium text-slate-800">{loc}</span>
+                                    <span className="font-medium text-fg-soft">{loc}</span>
                                     {isPrimary && (
-                                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                                      <span className="text-[10px] font-bold text-success-fg-600 bg-success-50 px-1.5 py-0.2 rounded border border-success-200">
                                         Primary
                                       </span>
                                     )}
@@ -1734,11 +1734,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Operating Hours (ONLY rendered if provided) */}
                         {summaryRecordState.operatingHours && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <Clock className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <Clock className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Operating Hours:</span>
                             </div>
-                            <span className="font-semibold text-slate-900 text-right">
+                            <span className="font-semibold text-fg text-right">
                               {summaryRecordState.operatingHours}
                             </span>
                           </div>
@@ -1747,11 +1747,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Team Size (Required, always appears) */}
                         {summaryRecordState.teamSize && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <Users className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <Users className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Team Size:</span>
                             </div>
-                            <span className="font-semibold text-slate-900 text-right">
+                            <span className="font-semibold text-fg text-right">
                               {summaryRecordState.teamSize.toLowerCase().includes("solo")
                                 ? summaryRecordState.teamSize
                                 : `Team of ${cleanTeamSize(summaryRecordState.teamSize)}`}
@@ -1762,11 +1762,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Uploaded Documents (ONLY rendered if documents exist) */}
                         {summaryRecordState.uploadedDocuments.length > 0 && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <FileText className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <FileText className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Knowledge Base:</span>
                             </div>
-                            <span className="font-semibold text-slate-900 text-right">
+                            <span className="font-semibold text-fg text-right">
                               {summaryRecordState.uploadedDocuments.length} document(s) attached
                             </span>
                           </div>
@@ -1775,11 +1775,11 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         {/* Telephony (ONLY rendered if chosen) */}
                         {summaryRecordState.telephony && (
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2 text-slate-500 font-medium shrink-0">
-                              <PhoneCall className="w-3.5 h-3.5 text-blue-600" />
+                            <div className="flex items-center gap-2 text-fg-muted font-medium shrink-0">
+                              <PhoneCall className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Telephony:</span>
                             </div>
-                            <span className="font-semibold text-slate-900 text-right">
+                            <span className="font-semibold text-fg text-right">
                               {summaryRecordState.telephony === "bring_own"
                                 ? "Bring own number"
                                 : "Default provided number"}
@@ -1788,16 +1788,16 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                         )}
                       </div>
 
-                      <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                        <span className="text-[11px] text-slate-400">
+                      <div className="mt-5 pt-4 border-t border-line-subtle flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-fg-subtle">
                           Confirm verbally or click to finish
                         </span>
                         <button
                           type="button"
                           onClick={completeAndHandover}
-                          className="py-2.5 px-5 rounded-full bg-[#182230] hover:bg-black text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+                          className="py-2.5 px-5 rounded-full bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
                         >
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-success-fg-400" />
                           <span>Confirm & Complete Setup</span>
                         </button>
                       </div>
@@ -1812,14 +1812,14 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
             {liveInterimText && (
               <div className="flex flex-col items-end animate-fadeIn">
                 <div
-                  className="max-w-[85%] sm:max-w-[78%] rounded-2xl rounded-tr-xs px-4 py-3 text-sm leading-relaxed bg-blue-50 text-blue-950 border border-blue-200 shadow-xs flex items-center gap-2"
+                  className="max-w-[85%] sm:max-w-[78%] rounded-2xl rounded-tr-xs px-4 py-3 text-sm leading-relaxed bg-primary-50 text-primary-fg-950 border border-primary-200 shadow-xs flex items-center gap-2"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
-                  <Mic className="w-3.5 h-3.5 text-blue-600 animate-pulse shrink-0" />
+                  <Mic className="w-3.5 h-3.5 text-primary-fg-600 animate-pulse shrink-0" />
                   <p className="italic">{liveInterimText}...</p>
                 </div>
-                <span className="text-[10px] text-blue-500 mt-1 px-1 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
+                <span className="text-[10px] text-primary-fg-500 mt-1 px-1 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-ping" />
                   Transcribing live...
                 </span>
               </div>
@@ -1827,17 +1827,17 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
 
             {avatarState === "thinking" && (
               <div className="flex items-start gap-2 animate-fadeIn">
-                <div className="bg-white rounded-2xl rounded-tl-xs px-4 py-2.5 border border-slate-200 shadow-2xs flex items-center gap-1.5">
+                <div className="bg-surface rounded-2xl rounded-tl-xs px-4 py-2.5 border border-line shadow-2xs flex items-center gap-1.5">
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce"
+                    className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce"
                     style={{ animationDelay: "0ms" }}
                   />
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce"
+                    className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce"
                     style={{ animationDelay: "150ms" }}
                   />
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce"
+                    className="w-1.5 h-1.5 rounded-full bg-primary-600 animate-bounce"
                     style={{ animationDelay: "300ms" }}
                   />
                 </div>
@@ -1849,7 +1849,7 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
         </div>
 
         {/* Controls bar with Voice Orb Mic Button & Navigation */}
-        <div className="p-3.5 sm:p-4 bg-white border-t border-slate-200 shrink-0 shadow-xs">
+        <div className="p-3.5 sm:p-4 bg-surface border-t border-line shrink-0 shadow-xs">
           <form onSubmit={handleTextSubmit} className="flex items-center gap-2.5 sm:gap-3">
             {/* 44px Voice Orb Mic Button with speaking, listening, thinking, and muted states */}
             <button
@@ -1857,38 +1857,38 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
               onClick={toggleMute}
               className={`relative w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-xs select-none ${
                 isMuted || !isMicAvailable
-                  ? "bg-slate-300 text-slate-600 hover:bg-slate-400"
+                  ? "bg-surface-stronger text-fg-tertiary hover:bg-neutral-solid-muted"
                   : avatarState === "speaking"
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 ring-4 ring-blue-400/30"
+                  ? "bg-primary-600 text-fg-on-emphasis shadow-md shadow-primary-500/25 ring-4 ring-primary-400/30"
                   : avatarState === "listening"
-                  ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 ring-4 ring-blue-400/25 animate-pulse"
-                  : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20"
+                  ? "bg-primary-600 text-fg-on-emphasis shadow-md shadow-primary-500/25 ring-4 ring-primary-400/25 animate-pulse"
+                  : "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis shadow-primary-500/20"
               }`}
               title={isMuted ? "Click to unmute microphone" : "Click to mute microphone"}
             >
               {!isMuted && avatarState === "speaking" && (
-                <span className="absolute inset-0 rounded-full bg-blue-500/25 animate-ping pointer-events-none" />
+                <span className="absolute inset-0 rounded-full bg-primary-500/25 animate-ping pointer-events-none" />
               )}
 
               {isMuted || !isMicAvailable ? (
-                <MicOff className="w-4.5 h-4.5 text-slate-600" />
+                <MicOff className="w-4.5 h-4.5 text-fg-tertiary" />
               ) : avatarState === "speaking" ? (
                 <div className="flex items-center justify-center gap-[2.5px] h-4">
-                  <span className="w-0.5 h-3 bg-white rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "0ms" }} />
-                  <span className="w-0.5 h-4 bg-white rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "150ms" }} />
-                  <span className="w-0.5 h-2.5 bg-white rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "300ms" }} />
-                  <span className="w-0.5 h-3.5 bg-white rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "450ms" }} />
+                  <span className="w-0.5 h-3 bg-surface rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "0ms" }} />
+                  <span className="w-0.5 h-4 bg-surface rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "150ms" }} />
+                  <span className="w-0.5 h-2.5 bg-surface rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "300ms" }} />
+                  <span className="w-0.5 h-3.5 bg-surface rounded-full animate-bounce" style={{ animationDuration: "600ms", animationDelay: "450ms" }} />
                 </div>
               ) : avatarState === "listening" ? (
-                <Mic className="w-4.5 h-4.5 text-white" />
+                <Mic className="w-4.5 h-4.5 text-fg-on-emphasis" />
               ) : avatarState === "thinking" ? (
                 <div className="flex items-center justify-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "0ms" }} />
-                  <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "150ms" }} />
-                  <span className="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "300ms" }} />
+                  <span className="w-1.5 h-1.5 bg-surface rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 bg-surface rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "150ms" }} />
+                  <span className="w-1.5 h-1.5 bg-surface rounded-full animate-bounce" style={{ animationDuration: "800ms", animationDelay: "300ms" }} />
                 </div>
               ) : (
-                <Sparkles className="w-4.5 h-4.5 text-white" />
+                <Sparkles className="w-4.5 h-4.5 text-fg-on-emphasis" />
               )}
             </button>
 
@@ -1903,14 +1903,14 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                     ? "Type your reply here..."
                     : "Speak or type your answer..."
                 }
-                className="w-full h-10 pl-3.5 pr-10 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-full text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 shadow-2xs transition-all"
+                className="w-full h-10 pl-3.5 pr-10 bg-surface-subtle hover:bg-surface focus:bg-surface border border-line rounded-full text-[13px] text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 focus:ring-primary-500/15 focus:border-primary-500 shadow-2xs transition-all"
                 style={{ fontFamily: "Inter, sans-serif" }}
               />
 
               <button
                 type="submit"
                 disabled={!typedInput.trim()}
-                className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#182230] hover:bg-black text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
                 title="Send message"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -1919,9 +1919,9 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
           </form>
 
           {/* Helper line below input: state label + helper text on left, switch and back links on right */}
-          <div className="flex items-center justify-between text-[12px] text-slate-500 mt-2 px-1">
+          <div className="flex items-center justify-between text-[12px] text-fg-muted mt-2 px-1">
             <div className="flex items-center gap-2 truncate">
-              <span className="font-medium text-slate-700">
+              <span className="font-medium text-fg-secondary">
                 {isMuted || !isMicAvailable
                   ? "Muted"
                   : avatarState === "speaking"
@@ -1932,8 +1932,8 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
                   ? (thinkingMessage || "Thinking")
                   : "Muted"}
               </span>
-              <span className="text-slate-300">·</span>
-              <span className="text-slate-400 truncate">
+              <span className="text-fg-faint">·</span>
+              <span className="text-fg-subtle truncate">
                 {isMuted || !isMicAvailable
                   ? "Type your reply above"
                   : "Speak naturally or type your answer"}
@@ -1944,15 +1944,15 @@ export const VoiceOnboardingScreen: React.FC<VoiceOnboardingProps> = ({
               <button
                 type="button"
                 onClick={onSwitchToTyping}
-                className="text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+                className="text-fg-muted hover:text-primary-fg-600 transition-colors cursor-pointer"
               >
                 Switch to Fill quick form
               </button>
-              <span className="text-slate-300">·</span>
+              <span className="text-fg-faint">·</span>
               <button
                 type="button"
                 onClick={onBack}
-                className="text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                className="text-fg-muted hover:text-fg-soft transition-colors cursor-pointer"
               >
                 Back
               </button>

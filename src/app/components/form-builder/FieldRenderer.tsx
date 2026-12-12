@@ -103,15 +103,15 @@ function SignaturePad({ onChange }: { onChange?: (dataUrl: string) => void }) {
   };
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white overflow-hidden" style={{ cursor: "crosshair" }}>
+    <div className="rounded-xl border-2 border-dashed border-line-strong-alt bg-surface overflow-hidden" style={{ cursor: "crosshair" }}>
       <canvas
         ref={canvasRef}
         width={480}
         height={120}
         className="w-full h-[120px] block"
       />
-      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-50 border-t border-gray-200">
-        <span className="flex items-center gap-1 text-xs text-gray-400">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-surface-subtle border-t border-line-alt">
+        <span className="flex items-center gap-1 text-xs text-fg-subtle-alt">
           <PenTool size={11} />
           Draw your signature above
         </span>
@@ -119,7 +119,7 @@ function SignaturePad({ onChange }: { onChange?: (dataUrl: string) => void }) {
           <button
             type="button"
             onClick={clear}
-            className="text-xs text-red-400 hover:text-red-600 font-medium flex items-center gap-1 transition-colors"
+            className="text-xs text-danger-fg-400 hover:text-danger-fg-600 font-medium flex items-center gap-1 transition-colors"
           >
             <X size={11} /> Clear
           </button>
@@ -192,10 +192,10 @@ export default function FieldRenderer({
               placeholder={field.placeholder || "Enter your email address"}
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-9"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-9"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
-            <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt pointer-events-none" />
           </div>
         );
 
@@ -205,7 +205,7 @@ export default function FieldRenderer({
             placeholder={field.placeholder}
             value={fieldValue || ""}
             onChange={(e) => onFieldChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm resize-y h-20 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm resize-y h-20 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         );
@@ -215,7 +215,7 @@ export default function FieldRenderer({
           <select
             value={fieldValue || ""}
             onChange={(e) => onFieldChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-white"
+            className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary appearance-none bg-surface"
             style={{
               fontFamily: "Outfit, sans-serif",
               backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e")`,
@@ -250,9 +250,9 @@ export default function FieldRenderer({
 
         return (
           <div className="space-y-2">
-            <div className="flex flex-wrap gap-1.5 p-2 border border-gray-300 rounded-lg min-h-[42px] bg-white items-center">
+            <div className="flex flex-wrap gap-1.5 p-2 border border-line-strong-alt rounded-lg min-h-[42px] bg-surface items-center">
               {selectedValues.length === 0 ? (
-                <span className="text-sm text-gray-400 font-normal px-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm text-fg-subtle-alt font-normal px-1" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {field.placeholder || "Select multiple options..."}
                 </span>
               ) : (
@@ -290,14 +290,14 @@ export default function FieldRenderer({
                     className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${
                       checked
                         ? "border-primary bg-primary/5 text-primary font-semibold"
-                        : "border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-medium"
+                        : "border-line-alt bg-surface hover:bg-surface-subtle text-fg-secondary-alt font-medium"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleOption(option.value)}
-                      className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                      className="w-4 h-4 text-primary border-line-strong-alt rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
                     />
                     <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {option.label}
@@ -316,26 +316,26 @@ export default function FieldRenderer({
             {field.options?.map((option) => (
               <label
                 key={option.id}
-                className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1.5 rounded transition-colors"
+                className="flex items-center gap-2 cursor-pointer hover:bg-surface-subtle p-1.5 rounded transition-colors"
               >
                 <input
                   type="checkbox"
                   value={option.value}
-                  className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="w-4 h-4 text-primary border-line-strong-alt rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {option.label}
                 </span>
               </label>
             ))}
             {field.allowOther && (
-              <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1.5 rounded transition-colors">
+              <label className="flex items-center gap-2 cursor-pointer hover:bg-surface-subtle p-1.5 rounded transition-colors">
                 <input
                   type="checkbox"
                   value="other"
-                  className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="w-4 h-4 text-primary border-line-strong-alt rounded focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Other
                 </span>
               </label>
@@ -349,28 +349,28 @@ export default function FieldRenderer({
             {field.options?.map((option) => (
               <label
                 key={option.id}
-                className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1.5 rounded transition-colors"
+                className="flex items-center gap-2 cursor-pointer hover:bg-surface-subtle p-1.5 rounded transition-colors"
               >
                 <input
                   type="radio"
                   name={`radio-${field.id}`}
                   value={option.value}
-                  className="w-4 h-4 text-primary border-gray-300 focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="w-4 h-4 text-primary border-line-strong-alt focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {option.label}
                 </span>
               </label>
             ))}
             {field.allowOther && (
-              <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 p-1.5 rounded transition-colors">
+              <label className="flex items-center gap-2 cursor-pointer hover:bg-surface-subtle p-1.5 rounded transition-colors">
                 <input
                   type="radio"
                   name={`radio-${field.id}`}
                   value="other"
-                  className="w-4 h-4 text-primary border-gray-300 focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                  className="w-4 h-4 text-primary border-line-strong-alt focus:ring-2 focus:ring-primary/20 cursor-pointer"
                 />
-                <span className="text-sm text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-sm text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Other
                 </span>
               </label>
@@ -380,12 +380,12 @@ export default function FieldRenderer({
 
       case "file":
         return (
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary hover:bg-blue-50/50 transition-all cursor-pointer">
-            <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-            <p className="text-sm text-gray-600 font-medium mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+          <div className="border-2 border-dashed border-line-strong-alt rounded-lg p-6 text-center hover:border-primary hover:bg-primary-50/50 transition-all cursor-pointer">
+            <Upload className="w-8 h-8 text-fg-subtle-alt mx-auto mb-2" />
+            <p className="text-sm text-fg-tertiary-alt font-medium mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
               Click to upload or drag and drop
             </p>
-            <p className="text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
               PDF, DOC, JPG, PNG (max 10MB)
             </p>
           </div>
@@ -398,10 +398,10 @@ export default function FieldRenderer({
               type="date"
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
-            <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt pointer-events-none" />
           </div>
         );
 
@@ -412,10 +412,10 @@ export default function FieldRenderer({
               type="time"
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
-            <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt pointer-events-none" />
           </div>
         );
 
@@ -424,7 +424,7 @@ export default function FieldRenderer({
         return (
           <div className="flex gap-2">
             <select
-              className="px-2 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary w-20"
+              className="px-2 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary w-20"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <option>🇺🇸 +1</option>
@@ -436,7 +436,7 @@ export default function FieldRenderer({
               placeholder="(555) 123-4567"
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="flex-1 px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
           </div>
@@ -448,26 +448,26 @@ export default function FieldRenderer({
             <input
               type="text"
               placeholder="Street Address"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <input
               type="text"
               placeholder="Apartment, suite, etc. (optional)"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 placeholder="City"
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
               <input
                 type="text"
                 placeholder="State"
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
             </div>
@@ -475,11 +475,11 @@ export default function FieldRenderer({
               <input
                 type="text"
                 placeholder="ZIP Code"
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               />
               <select
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                className="px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option>United States</option>
@@ -504,7 +504,7 @@ export default function FieldRenderer({
               >
                 <Star
                   className={`w-6 h-6 ${
-                    star <= (fieldValue || 0) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                    star <= (fieldValue || 0) ? "fill-accent-yellow-fg-400 text-accent-yellow-fg-400" : "text-fg-faint-alt"
                   }`}
                 />
               </button>
@@ -517,11 +517,11 @@ export default function FieldRenderer({
           <button
             onClick={() => onFieldChange(!fieldValue)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-              fieldValue ? "bg-primary" : "bg-gray-200"
+              fieldValue ? "bg-primary" : "bg-surface-strong-alt"
             }`}
           >
             <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+              className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                 fieldValue ? "translate-x-6" : "translate-x-1"
               }`}
             />
@@ -535,13 +535,13 @@ export default function FieldRenderer({
               type="color"
               value={fieldValue || "#3B82F6"}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-12 h-10 border border-gray-300 rounded cursor-pointer"
+              className="w-12 h-10 border border-line-strong-alt rounded cursor-pointer"
             />
             <input
               type="text"
               value={fieldValue || "#3B82F6"}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="flex-1 px-3 py-2 border border-line-strong-alt rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
         );
@@ -554,12 +554,12 @@ export default function FieldRenderer({
               placeholder={field.placeholder}
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <button
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle-alt hover:text-fg-tertiary-alt"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -568,12 +568,12 @@ export default function FieldRenderer({
 
       case "section-break":
       case "divider":
-        return <div className="border-t-2 border-gray-300 my-4"></div>;
+        return <div className="border-t-2 border-line-strong-alt my-4"></div>;
 
       case "page-break":
       case "pagebreak":
         return (
-          <div className="border-2 border-dashed border-primary rounded-lg p-4 bg-blue-50">
+          <div className="border-2 border-dashed border-primary rounded-lg p-4 bg-primary-50">
             <div className="flex items-center justify-center gap-2 text-primary font-medium text-sm">
               <span>Page Break</span>
               <span className="text-xs bg-primary/10 px-2 py-1 rounded">Step 1 of 3</span>
@@ -585,9 +585,9 @@ export default function FieldRenderer({
       case "html-block":
         return (
           <div
-            className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 prose prose-sm max-w-none"
+            className="p-3 bg-surface-subtle border border-line-alt rounded-lg text-sm text-fg-secondary-alt prose prose-sm max-w-none"
             dangerouslySetInnerHTML={{
-              __html: field.defaultValue || field.placeholder || "<p class='text-gray-400 italic'>HTML Block content</p>",
+              __html: field.defaultValue || field.placeholder || "<p class='text-fg-subtle-alt italic'>HTML Block content</p>",
             }}
           />
         );
@@ -600,12 +600,12 @@ export default function FieldRenderer({
               placeholder={field.placeholder}
               value={fieldValue || ""}
               onChange={(e) => onFieldChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
               style={{ fontFamily: "Outfit, sans-serif" }}
             />
             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col">
-              <button className="px-2 py-0.5 hover:bg-gray-100 rounded text-gray-500 text-xs">▲</button>
-              <button className="px-2 py-0.5 hover:bg-gray-100 rounded text-gray-500 text-xs">▼</button>
+              <button className="px-2 py-0.5 hover:bg-surface-muted-alt rounded text-fg-muted-alt text-xs">▲</button>
+              <button className="px-2 py-0.5 hover:bg-surface-muted-alt rounded text-fg-muted-alt text-xs">▼</button>
             </div>
           </div>
         );
@@ -617,7 +617,7 @@ export default function FieldRenderer({
             placeholder={field.placeholder}
             value={fieldValue || ""}
             onChange={(e) => onFieldChange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+            className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             style={{ fontFamily: "Outfit, sans-serif" }}
           />
         );
@@ -634,10 +634,10 @@ export default function FieldRenderer({
       onMouseLeave={() => setIsHovered(false)}
       className={`group relative border rounded-lg p-4 cursor-move transition-all ${
         isSelected
-          ? "border-primary bg-blue-50 shadow-sm"
+          ? "border-primary bg-primary-50 shadow-sm"
           : isDropTarget
-          ? "border-primary border-2 bg-blue-50"
-          : "border-gray-200 hover:border-primary hover:bg-gray-50 hover:shadow-md"
+          ? "border-primary border-2 bg-primary-50"
+          : "border-line-alt hover:border-primary hover:bg-surface-subtle hover:shadow-md"
       }`}
       onClick={onFieldClick}
     >
@@ -647,16 +647,16 @@ export default function FieldRenderer({
       )}
 
       <div className="flex items-start gap-3">
-        <GripVertical className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing" />
+        <GripVertical className="w-5 h-5 text-fg-subtle-alt flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing" />
 
         <div className="flex-1 min-w-0">
           <label
             className="block text-sm font-medium mb-2"
-            style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}
+            style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}
           >
-            {field.label || field.name} {field.required && <span className="text-red-500">*</span>}{" "}
+            {field.label || field.name} {field.required && <span className="text-danger-fg-500">*</span>}{" "}
             {field.essential && (
-              <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-medium">
+              <span className="text-xs px-2 py-0.5 bg-primary-100 text-primary-fg-700 rounded-full font-medium">
                 Essential
               </span>
             )}
@@ -665,7 +665,7 @@ export default function FieldRenderer({
           {renderFieldInput()}
 
           {field.helpText && (
-            <p className="text-xs text-gray-500 mt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <p className="text-xs text-fg-muted-alt mt-2" style={{ fontFamily: "Outfit, sans-serif" }}>
               {field.helpText}
             </p>
           )}
@@ -682,40 +682,40 @@ export default function FieldRenderer({
               e.stopPropagation();
               onFieldClick();
             }}
-            className="p-1.5 hover:bg-blue-100 rounded transition-colors group/btn"
+            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
             title="Settings"
           >
-            <SettingsIcon className="w-4 h-4 text-gray-500 group-hover/btn:text-primary" />
+            <SettingsIcon className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-primary" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onDuplicate();
             }}
-            className="p-1.5 hover:bg-blue-100 rounded transition-colors group/btn"
+            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
             title="Duplicate"
           >
-            <Copy className="w-4 h-4 text-gray-500 group-hover/btn:text-primary" />
+            <Copy className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-primary" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onConditionalLogic();
             }}
-            className="p-1.5 hover:bg-blue-100 rounded transition-colors group/btn"
+            className="p-1.5 hover:bg-primary-100 rounded transition-colors group/btn"
             title="Conditional Logic"
           >
-            <Zap className="w-4 h-4 text-gray-500 group-hover/btn:text-amber-500" />
+            <Zap className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-warning-fg-500" />
           </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onDelete();
             }}
-            className="p-1.5 hover:bg-red-100 rounded transition-colors group/btn"
+            className="p-1.5 hover:bg-danger-100 rounded transition-colors group/btn"
             title="Delete"
           >
-            <Trash2 className="w-4 h-4 text-gray-500 group-hover/btn:text-red-600" />
+            <Trash2 className="w-4 h-4 text-fg-muted-alt group-hover/btn:text-danger-fg-600" />
           </button>
         </div>
       </div>

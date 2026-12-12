@@ -162,7 +162,7 @@ export default function MyAIReceptionist() {
   ]);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F9FAFB' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--surface-subtle)' }}>
       <PageHeader title="My AI Receptionist" />
 
       <div className="py-6 px-[150px] space-y-6">
@@ -188,15 +188,15 @@ export default function MyAIReceptionist() {
         />
 
         {/* Video Preview */}
-        <div className="bg-white rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50 mb-6">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-primary-50 to-accent-purple-50 mb-6">
           <div className="text-center">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-white shadow-lg flex items-center justify-center">
+            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-surface shadow-lg flex items-center justify-center">
               <Video className="w-10 h-10 text-primary" />
             </div>
-            <h3 className="font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+            <h3 className="font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
               AI Receptionist Preview
             </h3>
-            <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               Your AI receptionist video will appear here
             </p>
           </div>
@@ -205,14 +205,14 @@ export default function MyAIReceptionist() {
         {/* Commands & Business Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 mt-6">
           {/* Commands Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <Settings className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <Settings className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Commands</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Commands</h3>
             </div>
-            <p className="text-sm leading-relaxed flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm leading-relaxed flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               You are an AI receptionist for Mantra Care Health Private Limited, a healthcare provider. Your role is to answer general inquiries, schedule appointments, and direct callers to the appropriate de...
             </p>
             <button className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors font-medium mt-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -222,14 +222,14 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* Business Info Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <FileText className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <FileText className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Business Info</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Business Info</h3>
             </div>
-            <p className="text-sm leading-relaxed flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm leading-relaxed flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               # About Mantra Care Health Private Limited
               Mantra Care Health Private Limited is a leading...
               <br /><br />
@@ -245,14 +245,14 @@ export default function MyAIReceptionist() {
         {/* Bottom Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {/* Greeting Phrase Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <MessageSquare className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <MessageSquare className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Greeting Phrase</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Greeting Phrase</h3>
             </div>
-            <p className="text-sm leading-relaxed flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <p className="text-sm leading-relaxed flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               Hi, this is Alex from Mantra Care Health, who do I have the pleasure of speaking with today?
             </p>
             <button className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors font-medium mt-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -262,24 +262,24 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* Voice Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <Volume2 className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <Volume2 className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Voice</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Voice</h3>
             </div>
             <div className="flex-1">
               <div className="flex items-center justify-between mb-2">
-                <p className="font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Dakota H</p>
-                <button className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center hover:bg-blue-200 transition-colors">
-                  <Play className="w-4 h-4 text-blue-600" />
+                <p className="font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Dakota H</p>
+                <button className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center hover:bg-primary-200 transition-colors">
+                  <Play className="w-4 h-4 text-primary-fg-600" />
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
-                <span className="px-2 py-1 bg-blue-50 rounded text-blue-600">Female</span>
-                <span className="px-2 py-1 bg-blue-50 rounded text-blue-600">English US as</span>
-                <span className="px-2 py-1 bg-blue-50 rounded text-blue-600">English</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
+                <span className="px-2 py-1 bg-primary-50 rounded text-primary-fg-600">Female</span>
+                <span className="px-2 py-1 bg-primary-50 rounded text-primary-fg-600">English US as</span>
+                <span className="px-2 py-1 bg-primary-50 rounded text-primary-fg-600">English</span>
               </div>
             </div>
             <button className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors font-medium mt-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -289,14 +289,14 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* Send Text Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <MessageCircle className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <MessageCircle className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Send Text</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Send Text</h3>
             </div>
-            <div className="text-sm leading-relaxed flex-1 space-y-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <div className="text-sm leading-relaxed flex-1 space-y-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               <p>When the customer asks to book an appointment.</p>
               <p>When the customer asks about accepted insurance plans.</p>
             </div>
@@ -307,14 +307,14 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* Intake Questions Card */}
-          <div className="bg-white rounded-xl p-6 border border-border flex flex-col h-[280px]">
+          <div className="bg-surface rounded-xl p-6 border border-border flex flex-col h-[280px]">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <ClipboardList className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                <ClipboardList className="w-5 h-5 text-primary-fg-600" />
               </div>
-              <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Intake Questions</h3>
+              <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Intake Questions</h3>
             </div>
-            <div className="text-sm leading-relaxed flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+            <div className="text-sm leading-relaxed flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
               <p className="mb-2">When customer asks to schedule an appointment.</p>
               <ul className="list-disc list-inside space-y-1">
                 <li>What is your full name?</li>
@@ -331,18 +331,18 @@ export default function MyAIReceptionist() {
         {/* Tabbed Settings Section */}
         <div className="mt-8 space-y-2">
           {/* Basic Settings */}
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
             <button
               onClick={() => setExpandedSection(expandedSection === "basic-settings" ? "" : "basic-settings")}
               className="w-full flex items-center justify-between p-6 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-primary-fg-600" />
                 </div>
-                <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Basic Settings</h3>
+                <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Basic Settings</h3>
               </div>
-              <ChevronDown className={`w-5 h-5 transition-transform ${expandedSection === "basic-settings" ? "rotate-180" : ""}`} style={{ color: '#64748B' }} />
+              <ChevronDown className={`w-5 h-5 transition-transform ${expandedSection === "basic-settings" ? "rotate-180" : ""}`} style={{ color: 'var(--fg-muted-alt2)' }} />
             </button>
             {expandedSection === "basic-settings" && (
               <div className="px-6 pb-6 space-y-2">
@@ -353,12 +353,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <MessageSquare className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Greeting Phrase</span>
+                      <MessageSquare className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Greeting Phrase</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "greeting-phrase" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -366,9 +366,9 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "greeting-phrase" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           This is the opening line your receptionist will use when answering the phone.
                         </p>
                       </div>
@@ -376,7 +376,7 @@ export default function MyAIReceptionist() {
                       {/* Greeting Phrases Section */}
                       <div>
                         <div className="flex items-center justify-between mb-3">
-                          <h3 className="font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Greeting Phrases</h3>
+                          <h3 className="font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Greeting Phrases</h3>
                           {!isEditingGreeting && (
                             <button
                               onClick={() => setIsEditingGreeting(true)}
@@ -390,13 +390,13 @@ export default function MyAIReceptionist() {
                         </div>
 
                         <div>
-                          <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>English</p>
+                          <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>English</p>
                           {isEditingGreeting ? (
                             <div className="space-y-3">
                               <textarea
                                 value={greetingPhrase}
                                 onChange={(e) => setGreetingPhrase(e.target.value)}
-                                className="w-full p-4 bg-white rounded-lg border border-border resize-none h-24"
+                                className="w-full p-4 bg-surface rounded-lg border border-border resize-none h-24"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               />
                               <div className="flex items-center gap-3">
@@ -422,7 +422,7 @@ export default function MyAIReceptionist() {
                             </div>
                           ) : (
                             <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                              <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 {greetingPhrase}
                               </p>
                             </div>
@@ -440,12 +440,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Settings className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Custom Commands</span>
+                      <Settings className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Custom Commands</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "custom-commands" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -453,9 +453,9 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "custom-commands" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Customize prompts for your AI Receptionist – separate prompts for voice calls and Text conversations.
                         </p>
                       </div>
@@ -511,7 +511,7 @@ export default function MyAIReceptionist() {
                                 <textarea
                                   value={customCommandsPrompt}
                                   onChange={(e) => setCustomCommandsPrompt(e.target.value)}
-                                  className="w-full p-4 bg-white rounded-lg border border-border resize-none h-48"
+                                  className="w-full p-4 bg-surface rounded-lg border border-border resize-none h-48"
                                   style={{ fontFamily: 'Outfit, sans-serif' }}
                                 />
                                 <div className="flex items-center gap-3">
@@ -538,11 +538,11 @@ export default function MyAIReceptionist() {
                             ) : (
                               <div className="p-4 bg-muted/30 rounded-lg border border-border">
                                 {customCommandsTab === "text" ? (
-                                  <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                     Using the default prompt. Click Edit to customize the text prompt.
                                   </p>
                                 ) : (
-                                  <p className="text-sm whitespace-pre-wrap" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm whitespace-pre-wrap" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                     {customCommandsPrompt}
                                   </p>
                                 )}
@@ -555,10 +555,10 @@ export default function MyAIReceptionist() {
                         <div>
                           <div className="flex items-center gap-2 mb-3">
                             <Globe className="w-5 h-5 text-muted-foreground" />
-                            <span className="text-sm font-medium" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>Custom Commands Demo</span>
+                            <span className="text-sm font-medium" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>Custom Commands Demo</span>
                           </div>
-                          <div className="bg-gradient-to-br from-gray-700 to-gray-900 rounded-xl aspect-video flex items-center justify-center">
-                            <div className="text-center text-white">
+                          <div className="bg-gradient-to-br from-emphasis-muted-alt3 to-emphasis-alt rounded-xl aspect-video flex items-center justify-center">
+                            <div className="text-center text-fg-on-emphasis">
                               <Play className="w-16 h-16 mx-auto mb-2 opacity-70" />
                               <p className="text-sm opacity-70" style={{ fontFamily: 'Outfit, sans-serif' }}>Demo video placeholder</p>
                             </div>
@@ -576,12 +576,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Info className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Business Information</span>
+                      <Info className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Business Information</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "business-information" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -589,16 +589,16 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "business-information" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Provide necessary information to AI using simple text, website URL or documents.
                         </p>
                       </div>
 
                       {/* Description and Actions */}
                       <div className="mb-4">
-                        <p className="text-sm mb-4" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-sm mb-4" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Provide your business information through text, website URLs, or documents. Your AI can automatically refresh data from website links periodically.
                         </p>
                         <div className="flex items-center justify-between mb-4">
@@ -631,7 +631,7 @@ export default function MyAIReceptionist() {
                             />
                           </div>
                           <div className="flex items-center gap-3">
-                            <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>1k / 52k tokens</span>
+                            <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>1k / 52k tokens</span>
                             <Button variant="outline" size="sm">
                               <RefreshCw className="w-4 h-4" />
                               Refresh
@@ -645,7 +645,7 @@ export default function MyAIReceptionist() {
                           <input
                             type="text"
                             placeholder="Search knowledge base entries..."
-                            className="w-full pl-10 pr-4 py-2 bg-white border border-border rounded-lg text-sm"
+                            className="w-full pl-10 pr-4 py-2 bg-surface border border-border rounded-lg text-sm"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           />
                         </div>
@@ -654,10 +654,10 @@ export default function MyAIReceptionist() {
                       {/* Business Info Entries Grid */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {businessInfoEntries.map((entry) => (
-                          <div key={entry.id} className="p-4 bg-white rounded-lg border border-border">
+                          <div key={entry.id} className="p-4 bg-surface rounded-lg border border-border">
                             <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center gap-2">
-                                <span className="px-2 py-1 text-xs font-medium rounded bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <span className="px-2 py-1 text-xs font-medium rounded bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   {entry.type === "link" ? "Link" : entry.type === "file" ? "File" : "Text"}
                                 </span>
                                 <label className="relative inline-flex items-center cursor-pointer">
@@ -671,7 +671,7 @@ export default function MyAIReceptionist() {
                                       ));
                                     }}
                                   />
-                                  <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                  <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                 </label>
                                 <span className="text-xs font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>Active</span>
                               </div>
@@ -687,13 +687,13 @@ export default function MyAIReceptionist() {
                             </div>
                             {!entry.processing && (
                               <div className="mb-2">
-                                <span className="px-2 py-1 text-xs rounded bg-green-50 text-green-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <span className="px-2 py-1 text-xs rounded bg-accent-green-50 text-accent-green-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   Tokens consumed: {entry.tokens}
                                 </span>
                               </div>
                             )}
                             <div>
-                              <p className="text-xs font-semibold mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Content:</p>
+                              <p className="text-xs font-semibold mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Content:</p>
                               {entry.processing ? (
                                 <div className="flex items-center gap-2">
                                   <span className="text-xs text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>Processing</span>
@@ -702,7 +702,7 @@ export default function MyAIReceptionist() {
                                   </Tooltip>
                                 </div>
                               ) : (
-                                <p className="text-xs line-clamp-3" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="text-xs line-clamp-3" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                   {entry.content}
                                 </p>
                               )}
@@ -721,12 +721,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <MessageCircle className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Common Questions</span>
+                      <MessageCircle className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Common Questions</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "common-questions" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -737,9 +737,9 @@ export default function MyAIReceptionist() {
                         {/* Left Column */}
                         <div>
                           {/* Info Message */}
-                          <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                            <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                          <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                            <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                            <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               Frequently asked questions that your AI Receptionist can reference.
                             </p>
                           </div>
@@ -755,10 +755,10 @@ export default function MyAIReceptionist() {
                                 if (questionLine && answerLine) {
                                   return (
                                     <div key={index} className="text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                                      <p style={{ color: '#020817' }}>
+                                      <p style={{ color: 'var(--fg-max-alt)' }}>
                                         <span className="font-semibold">Question:</span> {questionLine.replace(/^question:\s*/i, '')}
                                       </p>
-                                      <p style={{ color: '#020817' }}>
+                                      <p style={{ color: 'var(--fg-max-alt)' }}>
                                         <span className="font-semibold">Answer:</span> {answerLine.replace(/^answer:\s*/i, '')}
                                       </p>
                                     </div>
@@ -776,16 +776,16 @@ export default function MyAIReceptionist() {
                           <div className="mb-4">
                             <div className="flex items-center gap-2 mb-3">
                               <Globe className="w-4 h-4 text-muted-foreground" />
-                              <h3 className="font-semibold text-sm" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <h3 className="font-semibold text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 Common Questions Demo
                               </h3>
                             </div>
-                            <div className="bg-white rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
+                            <div className="bg-surface rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-primary-50 to-accent-purple-50">
                               <div className="text-center">
-                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-white shadow-lg flex items-center justify-center">
+                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-surface shadow-lg flex items-center justify-center">
                                   <Play className="w-8 h-8 text-primary ml-1" />
                                 </div>
-                                <p className="text-sm font-medium" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="text-sm font-medium" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                   Common Questions Demo Video
                                 </p>
                               </div>
@@ -796,7 +796,7 @@ export default function MyAIReceptionist() {
                           <div className="flex justify-end">
                             <button
                               onClick={() => setShowEditQuestionsModal(true)}
-                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-blue-50 rounded-lg transition-colors"
+                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-primary-50 rounded-lg transition-colors"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Edit className="w-4 h-4" />
@@ -816,12 +816,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Globe className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Languages</span>
+                      <Globe className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Languages</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "languages" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -832,9 +832,9 @@ export default function MyAIReceptionist() {
                         {/* Left Column */}
                         <div>
                           {/* Info Message */}
-                          <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                            <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                          <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                            <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                            <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               Turn your AI Receptionist into a multi-lingual superstar.
                             </p>
                           </div>
@@ -842,14 +842,14 @@ export default function MyAIReceptionist() {
                           {/* Selected Languages Display */}
                           {selectedLanguages.length > 0 && (
                             <div>
-                              <h3 className="font-semibold text-sm mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <h3 className="font-semibold text-sm mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 Selected Languages
                               </h3>
                               <div className="flex flex-wrap gap-2">
                                 {selectedLanguages.map((language) => (
                                   <span
                                     key={language}
-                                    className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600"
+                                    className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     {language}
@@ -866,16 +866,16 @@ export default function MyAIReceptionist() {
                           <div className="mb-4">
                             <div className="flex items-center gap-2 mb-3">
                               <Globe className="w-4 h-4 text-muted-foreground" />
-                              <h3 className="font-semibold text-sm" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <h3 className="font-semibold text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 Languages Demo
                               </h3>
                             </div>
-                            <div className="bg-white rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
+                            <div className="bg-surface rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-primary-50 to-accent-purple-50">
                               <div className="text-center">
-                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-white shadow-lg flex items-center justify-center">
+                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-surface shadow-lg flex items-center justify-center">
                                   <Play className="w-8 h-8 text-primary ml-1" />
                                 </div>
-                                <p className="text-sm font-medium" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="text-sm font-medium" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                   Languages Demo Video
                                 </p>
                               </div>
@@ -886,7 +886,7 @@ export default function MyAIReceptionist() {
                           <div className="flex justify-end">
                             <button
                               onClick={() => setShowEditLanguagesModal(true)}
-                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-blue-50 rounded-lg transition-colors"
+                              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-primary hover:bg-primary-50 rounded-lg transition-colors"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Edit className="w-4 h-4" />
@@ -906,12 +906,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Volume2 className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Choose Voice</span>
+                      <Volume2 className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Choose Voice</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "choose-voice" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -923,17 +923,17 @@ export default function MyAIReceptionist() {
                         <div>
                           {/* Selected Voice */}
                           <div className="mb-6">
-                            <h3 className="font-semibold text-sm mb-3" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                            <h3 className="font-semibold text-sm mb-3" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                               Selected English Voice
                             </h3>
-                            <div className="p-4 bg-white rounded-lg border border-border">
+                            <div className="p-4 bg-surface rounded-lg border border-border">
                               <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-fg-on-emphasis font-bold" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                   {selectedVoice.name.split(' ').map(n => n[0]).join('')}
                                 </div>
                                 <div className="flex-1">
                                   <div className="flex items-center gap-2">
-                                    <p className="font-semibold text-sm" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                    <p className="font-semibold text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                       {selectedVoice.name}
                                     </p>
                                     {selectedVoice.badge && (
@@ -946,19 +946,19 @@ export default function MyAIReceptionist() {
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                     {selectedVoice.provider}
                                   </p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
-                                <button className="flex-1 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <button className="flex-1 px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-accent-green-500 rounded-lg flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                   </svg>
                                   Selected
                                 </button>
-                                <button className="px-4 py-2 text-sm font-medium text-primary bg-white border border-border rounded-lg flex items-center gap-2 hover:bg-muted/30 transition-colors" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                <button className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-border rounded-lg flex items-center gap-2 hover:bg-muted/30 transition-colors" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                   <Play className="w-4 h-4" />
                                   Preview
                                 </button>
@@ -973,16 +973,16 @@ export default function MyAIReceptionist() {
                           <div>
                             <div className="flex items-center gap-2 mb-3">
                               <Volume2 className="w-4 h-4 text-muted-foreground" />
-                              <h3 className="font-semibold text-sm" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <h3 className="font-semibold text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 Voice Library Demo
                               </h3>
                             </div>
-                            <div className="bg-white rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50">
+                            <div className="bg-surface rounded-xl border border-border overflow-hidden aspect-video flex items-center justify-center bg-gradient-to-br from-primary-50 to-accent-purple-50">
                               <div className="text-center">
-                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-white shadow-lg flex items-center justify-center">
+                                <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-surface shadow-lg flex items-center justify-center">
                                   <Play className="w-8 h-8 text-primary ml-1" />
                                 </div>
-                                <p className="text-sm font-medium" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                                <p className="text-sm font-medium" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                   Voice Library Demo Video
                                 </p>
                               </div>
@@ -993,7 +993,7 @@ export default function MyAIReceptionist() {
 
                       {/* Featured Voices - Full Width */}
                       <div className="mt-6">
-                        <h3 className="font-semibold text-sm mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                        <h3 className="font-semibold text-sm mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                           Featured Voices
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
@@ -1007,14 +1007,14 @@ export default function MyAIReceptionist() {
                           ].map((voice) => {
                             const isSelected = selectedVoice.name === voice.name;
                             return (
-                              <div key={voice.name} className="p-4 bg-white rounded-lg border border-border">
+                              <div key={voice.name} className="p-4 bg-surface rounded-lg border border-border">
                                 <div className="flex items-center gap-3 mb-3">
-                                  <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-lg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                                  <div className="w-12 h-12 rounded-full bg-primary-500 flex items-center justify-center text-fg-on-emphasis font-bold text-lg" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                                     {voice.name.split(/[\s-]/)[0].substring(0, 2).toUpperCase()}
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <p className="font-semibold text-sm" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                      <p className="font-semibold text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                         {voice.name}
                                       </p>
                                       {voice.badge && (
@@ -1027,20 +1027,20 @@ export default function MyAIReceptionist() {
                                         </span>
                                       )}
                                       {isSelected && (
-                                        <svg className="w-5 h-5 text-blue-600 ml-auto" fill="currentColor" viewBox="0 0 20 20">
+                                        <svg className="w-5 h-5 text-primary-fg-600 ml-auto" fill="currentColor" viewBox="0 0 20 20">
                                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                         </svg>
                                       )}
                                     </div>
                                     {voice.recommended && (
-                                      <p className="text-xs text-green-600 mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                      <p className="text-xs text-accent-green-fg-600 mb-1" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                         Recommended
                                       </p>
                                     )}
                                     {voice.active && (
                                       <div className="flex items-center gap-1">
-                                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                        <p className="text-xs text-green-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                        <div className="w-2 h-2 rounded-full bg-accent-green-500"></div>
+                                        <p className="text-xs text-accent-green-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                           Active
                                         </p>
                                       </div>
@@ -1049,7 +1049,7 @@ export default function MyAIReceptionist() {
                                 </div>
                                 <div className="flex items-center gap-2">
                                   {isSelected ? (
-                                    <button className="flex-1 px-4 py-2 text-sm font-medium text-white bg-green-500 rounded-lg flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                    <button className="flex-1 px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-accent-green-500 rounded-lg flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                                       </svg>
@@ -1058,7 +1058,7 @@ export default function MyAIReceptionist() {
                                   ) : (
                                     <button
                                       onClick={() => setSelectedVoice({ name: voice.name, provider: "Eleven", badge: voice.badge })}
-                                      className="flex-1 px-4 py-2 text-sm font-medium text-primary bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2"
+                                      className="flex-1 px-4 py-2 text-sm font-medium text-primary bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2"
                                       style={{ fontFamily: 'Outfit, sans-serif' }}
                                     >
                                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1067,7 +1067,7 @@ export default function MyAIReceptionist() {
                                       Select
                                     </button>
                                   )}
-                                  <button className="px-4 py-2 text-sm font-medium text-primary bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                                  <button className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     <Play className="w-4 h-4" />
                                     Preview
                                   </button>
@@ -1079,7 +1079,7 @@ export default function MyAIReceptionist() {
                         <div className="flex justify-end">
                           <button
                             onClick={() => setShowVoiceLibraryModal(true)}
-                            className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-2"
+                            className="px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-2"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
                             Explore All Voices
@@ -1095,16 +1095,16 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* In-Call Actions */}
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
             <button
               onClick={() => setExpandedSection(expandedSection === "in-call-actions" ? "" : "in-call-actions")}
               className="w-full flex items-center justify-between p-6 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <PhoneCall className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <PhoneCall className="w-5 h-5 text-primary-fg-600" />
                 </div>
-                <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>In-Call Actions</h3>
+                <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>In-Call Actions</h3>
               </div>
               <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedSection === "in-call-actions" ? "rotate-180" : ""}`} />
             </button>
@@ -1117,12 +1117,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <PhoneCall className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Transfer Call</span>
+                      <PhoneCall className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Transfer Call</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "transfer-call" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -1130,9 +1130,9 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "transfer-call" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Teach your AI Receptionist how to intelligently transfer the call.
                         </p>
                       </div>
@@ -1142,14 +1142,14 @@ export default function MyAIReceptionist() {
                         <p className="text-sm mb-3 text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           Listen to how our AI transfers calls professionally
                         </p>
-                        <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-border">
-                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary-hover transition-colors">
+                        <div className="flex items-center gap-3 p-3 bg-surface rounded-lg border border-border">
+                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-fg-on-emphasis hover:bg-primary-hover transition-colors">
                             <Play className="w-4 h-4 ml-0.5" />
                           </button>
-                          <div className="flex-1 h-1 bg-gray-200 rounded-full">
+                          <div className="flex-1 h-1 bg-surface-strong-alt rounded-full">
                             <div className="h-full w-0 bg-primary rounded-full"></div>
                           </div>
-                          <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
+                          <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
                         </div>
                       </div>
 
@@ -1157,9 +1157,9 @@ export default function MyAIReceptionist() {
                       {savedTransferScenarios.length > 0 ? (
                         <div className="space-y-4">
                           {savedTransferScenarios.map((scenario, index) => (
-                            <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
+                            <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
                               <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                <h3 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                   Scenario {index + 1}
                                 </h3>
                                 <div className="flex items-center gap-2">
@@ -1174,12 +1174,12 @@ export default function MyAIReceptionist() {
                                         setSavedTransferScenarios(newScenarios);
                                       }}
                                     />
-                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                   </label>
                                   <span className="text-xs font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.enabled ? 'On' : 'Off'}
                                   </span>
-                                  <button className="p-2 text-destructive hover:bg-red-50 rounded-lg transition-colors">
+                                  <button className="p-2 text-destructive hover:bg-danger-50 rounded-lg transition-colors">
                                     <Trash2 className="w-4 h-4" />
                                   </button>
                                   <button
@@ -1190,7 +1190,7 @@ export default function MyAIReceptionist() {
                                       })));
                                       setShowTransferCallModal(true);
                                     }}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Edit className="w-3 h-3" />
@@ -1198,7 +1198,7 @@ export default function MyAIReceptionist() {
                                   </button>
                                   <button
                                     onClick={() => setShowAvailabilityModal(true)}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Settings className="w-3 h-3" />
@@ -1216,7 +1216,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.description}
                                   </p>
                                 </div>
@@ -1229,7 +1229,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     +1 {scenario.phoneNumber}
                                   </p>
                                 </div>
@@ -1242,7 +1242,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.voiceResponse}
                                   </p>
                                 </div>
@@ -1254,7 +1254,7 @@ export default function MyAIReceptionist() {
                           <div className="flex items-center justify-center gap-4 pt-4">
                             <button
                               onClick={() => setShowTransferCallModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1268,16 +1268,16 @@ export default function MyAIReceptionist() {
                         </div>
                       ) : (
                         <div className="text-center py-12">
-                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                            <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-surface-muted-alt flex items-center justify-center">
+                            <svg className="w-10 h-10 text-fg-subtle-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                           </div>
-                          <p className="text-sm mb-6" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>No data</p>
+                          <p className="text-sm mb-6" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>No data</p>
                           <div className="flex items-center justify-center gap-4">
                             <button
                               onClick={() => setShowTransferCallModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1301,12 +1301,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <MessageSquare className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Send Text Message</span>
+                      <MessageSquare className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Send Text Message</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "send-text-message" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -1314,9 +1314,9 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "send-text-message" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Teach your AI Receptionist how to intelligently send text messages.
                         </p>
                       </div>
@@ -1326,14 +1326,14 @@ export default function MyAIReceptionist() {
                         <p className="text-sm mb-3 text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           Listen to how our AI sends text messages professionally
                         </p>
-                        <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-border">
-                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary-hover transition-colors">
+                        <div className="flex items-center gap-3 p-3 bg-surface rounded-lg border border-border">
+                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-fg-on-emphasis hover:bg-primary-hover transition-colors">
                             <Play className="w-4 h-4 ml-0.5" />
                           </button>
-                          <div className="flex-1 h-1 bg-gray-200 rounded-full">
+                          <div className="flex-1 h-1 bg-surface-strong-alt rounded-full">
                             <div className="h-full w-0 bg-primary rounded-full"></div>
                           </div>
-                          <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
+                          <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
                         </div>
                       </div>
 
@@ -1341,9 +1341,9 @@ export default function MyAIReceptionist() {
                       {savedTextMessageScenarios.length > 0 ? (
                         <div className="space-y-4">
                           {savedTextMessageScenarios.map((scenario, index) => (
-                            <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
+                            <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
                               <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                <h3 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                   Scenario {index + 1}
                                 </h3>
                                 <div className="flex items-center gap-2">
@@ -1358,12 +1358,12 @@ export default function MyAIReceptionist() {
                                         setSavedTextMessageScenarios(newScenarios);
                                       }}
                                     />
-                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                   </label>
                                   <span className="text-xs font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.enabled ? 'On' : 'Off'}
                                   </span>
-                                  <button className="p-2 text-destructive hover:bg-red-50 rounded-lg transition-colors">
+                                  <button className="p-2 text-destructive hover:bg-danger-50 rounded-lg transition-colors">
                                     <Trash2 className="w-4 h-4" />
                                   </button>
                                   <button
@@ -1374,7 +1374,7 @@ export default function MyAIReceptionist() {
                                       })));
                                       setShowTextMessageModal(true);
                                     }}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Edit className="w-3 h-3" />
@@ -1382,7 +1382,7 @@ export default function MyAIReceptionist() {
                                   </button>
                                   <button
                                     onClick={() => setShowAvailabilityModal(true)}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Settings className="w-3 h-3" />
@@ -1400,7 +1400,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.enableShortUrls ? 'Enabled' : 'Disabled'}
                                   </p>
                                 </div>
@@ -1413,7 +1413,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.description}
                                   </p>
                                 </div>
@@ -1426,7 +1426,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.textMessage}
                                   </p>
                                 </div>
@@ -1439,7 +1439,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.nextAction}
                                   </p>
                                 </div>
@@ -1452,7 +1452,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.askBeforeSending ? 'Yes' : 'No'}
                                   </p>
                                 </div>
@@ -1466,7 +1466,7 @@ export default function MyAIReceptionist() {
                                       </p>
                                       <Info className="w-4 h-4 text-muted-foreground" />
                                     </div>
-                                    <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                    <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                       {scenario.attachedImage.name}
                                     </p>
                                   </div>
@@ -1479,7 +1479,7 @@ export default function MyAIReceptionist() {
                           <div className="flex items-center justify-center gap-4 pt-4">
                             <button
                               onClick={() => setShowTextMessageModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1493,16 +1493,16 @@ export default function MyAIReceptionist() {
                         </div>
                       ) : (
                         <div className="text-center py-12">
-                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                            <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-surface-muted-alt flex items-center justify-center">
+                            <svg className="w-10 h-10 text-fg-subtle-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                           </div>
-                          <p className="text-sm mb-6" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>No data</p>
+                          <p className="text-sm mb-6" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>No data</p>
                           <div className="flex items-center justify-center gap-4">
                             <button
                               onClick={() => setShowTextMessageModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1526,12 +1526,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Lightbulb className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Collect Information (Intake Form)</span>
+                      <Lightbulb className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Collect Information (Intake Form)</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "collect-information" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -1539,9 +1539,9 @@ export default function MyAIReceptionist() {
                   {expandedBasicSetting === "collect-information" && (
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
-                      <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                        <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                        <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Teach your AI Receptionist how to intelligently collect information.
                         </p>
                       </div>
@@ -1551,14 +1551,14 @@ export default function MyAIReceptionist() {
                         <p className="text-sm mb-3 text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           Listen to how our AI collects information professionally
                         </p>
-                        <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-border">
-                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white hover:bg-primary-hover transition-colors">
+                        <div className="flex items-center gap-3 p-3 bg-surface rounded-lg border border-border">
+                          <button className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-fg-on-emphasis hover:bg-primary-hover transition-colors">
                             <Play className="w-4 h-4 ml-0.5" />
                           </button>
-                          <div className="flex-1 h-1 bg-gray-200 rounded-full">
+                          <div className="flex-1 h-1 bg-surface-strong-alt rounded-full">
                             <div className="h-full w-0 bg-primary rounded-full"></div>
                           </div>
-                          <span className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
+                          <span className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>0:00</span>
                         </div>
                       </div>
 
@@ -1566,9 +1566,9 @@ export default function MyAIReceptionist() {
                       {savedCollectInfoScenarios.length > 0 ? (
                         <div className="space-y-4">
                           {savedCollectInfoScenarios.map((scenario, index) => (
-                            <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
+                            <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
                               <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                <h3 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                   Scenario {index + 1}
                                 </h3>
                                 <div className="flex items-center gap-2">
@@ -1583,12 +1583,12 @@ export default function MyAIReceptionist() {
                                         setSavedCollectInfoScenarios(newScenarios);
                                       }}
                                     />
-                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                                    <div className="w-9 h-5 bg-muted peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
                                   </label>
                                   <span className="text-xs font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.enabled ? 'On' : 'Off'}
                                   </span>
-                                  <button className="p-2 text-destructive hover:bg-red-50 rounded-lg transition-colors">
+                                  <button className="p-2 text-destructive hover:bg-danger-50 rounded-lg transition-colors">
                                     <Trash2 className="w-4 h-4" />
                                   </button>
                                   <button
@@ -1599,7 +1599,7 @@ export default function MyAIReceptionist() {
                                       })));
                                       setShowCollectInfoModal(true);
                                     }}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Edit className="w-3 h-3" />
@@ -1607,7 +1607,7 @@ export default function MyAIReceptionist() {
                                   </button>
                                   <button
                                     onClick={() => setShowAvailabilityModal(true)}
-                                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
+                                    className="px-3 py-1.5 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-1"
                                     style={{ fontFamily: 'Outfit, sans-serif' }}
                                   >
                                     <Settings className="w-3 h-3" />
@@ -1625,7 +1625,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.triggerType}
                                   </p>
                                 </div>
@@ -1639,7 +1639,7 @@ export default function MyAIReceptionist() {
                                       </p>
                                       <Info className="w-4 h-4 text-muted-foreground" />
                                     </div>
-                                    <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                    <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                       {scenario.triggerDescription}
                                     </p>
                                   </div>
@@ -1653,7 +1653,7 @@ export default function MyAIReceptionist() {
                                     </p>
                                     <Info className="w-4 h-4 text-muted-foreground" />
                                   </div>
-                                  <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     {scenario.textMessage}
                                   </p>
                                 </div>
@@ -1665,7 +1665,7 @@ export default function MyAIReceptionist() {
                           <div className="flex items-center justify-center gap-4 pt-4">
                             <button
                               onClick={() => setShowCollectInfoModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1679,16 +1679,16 @@ export default function MyAIReceptionist() {
                         </div>
                       ) : (
                         <div className="text-center py-12">
-                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                            <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-surface-muted-alt flex items-center justify-center">
+                            <svg className="w-10 h-10 text-fg-subtle-alt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                           </div>
-                          <p className="text-sm mb-6" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>No data</p>
+                          <p className="text-sm mb-6" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>No data</p>
                           <div className="flex items-center justify-center gap-4">
                             <button
                               onClick={() => setShowCollectInfoModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-primary bg-white border border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-primary bg-surface border border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1712,12 +1712,12 @@ export default function MyAIReceptionist() {
                     className="w-full flex items-center justify-between p-4 hover:bg-muted/30 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <Calendar className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>Schedule an Appointment</span>
+                      <Calendar className="w-5 h-5 text-primary-fg-600" />
+                      <span className="font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>Schedule an Appointment</span>
                       <Info className="w-4 h-4 text-muted-foreground" />
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
+                      <span className="px-3 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>Recommended</span>
                       <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${expandedBasicSetting === "schedule-appointment" ? "rotate-180" : ""}`} />
                     </div>
                   </button>
@@ -1726,19 +1726,19 @@ export default function MyAIReceptionist() {
                     <div className="p-6 border-t border-border">
                       {/* Info Message */}
                       <div className="flex items-start gap-2 mb-6">
-                        <div className="w-4 h-4 rounded-full border-2 border-gray-400 flex items-center justify-center mt-0.5">
-                          <div className="w-2 h-2 rounded-full border border-gray-400"></div>
+                        <div className="w-4 h-4 rounded-full border-2 border-line-stronger-alt flex items-center justify-center mt-0.5">
+                          <div className="w-2 h-2 rounded-full border border-line-stronger-alt"></div>
                         </div>
-                        <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Integrate with Calendar for real-time appointment scheduling.
                         </p>
                       </div>
 
                       {/* Heading */}
-                      <h3 className="text-lg font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Choose your Appointment Booking Method
                       </h3>
-                      <p className="text-sm mb-6" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm mb-6" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Select how you'd like to handle appointment scheduling with your callers
                       </p>
 
@@ -1747,20 +1747,20 @@ export default function MyAIReceptionist() {
                         {/* Text Booking Link */}
                         <div className="border border-border rounded-lg p-6 flex flex-col">
                           <div className="flex items-start justify-between mb-3">
-                            <MessageCircle className="w-6 h-6 text-blue-600" />
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            <MessageCircle className="w-6 h-6 text-primary-fg-600" />
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                               recommended
                             </span>
                           </div>
-                          <h4 className="font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                          <h4 className="font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                             Text Booking Link
                           </h4>
-                          <p className="text-xs mb-4 flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                          <p className="text-xs mb-4 flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                             Automatically send your calendar booking link via text message to callers who want to schedule appointments
                           </p>
                           <button
                             onClick={() => setShowBookingModal(true)}
-                            className="w-full px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors"
+                            className="w-full px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
                             Setup
@@ -1770,20 +1770,20 @@ export default function MyAIReceptionist() {
                         {/* Collect Booking Request */}
                         <div className="border border-border rounded-lg p-6 flex flex-col">
                           <div className="flex items-start justify-between mb-3">
-                            <ClipboardList className="w-6 h-6 text-blue-600" />
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            <ClipboardList className="w-6 h-6 text-primary-fg-600" />
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                               recommended
                             </span>
                           </div>
-                          <h4 className="font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                          <h4 className="font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                             Collect Booking Request
                           </h4>
-                          <p className="text-xs mb-4 flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                          <p className="text-xs mb-4 flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                             AI collects caller availability and preferences, then creates a booking request that a human can review and manually schedule later
                           </p>
                           <button
                             onClick={() => setShowBookingRequestModal(true)}
-                            className="w-full px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors"
+                            className="w-full px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
                             Setup
@@ -1793,18 +1793,18 @@ export default function MyAIReceptionist() {
                         {/* Schedule Over Phone */}
                         <div className="border border-border rounded-lg p-6 flex flex-col">
                           <div className="flex items-start justify-between mb-3">
-                            <Calendar className="w-6 h-6 text-blue-600" />
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                            <Calendar className="w-6 h-6 text-primary-fg-600" />
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-accent-purple-50 text-accent-purple-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                               beta
                             </span>
                           </div>
-                          <h4 className="font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                          <h4 className="font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                             Schedule Over Phone
                           </h4>
-                          <p className="text-xs mb-4 flex-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                          <p className="text-xs mb-4 flex-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                             AI assistant books appointments directly during the call using your connected calendar system
                           </p>
-                          <button className="w-full px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <button className="w-full px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors" style={{ fontFamily: 'Outfit, sans-serif' }}>
                             Setup
                           </button>
                         </div>
@@ -1815,16 +1815,16 @@ export default function MyAIReceptionist() {
                         <div className="mt-8">
                           <div className="flex items-center justify-between mb-2">
                             <div>
-                              <h3 className="text-lg font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <h3 className="text-lg font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 Book Appointments
                               </h3>
-                              <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 Manage how your AI handles appointment scheduling
                               </p>
                             </div>
                             <button
                               onClick={() => setShowBookingModal(true)}
-                              className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-2"
+                              className="px-4 py-2 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-2"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             >
                               <Plus className="w-4 h-4" />
@@ -1837,11 +1837,11 @@ export default function MyAIReceptionist() {
                             {savedBookingWorkflows.map((workflow, index) => (
                               <div key={workflow.id} className="border border-border rounded-lg p-6">
                                 <div className="flex items-center justify-between mb-4">
-                                  <h4 className="font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                                  <h4 className="font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                     Workflow {index + 1}
                                   </h4>
                                   <div className="flex items-center gap-2">
-                                    <button className="px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-blue-50 transition-colors">
+                                    <button className="px-3 py-1.5 text-sm font-medium text-primary border border-primary rounded-lg hover:bg-primary-50 transition-colors">
                                       Edit
                                     </button>
                                     <button
@@ -1849,7 +1849,7 @@ export default function MyAIReceptionist() {
                                         setSavedBookingWorkflows(savedBookingWorkflows.filter(w => w.id !== workflow.id));
                                         toast.success("Workflow deleted successfully");
                                       }}
-                                      className="px-3 py-1.5 text-sm font-medium text-destructive border border-destructive rounded-lg hover:bg-red-50 transition-colors"
+                                      className="px-3 py-1.5 text-sm font-medium text-destructive border border-destructive rounded-lg hover:bg-danger-50 transition-colors"
                                     >
                                       Delete
                                     </button>
@@ -1858,7 +1858,7 @@ export default function MyAIReceptionist() {
 
                                 {/* Enable Short URLs */}
                                 <div className="mb-4">
-                                  <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     Enable Short URLs
                                   </p>
                                   <label className="relative inline-flex items-center cursor-pointer">
@@ -1868,17 +1868,17 @@ export default function MyAIReceptionist() {
                                       checked={workflow.enableShortUrls}
                                       readOnly
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary pointer-events-none"></div>
+                                    <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary pointer-events-none"></div>
                                   </label>
                                 </div>
 
                                 {/* Scenario Description */}
                                 <div className="mb-4">
-                                  <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     Scenario Description
                                   </p>
-                                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                    <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <div className="p-3 bg-primary-50 border border-primary-200 rounded-lg">
+                                    <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                       {workflow.scenarioDescription}
                                     </p>
                                   </div>
@@ -1886,11 +1886,11 @@ export default function MyAIReceptionist() {
 
                                 {/* Text Message */}
                                 <div className="mb-4">
-                                  <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     Text Message
                                   </p>
-                                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                    <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <div className="p-3 bg-primary-50 border border-primary-200 rounded-lg">
+                                    <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                       {workflow.textMessage}
                                     </p>
                                   </div>
@@ -1898,11 +1898,11 @@ export default function MyAIReceptionist() {
 
                                 {/* What should the AI do next? */}
                                 <div className="mb-4">
-                                  <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     What should the AI do next?
                                   </p>
-                                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                                    <p className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <div className="p-3 bg-primary-50 border border-primary-200 rounded-lg">
+                                    <p className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                       {workflow.nextAction}
                                     </p>
                                   </div>
@@ -1910,7 +1910,7 @@ export default function MyAIReceptionist() {
 
                                 {/* Ask before sending Text SMS */}
                                 <div>
-                                  <p className="text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                                  <p className="text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                                     Ask before sending Text SMS
                                   </p>
                                   <label className="relative inline-flex items-center cursor-pointer">
@@ -1920,7 +1920,7 @@ export default function MyAIReceptionist() {
                                       checked={workflow.askBeforeSending}
                                       readOnly
                                     />
-                                    <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary pointer-events-none"></div>
+                                    <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary pointer-events-none"></div>
                                   </label>
                                 </div>
                               </div>
@@ -1936,48 +1936,48 @@ export default function MyAIReceptionist() {
           </div>
 
           {/* After-Call Actions */}
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
             <button
               onClick={() => setExpandedSection(expandedSection === "after-call-actions" ? "" : "after-call-actions")}
               className="w-full flex items-center justify-between p-6 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <RefreshCw className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <RefreshCw className="w-5 h-5 text-primary-fg-600" />
                 </div>
-                <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>After-Call Actions</h3>
+                <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>After-Call Actions</h3>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
           </div>
 
           {/* Developer Automations */}
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
             <button
               onClick={() => setExpandedSection(expandedSection === "developer-automations" ? "" : "developer-automations")}
               className="w-full flex items-center justify-between p-6 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <Code className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <Code className="w-5 h-5 text-primary-fg-600" />
                 </div>
-                <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Developer Automations</h3>
+                <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Developer Automations</h3>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
           </div>
 
           {/* Advanced Settings */}
-          <div className="bg-white rounded-xl border border-border overflow-hidden">
+          <div className="bg-surface rounded-xl border border-border overflow-hidden">
             <button
               onClick={() => setExpandedSection(expandedSection === "advanced-settings" ? "" : "advanced-settings")}
               className="w-full flex items-center justify-between p-6 hover:bg-muted/30 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                  <Sliders className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                  <Sliders className="w-5 h-5 text-primary-fg-600" />
                 </div>
-                <h3 className="font-semibold text-lg" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>Advanced Settings</h3>
+                <h3 className="font-semibold text-lg" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>Advanced Settings</h3>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
@@ -1986,13 +1986,13 @@ export default function MyAIReceptionist() {
 
         {/* Add Text Knowledge Base Modal */}
         {showAddTextModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Plus className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Add Text Knowledge Base
                   </h2>
                 </div>
@@ -2014,11 +2014,11 @@ export default function MyAIReceptionist() {
                     value={newTextContent}
                     onChange={(e) => setNewTextContent(e.target.value)}
                     placeholder="Enter your business information"
-                    className="w-full p-4 bg-white border border-border rounded-lg resize-none h-80"
+                    className="w-full p-4 bg-surface border border-border rounded-lg resize-none h-80"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                     maxLength={100000}
                   />
-                  <div className="absolute bottom-3 right-3 text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                  <div className="absolute bottom-3 right-3 text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                     {newTextContent.length} / 100000
                   </div>
                 </div>
@@ -2065,13 +2065,13 @@ export default function MyAIReceptionist() {
 
         {/* Add Website URL Modal */}
         {showAddWebsiteModal && !showUrlSelection && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-md w-full mx-4">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Globe className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     {isCrawling ? "Crawling Website URL" : "Crawl Website URL"}
                   </h2>
                 </div>
@@ -2093,7 +2093,7 @@ export default function MyAIReceptionist() {
                 {isCrawling ? (
                   <div className="flex flex-col items-center justify-center py-8">
                     <RefreshCw className="w-12 h-12 text-primary animate-spin mb-4" />
-                    <p className="text-sm text-center" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-sm text-center" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Crawling website, please wait...
                     </p>
                   </div>
@@ -2107,7 +2107,7 @@ export default function MyAIReceptionist() {
                       value={websiteUrl}
                       onChange={(e) => setWebsiteUrl(e.target.value)}
                       placeholder="https://yourwebsite.com"
-                      className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                      className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>
@@ -2155,13 +2155,13 @@ export default function MyAIReceptionist() {
 
         {/* URL Selection Modal */}
         {showUrlSelection && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Globe className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Select URLs to Add
                   </h2>
                 </div>
@@ -2182,13 +2182,13 @@ export default function MyAIReceptionist() {
               {/* Content */}
               <div className="flex-1 p-6 overflow-y-auto">
                 {/* Info Message */}
-                <div className="flex items-start gap-3 p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
-                  <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 mb-6 bg-primary-50 rounded-lg border border-primary-200">
+                  <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       Select URLs to add to Knowledge Base
                     </p>
-                    <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Choose which URLs contain the most relevant information for your business. You can select multiple URLs. It is recommended to specify sub-pages of your website instead of the main page. For example,{' '}
                       <a href="#" className="text-primary underline">https://www.bbc.com/sport</a> instead of{' '}
                       <a href="#" className="text-primary underline">https://www.bbc.com</a>.
@@ -2199,10 +2199,10 @@ export default function MyAIReceptionist() {
                 {/* Found URLs */}
                 <div className="mb-6">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <h3 className="font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       Found URLs ({foundUrls.length})
                     </h3>
-                    <span className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <span className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Selected: {foundUrls.filter(u => u.selected).length}/{foundUrls.length}
                     </span>
                   </div>
@@ -2222,11 +2222,11 @@ export default function MyAIReceptionist() {
                         />
                         <div className="flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                            <span className="text-sm" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                               {urlItem.url}
                             </span>
                             {urlItem.isMain && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded bg-blue-50 text-blue-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                              <span className="px-2 py-0.5 text-xs font-medium rounded bg-primary-50 text-primary-fg-600" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                 Main URL
                               </span>
                             )}
@@ -2245,7 +2245,7 @@ export default function MyAIReceptionist() {
                   <select
                     value={autoUpdateFrequency}
                     onChange={(e) => setAutoUpdateFrequency(e.target.value)}
-                    className="w-full px-4 py-2 bg-white border border-border rounded-lg"
+                    className="w-full px-4 py-2 bg-surface border border-border rounded-lg"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   >
                     <option value="Daily">Daily</option>
@@ -2272,7 +2272,7 @@ export default function MyAIReceptionist() {
                     value={transformInstructions}
                     onChange={(e) => setTransformInstructions(e.target.value)}
                     placeholder="Optional: Provide instructions on how to extract or transform the content."
-                    className="w-full p-4 bg-white border border-border rounded-lg resize-none h-24"
+                    className="w-full p-4 bg-surface border border-border rounded-lg resize-none h-24"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
@@ -2324,13 +2324,13 @@ export default function MyAIReceptionist() {
 
         {/* Upload Document Modal */}
         {showUploadDocumentModal && selectedFile && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-md w-full mx-4">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <FileText className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Upload Document
                   </h2>
                 </div>
@@ -2349,13 +2349,13 @@ export default function MyAIReceptionist() {
               {/* Content */}
               <div className="p-6">
                 {/* Ready to Upload Info */}
-                <div className="flex items-start gap-3 p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
-                  <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 mb-6 bg-primary-50 rounded-lg border border-primary-200">
+                  <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       Ready to Upload
                     </p>
-                    <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Selected file: {selectedFile.name}
                     </p>
                   </div>
@@ -2378,7 +2378,7 @@ export default function MyAIReceptionist() {
                     value={fileTransformInstructions}
                     onChange={(e) => setFileTransformInstructions(e.target.value)}
                     placeholder="Optional: Provide instructions on how to extract or transform the content."
-                    className="w-full p-4 bg-white border border-border rounded-lg resize-none h-24"
+                    className="w-full p-4 bg-surface border border-border rounded-lg resize-none h-24"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
@@ -2424,11 +2424,11 @@ export default function MyAIReceptionist() {
 
         {/* Add Booking Request Workflow Modal */}
         {showBookingRequestModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
-                <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                   Add Booking Request Workflow
                 </h2>
                 <button
@@ -2443,7 +2443,7 @@ export default function MyAIReceptionist() {
               <div className="flex-1 overflow-y-auto p-6">
                 {bookingScenarios.map((scenario, scenarioIndex) => (
                   <div key={scenario.id} className="mb-6">
-                    <h3 className="font-semibold mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <h3 className="font-semibold mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       Booking Request Scenario {scenarioIndex + 1}
                     </h3>
 
@@ -2464,7 +2464,7 @@ export default function MyAIReceptionist() {
                           updated[scenarioIndex].description = e.target.value;
                           setBookingScenarios(updated);
                         }}
-                        className="w-full p-3 bg-white border border-border rounded-lg resize-none"
+                        className="w-full p-3 bg-surface border border-border rounded-lg resize-none"
                         style={{ fontFamily: 'Outfit, sans-serif' }}
                         rows={2}
                       />
@@ -2491,7 +2491,7 @@ export default function MyAIReceptionist() {
                                 updated[scenarioIndex].questions[questionIndex] = e.target.value;
                                 setBookingScenarios(updated);
                               }}
-                              className="flex-1 px-3 py-2 bg-white border border-border rounded-lg"
+                              className="flex-1 px-3 py-2 bg-surface border border-border rounded-lg"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                               placeholder="Enter question"
                             />
@@ -2538,7 +2538,7 @@ export default function MyAIReceptionist() {
                           updated[scenarioIndex].aiAction = e.target.value;
                           setBookingScenarios(updated);
                         }}
-                        className="w-full p-3 bg-white border border-border rounded-lg resize-none"
+                        className="w-full p-3 bg-surface border border-border rounded-lg resize-none"
                         style={{ fontFamily: 'Outfit, sans-serif' }}
                         rows={3}
                       />
@@ -2590,13 +2590,13 @@ export default function MyAIReceptionist() {
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirmModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-md w-full mx-4">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Trash2 className="w-5 h-5 text-destructive" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Confirm Delete
                   </h2>
                 </div>
@@ -2613,7 +2613,7 @@ export default function MyAIReceptionist() {
 
               {/* Content */}
               <div className="p-6">
-                <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                   Are you sure you want to delete this from your Business Information?
                 </p>
               </div>
@@ -2649,13 +2649,13 @@ export default function MyAIReceptionist() {
 
         {/* Edit Common Questions Modal */}
         {showEditQuestionsModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <MessageCircle className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Edit Common Questions
                   </h2>
                 </div>
@@ -2677,33 +2677,33 @@ export default function MyAIReceptionist() {
                   value={newQuestions}
                   onChange={(e) => setNewQuestions(e.target.value)}
                   placeholder="Please enter your Q&A"
-                  className="w-full p-4 bg-white border border-border rounded-lg resize-none h-64 mb-4"
+                  className="w-full p-4 bg-surface border border-border rounded-lg resize-none h-64 mb-4"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 />
 
                 {/* Please Note Section */}
-                <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="font-semibold text-sm mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <div className="p-4 bg-primary-50 rounded-lg border border-primary-200">
+                  <p className="font-semibold text-sm mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Please Note:
                   </p>
-                  <p className="text-sm mb-3" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                  <p className="text-sm mb-3" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                     Please write your questions and answers in separate paragraphs using the following format:
                   </p>
-                  <div className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                  <div className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                     <div className="mb-4">
                       <p>
-                        <span className="font-medium text-blue-600">Question:</span> Where are you located?
+                        <span className="font-medium text-primary-fg-600">Question:</span> Where are you located?
                       </p>
                       <p>
-                        <span className="font-medium text-blue-600">Answer:</span> We are located at 132 Linkin Park, New York.
+                        <span className="font-medium text-primary-fg-600">Answer:</span> We are located at 132 Linkin Park, New York.
                       </p>
                     </div>
                     <div>
                       <p>
-                        <span className="font-medium text-blue-600">Question:</span> How many other branches do you have?
+                        <span className="font-medium text-primary-fg-600">Question:</span> How many other branches do you have?
                       </p>
                       <p>
-                        <span className="font-medium text-blue-600">Answer:</span> We don't have any subsidiary branches.
+                        <span className="font-medium text-primary-fg-600">Answer:</span> We don't have any subsidiary branches.
                       </p>
                     </div>
                   </div>
@@ -2735,13 +2735,13 @@ export default function MyAIReceptionist() {
 
         {/* Edit Languages Modal */}
         {showEditLanguagesModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
                   <Globe className="w-5 h-5 text-primary" />
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Edit Languages
                   </h2>
                 </div>
@@ -2777,7 +2777,7 @@ export default function MyAIReceptionist() {
                         }}
                         className="w-4 h-4 text-primary border-border rounded"
                       />
-                      <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                      <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                         {language}
                       </span>
                     </label>
@@ -2809,12 +2809,12 @@ export default function MyAIReceptionist() {
 
         {/* Voice Library Modal */}
         {showVoiceLibraryModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="p-6 border-b border-border">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Voice Library
                   </h2>
                   <button
@@ -2832,7 +2832,7 @@ export default function MyAIReceptionist() {
                       onClick={() => setVoiceLibraryTab("voice-library")}
                       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 ${
                         voiceLibraryTab === "voice-library"
-                          ? "bg-gray-100 text-foreground"
+                          ? "bg-surface-muted-alt text-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                       style={{ fontFamily: 'Outfit, sans-serif' }}
@@ -2844,7 +2844,7 @@ export default function MyAIReceptionist() {
                       onClick={() => setVoiceLibraryTab("clone-voice")}
                       className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                         voiceLibraryTab === "clone-voice"
-                          ? "bg-primary text-white"
+                          ? "bg-primary text-fg-on-emphasis"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                       style={{ fontFamily: 'Outfit, sans-serif' }}
@@ -2875,7 +2875,7 @@ export default function MyAIReceptionist() {
                   <>
                     {/* All Voices Header */}
                     <div className="mb-6">
-                      <h3 className="text-lg font-semibold mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         All Voices
                       </h3>
 
@@ -2886,11 +2886,11 @@ export default function MyAIReceptionist() {
                       <input
                         type="text"
                         placeholder="Search voices..."
-                        className="w-full pl-10 pr-4 py-2 bg-white border border-border rounded-lg text-sm"
+                        className="w-full pl-10 pr-4 py-2 bg-surface border border-border rounded-lg text-sm"
                         style={{ fontFamily: 'Outfit, sans-serif' }}
                       />
                     </div>
-                    <button className="px-4 py-2 text-sm font-medium bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <button className="px-4 py-2 text-sm font-medium bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                       <Sliders className="w-4 h-4" />
                       Filters
                     </button>
@@ -2898,10 +2898,10 @@ export default function MyAIReceptionist() {
 
                   {/* Active Filters */}
                   <div className="flex items-center gap-2 mb-4">
-                    <span className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>Active filters:</span>
-                    <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                    <span className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>Active filters:</span>
+                    <div className="flex items-center gap-2 px-3 py-1 bg-primary-50 text-primary-fg-600 rounded-lg text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
                       Language: English
-                      <button className="hover:text-blue-800 transition-colors">
+                      <button className="hover:text-primary-fg-800 transition-colors">
                         <ChevronRight className="w-4 h-4 rotate-45" />
                       </button>
                     </div>
@@ -2926,14 +2926,14 @@ export default function MyAIReceptionist() {
                   ].map((voice, index) => {
                     const isSelected = selectedVoice.name === voice.name;
                     return (
-                      <div key={index} className="p-4 bg-white rounded-lg border border-border hover:border-primary/50 transition-colors">
+                      <div key={index} className="p-4 bg-surface rounded-lg border border-border hover:border-primary/50 transition-colors">
                         <div className="flex items-start gap-3 mb-3">
-                          <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-bold flex-shrink-0" style={{ fontFamily: 'DM Sans, sans-serif' }}>
+                          <div className="w-12 h-12 rounded-full bg-surface-stronger-alt flex items-center justify-center text-fg-on-emphasis font-bold flex-shrink-0" style={{ fontFamily: 'DM Sans, sans-serif' }}>
                             {voice.initials}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="font-semibold text-sm truncate" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                              <p className="font-semibold text-sm truncate" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                                 {voice.name}
                               </p>
                               {voice.badge && (
@@ -2947,20 +2947,20 @@ export default function MyAIReceptionist() {
                               )}
                             </div>
                             <div className="flex flex-wrap gap-1 mb-2">
-                              <span className="px-2 py-0.5 text-xs rounded bg-gray-100" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <span className="px-2 py-0.5 text-xs rounded bg-surface-muted-alt" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 {voice.provider}
                               </span>
-                              <span className="px-2 py-0.5 text-xs rounded bg-gray-100" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <span className="px-2 py-0.5 text-xs rounded bg-surface-muted-alt" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 {voice.language}
                               </span>
-                              <span className="px-2 py-0.5 text-xs rounded bg-gray-100" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <span className="px-2 py-0.5 text-xs rounded bg-surface-muted-alt" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 {voice.gender}
                               </span>
-                              <span className="px-2 py-0.5 text-xs rounded bg-gray-100" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                              <span className="px-2 py-0.5 text-xs rounded bg-surface-muted-alt" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                                 {voice.credits}
                               </span>
                             </div>
-                            <p className="text-xs line-clamp-2 mb-3" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                            <p className="text-xs line-clamp-2 mb-3" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               {voice.description}
                             </p>
                           </div>
@@ -2972,7 +2972,7 @@ export default function MyAIReceptionist() {
                               setShowVoiceLibraryModal(false);
                               toast.success(`Voice "${voice.name}" selected`);
                             }}
-                            className="flex-1 px-3 py-2 text-sm font-medium text-primary bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2"
+                            className="flex-1 px-3 py-2 text-sm font-medium text-primary bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2980,7 +2980,7 @@ export default function MyAIReceptionist() {
                             </svg>
                             Select
                           </button>
-                          <button className="px-3 py-2 text-sm font-medium text-primary bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <button className="px-3 py-2 text-sm font-medium text-primary bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                             <Play className="w-4 h-4" />
                             Preview
                           </button>
@@ -3000,7 +3000,7 @@ export default function MyAIReceptionist() {
                       key={page}
                       className={`w-8 h-8 flex items-center justify-center rounded-lg border text-sm font-medium transition-colors ${
                         page === 1
-                          ? 'border-primary bg-primary text-white'
+                          ? 'border-primary bg-primary text-fg-on-emphasis'
                           : 'border-border hover:bg-muted/30'
                       }`}
                       style={{ fontFamily: 'Outfit, sans-serif', color: page === 1 ? 'white' : '#64748B' }}
@@ -3008,10 +3008,10 @@ export default function MyAIReceptionist() {
                       {page}
                     </button>
                   ))}
-                  <span className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>...</span>
+                  <span className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>...</span>
                   <button
                     className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:bg-muted/30 text-sm font-medium"
-                    style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}
+                    style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}
                   >
                     25
                   </button>
@@ -3023,8 +3023,8 @@ export default function MyAIReceptionist() {
                 ) : (
                   /* Clone Voice Tab */
                   <div className="max-w-3xl mx-auto">
-                    <div className="bg-white rounded-xl border border-border p-6">
-                      <h3 className="text-lg font-semibold mb-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <div className="bg-surface rounded-xl border border-border p-6">
+                      <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Create Custom Voice
                       </h3>
                       <p className="text-sm mb-6" style={{ color: '#4F8EF7', fontFamily: 'Outfit, sans-serif' }}>
@@ -3033,45 +3033,45 @@ export default function MyAIReceptionist() {
 
                       {/* Voice Name */}
                       <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
-                          <span className="text-red-500">* </span>Voice Name
+                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
+                          <span className="text-danger-fg-500">* </span>Voice Name
                         </label>
                         <input
                           type="text"
                           value={cloneVoiceName}
                           onChange={(e) => setCloneVoiceName(e.target.value)}
                           placeholder="Enter a name for your custom voice"
-                          className="w-full px-4 py-2 bg-white border border-border rounded-lg text-sm"
+                          className="w-full px-4 py-2 bg-surface border border-border rounded-lg text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
 
                       {/* Description */}
                       <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
-                          <span className="text-red-500">* </span>Description
+                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
+                          <span className="text-danger-fg-500">* </span>Description
                         </label>
                         <textarea
                           value={cloneVoiceDescription}
                           onChange={(e) => setCloneVoiceDescription(e.target.value)}
                           placeholder="Describe your custom voice"
-                          className="w-full px-4 py-3 bg-white border border-border rounded-lg text-sm resize-none h-24"
+                          className="w-full px-4 py-3 bg-surface border border-border rounded-lg text-sm resize-none h-24"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
 
                       {/* Voice Provider */}
                       <div className="mb-6">
-                        <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
-                          <span className="text-red-500">* </span>Voice Provider
+                        <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
+                          <span className="text-danger-fg-500">* </span>Voice Provider
                         </label>
                         <div className="flex items-center gap-3">
                           <button
                             onClick={() => setCloneVoiceProvider("Elevenlabs")}
                             className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                               cloneVoiceProvider === "Elevenlabs"
-                                ? "bg-primary text-white"
-                                : "bg-gray-100 text-foreground hover:bg-gray-200"
+                                ? "bg-primary text-fg-on-emphasis"
+                                : "bg-surface-muted-alt text-foreground hover:bg-surface-strong-alt"
                             }`}
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
@@ -3081,8 +3081,8 @@ export default function MyAIReceptionist() {
                             onClick={() => setCloneVoiceProvider("Cartesia")}
                             className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                               cloneVoiceProvider === "Cartesia"
-                                ? "bg-primary text-white"
-                                : "bg-gray-100 text-foreground hover:bg-gray-200"
+                                ? "bg-primary text-fg-on-emphasis"
+                                : "bg-surface-muted-alt text-foreground hover:bg-surface-strong-alt"
                             }`}
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           >
@@ -3093,15 +3093,15 @@ export default function MyAIReceptionist() {
 
                       {/* Audio Source */}
                       <div className="mb-4">
-                        <label className="block text-sm font-medium mb-3" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                        <label className="block text-sm font-medium mb-3" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                           Audio Source
                         </label>
                         <div className="flex items-center gap-3 mb-2">
-                          <button className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <button className="flex-1 px-4 py-2 text-sm font-medium bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                             <FileText className="w-4 h-4" />
                             Select File
                           </button>
-                          <button className="flex-1 px-4 py-2 text-sm font-medium bg-white border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                          <button className="flex-1 px-4 py-2 text-sm font-medium bg-surface border border-border rounded-lg hover:bg-muted/30 transition-colors flex items-center justify-center gap-2" style={{ fontFamily: 'Outfit, sans-serif' }}>
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <circle cx="12" cy="12" r="10" strokeWidth="2"/>
                               <circle cx="12" cy="12" r="3" fill="currentColor"/>
@@ -3109,7 +3109,7 @@ export default function MyAIReceptionist() {
                             Start Recording
                           </button>
                         </div>
-                        <p className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Maximum file size: 10 MB • Supported formats: WAV, MP3
                         </p>
                       </div>
@@ -3126,7 +3126,7 @@ export default function MyAIReceptionist() {
                           setCloneVoiceDescription("");
                           setShowVoiceLibraryModal(false);
                         }}
-                        className="w-full px-4 py-3 text-sm font-medium text-white bg-primary rounded-lg hover:bg-primary-hover transition-colors"
+                        className="w-full px-4 py-3 text-sm font-medium text-fg-on-emphasis bg-primary rounded-lg hover:bg-primary-hover transition-colors"
                         style={{ fontFamily: 'Outfit, sans-serif' }}
                       >
                         Create Voice Clone
@@ -3141,8 +3141,8 @@ export default function MyAIReceptionist() {
 
         {/* Voice Credits Explained Modal */}
         {showCreditsModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-xl w-full mx-4">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-xl w-full mx-4">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
@@ -3150,7 +3150,7 @@ export default function MyAIReceptionist() {
                     <rect x="3" y="4" width="18" height="16" rx="2" strokeWidth="2"/>
                     <path d="M7 8h10M7 12h10M7 16h6" strokeWidth="2" strokeLinecap="round"/>
                   </svg>
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Voice Credits Explained
                   </h2>
                 </div>
@@ -3165,13 +3165,13 @@ export default function MyAIReceptionist() {
               {/* Content */}
               <div className="p-6">
                 {/* What are Voice Credits */}
-                <div className="flex items-start gap-3 p-4 mb-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-4 mb-4 bg-primary-50 rounded-lg border border-primary-200">
+                  <Info className="w-5 h-5 text-primary-fg-600 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                       What are Voice Credits?
                     </p>
-                    <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Voice credits are the currency that powers your AI receptionist's voice capabilities. They're simple to understand and easy to manage.
                     </p>
                   </div>
@@ -3181,16 +3181,16 @@ export default function MyAIReceptionist() {
                 <div className="space-y-4">
                   {/* Prorated by the Second */}
                   <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full border-2 border-accent-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-accent-green-fg-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Prorated by the Second
                       </p>
-                      <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Credits are charged by the second, not by the minute. You'll only pay for the exact duration used, so short or partial minutes won't cost you a full credit.
                       </p>
                     </div>
@@ -3198,16 +3198,16 @@ export default function MyAIReceptionist() {
 
                   {/* 1 credit = 12¢ */}
                   <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full border-2 border-accent-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-accent-green-fg-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         1 credit = 12¢
                       </p>
-                      <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Each credit costs 12 cents, making it easy to understand your costs.
                       </p>
                     </div>
@@ -3215,16 +3215,16 @@ export default function MyAIReceptionist() {
 
                   {/* Monthly Free Credits */}
                   <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full border-2 border-accent-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-accent-green-fg-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Monthly Free Credits
                       </p>
-                      <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Your plan includes free credits that automatically renew each month.
                       </p>
                     </div>
@@ -3232,19 +3232,19 @@ export default function MyAIReceptionist() {
 
                   {/* Auto-Reload Available */}
                   <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full border-2 border-accent-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-accent-green-fg-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1 flex items-center gap-2" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="font-semibold text-sm mb-1 flex items-center gap-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Auto-Reload Available
                         <button className="text-xs text-primary hover:underline" style={{ fontFamily: 'Outfit, sans-serif' }}>
                           Configure
                         </button>
                       </p>
-                      <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Enable auto-reload to ensure your AI receptionist is always available to take calls.
                       </p>
                     </div>
@@ -3252,16 +3252,16 @@ export default function MyAIReceptionist() {
 
                   {/* Transferred Call Usage */}
                   <div className="flex items-start gap-3">
-                    <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <svg className="w-3 h-3 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="w-5 h-5 rounded-full border-2 border-accent-green-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <svg className="w-3 h-3 text-accent-green-fg-500" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div>
-                      <p className="font-semibold text-sm mb-1" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                      <p className="font-semibold text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Transferred Call Usage
                       </p>
-                      <p className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                      <p className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                         Each transferred call uses 0.25 credits per minute = $0.03 per minute.
                       </p>
                     </div>
@@ -3282,8 +3282,8 @@ export default function MyAIReceptionist() {
 
         {/* Add Call Transferring Workflow Modal */}
         {showTransferCallModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <h2 className="text-xl font-semibold text-primary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
@@ -3301,8 +3301,8 @@ export default function MyAIReceptionist() {
               <div className="flex-1 p-6 overflow-y-auto">
                 <div className="space-y-6">
                   {transferScenarios.map((scenario, index) => (
-                    <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
-                      <h3 className="text-lg font-semibold mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
+                      <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Scenario {index + 1}
                       </h3>
 
@@ -3322,7 +3322,7 @@ export default function MyAIReceptionist() {
                             setTransferScenarios(newScenarios);
                           }}
                           placeholder="e.g., Transfer the caller to the billing department. Execute whenever caller asks for a refund or receipt."
-                          className="w-full p-3 bg-white border border-border rounded-lg resize-none h-20 text-sm"
+                          className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-20 text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
@@ -3337,11 +3337,11 @@ export default function MyAIReceptionist() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs mb-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                            <label className="block text-xs mb-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               Number
                             </label>
                             <div className="flex items-center gap-2">
-                              <select className="px-3 py-2 bg-white border border-border rounded-lg text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                              <select className="px-3 py-2 bg-surface border border-border rounded-lg text-sm" style={{ fontFamily: 'Outfit, sans-serif' }}>
                                 <option>🇺🇸 +1</option>
                               </select>
                               <input
@@ -3353,18 +3353,18 @@ export default function MyAIReceptionist() {
                                   setTransferScenarios(newScenarios);
                                 }}
                                 placeholder="+1"
-                                className="flex-1 px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                                className="flex-1 px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-xs mb-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                            <label className="block text-xs mb-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               Extension (Optional)
                               <Info className="w-3 h-3 inline-block ml-1 text-muted-foreground" />
                             </label>
                             <div className="flex items-center gap-2">
-                              <span className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>#</span>
+                              <span className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>#</span>
                               <input
                                 type="text"
                                 value={scenario.extension}
@@ -3374,7 +3374,7 @@ export default function MyAIReceptionist() {
                                   setTransferScenarios(newScenarios);
                                 }}
                                 placeholder="e.g. 302"
-                                className="flex-1 px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                                className="flex-1 px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                                 style={{ fontFamily: 'Outfit, sans-serif' }}
                               />
                             </div>
@@ -3399,7 +3399,7 @@ export default function MyAIReceptionist() {
                             setTransferScenarios(newScenarios);
                           }}
                           placeholder="Please hold while I transfer your call"
-                          className="w-full px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                          className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
@@ -3427,7 +3427,7 @@ export default function MyAIReceptionist() {
                       }
                     ]);
                   }}
-                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-white border border-dashed border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-surface border border-dashed border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center justify-center gap-2"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   <Plus className="w-4 h-4" />
@@ -3468,8 +3468,8 @@ export default function MyAIReceptionist() {
 
         {/* Add Text Message Workflow Modal */}
         {showTextMessageModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <h2 className="text-xl font-semibold text-primary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
@@ -3487,8 +3487,8 @@ export default function MyAIReceptionist() {
               <div className="flex-1 p-6 overflow-y-auto">
                 <div className="space-y-6">
                   {textMessageScenarios.map((scenario, index) => (
-                    <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
-                      <h3 className="text-lg font-semibold mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
+                      <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Scenario {index + 1}
                       </h3>
 
@@ -3505,7 +3505,7 @@ export default function MyAIReceptionist() {
                               setTextMessageScenarios(newScenarios);
                             }}
                           />
-                          <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                          <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                         <div className="flex items-center gap-2">
                           <label className="text-sm font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -3531,7 +3531,7 @@ export default function MyAIReceptionist() {
                             setTextMessageScenarios(newScenarios);
                           }}
                           placeholder="e.g. Send the caller a copy of the menu. Execute whenever caller asks for menu or prices."
-                          className="w-full p-3 bg-white border border-border rounded-lg resize-none h-20 text-sm"
+                          className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-20 text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
@@ -3552,10 +3552,10 @@ export default function MyAIReceptionist() {
                             setTextMessageScenarios(newScenarios);
                           }}
                           placeholder="e.g. Here is our menu: www.restaurant.com/menu"
-                          className="w-full p-3 bg-white border border-border rounded-lg resize-none h-24 text-sm"
+                          className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-24 text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
-                        <p className="text-xs mt-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-xs mt-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           * Max 1000 characters allowed
                         </p>
                       </div>
@@ -3576,7 +3576,7 @@ export default function MyAIReceptionist() {
                             setTextMessageScenarios(newScenarios);
                           }}
                           placeholder="e.g. Tell the caller you've sent them a text message, and then trigger the intake form defined earlier to collect their information."
-                          className="w-full p-3 bg-white border border-border rounded-lg resize-none h-20 text-sm"
+                          className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-20 text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
                       </div>
@@ -3594,7 +3594,7 @@ export default function MyAIReceptionist() {
                               setTextMessageScenarios(newScenarios);
                             }}
                           />
-                          <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                          <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                         <div className="flex items-center gap-2">
                           <label className="text-sm font-medium text-primary" style={{ fontFamily: 'Outfit, sans-serif' }}>
@@ -3606,7 +3606,7 @@ export default function MyAIReceptionist() {
 
                       {/* Attach Image (Optional) */}
                       <div className="mb-4">
-                        <p className="text-xs mb-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-xs mb-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           Image Upload
                         </p>
                         <div className="flex items-center gap-2 mb-2">
@@ -3636,10 +3636,10 @@ export default function MyAIReceptionist() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                               </svg>
                             </div>
-                            <p className="text-sm mb-1" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                            <p className="text-sm mb-1" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                               {scenario.attachedImage ? scenario.attachedImage.name : 'Click or drag file to this area to upload'}
                             </p>
-                            <p className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                            <p className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                               Must be JPEG/JPG/PNG image (Max: 1 MB)
                             </p>
                           </label>
@@ -3665,7 +3665,7 @@ export default function MyAIReceptionist() {
                       }
                     ]);
                   }}
-                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-white border border-dashed border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-surface border border-dashed border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center justify-center gap-2"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   <Plus className="w-4 h-4" />
@@ -3706,8 +3706,8 @@ export default function MyAIReceptionist() {
 
         {/* Add Collect Information Workflow Modal */}
         {showCollectInfoModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <h2 className="text-xl font-semibold text-primary" style={{ fontFamily: 'DM Sans, sans-serif' }}>
@@ -3725,8 +3725,8 @@ export default function MyAIReceptionist() {
               <div className="flex-1 p-6 overflow-y-auto">
                 <div className="space-y-6">
                   {collectInfoScenarios.map((scenario, index) => (
-                    <div key={scenario.id} className="p-6 bg-white rounded-xl border border-border">
-                      <h3 className="text-lg font-semibold mb-4" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                    <div key={scenario.id} className="p-6 bg-surface rounded-xl border border-border">
+                      <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                         Scenario {index + 1}
                       </h3>
 
@@ -3745,7 +3745,7 @@ export default function MyAIReceptionist() {
                             newScenarios[index].triggerType = e.target.value;
                             setCollectInfoScenarios(newScenarios);
                           }}
-                          className="w-full px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                          className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         >
                           <option>Custom Scenario</option>
@@ -3760,7 +3760,7 @@ export default function MyAIReceptionist() {
                               setCollectInfoScenarios(newScenarios);
                             }}
                             placeholder="Describe your custom scenario (e.g. if caller mentioned calling back)"
-                            className="w-full p-3 bg-white border border-border rounded-lg resize-none h-20 text-sm mt-2"
+                            className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-20 text-sm mt-2"
                             style={{ fontFamily: 'Outfit, sans-serif' }}
                           />
                         )}
@@ -3782,10 +3782,10 @@ export default function MyAIReceptionist() {
                             setCollectInfoScenarios(newScenarios);
                           }}
                           placeholder="Based on your interest in our services, here's some additional information that might be helpful: www.example.com/info"
-                          className="w-full p-3 bg-white border border-border rounded-lg resize-none h-24 text-sm"
+                          className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-24 text-sm"
                           style={{ fontFamily: 'Outfit, sans-serif' }}
                         />
-                        <p className="text-xs mt-1 text-right" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                        <p className="text-xs mt-1 text-right" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                           500 characters left
                         </p>
                       </div>
@@ -3806,7 +3806,7 @@ export default function MyAIReceptionist() {
                       }
                     ]);
                   }}
-                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-white border border-dashed border-primary rounded-lg hover:bg-blue-50 transition-colors flex items-center justify-center gap-2"
+                  className="w-full mt-4 px-4 py-3 text-sm font-medium text-primary bg-surface border border-dashed border-primary rounded-lg hover:bg-primary-50 transition-colors flex items-center justify-center gap-2"
                   style={{ fontFamily: 'Outfit, sans-serif' }}
                 >
                   <Plus className="w-4 h-4" />
@@ -3846,11 +3846,11 @@ export default function MyAIReceptionist() {
 
         {/* Add Calendar Booking Workflow Modal */}
         {showBookingModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-md w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-md w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
-                <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                   Add Calendar Booking Workflow
                 </h2>
                 <button
@@ -3878,7 +3878,7 @@ export default function MyAIReceptionist() {
                       checked={bookingEnableShortUrls}
                       onChange={(e) => setBookingEnableShortUrls(e.target.checked)}
                     />
-                    <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
 
@@ -3895,7 +3895,7 @@ export default function MyAIReceptionist() {
                     value={bookingScenarioDescription}
                     onChange={(e) => setBookingScenarioDescription(e.target.value)}
                     placeholder="Send a booking link when caller wants to schedule an appointment"
-                    className="w-full px-3 py-2 bg-white border border-border rounded-lg text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
@@ -3912,10 +3912,10 @@ export default function MyAIReceptionist() {
                     value={bookingTextMessage}
                     onChange={(e) => setBookingTextMessage(e.target.value)}
                     placeholder="Hi! Here's the link to book your appointment: [YOUR_BOOKING_LINK]"
-                    className="w-full p-3 bg-white border border-border rounded-lg resize-none h-24 text-sm"
+                    className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-24 text-sm"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
-                  <p className="text-xs mt-1" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                  <p className="text-xs mt-1" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                     * Max 1000 characters allowed. Replace [YOUR_BOOKING_LINK] with your actual booking URL
                   </p>
                 </div>
@@ -3932,7 +3932,7 @@ export default function MyAIReceptionist() {
                     value={bookingNextAction}
                     onChange={(e) => setBookingNextAction(e.target.value)}
                     placeholder="Tell the caller you've sent them a booking link via text message and they can use it to schedule their appointment at their convenience."
-                    className="w-full p-3 bg-white border border-border rounded-lg resize-none h-24 text-sm"
+                    className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-24 text-sm"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 </div>
@@ -3952,7 +3952,7 @@ export default function MyAIReceptionist() {
                       checked={bookingAskBeforeSending}
                       onChange={(e) => setBookingAskBeforeSending(e.target.checked)}
                     />
-                    <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                   </label>
                 </div>
               </div>
@@ -3999,12 +3999,12 @@ export default function MyAIReceptionist() {
 
         {/* Setup Workflow Availability Modal */}
         {showAvailabilityModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
+          <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-50">
+            <div className="bg-surface rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-border">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-semibold" style={{ color: '#020817', fontFamily: 'DM Sans, sans-serif' }}>
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--fg-max-alt)', fontFamily: 'DM Sans, sans-serif' }}>
                     Setup WorkFlow Availability
                   </h2>
                   <Info className="w-5 h-5 text-muted-foreground" />
@@ -4022,15 +4022,15 @@ export default function MyAIReceptionist() {
                 {/* Description and Toggle */}
                 <div className="flex items-start justify-between mb-6 pb-4 border-b border-border">
                   <div className="flex-1">
-                    <p className="text-sm mb-2" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-sm mb-2" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       If you'd like this workflow to run only on specific days or during certain hours, please configure the schedule here. By default, this workflow will be available 24/7 when disabled.
                     </p>
-                    <p className="text-xs" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>
+                    <p className="text-xs" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>
                       Timezone: Asia/Calcutta
                     </p>
                   </div>
                   <div className="flex items-center gap-2 ml-4">
-                    <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                    <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                       Enabled
                     </span>
                     <label className="relative inline-flex items-center cursor-pointer">
@@ -4040,7 +4040,7 @@ export default function MyAIReceptionist() {
                         checked={availabilityEnabled}
                         onChange={(e) => setAvailabilityEnabled(e.target.checked)}
                       />
-                      <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                      <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                     </label>
                   </div>
                 </div>
@@ -4049,7 +4049,7 @@ export default function MyAIReceptionist() {
                 {availabilityEnabled && (
                   <div className="space-y-3 mb-6">
                     {weekSchedule.map((daySchedule, index) => (
-                    <div key={daySchedule.day} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                    <div key={daySchedule.day} className="flex items-center gap-4 p-3 bg-surface-subtle rounded-lg">
                       {/* Day Toggle */}
                       <div className="flex items-center gap-3 w-40">
                         <label className="relative inline-flex items-center cursor-pointer">
@@ -4063,9 +4063,9 @@ export default function MyAIReceptionist() {
                               setWeekSchedule(newSchedule);
                             }}
                           />
-                          <div className="w-11 h-6 bg-gray-300 peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                          <div className="w-11 h-6 bg-surface-stronger-alt peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
                         </label>
-                        <span className="text-sm font-medium" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
+                        <span className="text-sm font-medium" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
                           {daySchedule.day}
                         </span>
                       </div>
@@ -4082,12 +4082,12 @@ export default function MyAIReceptionist() {
                                 newSchedule[index].startTime = e.target.value;
                                 setWeekSchedule(newSchedule);
                               }}
-                              className="px-3 py-1.5 bg-white border border-border rounded-lg text-sm"
+                              className="px-3 py-1.5 bg-surface border border-border rounded-lg text-sm"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             />
                             <Info className="w-4 h-4 text-muted-foreground" />
                           </div>
-                          <span className="text-sm" style={{ color: '#64748B', fontFamily: 'Outfit, sans-serif' }}>to</span>
+                          <span className="text-sm" style={{ color: 'var(--fg-muted-alt2)', fontFamily: 'Outfit, sans-serif' }}>to</span>
                           <div className="flex items-center gap-2">
                             <input
                               type="time"
@@ -4097,14 +4097,14 @@ export default function MyAIReceptionist() {
                                 newSchedule[index].endTime = e.target.value;
                                 setWeekSchedule(newSchedule);
                               }}
-                              className="px-3 py-1.5 bg-white border border-border rounded-lg text-sm"
+                              className="px-3 py-1.5 bg-surface border border-border rounded-lg text-sm"
                               style={{ fontFamily: 'Outfit, sans-serif' }}
                             />
                             <Info className="w-4 h-4 text-muted-foreground" />
                           </div>
                         </div>
                       ) : (
-                        <span className="text-sm italic flex-1 text-right" style={{ color: '#94A3B8', fontFamily: 'Outfit, sans-serif' }}>
+                        <span className="text-sm italic flex-1 text-right" style={{ color: 'var(--fg-subtle-alt4)', fontFamily: 'Outfit, sans-serif' }}>
                           Off for the day
                         </span>
                       )}
@@ -4116,14 +4116,14 @@ export default function MyAIReceptionist() {
                 {/* Prompt for AI during inactive hours */}
                 {availabilityEnabled && (
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: '#020817', fontFamily: 'Outfit, sans-serif' }}>
-                      <span className="text-red-500">* </span>Prompt for AI during inactive hours
+                    <label className="block text-sm font-medium mb-2" style={{ color: 'var(--fg-max-alt)', fontFamily: 'Outfit, sans-serif' }}>
+                      <span className="text-danger-fg-500">* </span>Prompt for AI during inactive hours
                     </label>
                     <textarea
                       value={inactiveHoursPrompt}
                       onChange={(e) => setInactiveHoursPrompt(e.target.value)}
                       placeholder="e.g. Tell User that 'We are currently closed. Please call again during working hours'"
-                      className="w-full p-3 bg-white border border-border rounded-lg resize-none h-24 text-sm"
+                      className="w-full p-3 bg-surface border border-border rounded-lg resize-none h-24 text-sm"
                       style={{ fontFamily: 'Outfit, sans-serif' }}
                     />
                   </div>

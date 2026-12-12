@@ -266,11 +266,11 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
     <div className="relative" ref={dropdownRef}>
       {label && (
         <div className="flex items-center justify-between mb-1.5">
-          <label className="block text-[13px] font-semibold text-slate-800" style={{ fontFamily: "Inter, sans-serif" }}>
+          <label className="block text-[13px] font-semibold text-fg-soft" style={{ fontFamily: "Inter, sans-serif" }}>
             {label}
             {required && (
               <>
-                <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                 <span className="sr-only"> (required)</span>
               </>
             )}
@@ -279,7 +279,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         </div>
       )}
 
-      {helperText && <p className="text-[12px] text-slate-500 mb-2 leading-relaxed">{helperText}</p>}
+      {helperText && <p className="text-[12px] text-fg-muted mb-2 leading-relaxed">{helperText}</p>}
 
       {/* Trigger Button */}
       <button
@@ -289,31 +289,31 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-required={required ? "true" : undefined}
-        className={`w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-1.5 sm:py-2 bg-white border rounded-[12px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer shadow-2xs ${
+        className={`w-full min-h-[44px] sm:min-h-[40px] px-3.5 py-1.5 sm:py-2 bg-surface border rounded-[12px] text-left flex items-center justify-between gap-2 transition-all cursor-pointer shadow-2xs ${
           error
-            ? "border-rose-400 focus:ring-2 focus:ring-rose-500/20"
+            ? "border-accent-rose-400 focus:ring-2 focus:ring-accent-rose-500/20"
             : isOpen
-            ? "border-blue-600 ring-2 ring-blue-500/15"
-            : "border-slate-200 hover:border-slate-300"
+            ? "border-primary-600 ring-2 ring-primary-500/15"
+            : "border-line hover:border-line-strong"
         }`}
         style={{ fontFamily: "Inter, sans-serif" }}
       >
         <div className="flex-1 min-w-0">
           {isMulti && Array.isArray(value) ? (
             value.length === 0 ? (
-              <span className="text-slate-400 text-[13px]">{placeholder}</span>
+              <span className="text-fg-subtle text-[13px]">{placeholder}</span>
             ) : (
               <div className="flex flex-wrap gap-1.5 py-0.5">
                 {value.map((item) => (
                   <span
                     key={item}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 text-xs font-medium border border-blue-200/60 max-w-full truncate"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 text-primary-fg-900 text-xs font-medium border border-primary-200/60 max-w-full truncate"
                   >
                     <span className="truncate">{item}</span>
                     <button
                       type="button"
                       onClick={(e) => handleRemoveChip(e, item)}
-                      className="p-0.5 hover:text-blue-600 rounded cursor-pointer"
+                      className="p-0.5 hover:text-primary-fg-600 rounded cursor-pointer"
                       title="Remove"
                     >
                       <X className="w-3 h-3" />
@@ -323,20 +323,20 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
               </div>
             )
           ) : typeof value === "string" && value ? (
-            <span className="text-sm font-medium text-slate-900 truncate block">{value}</span>
+            <span className="text-sm font-medium text-fg truncate block">{value}</span>
           ) : (
-            <span className="text-slate-400 text-sm">{placeholder}</span>
+            <span className="text-fg-subtle text-sm">{placeholder}</span>
           )}
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 shrink-0 transform transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-slate-700" : ""
+          className={`w-4 h-4 text-fg-subtle shrink-0 transform transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-fg-secondary" : ""
           }`}
         />
       </button>
 
-      {error && <p className="text-xs text-rose-600 mt-1">{error}</p>}
+      {error && <p className="text-xs text-accent-rose-fg-600 mt-1">{error}</p>}
 
       {/* Dropdown Menu Panel (Portaled to document.body: Relative to Page, Not Trapped in Parent Dropdown/Card) */}
       {isOpen &&
@@ -344,7 +344,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
           <>
             {/* Mobile Backdrop */}
             <div
-              className="fixed inset-0 bg-slate-900/40 z-[9998] sm:hidden animate-fadeIn"
+              className="fixed inset-0 bg-emphasis/40 z-[9998] sm:hidden animate-fadeIn"
               onClick={() => setIsOpen(false)}
             />
 
@@ -375,19 +375,19 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 zIndex: 9999,
                 fontFamily: "Inter, sans-serif",
               }}
-              className="bg-white sm:rounded-[14px] rounded-t-2xl border border-slate-200 shadow-2xl overflow-hidden py-1 max-h-[75vh] sm:max-h-64 flex flex-col animate-fadeIn"
+              className="bg-surface sm:rounded-[14px] rounded-t-2xl border border-line shadow-2xl overflow-hidden py-1 max-h-[75vh] sm:max-h-64 flex flex-col animate-fadeIn"
             >
               {/* Search Box if > 8 options */}
               {options.length > 8 && (
-                <div className="p-2 border-b border-slate-100 shrink-0">
+                <div className="p-2 border-b border-line-subtle shrink-0">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search options..."
-                      className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full pl-8 pr-3 py-1.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary-500"
                       autoFocus
                     />
                   </div>
@@ -395,9 +395,9 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
               )}
 
               {/* Options List */}
-              <div className="overflow-y-auto flex-1 divide-y divide-slate-50">
+              <div className="overflow-y-auto flex-1 divide-y divide-line-faint">
                 {filteredOptions.length === 0 && !isAddingCustom && (
-                  <div className="px-3.5 py-3 text-xs text-slate-400 text-center">No matching options</div>
+                  <div className="px-3.5 py-3 text-xs text-fg-subtle text-center">No matching options</div>
                 )}
 
                 {filteredOptions.map((opt) => {
@@ -408,19 +408,19 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                       onClick={() => handleSelectOption(opt)}
                       className={`px-3.5 py-2.5 flex items-center justify-between text-xs sm:text-sm cursor-pointer transition-colors ${
                         selected
-                          ? "bg-blue-50 text-blue-900 font-medium"
-                          : "text-slate-700 hover:bg-slate-50"
+                          ? "bg-primary-50 text-primary-fg-900 font-medium"
+                          : "text-fg-secondary hover:bg-surface-subtle"
                       }`}
                     >
                       <span className="truncate pr-2 leading-relaxed">{opt}</span>
-                      {selected && <Check className="w-4 h-4 text-blue-600 shrink-0 stroke-[2.5]" />}
+                      {selected && <Check className="w-4 h-4 text-primary-fg-600 shrink-0 stroke-[2.5]" />}
                     </div>
                   );
                 })}
               </div>
 
               {/* "Add your own" Row at Bottom */}
-              <div className="border-t border-slate-100 bg-slate-50/60 p-2 shrink-0">
+              <div className="border-t border-line-subtle bg-surface-subtle/60 p-2 shrink-0">
                 {isAddingCustom ? (
                   <div className="flex items-center gap-1.5">
                     <input
@@ -437,20 +437,20 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                         }
                       }}
                       placeholder="Type your own..."
-                      className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="flex-1 px-2.5 py-1.5 bg-surface border border-line rounded-lg text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary-500"
                       autoFocus
                     />
                     <button
                       type="button"
                       onClick={() => handleAddCustomSubmit()}
-                      className="px-2.5 py-1.5 bg-[#182230] hover:bg-black text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
+                      className="px-2.5 py-1.5 bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
                     >
                       Add
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsAddingCustom(false)}
-                      className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
+                      className="p-1.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -459,7 +459,7 @@ const CustomDropdown: React.FC<CustomDropdownProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsAddingCustom(true)}
-                    className="w-full py-1.5 px-2 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50/50 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-1.5 px-2 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-800 hover:bg-primary-50/50 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add your own</span>
@@ -857,12 +857,12 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
             <div className="flex items-start justify-between gap-4 mb-5">
               <div>
                 <h2
-                  className="text-2xl font-semibold text-slate-900 tracking-tight mb-1"
+                  className="text-2xl font-semibold text-fg tracking-tight mb-1"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   Tell us about your practice
                 </h2>
-                <p className="text-[13px] text-slate-500" style={{ fontFamily: "Inter, sans-serif" }}>
+                <p className="text-[13px] text-fg-muted" style={{ fontFamily: "Inter, sans-serif" }}>
                   Takes about 2 minutes. Everything is editable.
                 </p>
               </div>
@@ -893,7 +893,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                     />
                   </svg>
                   <span
-                    className="absolute text-[10px] font-bold text-slate-700"
+                    className="absolute text-[10px] font-bold text-fg-secondary"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     {completedCount}/5
@@ -906,7 +906,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
             {isPreloading ? (
               <div className="space-y-2.5 animate-pulse">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="h-16 bg-slate-100 rounded-2xl border border-slate-200/60" />
+                  <div key={i} className="h-16 bg-surface-muted rounded-2xl border border-line/60" />
                 ))}
               </div>
             ) : (
@@ -915,22 +915,22 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                 {/* ─────────────────────────────────────────────────────────────
                     SECTION 1: INDUSTRY *
                 ───────────────────────────────────────────────────────────── */}
-                <div className="rounded-[16px] border border-slate-200 bg-white shadow-2xs overflow-hidden transition-all duration-200">
+                <div className="rounded-[16px] border border-line bg-surface shadow-2xs overflow-hidden transition-all duration-200">
                   <button
                     type="button"
                     onClick={() => toggleSection("industry")}
                     aria-expanded={openSection === "industry"}
                     aria-controls="section-1-content"
-                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/50 transition-colors cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-subtle/50 transition-colors cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                           isSection1Complete
-                            ? "bg-[#182230] text-white"
+                            ? "bg-emphasis-soft-alt5 text-fg-on-emphasis"
                             : openSection === "industry"
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-primary-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         {isSection1Complete ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : "1"}
@@ -938,27 +938,27 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[15px] font-semibold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                          <span className="text-[15px] font-semibold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                             Industry
-                            <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                            <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                             <span className="sr-only"> (required)</span>
                           </span>
                         </div>
                         {getSectionSummary("industry") && (
-                          <p className="text-[13px] text-slate-500 mt-0.5 truncate">{getSectionSummary("industry")}</p>
+                          <p className="text-[13px] text-fg-muted mt-0.5 truncate">{getSectionSummary("industry")}</p>
                         )}
                       </div>
                     </div>
 
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ${
-                        openSection === "industry" ? "rotate-180 text-slate-700" : ""
+                      className={`w-4 h-4 text-fg-subtle transform transition-transform duration-200 ${
+                        openSection === "industry" ? "rotate-180 text-fg-secondary" : ""
                       }`}
                     />
                   </button>
 
                   {openSection === "industry" && (
-                    <div id="section-1-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-slate-100 space-y-3.5 animate-fadeIn">
+                    <div id="section-1-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-line-subtle space-y-3.5 animate-fadeIn">
                       <CustomDropdown
                         label="Industry"
                         options={industryOptions}
@@ -981,8 +981,8 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                         error={errors.industry}
                         badge={
                           detectedBadge && (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 bg-blue-50 border border-blue-200/60 rounded-full px-2 py-0.5">
-                              <Sparkles className="w-3 h-3 text-blue-600" />
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary-fg-700 bg-primary-50 border border-primary-200/60 rounded-full px-2 py-0.5">
+                              <Sparkles className="w-3 h-3 text-primary-fg-600" />
                               Detected from {detectedBadge}
                             </span>
                           )
@@ -1017,48 +1017,48 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                 {/* ─────────────────────────────────────────────────────────────
                     SECTION 2: REQUIREMENTS *
                 ───────────────────────────────────────────────────────────── */}
-                <div className="rounded-[16px] border border-slate-200 bg-white shadow-2xs overflow-hidden transition-all duration-200">
+                <div className="rounded-[16px] border border-line bg-surface shadow-2xs overflow-hidden transition-all duration-200">
                   <button
                     type="button"
                     onClick={() => toggleSection("requirements")}
                     aria-expanded={openSection === "requirements"}
                     aria-controls="section-2-content"
-                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/50 transition-colors cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-subtle/50 transition-colors cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                           isSection2Complete
-                            ? "bg-[#182230] text-white"
+                            ? "bg-emphasis-soft-alt5 text-fg-on-emphasis"
                             : openSection === "requirements"
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-primary-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         {isSection2Complete ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : "2"}
                       </div>
 
                       <div className="min-w-0">
-                        <span className="text-[15px] font-semibold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <span className="text-[15px] font-semibold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                           Requirements
-                          <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                          <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                           <span className="sr-only"> (required)</span>
                         </span>
                         {getSectionSummary("requirements") && (
-                          <p className="text-[13px] text-slate-500 mt-0.5 truncate">{getSectionSummary("requirements")}</p>
+                          <p className="text-[13px] text-fg-muted mt-0.5 truncate">{getSectionSummary("requirements")}</p>
                         )}
                       </div>
                     </div>
 
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ${
-                        openSection === "requirements" ? "rotate-180 text-slate-700" : ""
+                      className={`w-4 h-4 text-fg-subtle transform transition-transform duration-200 ${
+                        openSection === "requirements" ? "rotate-180 text-fg-secondary" : ""
                       }`}
                     />
                   </button>
 
                   {openSection === "requirements" && (
-                    <div id="section-2-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-slate-100 space-y-3.5 animate-fadeIn">
+                    <div id="section-2-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-line-subtle space-y-3.5 animate-fadeIn">
                       <CustomDropdown
                         label="What would you like help with"
                         helperText="Pick everything that feels like a pain point today."
@@ -1086,48 +1086,48 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                 {/* ─────────────────────────────────────────────────────────────
                     SECTION 3: TEAM AND CAPACITY *
                 ───────────────────────────────────────────────────────────── */}
-                <div className="rounded-[16px] border border-slate-200 bg-white shadow-2xs overflow-hidden transition-all duration-200">
+                <div className="rounded-[16px] border border-line bg-surface shadow-2xs overflow-hidden transition-all duration-200">
                   <button
                     type="button"
                     onClick={() => toggleSection("team_capacity")}
                     aria-expanded={openSection === "team_capacity"}
                     aria-controls="section-3-content"
-                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/50 transition-colors cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-subtle/50 transition-colors cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                           isSection3Complete
-                            ? "bg-[#182230] text-white"
+                            ? "bg-emphasis-soft-alt5 text-fg-on-emphasis"
                             : openSection === "team_capacity"
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-primary-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         {isSection3Complete ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : "3"}
                       </div>
 
                       <div className="min-w-0">
-                        <span className="text-[15px] font-semibold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <span className="text-[15px] font-semibold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                           Team and capacity
-                          <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                          <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                           <span className="sr-only"> (required)</span>
                         </span>
                         {getSectionSummary("team_capacity") && (
-                          <p className="text-[13px] text-slate-500 mt-0.5 truncate">{getSectionSummary("team_capacity")}</p>
+                          <p className="text-[13px] text-fg-muted mt-0.5 truncate">{getSectionSummary("team_capacity")}</p>
                         )}
                       </div>
                     </div>
 
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ${
-                        openSection === "team_capacity" ? "rotate-180 text-slate-700" : ""
+                      className={`w-4 h-4 text-fg-subtle transform transition-transform duration-200 ${
+                        openSection === "team_capacity" ? "rotate-180 text-fg-secondary" : ""
                       }`}
                     />
                   </button>
 
                   {openSection === "team_capacity" && (
-                    <div id="section-3-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-slate-100 space-y-4 animate-fadeIn">
+                    <div id="section-3-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-line-subtle space-y-4 animate-fadeIn">
                       <CustomDropdown
                         label="Team size"
                         options={teamSizeOptions}
@@ -1153,7 +1153,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                       {/* Required calling fields when Requirements map to AI Reception */}
                       {hasAiReception && (
                         <>
-                          <div className="h-px bg-slate-100 my-2" />
+                          <div className="h-px bg-surface-muted my-2" />
 
                           <CustomDropdown
                             label="Approximate call volume"
@@ -1232,56 +1232,56 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                 {/* ─────────────────────────────────────────────────────────────
                     SECTION 4: LOCATIONS *
                 ───────────────────────────────────────────────────────────── */}
-                <div className="rounded-[16px] border border-slate-200 bg-white shadow-2xs overflow-hidden transition-all duration-200">
+                <div className="rounded-[16px] border border-line bg-surface shadow-2xs overflow-hidden transition-all duration-200">
                   <button
                     type="button"
                     onClick={() => toggleSection("locations")}
                     aria-expanded={openSection === "locations"}
                     aria-controls="section-4-content"
-                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/50 transition-colors cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-subtle/50 transition-colors cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                           isSection4Complete
-                            ? "bg-[#182230] text-white"
+                            ? "bg-emphasis-soft-alt5 text-fg-on-emphasis"
                             : openSection === "locations"
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-primary-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         {isSection4Complete ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : "4"}
                       </div>
 
                       <div className="min-w-0">
-                        <span className="text-[15px] font-semibold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <span className="text-[15px] font-semibold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                           Locations
-                          <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                          <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                           <span className="sr-only"> (required)</span>
                         </span>
                         {getSectionSummary("locations") && (
-                          <p className="text-[13px] text-slate-500 mt-0.5 truncate">{getSectionSummary("locations")}</p>
+                          <p className="text-[13px] text-fg-muted mt-0.5 truncate">{getSectionSummary("locations")}</p>
                         )}
                       </div>
                     </div>
 
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ${
-                        openSection === "locations" ? "rotate-180 text-slate-700" : ""
+                      className={`w-4 h-4 text-fg-subtle transform transition-transform duration-200 ${
+                        openSection === "locations" ? "rotate-180 text-fg-secondary" : ""
                       }`}
                     />
                   </button>
 
                   {openSection === "locations" && (
-                    <div id="section-4-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-slate-100 space-y-4 animate-fadeIn">
+                    <div id="section-4-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-line-subtle space-y-4 animate-fadeIn">
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="block text-[13px] font-semibold text-slate-800">
+                          <label className="block text-[13px] font-semibold text-fg-soft">
                             Practice locations
-                            <span aria-hidden="true" className="text-blue-600 text-[14px] ml-[2px] font-bold select-none">*</span>
+                            <span aria-hidden="true" className="text-primary-fg-600 text-[14px] ml-[2px] font-bold select-none">*</span>
                             <span className="sr-only"> (required)</span>
                           </label>
-                          <span className="text-xs text-slate-400">Select one as primary</span>
+                          <span className="text-xs text-fg-subtle">Select one as primary</span>
                         </div>
 
                         {/* Location Rows */}
@@ -1292,12 +1292,12 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
 
                             if (isEditing) {
                               return (
-                                <div key={idx} className="flex items-center gap-2 p-2 bg-blue-50/40 rounded-xl border border-blue-200">
+                                <div key={idx} className="flex items-center gap-2 p-2 bg-primary-50/40 rounded-xl border border-primary-200">
                                   <input
                                     type="text"
                                     value={editingLocationText}
                                     onChange={(e) => setEditingLocationText(e.target.value)}
-                                    className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="flex-1 px-3 py-1.5 bg-surface border border-line rounded-lg text-xs text-fg focus:outline-none focus:ring-1 focus:ring-primary-500"
                                     autoFocus
                                     onKeyDown={(e) => {
                                       if (e.key === "Enter") handleSaveEditLocation();
@@ -1307,14 +1307,14 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                                   <button
                                     type="button"
                                     onClick={handleSaveEditLocation}
-                                    className="px-3 py-1.5 bg-[#182230] hover:bg-black text-white text-xs font-semibold rounded-lg cursor-pointer transition-colors"
+                                    className="px-3 py-1.5 bg-emphasis-soft-alt5 hover:bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-lg cursor-pointer transition-colors"
                                   >
                                     Save
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setEditingLocationIndex(null)}
-                                    className="p-1.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                    className="p-1.5 text-fg-subtle hover:text-fg-tertiary cursor-pointer"
                                   >
                                     <X className="w-3.5 h-3.5" />
                                   </button>
@@ -1326,7 +1326,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                               <div
                                 key={idx}
                                 className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
-                                  isPrimary ? "bg-blue-50/40 border-blue-200 shadow-2xs" : "bg-white border-slate-200 hover:border-slate-300"
+                                  isPrimary ? "bg-primary-50/40 border-primary-200 shadow-2xs" : "bg-surface border-line hover:border-line-strong"
                                 }`}
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
@@ -1334,17 +1334,17 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                                     type="button"
                                     onClick={() => setPrimaryLocation(loc)}
                                     className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
-                                      isPrimary ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 bg-white"
+                                      isPrimary ? "border-primary-600 bg-primary-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                                     }`}
                                     title="Set as primary"
                                   >
-                                    {isPrimary && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                                    {isPrimary && <div className="w-1.5 h-1.5 rounded-full bg-surface" />}
                                   </button>
 
-                                  <span className="text-[13px] font-medium text-slate-800 truncate">{loc}</span>
+                                  <span className="text-[13px] font-medium text-fg-soft truncate">{loc}</span>
 
                                   {isPrimary && (
-                                    <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60 shrink-0">
+                                    <span className="text-[11px] font-semibold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-200/60 shrink-0">
                                       Primary
                                     </span>
                                   )}
@@ -1357,7 +1357,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                                       setEditingLocationIndex(idx);
                                       setEditingLocationText(loc);
                                     }}
-                                    className="p-1.5 text-slate-400 hover:text-blue-600 rounded transition-colors cursor-pointer"
+                                    className="p-1.5 text-fg-subtle hover:text-primary-fg-600 rounded transition-colors cursor-pointer"
                                     title="Rename"
                                   >
                                     <Edit2 className="w-3.5 h-3.5" />
@@ -1366,7 +1366,7 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => handleRemoveLocation(idx)}
-                                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded transition-colors cursor-pointer"
+                                      className="p-1.5 text-fg-subtle hover:text-accent-rose-fg-600 rounded transition-colors cursor-pointer"
                                       title="Remove"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -1391,18 +1391,18 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                               }
                             }}
                             placeholder="Add another location (e.g. Downtown Office)"
-                            className="flex-1 px-3.5 py-2.5 bg-slate-50/50 hover:bg-white focus:bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500"
+                            className="flex-1 px-3.5 py-2.5 bg-surface-subtle/50 hover:bg-surface focus:bg-surface border border-line rounded-xl text-xs sm:text-sm text-fg focus:outline-none focus:ring-2 focus:ring-primary-500/15 focus:border-primary-500"
                           />
                           <button
                             type="button"
                             onClick={() => handleAddLocation()}
-                            className="py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                            className="py-2.5 px-4 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-fg-secondary font-semibold text-xs flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                           >
-                            <Plus className="w-3.5 h-3.5 text-blue-600" />
+                            <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                             <span>Add</span>
                           </button>
                         </div>
-                        {errors.locations && <p className="text-xs text-rose-600 mt-1.5">{errors.locations}</p>}
+                        {errors.locations && <p className="text-xs text-accent-rose-fg-600 mt-1.5">{errors.locations}</p>}
                       </div>
 
                     </div>
@@ -1412,54 +1412,54 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                 {/* ─────────────────────────────────────────────────────────────
                     SECTION 5: KNOWLEDGE BASE (No star, no "Optional" label)
                 ───────────────────────────────────────────────────────────── */}
-                <div className="rounded-[16px] border border-slate-200 bg-white shadow-2xs overflow-hidden transition-all duration-200">
+                <div className="rounded-[16px] border border-line bg-surface shadow-2xs overflow-hidden transition-all duration-200">
                   <button
                     type="button"
                     onClick={() => toggleSection("knowledge_base")}
                     aria-expanded={openSection === "knowledge_base"}
                     aria-controls="section-5-content"
-                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-50/50 transition-colors cursor-pointer select-none"
+                    className="w-full px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-surface-subtle/50 transition-colors cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
                         className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors ${
                           isSection5Complete
-                            ? "bg-[#182230] text-white"
+                            ? "bg-emphasis-soft-alt5 text-fg-on-emphasis"
                             : openSection === "knowledge_base"
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-primary-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-muted"
                         }`}
                       >
                         {isSection5Complete ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : "5"}
                       </div>
 
                       <div className="min-w-0">
-                        <span className="text-[15px] font-semibold text-slate-900" style={{ fontFamily: "Inter, sans-serif" }}>
+                        <span className="text-[15px] font-semibold text-fg" style={{ fontFamily: "Inter, sans-serif" }}>
                           Knowledge base
                         </span>
                         {getSectionSummary("knowledge_base") && (
-                          <p className="text-[13px] text-slate-500 mt-0.5 truncate">{getSectionSummary("knowledge_base")}</p>
+                          <p className="text-[13px] text-fg-muted mt-0.5 truncate">{getSectionSummary("knowledge_base")}</p>
                         )}
                       </div>
                     </div>
 
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transform transition-transform duration-200 ${
-                        openSection === "knowledge_base" ? "rotate-180 text-slate-700" : ""
+                      className={`w-4 h-4 text-fg-subtle transform transition-transform duration-200 ${
+                        openSection === "knowledge_base" ? "rotate-180 text-fg-secondary" : ""
                       }`}
                     />
                   </button>
 
                   {openSection === "knowledge_base" && (
-                    <div id="section-5-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-slate-100 space-y-3.5 animate-fadeIn">
+                    <div id="section-5-content" className="px-4 pb-4 pt-1 sm:px-5 sm:pb-5 border-t border-line-subtle space-y-3.5 animate-fadeIn">
                       <div>
-                        <p className="text-[13px] font-semibold text-slate-800 mb-0.5">Give your agent more context</p>
-                        <p className="text-[13px] text-slate-500 mb-3">
+                        <p className="text-[13px] font-semibold text-fg-soft mb-0.5">Give your agent more context</p>
+                        <p className="text-[13px] text-fg-muted mb-3">
                           Pricing, product or service lists, and anything else it should know.
                         </p>
 
                         {/* Dropzone (Dashed slate-300, blue hover, NO green) */}
-                        <div className="relative border-2 border-dashed border-slate-300 rounded-xl bg-slate-50/40 hover:bg-blue-50/30 hover:border-blue-400 p-6 text-center cursor-pointer transition-colors">
+                        <div className="relative border-2 border-dashed border-line-strong rounded-xl bg-surface-subtle/40 hover:bg-primary-50/30 hover:border-primary-400 p-6 text-center cursor-pointer transition-colors">
                           <input
                             ref={fileInputRef}
                             type="file"
@@ -1468,29 +1468,29 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
                             onChange={(e) => handleFileUpload(e.target.files)}
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                           />
-                          <Upload className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                          <p className="text-xs font-semibold text-slate-800">Click or drag files here to upload</p>
-                          <p className="text-[11px] text-slate-400 mt-0.5">Supports PDF, DOC, DOCX, TXT, CSV (up to 25MB)</p>
+                          <Upload className="w-6 h-6 text-primary-fg-600 mx-auto mb-2" />
+                          <p className="text-xs font-semibold text-fg-soft">Click or drag files here to upload</p>
+                          <p className="text-[11px] text-fg-subtle mt-0.5">Supports PDF, DOC, DOCX, TXT, CSV (up to 25MB)</p>
                         </div>
 
                         {/* Attached Files List */}
                         {uploadedDocs.length > 0 && (
                           <div className="mt-3 space-y-2">
-                            <p className="text-xs font-semibold text-slate-600">Attached files:</p>
+                            <p className="text-xs font-semibold text-fg-tertiary">Attached files:</p>
                             {uploadedDocs.map((doc) => (
                               <div
                                 key={doc.id}
-                                className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                                className="flex items-center justify-between p-2.5 rounded-lg bg-surface-subtle border border-line text-xs"
                               >
                                 <div className="flex items-center gap-2 truncate">
-                                  <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                                  <span className="font-medium text-slate-800 truncate">{doc.name}</span>
-                                  <span className="text-slate-400 shrink-0">({doc.sizeLabel})</span>
+                                  <FileText className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
+                                  <span className="font-medium text-fg-soft truncate">{doc.name}</span>
+                                  <span className="text-fg-subtle shrink-0">({doc.sizeLabel})</span>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => setUploadedDocs((prev) => prev.filter((d) => d.id !== doc.id))}
-                                  className="p-1 hover:bg-slate-200 text-slate-400 hover:text-slate-600 rounded transition-colors cursor-pointer"
+                                  className="p-1 hover:bg-surface-strong text-fg-subtle hover:text-fg-tertiary rounded transition-colors cursor-pointer"
                                   title="Remove"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1511,32 +1511,32 @@ export const QuickFormOnboardingScreen: React.FC<QuickFormOnboardingProps> = ({
             <button
               type="button"
               onClick={handleFinishSetup}
-              className="w-full max-w-[280px] h-10 bg-[#182230] hover:bg-black active:scale-[0.98] text-white text-[13px] font-semibold rounded-full shadow-sm shadow-slate-900/10 hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full max-w-[280px] h-10 bg-emphasis-soft-alt5 hover:bg-scrim active:scale-[0.98] text-fg-on-emphasis text-[13px] font-semibold rounded-full shadow-sm shadow-emphasis/10 hover:shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               <span>Finish setup</span>
-              <Check className="w-4 h-4 text-blue-400 stroke-[2.5]" />
+              <Check className="w-4 h-4 text-primary-fg-400 stroke-[2.5]" />
             </button>
 
             <div className="flex items-center gap-3 text-[12px] font-medium" style={{ fontFamily: "Inter, sans-serif" }}>
               <button
                 type="button"
                 onClick={onBack}
-                className="text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1 cursor-pointer py-0.5"
+                className="text-fg-muted hover:text-fg-soft transition-colors flex items-center gap-1 cursor-pointer py-0.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>
               </button>
 
-              <span className="text-slate-300">•</span>
+              <span className="text-fg-faint">•</span>
 
               <button
                 type="button"
                 onClick={onSwitchToVoice}
-                className="text-blue-600 hover:text-blue-800 transition-colors flex items-center gap-1 cursor-pointer py-0.5"
+                className="text-primary-fg-600 hover:text-primary-fg-800 transition-colors flex items-center gap-1 cursor-pointer py-0.5"
                 title="Switch to AI voice assistant setup"
               >
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
                 <span>Talk to AI assistant</span>
               </button>
             </div>

@@ -259,35 +259,35 @@ export default function PatientPortalLayout() {
     .slice(0, 2);
 
   return (
-    <div className="min-h-screen h-screen flex flex-col overflow-hidden bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#E0E7FF] selection:text-[#1D4ED8]">
+    <div className="min-h-screen h-screen flex flex-col overflow-hidden bg-surface-subtle text-fg font-sans antialiased selection:bg-accent-indigo-100 selection:text-primary-fg-700-alt">
       {/* ── Slide-Out Navigation Drawer (Both Web and Mobile) ── */}
       {isNavDrawerOpen && (
         <div className="fixed inset-0 z-50 flex">
           {/* Backdrop overlay */}
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
+            className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
             onClick={() => setIsNavDrawerOpen(false)}
           />
 
           {/* Drawer Panel */}
-          <div className="relative w-72 sm:w-80 bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-250 ease-out select-none">
+          <div className="relative w-72 sm:w-80 bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-250 ease-out select-none">
             {/* Drawer Header */}
-            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-100 shrink-0">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-line-subtle shrink-0">
               <NavLink
                 to={overviewPath}
                 onClick={() => setIsNavDrawerOpen(false)}
                 className="flex items-center gap-2.5"
               >
                 <img src={maLogo} alt="MantraAssist" className="h-6 w-auto object-contain" />
-                <div className="h-4 w-px bg-slate-200" />
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-display">
+                <div className="h-4 w-px bg-surface-strong" />
+                <span className="text-[11px] font-bold text-fg-muted uppercase tracking-wider font-display">
                   Companion
                 </span>
               </NavLink>
               <button
                 type="button"
                 onClick={() => setIsNavDrawerOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
                 aria-label="Close navigation"
               >
                 <X className="w-5 h-5" />
@@ -300,29 +300,29 @@ export default function PatientPortalLayout() {
                 <button
                   type="button"
                   onClick={() => setShowOrgDropdown(!showOrgDropdown)}
-                  className="w-full flex items-center justify-between rounded-2xl p-2.5 bg-slate-50/80 hover:bg-slate-100/90 border border-slate-200/70 transition-all cursor-pointer"
+                  className="w-full flex items-center justify-between rounded-2xl p-2.5 bg-surface-subtle/80 hover:bg-surface-muted/90 border border-line/70 transition-all cursor-pointer"
                   title={activeOrganization?.name || "Demo Mantra Care"}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                    <div className="w-7 h-7 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                       {activeOrganization?.name ? activeOrganization.name.charAt(0).toUpperCase() : "M"}
                     </div>
                     <div className="flex flex-col text-left min-w-0">
-                      <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider leading-none">
+                      <span className="text-[9px] text-fg-subtle font-bold uppercase tracking-wider leading-none">
                         Clinic
                       </span>
-                      <span className="text-xs font-bold text-slate-900 truncate mt-0.5">
+                      <span className="text-xs font-bold text-fg truncate mt-0.5">
                         {activeOrganization?.name || "Demo Mantra Care"}
                       </span>
                     </div>
                   </div>
-                  <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                 </button>
 
                 {/* Org Switcher Menu */}
                 {showOrgDropdown && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-surface/95 backdrop-blur-xl border border-line rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle px-2 py-1">
                       Switch Clinic
                     </p>
                     {organizations.map((org) => {
@@ -335,16 +335,16 @@ export default function PatientPortalLayout() {
                             setActiveOrganization(org);
                             setShowOrgDropdown(false);
                           }}
-                          className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isCurrent ? "bg-blue-50 text-blue-700" : "text-slate-700 hover:bg-slate-50"
+                          className={`w-full flex items-center justify-between p-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${isCurrent ? "bg-primary-50 text-primary-fg-700" : "text-fg-secondary hover:bg-surface-subtle"
                             }`}
                         >
                           <div className="flex items-center gap-2 truncate">
-                            <div className="w-5 h-5 rounded-lg bg-slate-900 text-white flex items-center justify-center text-[10px] font-bold">
+                            <div className="w-5 h-5 rounded-lg bg-emphasis text-fg-on-emphasis flex items-center justify-center text-[10px] font-bold">
                               {org.name.charAt(0).toUpperCase()}
                             </div>
                             <span className="truncate">{org.name}</span>
                           </div>
-                          {isCurrent && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                          {isCurrent && <Check className="w-3.5 h-3.5 text-primary-fg-600" />}
                         </button>
                       );
                     })}
@@ -355,7 +355,7 @@ export default function PatientPortalLayout() {
 
             {/* Screen Switcher Navigation Links */}
             <div className="flex-1 overflow-y-auto py-2 px-3 space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 py-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle px-3 py-1">
                 Navigation
               </p>
               {navItems.map((item) => {
@@ -368,8 +368,8 @@ export default function PatientPortalLayout() {
                     onClick={() => setIsNavDrawerOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold transition-all ${isActive
-                        ? "bg-blue-600 text-white shadow-sm shadow-blue-500/25"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80"
+                        ? "bg-primary-600 text-fg-on-emphasis shadow-sm shadow-primary-500/25"
+                        : "text-fg-tertiary hover:text-fg hover:bg-surface-muted/80"
                       }`
                     }
                   >
@@ -384,7 +384,7 @@ export default function PatientPortalLayout() {
             </div>
 
             {/* Drawer Bottom Profile & Dev Switcher Footer */}
-            <div className="p-3 border-t border-slate-100 bg-white relative space-y-2" ref={userMenuRef}>
+            <div className="p-3 border-t border-line-subtle bg-surface relative space-y-2" ref={userMenuRef}>
               {/* Dev Switcher Pill */}
               <button
                 type="button"
@@ -392,21 +392,21 @@ export default function PatientPortalLayout() {
                   setIsNavDrawerOpen(false);
                   setIsDevSwitcherOpen(true);
                 }}
-                className="w-full py-2 px-2.5 rounded-xl border border-dashed border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 text-amber-800 text-[11px] font-bold flex items-center justify-between transition-colors cursor-pointer"
+                className="w-full py-2 px-2.5 rounded-xl border border-dashed border-warning-200 bg-warning-50/70 hover:bg-warning-100/80 text-warning-fg-800 text-[11px] font-bold flex items-center justify-between transition-colors cursor-pointer"
                 title="Fast switch patient profile (Dev tool)"
               >
                 <div className="flex items-center gap-1.5">
-                  <FlaskConical className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <FlaskConical className="w-3.5 h-3.5 text-warning-fg-600 shrink-0" />
                   <span>Switch Patient</span>
                 </div>
-                <span className="text-[9px] uppercase tracking-wider font-mono bg-amber-200/80 px-1.5 py-0.2 rounded-md">
+                <span className="text-[9px] uppercase tracking-wider font-mono bg-warning-200/80 px-1.5 py-0.2 rounded-md">
                   Dev
                 </span>
               </button>
 
               {/* User Upward Dropdown */}
               {showUserMenu && (
-                <div className="absolute bottom-full left-3 right-3 mb-2 bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute bottom-full left-3 right-3 mb-2 bg-surface/95 backdrop-blur-xl border border-line rounded-2xl shadow-xl p-1.5 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
                   <button
                     type="button"
                     onClick={() => {
@@ -414,13 +414,13 @@ export default function PatientPortalLayout() {
                       setIsNavDrawerOpen(false);
                       navigate("/patient/profile");
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary hover:text-fg hover:bg-surface-muted transition-colors cursor-pointer"
                   >
-                    <User className="w-4 h-4 text-slate-500" />
+                    <User className="w-4 h-4 text-fg-muted" />
                     <span>Profile Settings</span>
                   </button>
 
-                  <div className="border-t border-slate-100 pt-1">
+                  <div className="border-t border-line-subtle pt-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -428,9 +428,9 @@ export default function PatientPortalLayout() {
                         setIsNavDrawerOpen(false);
                         handleLogout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-red-500" />
+                      <LogOut className="w-4 h-4 text-danger-fg-500" />
                       <span>Sign Out</span>
                     </button>
                   </div>
@@ -441,23 +441,23 @@ export default function PatientPortalLayout() {
               <button
                 type="button"
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="w-full flex items-center justify-between p-2 rounded-2xl hover:bg-slate-100/80 transition-all cursor-pointer group"
+                className="w-full flex items-center justify-between p-2 rounded-2xl hover:bg-surface-muted/80 transition-all cursor-pointer group"
                 aria-label="Patient user menu"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                  <div className="w-8 h-8 rounded-full bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                     {clientInitials}
                   </div>
                   <div className="flex flex-col text-left min-w-0">
-                    <span className="text-xs font-bold text-slate-900 truncate">
+                    <span className="text-xs font-bold text-fg truncate">
                       {activeClient.name}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-mono truncate">
+                    <span className="text-[10px] text-fg-subtle font-mono truncate">
                       #{activeClient.id}
                     </span>
                   </div>
                 </div>
-                <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0" />
+                <ChevronsUpDown className="w-3.5 h-3.5 text-fg-subtle group-hover:text-fg-tertiary shrink-0" />
               </button>
             </div>
           </div>
@@ -467,13 +467,13 @@ export default function PatientPortalLayout() {
       {/* ── Main Viewport Area ── */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         {/* Top Header with Hamburger on Top Left (Both Web and Mobile) */}
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-20">
+        <header className="h-16 bg-surface/90 backdrop-blur-md border-b border-line/80 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 z-20">
           <div className="flex items-center gap-3">
             {/* Top-Left Hamburger Button */}
             <button
               type="button"
               onClick={() => setIsNavDrawerOpen(true)}
-              className="p-2 -ml-2 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="p-2 -ml-2 rounded-xl text-fg-secondary hover:text-fg-max hover:bg-surface-muted transition-colors cursor-pointer"
               aria-label="Open navigation menu"
               title="Open navigation menu"
             >
@@ -496,8 +496,8 @@ export default function PatientPortalLayout() {
                   className="h-7 w-auto object-contain block md:hidden"
                 />
               </NavLink>
-              <div className="h-3.5 w-px bg-slate-200" />
-              <span className="text-xs font-bold text-slate-800">
+              <div className="h-3.5 w-px bg-surface-strong" />
+              <span className="text-xs font-bold text-fg-soft">
                 Companion
               </span>
             </div>
@@ -513,8 +513,8 @@ export default function PatientPortalLayout() {
               to="/patient/profile"
               className={({ isActive }) =>
                 `flex items-center gap-2 p-1 pl-2.5 rounded-full transition-all cursor-pointer ${isActive
-                  ? "bg-blue-100 text-blue-900 ring-2 ring-blue-500/20"
-                  : "bg-slate-100 hover:bg-slate-200/80 text-slate-700"
+                  ? "bg-primary-100 text-primary-fg-900 ring-2 ring-primary-500/20"
+                  : "bg-surface-muted hover:bg-surface-strong/80 text-fg-secondary"
                 }`
               }
               title={`${activeClient.name} - View Profile`}
@@ -523,7 +523,7 @@ export default function PatientPortalLayout() {
               <span className="hidden sm:inline text-xs font-bold pr-0.5 truncate max-w-[120px]">
                 {activeClient.name.split(" ")[0]}
               </span>
-              <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+              <div className="w-7 h-7 rounded-full bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
                 {clientInitials}
               </div>
             </NavLink>
@@ -533,8 +533,8 @@ export default function PatientPortalLayout() {
         {/* ── Main Scrollable Viewport ── */}
         <main
           className={`flex-1 ${location.pathname.includes("messages") || location.pathname.includes("care-bot") || location.pathname.includes("/bot")
-              ? "overflow-hidden bg-[#F8FAFC] flex flex-col"
-              : "overflow-y-auto bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 pb-10 sm:pb-12"
+              ? "overflow-hidden bg-surface-subtle flex flex-col"
+              : "overflow-y-auto bg-surface-subtle p-4 sm:p-6 lg:p-8 pb-10 sm:pb-12"
             }`}
         >
           <div
@@ -554,7 +554,7 @@ export default function PatientPortalLayout() {
         <button
           type="button"
           onClick={() => navigate("/patient/care-bot")}
-          className="fixed right-5 sm:right-6 z-40 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/30 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          className="fixed right-5 sm:right-6 z-40 w-12 h-12 rounded-full bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis shadow-lg shadow-primary-600/30 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
           style={{ bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
           title="Open Care Bot chat"
           aria-label="Open Care Bot chat"

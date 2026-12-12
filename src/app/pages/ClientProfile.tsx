@@ -2334,7 +2334,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       header: "Template ID",
       render: (row) => (
         <span
-          className="font-mono text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer tracking-tight"
+          className="font-mono text-xs font-semibold text-brand-fg hover:underline cursor-pointer tracking-tight"
           onClick={() => setSelectedSubmissionForView(row.submission)}
         >
           {row.templateId}
@@ -2346,7 +2346,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       header: "Form Name",
       render: (row) => (
         <span
-          className="font-medium text-slate-800 text-xs hover:underline cursor-pointer"
+          className="font-medium text-fg-soft text-xs hover:underline cursor-pointer"
           style={{ fontFamily: "DM Sans, sans-serif" }}
           onClick={() => setSelectedSubmissionForView(row.submission)}
         >
@@ -2360,10 +2360,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       render: (row) => (
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold w-fit ${row.status === "completed"
-            ? "bg-green-100 text-green-700"
+            ? "bg-accent-green-100 text-accent-green-fg-700"
             : row.status === "pending"
-              ? "bg-amber-100 text-amber-700"
-              : "bg-red-100 text-red-700"
+              ? "bg-warning-100 text-warning-fg-700"
+              : "bg-danger-100 text-danger-fg-700"
             }`}
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
@@ -2375,7 +2375,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       id: "sentAt",
       header: "Sent",
       render: (row) => (
-        <span className="text-xs text-[#6B7280]" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-muted-alt4" style={{ fontFamily: "Outfit, sans-serif" }}>
           {row.sentAt}
         </span>
       ),
@@ -2384,7 +2384,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
       id: "submittedAt",
       header: "Submitted",
       render: (row) => (
-        <span className="text-xs text-[#1F2937] font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="text-xs text-fg-soft-alt3 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
           {row.submittedAt}
         </span>
       ),
@@ -2394,7 +2394,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const formRowActions: TableRowAction<FormSubmissionRow>[] = [
     {
       label: "View Submission",
-      icon: <Eye className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Eye className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (row) => {
         setSelectedSubmissionForView(row.submission);
       },
@@ -2466,18 +2466,18 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
   const getDrawerActivityIcon = (type: string) => {
     switch (type) {
-      case "whatsapp": return <MessageCircle className="w-5 h-5 text-emerald-600" />;
-      case "sms": return <MessageSquare className="w-5 h-5 text-indigo-600" />;
-      case "email": return <Mail className="w-5 h-5 text-amber-600" />;
+      case "whatsapp": return <MessageCircle className="w-5 h-5 text-success-fg-600" />;
+      case "sms": return <MessageSquare className="w-5 h-5 text-accent-indigo-fg-600" />;
+      case "email": return <Mail className="w-5 h-5 text-warning-fg-600" />;
       case "website_message":
-      case "website": return <Globe className="w-5 h-5 text-purple-600" />;
-      case "process_entry": return <LogIn className="w-5 h-5 text-blue-600" />;
+      case "website": return <Globe className="w-5 h-5 text-accent-purple-fg-600" />;
+      case "process_entry": return <LogIn className="w-5 h-5 text-primary-fg-600" />;
       case "stage_update":
-      case "stage_change": return <ArrowRightCircle className="w-5 h-5 text-purple-600" />;
+      case "stage_change": return <ArrowRightCircle className="w-5 h-5 text-accent-purple-fg-600" />;
       case "outbound_call":
-      case "call": return <PhoneOutgoing className="w-5 h-5 text-blue-600" />;
-      case "inbound_call": return <PhoneIncoming className="w-5 h-5 text-blue-600" />;
-      case "failed_call": return <PhoneOff className="w-5 h-5 text-red-600" />;
+      case "call": return <PhoneOutgoing className="w-5 h-5 text-primary-fg-600" />;
+      case "inbound_call": return <PhoneIncoming className="w-5 h-5 text-primary-fg-600" />;
+      case "failed_call": return <PhoneOff className="w-5 h-5 text-danger-fg-600" />;
       case "call_scheduled": return <CalendarClock className="w-5 h-5" />;
       default: return <Clock className="w-5 h-5" />;
     }
@@ -2486,25 +2486,25 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
   const getDrawerActivityColor = (type: string) => {
     switch (type) {
       case "whatsapp":
-        return "text-emerald-700 bg-emerald-50 border border-emerald-200";
+        return "text-success-fg-700 bg-success-50 border border-success-200";
       case "sms":
-        return "text-indigo-700 bg-indigo-50 border border-indigo-200";
+        return "text-accent-indigo-fg-700 bg-accent-indigo-50 border border-accent-indigo-200";
       case "email":
-        return "text-amber-700 bg-amber-50 border border-amber-200";
+        return "text-warning-fg-700 bg-warning-50 border border-warning-200";
       case "website_message":
       case "website":
-        return "text-purple-700 bg-purple-50 border border-purple-200";
+        return "text-accent-purple-fg-700 bg-accent-purple-50 border border-accent-purple-200";
       case "process_entry":
-        return "text-blue-700 bg-blue-50 border border-blue-200";
+        return "text-primary-fg-700 bg-primary-50 border border-primary-200";
       case "stage_update":
       case "stage_change":
-        return "text-purple-700 bg-purple-50 border border-purple-200";
+        return "text-accent-purple-fg-700 bg-accent-purple-50 border border-accent-purple-200";
       case "outbound_call":
       case "inbound_call":
       case "call":
-        return "text-blue-700 bg-blue-50 border border-blue-200";
+        return "text-primary-fg-700 bg-primary-50 border border-primary-200";
       case "failed_call":
-        return "text-destructive bg-destructive/10 border border-red-200";
+        return "text-destructive bg-destructive/10 border border-danger-200";
       case "call_scheduled":
         return "text-warning bg-warning/10";
       default:
@@ -2516,9 +2516,9 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
   if (!client) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-surface-subtle flex items-center justify-center">
         <div className="text-center">
-          <p className="text-lg font-semibold" style={{ color: "#1F2937", fontFamily: "DM Sans, sans-serif" }}>
+          <p className="text-lg font-semibold" style={{ color: "var(--fg-soft-alt3)", fontFamily: "DM Sans, sans-serif" }}>
             Client not found
           </p>
           <button
@@ -2537,18 +2537,18 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/30 z-40"
+        className="fixed inset-0 bg-scrim/30 z-40"
         onClick={handleClose}
       />
 
       {/* Drawer panel */}
-      <div className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-[#F8FAFC] z-50 shadow-2xl flex flex-col overflow-visible border-l border-slate-200/80">
+      <div className="fixed right-0 top-0 h-full w-[92vw] lg:w-[84vw] xl:w-[76vw] max-w-[1340px] min-w-[780px] bg-surface-subtle z-50 shadow-2xl flex flex-col overflow-visible border-l border-line/80">
         {/* Floating Outside-Left Action Rail */}
         <div className="absolute top-4 -left-10 z-50 flex flex-col items-end gap-2">
           <button
             type="button"
             onClick={handleClose}
-            className="w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer"
             title="Close (Esc)"
             aria-label="Close drawer"
           >
@@ -2558,7 +2558,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             <button
               type="button"
               onClick={handleSaveNewClient}
-              className="w-10 h-10 rounded-l-full bg-[#1456f0] hover:bg-[#1046c8] text-white shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-l-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis shadow-md flex items-center justify-center transition-colors cursor-pointer"
               title="Save Contact"
               aria-label="Save Contact"
             >
@@ -2573,7 +2573,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 window.open(portalUrl, "_blank");
                 toast.success(`Opening patient portal login for ${client.name}...`);
               }}
-              className="w-10 h-10 rounded-l-full bg-white hover:bg-slate-50 text-[#1456f0] border border-r-0 border-slate-200 shadow-md flex items-center justify-center transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-l-full bg-surface hover:bg-surface-subtle text-brand-fg border border-r-0 border-line shadow-md flex items-center justify-center transition-colors cursor-pointer"
               title="Send Patient Portal Invite"
               aria-label="Send Patient Portal Invite"
             >
@@ -2583,19 +2583,19 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         </div>
 
         {/* Pearl-White Header: client identity */}
-        <div className="px-7 pt-5 pb-3 flex-shrink-0 bg-[#FCFCFD]">
+        <div className="px-7 pt-5 pb-3 flex-shrink-0 bg-surface-subtle-alt">
           <div className="flex items-center gap-4">
             <div
-              className="w-12 h-12 bg-gradient-to-br from-[#1456f0] to-[#0f44c4] text-white rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 shadow-sm"
+              className="w-12 h-12 bg-gradient-to-br from-brand to-primary-800-alt5 text-fg-on-emphasis rounded-full flex items-center justify-center text-base font-bold flex-shrink-0 shadow-sm"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {client.name.split(" ").map((n) => n[0]).join("").toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-[17px] font-bold text-slate-900 truncate leading-snug" style={{ fontFamily: "DM Sans, sans-serif" }}>
+              <h2 className="text-[17px] font-bold text-fg truncate leading-snug" style={{ fontFamily: "DM Sans, sans-serif" }}>
                 {isNewClient ? (clientName || "Add New Contact") : client.name}
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs text-fg-subtle mt-0.5 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {isNewClient
                   ? "New Contact"
                   : [client.email, client.phone].filter(Boolean).join(" · ") || client.status}
@@ -2605,7 +2605,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         </div>
 
         {/* Clean SaaS Tab Navigation */}
-        <div className="border-b border-slate-100 overflow-x-auto flex-shrink-0 bg-[#FCFCFD] px-7">
+        <div className="border-b border-line-subtle overflow-x-auto flex-shrink-0 bg-surface-subtle-alt px-7">
           <div className="flex items-center gap-7">
             {(
               [
@@ -2626,14 +2626,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   onClick={() => setActiveProfileTab(tab.id)}
                   className={`py-3 text-[13px] whitespace-nowrap transition-colors relative cursor-pointer ${
                     isSelected
-                      ? "text-[#1456f0] font-semibold"
-                      : "text-slate-400 hover:text-slate-700 font-medium"
+                      ? "text-brand-fg font-semibold"
+                      : "text-fg-subtle hover:text-fg-secondary font-medium"
                   }`}
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {tab.label}
                   {isSelected && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#1456f0] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand rounded-full" />
                   )}
                 </button>
               );
@@ -2642,7 +2642,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
         </div>
 
         {/* Tab Content */}
-        <div className="p-6 relative flex-1 overflow-y-auto bg-[#F8FAFC]">
+        <div className="p-6 relative flex-1 overflow-y-auto bg-surface-subtle">
 
           {/* ── Overview Tab (Animated Collapsible Activity Shutter) ── */}
           {activeProfileTab === "overview" && (
@@ -2699,7 +2699,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 exportFilenamePrefix={client.name}
                 motionKeyPrefix="client"
               >
-                <div className="w-full min-w-[360px] bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+                <div className="w-full min-w-[360px] bg-surface rounded-xl border border-line p-5 shadow-xs">
                   <ActivityTab
                     activity={filteredDrawerActivities as any}
                     processTabs={[
@@ -2853,7 +2853,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                             setProcessDetailTab("general");
                             setShowProcessDetailDrawer(true);
                           }}
-                          className="font-mono text-xs font-semibold text-[#1456f0] hover:text-[#1d4ed8] hover:underline cursor-pointer tracking-tight"
+                          className="font-mono text-xs font-semibold text-brand-fg hover:text-primary-fg-700-alt hover:underline cursor-pointer tracking-tight"
                           style={{ fontFamily: "JetBrains Mono, monospace" }}
                           title="Open process details"
                         >
@@ -2871,7 +2871,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       const titleStr = `${clientName}_Process_${dateStr}`;
                       return (
                         <span
-                          className="font-medium text-xs text-slate-800"
+                          className="font-medium text-xs text-fg-soft"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           title={titleStr}
                         >
@@ -2910,7 +2910,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     key: "date",
                     header: "Created",
                     render: (log) => (
-                      <span className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {log.date || "2024-04-13 14:30"}
                       </span>
                     ),
@@ -2923,8 +2923,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                         <span style={{ color: log.status === "Pending" ? "#DC2626" : "#64748B", fontFamily: "Outfit, sans-serif" }}>
                           {log.status === "Pending" ? "Scheduled call" : "Last contact"} - {log.date ? new Date(log.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Apr 13"}
                         </span>
-                        <span className="text-slate-300">•</span>
-                        <span className="truncate max-w-[140px]" style={{ color: "#9CA3AF", fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-fg-faint">•</span>
+                        <span className="truncate max-w-[140px]" style={{ color: "var(--fg-subtle-alt3)", fontFamily: "Outfit, sans-serif" }}>
                           {log.status === "Pending" ? "Follow up needed" : log.currentStage}
                         </span>
                       </div>
@@ -2934,7 +2934,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     key: "responsible",
                     header: "Responsible",
                     render: (log) => (
-                      <span className="text-xs text-gray-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <span className="text-xs text-fg-soft-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {(client as any).responsible || (log as any).responsible || "Unassigned"}
                       </span>
                     ),
@@ -2942,7 +2942,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   {
                     key: "alert",
                     header: "Alert",
-                    render: () => <span className="text-xs font-medium text-slate-400">—</span>,
+                    render: () => <span className="text-xs font-medium text-fg-subtle">—</span>,
                   },
                 ];
 
@@ -2958,13 +2958,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                               <button
                                 type="button"
                                 onClick={() => setShowDealProcessesDropdown(!showDealProcessesDropdown)}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors cursor-pointer"
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               >
-                                <span className="truncate max-w-[160px] font-semibold text-gray-800">
+                                <span className="truncate max-w-[160px] font-semibold text-fg-soft-alt2">
                                   {selectedDealProcessFilter}
                                 </span>
-                                <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                               </button>
 
                               {showDealProcessesDropdown && (
@@ -2973,7 +2973,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                     className="fixed inset-0 z-40"
                                     onClick={() => setShowDealProcessesDropdown(false)}
                                   />
-                                  <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                                  <div className="absolute top-full left-0 mt-1.5 w-64 bg-surface border border-border rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -2982,13 +2982,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                       }}
                                       className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedDealProcessFilter === "All Processes"
                                         ? "bg-primary/10 text-primary font-semibold"
-                                        : "text-gray-700 hover:bg-muted"
+                                        : "text-fg-secondary-alt hover:bg-muted"
                                         }`}
                                       style={{ fontFamily: "Outfit, sans-serif" }}
                                     >
                                       <div className="flex items-center gap-2">
                                         <span className="font-semibold">All Processes</span>
-                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-bold">
+                                        <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-surface-muted text-fg-tertiary font-bold">
                                           {allClientLogs.length}
                                         </span>
                                       </div>
@@ -2996,7 +2996,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                         <Check className="w-3.5 h-3.5 text-primary shrink-0 ml-2" />
                                       )}
                                     </button>
-                                    <div className="h-px bg-gray-100 my-1" />
+                                    <div className="h-px bg-surface-muted-alt my-1" />
                                     {availableProcesses.map((process) => {
                                       const isEnrolled = clientProcesses.some((cp) => cp.toLowerCase() === process.toLowerCase());
                                       return (
@@ -3009,14 +3009,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                           }}
                                           className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedDealProcessFilter === process
                                             ? "bg-primary/10 text-primary font-semibold"
-                                            : "text-gray-700 hover:bg-muted"
+                                            : "text-fg-secondary-alt hover:bg-muted"
                                             }`}
                                           style={{ fontFamily: "Outfit, sans-serif" }}
                                         >
                                           <div className="flex items-center gap-1.5 truncate">
                                             <span className="truncate">{process}</span>
                                             {isEnrolled && (
-                                              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" title="Enrolled" />
+                                              <span className="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0" title="Enrolled" />
                                             )}
                                           </div>
                                           {selectedDealProcessFilter === process && (
@@ -3039,30 +3039,30 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                           label: "Assign Process",
                           onClick: () => setIsAssignProcessOpen((prev) => !prev),
                           icon: <Plus className="w-4 h-4" />,
-                          className: "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer shadow-xs",
+                          className: "bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis cursor-pointer shadow-xs",
                         }}
                       />
 
                       {/* Assign Process Popover */}
                       {isAssignProcessOpen && (
                         <div
-                          className="absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl border border-gray-200 p-4 z-30 animate-in fade-in zoom-in-95 duration-150"
+                          className="absolute right-0 top-full mt-2 w-80 bg-surface rounded-2xl shadow-xl border border-line-alt p-4 z-30 animate-in fade-in zoom-in-95 duration-150"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <div className="flex items-center justify-between pb-2.5 border-b border-gray-100 mb-3">
-                            <h4 className="text-sm font-bold text-gray-900">Assign Process</h4>
+                          <div className="flex items-center justify-between pb-2.5 border-b border-line-subtle-alt mb-3">
+                            <h4 className="text-sm font-bold text-fg-alt">Assign Process</h4>
                             <button
                               type="button"
                               onClick={() => setIsAssignProcessOpen(false)}
-                              className="p-1 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+                              className="p-1 hover:bg-surface-muted-alt rounded-lg text-fg-subtle-alt hover:text-fg-tertiary-alt transition-colors cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>
                           </div>
                           <div className="space-y-3">
                             <div>
-                              <label className="block text-xs font-semibold text-gray-700 mb-1">Process</label>
+                              <label className="block text-xs font-semibold text-fg-secondary-alt mb-1">Process</label>
                               <select
                                 value={selectedAssignProcess}
                                 onChange={(e) => {
@@ -3071,7 +3071,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                   const stgs = getStagesForProcess(proc);
                                   setSelectedAssignStage(stgs[0]?.label || "");
                                 }}
-                                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full px-3 py-2 bg-surface-subtle border border-line-alt rounded-xl text-xs font-medium text-fg-soft-alt2 focus:outline-none focus:border-primary-500 cursor-pointer"
                               >
                                 <option value="">Select a process...</option>
                                 {availableProcesses.map((p) => (
@@ -3080,12 +3080,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                               </select>
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-gray-700 mb-1">Stage</label>
+                              <label className="block text-xs font-semibold text-fg-secondary-alt mb-1">Stage</label>
                               <select
                                 value={selectedAssignStage}
                                 onChange={(e) => setSelectedAssignStage(e.target.value)}
                                 disabled={!selectedAssignProcess}
-                                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:border-blue-500 disabled:opacity-50 cursor-pointer"
+                                className="w-full px-3 py-2 bg-surface-subtle border border-line-alt rounded-xl text-xs font-medium text-fg-soft-alt2 focus:outline-none focus:border-primary-500 disabled:opacity-50 cursor-pointer"
                               >
                                 <option value="">Select a stage...</option>
                                 {getStagesForProcess(selectedAssignProcess).map((s) => (
@@ -3093,11 +3093,11 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                 ))}
                               </select>
                             </div>
-                            <div className="pt-2 flex justify-end gap-2 border-t border-gray-100">
+                            <div className="pt-2 flex justify-end gap-2 border-t border-line-subtle-alt">
                               <button
                                 type="button"
                                 onClick={() => setIsAssignProcessOpen(false)}
-                                className="px-3 py-1.5 border border-gray-200 rounded-xl text-xs font-medium text-gray-600 hover:bg-gray-50 cursor-pointer"
+                                className="px-3 py-1.5 border border-line-alt rounded-xl text-xs font-medium text-fg-tertiary-alt hover:bg-surface-subtle cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -3105,7 +3105,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                 type="button"
                                 onClick={handleConfirmAssignProcess}
                                 disabled={!selectedAssignProcess}
-                                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                                className="px-3.5 py-1.5 bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-fg-on-emphasis rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                               >
                                 Assign
                               </button>
@@ -3145,7 +3145,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                         },
                         {
                           label: "Delete",
-                          icon: <Trash2 className="w-3.5 h-3.5 text-rose-500" />,
+                          icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
                           isDanger: true,
                           onClick: () => {
                             toast.info("Process entry removed");
@@ -3176,7 +3176,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
               {/* ── Forms mode ── */}
               {formsTabMode === "forms" && (
-                <div className="bg-white rounded-xl border border-border shadow-xs overflow-hidden">
+                <div className="bg-surface rounded-xl border border-border shadow-xs overflow-hidden">
                   <TableComponent
                     data={filteredFormSubmissionRows}
                     columns={formColumns}
@@ -3196,7 +3196,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               {formsTabMode === "flows" && (
                 filteredClientFlowProgress.length === 0 ? (
                   <div className="text-center py-8">
-                    <p className="text-sm" style={{ color: "#6B7280", fontFamily: "Outfit, sans-serif" }}>
+                    <p className="text-sm" style={{ color: "var(--fg-muted-alt4)", fontFamily: "Outfit, sans-serif" }}>
                       {formSearchQuery ? "No matching form flows found." : "This client hasn't started any form flow yet."}
                     </p>
                   </div>
@@ -3205,14 +3205,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     {filteredClientFlowProgress.map(({ flow, steps, status, requiredDone, requiredTotal }) => {
                       const isFlowExpanded = expandedFlowId === flow.id;
                       return (
-                        <div key={flow.id} className="p-5 border border-border rounded-xl bg-white space-y-3 shadow-sm">
+                        <div key={flow.id} className="p-5 border border-border rounded-xl bg-surface space-y-3 shadow-sm">
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                              <h3 className="font-bold text-[16px] text-[#1F2937] truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                              <h3 className="font-bold text-[16px] text-fg-soft-alt3 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
                                 {flow.name}
                               </h3>
                               <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${status === "completed" ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${status === "completed" ? "bg-accent-green-100 text-accent-green-fg-700" : "bg-warning-100 text-warning-fg-700"
                                   }`}
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               >
@@ -3222,8 +3222,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
                             <button
                               onClick={() => setExpandedFlowId(isFlowExpanded ? null : flow.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-gray-50 transition-colors shrink-0"
-                              style={{ fontFamily: "DM Sans, sans-serif", color: "#1F2937" }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-surface-subtle transition-colors shrink-0"
+                              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-soft-alt3)" }}
                             >
                               View
                               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isFlowExpanded ? "rotate-180" : ""}`} />
@@ -3232,7 +3232,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
                           {isFlowExpanded && (
                             <>
-                              <p className="text-xs" style={{ color: "#9CA3AF", fontFamily: "Outfit, sans-serif" }}>
+                              <p className="text-xs" style={{ color: "var(--fg-subtle-alt3)", fontFamily: "Outfit, sans-serif" }}>
                                 {requiredDone} of {requiredTotal} required steps complete
                               </p>
 
@@ -3244,32 +3244,32 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                     <div key={stepKey} className="flex gap-3">
                                       <div className="flex flex-col items-center w-6 shrink-0">
                                         <div
-                                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${done ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400"
+                                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${done ? "bg-accent-green-100 text-accent-green-fg-700" : "bg-surface-muted-alt text-fg-subtle-alt"
                                             }`}
                                           style={{ fontFamily: "DM Sans, sans-serif" }}
                                         >
                                           {done ? <Check className="w-3.5 h-3.5" /> : idx + 1}
                                         </div>
-                                        {idx < steps.length - 1 && <div className="w-px flex-1 bg-gray-200 mt-1 mb-1" />}
+                                        {idx < steps.length - 1 && <div className="w-px flex-1 bg-surface-strong-alt mt-1 mb-1" />}
                                       </div>
 
-                                      <div className="flex-1 py-2.5 px-4 mb-2 bg-gray-50 rounded-xl border border-border">
+                                      <div className="flex-1 py-2.5 px-4 mb-2 bg-surface-subtle rounded-xl border border-border">
                                         <div className="flex items-center justify-between gap-3">
                                           <div>
-                                            <p className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "#1F2937" }}>
+                                            <p className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-soft-alt3)" }}>
                                               {form?.name ?? `Form #${step.formId}`}
                                             </p>
-                                            <p className="text-xs mt-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "#9CA3AF" }}>
+                                            <p className="text-xs mt-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt3)" }}>
                                               {step.required ? "Required" : "Optional"}
-                                              {done && <span className="ml-2" style={{ color: "#6B7280" }}>· Completed {completedOn}</span>}
+                                              {done && <span className="ml-2" style={{ color: "var(--fg-muted-alt4)" }}>· Completed {completedOn}</span>}
                                             </p>
                                           </div>
 
                                           {done && (
                                             <button
                                               onClick={() => setExpandedFlowStepId(isStepExpanded ? null : stepKey)}
-                                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-white transition-colors shrink-0"
-                                              style={{ fontFamily: "DM Sans, sans-serif", color: "#1F2937" }}
+                                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-surface transition-colors shrink-0"
+                                              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-soft-alt3)" }}
                                             >
                                               View
                                               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isStepExpanded ? "rotate-180" : ""}`} />
@@ -3280,16 +3280,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                         {isStepExpanded && submission && (
                                           <div className="mt-3 space-y-3 pt-3 border-t border-border">
                                             {Object.entries(submission.fields).map(([label, value]: [string, string]) => (
-                                              <div key={label} className="bg-white rounded-xl p-4 border border-border/60">
-                                                <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                                              <div key={label} className="bg-surface rounded-xl p-4 border border-border/60">
+                                                <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                                                   {label}
                                                 </p>
                                                 {typeof value === "string" && value.startsWith("data:image") ? (
-                                                  <div className="border border-slate-200 rounded-lg p-2 bg-slate-50 flex items-center justify-center max-w-xs">
+                                                  <div className="border border-line rounded-lg p-2 bg-surface-subtle flex items-center justify-center max-w-xs">
                                                     <img src={value} alt={label} className="max-h-20 object-contain" />
                                                   </div>
                                                 ) : (
-                                                  <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#1F2937" }}>
+                                                  <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-soft-alt3)" }}>
                                                     {value}
                                                   </p>
                                                 )}
@@ -3400,7 +3400,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                         });
                         setShowScheduleApptFromActivity(true);
                       }}
-                      className="font-mono text-xs font-semibold text-[#1456f0] hover:text-[#1d4ed8] hover:underline cursor-pointer tracking-tight"
+                      className="font-mono text-xs font-semibold text-brand-fg hover:text-primary-fg-700-alt hover:underline cursor-pointer tracking-tight"
                       style={{ fontFamily: "JetBrains Mono, monospace" }}
                       title="Open appointment details"
                     >
@@ -3420,7 +3420,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   const titleStr = `${clientName}_Appointment_${dateStr}`;
                   return (
                     <span
-                      className="font-medium text-xs text-slate-800"
+                      className="font-medium text-xs text-fg-soft"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       title={titleStr}
                     >
@@ -3471,7 +3471,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 minWidth: 160,
                 render: (apt) => (
                   <span
-                    className="font-medium text-xs text-slate-900 cursor-pointer hover:text-blue-600 hover:underline"
+                    className="font-medium text-xs text-fg cursor-pointer hover:text-primary-fg-600 hover:underline"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                   >
                     {apt.clientName || client.name}
@@ -3483,7 +3483,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 accessorKey: "date",
                 align: "left",
                 render: (apt) => (
-                  <span className="text-xs text-slate-800 font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <span className="text-xs text-fg-soft font-medium" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     {formatApptDateTime(apt.date)}
                   </span>
                 ),
@@ -3493,7 +3493,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 accessorKey: "time",
                 align: "left",
                 render: (apt) => (
-                  <span className="text-xs text-slate-600 tabular-nums" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <span className="text-xs text-fg-tertiary tabular-nums" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     {apt.time ? `${apt.time} (${apt.duration || 60}m)` : "10:00 AM (60m)"}
                   </span>
                 ),
@@ -3503,7 +3503,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 accessorKey: "employeeId",
                 align: "left",
                 render: (apt) => (
-                  <span className="text-xs text-slate-700 font-medium truncate">
+                  <span className="text-xs text-fg-secondary font-medium truncate">
                     {ALL_EMPLOYEES_MAP[String(apt.employeeId)] || apt.provider?.name || "John Smith"}
                   </span>
                 ),
@@ -3513,7 +3513,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 accessorKey: "serviceId",
                 align: "left",
                 render: (apt) => (
-                  <span className="text-xs font-semibold text-slate-800 truncate">
+                  <span className="text-xs font-semibold text-fg-soft truncate">
                     {getResolvedServiceName(apt)}
                   </span>
                 ),
@@ -3529,14 +3529,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       <button
                         type="button"
                         onClick={() => setJoinPopupAppt(apt)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 hover:bg-blue-100 cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70 hover:bg-primary-100 cursor-pointer transition-colors"
                       >
                         <Video className="w-3 h-3" />
                         <span>{getMeetingProviderLabel(apt.meetingProvider)}</span>
                       </button>
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-muted text-fg-tertiary">
                       <MapPin className="w-3 h-3" />
                       <span>{apt.roomNumber ? `Room ${apt.roomNumber}` : apt.location || "In-Person"}</span>
                     </span>
@@ -3556,14 +3556,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                         <button
                           type="button"
                           onClick={() => setShowApptProcessesDropdown(!showApptProcessesDropdown)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-700 transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-subtle hover:bg-surface-muted-alt border border-line-alt rounded-lg text-xs font-medium text-fg-secondary-alt transition-colors cursor-pointer"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                           title="Select Workflow"
                         >
-                          <span className="truncate max-w-[160px] font-semibold text-gray-800">
+                          <span className="truncate max-w-[160px] font-semibold text-fg-soft-alt2">
                             {selectedApptProc?.name || "Appointment Scheduling"}
                           </span>
-                          <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                          <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt shrink-0" />
                         </button>
 
                         {showApptProcessesDropdown && (
@@ -3572,7 +3572,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                               className="fixed inset-0 z-40"
                               onClick={() => setShowApptProcessesDropdown(false)}
                             />
-                            <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+                            <div className="absolute top-full left-0 mt-1.5 w-64 bg-surface border border-line-alt rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
                               {appointmentProcesses.map((proc) => (
                                 <button
                                   key={proc.id}
@@ -3582,14 +3582,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                     setShowApptProcessesDropdown(false);
                                   }}
                                   className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between cursor-pointer ${selectedApptProcessFilter === proc.id
-                                    ? "bg-blue-50/80 text-blue-600 font-semibold"
-                                    : "text-gray-700 hover:bg-gray-50"
+                                    ? "bg-primary-50/80 text-primary-fg-600 font-semibold"
+                                    : "text-fg-secondary-alt hover:bg-surface-subtle"
                                     }`}
                                   style={{ fontFamily: "Outfit, sans-serif" }}
                                 >
                                   <span className="truncate">{proc.name}</span>
                                   {selectedApptProcessFilter === proc.id && (
-                                    <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />
+                                    <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />
                                   )}
                                 </button>
                               ))}
@@ -3628,17 +3628,17 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       setShowScheduleApptFromActivity(true);
                     },
                     icon: <Plus className="w-4 h-4" />,
-                    className: "bg-[#1F2937] hover:bg-slate-800 text-white",
+                    className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
                   }}
                 />
 
                 {!hasAppointmentAutomation(selectedApptProc.id) && (
-                  <div className="mb-4 px-4 py-2.5 bg-amber-50/90 border border-amber-200/90 rounded-xl text-xs font-medium text-amber-800 flex items-center justify-between">
+                  <div className="mb-4 px-4 py-2.5 bg-warning-50/90 border border-warning-200/90 rounded-xl text-xs font-medium text-warning-fg-800 flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-warning-500 animate-pulse" />
                       Appointment booking is locked — please build the automation first in the Automation page.
                     </span>
-                    <Link to="/automation" className="text-blue-600 hover:underline font-semibold text-xs ml-2">
+                    <Link to="/automation" className="text-primary-fg-600 hover:underline font-semibold text-xs ml-2">
                       Build automation &rarr;
                     </Link>
                   </div>
@@ -3653,7 +3653,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   rowActions={[
                     {
                       label: "Join Call",
-                      icon: <Video className="w-3.5 h-3.5 text-blue-600" />,
+                      icon: <Video className="w-3.5 h-3.5 text-primary-fg-600" />,
                       hidden: (apt: any) => !isOnlineAppointment(apt) || !apt.meetingUrl,
                       onClick: (apt) => {
                         setJoinPopupAppt(apt);
@@ -3661,7 +3661,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "View Details",
-                      icon: <Calendar className="w-3.5 h-3.5 text-blue-600" />,
+                      icon: <Calendar className="w-3.5 h-3.5 text-primary-fg-600" />,
                       onClick: (apt) => {
                         setActivityBookingValues({
                           title: apt.title || "Consultation",
@@ -3683,7 +3683,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "Edit Details",
-                      icon: <Pencil className="w-3.5 h-3.5 text-indigo-600" />,
+                      icon: <Pencil className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
                       onClick: (apt) => {
                         setActivityBookingValues({
                           title: apt.title || "Consultation",
@@ -3705,7 +3705,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "Mark as Complete",
-                      icon: <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />,
+                      icon: <CheckCircle className="w-3.5 h-3.5 text-success-fg-600" />,
                       hidden: (apt: any) => apt.status === "completed",
                       onClick: (apt) => {
                         handleUpdateApptStatus(apt.id, "completed");
@@ -3713,7 +3713,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "No Show",
-                      icon: <UserX className="w-3.5 h-3.5 text-slate-600" />,
+                      icon: <UserX className="w-3.5 h-3.5 text-fg-tertiary" />,
                       hidden: (apt: any) => apt.status === "no-show" || apt.status === "no_show" || apt.status === "cancelled",
                       onClick: (apt) => {
                         try {
@@ -3727,7 +3727,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "Cancel / Delete",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
                       isDanger: true,
                       onClick: (apt) => handleDeleteAppt(apt.id),
                     },
@@ -3768,7 +3768,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       setSelectedInvoiceForDrawer(inv);
                       setIsInvoiceDrawerOpen(true);
                     }}
-                    className="hover:underline hover:text-blue-600 transition-colors text-left font-mono font-bold text-xs text-slate-700 cursor-pointer"
+                    className="hover:underline hover:text-primary-fg-600 transition-colors text-left font-mono font-bold text-xs text-fg-secondary cursor-pointer"
                   >
                     {inv.id}
                   </button>
@@ -3782,7 +3782,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   const procId = inv.processId || invoiceProcess.id || "PROC-INV-01";
                   return (
                     <span
-                      className="font-mono text-xs font-semibold text-slate-600 bg-slate-100/80 px-2 py-0.5 rounded border border-slate-200/60"
+                      className="font-mono text-xs font-semibold text-fg-tertiary bg-surface-muted/80 px-2 py-0.5 rounded border border-line/60"
                       style={{ fontFamily: "JetBrains Mono, monospace" }}
                     >
                       {procId}
@@ -3800,7 +3800,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   const titleStr = `${clientName}_Invoice_${dateStr}`;
                   return (
                     <span
-                      className="font-medium text-xs text-slate-800 truncate max-w-[200px] inline-block"
+                      className="font-medium text-xs text-fg-soft truncate max-w-[200px] inline-block"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       title={titleStr}
                     >
@@ -3827,7 +3827,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 header: "Amount",
                 align: "center",
                 render: (inv) => (
-                  <span className="font-bold text-xs text-slate-900 font-mono">
+                  <span className="font-bold text-xs text-fg font-mono">
                     ${inv.total.toFixed(2)}
                   </span>
                 ),
@@ -3837,7 +3837,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 header: "Balance",
                 align: "center",
                 render: (inv) => (
-                  <span className="font-bold text-xs text-slate-700 font-mono">
+                  <span className="font-bold text-xs text-fg-secondary font-mono">
                     ${(inv.status === "paid" || inv.status === "void" ? 0 : Math.max(0, inv.total - (inv.amountPaid || 0))).toFixed(2)}
                   </span>
                 ),
@@ -3879,7 +3879,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 header: "Created",
                 align: "left",
                 render: (inv) => (
-                  <span className="text-[11px] text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-[11px] text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {(inv.createdAt || new Date().toISOString()).replace("T", " ").substring(0, 16)}
                   </span>
                 ),
@@ -3902,7 +3902,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 header: "Responsible",
                 align: "left",
                 render: (inv) => (
-                  <span className="text-xs font-medium text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="text-xs font-medium text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {inv.createdBy === "system" ? "Automated Flow" : (inv.createdBy || "John Smith")}
                   </span>
                 ),
@@ -3953,11 +3953,11 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     <button
                       type="button"
                       onClick={() => setIsRecordPaymentOpen(true)}
-                      className="px-3.5 h-[36px] bg-white hover:bg-gray-50 text-slate-700 border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
+                      className="px-3.5 h-[36px] bg-surface hover:bg-surface-subtle text-fg-secondary border border-border rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs shrink-0 cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                       title="Record Payment"
                     >
-                      <Wallet className="w-3.5 h-3.5 text-slate-600" />
+                      <Wallet className="w-3.5 h-3.5 text-fg-tertiary" />
                       <span>Record Payment</span>
                     </button>
                   }
@@ -3971,7 +3971,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       }
                       setIsCreateInvoiceDrawerOpen(true);
                     },
-                    className: "bg-[#1F2937] hover:bg-slate-800 text-white",
+                    className: "bg-emphasis-soft-alt hover:bg-emphasis-soft text-fg-on-emphasis",
                   }}
                 />
 
@@ -3987,7 +3987,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   rowActions={[
                     {
                       label: "Add Payment",
-                      icon: <CreditCard className="w-3.5 h-3.5 text-emerald-600" />,
+                      icon: <CreditCard className="w-3.5 h-3.5 text-success-fg-600" />,
                       onClick: (inv) => {
                         if (inv.status !== "paid" && inv.status !== "void") {
                           setSelectedInvoiceForDrawer(inv);
@@ -3999,7 +3999,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "View Invoice",
-                      icon: <Eye className="w-3.5 h-3.5 text-blue-600" />,
+                      icon: <Eye className="w-3.5 h-3.5 text-primary-fg-600" />,
                       onClick: (inv) => {
                         setSelectedInvoiceForDrawer(inv);
                         setIsInvoiceDrawerOpen(true);
@@ -4007,7 +4007,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     },
                     {
                       label: "Delete / Void",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-rose-600" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
                       isDanger: true,
                       onClick: (inv) => {
                         if (inv.status === "draft") {
@@ -4074,13 +4074,13 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 {/* Toolbar */}
                 <div className="flex items-center gap-3">
                   <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-fg-subtle-alt" />
                     <input
                       type="text"
                       placeholder="Search assigned products..."
                       value={productSearchQuery}
                       onChange={(e) => setProductSearchQuery(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+                      className="w-full pl-10 pr-4 py-2 border border-line-alt rounded-xl text-sm bg-surface focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     />
                   </div>
@@ -4088,7 +4088,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   <div className="relative">
                     <button
                       onClick={() => { setShowAssignDropdown(!showAssignDropdown); setAssignSearch(""); }}
-                      className="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
+                      className="flex items-center gap-2 px-4 py-2 border border-line-alt rounded-xl text-sm font-semibold text-fg-secondary-alt bg-surface hover:bg-surface-subtle transition-colors shadow-xs cursor-pointer"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       <Plus className="w-4 h-4" /> Assign Product
@@ -4097,21 +4097,21 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => { setShowAssignDropdown(false); setAssignSearch(""); }} />
                         <div
-                          className="absolute right-0 mt-2 z-50 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden"
+                          className="absolute right-0 mt-2 z-50 bg-surface border border-line-alt rounded-2xl shadow-xl overflow-hidden"
                           style={{ width: "320px" }}
                         >
                           {/* Dropdown header */}
-                          <div className="px-4 pt-3 pb-2 border-b border-gray-100">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2" style={{ fontFamily: "Outfit, sans-serif" }}>Assign Existing Product</p>
+                          <div className="px-4 pt-3 pb-2 border-b border-line-subtle-alt">
+                            <p className="text-xs font-semibold text-fg-muted-alt uppercase tracking-wider mb-2" style={{ fontFamily: "Outfit, sans-serif" }}>Assign Existing Product</p>
                             <div className="relative">
-                              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle-alt" />
                               <input
                                 type="text"
                                 placeholder="Search products..."
                                 value={assignSearch}
                                 onChange={(e) => setAssignSearch(e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                className="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs bg-gray-50 focus:outline-none focus:border-blue-400 transition-all"
+                                className="w-full pl-8 pr-3 py-1.5 border border-line-alt rounded-lg text-xs bg-surface-subtle focus:outline-none focus:border-primary-400 transition-all"
                                 style={{ fontFamily: "DM Sans, sans-serif" }}
                                 autoFocus
                               />
@@ -4120,7 +4120,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                           {/* Service list */}
                           <div className="max-h-52 overflow-y-auto py-1">
                             {unassignedServices.length === 0 ? (
-                              <p className="text-center text-xs text-gray-400 py-6" style={{ fontFamily: "Outfit, sans-serif" }}>
+                              <p className="text-center text-xs text-fg-subtle-alt py-6" style={{ fontFamily: "Outfit, sans-serif" }}>
                                 {globalServiceList.length === assignedIds.size ? "All products already assigned" : "No results"}
                               </p>
                             ) : (
@@ -4160,25 +4160,25 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                                     });
                                     toast.success(`"${svc.name}" assigned to ${client.name}`);
                                   }}
-                                  className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors text-left cursor-pointer"
+                                  className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-primary-50 transition-colors text-left cursor-pointer"
                                 >
-                                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center flex-shrink-0">
-                                    <Briefcase className="w-4 h-4 text-blue-600" />
+                                  <div className="w-8 h-8 rounded-lg bg-primary-50 border border-primary-100 flex items-center justify-center flex-shrink-0">
+                                    <Briefcase className="w-4 h-4 text-primary-fg-600" />
                                   </div>
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-1.5">
-                                      <p className="text-sm font-semibold text-gray-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{svc.name}</p>
+                                      <p className="text-sm font-semibold text-fg-soft-alt2 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{svc.name}</p>
                                       {svc.cptCode && (
-                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-50 text-cyan-800 border border-cyan-200/80 shrink-0">
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-accent-cyan-50 text-accent-cyan-fg-800 border border-accent-cyan-200/80 shrink-0">
                                           CPT {svc.cptCode}
                                         </span>
                                       )}
                                     </div>
-                                    <p className="text-xs text-gray-500 truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                    <p className="text-xs text-fg-muted-alt truncate" style={{ fontFamily: "Outfit, sans-serif" }}>
                                       {getCurrencySymbol(svc.currency)}{svc.price} · {svc.duration} min
                                     </p>
                                   </div>
-                                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${svc.isActive ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-500"}`}>
+                                  <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${svc.isActive ? "bg-success-50 text-success-fg-700" : "bg-surface-muted-alt text-fg-muted-alt"}`}>
                                     {svc.isActive ? "Active" : "Inactive"}
                                   </span>
                                 </button>
@@ -4186,14 +4186,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                             )}
                           </div>
                           {/* Create new */}
-                          <div className="border-t border-gray-100 p-2">
+                          <div className="border-t border-line-subtle-alt p-2">
                             <button
                               onClick={() => {
                                 setShowAssignDropdown(false);
                                 setNewProductForm({ ...SVC_INIT_FORM });
                                 setShowNewProductDrawer(true);
                               }}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-primary-fg-600 hover:bg-primary-50 transition-colors cursor-pointer"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <Plus className="w-4 h-4" /> Create New Product
@@ -4214,19 +4214,19 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       align: "left",
                       render: (product) => (
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center flex-shrink-0">
-                            <Briefcase className="w-4 h-4 text-blue-600" />
+                          <div className="w-8 h-8 rounded-lg bg-primary-50 border border-primary-100 flex items-center justify-center flex-shrink-0">
+                            <Briefcase className="w-4 h-4 text-primary-fg-600" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="text-sm font-bold text-gray-900 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.name}</p>
+                              <p className="text-sm font-bold text-fg-alt truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.name}</p>
                               {product.cptCode && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200/80 shrink-0" title="CPT / Claim Service Code">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-accent-cyan-50 text-accent-cyan-fg-800 border border-accent-cyan-200/80 shrink-0" title="CPT / Claim Service Code">
                                   CPT: {product.cptCode}
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 line-clamp-1 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>{product.description || "No description"}</p>
+                            <p className="text-xs text-fg-muted-alt line-clamp-1 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>{product.description || "No description"}</p>
                           </div>
                         </div>
                       ),
@@ -4236,9 +4236,9 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       accessorKey: "duration",
                       align: "center",
                       render: (product) => (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">
-                          <Clock className="w-3.5 h-3.5 text-gray-400" />
-                          <span className="text-xs font-semibold text-gray-700" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.duration} min</span>
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-subtle border border-line-alt rounded-lg">
+                          <Clock className="w-3.5 h-3.5 text-fg-subtle-alt" />
+                          <span className="text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.duration} min</span>
                         </div>
                       ),
                     },
@@ -4247,9 +4247,9 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       accessorKey: "price",
                       align: "center",
                       render: (product) => (
-                        <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-gray-50 border border-gray-200 rounded-lg">
-                          <span className="text-xs font-bold text-gray-600">{getCurrencySymbol(product.currency)}</span>
-                          <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.price}</span>
+                        <div className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-subtle border border-line-alt rounded-lg">
+                          <span className="text-xs font-bold text-fg-tertiary-alt">{getCurrencySymbol(product.currency)}</span>
+                          <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "DM Sans, sans-serif" }}>{product.price}</span>
                         </div>
                       ),
                     },
@@ -4258,8 +4258,8 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       accessorKey: "isActive",
                       align: "center",
                       render: (product) => (
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${product.isActive ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-gray-100 text-gray-600 border border-gray-200"}`} style={{ fontFamily: "Outfit, sans-serif" }}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${product.isActive ? "bg-emerald-500" : "bg-gray-400"}`} />
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${product.isActive ? "bg-success-50 text-success-fg-700 border border-success-200" : "bg-surface-muted-alt text-fg-tertiary-alt border border-line-alt"}`} style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${product.isActive ? "bg-success-500" : "bg-neutral-solid-muted-alt"}`} />
                           {product.isActive ? "Active" : "Inactive"}
                         </span>
                       ),
@@ -4268,19 +4268,19 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
                   if (filteredClientProducts.length === 0 && !productSearchQuery) {
                     return (
-                      <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-200">
-                        <div className="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                          <Briefcase className="w-7 h-7 text-gray-400" />
+                      <div className="text-center py-16 bg-surface rounded-2xl border-2 border-dashed border-line-alt">
+                        <div className="w-14 h-14 bg-surface-muted-alt rounded-2xl flex items-center justify-center mx-auto mb-3">
+                          <Briefcase className="w-7 h-7 text-fg-subtle-alt" />
                         </div>
-                        <h3 className="text-sm font-bold text-gray-700 mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                        <h3 className="text-sm font-bold text-fg-secondary-alt mb-1" style={{ fontFamily: "DM Sans, sans-serif" }}>
                           No products assigned
                         </h3>
-                        <p className="text-xs text-gray-500 mb-4" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <p className="text-xs text-fg-muted-alt mb-4" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Assign a product or create a new one for this client
                         </p>
                         <button
                           onClick={() => { setNewProductForm({ ...SVC_INIT_FORM }); setShowNewProductDrawer(true); }}
-                          className="inline-flex items-center gap-2 px-4 py-2 bg-[#1F2937] hover:bg-gray-800 text-white rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-xl text-sm font-semibold transition-colors cursor-pointer"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Plus className="w-4 h-4" /> Create New Product
@@ -4297,7 +4297,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       rowActions={[
                         {
                           label: "Remove Assignment",
-                          icon: <X className="w-3.5 h-3.5 text-rose-500" />,
+                          icon: <X className="w-3.5 h-3.5 text-accent-rose-fg-500" />,
                           isDanger: true,
                           onClick: (product) => {
                             if (!client) return;
@@ -4318,14 +4318,14 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   onClose={() => { setShowNewProductDrawer(false); setNewProductForm({ ...SVC_INIT_FORM }); setEmpSearchProduct(""); setShowEmpDropProduct(false); }}
                   title="Create New Product"
                   subtitle="New product will be added globally and assigned to this client"
-                  icon={<Plus className="w-4 h-4 text-blue-600" />}
+                  icon={<Plus className="w-4 h-4 text-primary-fg-600" />}
                   width="max-w-lg"
                   zIndex={700}
                   footer={
                     <div className="flex items-center gap-2 w-full justify-end">
                       <button
                         onClick={() => { setShowNewProductDrawer(false); setNewProductForm({ ...SVC_INIT_FORM }); }}
-                        className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+                        className="px-4 py-2 border border-line-alt rounded-lg text-sm font-medium text-fg-tertiary-alt hover:bg-surface-muted-alt transition-colors cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Cancel
@@ -4379,7 +4379,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                           setEmpSearchProduct("");
                           setShowEmpDropProduct(false);
                         }}
-                        className="flex items-center gap-1.5 px-4 py-2 bg-[#1F2937] hover:bg-gray-800 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+                        className="flex items-center gap-1.5 px-4 py-2 bg-emphasis-soft-alt hover:bg-emphasis-soft-alt2 text-fg-on-emphasis rounded-lg text-sm font-medium transition-colors cursor-pointer"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Plus className="w-4 h-4" /> Create & Assign
@@ -4390,17 +4390,17 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   {/* Service Form — identical to Services.tsx */}
                   <div className="space-y-5">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Product Name *</label>
-                      <input type="text" placeholder="e.g. Initial Consultation" value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
+                      <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Product Name *</label>
+                      <input type="text" placeholder="e.g. Initial Consultation" value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full px-3 py-2.5 border border-line-alt rounded-lg text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
                     </div>
 
                     {/* CPT / Service Code (Optional for claim submission) */}
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-xs font-semibold text-gray-700" style={{ fontFamily: "Outfit, sans-serif" }}>
-                          CPT / Service Code <span className="text-gray-400 font-normal">(Optional)</span>
+                        <label className="block text-xs font-semibold text-fg-secondary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          CPT / Service Code <span className="text-fg-subtle-alt font-normal">(Optional)</span>
                         </label>
-                        <span className="text-[11px] text-gray-400" style={{ fontFamily: "Outfit, sans-serif" }}>For insurance & claims</span>
+                        <span className="text-[11px] text-fg-subtle-alt" style={{ fontFamily: "Outfit, sans-serif" }}>For insurance & claims</span>
                       </div>
                       <CPTCodeInput
                         value={newProductForm.cptCode || ""}
@@ -4415,70 +4415,70 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Description</label>
-                      <textarea rows={3} placeholder="Brief description..." value={newProductForm.description} onChange={(e) => setNewProductForm({ ...newProductForm, description: e.target.value })} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all resize-none" style={{ fontFamily: "DM Sans, sans-serif" }} />
+                      <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Description</label>
+                      <textarea rows={3} placeholder="Brief description..." value={newProductForm.description} onChange={(e) => setNewProductForm({ ...newProductForm, description: e.target.value })} className="w-full px-3 py-2.5 border border-line-alt rounded-lg text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all resize-none" style={{ fontFamily: "DM Sans, sans-serif" }} />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Duration (min) *</label>
+                        <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Duration (min) *</label>
                         <div className="relative">
-                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-                          <input type="number" min={5} value={newProductForm.duration} onChange={(e) => setNewProductForm({ ...newProductForm, duration: parseInt(e.target.value) || 0 })} className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
+                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle-alt" />
+                          <input type="number" min={5} value={newProductForm.duration} onChange={(e) => setNewProductForm({ ...newProductForm, duration: parseInt(e.target.value) || 0 })} className="w-full pl-9 pr-3 py-2.5 border border-line-alt rounded-lg text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
                         </div>
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Pricing & Currency *</label>
+                        <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Pricing & Currency *</label>
                         <div className="flex gap-2">
-                          <select value={newProductForm.currency} onChange={(e) => setNewProductForm({ ...newProductForm, currency: e.target.value })} className="w-28 px-2.5 py-2.5 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-500 transition-all cursor-pointer" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <select value={newProductForm.currency} onChange={(e) => setNewProductForm({ ...newProductForm, currency: e.target.value })} className="w-28 px-2.5 py-2.5 border border-line-alt rounded-lg text-xs font-semibold text-fg-soft-alt2 bg-surface-subtle focus:outline-none focus:border-primary-500 transition-all cursor-pointer" style={{ fontFamily: "Outfit, sans-serif" }}>
                             <option value="">Currency</option>
                             {SVC_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code} ({c.symbol})</option>)}
                           </select>
                           <div className="relative flex-1">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-500">{newProductForm.currency ? getCurrencySymbol(newProductForm.currency) : "#"}</span>
-                            <input type="number" min={0} placeholder="0" value={newProductForm.price} onChange={(e) => setNewProductForm({ ...newProductForm, price: parseFloat(e.target.value) || 0 })} className="w-full pl-8 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-fg-muted-alt">{newProductForm.currency ? getCurrencySymbol(newProductForm.currency) : "#"}</span>
+                            <input type="number" min={0} placeholder="0" value={newProductForm.price} onChange={(e) => setNewProductForm({ ...newProductForm, price: parseFloat(e.target.value) || 0 })} className="w-full pl-8 pr-3 py-2.5 border border-line-alt rounded-lg text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" style={{ fontFamily: "DM Sans, sans-serif" }} />
                           </div>
                         </div>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Assigned Employees</label>
+                      <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>Assigned Employees</label>
                       {newProductForm.assignedEmployeeIds.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 mb-2">
                           {newProductForm.assignedEmployeeIds.map((eid) => {
                             const emp = SVC_EMPLOYEES.find((e) => e.id === eid); if (!emp) return null; return (
-                              <span key={eid} onClick={() => toggleEmpProduct(eid)} title="Click to remove" className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-white cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: "#1F2937", fontFamily: "Outfit, sans-serif" }}>{emp.initials} <span className="opacity-70">x</span></span>
+                              <span key={eid} onClick={() => toggleEmpProduct(eid)} title="Click to remove" className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium text-fg-on-emphasis cursor-pointer hover:opacity-80 transition-opacity" style={{ backgroundColor: "var(--emphasis-soft-alt)", fontFamily: "Outfit, sans-serif" }}>{emp.initials} <span className="opacity-70">x</span></span>
                             );
                           })}
                         </div>
                       )}
                       <div className="relative">
-                        <button type="button" onClick={() => setShowEmpDropProduct(!showEmpDropProduct)} className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm flex items-center justify-between focus:outline-none focus:border-blue-500 transition-all bg-white cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
-                          <span className="text-gray-400">{newProductForm.assignedEmployeeIds.length === 0 ? "Select employees..." : `${newProductForm.assignedEmployeeIds.length} selected`}</span>
-                          <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${showEmpDropProduct ? "rotate-180" : ""}`} />
+                        <button type="button" onClick={() => setShowEmpDropProduct(!showEmpDropProduct)} className="w-full px-3 py-2.5 border border-line-alt rounded-lg text-sm flex items-center justify-between focus:outline-none focus:border-primary-500 transition-all bg-surface cursor-pointer" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                          <span className="text-fg-subtle-alt">{newProductForm.assignedEmployeeIds.length === 0 ? "Select employees..." : `${newProductForm.assignedEmployeeIds.length} selected`}</span>
+                          <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform ${showEmpDropProduct ? "rotate-180" : ""}`} />
                         </button>
                         {showEmpDropProduct && (
                           <>
                             <div className="fixed inset-0 z-[5]" onClick={() => { setShowEmpDropProduct(false); setEmpSearchProduct(""); }} />
-                            <div className="absolute left-0 right-0 mt-1 z-10 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
-                              <div className="border-b border-gray-100 bg-gray-50"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" /><input type="text" placeholder="Search..." value={empSearchProduct} onChange={(e) => setEmpSearchProduct(e.target.value)} onClick={(e) => e.stopPropagation()} className="w-full h-9 pl-9 pr-3 bg-transparent text-xs placeholder:text-gray-400 focus:outline-none" /></div></div>
+                            <div className="absolute left-0 right-0 mt-1 z-10 bg-surface border border-line-alt rounded-xl shadow-lg overflow-hidden">
+                              <div className="border-b border-line-subtle-alt bg-surface-subtle"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-fg-subtle-alt" /><input type="text" placeholder="Search..." value={empSearchProduct} onChange={(e) => setEmpSearchProduct(e.target.value)} onClick={(e) => e.stopPropagation()} className="w-full h-9 pl-9 pr-3 bg-transparent text-xs placeholder:text-fg-subtle-alt focus:outline-none" /></div></div>
                               <div className="max-h-48 overflow-y-auto">
                                 {filteredEmpsProduct.map((emp) => (
-                                  <button key={emp.id} type="button" onClick={(e) => { e.stopPropagation(); toggleEmpProduct(emp.id); }} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${newProductForm.assignedEmployeeIds.includes(emp.id) ? "bg-blue-50" : "hover:bg-gray-50"}`}>
-                                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0" style={{ backgroundColor: "#1F2937" }}>{emp.initials}</div>
-                                    <div className="flex-1 min-w-0"><p className="text-xs font-semibold text-gray-800 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{emp.name}</p><p className="text-[11px] text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>{emp.role}</p></div>
-                                    {newProductForm.assignedEmployeeIds.includes(emp.id) && <Check className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />}
+                                  <button key={emp.id} type="button" onClick={(e) => { e.stopPropagation(); toggleEmpProduct(emp.id); }} className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${newProductForm.assignedEmployeeIds.includes(emp.id) ? "bg-primary-50" : "hover:bg-surface-subtle"}`}>
+                                    <div className="w-7 h-7 rounded-full flex items-center justify-center text-fg-on-emphasis text-[11px] font-bold flex-shrink-0" style={{ backgroundColor: "var(--emphasis-soft-alt)" }}>{emp.initials}</div>
+                                    <div className="flex-1 min-w-0"><p className="text-xs font-semibold text-fg-soft-alt2 truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>{emp.name}</p><p className="text-[11px] text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>{emp.role}</p></div>
+                                    {newProductForm.assignedEmployeeIds.includes(emp.id) && <Check className="w-3.5 h-3.5 text-primary-fg-600 flex-shrink-0" />}
                                   </button>
                                 ))}
-                                {filteredEmpsProduct.length === 0 && <p className="text-center text-xs text-gray-400 py-5">No employees found</p>}
+                                {filteredEmpsProduct.length === 0 && <p className="text-center text-xs text-fg-subtle-alt py-5">No employees found</p>}
                               </div>
                             </div>
                           </>
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center justify-between p-3.5 bg-gray-50 border border-gray-200 rounded-xl">
-                      <div><p className="text-sm font-semibold text-gray-800" style={{ fontFamily: "DM Sans, sans-serif" }}>Active Product</p><p className="text-xs text-gray-500 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>Available for scheduling and booking</p></div>
-                      <button type="button" onClick={() => setNewProductForm({ ...newProductForm, isActive: !newProductForm.isActive })} className="cursor-pointer hover:opacity-80 transition-opacity">{newProductForm.isActive ? <ToggleRight className="w-9 h-9 text-blue-600" /> : <ToggleLeft className="w-9 h-9 text-gray-400" />}</button>
+                    <div className="flex items-center justify-between p-3.5 bg-surface-subtle border border-line-alt rounded-xl">
+                      <div><p className="text-sm font-semibold text-fg-soft-alt2" style={{ fontFamily: "DM Sans, sans-serif" }}>Active Product</p><p className="text-xs text-fg-muted-alt mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>Available for scheduling and booking</p></div>
+                      <button type="button" onClick={() => setNewProductForm({ ...newProductForm, isActive: !newProductForm.isActive })} className="cursor-pointer hover:opacity-80 transition-opacity">{newProductForm.isActive ? <ToggleRight className="w-9 h-9 text-primary-fg-600" /> : <ToggleLeft className="w-9 h-9 text-fg-subtle-alt" />}</button>
                     </div>
                   </div>
                 </DrawerShell>
@@ -4720,24 +4720,24 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
 
           {/* WhatsApp Direct Share Modal for Transcripts */}
           {showTranscriptWhatsAppModal && transcriptWhatsAppTarget && (
-            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-              <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl border border-border">
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim/40 backdrop-blur-xs p-4">
+              <div className="w-full max-w-md rounded-2xl bg-surface p-5 shadow-xl border border-border">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <h3 className="text-sm font-bold text-foreground flex items-center gap-2" style={{ fontFamily: "Outfit, sans-serif" }}>
-                    <Share2 className="h-4 w-4 text-emerald-600" />
+                    <Share2 className="h-4 w-4 text-success-fg-600" />
                     Send Prescription via WhatsApp
                   </h3>
-                  <button onClick={() => setShowTranscriptWhatsAppModal(false)} className="text-slate-400 hover:text-slate-600">
+                  <button onClick={() => setShowTranscriptWhatsAppModal(false)} className="text-fg-subtle hover:text-fg-tertiary">
                     ✕
                   </button>
                 </div>
 
                 <div className="my-4 text-xs text-muted-foreground">
                   <p className="mb-2">Dispatch digital prescription link to:</p>
-                  <div className="rounded-lg bg-slate-50 p-2.5 border border-border font-mono text-xs font-bold text-foreground">
+                  <div className="rounded-lg bg-surface-subtle p-2.5 border border-border font-mono text-xs font-bold text-foreground">
                     {transcriptWhatsAppTarget.clientName}
                   </div>
-                  <div className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-[11px] text-emerald-800 border border-emerald-200">
+                  <div className="mt-3 rounded-lg bg-success-50 p-2.5 text-[11px] text-success-fg-800 border border-success-200">
                     "Hello {transcriptWhatsAppTarget.clientName}, your prescription from {transcriptWhatsAppTarget.doctorName} for{" "}
                     {transcriptWhatsAppTarget.extractedData?.diagnosis || "consultation"} is ready to download: https://crm.mantracare.com/rx/doc89421"
                   </div>
@@ -4746,7 +4746,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     onClick={() => setShowTranscriptWhatsAppModal(false)}
-                    className="rounded-lg px-3.5 py-1.5 text-xs text-muted-foreground hover:bg-slate-100"
+                    className="rounded-lg px-3.5 py-1.5 text-xs text-muted-foreground hover:bg-surface-muted"
                   >
                     Cancel
                   </button>
@@ -4755,7 +4755,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       setShowTranscriptWhatsAppModal(false);
                       toast.success(`WhatsApp message sent to ${transcriptWhatsAppTarget.clientName}!`);
                     }}
-                    className="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 text-xs font-semibold text-white shadow-xs flex items-center gap-1.5"
+                    className="rounded-lg bg-success-600 hover:bg-success-700 px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis shadow-xs flex items-center gap-1.5"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <Send className="h-3.5 w-3.5" /> Send Message Now
@@ -4772,10 +4772,10 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               onClose={() => setSelectedSubmissionForView(null)}
               title={
                 <div>
-                  <h3 className="text-base font-bold text-slate-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                  <h3 className="text-base font-bold text-fg" style={{ fontFamily: "DM Sans, sans-serif" }}>
                     {allForms.find((f) => f.id === selectedSubmissionForView.formId)?.name || "Form Submission Details"}
                   </h3>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                  <p className="text-xs text-fg-muted font-mono mt-0.5">
                     Template ID: TPL-{String(selectedSubmissionForView.formId).padStart(3, "0")} • Submitted: {selectedSubmissionForView.submittedAt || "Recent"}
                   </p>
                 </div>
@@ -4784,16 +4784,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
             >
               <div className="space-y-3.5 max-h-[70vh] overflow-y-auto pr-1">
                 {Object.entries(selectedSubmissionForView.fields || {}).map(([label, value]) => (
-                  <div key={label} className="bg-slate-50 border border-slate-100 rounded-xl p-3.5 space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div key={label} className="bg-surface-subtle border border-line-subtle rounded-xl p-3.5 space-y-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle" style={{ fontFamily: "Outfit, sans-serif" }}>
                       {label}
                     </p>
                     {typeof value === "string" && value.startsWith("data:image") ? (
-                      <div className="border border-slate-200 rounded-lg p-2 bg-white flex items-center justify-center max-w-xs mt-1">
+                      <div className="border border-line rounded-lg p-2 bg-surface flex items-center justify-center max-w-xs mt-1">
                         <img src={value} alt={label} className="max-h-24 object-contain" />
                       </div>
                     ) : (
-                      <p className="text-sm text-slate-800 font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-sm text-fg-soft font-medium" style={{ fontFamily: "Outfit, sans-serif" }}>
                         {value ? String(value) : "—"}
                       </p>
                     )}
@@ -4815,7 +4815,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                   <button
                     type="button"
                     onClick={() => setShowActivityConfigModal(false)}
-                    className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                    className="px-4 py-2 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -4839,7 +4839,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       setShowActivityConfigModal(false);
                       toast.success("Collapsible view settings saved");
                     }}
-                    className="px-4 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
                   >
                     Save Settings
                   </button>
@@ -4847,12 +4847,12 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               }
             >
               <div className="space-y-3">
-                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-line bg-surface-subtle/50 cursor-pointer">
                   <div>
-                    <span className="block text-xs sm:text-sm font-bold text-slate-900">
+                    <span className="block text-xs sm:text-sm font-bold text-fg">
                       Lock collapsible view
                     </span>
-                    <span className="block text-xs text-slate-500 mt-0.5">
+                    <span className="block text-xs text-fg-muted mt-0.5">
                       Prevent expanding or collapsing the activity panel
                     </span>
                   </div>
@@ -4860,16 +4860,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     type="checkbox"
                     checked={draftLockCollapse}
                     onChange={(e) => setDraftLockCollapse(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#1456f0] focus:ring-[#1456f0] cursor-pointer"
+                    className="w-4 h-4 rounded border-line-strong text-brand-fg focus:ring-brand cursor-pointer"
                   />
                 </label>
 
-                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+                <label className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-line bg-surface-subtle/50 cursor-pointer">
                   <div>
-                    <span className="block text-xs sm:text-sm font-bold text-slate-900">
+                    <span className="block text-xs sm:text-sm font-bold text-fg">
                       Set as default collapsed
                     </span>
-                    <span className="block text-xs text-slate-500 mt-0.5">
+                    <span className="block text-xs text-fg-muted mt-0.5">
                       Always start with the activity panel collapsed when opening a contact
                     </span>
                   </div>
@@ -4877,7 +4877,7 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                     type="checkbox"
                     checked={draftDefaultCollapsed}
                     onChange={(e) => setDraftDefaultCollapsed(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#1456f0] focus:ring-[#1456f0] cursor-pointer"
+                    className="w-4 h-4 rounded border-line-strong text-brand-fg focus:ring-brand cursor-pointer"
                   />
                 </label>
               </div>
@@ -4901,29 +4901,29 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
               maxWidth="lg"
             >
               <div className="space-y-5">
-                <p className="text-xs sm:text-sm text-slate-600">
+                <p className="text-xs sm:text-sm text-fg-tertiary">
                   Upload a CSV file to import activity logs. Make sure your file follows the correct format.
                 </p>
 
-                <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 flex items-center justify-between gap-4">
+                <div className="rounded-2xl border border-line bg-surface px-5 py-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-bold text-slate-900">Need a template?</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-sm font-bold text-fg">Need a template?</p>
+                    <p className="text-xs text-fg-muted mt-0.5">
                       Download our sample CSV file (all {sampleActivityCsvRows.length} activity log types)
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleDownloadSampleActivityCsv}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs cursor-pointer transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-soft shadow-2xs cursor-pointer transition-colors shrink-0"
                   >
-                    <Download className="w-3.5 h-3.5 text-slate-600" />
+                    <Download className="w-3.5 h-3.5 text-fg-tertiary" />
                     Template
                   </button>
                 </div>
 
                 <div className="space-y-2.5">
-                  <label className="block text-[11px] font-bold tracking-wider text-slate-700 uppercase">
+                  <label className="block text-[11px] font-bold tracking-wider text-fg-secondary uppercase">
                     UPLOAD CSV FILE
                   </label>
                   <div
@@ -4946,16 +4946,16 @@ export default function ClientProfile({ clientIdProp, onCloseOverride, initialOp
                       const file = e.dataTransfer.files?.[0];
                       if (file) importActivityCsvFile(file);
                     }}
-                    className="border-2 border-dashed border-slate-200 hover:border-blue-400 hover:bg-blue-50/20 rounded-2xl px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+                    className="border-2 border-dashed border-line hover:border-primary-400 hover:bg-primary-50/20 rounded-2xl px-6 py-10 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
                   >
-                    <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
+                    <div className="w-10 h-10 rounded-full bg-surface-muted text-fg-muted flex items-center justify-center mb-3">
                       <Upload className="w-4 h-4" />
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-600">
-                      <span className="font-semibold text-[#1456f0]">Click to upload</span>{" "}
+                    <p className="text-xs sm:text-sm text-fg-tertiary">
+                      <span className="font-semibold text-brand-fg">Click to upload</span>{" "}
                       or drag and drop
                     </p>
-                    <p className="text-xs text-slate-400 mt-1">CSV files only</p>
+                    <p className="text-xs text-fg-subtle mt-1">CSV files only</p>
                   </div>
                 </div>
               </div>

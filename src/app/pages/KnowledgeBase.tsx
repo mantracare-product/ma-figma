@@ -181,7 +181,7 @@ const getScopeLabel = (src: GlobalKnowledgeSource, processTree: ProcessDef[]): s
 const TypeBadge: React.FC<{ type: KnowledgeSourceType }> = ({ type }) => {
   const label = type === "document" ? "File" : type === "url" ? "URL" : "Text";
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-xs font-medium">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-muted-alt text-fg-tertiary-alt text-xs font-medium">
       {label}
     </span>
   );
@@ -201,11 +201,11 @@ const KbIdCell: React.FC<{ id: string }> = ({ id }) => {
   const truncated = id.length > 18 ? `${id.slice(0, 18)}…` : id;
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-xs font-mono" style={{ color: "#64748B" }} title={id}>{truncated}</span>
-      <button onClick={handleCopy} className="p-0.5 rounded hover:bg-gray-100 transition-colors flex-shrink-0" title="Copy KB ID">
+      <span className="text-xs font-mono" style={{ color: "var(--fg-muted-alt2)" }} title={id}>{truncated}</span>
+      <button onClick={handleCopy} className="p-0.5 rounded hover:bg-surface-muted-alt transition-colors flex-shrink-0" title="Copy KB ID">
         {copied
-          ? <Check className="w-3.5 h-3.5 text-green-500" />
-          : <Copy className="w-3.5 h-3.5 text-gray-400 hover:text-gray-600" />}
+          ? <Check className="w-3.5 h-3.5 text-accent-green-fg-500" />
+          : <Copy className="w-3.5 h-3.5 text-fg-subtle-alt hover:text-fg-tertiary-alt" />}
       </button>
     </div>
   );
@@ -214,10 +214,10 @@ const KbIdCell: React.FC<{ id: string }> = ({ id }) => {
 // ─── Status badge ─────────────────────────────────────────────────────────────
 
 const STATUS_STYLES: Record<SourceStatus, { bg: string; text: string; dot: string }> = {
-  completed:  { bg: "bg-[#F0FDF4]", text: "text-[#16A34A]", dot: "bg-[#16A34A]" },
-  pending:    { bg: "bg-[#FFFBEB]", text: "text-[#D97706]", dot: "bg-[#D97706]" },
-  processing: { bg: "bg-[#EFF6FF]", text: "text-[#2563EB]", dot: "bg-[#2563EB]" },
-  failed:     { bg: "bg-[#FEF2F2]", text: "text-[#DC2626]", dot: "bg-[#DC2626]" },
+  completed:  { bg: "bg-accent-green-50", text: "text-accent-green-fg-600-alt", dot: "bg-accent-green-600-alt" },
+  pending:    { bg: "bg-warning-50", text: "text-warning-fg-600-alt", dot: "bg-warning-600-alt" },
+  processing: { bg: "bg-primary-50", text: "text-primary-fg-600-alt", dot: "bg-primary-600-alt" },
+  failed:     { bg: "bg-danger-50", text: "text-danger-fg-600-alt", dot: "bg-danger-600-alt" },
 };
 
 const StatusBadge: React.FC<{ status: SourceStatus }> = ({ status }) => {
@@ -299,7 +299,7 @@ const ScopeChipList: React.FC<ScopeChipListProps> = ({ scopes, allProcesses, pro
       {visibleScopes.map((fs) => (
         <span
           key={fs.id}
-          className="inline-flex items-center bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-md font-medium"
+          className="inline-flex items-center bg-surface-muted-alt text-fg-tertiary-alt text-xs px-2 py-0.5 rounded-md font-medium"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {fs.label}
@@ -310,7 +310,7 @@ const ScopeChipList: React.FC<ScopeChipListProps> = ({ scopes, allProcesses, pro
         <button
           type="button"
           onClick={() => setShowAll(!showAll)}
-          className="text-[11px] text-blue-600 hover:text-blue-700 font-semibold cursor-pointer underline whitespace-nowrap"
+          className="text-[11px] text-primary-fg-600 hover:text-primary-fg-700 font-semibold cursor-pointer underline whitespace-nowrap"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {showAll ? "show less" : `+${flatScopes.length - limit} more`}
@@ -332,13 +332,13 @@ const SourceCard: React.FC<{
   const hasTags = src.tags && src.tags.length > 0;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow flex flex-col gap-3 h-full justify-between">
+    <div className="bg-surface rounded-xl border border-line-alt shadow-sm p-4 hover:shadow-md transition-shadow flex flex-col gap-3 h-full justify-between">
       {/* Header section (Name + Type inline, Hamburger right) */}
       <div className="flex items-center justify-between gap-3">
         {/* Name and Type inline next to it */}
         <div className="flex items-center gap-2 min-w-0 flex-1 justify-start">
           <button
-            className="text-sm font-bold text-blue-600 hover:underline hover:text-blue-700 cursor-pointer truncate text-left"
+            className="text-sm font-bold text-primary-fg-600 hover:underline hover:text-primary-fg-700 cursor-pointer truncate text-left"
             style={{ fontFamily: "DM Sans, sans-serif" }}
             title={getSourceName(src)}
             onClick={onEdit}
@@ -354,16 +354,16 @@ const SourceCard: React.FC<{
         <div className="flex-shrink-0">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="p-1 rounded hover:bg-gray-100 transition-colors flex items-center justify-center">
-                <MoreVertical className="w-4 h-4 text-gray-500" />
+              <button className="p-1 rounded hover:bg-surface-muted-alt transition-colors flex items-center justify-center">
+                <MoreVertical className="w-4 h-4 text-fg-muted-alt" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}>
                 <Edit className="w-4 h-4 mr-2" /> Edit
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={onDelete} className="text-red-600 focus:text-red-600">
-                <Trash2 className="w-4 h-4 mr-2 text-red-600" /> Delete
+              <DropdownMenuItem onClick={onDelete} className="text-danger-fg-600 focus:text-danger-fg-600">
+                <Trash2 className="w-4 h-4 mr-2 text-danger-fg-600" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -372,8 +372,8 @@ const SourceCard: React.FC<{
 
       {/* Scope Section (collapse if empty) */}
       {hasScope && (
-        <div className="border-t border-gray-100 pt-3 space-y-1 text-left max-w-[280px]">
-          <p className="text-[10px] uppercase tracking-wide text-gray-400 font-semibold mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="border-t border-line-subtle-alt pt-3 space-y-1 text-left max-w-[280px]">
+          <p className="text-[10px] uppercase tracking-wide text-fg-subtle-alt font-semibold mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
             Scope
           </p>
           <ScopeChipList
@@ -386,15 +386,15 @@ const SourceCard: React.FC<{
 
       {/* Tags Section (collapse if empty) */}
       {hasTags && (
-        <div className="border-t border-gray-100 pt-3 space-y-1 text-left">
-          <p className="text-[10px] uppercase tracking-wide text-gray-400 font-semibold mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <div className="border-t border-line-subtle-alt pt-3 space-y-1 text-left">
+          <p className="text-[10px] uppercase tracking-wide text-fg-subtle-alt font-semibold mb-1" style={{ fontFamily: "Outfit, sans-serif" }}>
             Tags
           </p>
           <div className="flex flex-wrap gap-1">
             {src.tags.map((t) => (
               <span
                 key={t}
-                className="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 font-medium whitespace-nowrap"
+                className="text-xs px-1.5 py-0.5 rounded bg-surface-muted-alt text-fg-muted-alt font-medium whitespace-nowrap"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {t}
@@ -405,7 +405,7 @@ const SourceCard: React.FC<{
       )}
 
       {/* Footer Section (KB ID left, Status + Date right) */}
-      <div className="border-t border-gray-100 pt-3 flex items-center justify-between mt-auto gap-2">
+      <div className="border-t border-line-subtle-alt pt-3 flex items-center justify-between mt-auto gap-2">
         <KbIdCell id={src.id} />
         <div className="flex items-center gap-2 flex-shrink-0">
           <StatusBadge status={src.status} />
@@ -489,13 +489,13 @@ const ProcessTree: React.FC<ProcessTreeProps> = ({ allSelected, onAllChange, sco
 
   return (
     <div className="space-y-1.5">
-      <label className="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-gray-50 cursor-pointer">
+      <label className="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-surface-subtle cursor-pointer">
         <CheckboxInput
           checked={allSelected}
           indeterminate={false}
           onChange={(v) => onAllChange(v)}
         />
-        <span className="text-sm font-semibold" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>All</span>
+        <span className="text-sm font-semibold" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>All</span>
       </label>
 
       {processTree.map((proc) => {
@@ -505,34 +505,34 @@ const ProcessTree: React.FC<ProcessTreeProps> = ({ allSelected, onAllChange, sco
         return (
           <div key={proc.id} className={`${allSelected ? "opacity-40 pointer-events-none" : ""}`}>
             <div className="flex items-center gap-1">
-              <label className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer flex-1">
+              <label className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-surface-subtle cursor-pointer flex-1">
                 <CheckboxInput
                   checked={procChecked}
                   indeterminate={procIndet}
                   onChange={() => toggleProcess(proc)}
                 />
-                <span className="text-sm" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>{proc.name}</span>
+                <span className="text-sm" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>{proc.name}</span>
               </label>
               <button
                 type="button"
                 onClick={() => toggleExpand(proc.id)}
-                className="p-1 rounded hover:bg-gray-100 transition-colors"
+                className="p-1 rounded hover:bg-surface-muted-alt transition-colors"
               >
                 {isExp
-                  ? <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
-                  : <ChevronRightIcon className="w-3.5 h-3.5 text-gray-400" />}
+                  ? <ChevronDown className="w-3.5 h-3.5 text-fg-subtle-alt" />
+                  : <ChevronRightIcon className="w-3.5 h-3.5 text-fg-subtle-alt" />}
               </button>
             </div>
             {isExp && (
-              <div className="ml-8 mt-1 space-y-1 border-l-2 border-gray-100 pl-3">
+              <div className="ml-8 mt-1 space-y-1 border-l-2 border-line-subtle-alt pl-3">
                 {proc.stages.map((stage) => (
-                  <label key={stage.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-gray-50 cursor-pointer">
+                  <label key={stage.id} className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-surface-subtle cursor-pointer">
                     <CheckboxInput
                       checked={isStageChecked(proc, stage.id)}
                       indeterminate={false}
                       onChange={() => toggleStage(proc, stage.id)}
                     />
-                    <span className="text-sm" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>{stage.name}</span>
+                    <span className="text-sm" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>{stage.name}</span>
                   </label>
                 ))}
               </div>
@@ -562,7 +562,7 @@ const CheckboxInput: React.FC<{
       type="checkbox"
       checked={checked}
       onChange={(e) => onChange(e.target.checked)}
-      className="w-4 h-4 rounded border-gray-300 accent-blue-600 cursor-pointer flex-shrink-0"
+      className="w-4 h-4 rounded border-line-strong-alt accent-primary-600 cursor-pointer flex-shrink-0"
     />
   );
 };
@@ -720,8 +720,8 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
         {/* Name */}
         <div>
           <div className="flex items-center gap-1 mb-1.5">
-            <label className="block text-sm font-medium" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
-              Name <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
+              Name <span className="text-danger-fg-500">*</span>
             </label>
             <InfoTooltip text="A short, descriptive name so you can identify this source later." />
           </div>
@@ -735,7 +735,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
         {/* Tags Combo Dropdown */}
         <div className="relative">
           <div className="flex items-center gap-1 mb-1.5">
-            <label className="block text-sm font-medium" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
+            <label className="block text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
               Tags / Categories
             </label>
             <InfoTooltip text="Group related sources together. Pick an existing tag or add your own." />
@@ -763,7 +763,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
               {tagDropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setTagDropdownOpen(false)} />
-                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg z-45 max-h-[220px] overflow-y-auto p-1.5 space-y-0.5">
+                  <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-line-alt rounded-xl shadow-lg z-45 max-h-[220px] overflow-y-auto p-1.5 space-y-0.5">
                     {filteredPresets.map((pt) => (
                       <button
                         type="button"
@@ -773,7 +773,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                           setTagInput("");
                           setTagDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 text-gray-700 transition-colors"
+                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-primary-50 text-fg-secondary-alt transition-colors"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {pt}
@@ -787,14 +787,14 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                           setTagInput("");
                           setTagDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-blue-50 text-blue-600 font-semibold transition-colors animate-fade-in"
+                        className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-primary-50 text-primary-fg-600 font-semibold transition-colors animate-fade-in"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Add "{tagInput.trim()}"
                       </button>
                     )}
                     {filteredPresets.length === 0 && !tagInput.trim() && (
-                      <p className="text-xs text-gray-400 p-3 text-center" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <p className="text-xs text-fg-subtle-alt p-3 text-center" style={{ fontFamily: "Outfit, sans-serif" }}>
                         No more preset tags available
                       </p>
                     )}
@@ -809,18 +809,18 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   {t}
-                  <button type="button" onClick={() => removeTag(t)} className="hover:text-blue-900 transition-colors">
+                  <button type="button" onClick={() => removeTag(t)} className="hover:text-primary-fg-900 transition-colors">
                     <X className="w-3 h-3" />
                   </button>
                 </span>
               ))}
             </div>
           )}
-          <p className="text-xs mt-1.5" style={{ color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>
+          <p className="text-xs mt-1.5" style={{ color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>
             Select presets from the dropdown or type a custom tag and press Enter.
           </p>
         </div>
@@ -828,27 +828,27 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
         {/* Applicable Processes Dropdown */}
         <div className="relative">
           <div className="flex items-center gap-1 mb-1.5">
-            <label className="block text-sm font-medium" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
-              Applicable Processes <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
+              Applicable Processes <span className="text-danger-fg-500">*</span>
             </label>
             <InfoTooltip text="This knowledge base will only be used by the AI when it's active in the selected process and stage. Choose 'All' to make it available everywhere." />
           </div>
           <button
             type="button"
             onClick={() => setProcessDropdownOpen((prev) => !prev)}
-            className="w-full h-10 px-3 flex items-center justify-between bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 transition-all text-left"
+            className="w-full h-10 px-3 flex items-center justify-between bg-surface border border-line-alt rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-100 transition-all text-left"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <span className={allProcesses || scopes.length > 0 ? "text-gray-700" : "text-gray-400"}>
+            <span className={allProcesses || scopes.length > 0 ? "text-fg-secondary-alt" : "text-fg-subtle-alt"}>
               {allProcesses || scopes.length > 0 ? "Add or remove processes…" : "Select processes…"}
             </span>
-            <ChevronDown className="w-4 h-4 text-gray-400" />
+            <ChevronDown className="w-4 h-4 text-fg-subtle-alt" />
           </button>
           {processDropdownOpen && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setProcessDropdownOpen(false)} />
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-xl shadow-lg z-45 p-4 max-h-[350px] overflow-y-auto space-y-3">
-                <p className="text-xs" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+              <div className="absolute top-full left-0 right-0 mt-1.5 bg-surface border border-line-alt rounded-xl shadow-lg z-45 p-4 max-h-[350px] overflow-y-auto space-y-3">
+                <p className="text-xs" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
                   Select the processes and stages where this knowledge base will be available.
                 </p>
                 <ProcessTree
@@ -861,7 +861,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                   onScopesChange={setScopes}
                   processTree={processTree}
                 />
-                <div className="flex justify-end pt-2 border-t border-gray-100">
+                <div className="flex justify-end pt-2 border-t border-line-subtle-alt">
                   <Button type="button" variant="primary" size="sm" onClick={() => setProcessDropdownOpen(false)}>
                     Done
                   </Button>
@@ -875,14 +875,14 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
             <div className="flex flex-wrap gap-1.5 mt-2">
               {allProcesses ? (
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   All Processes
                   <button
                     type="button"
                     onClick={() => setAllProcesses(false)}
-                    className="hover:text-blue-900 transition-colors"
+                    className="hover:text-primary-fg-900 transition-colors"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -891,7 +891,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                 getFlattenedScopes(scopes, false, processTree).map((fs) => (
                   <span
                     key={fs.id}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-medium"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 text-xs font-medium"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {fs.label}
@@ -918,7 +918,7 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                           setScopes((prev) => prev.filter((sc) => sc.processId !== fs.processId));
                         }
                       }}
-                      className="hover:text-blue-900 transition-colors"
+                      className="hover:text-primary-fg-900 transition-colors"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -932,8 +932,8 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
         {/* Content Type */}
         <div>
           <div className="flex items-center gap-1 mb-2">
-            <label className="block text-sm font-medium" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
-              Content Type <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
+              Content Type <span className="text-danger-fg-500">*</span>
             </label>
             <InfoTooltip text="Choose how you're providing this reference material." />
           </div>
@@ -944,13 +944,13 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
               onClick={() => setContentType("text")}
               className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all w-full h-11 justify-center ${
                 contentType === "text"
-                  ? "border-blue-600 bg-blue-50 text-blue-700"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                  ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                  : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               <div className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0" style={{ backgroundColor: contentType === "text" ? "#2563EB" : "#94A3B8" }}>
-                <Type className="w-3.5 h-3.5 text-white" />
+                <Type className="w-3.5 h-3.5 text-fg-on-emphasis" />
               </div>
               Text
             </button>
@@ -961,13 +961,13 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
               onClick={() => setContentType("document")}
               className={`flex items-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-all w-full h-11 justify-center ${
                 contentType === "document"
-                  ? "border-blue-600 bg-blue-50 text-blue-700"
-                  : "border-gray-200 bg-white text-gray-600 hover:border-blue-300"
+                  ? "border-primary-600 bg-primary-50 text-primary-fg-700"
+                  : "border-line-alt bg-surface text-fg-tertiary-alt hover:border-primary-300"
               }`}
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               <div className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0" style={{ backgroundColor: contentType === "document" ? "#2563EB" : "#94A3B8" }}>
-                <FileText className="w-3.5 h-3.5 text-white" />
+                <FileText className="w-3.5 h-3.5 text-fg-on-emphasis" />
               </div>
               File
             </button>
@@ -977,11 +977,11 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
               <button
                 type="button"
                 disabled
-                className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-100 bg-gray-50 text-gray-400 text-sm font-medium cursor-not-allowed w-full h-11 justify-center relative"
+                className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-line-subtle-alt bg-surface-subtle text-fg-subtle-alt text-sm font-medium cursor-not-allowed w-full h-11 justify-center relative"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
-                <div className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0 bg-gray-300">
-                  <LinkIcon className="w-3.5 h-3.5 text-white" />
+                <div className="w-6 h-6 rounded flex items-center justify-center flex-shrink-0 bg-surface-stronger-alt">
+                  <LinkIcon className="w-3.5 h-3.5 text-fg-on-emphasis" />
                 </div>
                 URL
               </button>
@@ -990,15 +990,15 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
 
           {contentType === "text" && (
             <div className="mt-3 space-y-1">
-              <label className="block text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>In case of text</label>
+              <label className="block text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>In case of text</label>
               <textarea
                 value={textContent}
                 onChange={(e) => setTextContent(e.target.value)}
                 placeholder="Paste or type the reference text here…"
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl resize-none text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 transition-all"
+                className="w-full px-4 py-3 bg-surface border border-line-alt rounded-xl resize-none text-sm focus:outline-none focus:ring-2 focus:ring-primary-200 transition-all"
                 style={{ fontFamily: "Outfit, sans-serif", minHeight: "120px" }}
               />
-              <p className="text-xs" style={{ color: "#94A3B8", fontFamily: "Outfit, sans-serif" }}>
+              <p className="text-xs" style={{ color: "var(--fg-subtle-alt4)", fontFamily: "Outfit, sans-serif" }}>
                 Title will be derived from the first 40 characters.
               </p>
             </div>
@@ -1006,19 +1006,19 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
 
           {contentType === "document" && (
             <div className="mt-3 space-y-2">
-              <label className="block text-xs text-gray-500" style={{ fontFamily: "Outfit, sans-serif" }}>In case of File — Drag and drop file etc</label>
+              <label className="block text-xs text-fg-muted-alt" style={{ fontFamily: "Outfit, sans-serif" }}>In case of File — Drag and drop file etc</label>
               {file ? (
-                <div className="flex items-center justify-between p-3 rounded-lg border border-gray-200 bg-white">
+                <div className="flex items-center justify-between p-3 rounded-lg border border-line-alt bg-surface">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "#2563EB" }}>
-                      <FileText className="w-4 h-4 text-white" />
+                    <div className="w-8 h-8 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: "var(--primary-600-alt)" }}>
+                      <FileText className="w-4 h-4 text-fg-on-emphasis" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold truncate" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>{file.name}</p>
-                      <p className="text-xs text-gray-500">{file.sizeLabel}</p>
+                      <p className="text-sm font-semibold truncate" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>{file.name}</p>
+                      <p className="text-xs text-fg-muted-alt">{file.sizeLabel}</p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setFile(null)} className="p-1.5 rounded hover:bg-red-50 text-red-500 transition-colors flex-shrink-0">
+                  <button type="button" onClick={() => setFile(null)} className="p-1.5 rounded hover:bg-danger-50 text-danger-fg-500 transition-colors flex-shrink-0">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -1032,10 +1032,10 @@ const CreateKnowledgeBaseModal: React.FC<CreateKnowledgeBaseModalProps> = ({
                     onChange={(e) => handleFiles(e.target.files)}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   />
-                  <div className="border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 p-8 text-center cursor-pointer hover:bg-blue-100 transition-colors">
-                    <Upload className="w-7 h-7 text-blue-500 mx-auto mb-2" />
-                    <p className="text-sm font-medium text-gray-700">Click or drag files here to upload</p>
-                    <p className="text-xs text-gray-400 mt-1">PDF, DOCX, TXT, or CSV</p>
+                  <div className="border-2 border-dashed border-primary-300 rounded-xl bg-primary-50 p-8 text-center cursor-pointer hover:bg-primary-100 transition-colors">
+                    <Upload className="w-7 h-7 text-primary-fg-500 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-fg-secondary-alt">Click or drag files here to upload</p>
+                    <p className="text-xs text-fg-subtle-alt mt-1">PDF, DOCX, TXT, or CSV</p>
                   </div>
                 </div>
               )}
@@ -1075,25 +1075,25 @@ const DeleteConfirmModal: React.FC<{
   >
     <div className="space-y-4">
       <div className="flex items-center justify-center">
-        <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center">
-          <AlertCircle className="w-8 h-8 text-red-500" />
+        <div className="w-16 h-16 bg-danger-50 rounded-full flex items-center justify-center">
+          <AlertCircle className="w-8 h-8 text-danger-fg-500" />
         </div>
       </div>
       <div className="text-center space-y-2">
-        <p className="text-base" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
+        <p className="text-base" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
           {items.length > 1
             ? `Are you sure you want to delete these ${items.length} knowledge sources?`
             : "Are you sure you want to delete this knowledge source?"}
         </p>
-        <div className="bg-red-50 border border-red-100 rounded-xl p-3 max-h-40 overflow-y-auto space-y-1">
+        <div className="bg-danger-50 border border-danger-100 rounded-xl p-3 max-h-40 overflow-y-auto space-y-1">
           {items.map((item) => (
-            <p key={item.id} className="font-semibold text-red-600 text-sm truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
+            <p key={item.id} className="font-semibold text-danger-fg-600 text-sm truncate" style={{ fontFamily: "DM Sans, sans-serif" }}>
               {getSourceName(item)}
             </p>
           ))}
         </div>
       </div>
-      <p className="text-sm text-center" style={{ color: "#64748B", fontFamily: "Outfit, sans-serif" }}>
+      <p className="text-sm text-center" style={{ color: "var(--fg-muted-alt2)", fontFamily: "Outfit, sans-serif" }}>
         This will permanently remove the selected reference material and the AI will no longer have access to it.
       </p>
     </div>
@@ -1107,7 +1107,7 @@ const EmptyState: React.FC<{ onCreate: () => void }> = ({ onCreate }) => (
     <div className="w-16 h-16 rounded-full bg-muted/20 flex items-center justify-center mx-auto mb-4">
       <Database className="w-8 h-8 text-muted-foreground" />
     </div>
-    <h4 className="text-base font-semibold mb-1" style={{ color: "#020817", fontFamily: "DM Sans, sans-serif" }}>
+    <h4 className="text-base font-semibold mb-1" style={{ color: "var(--fg-max-alt)", fontFamily: "DM Sans, sans-serif" }}>
       No Knowledge Bases yet
     </h4>
     <p className="text-sm max-w-xs mx-auto mb-5 text-muted-foreground" style={{ fontFamily: "Outfit, sans-serif" }}>
@@ -1530,7 +1530,7 @@ export default function KnowledgeBase() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         
         {/* ── Page Header ── */}
@@ -1604,7 +1604,7 @@ export default function KnowledgeBase() {
             <select
               value={activeFilter}
               onChange={(e) => handleSetFilter(e.target.value as FilterTab)}
-              className="h-[36px] px-3 bg-white border border-border rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs"
+              className="h-[36px] px-3 bg-surface border border-border rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <option value="all">All ({sources.length})</option>
@@ -1651,7 +1651,7 @@ export default function KnowledgeBase() {
                 <button
                   onClick={() => setSelectedRows(new Set())}
                   className="text-xs hover:text-foreground transition-colors"
-                  style={{ color: "#6B7280", fontFamily: "Outfit, sans-serif" }}
+                  style={{ color: "var(--fg-muted-alt4)", fontFamily: "Outfit, sans-serif" }}
                 >
                   Clear selection
                 </button>
@@ -1665,7 +1665,7 @@ export default function KnowledgeBase() {
                       setDeleteTargetList(sources.filter((s) => selectedRows.has(s.id)));
                     }}
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                    <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />
                     Delete Selected
                   </Button>
                 </Tooltip>
@@ -1702,7 +1702,7 @@ export default function KnowledgeBase() {
                 align: "left",
                 render: (src) => (
                   <button
-                    className="font-semibold truncate block text-xs text-blue-600 hover:underline hover:text-blue-700 cursor-pointer text-left max-w-[220px]"
+                    className="font-semibold truncate block text-xs text-primary-fg-600 hover:underline hover:text-primary-fg-700 cursor-pointer text-left max-w-[220px]"
                     style={{ fontFamily: "DM Sans, sans-serif" }}
                     title={getSourceName(src)}
                     onClick={() => { setEditingSource(src); setPrefillProcessId(null); setCreateOpen(true); }}
@@ -1740,7 +1740,7 @@ export default function KnowledgeBase() {
                     {src.tags.slice(0, 2).map((t) => (
                       <span
                         key={t}
-                        className="text-[10px] px-1.5 py-0.5 rounded-none bg-gray-100 text-gray-600 font-medium whitespace-nowrap"
+                        className="text-[10px] px-1.5 py-0.5 rounded-none bg-surface-muted-alt text-fg-tertiary-alt font-medium whitespace-nowrap"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         {t}
@@ -1749,14 +1749,14 @@ export default function KnowledgeBase() {
                     {src.tags.length > 2 && (
                       <Tooltip text={src.tags.slice(2).join(", ")} placement="top">
                         <span
-                          className="text-[10px] px-1.5 py-0.5 rounded-none bg-gray-100 text-gray-600 font-medium cursor-default whitespace-nowrap"
+                          className="text-[10px] px-1.5 py-0.5 rounded-none bg-surface-muted-alt text-fg-tertiary-alt font-medium cursor-default whitespace-nowrap"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           +{src.tags.length - 2}
                         </span>
                       </Tooltip>
                     )}
-                    {src.tags.length === 0 && <span className="text-gray-400 text-xs">—</span>}
+                    {src.tags.length === 0 && <span className="text-fg-subtle-alt text-xs">—</span>}
                   </div>
                 ),
               },

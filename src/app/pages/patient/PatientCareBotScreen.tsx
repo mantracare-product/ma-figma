@@ -380,7 +380,7 @@ export default function PatientCareBotScreen() {
 
   return (
     <div
-      className="flex flex-col h-full w-full bg-[#F8FAFC] text-slate-900 overflow-hidden"
+      className="flex flex-col h-full w-full bg-surface-subtle text-fg overflow-hidden"
       style={{ fontFamily: "DM Sans, sans-serif" }}
     >
       {/* ── Chat Stream (Scrollable centered column) ── */}
@@ -399,7 +399,7 @@ export default function PatientCareBotScreen() {
               >
                 {isMe ? (
                   <>
-                    <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0 mt-0.5 shadow-2xs overflow-hidden">
+                    <div className="w-8 h-8 rounded-full bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0 mt-0.5 shadow-2xs overflow-hidden">
                       {botAvatar ? (
                         <img
                           src={botAvatar}
@@ -407,13 +407,13 @@ export default function PatientCareBotScreen() {
                           className="w-full h-full object-cover rounded-full"
                         />
                       ) : (
-                        <Bot className="w-4 h-4 text-blue-600" />
+                        <Bot className="w-4 h-4 text-primary-fg-600" />
                       )}
                     </div>
                     <div className="space-y-3 flex-1 min-w-0">
                       {/* Message Text */}
                       <div
-                        className="text-[14px] sm:text-[15px] leading-[1.6] text-slate-900 whitespace-pre-line font-normal"
+                        className="text-[14px] sm:text-[15px] leading-[1.6] text-fg whitespace-pre-line font-normal"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         {msg.text}
@@ -427,30 +427,30 @@ export default function PatientCareBotScreen() {
                               key={req.id}
                               type="button"
                               onClick={() => handleSelectRequirement(req)}
-                              className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200/90 bg-white hover:bg-blue-50/80 hover:border-blue-300 text-slate-800 hover:text-blue-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
+                              className="w-full px-3.5 py-2.5 rounded-2xl border border-line/90 bg-surface hover:bg-primary-50/80 hover:border-primary-300 text-fg-soft hover:text-primary-fg-700 text-xs font-semibold transition-all flex items-center justify-between cursor-pointer shadow-2xs group text-left"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
                               <span>{req.label}</span>
-                              <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                              <ChevronRight className="w-3.5 h-3.5 text-fg-subtle group-hover:text-primary-fg-600 group-hover:translate-x-0.5 transition-all shrink-0" />
                             </button>
                           ))}
                         </div>
                       )}
 
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-fg-subtle">
                         {msg.timestamp}
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="max-w-[80%] sm:max-w-[70%] bg-blue-600 text-white rounded-2xl rounded-br-xs px-4 py-3 shadow-2xs space-y-1">
+                  <div className="max-w-[80%] sm:max-w-[70%] bg-primary-600 text-fg-on-emphasis rounded-2xl rounded-br-xs px-4 py-3 shadow-2xs space-y-1">
                     <p
                       className="text-[14px] sm:text-[15px] leading-[1.6] whitespace-pre-line font-normal"
                       style={{ fontFamily: "DM Sans, sans-serif" }}
                     >
                       {msg.text}
                     </p>
-                    <div className="text-right text-[10px] text-blue-200">
+                    <div className="text-right text-[10px] text-primary-fg-200">
                       {msg.timestamp}
                     </div>
                   </div>
@@ -462,7 +462,7 @@ export default function PatientCareBotScreen() {
           {/* Typing Indicator */}
           {isTyping && (
             <div className="flex items-start gap-3 justify-start animate-in fade-in duration-150">
-              <div className="w-8 h-8 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shrink-0 mt-0.5 shadow-2xs overflow-hidden">
+              <div className="w-8 h-8 rounded-full bg-primary-50 border border-primary-100 flex items-center justify-center text-primary-fg-600 shrink-0 mt-0.5 shadow-2xs overflow-hidden">
                 {botAvatar ? (
                   <img
                     src={botAvatar}
@@ -470,13 +470,13 @@ export default function PatientCareBotScreen() {
                     className="w-full h-full object-cover rounded-full"
                   />
                 ) : (
-                  <Bot className="w-4 h-4 text-blue-600" />
+                  <Bot className="w-4 h-4 text-primary-fg-600" />
                 )}
               </div>
               <div className="flex items-center gap-1.5 py-2 px-1">
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-2 h-2 rounded-full bg-blue-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           )}
@@ -485,9 +485,9 @@ export default function PatientCareBotScreen() {
         </div>
 
         {/* ── Pinned Bottom Composer ── */}
-        <div className="sticky bottom-0 w-full max-w-[720px] mx-auto px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-[#F8FAFC] via-[#F8FAFC]/95 to-transparent z-10 shrink-0">
+        <div className="sticky bottom-0 w-full max-w-[720px] mx-auto px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-surface-subtle via-surface-subtle/95 to-transparent z-10 shrink-0">
           <div className="space-y-2">
-            <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 shadow-sm shadow-slate-200/50 focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all duration-200">
+            <div className="bg-surface border border-line/90 rounded-2xl sm:rounded-3xl p-3 sm:p-3.5 shadow-sm shadow-surface-strong/50 focus-within:ring-2 focus-within:ring-primary-500/20 focus-within:border-primary-500 transition-all duration-200">
               {/* Auto-growing Textarea */}
               <textarea
                 ref={textareaRef}
@@ -496,7 +496,7 @@ export default function PatientCareBotScreen() {
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Reply to Care Bot..."
-                className="w-full bg-transparent text-[14px] sm:text-[15px] leading-[1.6] text-slate-900 placeholder:text-slate-400 border-none outline-none resize-none max-h-36 px-1.5 py-0.5"
+                className="w-full bg-transparent text-[14px] sm:text-[15px] leading-[1.6] text-fg placeholder:text-fg-subtle border-none outline-none resize-none max-h-36 px-1.5 py-0.5"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
                 aria-label="Message Care Bot"
               />
@@ -507,14 +507,14 @@ export default function PatientCareBotScreen() {
                   {attachments.map((file, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200"
+                      className="inline-flex items-center gap-1.5 text-xs bg-surface-muted text-fg-secondary px-2.5 py-1 rounded-lg border border-line"
                     >
-                      <Paperclip className="w-3 h-3 text-slate-400" />
+                      <Paperclip className="w-3 h-3 text-fg-subtle" />
                       <span className="truncate max-w-[150px]">{file.name}</span>
                       <button
                         type="button"
                         onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
-                        className="hover:text-red-500 text-slate-400 ml-0.5 cursor-pointer"
+                        className="hover:text-danger-fg-500 text-fg-subtle ml-0.5 cursor-pointer"
                         aria-label="Remove attachment"
                       >
                         <X className="w-3 h-3" />
@@ -525,7 +525,7 @@ export default function PatientCareBotScreen() {
               )}
 
               {/* Bottom row inside container */}
-              <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-slate-100 gap-2">
+              <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-line-subtle gap-2">
                 {/* Left action group: Claude-style '+' Menu ONLY */}
                 <div className="flex items-center gap-2 min-w-0">
                   {/* Hidden file input */}
@@ -544,8 +544,8 @@ export default function PatientCareBotScreen() {
                       onClick={() => setIsPlusMenuOpen(!isPlusMenuOpen)}
                       className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                         isPlusMenuOpen
-                          ? "bg-slate-900 text-white shadow-2xs"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900"
+                          ? "bg-emphasis text-fg-on-emphasis shadow-2xs"
+                          : "bg-surface-muted hover:bg-surface-strong text-fg-tertiary hover:text-fg"
                       }`}
                       title="Quick actions & attachments"
                       aria-label="Quick actions & attachments"
@@ -555,21 +555,21 @@ export default function PatientCareBotScreen() {
 
                     {/* Claude-style Popup Menu */}
                     {isPlusMenuOpen && (
-                      <div className="absolute bottom-full left-0 mb-2 w-72 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5">
+                      <div className="absolute bottom-full left-0 mb-2 w-72 bg-surface/95 backdrop-blur-md border border-line/90 rounded-2xl shadow-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5">
                         {/* 1. Upload or add files */}
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-slate-50 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-fg-max hover:bg-surface-subtle flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <Paperclip className="w-4 h-4 text-slate-500" />
+                          <Paperclip className="w-4 h-4 text-fg-muted" />
                           <span>Upload or add files</span>
                         </button>
 
-                        <div className="h-px bg-slate-100 my-1" />
+                        <div className="h-px bg-surface-muted my-1" />
 
                         {/* Quick Process Queries */}
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-3 py-1">
+                        <p className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider px-3 py-1">
                           Quick Inquiries
                         </p>
 
@@ -579,9 +579,9 @@ export default function PatientCareBotScreen() {
                             setIsPlusMenuOpen(false);
                             handleSend("How to book an appointment");
                           }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-primary-fg-700 hover:bg-primary-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                          <Calendar className="w-4 h-4 text-primary-fg-600 shrink-0" />
                           <span className="truncate">How to book an appointment</span>
                         </button>
 
@@ -591,9 +591,9 @@ export default function PatientCareBotScreen() {
                             setIsPlusMenuOpen(false);
                             handleSend("Billing and payment inquiry");
                           }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-success-fg-700 hover:bg-success-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <Receipt className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <Receipt className="w-4 h-4 text-success-fg-600 shrink-0" />
                           <span className="truncate">Billing and payment inquiry</span>
                         </button>
 
@@ -603,9 +603,9 @@ export default function PatientCareBotScreen() {
                             setIsPlusMenuOpen(false);
                             handleSend("Medical intake & questionnaires");
                           }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:text-purple-700 hover:bg-purple-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-accent-purple-fg-700 hover:bg-accent-purple-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <ClipboardList className="w-4 h-4 text-purple-600 shrink-0" />
+                          <ClipboardList className="w-4 h-4 text-accent-purple-fg-600 shrink-0" />
                           <span className="truncate">Medical intake & questionnaires</span>
                         </button>
 
@@ -615,13 +615,13 @@ export default function PatientCareBotScreen() {
                             setIsPlusMenuOpen(false);
                             handleSend("Check in for today's visit");
                           }}
-                          className="w-full px-3 py-2 text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-blue-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-semibold text-fg-secondary hover:text-primary-fg-700 hover:bg-primary-50/60 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <UserCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                          <UserCheck className="w-4 h-4 text-primary-fg-600 shrink-0" />
                           <span className="truncate">Check in for today's visit</span>
                         </button>
 
-                        <div className="h-px bg-slate-100 my-1" />
+                        <div className="h-px bg-surface-muted my-1" />
 
                         {/* Connect with Responsible */}
                         <button
@@ -630,9 +630,9 @@ export default function PatientCareBotScreen() {
                             setIsPlusMenuOpen(false);
                             handleSend(`Connect with responsible provider, ${clinicianDisplayName}`);
                           }}
-                          className="w-full px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50/70 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
+                          className="w-full px-3 py-2 text-xs font-bold text-warning-fg-700 hover:bg-warning-50/70 flex items-center gap-2.5 rounded-xl transition-colors cursor-pointer text-left"
                         >
-                          <PhoneCall className="w-4 h-4 text-amber-600 shrink-0" />
+                          <PhoneCall className="w-4 h-4 text-warning-fg-600 shrink-0" />
                           <span className="truncate">
                             Connect with {clinicianDisplayName}
                           </span>
@@ -644,7 +644,7 @@ export default function PatientCareBotScreen() {
 
                 {/* Right action group: Enter hint and Blue Send Button */}
                 <div className="flex items-center gap-2.5 shrink-0">
-                  <span className="text-[11px] text-slate-400 hidden sm:inline">
+                  <span className="text-[11px] text-fg-subtle hidden sm:inline">
                     Press Enter ↵
                   </span>
 
@@ -652,7 +652,7 @@ export default function PatientCareBotScreen() {
                     type="button"
                     onClick={() => handleSend()}
                     disabled={!inputText.trim() && attachments.length === 0}
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white bg-blue-600 hover:bg-blue-700 transition-all duration-150 shadow-2xs hover:scale-105 active:scale-95 disabled:bg-slate-200 disabled:text-slate-400 disabled:hover:scale-100 disabled:pointer-events-none cursor-pointer shrink-0"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 transition-all duration-150 shadow-2xs hover:scale-105 active:scale-95 disabled:bg-surface-strong disabled:text-fg-subtle disabled:hover:scale-100 disabled:pointer-events-none cursor-pointer shrink-0"
                     title="Send message"
                     aria-label="Send message"
                   >
@@ -663,7 +663,7 @@ export default function PatientCareBotScreen() {
             </div>
 
             {/* Footer text below composer */}
-            <div className="text-center text-[11px] text-slate-400 space-x-1">
+            <div className="text-center text-[11px] text-fg-subtle space-x-1">
               <span>Powered by MantraAssist Care Engine</span>
               <span>•</span>
               <span>Auto-mapped to clinic workflow</span>

@@ -246,7 +246,7 @@ export default function PatientGroupInfoDrawer({
         onClose={onClose}
         title={conversation.contactName}
         subtitle={`Group · ${currentMembers.length} members`}
-        icon={<Users className="w-5 h-5 text-slate-700" />}
+        icon={<Users className="w-5 h-5 text-fg-secondary" />}
         width="max-w-[480px]"
         zIndex={650}
         tabs={
@@ -256,15 +256,15 @@ export default function PatientGroupInfoDrawer({
               onClick={() => setActiveTab("members")}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "members"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-emphasis text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
               }`}
             >
               <Users className="w-3.5 h-3.5" />
               <span>Members &amp; Admin</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  activeTab === "members" ? "bg-slate-800 text-slate-200" : "bg-slate-200 text-slate-700"
+                  activeTab === "members" ? "bg-emphasis-soft text-fg-on-emphasis-muted" : "bg-surface-strong text-fg-secondary"
                 }`}
               >
                 {currentMembers.length}
@@ -276,15 +276,15 @@ export default function PatientGroupInfoDrawer({
               onClick={() => setActiveTab("files")}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "files"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-emphasis text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
               <span>Files</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  activeTab === "files" ? "bg-slate-800 text-slate-200" : "bg-slate-200 text-slate-700"
+                  activeTab === "files" ? "bg-emphasis-soft text-fg-on-emphasis-muted" : "bg-surface-strong text-fg-secondary"
                 }`}
               >
                 {groupFiles.length}
@@ -296,15 +296,15 @@ export default function PatientGroupInfoDrawer({
               onClick={() => setActiveTab("tasks")}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                 activeTab === "tasks"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  ? "bg-emphasis text-fg-on-emphasis shadow-xs"
+                  : "text-fg-tertiary hover:text-fg hover:bg-surface-muted"
               }`}
             >
               <CheckSquare className="w-3.5 h-3.5" />
               <span>Tasks</span>
               <span
                 className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  activeTab === "tasks" ? "bg-slate-800 text-slate-200" : "bg-slate-200 text-slate-700"
+                  activeTab === "tasks" ? "bg-emphasis-soft text-fg-on-emphasis-muted" : "bg-surface-strong text-fg-secondary"
                 }`}
               >
                 {groupTasks.length}
@@ -315,13 +315,13 @@ export default function PatientGroupInfoDrawer({
         footer={
           <div className="w-full flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-700 truncate">Group Membership</p>
-              <p className="text-[11px] text-slate-500 truncate">Leave this group anytime</p>
+              <p className="text-xs font-medium text-fg-secondary truncate">Group Membership</p>
+              <p className="text-[11px] text-fg-muted truncate">Leave this group anytime</p>
             </div>
             <button
               type="button"
               onClick={() => setShowLeaveConfirm(true)}
-              className="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
+              className="px-3.5 py-2 rounded-xl border border-danger-200 text-danger-fg-600 hover:bg-danger-50 hover:border-danger-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-2xs"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Leave Group</span>
@@ -333,33 +333,33 @@ export default function PatientGroupInfoDrawer({
         {activeTab === "members" && (
           <div className="space-y-5">
             {/* Group Admin Spotlight Card */}
-            <div className="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div className="bg-surface-subtle/80 border border-line/90 rounded-2xl p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-fg uppercase tracking-wider">
+                  <ShieldCheck className="w-4 h-4 text-success-fg-600" />
                   <span>Group Administrator</span>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100/80 text-emerald-800 text-[10px] font-bold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-100/80 text-success-fg-800 text-[10px] font-bold">
                   Verified Lead
                 </span>
               </div>
 
               <div className="flex items-center gap-3 pt-1">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-emphasis text-fg-on-emphasis flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                   {cfg?.ownerName ? getInitials(cfg.ownerName) : "AD"}
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-bold text-slate-900 truncate">
+                  <h4 className="text-sm font-bold text-fg truncate">
                     {cfg?.ownerName || "Dr. Alistair Mehta"}
                   </h4>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs text-fg-muted truncate">
                     {cfg?.ownerId === "usr-admin-1" ? "Practice Administrator" : "Lead Responsible Physician"}
                   </p>
                 </div>
               </div>
 
               {cfg?.description && (
-                <p className="text-xs text-slate-600 leading-relaxed bg-white/70 p-2.5 rounded-xl border border-slate-200/60">
+                <p className="text-xs text-fg-tertiary leading-relaxed bg-surface/70 p-2.5 rounded-xl border border-line/60">
                   {cfg.description}
                 </p>
               )}
@@ -368,20 +368,20 @@ export default function PatientGroupInfoDrawer({
             {/* Members Search & List */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                   Group Members ({currentMembers.length})
                 </h4>
               </div>
 
               {/* Search input */}
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchMember}
                   onChange={(e) => setSearchMember(e.target.value)}
                   placeholder="Filter members by name or role..."
-                  className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1456f0]/20 focus:border-[#1456f0]"
+                  className="w-full pl-9 pr-3 py-2 bg-surface border border-line rounded-xl text-xs text-fg-soft placeholder-fg-subtle focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
               </div>
 
@@ -390,16 +390,16 @@ export default function PatientGroupInfoDrawer({
                 {filteredMembers.map((member) => (
                   <div
                     key={member.id}
-                    className="p-3 bg-white border border-slate-200/80 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition-colors"
+                    className="p-3 bg-surface border border-line/80 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:border-line-strong transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
                           member.isMe
-                            ? "bg-[#1456f0] text-white"
+                            ? "bg-brand text-fg-on-emphasis"
                             : member.isAdmin
-                            ? "bg-slate-900 text-white"
-                            : "bg-slate-100 text-slate-700"
+                            ? "bg-emphasis text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-secondary"
                         }`}
                       >
                         {getInitials(member.name)}
@@ -407,27 +407,27 @@ export default function PatientGroupInfoDrawer({
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                          <p className="text-xs font-bold text-fg truncate">
                             {member.name}
                           </p>
                           {member.isMe && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-50 text-blue-700">
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-primary-50 text-primary-fg-700">
                               You
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 truncate">{member.role}</p>
+                        <p className="text-[11px] text-fg-muted truncate">{member.role}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1 shrink-0">
                       {member.isAdmin && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-200">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-muted text-fg-soft border border-line">
                           Admin
                         </span>
                       )}
                       {member.isMod && !member.isAdmin && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-indigo-50 text-accent-indigo-fg-700 border border-accent-indigo-100">
                           Mod
                         </span>
                       )}
@@ -436,7 +436,7 @@ export default function PatientGroupInfoDrawer({
                 ))}
 
                 {filteredMembers.length === 0 && (
-                  <div className="py-6 text-center text-xs text-slate-500">
+                  <div className="py-6 text-center text-xs text-fg-muted">
                     No members match "{searchMember}"
                   </div>
                 )}
@@ -450,10 +450,10 @@ export default function PatientGroupInfoDrawer({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                   Shared Files &amp; Documents
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Attachments and clinical guides shared in this channel
                 </p>
               </div>
@@ -463,16 +463,16 @@ export default function PatientGroupInfoDrawer({
               {groupFiles.map((file) => (
                 <div
                   key={file.id}
-                  className="p-3 bg-white border border-slate-200/80 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:border-slate-300 transition-colors"
+                  className="p-3 bg-surface border border-line/80 rounded-xl flex items-center justify-between gap-3 shadow-2xs hover:border-line-strong transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1456f0] flex items-center justify-center shrink-0 border border-blue-100">
+                    <div className="w-9 h-9 rounded-xl bg-primary-50 text-brand-fg flex items-center justify-center shrink-0 border border-primary-100">
                       <FileText className="w-4 h-4" />
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-900 truncate">{file.name}</p>
-                      <p className="text-[11px] text-slate-500 font-mono tabular-nums truncate">
+                      <p className="text-xs font-bold text-fg truncate">{file.name}</p>
+                      <p className="text-[11px] text-fg-muted font-mono tabular-nums truncate">
                         {file.size} • Shared by {file.senderName} • {file.timestamp}
                       </p>
                     </div>
@@ -482,7 +482,7 @@ export default function PatientGroupInfoDrawer({
                     <button
                       type="button"
                       onClick={() => handleDownloadFile(file.name)}
-                      className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                      className="p-2 rounded-lg text-fg-tertiary hover:text-fg hover:bg-surface-muted transition-colors cursor-pointer shrink-0"
                     >
                       <Download className="w-4 h-4" />
                     </button>
@@ -492,11 +492,11 @@ export default function PatientGroupInfoDrawer({
 
               {groupFiles.length === 0 && (
                 <div className="py-10 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-subtle mx-auto flex items-center justify-center">
                     <FileText className="w-5 h-5" />
                   </div>
-                  <p className="text-xs text-slate-600 font-medium">No files shared yet</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs text-fg-tertiary font-medium">No files shared yet</p>
+                  <p className="text-[11px] text-fg-subtle">
                     Documents sent in chat messages will appear here.
                   </p>
                 </div>
@@ -510,10 +510,10 @@ export default function PatientGroupInfoDrawer({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-fg uppercase tracking-wider">
                   Associated Care Tasks
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Protocol checklists and deliverables for this care pathway
                 </p>
               </div>
@@ -535,40 +535,40 @@ export default function PatientGroupInfoDrawer({
                 return (
                   <div
                     key={task.id}
-                    className="p-3.5 bg-white border border-slate-200/80 rounded-xl space-y-2.5 shadow-2xs hover:border-slate-300 transition-colors"
+                    className="p-3.5 bg-surface border border-line/80 rounded-xl space-y-2.5 shadow-2xs hover:border-line-strong transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h5 className="text-xs font-bold text-slate-900 leading-snug">
+                      <h5 className="text-xs font-bold text-fg leading-snug">
                         {task.title}
                       </h5>
                       <span
                         className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                           isCompleted
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-blue-50 text-blue-700 border border-blue-200"
+                            ? "bg-success-50 text-success-fg-700 border border-success-200"
+                            : "bg-primary-50 text-primary-fg-700 border border-primary-200"
                         }`}
                       >
                         {isCompleted ? "Completed" : "In Progress"}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-3 flex-wrap text-[11px] text-slate-500">
+                    <div className="flex items-center gap-3 flex-wrap text-[11px] text-fg-muted">
                       {task.project && (
-                        <span className="font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">
+                        <span className="font-medium text-fg-secondary bg-surface-muted px-2 py-0.5 rounded-md">
                           {task.project}
                         </span>
                       )}
 
                       {task.deadline && (
                         <div className="flex items-center gap-1 font-mono tabular-nums">
-                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          <Calendar className="w-3.5 h-3.5 text-fg-subtle" />
                           <span>{task.deadline}</span>
                         </div>
                       )}
 
                       {totalItems > 0 && (
-                        <div className="flex items-center gap-1 font-mono tabular-nums ml-auto text-slate-700 font-semibold">
-                          <CheckSquare className="w-3.5 h-3.5 text-slate-400" />
+                        <div className="flex items-center gap-1 font-mono tabular-nums ml-auto text-fg-secondary font-semibold">
+                          <CheckSquare className="w-3.5 h-3.5 text-fg-subtle" />
                           <span>
                             {completedItems}/{totalItems} done
                           </span>
@@ -581,11 +581,11 @@ export default function PatientGroupInfoDrawer({
 
               {groupTasks.length === 0 && (
                 <div className="py-10 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-surface-muted text-fg-subtle mx-auto flex items-center justify-center">
                     <CheckSquare className="w-5 h-5" />
                   </div>
-                  <p className="text-xs text-slate-600 font-medium">No tasks assigned yet</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs text-fg-tertiary font-medium">No tasks assigned yet</p>
+                  <p className="text-[11px] text-fg-subtle">
                     Protocol tasks created for this group will be listed here.
                   </p>
                 </div>
@@ -597,20 +597,20 @@ export default function PatientGroupInfoDrawer({
 
       {/* ── Confirmation Modal for Leaving Group ── */}
       {showLeaveConfirm && (
-        <div className="fixed inset-0 z-[700] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-            <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center border border-red-100">
+        <div className="fixed inset-0 z-[700] flex items-center justify-center p-4 bg-scrim/50 backdrop-blur-xs animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-line space-y-4">
+            <div className="w-10 h-10 rounded-xl bg-danger-50 text-danger-fg-600 flex items-center justify-center border border-danger-100">
               <AlertTriangle className="w-5 h-5" />
             </div>
 
             <div>
               <h3
-                className="text-base font-bold text-slate-900"
+                className="text-base font-bold text-fg"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 Leave Care Group?
               </h3>
-              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              <p className="text-xs text-fg-tertiary mt-1 leading-relaxed">
                 Are you sure you want to leave <strong>{conversation.contactName}</strong>? You will no longer receive care updates, shared files, or messages from this group.
               </p>
             </div>
@@ -619,7 +619,7 @@ export default function PatientGroupInfoDrawer({
               <button
                 type="button"
                 onClick={() => setShowLeaveConfirm(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -629,7 +629,7 @@ export default function PatientGroupInfoDrawer({
                   setShowLeaveConfirm(false);
                   onLeaveGroup();
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-red-600 hover:bg-red-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-fg-on-emphasis bg-danger-600 hover:bg-danger-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Yes, Leave Group</span>

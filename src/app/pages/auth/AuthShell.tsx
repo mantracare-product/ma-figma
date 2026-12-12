@@ -146,7 +146,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
                                 }`}
                               >
                                 {isDone ? (
-                                  <Check className="w-3 h-3 text-white" strokeWidth={2.5} />
+                                  <Check className="w-3 h-3 text-fg-on-emphasis" strokeWidth={2.5} />
                                 ) : isCurrent ? (
                                   <span className="ma-auth-stepper-dot" />
                                 ) : null}

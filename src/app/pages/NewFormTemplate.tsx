@@ -75,13 +75,13 @@ export default function NewFormTemplate() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide mb-2" style={{ fontFamily: 'Outfit, sans-serif', color: '#94A3B8' }}>
+          <p className="text-xs font-medium uppercase tracking-wide mb-2" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-subtle-alt4)' }}>
             NEW FORM
           </p>
-          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: 'DM Sans, sans-serif', color: '#020817' }}>
+          <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: 'DM Sans, sans-serif', color: 'var(--fg-max-alt)' }}>
             Start with a template
           </h2>
-          <p className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+          <p className="text-sm" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
             Get started in minutes — or build your own from scratch.
           </p>
         </div>
@@ -91,10 +91,10 @@ export default function NewFormTemplate() {
           {templates.map((template) => (
             <div
               key={template.id}
-              className="border border-border rounded-xl p-5 bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group"
+              className="border border-border rounded-xl p-5 bg-surface-subtle hover:bg-surface-muted-alt transition-colors cursor-pointer group"
               onClick={() => handleCreateFromTemplate(template)}
             >
-              <h3 className="text-base font-bold mb-4" style={{ fontFamily: 'DM Sans, sans-serif', color: '#020817' }}>
+              <h3 className="text-base font-bold mb-4" style={{ fontFamily: 'DM Sans, sans-serif', color: 'var(--fg-max-alt)' }}>
                 {template.name}
               </h3>
 
@@ -106,13 +106,13 @@ export default function NewFormTemplate() {
                     type="text"
                     placeholder={field}
                     disabled
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded text-xs text-gray-400 cursor-pointer"
+                    className="w-full px-3 py-2 bg-surface border border-line-alt rounded text-xs text-fg-subtle-alt cursor-pointer"
                     style={{ fontFamily: 'Outfit, sans-serif' }}
                   />
                 ))}
                 <button
                   disabled
-                  className="w-full py-2.5 bg-black text-white rounded text-sm font-semibold cursor-pointer"
+                  className="w-full py-2.5 bg-scrim text-fg-on-emphasis rounded text-sm font-semibold cursor-pointer"
                   style={{ fontFamily: 'DM Sans, sans-serif' }}
                 >
                   {template.buttonText}
@@ -120,12 +120,12 @@ export default function NewFormTemplate() {
               </div>
 
               {/* Description */}
-              <p className="text-xs mb-3 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+              <p className="text-xs mb-3 leading-relaxed" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
                 {template.description}
               </p>
 
               {/* Stats */}
-              <p className="text-xs" style={{ fontFamily: 'Outfit, sans-serif', color: '#94A3B8' }}>
+              <p className="text-xs" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-subtle-alt4)' }}>
                 {template.stats}
               </p>
             </div>
@@ -133,16 +133,16 @@ export default function NewFormTemplate() {
 
           {/* Start from Scratch */}
           <div
-            className="border-2 border-dashed border-border rounded-xl p-5 bg-white hover:bg-gray-50 transition-colors cursor-pointer group flex flex-col items-center justify-center min-h-[300px]"
+            className="border-2 border-dashed border-border rounded-xl p-5 bg-surface hover:bg-surface-subtle transition-colors cursor-pointer group flex flex-col items-center justify-center min-h-[300px]"
             onClick={handleStartFromScratch}
           >
-            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4 group-hover:bg-gray-200 transition-colors">
-              <Plus className="w-6 h-6 text-gray-400" />
+            <div className="w-12 h-12 rounded-full bg-surface-muted-alt flex items-center justify-center mb-4 group-hover:bg-surface-strong-alt transition-colors">
+              <Plus className="w-6 h-6 text-fg-subtle-alt" />
             </div>
-            <h3 className="text-base font-bold mb-2" style={{ fontFamily: 'DM Sans, sans-serif', color: '#020817' }}>
+            <h3 className="text-base font-bold mb-2" style={{ fontFamily: 'DM Sans, sans-serif', color: 'var(--fg-max-alt)' }}>
               Start from scratch
             </h3>
-            <p className="text-xs text-center" style={{ fontFamily: 'Outfit, sans-serif', color: '#64748B' }}>
+            <p className="text-xs text-center" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-muted-alt2)' }}>
               Full creative control
             </p>
           </div>
@@ -150,7 +150,7 @@ export default function NewFormTemplate() {
 
         {/* Footer Note */}
         <div className="flex items-center justify-between pt-4 border-t border-border">
-          <p className="text-xs" style={{ fontFamily: 'Outfit, sans-serif', color: '#94A3B8' }}>
+          <p className="text-xs" style={{ fontFamily: 'Outfit, sans-serif', color: 'var(--fg-subtle-alt4)' }}>
             All templates include Name, Email, and Phone by default.
           </p>
           <Button

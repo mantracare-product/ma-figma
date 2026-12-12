@@ -233,7 +233,7 @@ export default function Login() {
         }}
       >
         {/* Very soft radial blue glow behind heading (low opacity, no hard edges) */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-8 w-[540px] h-[540px] bg-[#3B82F6]/[0.06] rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute top-1/2 -translate-y-1/2 left-8 w-[540px] h-[540px] bg-primary-500-alt/[0.06] rounded-full blur-[140px] pointer-events-none" />
 
         {/* Faint dot texture at 3 to 4% opacity */}
         <div
@@ -260,11 +260,11 @@ export default function Login() {
 
             {/* Heading: about 56px, line-height 1.05, bold, letter-spacing -0.02em, pure white. Keep "Workforce" in brand blue with 2px underline & 6px offset. Gap to subtitle: 24px */}
             <h1
-              className="font-bold text-white text-[42px] xl:text-[56px] leading-[1.05] tracking-[-0.02em] mb-6 text-left"
+              className="font-bold text-fg-on-emphasis text-[42px] xl:text-[56px] leading-[1.05] tracking-[-0.02em] mb-6 text-left"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               The AI{" "}
-              <span className="text-[#3B82F6] underline decoration-2 underline-offset-[6px] decoration-[#3B82F6]">
+              <span className="text-primary-fg-500-alt underline decoration-2 underline-offset-[6px] decoration-primary-fg-500-alt">
                 Workforce
               </span>
               <br />
@@ -273,7 +273,7 @@ export default function Login() {
 
             {/* Subtitle: 18px, line-height 1.6, slate-300 at about 75% opacity, max-width about 460px */}
             <p
-              className="text-[18px] leading-[1.6] text-slate-300/75 max-w-[460px] text-left"
+              className="text-[18px] leading-[1.6] text-fg-faint/75 max-w-[460px] text-left"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               From customer conversations to daily operations, MantraAssist automates what slows you down, so you can focus on growth.
@@ -282,26 +282,26 @@ export default function Login() {
 
           {/* Footer Links: 13px, muted slate, evenly spaced with small dot separators, aligned to baseline */}
           <div
-            className="flex items-center gap-3.5 text-[13px] text-slate-400"
+            className="flex items-center gap-3.5 text-[13px] text-fg-subtle"
             style={{ fontFamily: "Inter, sans-serif" }}
           >
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               English
             </button>
-            <span className="text-white/20 text-xs">•</span>
+            <span className="text-fg-on-emphasis/20 text-xs">•</span>
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               Accessibility
             </button>
-            <span className="text-white/20 text-xs">•</span>
+            <span className="text-fg-on-emphasis/20 text-xs">•</span>
             <button
               type="button"
-              className="hover:text-white transition-colors cursor-pointer"
+              className="hover:text-fg-on-emphasis transition-colors cursor-pointer"
             >
               Privacy
             </button>
@@ -310,7 +310,7 @@ export default function Login() {
       </div>
 
       {/* Right Side - Form (Centered horizontally and vertically, max-width 420px, 24px side padding on mobile) */}
-      <div className="flex-1 flex items-center justify-center px-6 py-10 lg:p-[56px] bg-gradient-to-br from-gray-50 to-white min-h-screen">
+      <div className="flex-1 flex items-center justify-center px-6 py-10 lg:p-[56px] bg-gradient-to-br from-surface-subtle to-surface min-h-screen">
         <div className="w-full max-w-[420px] mx-auto">
           {/* Logo for mobile */}
           <div className="lg:hidden mb-8">
@@ -327,19 +327,19 @@ export default function Login() {
           {/* Header: Heading about 32px bold, subtitle 15px muted slate. Heading to subtitle: 8px. Subtitle to first label: 32px */}
           <div className="mb-8 text-left">
             <h2
-              className="text-[32px] font-bold text-gray-900 tracking-tight leading-tight mb-2 text-left"
+              className="text-[32px] font-bold text-fg-alt tracking-tight leading-tight mb-2 text-left"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               {isVerifyRoute ? "Verify your account" : "Welcome Back"}
             </h2>
             <p
-              className="text-[15px] text-slate-500 leading-normal text-left"
+              className="text-[15px] text-fg-muted leading-normal text-left"
               style={{ fontFamily: "Inter, sans-serif" }}
             >
               {isVerifyRoute ? (
                 <>
                   We've sent a 6-digit verification code to{" "}
-                  <span className="font-semibold text-gray-900">
+                  <span className="font-semibold text-fg-alt">
                     {email}
                   </span>
                 </>
@@ -355,7 +355,7 @@ export default function Login() {
             <form onSubmit={handleOtpSubmit}>
               <div>
                 <label
-                  className="block text-[13px] font-medium text-slate-700 mb-2 text-left"
+                  className="block text-[13px] font-medium text-fg-secondary mb-2 text-left"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   Verification Code
@@ -367,7 +367,7 @@ export default function Login() {
                   value={otp}
                   onChange={(e) => handleOtpChange(e.target.value)}
                   placeholder="000000"
-                  className="w-full h-[52px] border border-slate-200 rounded-[12px] text-center text-3xl font-bold font-mono tracking-[0.45em] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20 focus:border-[#3B82F6] transition-all shadow-2xs text-gray-900 bg-white hover:border-slate-300"
+                  className="w-full h-[52px] border border-line rounded-[12px] text-center text-3xl font-bold font-mono tracking-[0.45em] focus:outline-none focus:ring-2 focus:ring-primary-500-alt/20 focus:border-primary-500-alt transition-all shadow-2xs text-fg-alt bg-surface hover:border-line-strong"
                   style={{ letterSpacing: "0.45em" }}
                   maxLength={6}
                   autoFocus
@@ -387,7 +387,7 @@ export default function Login() {
                         },
                       });
                     }}
-                    className="text-sm font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer transition-colors"
+                    className="text-sm font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer transition-colors"
                     style={{
                       fontFamily: "Inter, sans-serif",
                     }}
@@ -400,8 +400,8 @@ export default function Login() {
                     onClick={handleResendOtp}
                     disabled={resendTimer > 0 || loading}
                     className={`text-sm font-medium transition-colors ${resendTimer > 0 || loading
-                      ? "text-gray-400 cursor-not-allowed"
-                      : "text-blue-600 hover:underline cursor-pointer font-semibold"
+                      ? "text-fg-subtle-alt cursor-not-allowed"
+                      : "text-primary-fg-600 hover:underline cursor-pointer font-semibold"
                       }`}
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
@@ -417,15 +417,15 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-[52px] bg-[#141B24] hover:bg-[#0f172a] active:scale-[0.99] text-white text-sm font-semibold rounded-[12px] shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full h-[52px] bg-emphasis-alt5 hover:bg-emphasis active:scale-[0.99] text-fg-on-emphasis text-sm font-semibold rounded-[12px] shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   {loading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
                   ) : (
                     <>
                       <span>Submit</span>
-                      <ArrowRight className="w-4 h-4 text-white" />
+                      <ArrowRight className="w-4 h-4 text-fg-on-emphasis" />
                     </>
                   )}
                 </button>
@@ -437,7 +437,7 @@ export default function Login() {
               {/* 1. Email Address */}
               <div>
                 <label
-                  className="block text-[13px] font-medium text-slate-700 mb-2 text-left"
+                  className="block text-[13px] font-medium text-fg-secondary mb-2 text-left"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   Email address
@@ -447,7 +447,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email here"
-                  className="w-full h-[48px] px-4 bg-white border border-slate-200 rounded-[12px] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/20 transition-all shadow-2xs hover:border-slate-300"
+                  className="w-full h-[48px] px-4 bg-surface border border-line rounded-[12px] text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:border-primary-500-alt focus:ring-2 focus:ring-primary-500-alt/20 transition-all shadow-2xs hover:border-line-strong"
                   style={{ fontFamily: "Inter, sans-serif" }}
                   autoFocus
                 />
@@ -457,7 +457,7 @@ export default function Login() {
               <div className="mt-5">
                 <div className="flex items-center justify-between mb-2">
                   <label
-                    className="block text-[13px] font-medium text-slate-700 text-left"
+                    className="block text-[13px] font-medium text-fg-secondary text-left"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     Password
@@ -469,13 +469,13 @@ export default function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password here"
-                    className="w-full h-[48px] pl-4 pr-12 bg-white border border-slate-200 rounded-[12px] text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#3B82F6] focus:ring-2 focus:ring-[#3B82F6]/20 transition-all shadow-2xs hover:border-slate-300"
+                    className="w-full h-[48px] pl-4 pr-12 bg-surface border border-line rounded-[12px] text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:border-primary-500-alt focus:ring-2 focus:ring-primary-500-alt/20 transition-all shadow-2xs hover:border-line-strong"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 cursor-pointer flex items-center justify-center"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-tertiary transition-colors p-1 cursor-pointer flex items-center justify-center"
                     title={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -492,27 +492,27 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-[52px] bg-[#141B24] hover:bg-[#0f172a] active:scale-[0.99] text-white text-sm font-semibold rounded-[12px] shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full h-[52px] bg-emphasis-alt5 hover:bg-emphasis active:scale-[0.99] text-fg-on-emphasis text-sm font-semibold rounded-[12px] shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   {loading ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-5 h-5 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
                   ) : (
                     <>
                       <span>Sign in</span>
-                      <ArrowRight className="w-4 h-4 text-white" />
+                      <ArrowRight className="w-4 h-4 text-fg-on-emphasis" />
                     </>
                   )}
                 </button>
 
                 <p
-                  className="mt-5 text-sm text-slate-500 text-center"
+                  className="mt-5 text-sm text-fg-muted text-center"
                   style={{ fontFamily: "Inter, sans-serif" }}
                 >
                   Don't have an account?{" "}
                   <Link
                     to="/signup"
-                    className="text-[#3B82F6] hover:text-blue-700 font-semibold hover:underline transition-colors"
+                    className="text-primary-fg-500-alt hover:text-primary-fg-700 font-semibold hover:underline transition-colors"
                   >
                     Sign up
                   </Link>
@@ -522,9 +522,9 @@ export default function Login() {
           )}
 
           {/* Mobile Features Preview */}
-          <div className="lg:hidden mt-12 pt-8 border-t border-gray-200">
+          <div className="lg:hidden mt-12 pt-8 border-t border-line-alt">
             <h3
-              className="text-base font-bold mb-4 text-gray-900 text-left"
+              className="text-base font-bold mb-4 text-fg-alt text-left"
               style={{ fontFamily: "Inter, sans-serif", fontWeight: 700 }}
             >
               Why join us?
@@ -532,9 +532,9 @@ export default function Login() {
             <div className="grid grid-cols-1 gap-3">
               {features.slice(0, 4).map((feature, index) => (
                 <div key={index} className="flex items-start gap-2">
-                  <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-primary-fg-600 flex-shrink-0 mt-0.5" />
                   <span
-                    className="text-sm text-gray-700"
+                    className="text-sm text-fg-secondary-alt"
                     style={{ fontFamily: "Inter, sans-serif" }}
                   >
                     {feature.text}
@@ -615,7 +615,7 @@ export default function Login() {
         className="ma-auth-btn-primary"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-line-on-emphasis/30 border-t-line-surface rounded-full animate-spin" />
         ) : (
           <span>Submit</span>
         )}
@@ -672,14 +672,14 @@ export default function Login() {
               ))}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[14px] text-[#475569]">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[14px] text-fg-tertiary-alt2">
               <button
                 type="button"
                 onClick={goChangeEmail}
-                className="text-[14px] text-[#475569] hover:underline cursor-pointer"
+                className="text-[14px] text-fg-tertiary-alt2 hover:underline cursor-pointer"
               >
                 Wrong email?{" "}
-                <span className="font-semibold text-[#0F172A]">Change email</span>
+                <span className="font-semibold text-fg">Change email</span>
               </button>
 
               <button
@@ -687,17 +687,17 @@ export default function Login() {
                 onClick={handleResendOtp}
                 disabled={resendTimer > 0 || loading}
                 className={`text-[14px] ${resendTimer > 0 || loading
-                  ? "text-[#475569] cursor-not-allowed"
-                  : "text-[#475569] hover:underline cursor-pointer"
+                  ? "text-fg-tertiary-alt2 cursor-not-allowed"
+                  : "text-fg-tertiary-alt2 hover:underline cursor-pointer"
                   }`}
               >
                 {resendTimer > 0 ? (
                   <>
                     Resend code in{" "}
-                    <span className="font-semibold text-[#0F172A]">{resendTimer}s</span>
+                    <span className="font-semibold text-fg">{resendTimer}s</span>
                   </>
                 ) : (
-                  <span className="font-semibold text-[#0F172A]">Resend code</span>
+                  <span className="font-semibold text-fg">Resend code</span>
                 )}
               </button>
             </div>

@@ -26,7 +26,7 @@ export const CenteredOnboardingShell: React.FC<CenteredOnboardingShellProps> = (
     <div
       className="min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 py-10 overflow-y-auto select-none"
       style={{
-        backgroundColor: "#FAFAFA",
+        backgroundColor: "var(--canvas)",
         fontFamily: "Inter, sans-serif",
       }}
     >
@@ -64,7 +64,7 @@ export const CenteredOnboardingShell: React.FC<CenteredOnboardingShellProps> = (
           </div>
         ) : (
           <main
-            className={`w-[calc(100%-32px)] sm:w-full ${maxWidth} bg-white rounded-[24px] border border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] p-6 sm:p-8 transition-all duration-200 ${cardClassName}`}
+            className={`w-[calc(100%-32px)] sm:w-full ${maxWidth} bg-surface rounded-[24px] border border-line shadow-[0_8px_30px_rgba(15,23,42,0.06)] p-6 sm:p-8 transition-all duration-200 ${cardClassName}`}
             style={{
               animation: "fadeRise 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
             }}
@@ -87,24 +87,24 @@ export const CenteredOnboardingShell: React.FC<CenteredOnboardingShellProps> = (
 
         {/* Footer Links below the card */}
         {showFooter && (
-          <footer className="mt-6 flex items-center gap-3 text-xs text-slate-400">
+          <footer className="mt-6 flex items-center gap-3 text-xs text-fg-subtle">
             <button
               type="button"
-              className="hover:text-slate-600 transition-colors cursor-pointer"
+              className="hover:text-fg-tertiary transition-colors cursor-pointer"
             >
               English
             </button>
             <span>·</span>
             <button
               type="button"
-              className="hover:text-slate-600 transition-colors cursor-pointer"
+              className="hover:text-fg-tertiary transition-colors cursor-pointer"
             >
               Accessibility
             </button>
             <span>·</span>
             <button
               type="button"
-              className="hover:text-slate-600 transition-colors cursor-pointer"
+              className="hover:text-fg-tertiary transition-colors cursor-pointer"
             >
               Privacy
             </button>

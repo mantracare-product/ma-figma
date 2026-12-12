@@ -156,23 +156,23 @@ export default function TaskDetailPage() {
   // 1. Not Found State
   if (!task) {
     return (
-      <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6">
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-8 max-w-md w-full text-center shadow-xs space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <div className="bg-surface border border-line rounded-2xl p-8 max-w-md w-full text-center shadow-xs space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-surface-muted flex items-center justify-center mx-auto text-fg-muted">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+            <h2 className="text-base font-bold text-fg" style={{ fontFamily: "Outfit, sans-serif" }}>
               Task Not Found
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-fg-muted mt-1">
               The task you are attempting to view may have been removed or does not exist.
             </p>
           </div>
           <button
             type="button"
             onClick={() => navigate(backUrl)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis-soft-alt3 hover:bg-emphasis-soft text-fg-on-emphasis text-xs font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Return to Tasks</span>
@@ -321,7 +321,7 @@ export default function TaskDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-16">
+    <div className="min-h-screen bg-canvas pb-16">
       <PageHeader
         title={task.code ? `${task.code}: ${task.title}` : task.title}
         subtitle={
@@ -338,10 +338,10 @@ export default function TaskDetailPage() {
           <button
             type="button"
             onClick={() => navigate(backUrl)}
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer group"
+            className="inline-flex items-center gap-2 text-xs font-bold text-fg-tertiary hover:text-fg transition-colors cursor-pointer group"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
-            <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform group-hover:-translate-x-0.5" />
+            <ArrowLeft className="w-4 h-4 text-fg-subtle group-hover:text-fg-secondary transition-transform group-hover:-translate-x-0.5" />
             <span>Back to Tasks</span>
           </button>
 
@@ -352,10 +352,10 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowShareDrawer(true)}
-                  className="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl border border-line-alt bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-semibold shadow-2xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Share task"
                 >
-                  <Share2 className="w-3.5 h-3.5 text-slate-500" />
+                  <Share2 className="w-3.5 h-3.5 text-fg-muted" />
                   <span>Share</span>
                 </button>
 
@@ -369,7 +369,7 @@ export default function TaskDetailPage() {
                         navigate(backUrl);
                       }
                     }}
-                    className="p-1.5 rounded-xl border border-gray-200 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer shadow-2xs"
+                    className="p-1.5 rounded-xl border border-line-alt bg-surface hover:bg-accent-rose-50 text-fg-subtle hover:text-accent-rose-fg-600 transition-colors cursor-pointer shadow-2xs"
                     title="Delete Task"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -390,12 +390,12 @@ export default function TaskDetailPage() {
                 }}
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border transition-colors ${
                   task.isImportant
-                    ? "bg-amber-50 text-amber-800 border-amber-200/80"
-                    : "bg-white text-slate-500 border-slate-200 hover:border-amber-200 hover:text-amber-600"
+                    ? "bg-warning-50 text-warning-fg-800 border-warning-200/80"
+                    : "bg-surface text-fg-muted border-line hover:border-warning-200 hover:text-warning-fg-600"
                 } ${!isMyTask ? "cursor-pointer" : "cursor-default"}`}
                 title={task.isImportant ? "Important" : "Mark as important"}
               >
-                <Star className={`w-3 h-3 ${task.isImportant ? "fill-amber-500 text-amber-500" : "text-slate-400"}`} />
+                <Star className={`w-3 h-3 ${task.isImportant ? "fill-warning-fg-500 text-warning-fg-500" : "text-fg-subtle"}`} />
                 <span>Important</span>
               </button>
             )}
@@ -403,28 +403,28 @@ export default function TaskDetailPage() {
         </div>
 
         {/* ── 1. FIRST BLOCK: "TASK INFO" (Matches clean Client Portal card) ── */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5">
+        <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-7 shadow-xs space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-mono text-[11px] font-semibold text-slate-500">
+                <span className="font-mono text-[11px] font-semibold text-fg-muted">
                   {task.code}
                 </span>
                 {!isMyTask && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#1456f0] border border-blue-200/60">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-50 text-brand-fg border border-primary-200/60">
                     {task.stageName || "Task Created"}
                   </span>
                 )}
               </div>
 
               <h1
-                className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug"
+                className="text-xl sm:text-2xl font-bold text-fg tracking-tight leading-snug"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 {task.title}
               </h1>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-fg-muted">
                 Assigned by {task.creator?.name || "your team"} • {task.createdAt}
               </p>
             </div>
@@ -446,24 +446,24 @@ export default function TaskDetailPage() {
 
           {/* Description */}
           {task.description && (
-            <div className="px-4 py-3 rounded-lg bg-slate-50/80 border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div className="px-4 py-3 rounded-lg bg-surface-subtle/80 border border-line/80 text-xs sm:text-sm text-fg-secondary leading-relaxed">
               {task.description}
             </div>
           )}
 
           {/* Task Details Strip & Actions */}
-          <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-slate-100 text-xs text-slate-600">
+          <div className="flex items-center justify-between gap-4 flex-wrap pt-2 border-t border-line-subtle text-xs text-fg-tertiary">
             <div className="flex items-center gap-4 flex-wrap">
               {!isAdmin && task.deadline && (
                 <div className="flex items-center gap-1.5 font-medium">
-                  <Calendar className="w-4 h-4 text-blue-600" />
+                  <Calendar className="w-4 h-4 text-primary-fg-600" />
                   <span>Due: {task.deadline}</span>
                 </div>
               )}
 
               {items.length > 0 && (
                 <div className="flex items-center gap-1.5 font-medium">
-                  <Clock className="w-4 h-4 text-slate-400" />
+                  <Clock className="w-4 h-4 text-fg-subtle" />
                   <span>
                     {isMyTask
                       ? `${myProgress.completed}/${myProgress.total} items completed (${myProgress.percent}%)`
@@ -474,7 +474,7 @@ export default function TaskDetailPage() {
 
               {task.observers && task.observers.length > 0 && (
                 <div className="flex items-center gap-1.5 font-medium">
-                  <Eye className="w-4 h-4 text-amber-500" />
+                  <Eye className="w-4 h-4 text-warning-fg-500" />
                   <span>
                     Observers: {task.observers.map((o) => o.name).join(", ")}
                   </span>
@@ -485,7 +485,7 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={() => setShowPeopleBreakdown(!showPeopleBreakdown)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-fg hover:underline cursor-pointer"
                 >
                   <span>{showPeopleBreakdown ? "Hide breakdown" : "View breakdown"}</span>
                   {showPeopleBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -498,9 +498,9 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={handleStartTask}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-bold shadow-2xs transition-colors cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 text-[#1456f0]" />
+                  <Play className="w-3.5 h-3.5 text-brand-fg" />
                   <span>Start</span>
                 </button>
               )}
@@ -509,14 +509,14 @@ export default function TaskDetailPage() {
                 <button
                   type="button"
                   onClick={handleMarkTaskDoneClick}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-bold shadow-xs transition-colors cursor-pointer"
                 >
                   <CheckSquare className="w-3.5 h-3.5" />
                   <span>Mark as done</span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-success-50 text-success-fg-700 border border-success-200/80">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />
                   <span>Completed</span>
                 </span>
               )}
@@ -525,28 +525,28 @@ export default function TaskDetailPage() {
 
           {/* Expandable Per-Person Breakdown (Tasks by me) */}
           {!isMyTask && showPeopleBreakdown && (
-            <div className="pt-3 border-t border-slate-200/60 space-y-2 animate-in fade-in duration-150">
+            <div className="pt-3 border-t border-line/60 space-y-2 animate-in fade-in duration-150">
                 {overallProgress.breakdown.map((b) => (
                   <div
                     key={b.person.id}
-                    className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200/80 text-xs"
+                    className="flex items-center justify-between p-2 rounded-lg bg-surface border border-line/80 text-xs"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-[9px]">
+                      <div className="w-5 h-5 rounded-full bg-emphasis-soft text-fg-on-emphasis flex items-center justify-center font-bold text-[9px]">
                         {b.person.name.charAt(0)}
                       </div>
-                      <span className="font-semibold text-slate-800">{b.person.name}</span>
-                      {b.person.role && <span className="text-[10px] text-slate-400">({b.person.role})</span>}
+                      <span className="font-semibold text-fg-soft">{b.person.name}</span>
+                      {b.person.role && <span className="text-[10px] text-fg-subtle">({b.person.role})</span>}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-slate-600 tabular-nums">
+                      <span className="font-mono text-fg-tertiary tabular-nums">
                         {b.completed}/{b.total} items
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           b.isFinished
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-success-50 text-success-fg-700 border border-success-200"
+                            : "bg-surface-muted text-fg-tertiary"
                         }`}
                       >
                         {b.isFinished ? "Done" : `${b.percent}%`}
@@ -563,12 +563,12 @@ export default function TaskDetailPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h2
-              className="text-xs font-bold uppercase tracking-wider text-slate-500"
+              className="text-xs font-bold uppercase tracking-wider text-fg-muted"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Checklists ({items.length})
             </h2>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-fg-subtle">
               Each member completes their own copy
             </span>
           </div>
@@ -581,14 +581,14 @@ export default function TaskDetailPage() {
               return (
                 <div
                   key={group.id}
-                  className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3"
+                  className="bg-surface rounded-2xl border border-line/90 shadow-xs p-4 sm:p-5 space-y-3"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+                  <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
                     <div className="flex items-center gap-2">
-                      <ListTodo className="w-4 h-4 text-[#1456f0]" />
-                      <span className="text-xs sm:text-sm font-bold text-slate-900">{group.title}</span>
+                      <ListTodo className="w-4 h-4 text-brand-fg" />
+                      <span className="text-xs sm:text-sm font-bold text-fg">{group.title}</span>
                     </div>
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-[11px] font-medium text-fg-muted">
                       {groupDone}/{group.items.length} done
                     </span>
                   </div>
@@ -609,12 +609,12 @@ export default function TaskDetailPage() {
               return (
                 <div
                   key={item.id}
-                  className={`bg-white rounded-2xl border transition-all shadow-xs p-5 space-y-3.5 ${
+                  className={`bg-surface rounded-2xl border transition-all shadow-xs p-5 space-y-3.5 ${
                     isLocked
-                      ? "border-slate-200/70 bg-slate-50/70 opacity-65"
+                      ? "border-line/70 bg-surface-subtle/70 opacity-65"
                       : isDoneByMe
-                      ? "border-emerald-200/80 bg-emerald-50/20"
-                      : "border-slate-200/90 hover:border-slate-300"
+                      ? "border-success-200/80 bg-success-50/20"
+                      : "border-line/90 hover:border-line-strong"
                   }`}
                 >
                   {/* Item Row Header: Number, Star, Title, and Mark As Done Button */}
@@ -623,8 +623,8 @@ export default function TaskDetailPage() {
                       <span
                         className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-0.5 ${
                           isDoneByMe
-                            ? "bg-emerald-600 text-white"
-                            : "bg-slate-100 text-slate-700 border border-slate-200"
+                            ? "bg-success-600 text-fg-on-emphasis"
+                            : "bg-surface-muted text-fg-secondary border border-line"
                         }`}
                       >
                         {isDoneByMe ? "✓" : index + 1}
@@ -633,7 +633,7 @@ export default function TaskDetailPage() {
                       <div className="min-w-0 flex-1">
                         <h3
                           className={`text-sm font-bold leading-snug ${
-                            isDoneByMe ? "line-through text-slate-500" : "text-slate-900"
+                            isDoneByMe ? "line-through text-fg-muted" : "text-fg"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -641,7 +641,7 @@ export default function TaskDetailPage() {
                         </h3>
 
                         {item.description && (
-                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          <p className="text-xs text-fg-tertiary mt-1 leading-relaxed">
                             {item.description}
                           </p>
                         )}
@@ -651,10 +651,10 @@ export default function TaskDetailPage() {
                     {/* Star + Action: Mark as done / Undo button */}
                     <div className="flex items-center gap-2 shrink-0">
                       {item.isImportant && (
-                        <Star className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
+                        <Star className="w-4 h-4 text-warning-fg-500 fill-warning-fg-500 shrink-0" />
                       )}
                       {isLocked ? (
-                        <span className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-slate-100 text-slate-500 border border-slate-200 shrink-0">
+                        <span className="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-surface-muted text-fg-muted border border-line shrink-0">
                           <Lock className="w-3.5 h-3.5" />
                           <span>Complete step {index} first</span>
                         </span>
@@ -664,8 +664,8 @@ export default function TaskDetailPage() {
                           onClick={() => handleToggleItemDone(item)}
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0 ${
                             isDoneByMe
-                              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                              : "bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 hover:border-emerald-300 hover:text-emerald-700"
+                              ? "bg-success-600 hover:bg-success-700 text-fg-on-emphasis"
+                              : "bg-surface hover:bg-success-50 text-fg-secondary border border-line-strong hover:border-success-300 hover:text-success-fg-700"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -677,7 +677,7 @@ export default function TaskDetailPage() {
                             </>
                           ) : (
                             <>
-                              <CheckSquare className="w-3.5 h-3.5 text-slate-400" />
+                              <CheckSquare className="w-3.5 h-3.5 text-fg-subtle" />
                               <span>Mark as done</span>
                             </>
                           )}
@@ -691,7 +691,7 @@ export default function TaskDetailPage() {
                     <div className="pt-1 w-full">
                       {/* Image Resource */}
                       {item.resource.type === "image" && (
-                        <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                        <div className="w-full rounded-xl overflow-hidden border border-line bg-surface-subtle">
                           <img
                             src={item.resource.value}
                             alt={item.title}
@@ -704,7 +704,7 @@ export default function TaskDetailPage() {
                       {item.resource.type === "video" && (() => {
                         const embedUrl = getEmbedVideoUrl(item.resource.value);
                         return embedUrl ? (
-                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                          <div className="w-full rounded-xl overflow-hidden border border-line bg-scrim">
                             <iframe
                               src={embedUrl}
                               title={item.title}
@@ -714,7 +714,7 @@ export default function TaskDetailPage() {
                             />
                           </div>
                         ) : (
-                          <div className="w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+                          <div className="w-full rounded-xl overflow-hidden border border-line bg-scrim">
                             <video
                               src={item.resource.value}
                               controls
@@ -730,7 +730,7 @@ export default function TaskDetailPage() {
                           href={item.resource.value}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70 text-xs font-semibold text-[#1456f0] hover:bg-blue-100/60 transition-colors"
+                          className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-primary-50/70 border border-primary-200/70 text-xs font-semibold text-brand-fg hover:bg-primary-100/60 transition-colors"
                         >
                           <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{item.resource.value}</span>
@@ -742,22 +742,22 @@ export default function TaskDetailPage() {
                         <a
                           href={item.resource.value}
                           download={item.resource.name || "document"}
-                          className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-800 transition-colors cursor-pointer"
+                          className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-muted border border-line text-xs font-medium text-fg-soft transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileText className="w-4 h-4 text-slate-500 shrink-0" />
+                            <FileText className="w-4 h-4 text-fg-muted shrink-0" />
                             <span className="truncate font-semibold">{item.resource.name || "Download Attachment"}</span>
                             {item.resource.size && (
-                              <span className="text-[10px] text-slate-400 font-mono">({item.resource.size})</span>
+                              <span className="text-[10px] text-fg-subtle font-mono">({item.resource.size})</span>
                             )}
                           </div>
-                          <Download className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                          <Download className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                         </a>
                       )}
 
                       {/* HTML Block Resource */}
                       {item.resource.type === "html" && (
-                        <div className="w-full rounded-xl border border-slate-200/90 overflow-hidden bg-white p-3">
+                        <div className="w-full rounded-xl border border-line/90 overflow-hidden bg-surface p-3">
                           <iframe
                             srcDoc={`<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-height:0!important;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;}*,*::before,*::after{box-sizing:border-box;}body>div,body>table,body>section,body>article,body>main,body>center{max-width:100%!important;width:100%!important;margin:0!important;}img,table,video{max-width:100%;height:auto;}</style>${item.resource.value}`}
                             sandbox="allow-same-origin"
@@ -790,12 +790,12 @@ export default function TaskDetailPage() {
         {task.attachments && task.attachments.length > 0 && (
           <div className="space-y-3">
             <h2
-              className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1"
+              className="text-xs font-bold uppercase tracking-wider text-fg-muted px-1"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               Resources &amp; Files ({task.attachments.length})
             </h2>
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5">
+            <div className="bg-surface rounded-2xl border border-line/90 shadow-xs p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {task.attachments.map((att) => (
                   <a
@@ -804,18 +804,18 @@ export default function TaskDetailPage() {
                     download={att.name}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-colors"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-surface-subtle/70 border border-line/80 hover:border-primary-300 hover:bg-primary-50/30 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-primary-50 text-primary-fg-600 flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-900 truncate">{att.name}</p>
-                        {att.size && <p className="text-[11px] text-slate-400">{att.size}</p>}
+                        <p className="text-xs font-bold text-fg truncate">{att.name}</p>
+                        {att.size && <p className="text-[11px] text-fg-subtle">{att.size}</p>}
                       </div>
                     </div>
-                    <Download className="w-4 h-4 text-slate-400 shrink-0" />
+                    <Download className="w-4 h-4 text-fg-subtle shrink-0" />
                   </a>
                 ))}
               </div>

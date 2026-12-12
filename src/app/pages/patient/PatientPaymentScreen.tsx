@@ -234,64 +234,64 @@ export default function PatientPaymentScreen() {
     <div className="max-w-2xl mx-auto space-y-6 pb-12 animate-in fade-in duration-200">
       {/* ── Page Header (Clean, Zero Subtext) ── */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Payment</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-fg">Payment</h1>
       </div>
 
       {/* ── Main Payment Card ── */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+      <div className="bg-surface rounded-3xl border border-line/90 p-6 sm:p-8 shadow-xs">
         {paymentDone ? (
           <div className="text-center py-6 space-y-5 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-3xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200 shadow-xs">
+            <div className="w-16 h-16 rounded-3xl bg-success-50 text-success-fg-600 flex items-center justify-center mx-auto border border-success-200 shadow-xs">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
             <div className="space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">
+              <span className="text-xs font-bold uppercase tracking-wider text-success-fg-600">
                 Settled &amp; Reconciled
               </span>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 className="text-xl font-bold text-fg">
                 Receipt #{paymentReceipt?.receiptNumber || "REC-2026-99"}
               </h2>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p className="text-xs text-fg-muted max-w-sm mx-auto">
                 Payment of <strong>${balanceDue.toFixed(2)}</strong> received for invoice <strong>{invoiceId}</strong>.
               </p>
             </div>
 
             {/* Receipt Summary Card */}
-            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 max-w-md mx-auto text-left text-xs space-y-2.5">
+            <div className="p-5 rounded-2xl bg-surface-subtle border border-line/80 max-w-md mx-auto text-left text-xs space-y-2.5">
               <div className="flex justify-between">
-                <span className="text-slate-400">Payer:</span>
-                <span className="font-bold text-slate-800">{activeClient?.name}</span>
+                <span className="text-fg-subtle">Payer:</span>
+                <span className="font-bold text-fg-soft">{activeClient?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Invoice:</span>
-                <span className="font-bold text-slate-800 font-mono">{invoiceId}</span>
+                <span className="text-fg-subtle">Invoice:</span>
+                <span className="font-bold text-fg-soft font-mono">{invoiceId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Amount Paid:</span>
-                <span className="font-bold text-emerald-700 text-sm font-mono">${balanceDue.toFixed(2)}</span>
+                <span className="text-fg-subtle">Amount Paid:</span>
+                <span className="font-bold text-success-fg-700 text-sm font-mono">${balanceDue.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Method:</span>
-                <span className="text-slate-700 font-semibold">Touchless QR Code</span>
+                <span className="text-fg-subtle">Method:</span>
+                <span className="text-fg-secondary font-semibold">Touchless QR Code</span>
               </div>
-              <div className="flex justify-between pt-1 border-t border-slate-200/60">
-                <span className="text-slate-400">Status:</span>
-                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
+              <div className="flex justify-between pt-1 border-t border-line/60">
+                <span className="text-fg-subtle">Status:</span>
+                <span className="text-success-fg-700 font-bold bg-success-50 px-2 py-0.5 rounded-lg border border-success-200">
                   Paid in Full
                 </span>
               </div>
             </div>
 
             {linkedOnlineAppt && linkedOnlineAppt.meetingUrl && (
-              <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 max-w-md mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+              <div className="p-4 rounded-2xl bg-primary-50/70 border border-primary-200/80 max-w-md mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <Video className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                  <Video className="w-4 h-4 text-primary-fg-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-fg">
                       Teleconsultation Unlocked ({getMeetingProviderLabel(linkedOnlineAppt.meetingProvider)})
                     </p>
-                    <p className="text-[11px] text-slate-600 truncate">
+                    <p className="text-[11px] text-fg-tertiary truncate">
                       {linkedOnlineAppt.date} · {linkedOnlineAppt.time}
                     </p>
                   </div>
@@ -300,7 +300,7 @@ export default function PatientPaymentScreen() {
                   href={linkedOnlineAppt.meetingUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold shrink-0 transition-colors"
                 >
                   <span>Join Call</span>
                   <ExternalLink className="w-3 h-3" />
@@ -312,14 +312,14 @@ export default function PatientPaymentScreen() {
               <button
                 type="button"
                 onClick={() => navigate("/patient/bill")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-surface-muted hover:bg-surface-strong text-fg-secondary font-bold text-xs transition-colors cursor-pointer"
               >
                 <span>Back to Billing</span>
               </button>
               <button
                 type="button"
                 onClick={() => navigate("/patient")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm shadow-blue-500/25 transition-all cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-bold text-xs shadow-sm shadow-primary-500/25 transition-all cursor-pointer"
               >
                 <span>Return to Today</span>
                 <ArrowRight className="w-4 h-4" />
@@ -329,8 +329,8 @@ export default function PatientPaymentScreen() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             {/* Left: Dynamic QR Code */}
-            <div className="flex flex-col items-center text-center p-6 bg-slate-50/80 rounded-3xl border border-slate-200/80 space-y-4">
-              <div className="p-3 bg-white rounded-2xl shadow-xs border border-slate-200 relative">
+            <div className="flex flex-col items-center text-center p-6 bg-surface-subtle/80 rounded-3xl border border-line/80 space-y-4">
+              <div className="p-3 bg-surface rounded-2xl shadow-xs border border-line relative">
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
@@ -338,18 +338,18 @@ export default function PatientPaymentScreen() {
                     className="w-44 h-44 object-contain rounded-xl"
                   />
                 ) : (
-                  <div className="w-44 h-44 flex items-center justify-center bg-slate-50 text-slate-400">
-                    <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+                  <div className="w-44 h-44 flex items-center justify-center bg-surface-subtle text-fg-subtle">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary-fg-600" />
                   </div>
                 )}
               </div>
 
               <div className="space-y-1">
-                <div className="text-xs font-bold text-slate-800 flex items-center justify-center gap-1.5">
-                  <QrCode className="w-4 h-4 text-emerald-600" />
+                <div className="text-xs font-bold text-fg-soft flex items-center justify-center gap-1.5">
+                  <QrCode className="w-4 h-4 text-success-fg-600" />
                   <span>Scan with Any UPI or Banking App</span>
                 </div>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-fg-subtle">
                   Instant touchless payment verification
                 </p>
               </div>
@@ -357,9 +357,9 @@ export default function PatientPaymentScreen() {
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs text-slate-700 font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-xl border border-line bg-surface hover:bg-surface-subtle text-xs text-fg-secondary font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-success-fg-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Copied Link" : "Copy Payment Link"}</span>
               </button>
             </div>
@@ -367,29 +367,29 @@ export default function PatientPaymentScreen() {
             {/* Right: Summary & Action */}
             <div className="space-y-6">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">
                   Invoice Settlement
                 </span>
-                <h3 className="text-xl font-bold text-slate-900 font-mono">
+                <h3 className="text-xl font-bold text-fg font-mono">
                   #{invoiceId}
                 </h3>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-fg-muted font-medium">
                   {targetInvoice.lineItems?.[0]?.description || "Clinical Consultation Fee"}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
-                <div className="flex justify-between text-slate-500">
+              <div className="p-4 rounded-2xl bg-surface-subtle border border-line/80 space-y-2.5 text-xs">
+                <div className="flex justify-between text-fg-muted">
                   <span>Patient:</span>
-                  <span className="font-bold text-slate-800">{activeClient?.name}</span>
+                  <span className="font-bold text-fg-soft">{activeClient?.name}</span>
                 </div>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-fg-muted">
                   <span>Total Amount:</span>
-                  <span className="font-bold text-slate-800 font-mono">${targetInvoice.total?.toFixed(2)}</span>
+                  <span className="font-bold text-fg-soft font-mono">${targetInvoice.total?.toFixed(2)}</span>
                 </div>
-                <div className="pt-2 border-t border-slate-200 flex justify-between font-bold text-slate-900 text-sm">
+                <div className="pt-2 border-t border-line flex justify-between font-bold text-fg text-sm">
                   <span>Balance Due:</span>
-                  <span className="text-emerald-700 font-mono text-base">${balanceDue.toFixed(2)}</span>
+                  <span className="text-success-fg-700 font-mono text-base">${balanceDue.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -398,7 +398,7 @@ export default function PatientPaymentScreen() {
                   type="button"
                   onClick={handleConfirmPayment}
                   disabled={isProcessing}
-                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold shadow-sm shadow-blue-500/25 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-2xl text-xs font-bold shadow-sm shadow-primary-500/25 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
                 >
                   {isProcessing ? (
                     <>
@@ -413,8 +413,8 @@ export default function PatientPaymentScreen() {
                   )}
                 </button>
 
-                <div className="text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="text-center text-[11px] text-fg-subtle flex items-center justify-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success-fg-600" />
                   <span>Real-time reconciliation with MantraAssist</span>
                 </div>
               </div>

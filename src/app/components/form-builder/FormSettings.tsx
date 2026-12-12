@@ -130,15 +130,15 @@ export default function FormSettings({
   }) => {
     const isExpanded = Boolean(expandedSections[id]);
     return (
-      <div className="border border-[#E2E8F0] rounded-[12px] bg-white shadow-2xs overflow-hidden transition-all">
+      <div className="border border-line rounded-[12px] bg-surface shadow-2xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection(id)}
-          className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 bg-white hover:bg-slate-50/80 transition-colors text-left cursor-pointer"
+          className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 bg-surface hover:bg-surface-subtle/80 transition-colors text-left cursor-pointer"
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="text-[14px] font-semibold text-[#0F172A]"
+              className="text-[14px] font-semibold text-fg"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               {title}
@@ -150,8 +150,8 @@ export default function FormSettings({
               <span
                 className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${
                   statusPill.isOn
-                    ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
-                    : "bg-[#F1F5F9] text-[#64748B] border-[#E2E8F0]"
+                    ? "bg-success-50 text-success-fg-600-alt border-success-200-alt"
+                    : "bg-surface-muted text-fg-muted-alt2 border-line"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -159,7 +159,7 @@ export default function FormSettings({
               </span>
             )}
             <ChevronDown
-              className={`w-4 h-4 text-[#64748B] transition-transform duration-200 ${
+              className={`w-4 h-4 text-fg-muted-alt2 transition-transform duration-200 ${
                 isExpanded ? "rotate-180" : ""
               }`}
             />
@@ -167,7 +167,7 @@ export default function FormSettings({
         </button>
 
         {isExpanded && (
-          <div className="p-4 pt-3 border-t border-[#E2E8F0] bg-slate-50/40 space-y-3">
+          <div className="p-4 pt-3 border-t border-line bg-surface-subtle/40 space-y-3">
             {children}
           </div>
         )}
@@ -189,11 +189,11 @@ export default function FormSettings({
     isOn: boolean;
     onToggle: () => void;
   }) => (
-    <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs flex items-center justify-between gap-3">
+    <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs flex items-center justify-between gap-3">
       <div className="space-y-0.5 pr-2">
         <div className="flex items-center gap-1.5">
           <label
-            className="text-[13px] font-medium text-[#0F172A]"
+            className="text-[13px] font-medium text-fg"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {label}
@@ -202,7 +202,7 @@ export default function FormSettings({
         </div>
         {desc && (
           <p
-            className="text-[12px] text-[#64748B] leading-normal"
+            className="text-[12px] text-fg-muted-alt2 leading-normal"
             style={{ fontFamily: "Outfit, sans-serif" }}
           >
             {desc}
@@ -213,11 +213,11 @@ export default function FormSettings({
         type="button"
         onClick={onToggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 cursor-pointer ${
-          isOn ? "bg-[#2563EB]" : "bg-gray-200"
+          isOn ? "bg-primary-600-alt" : "bg-surface-strong-alt"
         }`}
       >
         <span
-          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+          className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
             isOn ? "translate-x-6" : "translate-x-1"
           }`}
         />
@@ -226,10 +226,10 @@ export default function FormSettings({
   );
 
   return (
-    <div className="flex flex-col h-full bg-white border border-[#E2E8F0] rounded-xl shadow-2xs overflow-hidden">
+    <div className="flex flex-col h-full bg-surface border border-line rounded-xl shadow-2xs overflow-hidden">
       {/* 2. SETTINGS TABS (General, Appearance, Multi-Step, Confirmation) */}
-      <div className="shrink-0 p-2.5 border-b border-[#E2E8F0] bg-gray-50/70">
-        <div className="grid grid-cols-4 gap-1 bg-slate-100/90 p-1 rounded-lg border border-[#E2E8F0]">
+      <div className="shrink-0 p-2.5 border-b border-line bg-surface-subtle/70">
+        <div className="grid grid-cols-4 gap-1 bg-surface-muted/90 p-1 rounded-lg border border-line">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -239,8 +239,8 @@ export default function FormSettings({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center justify-center py-1.5 px-2.5 rounded-md text-[12px] transition-all cursor-pointer truncate ${
                   isActive
-                    ? "bg-white text-[#0F172A] font-semibold shadow-2xs border border-[#E2E8F0]"
-                    : "bg-transparent text-[#64748B] font-medium hover:text-[#0F172A] hover:bg-white/50"
+                    ? "bg-surface text-fg font-semibold shadow-2xs border border-line"
+                    : "bg-transparent text-fg-muted-alt2 font-medium hover:text-fg hover:bg-surface/50"
                 }`}
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
@@ -263,9 +263,9 @@ export default function FormSettings({
               info="Configure the form name, public description, and custom URL slug"
             >
               {/* Form Title */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Form Title
@@ -275,15 +275,15 @@ export default function FormSettings({
                   value={formTitle}
                   onChange={(e) => onTitleChange(e.target.value)}
                   placeholder="e.g. Patient Intake Form"
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
 
               {/* Form Description */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Form Description
@@ -292,22 +292,22 @@ export default function FormSettings({
                   value={formDescription}
                   onChange={(e) => onDescriptionChange(e.target.value)}
                   placeholder="Explain the purpose of this form to submitters..."
-                  className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] resize-none h-20 shadow-2xs"
+                  className="w-full px-3 py-2 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt resize-none h-20 shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
 
               {/* Form URL Slug */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Form URL Slug
                 </label>
                 <div className="flex items-center gap-2">
                   <span
-                    className="text-[12px] text-[#64748B] font-mono shrink-0 select-none"
+                    className="text-[12px] text-fg-muted-alt2 font-mono shrink-0 select-none"
                     style={{ fontFamily: "monospace" }}
                   >
                     /forms/
@@ -321,7 +321,7 @@ export default function FormSettings({
                       onCustomUrlSlugChange?.(val);
                     }}
                     placeholder="contact-us"
-                    className="flex-1 h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] font-mono focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                    className="flex-1 h-9 px-3 border border-line rounded-lg text-[13px] text-fg font-mono focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                     style={{ fontFamily: "monospace" }}
                   />
                 </div>
@@ -362,9 +362,9 @@ export default function FormSettings({
               info="Set the default language and timezone for timestamps"
             >
               {/* Form Language */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Form Language
@@ -372,7 +372,7 @@ export default function FormSettings({
                 <select
                   value={formLanguage}
                   onChange={(e) => setFormLanguage(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option>English (US)</option>
@@ -383,9 +383,9 @@ export default function FormSettings({
               </div>
 
               {/* Timezone */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Timezone
@@ -393,7 +393,7 @@ export default function FormSettings({
                 <select
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option>America/New_York (EST)</option>
@@ -422,18 +422,18 @@ export default function FormSettings({
               />
 
               {createContactIfMissing && (
-                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                   <label
-                    className="block text-[13px] font-medium text-[#0F172A]"
+                    className="block text-[13px] font-medium text-fg"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
-                    Contact Category <span className="text-red-500">*</span>
+                    Contact Category <span className="text-danger-fg-500">*</span>
                   </label>
                   <select
                     value={contactCategory}
                     onChange={(e) => onContactCategoryChange?.(e.target.value)}
-                    className={`w-full h-9 px-3 border rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs ${
-                      contactCategory ? "border-[#E2E8F0]" : "border-amber-400"
+                    className={`w-full h-9 px-3 border rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs ${
+                      contactCategory ? "border-line" : "border-warning-400"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -444,18 +444,18 @@ export default function FormSettings({
                       </option>
                     ))}
                   </select>
-                  <p className="text-[12px] text-[#64748B]" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <p className="text-[12px] text-fg-muted-alt2" style={{ fontFamily: "Outfit, sans-serif" }}>
                     New contacts created by this form are added under this category.
                   </p>
                 </div>
               )}
 
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-3">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="space-y-0.5 pr-2">
                     <div className="flex items-center gap-1.5">
                       <label
-                        className="text-[13px] font-medium text-[#0F172A]"
+                        className="text-[13px] font-medium text-fg"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         Assign a new Process on every submission
@@ -463,7 +463,7 @@ export default function FormSettings({
                       <InfoTooltip text="When on, every submission creates a new process record for the contact, filled with the submitted fields, at the stage below." />
                     </div>
                     <p
-                      className="text-[12px] text-[#64748B] leading-normal"
+                      className="text-[12px] text-fg-muted-alt2 leading-normal"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       Each time this form is submitted, a new process ID is created for that contact with the submitted field values.
@@ -473,11 +473,11 @@ export default function FormSettings({
                     type="button"
                     onClick={() => onAutoCreateClientChange(!autoCreateClient)}
                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 cursor-pointer ${
-                      autoCreateClient ? "bg-[#2563EB]" : "bg-gray-200"
+                      autoCreateClient ? "bg-primary-600-alt" : "bg-surface-strong-alt"
                     }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-surface transition-transform ${
                         autoCreateClient ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
@@ -485,7 +485,7 @@ export default function FormSettings({
                 </div>
 
                 {autoCreateClient && (
-                  <div className="pt-3 border-t border-[#E2E8F0]">
+                  <div className="pt-3 border-t border-line">
                     <ProcessStageSelect
                       selectedProcess={autoCreateProcessId}
                       selectedStage={autoCreateStageId}
@@ -510,9 +510,9 @@ export default function FormSettings({
               info="Select base theme and primary brand color"
             >
               {/* Theme Selector */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-2">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-2">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Theme
@@ -523,8 +523,8 @@ export default function FormSettings({
                     onClick={() => onBackgroundThemeChange?.("light")}
                     className={`h-9 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
                       backgroundTheme === "light"
-                        ? "border-2 border-[#2563EB] bg-blue-50/70 text-[#2563EB] font-semibold"
-                        : "border border-[#E2E8F0] bg-white text-[#64748B] hover:border-gray-300"
+                        ? "border-2 border-primary-600-alt bg-primary-50/70 text-primary-fg-600-alt font-semibold"
+                        : "border border-line bg-surface text-fg-muted-alt2 hover:border-line-strong-alt"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -535,8 +535,8 @@ export default function FormSettings({
                     onClick={() => onBackgroundThemeChange?.("dark")}
                     className={`h-9 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
                       backgroundTheme === "dark"
-                        ? "border-2 border-[#2563EB] bg-slate-900 text-white font-semibold"
-                        : "border border-[#E2E8F0] bg-white text-[#64748B] hover:border-gray-300"
+                        ? "border-2 border-primary-600-alt bg-emphasis text-fg-on-emphasis font-semibold"
+                        : "border border-line bg-surface text-fg-muted-alt2 hover:border-line-strong-alt"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -546,9 +546,9 @@ export default function FormSettings({
               </div>
 
               {/* Primary Color */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-2">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-2">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Primary Color
@@ -558,13 +558,13 @@ export default function FormSettings({
                     type="color"
                     value={buttonColor}
                     onChange={(e) => onButtonColorChange?.(e.target.value)}
-                    className="w-10 h-9 p-0.5 border border-[#E2E8F0] rounded-lg cursor-pointer shrink-0 bg-white"
+                    className="w-10 h-9 p-0.5 border border-line rounded-lg cursor-pointer shrink-0 bg-surface"
                   />
                   <input
                     type="text"
                     value={buttonColor}
                     onChange={(e) => onButtonColorChange?.(e.target.value)}
-                    className="flex-1 h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] font-mono text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB]"
+                    className="flex-1 h-9 px-3 border border-line rounded-lg text-[13px] font-mono text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt"
                     style={{ fontFamily: "monospace" }}
                   />
                 </div>
@@ -578,9 +578,9 @@ export default function FormSettings({
               info="Set font family, element corner radiuses, and button appearance"
             >
               {/* Font Family */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Font Family
@@ -588,7 +588,7 @@ export default function FormSettings({
                 <select
                   value={typography}
                   onChange={(e) => onTypographyChange?.(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="Inter (Modern)">Inter (Modern)</option>
@@ -600,9 +600,9 @@ export default function FormSettings({
               </div>
 
               {/* Border Radius */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-2">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-2">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Border Radius
@@ -615,8 +615,8 @@ export default function FormSettings({
                       onClick={() => setBorderRadius(r)}
                       className={`flex-1 h-9 border rounded-lg text-[12px] font-medium transition-all cursor-pointer ${
                         borderRadius === r
-                          ? "border-[#2563EB] bg-blue-50/70 text-[#2563EB] font-semibold"
-                          : "border-[#E2E8F0] bg-white text-[#64748B] hover:border-gray-300"
+                          ? "border-primary-600-alt bg-primary-50/70 text-primary-fg-600-alt font-semibold"
+                          : "border-line bg-surface text-fg-muted-alt2 hover:border-line-strong-alt"
                       }`}
                       style={{ borderRadius: `${r}px`, fontFamily: "Outfit, sans-serif" }}
                     >
@@ -627,9 +627,9 @@ export default function FormSettings({
               </div>
 
               {/* Button Style */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Button Style
@@ -637,7 +637,7 @@ export default function FormSettings({
                 <select
                   value={buttonStyle}
                   onChange={(e) => setButtonStyle(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option>Solid</option>
@@ -648,9 +648,9 @@ export default function FormSettings({
               </div>
 
               {/* Submit Button Text */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Submit Button Label
@@ -660,7 +660,7 @@ export default function FormSettings({
                   value={submitButtonText}
                   onChange={(e) => onSubmitButtonTextChange?.(e.target.value)}
                   placeholder="Submit"
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 />
               </div>
@@ -700,9 +700,9 @@ export default function FormSettings({
                 onToggle={() => setEnableMultiStep(!enableMultiStep)}
               />
 
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Progress Bar Style
@@ -710,7 +710,7 @@ export default function FormSettings({
                 <select
                   value={progressBar}
                   onChange={(e) => setProgressBar(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option>Progress Bar</option>
@@ -728,9 +728,9 @@ export default function FormSettings({
               info="Customize pagination button labels for previous and next transitions"
             >
               <div className="grid grid-cols-2 gap-2">
-                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                   <label
-                    className="block text-[13px] font-medium text-[#0F172A]"
+                    className="block text-[13px] font-medium text-fg"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Previous Button
@@ -740,13 +740,13 @@ export default function FormSettings({
                     value={prevButtonText}
                     onChange={(e) => setPrevButtonText(e.target.value)}
                     placeholder="Back"
-                    className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                    className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
-                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                   <label
-                    className="block text-[13px] font-medium text-[#0F172A]"
+                    className="block text-[13px] font-medium text-fg"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Next Button
@@ -756,7 +756,7 @@ export default function FormSettings({
                     value={nextButtonText}
                     onChange={(e) => setNextButtonText(e.target.value)}
                     placeholder="Continue"
-                    className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                    className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
@@ -795,9 +795,9 @@ export default function FormSettings({
               info="Configure post-submission behavior and redirect targets"
             >
               {/* Submission Behavior */}
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Submission Behavior
@@ -805,7 +805,7 @@ export default function FormSettings({
                 <select
                   value={submissionBehavior}
                   onChange={(e) => setSubmissionBehavior(e.target.value)}
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] bg-white cursor-pointer shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt bg-surface cursor-pointer shadow-2xs"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option>Show Message</option>
@@ -814,9 +814,9 @@ export default function FormSettings({
               </div>
 
               {submissionBehavior === "Show Message" && (
-                <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+                <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                   <label
-                    className="block text-[13px] font-medium text-[#0F172A]"
+                    className="block text-[13px] font-medium text-fg"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     Message to show
@@ -825,7 +825,7 @@ export default function FormSettings({
                     value={successMessage}
                     onChange={(e) => setSuccessMessage(e.target.value)}
                     placeholder="Thank you! Your submission has been received."
-                    className="w-full px-3 py-2 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] resize-none h-20 shadow-2xs"
+                    className="w-full px-3 py-2 border border-line rounded-lg text-[13px] text-fg focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt resize-none h-20 shadow-2xs"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   />
                 </div>
@@ -833,9 +833,9 @@ export default function FormSettings({
 
               {/* Redirect URL (only when redirecting) */}
               {submissionBehavior === "Redirect to URL" && (
-              <div className="p-3.5 rounded-[10px] bg-white border border-[#E2E8F0] shadow-2xs space-y-1.5">
+              <div className="p-3.5 rounded-[10px] bg-surface border border-line shadow-2xs space-y-1.5">
                 <label
-                  className="block text-[13px] font-medium text-[#0F172A]"
+                  className="block text-[13px] font-medium text-fg"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   Redirect URL
@@ -845,7 +845,7 @@ export default function FormSettings({
                   value={redirectUrl}
                   onChange={(e) => setRedirectUrl(e.target.value)}
                   placeholder="https://example.com/thank-you"
-                  className="w-full h-9 px-3 border border-[#E2E8F0] rounded-lg text-[13px] text-[#0F172A] font-mono focus:outline-none focus:ring-1 focus:ring-[#2563EB] focus:border-[#2563EB] shadow-2xs"
+                  className="w-full h-9 px-3 border border-line rounded-lg text-[13px] text-fg font-mono focus:outline-none focus:ring-1 focus:ring-primary-600-alt focus:border-primary-600-alt shadow-2xs"
                   style={{ fontFamily: "monospace" }}
                 />
               </div>

@@ -138,15 +138,15 @@ function getInitials(name: string): string {
 function StatusBadge({ status }: { status: "live" | "draft" }) {
   if (status === "live") {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700" style={{ fontFamily: "Outfit, sans-serif" }}>
-        <span className="w-1.5 h-1.5 rounded-full bg-green-600" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-accent-green-100 text-accent-green-fg-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+        <span className="w-1.5 h-1.5 rounded-full bg-accent-green-600" />
         Live
       </span>
     );
   }
   return (
     <div className="inline-flex items-center gap-1">
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full bg-surface-muted-alt text-fg-tertiary-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
         Draft
       </span>
       <InfoTooltip text="Draft forms don't accept public submissions yet." />
@@ -166,30 +166,30 @@ function SubmissionDrawer({ submission, formName, onClose }: {
   return (
     <>
       <div
-        className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-40 bg-scrim/40 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[480px] bg-white shadow-2xl flex flex-col">
+      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[480px] bg-surface shadow-2xl flex flex-col">
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border flex-wrap">
-          <h2 className="text-base font-bold mr-1" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>
+          <h2 className="text-base font-bold mr-1" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>
             {submission.name}
           </h2>
           <SubStatusBadge status={submission.status} />
-          <span className="text-xs ml-1" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+          <span className="text-xs ml-1" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
             Submission #{submission.id} · {submission.date}
           </span>
-          <button onClick={onClose} className="ml-auto p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+          <button onClick={onClose} className="ml-auto p-1.5 rounded-lg hover:bg-surface-muted-alt transition-colors">
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
-        <div className="px-6 py-3 bg-gray-50 border-b border-border flex items-center gap-4 text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+        <div className="px-6 py-3 bg-surface-subtle border-b border-border flex items-center gap-4 text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
           <span className="flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />{formName}</span>
           <span>·</span>
           <span>{submission.date}</span>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {submission.metaLeadSource && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
+            <div className="bg-primary-50 border border-primary-200 rounded-xl p-4 space-y-3">
               {/* Header */}
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 bg-[#1877F2] rounded-md flex items-center justify-center flex-shrink-0">
@@ -197,7 +197,7 @@ function SubmissionDrawer({ submission, formName, onClose }: {
                     <path d="M12 6.073c0-3.315-2.686-6-6-6S0 2.758 0 6.073c0 2.995 2.194 5.477 5.063 5.927V7.77H3.54V6.073h1.523V4.734c0-1.503.896-2.334 2.267-2.334.656 0 1.343.117 1.343.117v1.476h-.756c-.745 0-.977.462-.977.937v1.143h1.664l-.266 1.697H6.94v4.23C9.806 11.55 12 9.068 12 6.073z" />
                   </svg>
                 </div>
-                <p className="text-xs font-semibold text-blue-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
+                <p className="text-xs font-semibold text-primary-fg-900" style={{ fontFamily: "DM Sans, sans-serif" }}>
                   Meta Lead Source
                 </p>
               </div>
@@ -212,11 +212,11 @@ function SubmissionDrawer({ submission, formName, onClose }: {
                   { label: "Submitted At", value: submission.metaLeadSource.submittedAt },
                   { label: "Meta Lead ID", value: submission.metaLeadSource.metaLeadId },
                 ].map(({ label, value }) => (
-                  <div key={label} className="bg-white rounded-lg p-2.5 border border-blue-100">
-                    <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "#93C5FD" }}>
+                  <div key={label} className="bg-surface rounded-lg p-2.5 border border-primary-100">
+                    <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "var(--primary-fg-300-alt)" }}>
                       {label}
                     </p>
-                    <p className="text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#1e40af" }}>
+                    <p className="text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--primary-fg-800-alt)" }}>
                       {value}
                     </p>
                   </div>
@@ -225,16 +225,16 @@ function SubmissionDrawer({ submission, formName, onClose }: {
             </div>
           )}
           {Object.entries(submission.fields).map(([label, value]) => (
-            <div key={label} className="bg-gray-50 rounded-xl p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+            <div key={label} className="bg-surface-subtle rounded-xl p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                 {label}
               </p>
               {typeof value === "string" && value.startsWith("data:image") ? (
-                <div className="border border-slate-200 rounded-lg p-2 bg-white flex items-center justify-center max-w-xs">
+                <div className="border border-line rounded-lg p-2 bg-surface flex items-center justify-center max-w-xs">
                   <img src={value} alt={label} className="max-h-20 object-contain" />
                 </div>
               ) : (
-                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>
+                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>
                   {value}
                 </p>
               )}
@@ -243,7 +243,7 @@ function SubmissionDrawer({ submission, formName, onClose }: {
         </div>
         <div className="px-6 py-4 border-t border-border">
           <button
-            className="w-full py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-black/90 transition-colors"
+            className="w-full py-2.5 rounded-lg bg-scrim text-fg-on-emphasis text-sm font-semibold hover:bg-scrim/90 transition-colors"
             style={{ fontFamily: "DM Sans, sans-serif" }}
             onClick={() => { toast.success("Opened contact profile"); onClose(); }}
           >
@@ -255,17 +255,17 @@ function SubmissionDrawer({ submission, formName, onClose }: {
   );
 }
 
-export const SELECT_STYLE = "px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer min-w-[140px]";
+export const SELECT_STYLE = "px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer min-w-[140px]";
 export const SELECT_INLINE = { fontFamily: "Outfit, sans-serif", color: "#64748B" };
 
 function SubStatusBadge({ status }: { status?: string }) {
   const map: Record<string, { bg: string; text: string; label: string }> = {
-    completed: { bg: "bg-green-100", text: "text-green-700", label: "Completed" },
-    sent: { bg: "bg-blue-100", text: "text-blue-700", label: "Sent" },
-    pending: { bg: "bg-amber-100", text: "text-amber-700", label: "Pending" },
-    failed: { bg: "bg-red-100", text: "text-red-700", label: "Failed" },
+    completed: { bg: "bg-accent-green-100", text: "text-accent-green-fg-700", label: "Completed" },
+    sent: { bg: "bg-primary-100", text: "text-primary-fg-700", label: "Sent" },
+    pending: { bg: "bg-warning-100", text: "text-warning-fg-700", label: "Pending" },
+    failed: { bg: "bg-danger-100", text: "text-danger-fg-700", label: "Failed" },
   };
-  const s = status && map[status] ? map[status] : { bg: "bg-gray-100", text: "text-gray-600", label: "—" };
+  const s = status && map[status] ? map[status] : { bg: "bg-surface-muted-alt", text: "text-fg-tertiary-alt", label: "—" };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${s.bg} ${s.text}`} style={{ fontFamily: "Outfit, sans-serif" }}>
       {s.label}
@@ -433,7 +433,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
                   {sub.name}
                 </span>
                 {!sub.clientId && (
-                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-none bg-amber-50 border border-amber-200 text-[10px] font-medium text-amber-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-none bg-warning-50 border border-warning-200 text-[10px] font-medium text-warning-fg-700" style={{ fontFamily: "Outfit, sans-serif" }}>
                     No client
                   </span>
                 )}
@@ -455,7 +455,7 @@ function SubmissionsTab({ submissions, forms, onViewSubmission, mainTab, setMain
             header: "Form",
             align: "left",
             render: (sub) => (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-slate-100 text-[11px] font-medium text-slate-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-none bg-surface-muted text-[11px] font-medium text-fg-secondary" style={{ fontFamily: "Outfit, sans-serif" }}>
                 {formName(sub.formId)}
               </span>
             ),
@@ -529,31 +529,31 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />
+      <div className="fixed inset-0 z-40 bg-scrim/40" onClick={onClose} />
       {/* Drawer */}
-      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[680px] bg-white shadow-2xl flex flex-col">
+      <div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-[680px] bg-surface shadow-2xl flex flex-col">
         {/* Top bar */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border flex-wrap">
-          <h2 className="text-base font-bold mr-1" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{form.name}</h2>
+          <h2 className="text-base font-bold mr-1" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{form.name}</h2>
           <StatusBadge status={form.status} />
-          <span className="text-xs ml-1" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>Last edited {formatFormDate(form.lastUpdated || form.createdAt)}</span>
+          <span className="text-xs ml-1" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>Last edited {formatFormDate(form.lastUpdated || form.createdAt)}</span>
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => onEdit(form)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-black text-white hover:bg-black/90 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-scrim text-fg-on-emphasis hover:bg-scrim/90 transition-colors"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
               <Edit2 className="w-3 h-3" />Edit
             </button>
             <button
               onClick={() => { onShareClick(form); onClose(); }}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-gray-50 transition-colors"
-              style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-surface-subtle transition-colors"
+              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
             >
               <Share2 className="w-3 h-3" />Share
             </button>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-surface-muted-alt transition-colors">
             <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
@@ -579,16 +579,16 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
             <div className="px-6 py-5 space-y-5">
               {/* Block 1 — Description */}
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>DESCRIPTION</p>
-                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>{form.description}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>DESCRIPTION</p>
+                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>{form.description}</p>
               </div>
 
               <div className="h-px bg-border" />
 
               {/* Block 2 — Form Fields */}
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>FORM FIELDS</p>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 rounded-lg text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>FORM FIELDS</p>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface-muted-alt rounded-lg text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>
                   <FileText className="w-3.5 h-3.5" />
                   {form.fields.length}
                 </div>
@@ -598,12 +598,12 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
 
               {/* Block 3 — Created By */}
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>CREATED BY</p>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>CREATED BY</p>
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                  <div className="w-7 h-7 rounded-full bg-surface-strong-alt flex items-center justify-center text-xs font-bold shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                     {getInitials(form.createdBy)}
                   </div>
-                  <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>{form.createdBy}</span>
+                  <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>{form.createdBy}</span>
                 </div>
               </div>
 
@@ -611,8 +611,8 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
 
               {/* Block 4 — Created On */}
               <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>CREATED ON</p>
-                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>{form.createdAt}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>CREATED ON</p>
+                <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>{form.createdAt}</p>
               </div>
 
               {form.status === "live" && (
@@ -620,17 +620,17 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                   <div className="h-px bg-border" />
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                      style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                       LIVE LINK
                     </p>
-                    <div className="flex items-center gap-3 px-3 py-2.5 bg-white border border-border rounded-lg">
+                    <div className="flex items-center gap-3 px-3 py-2.5 bg-surface border border-border rounded-lg">
                       <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                      <span className="text-xs font-mono truncate flex-1" style={{ color: "#64748B" }}>
+                      <span className="text-xs font-mono truncate flex-1" style={{ color: "var(--fg-muted-alt2)" }}>
                         {formUrl}
                       </span>
                       <button
                         onClick={() => { navigator.clipboard.writeText(formUrl); toast.success("Link copied to clipboard"); }}
-                        className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary hover:bg-blue-50 rounded-lg border border-border shrink-0 transition-colors"
+                        className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-50 rounded-lg border border-border shrink-0 transition-colors"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
                         <Copy className="w-3 h-3" /> Copy link
@@ -642,18 +642,18 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
 
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                      style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                       EMBED CODE
                     </p>
-                    <div className="bg-gray-50 border border-border rounded-lg p-3 space-y-3">
+                    <div className="bg-surface-subtle border border-border rounded-lg p-3 space-y-3">
                       <code className="text-xs break-all leading-relaxed font-mono block"
-                        style={{ color: "#64748B" }}>
+                        style={{ color: "var(--fg-muted-alt2)" }}>
                         {embedCode}
                       </code>
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
                           onClick={() => { navigator.clipboard.writeText(embedCode); toast.success("Embed code copied"); }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-black text-white rounded-lg hover:bg-black/90 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-scrim text-fg-on-emphasis rounded-lg hover:bg-scrim/90 transition-colors"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           <Copy className="w-3 h-3" /> Copy embed code
@@ -661,7 +661,7 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                         <button
                           disabled
                           title="Coming soon"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-400 bg-gray-50 rounded-lg border border-gray-200 cursor-not-allowed"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-fg-subtle-alt bg-surface-subtle rounded-lg border border-line-alt cursor-not-allowed"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Mail className="w-3.5 h-3.5" /> Email to developer (Coming soon)
@@ -677,16 +677,16 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                   <div className="h-px bg-border" />
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-wide"
-                      style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                      style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                       STATUS
                     </p>
-                    <div className="flex items-center justify-between px-3 py-2.5 bg-amber-50 border border-amber-200 rounded-lg">
-                      <span className="text-xs text-amber-700" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <div className="flex items-center justify-between px-3 py-2.5 bg-warning-50 border border-warning-200 rounded-lg">
+                      <span className="text-xs text-warning-fg-700" style={{ fontFamily: "Outfit, sans-serif" }}>
                         This form is a draft — publish it to get a live link.
                       </span>
                       <button
                         onClick={() => toast.success("Form published!")}
-                        className="px-3 py-1.5 bg-black text-white text-xs font-semibold rounded-lg hover:bg-black/90 transition-colors shrink-0 ml-3"
+                        className="px-3 py-1.5 bg-scrim text-fg-on-emphasis text-xs font-semibold rounded-lg hover:bg-scrim/90 transition-colors shrink-0 ml-3"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         Publish form
@@ -699,15 +699,15 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
           ) : (
             /* Preview tab */
             <div className="px-6 py-5 space-y-5">
-              <h3 className="text-base font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{form.name}</h3>
+              <h3 className="text-base font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{form.name}</h3>
               <div className="space-y-4">
                 {form.fields.map((field, idx) => {
                   const key = `drawer-${field.label}`;
                   const val = previewVals[key] || "";
                   return (
                     <div key={idx} className="space-y-1">
-                      <label className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>
-                        {field.label}{field.required && <span className="ml-1 text-red-400">*</span>}
+                      <label className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>
+                        {field.label}{field.required && <span className="ml-1 text-danger-fg-400">*</span>}
                       </label>
                       {field.type === "textarea" ? (
                         <textarea
@@ -715,7 +715,7 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                           onChange={e => setPreviewVals(prev => ({ ...prev, [key]: e.target.value }))}
                           placeholder={field.placeholder}
                           rows={3}
-                          className="w-full px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+                          className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         />
                       ) : field.type === "select" ? (
@@ -733,7 +733,7 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                           value={val}
                           onChange={e => setPreviewVals(prev => ({ ...prev, [key]: e.target.value }))}
                           placeholder={field.placeholder}
-                          className="w-full px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                          className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         />
                       )}
@@ -742,9 +742,9 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                 })}
               </div>
               {submitted ? (
-                <div className="w-full py-4 rounded-xl bg-green-50 border border-green-200 text-center">
-                  <p className="text-sm font-semibold text-green-700" style={{ fontFamily: "DM Sans, sans-serif" }}>✓ Submitted!</p>
-                  <p className="text-xs text-green-600 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="w-full py-4 rounded-xl bg-accent-green-50 border border-accent-green-200 text-center">
+                  <p className="text-sm font-semibold text-accent-green-fg-700" style={{ fontFamily: "DM Sans, sans-serif" }}>✓ Submitted!</p>
+                  <p className="text-xs text-accent-green-fg-600 mt-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                     {form.autoCreateClient ? "Client record created/updated." : "Submission recorded."}
                   </p>
                 </div>
@@ -762,7 +762,7 @@ function FormDetailDrawer({ form, onClose, onEdit, onShareClick, onSubmit }: { f
                     setSubmitted(true);
                     setTimeout(() => { setSubmitted(false); setPreviewVals({}); }, 3000);
                   }}
-                  className="w-full py-2.5 rounded-lg bg-black text-white text-sm font-semibold hover:bg-black/90 transition-colors"
+                  className="w-full py-2.5 rounded-lg bg-scrim text-fg-on-emphasis text-sm font-semibold hover:bg-scrim/90 transition-colors"
                   style={{ fontFamily: "DM Sans, sans-serif" }}
                 >
                   {form.autoCreateClient ? "Submit & Create Client" : "Submit Form"}
@@ -1413,7 +1413,7 @@ export default function WebForms() {
   const isPreviewStepValid = () => true;
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header */}
         <PageHeader
@@ -1427,25 +1427,25 @@ export default function WebForms() {
 
         {/* Stats Cards — thin capsule style */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>SUBMISSIONS 7D</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{stats.submissions7d}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>vs prior: {stats.submissionsPrior7d}</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>SUBMISSIONS 7D</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.submissions7d}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>vs prior: {stats.submissionsPrior7d}</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>ACTIVE FORMS</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{stats.activeForms.total}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{stats.activeForms.live} live</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>ACTIVE FORMS</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.activeForms.total}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.activeForms.live} live</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>TOP PERFORMER</span>
-            <span className="text-xs font-bold flex-1 text-center truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{stats.topPerformer.name}</span>
-            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{stats.topPerformer.total} subs</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>TOP PERFORMER</span>
+            <span className="text-xs font-bold flex-1 text-center truncate" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.topPerformer.name}</span>
+            <span className="text-[10px] shrink-0 whitespace-nowrap" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.topPerformer.total} subs</span>
           </div>
-          <div className="bg-white border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>USAGE</span>
-            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{stats.submissionUsage.current}<span className="text-xs font-normal text-muted-foreground">/{stats.submissionUsage.limit}</span></span>
-            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>{stats.submissionUsage.status}</span>
+          <div className="bg-surface border border-border shadow-xs rounded-xl px-3 py-1.5 flex items-center gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wide shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>USAGE</span>
+            <span className="text-base font-bold flex-1 text-center" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{stats.submissionUsage.current}<span className="text-xs font-normal text-muted-foreground">/{stats.submissionUsage.limit}</span></span>
+            <span className="text-[10px] shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>{stats.submissionUsage.status}</span>
           </div>
         </div>
 
@@ -1495,7 +1495,7 @@ export default function WebForms() {
                           key={sub}
                           onClick={() => setFormsSubTab(sub)}
                           className={`px-3 py-1 text-xs font-medium transition-colors ${
-                            formsSubTab === sub ? "bg-black text-white" : "bg-white text-[#64748B] hover:bg-gray-50"
+                            formsSubTab === sub ? "bg-scrim text-fg-on-emphasis" : "bg-surface text-fg-muted-alt2 hover:bg-surface-subtle"
                           }`}
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
@@ -1521,7 +1521,7 @@ export default function WebForms() {
                       render: (form) => (
                         <button
                           type="button"
-                          className="text-xs font-semibold cursor-pointer hover:underline text-[#020817] text-left"
+                          className="text-xs font-semibold cursor-pointer hover:underline text-fg-max-alt text-left"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                           onClick={() => handleEdit(form)}
                         >
@@ -1540,7 +1540,7 @@ export default function WebForms() {
                       header: "Submissions",
                       align: "center",
                       render: (form) => (
-                        <span className="text-xs font-semibold text-slate-800" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs font-semibold text-fg-soft" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {form.submissions}
                         </span>
                       ),
@@ -1551,10 +1551,10 @@ export default function WebForms() {
                       align: "center",
                       render: (form) => (
                         <div className="flex items-center justify-center gap-1.5">
-                          <div className="w-5 h-5 rounded-full bg-gray-200 text-[10px] flex items-center justify-center font-medium shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                          <div className="w-5 h-5 rounded-full bg-surface-strong-alt text-[10px] flex items-center justify-center font-medium shrink-0" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                             {getInitials(form.createdBy)}
                           </div>
-                          <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>{form.createdBy}</span>
+                          <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>{form.createdBy}</span>
                         </div>
                       ),
                     },
@@ -1563,7 +1563,7 @@ export default function WebForms() {
                       header: "Last Updated",
                       align: "center",
                       render: (form) => (
-                        <span className="text-xs text-slate-500" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <span className="text-xs text-fg-muted" style={{ fontFamily: "Outfit, sans-serif" }}>
                           {formatFormDate(form.lastUpdated || form.createdAt)}
                         </span>
                       ),
@@ -1576,7 +1576,7 @@ export default function WebForms() {
                         <label className="inline-flex items-center cursor-pointer" onClick={(e) => e.stopPropagation()}>
                           <div className="relative">
                             <input type="checkbox" checked={form.enabled} onChange={() => handleToggle(form.id)} className="sr-only peer" />
-                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary" />
+                            <div className="w-8 h-4 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary" />
                           </div>
                         </label>
                       ),
@@ -1596,7 +1596,7 @@ export default function WebForms() {
                     },
                     {
                       label: "Test",
-                      icon: <FlaskConical className="w-3.5 h-3.5 text-blue-600" />,
+                      icon: <FlaskConical className="w-3.5 h-3.5 text-primary-fg-600" />,
                       onClick: (form) => navigate(`/web-forms/test/${form.id}`),
                     },
                     {
@@ -1633,12 +1633,12 @@ export default function WebForms() {
                         <button
                           onClick={() => { setActiveFlow(null); setEditingFlowName(false); setAddOpen(false); }}
                           className="flex items-center gap-1.5 text-sm shrink-0 hover:text-foreground transition-colors"
-                          style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                          style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                         >
                           <ArrowLeft className="w-4 h-4" />
                           Back to Form Flows
                         </button>
-                        <span style={{ color: "#94A3B8" }}>·</span>
+                        <span style={{ color: "var(--fg-subtle-alt4)" }}>·</span>
                         {editingFlowName ? (
                           <div className="flex items-center gap-2 min-w-0">
                             <div className="flex-1 min-w-0">
@@ -1652,24 +1652,24 @@ export default function WebForms() {
                                   if (e.key === "Escape") { setEditingFlowName(false); setFlowNameError(false); }
                                 }}
                                 className="px-2 py-1 border border-border rounded-lg text-base font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 w-full"
-                                style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+                                style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
                               />
-                              {flowNameError && <p className="text-xs text-red-500 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>Flow name can't be empty</p>}
+                              {flowNameError && <p className="text-xs text-danger-fg-500 mt-1" style={{ fontFamily: "Outfit, sans-serif" }}>Flow name can't be empty</p>}
                             </div>
                           </div>
                         ) : (
                           <button
                             onClick={() => { setEditingFlowName(true); setFlowNameDraft(activeFlow.name); setFlowNameError(false); }}
-                            className="flex items-center gap-2 group hover:text-[#020817] transition-colors"
+                            className="flex items-center gap-2 group hover:text-fg-max-alt transition-colors"
                           >
-                            <h2 className="text-lg font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>{activeFlow.name}</h2>
-                            <Pencil className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: "#64748B" }} />
+                            <h2 className="text-lg font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>{activeFlow.name}</h2>
+                            <Pencil className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: "var(--fg-muted-alt2)" }} />
                           </button>
                         )}
                       </div>
                       <button
                         onClick={() => { setPreviewOpen(true); setPreviewStep(0); setPreviewValues({}); }}
-                        className="shrink-0 flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-black text-white hover:bg-black/90 transition-colors"
+                        className="shrink-0 flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-scrim text-fg-on-emphasis hover:bg-scrim/90 transition-colors"
                         style={{ fontFamily: "DM Sans, sans-serif" }}
                       >
                         <Eye className="w-4 h-4" />
@@ -1679,9 +1679,9 @@ export default function WebForms() {
 
                     {/* Welcome Step - always first, editable */}
                     {activeFlow.showWelcomeStep === false ? (
-                      <div className="bg-gray-50 rounded-xl border border-dashed border-border p-4 flex items-center justify-between">
+                      <div className="bg-surface-subtle rounded-xl border border-dashed border-border p-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-400">W</div>
+                          <div className="w-6 h-6 rounded-full bg-surface-strong-alt flex items-center justify-center text-xs font-bold text-fg-subtle-alt">W</div>
                           <span className="text-sm text-muted-foreground" style={{ fontFamily: "DM Sans, sans-serif" }}>Welcome Message</span>
                           <span className="text-xs text-muted-foreground italic">(removed)</span>
                         </div>
@@ -1692,17 +1692,17 @@ export default function WebForms() {
                             setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                           }}
                           className="text-xs font-medium hover:underline"
-                          style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                          style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                         >
                           Restore
                         </button>
                       </div>
                     ) : (
-                      <div className="bg-white rounded-xl border border-border shadow-sm p-5 space-y-3">
+                      <div className="bg-surface rounded-xl border border-border shadow-sm p-5 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold text-green-700">W</div>
-                            <span className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>Welcome Message</span>
+                            <div className="w-6 h-6 rounded-full bg-accent-green-100 flex items-center justify-center text-xs font-bold text-accent-green-fg-700">W</div>
+                            <span className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>Welcome Message</span>
                             <span className="text-xs text-muted-foreground">(always first)</span>
                           </div>
                           <div className="flex items-center gap-3">
@@ -1721,7 +1721,7 @@ export default function WebForms() {
                                 setPreviewOpen(true);
                               }}
                               className="text-xs font-medium hover:underline"
-                              style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                             >
                               View
                             </button>
@@ -1732,7 +1732,7 @@ export default function WebForms() {
                                 setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                               }}
                               className="text-xs font-medium hover:underline"
-                              style={{ fontFamily: "Outfit, sans-serif", color: "#EF4444" }}
+                              style={{ fontFamily: "Outfit, sans-serif", color: "var(--danger-fg-500-alt)" }}
                             >
                               Remove
                             </button>
@@ -1762,14 +1762,14 @@ export default function WebForms() {
                     )}
 
                     {/* Order of Forms */}
-                    <div className="bg-white rounded-xl border border-border shadow-sm p-5 space-y-4">
+                    <div className="bg-surface rounded-xl border border-border shadow-sm p-5 space-y-4">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>Order of Forms</h3>
-                        <span className="px-2 py-0.5 rounded-full bg-gray-100 text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>{activeFlow.steps.length}</span>
+                        <h3 className="text-sm font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>Order of Forms</h3>
+                        <span className="px-2 py-0.5 rounded-full bg-surface-muted-alt text-xs font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>{activeFlow.steps.length}</span>
                       </div>
 
                       {activeFlow.steps.length === 0 ? (
-                        <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>This flow has no forms yet.</p>
+                        <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>This flow has no forms yet.</p>
                       ) : (
                         <div className="space-y-0">
                           {activeFlow.steps.map((step, idx) => {
@@ -1778,30 +1778,30 @@ export default function WebForms() {
                               <div key={`${step.formId}-${idx}`} className="flex gap-3">
                                 {/* Left connector line */}
                                 <div className="flex flex-col items-center w-6 shrink-0">
-                                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold shrink-0 mt-3" style={{ fontFamily: "DM Sans, sans-serif", color: "#64748B" }}>
+                                  <div className="w-6 h-6 rounded-full bg-surface-muted-alt flex items-center justify-center text-xs font-bold shrink-0 mt-3" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-muted-alt2)" }}>
                                     {idx + 1}
                                   </div>
                                   {idx < activeFlow.steps.length - 1 && (
-                                    <div className="w-px flex-1 bg-gray-200 mt-1 mb-1" />
+                                    <div className="w-px flex-1 bg-surface-strong-alt mt-1 mb-1" />
                                   )}
                                 </div>
                                 {/* Step card */}
                                 <div
-                                  className="flex-1 flex items-center justify-between gap-3 py-3 px-4 mb-2 bg-gray-50 rounded-xl border border-border"
+                                  className="flex-1 flex items-center justify-between gap-3 py-3 px-4 mb-2 bg-surface-subtle rounded-xl border border-border"
                                   draggable
                                   onDragStart={() => handleStepDragStart(idx)}
                                   onDragOver={e => handleStepDragOver(e, idx)}
                                   onDrop={() => handleStepDrop(idx)}
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <GripVertical className="w-4 h-4 shrink-0 cursor-grab" style={{ color: "#94A3B8" }} />
+                                    <GripVertical className="w-4 h-4 shrink-0 cursor-grab" style={{ color: "var(--fg-subtle-alt4)" }} />
                                     <div>
-                                      <p className="text-xs font-medium mb-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                                      <p className="text-xs font-medium mb-0.5" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                                         {ordinalSuffix(idx + 1)} form
                                       </p>
                                       <p
                                         className="text-sm font-semibold cursor-pointer hover:underline"
-                                        style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+                                        style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
                                         onClick={() => stepForm && setDrawerForm(stepForm)}
                                       >
                                         {stepForm?.name ?? `Form #${step.formId}`}
@@ -1819,15 +1819,15 @@ export default function WebForms() {
                                           setActiveFlow(updated);
                                           setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                                         }}
-                                        className="rounded border-gray-300"
+                                        className="rounded border-line-strong-alt"
                                       />
-                                      <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Required</span>
+                                      <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Required</span>
                                     </label>
                                     {stepForm && (
                                       <button
                                         onClick={() => setDrawerForm(stepForm)}
                                         className="text-xs font-medium hover:underline"
-                                        style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                                        style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                                       >
                                         View
                                       </button>
@@ -1840,7 +1840,7 @@ export default function WebForms() {
                                         setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                                       }}
                                       className="text-xs font-medium hover:underline"
-                                      style={{ fontFamily: "Outfit, sans-serif", color: "#EF4444" }}
+                                      style={{ fontFamily: "Outfit, sans-serif", color: "var(--danger-fg-500-alt)" }}
                                     >
                                       Remove
                                     </button>
@@ -1857,16 +1857,16 @@ export default function WebForms() {
                         <button
                           onClick={() => { setAddOpen(true); setAddMode("existing"); setAddFormId(null); setAddNewTitle(""); setAddRequired(true); }}
                           className="flex items-center gap-2 text-sm font-medium hover:text-foreground transition-colors"
-                          style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                          style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                         >
                           <Plus className="w-4 h-4" />
                           Add a Form to this Form Flow
                         </button>
                       ) : (
-                        <div className="border border-border rounded-xl p-4 space-y-3 bg-gray-50">
+                        <div className="border border-border rounded-xl p-4 space-y-3 bg-surface-subtle">
                           {addMode === "existing" ? (
                             <>
-                              <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Select an existing form</p>
+                              <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Select an existing form</p>
                               <select
                                 value={addFormId ?? ""}
                                 onChange={e => setAddFormId(e.target.value ? Number(e.target.value) : null)}
@@ -1879,51 +1879,51 @@ export default function WebForms() {
                                 ))}
                               </select>
                               <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" checked={addRequired} onChange={e => setAddRequired(e.target.checked)} className="rounded border-gray-300" />
-                                <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>Set form as required</span>
+                                <input type="checkbox" checked={addRequired} onChange={e => setAddRequired(e.target.checked)} className="rounded border-line-strong-alt" />
+                                <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>Set form as required</span>
                               </label>
                               <div className="flex items-center gap-3">
                                 <button
                                   disabled={addFormId === null || addConfirmOpen}
                                   onClick={handleAddFormClick}
-                                  className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-black/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                  className="px-4 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                   style={{ fontFamily: "DM Sans, sans-serif" }}
                                 >
                                   Add
                                 </button>
-                                <button onClick={() => setAddOpen(false)} className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Cancel</button>
+                                <button onClick={() => setAddOpen(false)} className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Cancel</button>
                               </div>
-                              <button onClick={() => setAddMode("new")} className="text-xs underline" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                              <button onClick={() => setAddMode("new")} className="text-xs underline" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                                 Or create a new form
                               </button>
                             </>
                           ) : (
                             <>
-                              <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Create a new form</p>
+                              <p className="text-xs font-semibold uppercase tracking-wide" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Create a new form</p>
                               <input
                                 type="text"
                                 placeholder="New form title"
                                 value={addNewTitle}
                                 onChange={e => setAddNewTitle(e.target.value)}
-                                className="w-full px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 style={{ fontFamily: "Outfit, sans-serif" }}
                               />
                               <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" checked={addRequired} onChange={e => setAddRequired(e.target.checked)} className="rounded border-gray-300" />
-                                <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>Set form as required</span>
+                                <input type="checkbox" checked={addRequired} onChange={e => setAddRequired(e.target.checked)} className="rounded border-line-strong-alt" />
+                                <span className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>Set form as required</span>
                               </label>
                               <div className="flex items-center gap-3">
                                 <button
                                   disabled={!addNewTitle.trim() || addConfirmOpen}
                                   onClick={handleAddFormClick}
-                                  className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-black/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                  className="px-4 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                   style={{ fontFamily: "DM Sans, sans-serif" }}
                                 >
                                   Add
                                 </button>
-                                <button onClick={() => setAddOpen(false)} className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Cancel</button>
+                                <button onClick={() => setAddOpen(false)} className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Cancel</button>
                               </div>
-                              <button onClick={() => setAddMode("existing")} className="text-xs underline" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                              <button onClick={() => setAddMode("existing")} className="text-xs underline" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                                 Or use an existing form
                               </button>
                             </>
@@ -1934,9 +1934,9 @@ export default function WebForms() {
 
                     {/* Thank You Step - always last, editable */}
                     {activeFlow.showThankYouStep === false ? (
-                      <div className="bg-gray-50 rounded-xl border border-dashed border-border p-4 flex items-center justify-between">
+                      <div className="bg-surface-subtle rounded-xl border border-dashed border-border p-4 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-400">T</div>
+                          <div className="w-6 h-6 rounded-full bg-surface-strong-alt flex items-center justify-center text-xs font-bold text-fg-subtle-alt">T</div>
                           <span className="text-sm text-muted-foreground" style={{ fontFamily: "DM Sans, sans-serif" }}>Thank You Message</span>
                           <span className="text-xs text-muted-foreground italic">(removed)</span>
                         </div>
@@ -1947,17 +1947,17 @@ export default function WebForms() {
                             setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                           }}
                           className="text-xs font-medium hover:underline"
-                          style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                          style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                         >
                           Restore
                         </button>
                       </div>
                     ) : (
-                      <div className="bg-white rounded-xl border border-border shadow-sm p-5 space-y-3">
+                      <div className="bg-surface rounded-xl border border-border shadow-sm p-5 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-700">T</div>
-                            <span className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>Thank You Message</span>
+                            <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center text-xs font-bold text-primary-fg-700">T</div>
+                            <span className="text-sm font-semibold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>Thank You Message</span>
                             <span className="text-xs text-muted-foreground">(always last)</span>
                           </div>
                           <div className="flex items-center gap-3">
@@ -1977,7 +1977,7 @@ export default function WebForms() {
                                 setPreviewOpen(true);
                               }}
                               className="text-xs font-medium hover:underline"
-                              style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                             >
                               View
                             </button>
@@ -1988,7 +1988,7 @@ export default function WebForms() {
                                 setFlows(flows.map(fl => fl.id === activeFlow.id ? updated : fl));
                               }}
                               className="text-xs font-medium hover:underline"
-                              style={{ fontFamily: "Outfit, sans-serif", color: "#EF4444" }}
+                              style={{ fontFamily: "Outfit, sans-serif", color: "var(--danger-fg-500-alt)" }}
                             >
                               Remove
                             </button>
@@ -2019,17 +2019,17 @@ export default function WebForms() {
 
                     {/* Add confirmation modal */}
                     {addConfirmOpen && (
-                      <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-                        <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl space-y-4">
-                          <h3 className="text-base font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>Add New Form to Form Flow</h3>
-                          <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                      <div className="fixed inset-0 z-50 bg-scrim/40 flex items-center justify-center">
+                        <div className="bg-surface rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl space-y-4">
+                          <h3 className="text-base font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>Add New Form to Form Flow</h3>
+                          <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                             Clients who have already started or completed this flow won't automatically be prompted for the new form. You can send a completion request separately after adding.
                           </p>
                           <div className="flex gap-3 justify-end">
-                            <button onClick={() => setAddConfirmOpen(false)} className="px-4 py-2 border border-border rounded-lg text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>Cancel</button>
+                            <button onClick={() => setAddConfirmOpen(false)} className="px-4 py-2 border border-border rounded-lg text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>Cancel</button>
                             <button
                               onClick={() => { setAddConfirmOpen(false); doAddFormToFlow(); }}
-                              className="px-4 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-black/90 transition-colors"
+                              className="px-4 py-2 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 transition-colors"
                               style={{ fontFamily: "DM Sans, sans-serif" }}
                             >
                               Add Form to Form Flow
@@ -2046,14 +2046,14 @@ export default function WebForms() {
                     <div className="bg-card rounded-t-xl p-2.5 px-3 border border-border shadow-xs">
                       <div className="flex items-center justify-between gap-3 flex-wrap">
                         {/* Main Tab Switcher in search bar */}
-                        <div className="inline-flex bg-gray-100 p-0.5 rounded-lg border border-border shrink-0">
+                        <div className="inline-flex bg-surface-muted-alt p-0.5 rounded-lg border border-border shrink-0">
                           {(["submissions", "forms"] as const).map(tab => (
                             <button
                               key={tab}
                               onClick={() => setMainTab(tab)}
                               className={`px-3 py-1 text-xs font-semibold rounded-md transition-all capitalize ${
                                 mainTab === tab
-                                  ? "bg-[#1E293B] text-white shadow-xs"
+                                  ? "bg-emphasis-soft-alt3 text-fg-on-emphasis shadow-xs"
                                   : "text-muted-foreground hover:text-foreground"
                               }`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
@@ -2070,7 +2070,7 @@ export default function WebForms() {
                               key={sub}
                               onClick={() => setFormsSubTab(sub)}
                               className={`px-3 py-1.5 text-xs font-medium transition-colors ${
-                                formsSubTab === sub ? "bg-black text-white" : "bg-white text-[#64748B] hover:bg-gray-50"
+                                formsSubTab === sub ? "bg-scrim text-fg-on-emphasis" : "bg-surface text-fg-muted-alt2 hover:bg-surface-subtle"
                               }`}
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
@@ -2086,14 +2086,14 @@ export default function WebForms() {
                             placeholder="Search form flows…"
                             value={flowSearch}
                             onChange={e => setFlowSearch(e.target.value)}
-                            className="w-full h-[36px] bg-input-background border border-input rounded-lg pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full h-[36px] bg-input-background border border-input rounded-lg pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary-500"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           />
                         </div>
 
                         <button
                           onClick={() => setIsCreateFlowDrawerOpen(true)}
-                          className="flex items-center gap-1.5 bg-[#1E293B] hover:bg-black text-white rounded-lg px-3.5 h-[36px] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                          className="flex items-center gap-1.5 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-lg px-3.5 h-[36px] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Plus className="w-4 h-4" />
@@ -2104,16 +2104,16 @@ export default function WebForms() {
 
                     {/* Flows table or empty state */}
                     {flows.filter(fl => fl.name.toLowerCase().includes(flowSearch.toLowerCase())).length === 0 ? (
-                      <div className="bg-white rounded-xl border border-border shadow-sm p-12 text-center space-y-4">
-                        <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
+                      <div className="bg-surface rounded-xl border border-border shadow-sm p-12 text-center space-y-4">
+                        <div className="w-12 h-12 bg-surface-muted-alt rounded-full flex items-center justify-center mx-auto">
                           <FileText className="w-6 h-6 text-muted-foreground" />
                         </div>
-                        <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                        <p className="text-sm" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                           No form flows yet — create one to guide new contacts through a sequence of forms automatically
                         </p>
                         <button
                           onClick={() => setIsCreateFlowDrawerOpen(true)}
-                          className="inline-flex items-center gap-2 bg-black text-white rounded-lg px-4 py-2 text-sm font-semibold hover:bg-black/90 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-2 bg-scrim text-fg-on-emphasis rounded-lg px-4 py-2 text-sm font-semibold hover:bg-scrim/90 transition-colors cursor-pointer"
                           style={{ fontFamily: "DM Sans, sans-serif" }}
                         >
                           <Plus className="w-4 h-4" />
@@ -2134,7 +2134,7 @@ export default function WebForms() {
                                 setDrawerFlow(flow);
                               }}
                               className="text-xs font-medium hover:underline text-left cursor-pointer"
-                              style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}
+                              style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}
                             >
                               {flow.name}
                             </button>
@@ -2146,10 +2146,10 @@ export default function WebForms() {
                           align: "center",
                           render: () => (
                             <span
-                              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-green-100 text-green-700"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-accent-green-100 text-accent-green-fg-700"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             >
-                              <span className="w-1 h-1 rounded-full bg-green-600" />
+                              <span className="w-1 h-1 rounded-full bg-accent-green-600" />
                               Active
                             </span>
                           ),
@@ -2159,7 +2159,7 @@ export default function WebForms() {
                           header: "Submissions",
                           align: "center",
                           render: (flow) => (
-                            <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>
+                            <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>
                               {flow.steps.reduce((sum, step) => {
                                 const f = forms.find((frm) => frm.id === step.formId);
                                 return sum + (f?.submissions ?? 0);
@@ -2174,12 +2174,12 @@ export default function WebForms() {
                           render: (flow) => (
                             <div className="flex items-center gap-1.5">
                               <div
-                                className="w-5 h-5 rounded-full bg-gray-200 text-[10px] flex items-center justify-center font-medium shrink-0"
-                                style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                                className="w-5 h-5 rounded-full bg-surface-strong-alt text-[10px] flex items-center justify-center font-medium shrink-0"
+                                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
                               >
                                 {getInitials(flow.senderName)}
                               </div>
-                              <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                              <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                                 {flow.senderName}
                               </span>
                             </div>
@@ -2190,7 +2190,7 @@ export default function WebForms() {
                           header: "Last Updated",
                           align: "center",
                           render: (flow) => (
-                            <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                            <span className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                               {flow.createdAt}
                             </span>
                           ),
@@ -2214,7 +2214,7 @@ export default function WebForms() {
                                   }}
                                   className="sr-only peer"
                                 />
-                                <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary" />
+                                <div className="w-8 h-4 bg-surface-strong-alt peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-surface after:border-line-strong-alt after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary" />
                               </div>
                             </label>
                           ),
@@ -2243,7 +2243,7 @@ export default function WebForms() {
                         },
                         {
                           label: "Delete",
-                          icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+                          icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
                           isDanger: true,
                           onClick: (flow) => {
                             setFlows(flows.filter((fl) => fl.id !== flow.id));
@@ -2355,19 +2355,19 @@ export default function WebForms() {
 
       {/* Preview overlay */}
       {previewOpen && activeFlow && (
-        <div className="fixed inset-0 z-50 bg-white flex flex-col">
+        <div className="fixed inset-0 z-50 bg-surface flex flex-col">
           {/* Top bar */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-border">
             <button
               disabled={previewStep === 0}
               onClick={() => setPreviewStep(s => Math.max(0, s - 1))}
               className="flex items-center gap-1.5 text-sm disabled:opacity-40 hover:text-foreground transition-colors"
-              style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+              style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
             >
               <ArrowLeft className="w-4 h-4" />
               Back
             </button>
-            <p className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+            <p className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
               {isWelcomeScreen ? "Welcome" : isThankYouStep ? "Thank You" : currentScreen?.type === "form" ? `Step ${previewStep + 1 - (activeFlow?.showWelcomeStep !== false ? 1 : 0)} of ${previewForms.length}` : ""}
             </p>
             <div className="flex items-center gap-2">
@@ -2381,7 +2381,7 @@ export default function WebForms() {
                     setPreviewStep(s => s + 1);
                   }
                 }}
-                className="px-4 py-1.5 bg-black text-white rounded-lg text-sm font-semibold hover:bg-black/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="px-4 py-1.5 bg-scrim text-fg-on-emphasis rounded-lg text-sm font-semibold hover:bg-scrim/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 style={{ fontFamily: "DM Sans, sans-serif" }}
               >
                 {previewStep >= previewScreens.length - 1 ? "Close Preview" : "Next"}
@@ -2392,7 +2392,7 @@ export default function WebForms() {
                   setActiveFlow(null);
                 }}
                 className="flex items-center gap-1.5 text-sm hover:text-foreground transition-colors cursor-pointer"
-                style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}
+                style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}
               >
                 Close Preview
                 <X className="w-4 h-4" />
@@ -2405,8 +2405,8 @@ export default function WebForms() {
             <div className="w-full max-w-xl">
               {isWelcomeScreen ? (
                 /* Welcome screen */
-                <div className="bg-white rounded-2xl border border-border shadow-sm p-8 space-y-5 text-center">
-                  <h2 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>
+                <div className="bg-surface rounded-2xl border border-border shadow-sm p-8 space-y-5 text-center">
+                  <h2 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>
                     Welcome [Client Name],
                   </h2>
                   {editingWelcome ? (
@@ -2425,35 +2425,35 @@ export default function WebForms() {
                     />
                   ) : (
                     <div className="group relative">
-                      <p className="text-base" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                      <p className="text-base" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                         {activeFlow.welcomeMessage}
                       </p>
                       <button
                         onClick={() => { setEditingWelcome(true); setWelcomeDraft(activeFlow.welcomeMessage); }}
                         className="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        <Pencil className="w-3.5 h-3.5" style={{ color: "#64748B" }} />
+                        <Pencil className="w-3.5 h-3.5" style={{ color: "var(--fg-muted-alt2)" }} />
                       </button>
                     </div>
                   )}
-                  <p className="text-sm italic" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                  <p className="text-sm italic" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                     — {activeFlow.senderName}
                   </p>
                   {previewForms.length === 0 && (
-                    <p className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "#94A3B8" }}>
+                    <p className="text-xs" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-subtle-alt4)" }}>
                       Add a form to preview it here
                     </p>
                   )}
                 </div>
               ) : isThankYouStep ? (
                 /* Thank You screen */
-                <div className="bg-white rounded-2xl border border-border shadow-sm p-8 space-y-5 text-center">
-                  <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="bg-surface rounded-2xl border border-border shadow-sm p-8 space-y-5 text-center">
+                  <div className="w-16 h-16 bg-accent-green-100 rounded-full flex items-center justify-center mx-auto">
+                    <svg className="w-8 h-8 text-accent-green-fg-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
-                  <h2 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>
+                  <h2 className="text-2xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>
                     All Done!
                   </h2>
                   {editingThankYou ? (
@@ -2473,22 +2473,22 @@ export default function WebForms() {
                     />
                   ) : (
                     <div className="group relative">
-                      <p className="text-base" style={{ fontFamily: "Outfit, sans-serif", color: "#64748B" }}>
+                      <p className="text-base" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-muted-alt2)" }}>
                         {activeFlow.thankYouMessage}
                       </p>
                       <button
                         onClick={() => { setEditingThankYou(true); setThankYouDraft(activeFlow.thankYouMessage); }}
                         className="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        <Pencil className="w-3.5 h-3.5" style={{ color: "#64748B" }} />
+                        <Pencil className="w-3.5 h-3.5" style={{ color: "var(--fg-muted-alt2)" }} />
                       </button>
                     </div>
                   )}
                 </div>
               ) : currentPreviewForm ? (
                 /* Form step */
-                <div className="bg-white rounded-2xl border border-border shadow-sm p-8 space-y-5">
-                  <h2 className="text-xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "#020817" }}>
+                <div className="bg-surface rounded-2xl border border-border shadow-sm p-8 space-y-5">
+                  <h2 className="text-xl font-bold" style={{ fontFamily: "DM Sans, sans-serif", color: "var(--fg-max-alt)" }}>
                     {currentPreviewForm.name}
                   </h2>
                   <div className="space-y-4">
@@ -2497,9 +2497,9 @@ export default function WebForms() {
                       const val = previewValues[key] || "";
                       return (
                         <div key={idx} className="space-y-1">
-                          <label className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "#020817" }}>
+                          <label className="text-sm font-medium" style={{ fontFamily: "Outfit, sans-serif", color: "var(--fg-max-alt)" }}>
                             {field.label}
-                            {field.required && <span className="ml-1 text-red-400">*</span>}
+                            {field.required && <span className="ml-1 text-danger-fg-400">*</span>}
                           </label>
                           {field.type === "textarea" ? (
                             <textarea
@@ -2507,7 +2507,7 @@ export default function WebForms() {
                               onChange={e => setPreviewValues(prev => ({ ...prev, [key]: e.target.value }))}
                               placeholder={field.placeholder}
                               rows={3}
-                              className="w-full px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
+                              className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             />
                           ) : field.type === "select" ? (
@@ -2525,7 +2525,7 @@ export default function WebForms() {
                               value={val}
                               onChange={e => setPreviewValues(prev => ({ ...prev, [key]: e.target.value }))}
                               placeholder={field.placeholder}
-                              className="w-full px-3 py-2.5 bg-white border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                              className="w-full px-3 py-2.5 bg-surface border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                               style={{ fontFamily: "Outfit, sans-serif" }}
                             />
                           )}

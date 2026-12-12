@@ -195,16 +195,16 @@ export default function PatientFormFillScreen() {
   if (!targetForm) {
     return (
       <div className="max-w-2xl mx-auto py-12 px-4 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">
+        <div className="w-12 h-12 rounded-2xl bg-warning-50 text-warning-fg-600 flex items-center justify-center mx-auto border border-warning-200">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-slate-800">Form Not Found</h2>
-        <p className="text-xs text-slate-500 max-w-md mx-auto">
+        <h2 className="text-lg font-bold text-fg-soft">Form Not Found</h2>
+        <p className="text-xs text-fg-muted max-w-md mx-auto">
           The requested questionnaire or clinical form could not be located or may have been archived.
         </p>
         <Link
           to="/patient/forms"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emphasis text-fg-on-emphasis text-xs font-bold hover:bg-emphasis-soft transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Forms</span>
@@ -220,45 +220,45 @@ export default function PatientFormFillScreen() {
         <button
           type="button"
           onClick={() => navigate("/patient/forms")}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer group"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-fg-muted hover:text-fg-soft transition-colors cursor-pointer group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
           <span>Back to Forms</span>
         </button>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-2xs">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-50 border border-success-200 text-success-fg-800 text-xs font-bold shadow-2xs">
+          <ShieldCheck className="w-3.5 h-3.5 text-success-fg-600" />
           <span>Encrypted Submission</span>
         </div>
       </div>
 
       {/* ── Form Card ── */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <form onSubmit={handleSubmit} className="bg-surface rounded-3xl border border-line shadow-sm overflow-hidden">
         {/* Form Card Header */}
-        <div className="p-6 sm:p-8 bg-gradient-to-b from-blue-50/40 via-white to-white border-b border-slate-100 space-y-3">
+        <div className="p-6 sm:p-8 bg-gradient-to-b from-primary-50/40 via-surface to-surface border-b border-line-subtle space-y-3">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-blue-100/70 text-blue-800 border border-blue-200 uppercase tracking-wider">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-primary-100/70 text-primary-fg-800 border border-primary-200 uppercase tracking-wider">
               {targetForm.formType === "intake" ? "Clinical Intake" : "Medical Questionnaire"}
             </span>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-fg-subtle font-medium">
               {targetForm.fields.length} questions
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-fg">
             {targetForm.name}
           </h1>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-fg-tertiary leading-relaxed">
             {targetForm.description ||
               "Please review and answer the questions below. Your responses will be securely linked to your medical profile for your clinical care team."}
           </p>
 
           {activeClient && (
-            <div className="pt-2 flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <User className="w-3.5 h-3.5 text-slate-400" />
+            <div className="pt-2 flex items-center gap-2 text-xs text-fg-muted font-medium">
+              <User className="w-3.5 h-3.5 text-fg-subtle" />
               <span>
-                Filing for: <strong className="text-slate-800">{activeClient.name}</strong> (ID: #{activeClient.id})
+                Filing for: <strong className="text-fg-soft">{activeClient.name}</strong> (ID: #{activeClient.id})
               </span>
             </div>
           )}
@@ -272,9 +272,9 @@ export default function PatientFormFillScreen() {
 
             return (
               <div key={idx} className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-800">
+                <label className="block text-xs font-bold text-fg-soft">
                   {field.label}
-                  {field.required && <span className="text-red-500 ml-1">*</span>}
+                  {field.required && <span className="text-danger-fg-500 ml-1">*</span>}
                 </label>
 
                 {field.type === "textarea" ? (
@@ -283,20 +283,20 @@ export default function PatientFormFillScreen() {
                     value={val}
                     onChange={(e) => handleInputChange(field.label, e.target.value)}
                     placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
-                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/20 bg-red-50/20"
-                        : "border-slate-200 focus:border-blue-500 focus:ring-blue-500/20 bg-slate-50/40 focus:bg-white"
+                        ? "border-danger-300 focus:border-danger-500 focus:ring-danger-500/20 bg-danger-50/20"
+                        : "border-line focus:border-primary-500 focus:ring-primary-500/20 bg-surface-subtle/40 focus:bg-surface"
                     }`}
                   />
                 ) : field.type === "select" ? (
                   <select
                     value={val}
                     onChange={(e) => handleInputChange(field.label, e.target.value)}
-                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-fg focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/20 bg-red-50/20"
-                        : "border-slate-200 focus:border-blue-500 focus:ring-blue-500/20 bg-slate-50/40 focus:bg-white"
+                        ? "border-danger-300 focus:border-danger-500 focus:ring-danger-500/20 bg-danger-50/20"
+                        : "border-line focus:border-primary-500 focus:ring-primary-500/20 bg-surface-subtle/40 focus:bg-surface"
                     }`}
                   >
                     <option value="">{field.placeholder || "Select an option..."}</option>
@@ -320,16 +320,16 @@ export default function PatientFormFillScreen() {
                     value={val}
                     onChange={(e) => handleInputChange(field.label, e.target.value)}
                     placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
-                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                    className={`w-full rounded-2xl border px-3.5 py-2.5 text-xs sm:text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-2 transition-all ${
                       hasError
-                        ? "border-red-300 focus:border-red-500 focus:ring-red-500/20 bg-red-50/20"
-                        : "border-slate-200 focus:border-blue-500 focus:ring-blue-500/20 bg-slate-50/40 focus:bg-white"
+                        ? "border-danger-300 focus:border-danger-500 focus:ring-danger-500/20 bg-danger-50/20"
+                        : "border-line focus:border-primary-500 focus:ring-primary-500/20 bg-surface-subtle/40 focus:bg-surface"
                     }`}
                   />
                 )}
 
                 {hasError && (
-                  <p className="text-[11px] font-medium text-red-500 flex items-center gap-1">
+                  <p className="text-[11px] font-medium text-danger-fg-500 flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" />
                     <span>{validationErrors[field.label]}</span>
                   </p>
@@ -339,19 +339,19 @@ export default function PatientFormFillScreen() {
           })}
 
           {/* ── Embedded Digital Signature Pad ── */}
-          <div className="pt-6 border-t border-slate-100 space-y-3">
+          <div className="pt-6 border-t border-line-subtle space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-fg uppercase tracking-wider">
                   Patient Electronic Signature
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-fg-muted mt-0.5">
                   Sign below to verify your responses and agree to clinical treatment consent.
                 </p>
               </div>
 
               {signatureData && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-success-fg-600 bg-success-50 px-2 py-0.5 rounded-full border border-success-200">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Signature Captured</span>
                 </span>
@@ -359,14 +359,14 @@ export default function PatientFormFillScreen() {
             </div>
 
             {signatureData ? (
-              <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-4">
+              <div className="p-4 rounded-2xl border border-line bg-surface-subtle/70 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-16 w-36 bg-white border border-slate-200 rounded-xl p-1 flex items-center justify-center overflow-hidden">
+                  <div className="h-16 w-36 bg-surface border border-line rounded-xl p-1 flex items-center justify-center overflow-hidden">
                     <img src={signatureData} alt="Signature" className="h-full object-contain" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-slate-800 block">Verified Signature</span>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-xs font-bold text-fg-soft block">Verified Signature</span>
+                    <span className="text-[10px] text-fg-subtle font-mono">
                       Timestamped: {new Date().toLocaleTimeString()}
                     </span>
                   </div>
@@ -375,7 +375,7 @@ export default function PatientFormFillScreen() {
                 <button
                   type="button"
                   onClick={() => setSignatureData(null)}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 text-xs font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-surface border border-line text-fg-tertiary hover:text-fg text-xs font-semibold hover:bg-surface-subtle transition-colors cursor-pointer"
                 >
                   Change Signature
                 </button>
@@ -396,11 +396,11 @@ export default function PatientFormFillScreen() {
         </div>
 
         {/* ── Form Card Footer / Submit ── */}
-        <div className="p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+        <div className="p-6 bg-surface-subtle border-t border-line-subtle flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate("/patient/forms")}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl text-xs font-bold text-fg-tertiary hover:text-fg transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -408,7 +408,7 @@ export default function PatientFormFillScreen() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-md shadow-blue-500/25 flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
+            className="py-2.5 px-6 rounded-xl bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-bold transition-all shadow-md shadow-primary-500/25 flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{isSubmitting ? "Submitting..." : "Submit Completed Form"}</span>
