@@ -305,3 +305,28 @@ Classic light is pinned from `src/theme/generated/classic-light.json`. Names end
 - Tables, forms, cards, modals, drawers and the chat composer stay on opaque surfaces. Canvas backgrounds and glass never go behind their content.
 - Printing is always Classic light.
 - User settings (mode, preset, colours, background) are stored only on the device. Uploaded images go to IndexedDB, are re-encoded (which strips metadata) and are never exported or sent.
+
+### 9.5 Presets
+| Preset | Modes | Design intent |
+| :--- | :--- | :--- |
+| Crystal | Light, Dark | Monochrome frosted glass over a soft ambient light |
+| MantraAssist Classic (default) | Light, Dark | The product's original clinical control-room look |
+| Slate | Light, Dark | Quiet cool greys and hairline borders |
+| Mint | Light, Dark | Crisp white with a green-teal primary |
+| Ember | Light, Dark | Warm neutrals with a saffron accent |
+| Midnight | Dark only | OLED black with electric blue |
+| Noir | Dark only | True black, pastel accents, electric blue actions |
+| Volt | Light, Dark | Black and lime; lime is only ever a fill on light |
+| Orchid | Light, Dark | Soft lavender, violet and pink, floating cards |
+| Indigo | Light, Dark | Crisp B2B white with a deep indigo sidebar |
+
+Preset options beyond colour: `solidPrimary` (the seed is the action fill, ink chosen for contrast), `glass` (frosted material and the Ambient background), `sidebarScope` (a separate token set for the sidebar). Their decoration lives in `src/styles/presets.css`.
+
+Noir defines `surface-spotlight` and `kpi-tile-1..4`; they are not yet applied to stat cards.
+
+### 9.6 Glass rules
+- Translucent: sidebar, header, summary and section cards, popovers, dropdowns, command list, toasts.
+- Near-opaque (`glass-bg-strong`, alpha 0.92 or more): tables, form fields, chat, editors, drawer and modal content, patient detail panels. Rows never carry their own backdrop filter.
+- Never nest backdrop filters. Cards blur only over a custom background; over the ambient glow a blur is invisible.
+- Solid fallback without backdrop-filter support, under reduced transparency and forced colours. Below 1024px: 12px blur, no grain. Print is always Classic light.
+- `check:theme` measures text on the composited glass colour, over the ambient glow and over a white image behind the enforced scrim.
