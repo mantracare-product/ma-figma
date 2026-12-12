@@ -11,12 +11,15 @@ import fs from "node:fs";
 import { dismissPopups } from "../visual/helpers.mjs";
 import { ROUTES } from "../visual/routes.mjs";
 import { OVERLAYS } from "../visual/overlay-list.mjs";
+import { EXCLUDED_HEX } from "./token-map.mjs";
 
 const [base = "http://localhost:5210", list = "volt:light,indigo:light,ember:light,orchid:dark,noir:dark"] = process.argv.slice(2);
 // Documented exception: stage colours are user data that identify a stage, not decoration.
 const DATA = [...new Set(["src/lib/claimWorkflows.ts", "src/lib/useProcessStore.ts", "src/app/components/common/ChevronStageRibbon.tsx"]
   .flatMap((f) => fs.readFileSync(f, "utf8").match(/#[0-9a-fA-F]{6}\b/g) ?? []))]
   .map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+// Third-party brand colours (WhatsApp, Google, ...) never follow the theme.
+DATA.push(...[...EXCLUDED_HEX].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))));
 const browser = await chromium.launch();
 const report = {};
 
@@ -50,6 +53,15 @@ async function scan(page) {
         const cls = (typeof el.className === "string" ? el.className : "").split(/\s+/).filter((k) => /(bg|text|border)-/.test(k)).slice(0, 3).join(" ");
         const key = `${prop} rgb(${c.slice(0, 3)}) ${el.tagName.toLowerCase()} ${cls}`;
         if (!seen.has(key)) { seen.add(key); found.push(key); }
+      }
+    }
+    // No theme but Classic draws a line under the header or beside the logo.
+    if (document.documentElement.dataset.preset !== "classic") {
+      for (const el of document.querySelectorAll(".app-header, .app-chrome-logo")) {
+        const cs = getComputedStyle(el);
+        const lines = ["Bottom", "Right"].some((side) => parseFloat(cs[`border${side}Width`]) > 0 && rgba(cs[`border${side}Color`])[3] > 0);
+        const inset = /inset/.test(cs.boxShadow) && /0px -?[1-9]px 0px 0px/.test(cs.boxShadow);
+        if (lines || inset || cs.borderImageSource !== "none") found.push(`header-line ${el.className.split(" ")[0]}`);
       }
     }
     return found;

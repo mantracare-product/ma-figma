@@ -38,8 +38,8 @@ html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .
 html[data-preset="crystal"][data-glass] :is(.app-sidebar, .app-header) {
   background-color: var(--glass-bg);
   border-color: var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-inset-highlight);
 }
+html[data-preset="crystal"][data-glass] .app-sidebar { box-shadow: inset 0 1px 0 var(--glass-inset-highlight); }
 html[data-preset="crystal"][data-glass] .app-canvas :is(.bg-surface, .bg-card):is(.rounded-xl, .rounded-2xl, .rounded-3xl):not(:is(.bg-surface, .bg-card) *):not(:has(table)) {
   background-color: var(--glass-bg);
   background-image: linear-gradient(135deg, var(--glass-inset-highlight), transparent 42%);
@@ -122,12 +122,11 @@ html[data-preset]:not([data-preset="classic"]) .app-header .app-notify-badge {
   color: var(--primary-foreground);
   --tw-ring-color: var(--header-bg);
 }
-html[data-preset="mint"] .app-header { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 55%, transparent); }
-html[data-preset="ember"] .app-header { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 40%, transparent); }
-html[data-preset="orchid"] .app-header {
-  border-bottom: 2px solid transparent;
-  border-image: linear-gradient(90deg, color-mix(in srgb, var(--primary) 55%, transparent), color-mix(in srgb, var(--secondary) 55%, transparent)) 1;
-}
+/* No line under the header in any theme but Classic: it separates by tone and a soft shadow. */
+html[data-preset]:not([data-preset="classic"]) .app-header,
+html[data-preset]:not([data-preset="classic"]) .app-chrome-logo { border-color: transparent; }
+html[data-preset]:not([data-preset="classic"]) .app-header { box-shadow: 0 1px 8px rgb(0 0 0 / 0.06); }
+html[data-preset]:not([data-preset="classic"])[data-theme="dark"] .app-header { box-shadow: 0 2px 12px rgb(0 0 0 / 0.35); }
 html[data-preset="orchid"] .app-header .app-ai-btn {
   background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--secondary)));
 }
