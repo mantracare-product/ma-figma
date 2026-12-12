@@ -84,3 +84,5 @@ html[data-theme="dark"] :is(.shadow-xl, .shadow-2xl) {
 html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-error { color: var(--danger-fg); }
 html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-success { color: var(--success-fg); }
 html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) .text-warning { color: var(--warning-fg); }
+/* Timestamps in incoming chat bubbles sit on a dark surface in dark mode. */
+html[data-theme="dark"] .rounded-tl-xs [class*="text-[#667781]"] { color: var(--fg-muted); }
