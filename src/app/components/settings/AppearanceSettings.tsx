@@ -1,10 +1,10 @@
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { Sun, Moon, Monitor, Upload, Trash2, RotateCcw, Download, Check } from "lucide-react";
+import { Sun, Moon, Monitor, Upload, Trash2, RotateCcw, Check } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTheme, type ThemePreference } from "../../context/ThemeContext";
 import ThemePreview from "./ThemePreview";
-import ThemeCarousel, { modeLabel } from "./ThemeCarousel";
-import ThemeTransferDrawer, { type TransferTab } from "./ThemeTransferDrawer";
+import ThemeCarousel, { modeLabel, THEME_FILTERS, type ThemeFilter } from "./ThemeCarousel";
+import type { TransferTab } from "./ThemeTransferDrawer";
 import { getPreset, effectiveMode, presetModes } from "../../../theme/presets";
 import { buildTokens } from "../../../theme/tokens";
 import { PRIMARY_SWATCHES, SECONDARY_SWATCHES, adjustedForReadability } from "../../../theme/customize";
@@ -98,8 +98,7 @@ export default function AppearanceSettings({ compact = false, onTransfer }: { co
   /** The one mode of a single-mode preset: shown selected and locked. */
   const locked = supported.length === 1 ? supported[0] : null;
   const lockedNote = locked ? `${preset.name} is a ${locked}-only theme` : undefined;
-  const [transfer, setTransfer] = useState<TransferTab | null>(null);
-  const openTransfer = onTransfer ?? setTransfer;
+  const [filter, setFilter] = useState<ThemeFilter>("all");
   const themeName = theme.customThemes.find((c) => c.id === config.custom)?.theme.name ?? preset.name;
   const [view, setView] = useState<"settings" | "preview">("settings");
   const reset = () => { theme.resetTheme(); setTab("none"); setMessage({ text: "Theme reset." }); };
@@ -133,11 +132,6 @@ export default function AppearanceSettings({ compact = false, onTransfer }: { co
               ))}
             </div>
           )}
-          {([["import", "Import", Upload], ["export", "Export", Download]] as const).map(([id, label, Icon]) => (
-            <button key={id} type="button" aria-label={`${label} theme`} onClick={() => openTransfer(id)} className={`${actionBtn} min-w-11`}>
-              <Icon className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">{label}</span>
-            </button>
-          ))}
           <button type="button" onClick={reset} aria-label="Reset all" className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emphasis px-3.5 text-xs font-semibold text-fg-on-emphasis shadow-xs hover:bg-emphasis-soft-alt3 sm:min-h-9">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /><span className="hidden sm:inline">Reset all</span>
           </button>
@@ -157,8 +151,37 @@ export default function AppearanceSettings({ compact = false, onTransfer }: { co
         </RadioGroupPrimitive.Root>
       </Section>
 
-      <Section title="Themes" description="Each theme has its own surfaces, borders and accents.">
-        <ThemeCarousel onPick={(id) => setTab(getPreset(id).glass ? "ambient" : bg.type === "ambient" ? "none" : bg.type)} onImport={() => openTransfer("import")} />
+      <Section
+        title="Themes"
+        description="Each theme has its own surfaces, borders and accents."
+        headerRight={
+          <div
+            role="group"
+            aria-label="Filter themes by mode"
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface-muted p-1"
+          >
+            {THEME_FILTERS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filter === id}
+                onClick={() => setFilter(id)}
+                className={`min-h-8 sm:min-h-7 cursor-pointer rounded-full px-3 text-xs font-semibold transition-colors ${
+                  filter === id
+                    ? "bg-surface text-fg shadow-xs"
+                    : "text-fg-muted hover:text-fg"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        <ThemeCarousel
+          filter={filter}
+          onPick={(id) => setTab(getPreset(id).glass ? "ambient" : bg.type === "ambient" ? "none" : bg.type)}
+        />
       </Section>
 
       <Section title="Colours" description="Primary colours buttons and links. Secondary colours the focal navigation and headers.">
@@ -233,7 +256,6 @@ export default function AppearanceSettings({ compact = false, onTransfer }: { co
 
       <p role="status" className={`min-h-4 text-xs ${message?.error ? "text-danger-fg" : "text-fg-muted"}`}>{message?.text}</p>
       </>)}
-      {!onTransfer && <ThemeTransferDrawer tab={transfer} onTab={setTransfer} onClose={() => setTransfer(null)} />}
     </div>
   );
 }
