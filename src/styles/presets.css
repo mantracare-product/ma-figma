@@ -108,3 +108,17 @@ html[data-preset="crystal"][data-glass] .app-shell::after {
 @media print {
   html[data-preset="crystal"] .app-shell::after { display: none; }
 }
+
+/* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
+  --stage-bg: var(--surface-muted);
+  --stage-fg: var(--fg-secondary);
+  --stage-active-bg: var(--primary);
+  --stage-active-fg: var(--primary-foreground);
+  --stage-done-bg: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  --stage-done-fg: var(--fg);
+  --stage-divider: var(--surface);
+}
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="idle"] :is(span, svg) { color: var(--stage-fg); }
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="active"] :is(span, svg) { color: var(--stage-active-fg); }
+:root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) button[data-stage="done"] :is(span, svg) { color: var(--stage-done-fg); }

@@ -330,7 +330,9 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
       : "polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)";
 
     const baseColor = stage.color || CHEVRON_PALETTE[groupIndex % CHEVRON_PALETTE.length];
-    const displayColor = isActive ? baseColor : isCompleted ? baseColor : "#E2E8F0";
+    const stageState = isActive ? "active" : isCompleted ? "done" : "idle";
+    // Themes set the --stage-* tokens; without them (Classic light) the stage's own colour is used.
+    const displayColor = isActive ? `var(--stage-active-bg, ${baseColor})` : isCompleted ? `var(--stage-done-bg, ${baseColor})` : "var(--stage-bg, #E2E8F0)";
 
     return (
       <div
@@ -340,6 +342,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
       >
         <button
           type="button"
+          data-stage={stageState}
           onClick={() => {
             setSelectedOutcomeStage(null);
             onStageClick?.(stage, origIdx);
@@ -372,7 +375,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
           >
             <path
               d="M 1 0 L 14 20 L 1 40"
-              stroke="white"
+              style={{ stroke: "var(--stage-divider, white)" }}
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -413,7 +416,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
 
     const outcomeColor = currentOutcome
       ? currentOutcome.color || (isCurrentOutcomeWon ? "#10B981" : "#EF4444")
-      : "#E2E8F0";
+      : "var(--stage-bg, #E2E8F0)";
 
     const outcomeClip = isFirst
       ? "polygon(0 0, 100% 0, 100% 100%, 0 100%)"
@@ -430,6 +433,7 @@ export const ChevronStageRibbon: React.FC<ChevronStageRibbonProps> = ({
         <button
           ref={buttonRef}
           type="button"
+          data-stage={hasOutcomeSelected ? "outcome" : "idle"}
           onClick={handleOpenOutcomePopup}
           className={`relative flex items-center justify-between h-10 select-none cursor-pointer transition-all w-full min-w-0 rounded-r-md ${
             isFirst ? "rounded-l-md" : ""
