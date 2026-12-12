@@ -106,7 +106,7 @@ export default function MainLayout() {
         </div>
         {/* Left Brand / Nav Toggle Area (Aligned with Sidebar) */}
         <div
-          className={`max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-line-alt/90 ${
+          className={`app-chrome-logo max-lg:hidden h-full flex items-center shrink-0 transition-[width] duration-300 ease-in-out border-r border-line-alt/90 ${
             isCollapsed
               ? "w-[68px] min-w-[68px] max-w-[68px] justify-center px-2"
               : "w-64 min-w-[256px] max-w-[256px] justify-between px-4"

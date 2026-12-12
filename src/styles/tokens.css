@@ -8309,7 +8309,7 @@
   --warning-fg-950: #f1e7d1;
 }
 
-:root[data-preset="volt"]:not([data-theme="dark"]) .app-sidebar {
+:root[data-preset="volt"]:not([data-theme="dark"]) :is(.app-sidebar, .app-header) {
   --accent-cyan-500-alt: var(--accent-cyan-500);
   --accent-cyan-500-alt2: var(--accent-cyan-500);
   --accent-green-200-alt: var(--accent-green-200);
@@ -8887,7 +8887,7 @@
   --warning-fg-950: #f2e7cb;
 }
 
-:root[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar {
+:root[data-preset="indigo"]:not([data-theme="dark"]) :is(.app-sidebar, .app-header) {
   --accent-cyan-500-alt: var(--accent-cyan-500);
   --accent-cyan-500-alt2: var(--accent-cyan-500);
   --accent-green-200-alt: var(--accent-green-200);

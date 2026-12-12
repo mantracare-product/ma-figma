@@ -50,7 +50,7 @@ export default function AIAssistantCapsule() {
         <button
           type="button"
           onClick={() => setIsAssistantOpen((prev) => !prev)}
-          className={`h-8 max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:px-0 flex items-center gap-1.5 px-3.5 rounded-[8px] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer ${
+          className={`app-ai-btn h-8 max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:px-0 flex items-center gap-1.5 px-3.5 rounded-[8px] text-xs font-semibold active:scale-[0.98] transition-all cursor-pointer ${
             isAssistantOpen
               ? "bg-emphasis text-fg-on-emphasis border border-emphasis shadow-xs ring-2 ring-emphasis/15"
               : "bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis border border-emphasis-soft-alt3 shadow-xs"

@@ -6,14 +6,14 @@ html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [da
 html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .bg-brand) .text-fg-on-emphasis {
   color: var(--fg-on-primary);
 }
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy),
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy) :is(.text-fg-on-emphasis, svg) {
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5),
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5) :is(.text-fg-on-emphasis, svg) {
   color: var(--fg-on-primary);
 }
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy) {
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5) {
   background-color: var(--primary);
 }
-html:is([data-preset="crystal"], [data-preset="noir"], [data-preset="volt"], [data-preset="orchid"], [data-preset="indigo"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy):hover {
+html[data-preset]:not([data-preset="classic"]) :is(button, a):is(.bg-emphasis, .bg-brand-navy, .bg-emphasis-alt, .bg-emphasis-soft, .bg-emphasis-soft-alt, .bg-emphasis-soft-alt3, .bg-emphasis-soft-alt5):hover {
   background-color: var(--primary-hover);
 }
 
@@ -108,6 +108,45 @@ html[data-preset="crystal"][data-glass] .app-shell::after {
 @media print {
   html[data-preset="crystal"] .app-shell::after { display: none; }
 }
+
+/* Header buttons and accents. Classic sets none of these. */
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn {
+  background: var(--btn-ai-bg, var(--primary));
+  border-color: var(--btn-ai-border, transparent);
+  color: var(--btn-ai-fg, var(--primary-foreground));
+}
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn :is(svg, span) { color: inherit; }
+html[data-preset]:not([data-preset="classic"]) .app-header .app-ai-btn:hover { filter: brightness(1.08); }
+html[data-preset]:not([data-preset="classic"]) .app-header .app-notify-badge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  --tw-ring-color: var(--header-bg);
+}
+html[data-preset="mint"] .app-header { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+html[data-preset="ember"] .app-header { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--primary) 40%, transparent); }
+html[data-preset="orchid"] .app-header {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--primary) 55%, transparent), color-mix(in srgb, var(--secondary) 55%, transparent)) 1;
+}
+html[data-preset="orchid"] .app-header .app-ai-btn {
+  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 65%, var(--secondary)));
+}
+/* Indigo and Volt light: header, logo block and rail form one dark frame. */
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-header {
+  background: var(--sidebar-custom, var(--sidebar-bg));
+  color: var(--fg);
+}
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-chrome-logo img { filter: brightness(0) invert(1); }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-header .app-ai-btn {
+  --btn-ai-bg: white;
+  --btn-ai-fg: var(--sidebar-custom, var(--sidebar-bg));
+}
+
+html[data-preset="volt"] .app-header { --btn-ai-bg: var(--sidebar-item-active-bg); --btn-ai-fg: var(--sidebar-item-active-fg); }
+html[data-preset="volt"] .app-header .app-notify-badge { background: var(--sidebar-item-active-bg); color: var(--sidebar-item-active-fg); }
+html:is([data-preset="indigo"], [data-preset="volt"]):not([data-theme="dark"]) .app-sidebar :is(.bg-sidebar-bg, .bg-canvas) { background: transparent; }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg { background: white; color: var(--sidebar-custom, var(--sidebar-bg)); }
+html[data-preset="indigo"]:not([data-theme="dark"]) .app-sidebar .bg-sidebar-item-active-bg :is(svg, span) { color: inherit; }
 
 /* Stage pipeline chevrons. Classic light sets none of these and keeps each stage's own colour. */
 :root:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) {
