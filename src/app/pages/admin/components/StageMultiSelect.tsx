@@ -88,15 +88,15 @@ export function StageMultiSelect({
   };
 
   return (
-    <div className="mt-2.5 p-3 bg-amber-50/50 border border-amber-200/70 rounded-xl space-y-2">
+    <div className="mt-2.5 p-3 bg-warning-50/50 border border-warning-200/70 rounded-xl space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <label className="block text-xs font-semibold text-amber-900">
-            {label} <span className="text-red-500">*</span>
+          <label className="block text-xs font-semibold text-warning-fg-900">
+            {label} <span className="text-danger-fg-500">*</span>
           </label>
           <InfoTooltip text="Specify which pipeline stages this requirement applies to. If a client is in one of these stages, this field/section must be filled." size="sm" />
         </div>
-        <span className="text-[10px] text-amber-700 font-medium">
+        <span className="text-[10px] text-warning-fg-700 font-medium">
           Stage Gatekeeper
         </span>
       </div>
@@ -106,23 +106,23 @@ export function StageMultiSelect({
           <button
             type="button"
             disabled={disabled || isReadOnly}
-            className={`w-full bg-white border border-amber-200 text-slate-800 outline-none flex items-center justify-between transition-all select-none px-3 py-1.5 text-xs rounded-lg min-h-[34px] ${
+            className={`w-full bg-surface border border-warning-200 text-fg-soft outline-none flex items-center justify-between transition-all select-none px-3 py-1.5 text-xs rounded-lg min-h-[34px] ${
               disabled || isReadOnly
-                ? "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"
-                : "hover:border-amber-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 cursor-pointer shadow-2xs"
+                ? "bg-surface-subtle text-fg-subtle border-line cursor-not-allowed"
+                : "hover:border-warning-300 focus:border-warning-500 focus:ring-2 focus:ring-warning-500/20 cursor-pointer shadow-2xs"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0 pr-2">
-              <Layers className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span className={`truncate text-left ${isAllSelected ? "text-slate-800 font-medium" : "text-amber-900 font-semibold"}`}>
+              <Layers className="w-3.5 h-3.5 text-warning-fg-600 shrink-0" />
+              <span className={`truncate text-left ${isAllSelected ? "text-fg-soft font-medium" : "text-warning-fg-900 font-semibold"}`}>
                 {summaryText}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold bg-amber-100/70 text-amber-800 border border-amber-200 shrink-0 ml-auto">
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold bg-warning-100/70 text-warning-fg-800 border border-warning-200 shrink-0 ml-auto">
                 {isAllSelected ? `All (${uniqueStages.length})` : `${selectedStages.length}/${uniqueStages.length}`}
               </span>
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${
+              className={`w-3.5 h-3.5 text-fg-subtle shrink-0 transition-transform duration-200 ${
                 isOpen ? "rotate-180" : ""
               }`}
             />
@@ -132,17 +132,17 @@ export function StageMultiSelect({
         <PopoverContent
           align="start"
           sideOffset={4}
-          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] max-w-[400px] p-2 z-[100005] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"
+          className="w-[var(--radix-popover-trigger-width)] min-w-[260px] max-w-[400px] p-2 z-[100005] bg-surface border border-line rounded-xl shadow-xl overflow-hidden"
         >
           {uniqueStages.length > 5 && (
             <div className="relative mb-2">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search stages..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg outline-none focus:border-amber-500 focus:bg-white transition-all"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-subtle border border-line-alt rounded-lg outline-none focus:border-warning-500 focus:bg-surface transition-all"
               />
             </div>
           )}
@@ -153,8 +153,8 @@ export function StageMultiSelect({
               onClick={handleSelectAll}
               className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
                 isAllSelected
-                  ? "bg-amber-50 text-amber-900 font-semibold"
-                  : "hover:bg-gray-50 text-gray-700"
+                  ? "bg-warning-50 text-warning-fg-900 font-semibold"
+                  : "hover:bg-surface-subtle text-fg-secondary-alt"
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -162,20 +162,20 @@ export function StageMultiSelect({
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={(e) => handleSelectAll(e)}
-                  className="w-3.5 h-3.5 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer accent-amber-600"
+                  className="w-3.5 h-3.5 rounded border-line-strong-alt text-warning-fg-600 focus:ring-warning-500 cursor-pointer accent-warning-600"
                 />
                 <span className="truncate">All Stages in Process</span>
               </div>
-              <span className="text-[10px] text-gray-400 font-normal shrink-0 ml-2">
+              <span className="text-[10px] text-fg-subtle-alt font-normal shrink-0 ml-2">
                 {uniqueStages.length} stages
               </span>
             </div>
 
-            <div className="border-t border-gray-100 my-1" />
+            <div className="border-t border-line-subtle-alt my-1" />
 
             {/* Individual Stages */}
             {filteredStages.length === 0 ? (
-              <div className="p-3 text-center text-xs text-gray-400 italic">
+              <div className="p-3 text-center text-xs text-fg-subtle-alt italic">
                 No stages found
               </div>
             ) : (
@@ -189,10 +189,10 @@ export function StageMultiSelect({
                     onClick={(e) => toggleStage(stage.name, e)}
                     className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
                       isSelected
-                        ? "bg-amber-50 text-amber-900 font-medium"
+                        ? "bg-warning-50 text-warning-fg-900 font-medium"
                         : isImplicitlySelected
-                        ? "hover:bg-amber-50/40 text-gray-800"
-                        : "hover:bg-gray-50 text-gray-600"
+                        ? "hover:bg-warning-50/40 text-fg-soft-alt2"
+                        : "hover:bg-surface-subtle text-fg-tertiary-alt"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -200,12 +200,12 @@ export function StageMultiSelect({
                         type="checkbox"
                         checked={isSelected || isImplicitlySelected}
                         onChange={(e) => toggleStage(stage.name, e)}
-                        className="w-3.5 h-3.5 rounded border-gray-300 text-amber-600 focus:ring-amber-500 cursor-pointer accent-amber-600"
+                        className="w-3.5 h-3.5 rounded border-line-strong-alt text-warning-fg-600 focus:ring-warning-500 cursor-pointer accent-warning-600"
                       />
                       <span className="truncate">{stage.name}</span>
                     </div>
                     {stage.processName && (
-                      <span className="text-[10px] text-gray-400 shrink-0 ml-2">
+                      <span className="text-[10px] text-fg-subtle-alt shrink-0 ml-2">
                         {stage.processName}
                       </span>
                     )}

@@ -14,9 +14,9 @@ import {
 } from "../../../lib/supportStore";
 
 const STATUS_BADGE_STYLES: Record<SupportTicketStatus, string> = {
-  Open: "bg-blue-50 text-blue-700 border-blue-200/80",
-  "In Progress": "bg-amber-50 text-amber-700 border-amber-200/80",
-  Resolved: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+  Open: "bg-primary-50 text-primary-fg-700 border-primary-200/80",
+  "In Progress": "bg-warning-50 text-warning-fg-700 border-warning-200/80",
+  Resolved: "bg-success-50 text-success-fg-700 border-success-200/80",
 };
 
 export default function AdminSupportTickets() {
@@ -89,7 +89,7 @@ export default function AdminSupportTickets() {
       header: "Ticket ID",
       width: "120px",
       render: (t) => (
-        <span className="font-mono text-xs font-bold text-slate-800">{t.ticketCode}</span>
+        <span className="font-mono text-xs font-bold text-fg-soft">{t.ticketCode}</span>
       ),
     },
     {
@@ -97,7 +97,7 @@ export default function AdminSupportTickets() {
       header: "Subject",
       width: "28%",
       render: (t) => (
-        <span className="text-xs font-semibold text-slate-900 truncate block max-w-[300px]">
+        <span className="text-xs font-semibold text-fg truncate block max-w-[300px]">
           {t.subject}
         </span>
       ),
@@ -107,7 +107,7 @@ export default function AdminSupportTickets() {
       header: "Type",
       width: "140px",
       render: (t) => (
-        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200/80 whitespace-nowrap">
+        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-muted text-fg-secondary border border-line/80 whitespace-nowrap">
           {t.type}
         </span>
       ),
@@ -117,7 +117,7 @@ export default function AdminSupportTickets() {
       header: "Organization",
       width: "180px",
       render: (t) => (
-        <span className="text-xs font-medium text-slate-700 truncate block">
+        <span className="text-xs font-medium text-fg-secondary truncate block">
           {t.organizationName}
         </span>
       ),
@@ -127,7 +127,7 @@ export default function AdminSupportTickets() {
       header: "Raised By",
       width: "150px",
       render: (t) => (
-        <span className="text-xs text-slate-600 truncate block">{t.raisedByName}</span>
+        <span className="text-xs text-fg-tertiary truncate block">{t.raisedByName}</span>
       ),
     },
     {
@@ -149,7 +149,7 @@ export default function AdminSupportTickets() {
       header: "Created",
       width: "130px",
       render: (t) => (
-        <span className="text-xs font-medium text-gray-600 tabular-nums whitespace-nowrap">
+        <span className="text-xs font-medium text-fg-tertiary-alt tabular-nums whitespace-nowrap">
           {new Date(t.createdAt).toLocaleDateString("en-US", {
             month: "short",
             day: "2-digit",
@@ -161,7 +161,7 @@ export default function AdminSupportTickets() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-16">
+    <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
           title="Support Tickets"
@@ -170,40 +170,40 @@ export default function AdminSupportTickets() {
 
         {/* Support Ticket Metrics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
               Total Tickets
             </p>
-            <p className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">
+            <p className="text-2xl font-bold text-fg mt-1 tabular-nums">
               {ticketMetrics.total}
             </p>
           </div>
-          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
               Open
             </p>
-            <p className="text-2xl font-bold text-blue-600 mt-1 tabular-nums">
+            <p className="text-2xl font-bold text-primary-fg-600 mt-1 tabular-nums">
               {ticketMetrics.open}
             </p>
           </div>
-          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
               In Progress
             </p>
-            <p className="text-2xl font-bold text-amber-600 mt-1 tabular-nums">
+            <p className="text-2xl font-bold text-warning-fg-600 mt-1 tabular-nums">
               {ticketMetrics.inProgress}
             </p>
           </div>
-          <div className="bg-white rounded-lg border border-[#E2E8F0] px-4 py-3.5 shadow-2xs">
+          <div className="bg-surface rounded-lg border border-line px-4 py-3.5 shadow-2xs">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                 Resolved
               </p>
-              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-1.5 py-0.5 rounded tabular-nums">
+              <span className="text-[11px] font-semibold text-success-fg-700 bg-success-50 border border-success-200/70 px-1.5 py-0.5 rounded tabular-nums">
                 {ticketMetrics.resolutionRate}%
               </span>
             </div>
-            <p className="text-2xl font-bold text-emerald-600 mt-1 tabular-nums">
+            <p className="text-2xl font-bold text-success-fg-600 mt-1 tabular-nums">
               {ticketMetrics.resolved}
             </p>
           </div>
@@ -219,7 +219,7 @@ export default function AdminSupportTickets() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none cursor-pointer hover:border-slate-300"
+                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary outline-none cursor-pointer hover:border-line-strong"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">Status: All</option>
@@ -227,14 +227,14 @@ export default function AdminSupportTickets() {
                   <option value="In Progress">In Progress</option>
                   <option value="Resolved">Resolved</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="relative">
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as any)}
-                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none cursor-pointer hover:border-slate-300"
+                  className="appearance-none h-[34px] pl-3 pr-7 rounded-xl border border-line bg-surface text-xs font-semibold text-fg-secondary outline-none cursor-pointer hover:border-line-strong"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">Type: All</option>
@@ -242,7 +242,7 @@ export default function AdminSupportTickets() {
                   <option value="Complaint">Complaint</option>
                   <option value="Enquiry">Enquiry</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -279,14 +279,14 @@ export default function AdminSupportTickets() {
             ? `${selectedTicket.organizationName} · Raised by ${selectedTicket.raisedByName}`
             : undefined
         }
-        icon={<Ticket className="w-4 h-4 text-[#1456f0]" />}
+        icon={<Ticket className="w-4 h-4 text-brand-fg" />}
         width="max-w-lg"
       >
         {selectedTicket && (
           <div className="space-y-3.5">
-            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-2.5">
+            <div className="bg-surface rounded-lg border border-line p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                   Ticket Status
                 </span>
                 {selectedTicket.status === "Resolved" ? (
@@ -303,7 +303,7 @@ export default function AdminSupportTickets() {
                       setStatus(selectedTicket.id, nextStatus);
                       toast.success(`${selectedTicket.ticketCode} marked as ${nextStatus}`);
                     }}
-                    className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 outline-none focus:border-[#1456f0] cursor-pointer"
+                    className="h-9 px-3 rounded-lg border border-line bg-surface text-xs font-semibold text-fg-soft outline-none focus:border-brand cursor-pointer"
                   >
                     <option value="Open">Open</option>
                     <option value="In Progress">In Progress</option>
@@ -312,80 +312,80 @@ export default function AdminSupportTickets() {
               </div>
 
               {selectedTicket.resolutionFeedback && (
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
+                <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-fg-secondary">
                     <CheckCircle2
                       className={`w-3.5 h-3.5 ${
                         selectedTicket.resolutionFeedback.decision === "resolved"
-                          ? "text-emerald-600"
-                          : "text-amber-600"
+                          ? "text-success-fg-600"
+                          : "text-warning-fg-600"
                       }`}
                     />
                     {selectedTicket.resolutionFeedback.decision === "resolved"
                       ? "Marked resolved by user"
                       : "User said the issue is not resolved"}
                   </span>
-                  <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
+                  <span className="text-[11px] text-fg-muted tabular-nums shrink-0">
                     {new Date(selectedTicket.resolutionFeedback.respondedAt).toLocaleString()}
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-3.5">
+            <div className="bg-surface rounded-lg border border-line p-4 space-y-3.5">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Subject
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-1">{selectedTicket.subject}</p>
+                <p className="text-sm font-bold text-fg mt-1">{selectedTicket.subject}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3.5 text-xs">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Type
                   </p>
-                  <p className="font-semibold text-slate-800 mt-1">{selectedTicket.type}</p>
+                  <p className="font-semibold text-fg-soft mt-1">{selectedTicket.type}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Organization
                   </p>
-                  <p className="font-semibold text-slate-800 mt-1">
+                  <p className="font-semibold text-fg-soft mt-1">
                     {selectedTicket.organizationName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Raised By
                   </p>
-                  <p className="font-semibold text-slate-800 mt-1">
+                  <p className="font-semibold text-fg-soft mt-1">
                     {selectedTicket.raisedByName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                     Created
                   </p>
-                  <p className="font-mono font-medium text-slate-700 mt-1 tabular-nums">
+                  <p className="font-mono font-medium text-fg-secondary mt-1 tabular-nums">
                     {new Date(selectedTicket.createdAt).toLocaleString()}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-2.5 border-t border-slate-100">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <div className="pt-2.5 border-t border-line-subtle">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-fg-subtle">
                   Issue Raised
                 </p>
-                <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap mt-1.5">
+                <p className="text-xs text-fg-secondary leading-relaxed whitespace-pre-wrap mt-1.5">
                   {selectedTicket.body}
                 </p>
               </div>
             </div>
 
             {/* Reply Section */}
-            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="bg-surface rounded-lg border border-line p-4 space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
                 Conversation &amp; Reply
               </p>
 
@@ -396,15 +396,15 @@ export default function AdminSupportTickets() {
                       key={reply.id}
                       className={`p-3 rounded-lg border text-xs space-y-1 ${
                         reply.senderType === "team"
-                          ? "bg-slate-50 border-slate-200/90"
-                          : "bg-blue-50/50 border-blue-200/70"
+                          ? "bg-surface-subtle border-line/90"
+                          : "bg-primary-50/50 border-primary-200/70"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-fg">
                           {reply.senderType === "team" ? "Support Desk" : reply.senderName}
                         </span>
-                        <span className="text-[11px] text-slate-400 tabular-nums">
+                        <span className="text-[11px] text-fg-subtle tabular-nums">
                           {new Date(reply.createdAt).toLocaleString([], {
                             month: "short",
                             day: "numeric",
@@ -413,7 +413,7 @@ export default function AdminSupportTickets() {
                           })}
                         </span>
                       </div>
-                      <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-fg-secondary leading-relaxed whitespace-pre-wrap">
                         {reply.message}
                       </p>
                     </div>
@@ -441,13 +441,13 @@ export default function AdminSupportTickets() {
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply as Support Desk..."
-                  className="w-full p-3 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 outline-none focus:border-[#1456f0] resize-y"
+                  className="w-full p-3 rounded-lg border border-line bg-surface text-xs text-fg outline-none focus:border-brand resize-y"
                 />
                 <div className="flex justify-end">
                   <button
                     type="submit"
                     disabled={!replyText.trim()}
-                    className="px-4 py-2 rounded-lg bg-[#1E293B] hover:bg-slate-800 disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-emphasis-soft-alt3 hover:bg-emphasis-soft disabled:opacity-40 text-fg-on-emphasis text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Send Reply</span>

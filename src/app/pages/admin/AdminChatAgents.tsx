@@ -173,13 +173,13 @@ const DEFAULT_COMPANION_TEMPLATES: CompanionTemplateItem[] = [
 function getScopeBadge(rules?: ScopingRule[]) {
   if (!rules || rules.length === 0) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-muted text-fg-tertiary">
         Global
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-[#1456f0]">
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-primary-50 text-brand-fg">
       {rules.length} {rules.length === 1 ? "rule" : "rules"}
     </span>
   );
@@ -352,41 +352,41 @@ export default function AdminChatAgents() {
 
   // ── Template Table Columns ─────────────────────────────────────────────────
   const websiteTplColumns: TableColumn<WebsiteTemplate>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "shortcut", header: "SHORTCUT", render: (r) => <span className="text-xs font-mono text-slate-600">{r.shortcut || "—"}</span> },
-    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-slate-600">{r.category}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "shortcut", header: "SHORTCUT", render: (r) => <span className="text-xs font-mono text-fg-tertiary">{r.shortcut || "—"}</span> },
+    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-fg-tertiary">{r.category}</span> },
     { id: "scope", header: "SCOPE", render: (r) => getScopeBadge(scopeMap[`website-tpl:${r.id}`]) },
   ];
 
   const waTplColumns: TableColumn<WhatsAppTemplateItem>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-slate-600">{r.category}</span> },
-    { id: "body", header: "BODY", render: (r) => <span className="text-xs text-slate-500 line-clamp-1 max-w-xs">{r.bodyText}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-fg-tertiary">{r.category}</span> },
+    { id: "body", header: "BODY", render: (r) => <span className="text-xs text-fg-muted line-clamp-1 max-w-xs">{r.bodyText}</span> },
     { id: "scope", header: "SCOPE", render: (r) => getScopeBadge(scopeMap[`wa-tpl:${r.id}`]) },
   ];
 
   const smsTplColumns: TableColumn<SmsTemplate>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-slate-600">{r.category}</span> },
-    { id: "body", header: "BODY", render: (r) => <span className="text-xs text-slate-500 line-clamp-1 max-w-xs">{r.bodyText}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-fg-tertiary">{r.category}</span> },
+    { id: "body", header: "BODY", render: (r) => <span className="text-xs text-fg-muted line-clamp-1 max-w-xs">{r.bodyText}</span> },
     { id: "scope", header: "SCOPE", render: (r) => getScopeBadge(scopeMap[`sms-tpl:${r.id}`]) },
   ];
 
   const emailTplColumns: TableColumn<EmailTemplate>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "subject", header: "SUBJECT", render: (r) => <span className="text-xs text-slate-600">{r.subject}</span> },
-    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-slate-600">{r.category}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "subject", header: "SUBJECT", render: (r) => <span className="text-xs text-fg-tertiary">{r.subject}</span> },
+    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-fg-tertiary">{r.category}</span> },
     { id: "scope", header: "SCOPE", render: (r) => getScopeBadge(scopeMap[`email-tpl:${r.id}`]) },
   ];
 
   const companionAgentColumns: TableColumn<CompanionAgentRule>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "trigger", header: "TRIGGER", render: (r) => <span className="text-xs text-slate-600 line-clamp-1 max-w-xs">{r.triggerPrompt}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "trigger", header: "TRIGGER", render: (r) => <span className="text-xs text-fg-tertiary line-clamp-1 max-w-xs">{r.triggerPrompt}</span> },
     {
       id: "handoff",
       header: "HANDOFF",
       render: (r) => (
-        <span className="text-xs text-slate-600">
+        <span className="text-xs text-fg-tertiary">
           {r.handoffEnabled ? `${r.handoffConditions.length} condition(s)` : "Off"}
         </span>
       ),
@@ -395,9 +395,9 @@ export default function AdminChatAgents() {
   ];
 
   const companionTplColumns: TableColumn<CompanionTemplateItem>[] = [
-    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-slate-900 text-xs">{r.name}</span> },
-    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-slate-600">{r.category}</span> },
-    { id: "title", header: "TITLE", render: (r) => <span className="text-xs text-slate-600">{r.title}</span> },
+    { id: "name", header: "NAME", render: (r) => <span className="font-semibold text-fg text-xs">{r.name}</span> },
+    { id: "category", header: "CATEGORY", render: (r) => <span className="text-xs text-fg-tertiary">{r.category}</span> },
+    { id: "title", header: "TITLE", render: (r) => <span className="text-xs text-fg-tertiary">{r.title}</span> },
     { id: "scope", header: "SCOPE", render: (r) => getScopeBadge(scopeMap[`companion-tpl:${r.id}`]) },
   ];
 
@@ -405,7 +405,7 @@ export default function AdminChatAgents() {
   const ActiveChannelIcon = activeChannelObj.Icon;
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7">
         {/* Top Header (renders title + info tooltip into Admin top bar) */}
         <PageHeader
@@ -421,17 +421,17 @@ export default function AdminChatAgents() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="h-[36px] px-3.5 bg-white border border-input hover:border-gray-300 rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[140px]"
+                    className="h-[36px] px-3.5 bg-surface border border-input hover:border-line-strong-alt rounded-lg text-xs font-semibold text-foreground flex items-center justify-between gap-2.5 transition-all shadow-2xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary min-w-[140px]"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     <span className="flex items-center gap-2">
-                      <ActiveChannelIcon className="w-3.5 h-3.5 text-[#1456f0]" />
+                      <ActiveChannelIcon className="w-3.5 h-3.5 text-brand-fg" />
                       <span>{activeChannelObj.label}</span>
                     </span>
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-48 bg-white shadow-lg rounded-xl border border-border p-1 z-50">
+                <DropdownMenuContent align="start" className="w-48 bg-surface shadow-lg rounded-xl border border-border p-1 z-50">
                   {CHANNELS.map(({ id, label, Icon }) => {
                     const isSelected = activeChannel === id;
                     return (
@@ -440,8 +440,8 @@ export default function AdminChatAgents() {
                         onClick={() => setActiveChannel(id)}
                         className={`flex items-center justify-between px-3 py-2 text-xs rounded-lg cursor-pointer transition-colors ${
                           isSelected
-                            ? "bg-blue-50 text-[#1456f0] font-semibold"
-                            : "text-slate-700 hover:bg-slate-50 font-medium"
+                            ? "bg-primary-50 text-brand-fg font-semibold"
+                            : "text-fg-secondary hover:bg-surface-subtle font-medium"
                         }`}
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       >
@@ -449,21 +449,21 @@ export default function AdminChatAgents() {
                           <Icon className="w-3.5 h-3.5" />
                           <span>{label}</span>
                         </span>
-                        {isSelected && <Check className="w-3.5 h-3.5 text-[#1456f0]" />}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-brand-fg" />}
                       </DropdownMenuItem>
                     );
                   })}
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <div className="inline-flex items-center p-1 rounded-full bg-slate-100">
+              <div className="inline-flex items-center p-1 rounded-full bg-surface-muted">
                 <button
                   type="button"
                   onClick={() => setSubMode("agents")}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     subMode === "agents"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-surface text-fg shadow-2xs"
+                      : "text-fg-muted hover:text-fg-soft"
                   }`}
                 >
                   <Bot className="w-3.5 h-3.5" />
@@ -474,8 +474,8 @@ export default function AdminChatAgents() {
                   onClick={() => setSubMode("templates")}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     subMode === "templates"
-                      ? "bg-white text-slate-900 shadow-2xs"
-                      : "text-slate-500 hover:text-slate-800"
+                      ? "bg-surface text-fg shadow-2xs"
+                      : "text-fg-muted hover:text-fg-soft"
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -865,7 +865,7 @@ export default function AdminChatAgents() {
             <button
               type="button"
               onClick={() => setCompAgentDrawerOpen(false)}
-              className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
@@ -895,7 +895,7 @@ export default function AdminChatAgents() {
                 setCompAgentDrawerOpen(false);
                 toast.success("Companion agent saved");
               }}
-              className="px-5 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold cursor-pointer"
             >
               Save Agent
             </button>
@@ -904,37 +904,37 @@ export default function AdminChatAgents() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Agent Name *</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Agent Name *</label>
             <input
               type="text"
               value={compName}
               onChange={(e) => setCompName(e.target.value)}
               placeholder="e.g. Post-Visit Care Companion"
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Trigger Prompt</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Trigger Prompt</label>
             <textarea
               rows={2}
               value={compTrigger}
               onChange={(e) => setCompTrigger(e.target.value)}
               placeholder="When should this Companion agent activate?"
-              className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none"
+              className="w-full p-3 rounded-lg border border-line text-sm resize-none"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">System Instructions</label>
+            <label className="block text-xs font-semibold text-fg-secondary">System Instructions</label>
             <textarea
               rows={3}
               value={compPrompt}
               onChange={(e) => setCompPrompt(e.target.value)}
               placeholder="Instructions for how the Companion AI should respond..."
-              className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none"
+              className="w-full p-3 rounded-lg border border-line text-sm resize-none"
             />
           </div>
 
-          <div className="border border-slate-200 rounded-lg bg-white p-4">
+          <div className="border border-line rounded-lg bg-surface p-4">
             <HandoffConditionsSection
               handoffEnabled={compHandoffEnabled}
               onToggleHandoffEnabled={setCompHandoffEnabled}
@@ -1018,7 +1018,7 @@ export default function AdminChatAgents() {
             <button
               type="button"
               onClick={() => setWaTplDrawerOpen(false)}
-              className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
@@ -1046,7 +1046,7 @@ export default function AdminChatAgents() {
                 setWaTplDrawerOpen(false);
                 toast.success("WhatsApp template saved");
               }}
-              className="px-5 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold cursor-pointer"
             >
               Save Template
             </button>
@@ -1055,21 +1055,21 @@ export default function AdminChatAgents() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Template Name *</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Template Name *</label>
             <input
               type="text"
               value={waTplName}
               onChange={(e) => setWaTplName(e.target.value)}
               placeholder="e.g. appointment_confirmation"
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Category</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Category</label>
             <select
               value={waTplCategory}
               onChange={(e) => setWaTplCategory(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm bg-white"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm bg-surface"
             >
               <option value="UTILITY">Utility</option>
               <option value="MARKETING">Marketing</option>
@@ -1077,13 +1077,13 @@ export default function AdminChatAgents() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Message Body *</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Message Body *</label>
             <textarea
               rows={4}
               value={waTplBody}
               onChange={(e) => setWaTplBody(e.target.value)}
               placeholder="Hi {{1}}, your appointment is confirmed for {{2}}."
-              className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none"
+              className="w-full p-3 rounded-lg border border-line text-sm resize-none"
             />
           </div>
           <AdminScopeSection
@@ -1105,7 +1105,7 @@ export default function AdminChatAgents() {
             <button
               type="button"
               onClick={() => setCompTplDrawerOpen(false)}
-              className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-line text-xs font-semibold text-fg-secondary hover:bg-surface-subtle cursor-pointer"
             >
               Cancel
             </button>
@@ -1133,7 +1133,7 @@ export default function AdminChatAgents() {
                 setCompTplDrawerOpen(false);
                 toast.success("Companion template saved");
               }}
-              className="px-5 py-2 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold cursor-pointer"
             >
               Save Template
             </button>
@@ -1142,21 +1142,21 @@ export default function AdminChatAgents() {
       >
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Template Name *</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Template Name *</label>
             <input
               type="text"
               value={compTplName}
               onChange={(e) => setCompTplName(e.target.value)}
               placeholder="e.g. Appointment Check-In Reminder"
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Category</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Category</label>
             <select
               value={compTplCategory}
               onChange={(e) => setCompTplCategory(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm bg-white"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm bg-surface"
             >
               <option value="Appointment">Appointment</option>
               <option value="Care Plan">Care Plan</option>
@@ -1165,23 +1165,23 @@ export default function AdminChatAgents() {
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Notification Title</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Notification Title</label>
             <input
               type="text"
               value={compTplTitle}
               onChange={(e) => setCompTplTitle(e.target.value)}
               placeholder="e.g. Upcoming Visit Reminder"
-              className="w-full h-10 px-3 rounded-lg border border-slate-200 text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-line text-sm"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-700">Message Body *</label>
+            <label className="block text-xs font-semibold text-fg-secondary">Message Body *</label>
             <textarea
               rows={4}
               value={compTplBody}
               onChange={(e) => setCompTplBody(e.target.value)}
               placeholder="Hi {{client_name}}, your appointment starts in 30 minutes."
-              className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none"
+              className="w-full p-3 rounded-lg border border-line text-sm resize-none"
             />
           </div>
           <AdminScopeSection

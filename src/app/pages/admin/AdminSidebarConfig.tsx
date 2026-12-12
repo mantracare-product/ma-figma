@@ -80,7 +80,7 @@ function renderScopeCell(item: {
   const rules = item.scopingRules || [];
   if (rules.length === 0) {
     return (
-      <span className="text-xs text-gray-600 font-medium">
+      <span className="text-xs text-fg-tertiary-alt font-medium">
         All industries, All countries
       </span>
     );
@@ -110,7 +110,7 @@ function renderScopeCell(item: {
   }
 
   return (
-    <span className="text-xs text-gray-600 font-medium">
+    <span className="text-xs text-fg-tertiary-alt font-medium">
       {indCount} {indCount === 1 ? "industry" : "industries"}, {locCount} {locCount === 1 ? "country" : "countries"}
     </span>
   );
@@ -338,7 +338,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
       render: (tpl) => (
         <span
           onClick={() => handleEdit(tpl)}
-          className="font-bold text-gray-900 hover:text-blue-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
+          className="font-bold text-fg-alt hover:text-primary-fg-600 transition-colors cursor-pointer text-xs sm:text-sm block truncate"
           style={{ fontFamily: "Outfit, sans-serif" }}
         >
           {tpl.name}
@@ -358,7 +358,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
       align: "left",
       width: "12%",
       render: (tpl) => (
-        <span className="text-xs font-semibold text-gray-800">
+        <span className="text-xs font-semibold text-fg-soft-alt2">
           {tpl.sections?.length || 0} sections
         </span>
       ),
@@ -372,7 +372,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
         const workflowItems = tpl.sections.flatMap((s) => s.items).filter((i) => i.isWorkflow && i.visible);
 
         if (workflowItems.length === 0) {
-          return <span className="text-xs text-gray-400">None pinned</span>;
+          return <span className="text-xs text-fg-subtle-alt">None pinned</span>;
         }
 
         return (
@@ -380,7 +380,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
             {workflowItems.map((wf) => (
               <span
                 key={wf.id}
-                className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center gap-1 truncate max-w-[170px]"
+                className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-success-50 text-success-fg-700 border border-success-200/60 flex items-center gap-1 truncate max-w-[170px]"
                 title={wf.label}
               >
                 <Stethoscope className="w-2.5 h-2.5 shrink-0" />
@@ -408,10 +408,10 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
 
         return (
           <div className="space-y-0.5">
-            <span className="text-xs font-semibold text-gray-800">
+            <span className="text-xs font-semibold text-fg-soft-alt2">
               {totalCount} items
             </span>
-            <span className="text-[11px] text-gray-400 block">
+            <span className="text-[11px] text-fg-subtle-alt block">
               {visibleCount} visible
             </span>
           </div>
@@ -439,7 +439,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
     },
     {
       label: "Delete Template",
-      icon: <Trash2 className="w-3.5 h-3.5 text-red-500" />,
+      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-500" />,
       isDanger: true,
       onClick: handleDelete,
       disabled: (tpl) => Boolean(tpl.isSystem && tpl.id === "tpl-default-global"),
@@ -447,7 +447,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
   ];
 
   return (
-    <div className={embedded ? "space-y-4" : "min-h-screen bg-[#fafafa]"}>
+    <div className={embedded ? "space-y-4" : "min-h-screen bg-canvas"}>
       <div className={embedded ? "w-full" : "px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7"}>
         {/* Top Header Portaled into Admin Header - only if standalone */}
         {!embedded && (
@@ -472,7 +472,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                     setSelectedCategoryFilter(e.target.value);
                     setSelectedIndustryFilter("All");
                   }}
-                  className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                  className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">All Categories</option>
@@ -487,7 +487,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                 <select
                   value={selectedIndustryFilter}
                   onChange={(e) => setSelectedIndustryFilter(e.target.value)}
-                  className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                  className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">All Industries</option>
@@ -502,7 +502,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                 <select
                   value={selectedLocationFilter}
                   onChange={(e) => setSelectedLocationFilter(e.target.value)}
-                  className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300"
+                  className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="All">All Locations</option>
@@ -563,15 +563,15 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
           return (
             <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
               {/* Header explanation callout */}
-              <div className="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 text-blue-600 mt-0.5">
+              <div className="bg-primary-50/70 border border-primary-200/80 rounded-xl p-3.5 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center shrink-0 text-primary-fg-600 mt-0.5">
                   <RefreshCw className="w-4 h-4" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs font-bold text-blue-950">
+                  <h4 className="text-xs font-bold text-primary-fg-950">
                     Synchronizing "{syncTargetTemplate.name}"
                   </h4>
-                  <p className="text-[12px] text-blue-900/80 leading-relaxed">
+                  <p className="text-[12px] text-primary-fg-900/80 leading-relaxed">
                     This template will be synchronized across tenant organizations matching the defined scope rules.
                     Navigation items, section hierarchy, and visibility settings will take effect immediately.
                   </p>
@@ -579,24 +579,24 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
               </div>
 
               {/* Scope Rules Summary */}
-              <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-3 space-y-2">
+              <div className="bg-surface-subtle border border-line-alt/80 rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt">
                     Template Scope Rules
                   </span>
-                  <span className="text-[11px] font-medium text-gray-500">
+                  <span className="text-[11px] font-medium text-fg-muted-alt">
                     {isGlobal ? "Global Scope (All Organizations)" : "Scoped by Rules"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 shadow-2xs">
-                    <span className="text-gray-400 font-normal">Category:</span> {scoping.categories.join(", ")}
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-surface border border-line-alt text-fg-secondary-alt shadow-2xs">
+                    <span className="text-fg-subtle-alt font-normal">Category:</span> {scoping.categories.join(", ")}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 shadow-2xs">
-                    <span className="text-gray-400 font-normal">Industry:</span> {scoping.industries.join(", ")}
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-surface border border-line-alt text-fg-secondary-alt shadow-2xs">
+                    <span className="text-fg-subtle-alt font-normal">Industry:</span> {scoping.industries.join(", ")}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 shadow-2xs">
-                    <span className="text-gray-400 font-normal">Location:</span> {scoping.locations.join(", ")}
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-surface border border-line-alt text-fg-secondary-alt shadow-2xs">
+                    <span className="text-fg-subtle-alt font-normal">Location:</span> {scoping.locations.join(", ")}
                   </span>
                 </div>
               </div>
@@ -605,10 +605,10 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-800">
+                    <span className="text-xs font-bold text-fg-soft-alt2">
                       Matching Organizations
                     </span>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100/80 text-blue-800">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-100/80 text-primary-fg-800">
                       {selectedSyncOrgIds.length} of {matchingOrganizations.length} selected
                     </span>
                   </div>
@@ -618,15 +618,15 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                       <button
                         type="button"
                         onClick={() => setSelectedSyncOrgIds(matchingOrganizations.map((o) => o.id))}
-                        className="text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                        className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-800 cursor-pointer"
                       >
                         Select All
                       </button>
-                      <span className="text-gray-300">|</span>
+                      <span className="text-fg-faint-alt">|</span>
                       <button
                         type="button"
                         onClick={() => setSelectedSyncOrgIds([])}
-                        className="text-[11px] font-semibold text-gray-500 hover:text-gray-700 cursor-pointer"
+                        className="text-[11px] font-semibold text-fg-muted-alt hover:text-fg-secondary-alt cursor-pointer"
                       >
                         Deselect All
                       </button>
@@ -635,13 +635,13 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                 </div>
 
                 {matchingOrganizations.length === 0 ? (
-                  <div className="py-8 text-center bg-gray-50 border border-dashed border-gray-200 rounded-xl">
-                    <AlertCircle className="w-6 h-6 text-gray-400 mx-auto mb-1.5" />
-                    <p className="text-xs font-semibold text-gray-700">No organizations match this template's scope rules</p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">Edit this template in the builder to adjust scoping rules.</p>
+                  <div className="py-8 text-center bg-surface-subtle border border-dashed border-line-alt rounded-xl">
+                    <AlertCircle className="w-6 h-6 text-fg-subtle-alt mx-auto mb-1.5" />
+                    <p className="text-xs font-semibold text-fg-secondary-alt">No organizations match this template's scope rules</p>
+                    <p className="text-[11px] text-fg-muted-alt mt-0.5">Edit this template in the builder to adjust scoping rules.</p>
                   </div>
                 ) : (
-                  <div className="max-h-[220px] overflow-y-auto space-y-1.5 pr-1 border border-gray-100 rounded-xl p-1 bg-white">
+                  <div className="max-h-[220px] overflow-y-auto space-y-1.5 pr-1 border border-line-subtle-alt rounded-xl p-1 bg-surface">
                     {matchingOrganizations.map((org) => {
                       const isSelected = selectedSyncOrgIds.includes(org.id);
                       return (
@@ -654,8 +654,8 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                           }}
                           className={`flex items-center justify-between p-2.5 rounded-lg border transition-all cursor-pointer ${
                             isSelected
-                              ? "bg-blue-50/50 border-blue-200 text-gray-900"
-                              : "bg-white border-gray-100 hover:border-gray-200 text-gray-600"
+                              ? "bg-primary-50/50 border-primary-200 text-fg-alt"
+                              : "bg-surface border-line-subtle-alt hover:border-line-alt text-fg-tertiary-alt"
                           }`}
                         >
                           <div className="flex items-center gap-2.5">
@@ -663,32 +663,32 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => {}}
-                              className="w-4 h-4 rounded text-blue-600 border-gray-300 focus:ring-blue-500 cursor-pointer"
+                              className="w-4 h-4 rounded text-primary-fg-600 border-line-strong-alt focus:ring-primary-500 cursor-pointer"
                             />
-                            <div className="w-7 h-7 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0">
-                              <Building2 className="w-3.5 h-3.5 text-gray-600" />
+                            <div className="w-7 h-7 rounded-lg bg-surface-muted-alt border border-line-alt flex items-center justify-center shrink-0">
+                              <Building2 className="w-3.5 h-3.5 text-fg-tertiary-alt" />
                             </div>
                             <div>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-bold text-gray-900">{org.name}</span>
+                                <span className="text-xs font-bold text-fg-alt">{org.name}</span>
                                 {org.tier && (
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-surface-muted-alt text-fg-tertiary-alt">
                                     {org.tier}
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] text-gray-500">
+                              <span className="text-[11px] text-fg-muted-alt">
                                 {org.category} • {org.industry}
                               </span>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-gray-500 font-medium bg-gray-50 border border-gray-100 px-2 py-0.5 rounded">
+                            <span className="text-[11px] text-fg-muted-alt font-medium bg-surface-subtle border border-line-subtle-alt px-2 py-0.5 rounded">
                               {org.location}
                             </span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                              <Check className="w-3 h-3 text-emerald-600" /> Matches Scope
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-success-fg-700 bg-success-50 border border-success-200 px-1.5 py-0.5 rounded">
+                              <Check className="w-3 h-3 text-success-fg-600" /> Matches Scope
                             </span>
                           </div>
                         </div>
@@ -699,15 +699,15 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
               </div>
 
               {/* Modal Actions */}
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                <span className="text-[11px] text-gray-500">
+              <div className="flex items-center justify-between pt-3 border-t border-line-subtle-alt">
+                <span className="text-[11px] text-fg-muted-alt">
                   {selectedSyncOrgIds.length} organization(s) selected
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowSyncModal(false)}
-                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -715,7 +715,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
                     type="button"
                     disabled={selectedSyncOrgIds.length === 0 || isSyncing}
                     onClick={handleConfirmSync}
-                    className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
+                    className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer shadow-xs transition-all"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
                     <span>{isSyncing ? "Syncing..." : `Sync to ${selectedSyncOrgIds.length} Organizations`}</span>
@@ -735,7 +735,7 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
         maxWidth="lg"
       >
         <div className="space-y-4" style={{ fontFamily: "Outfit, sans-serif" }}>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-fg-muted-alt">
             Define which tenant organizations will inherit this sidebar layout by default when created or loaded.
           </p>
 
@@ -746,18 +746,18 @@ export const AdminSidebarConfig = forwardRef<AdminSidebarConfigRef, AdminSidebar
             defaultScopeOpen={true}
           />
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-line-subtle-alt">
             <button
               type="button"
               onClick={() => setShowScopeModal(false)}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-fg-tertiary-alt hover:bg-surface-muted-alt cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSaveQuickScope}
-              className="px-4 py-1.5 text-xs font-bold rounded-lg bg-[#1456f0] text-white hover:bg-blue-700 cursor-pointer"
+              className="px-4 py-1.5 text-xs font-bold rounded-lg bg-brand text-fg-on-emphasis hover:bg-primary-700 cursor-pointer"
             >
               Save Scope Rules
             </button>

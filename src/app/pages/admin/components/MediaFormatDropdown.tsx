@@ -198,7 +198,7 @@ export function MediaFormatDropdown({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <label className="text-xs font-semibold text-slate-700">
+          <label className="text-xs font-semibold text-fg-secondary">
             Accepted Formats
           </label>
           <InfoTooltip
@@ -207,7 +207,7 @@ export function MediaFormatDropdown({
           />
         </div>
 
-        <span className="text-[11px] font-medium text-slate-400">
+        <span className="text-[11px] font-medium text-fg-subtle">
           {selectedFormats.length} of {allFormats.length} selected
         </span>
       </div>
@@ -218,26 +218,26 @@ export function MediaFormatDropdown({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-xl text-xs bg-white flex items-center justify-between gap-2 transition-all text-left shadow-2xs ${
+        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-xl text-xs bg-surface flex items-center justify-between gap-2 transition-all text-left shadow-2xs ${
           disabled
-            ? "bg-slate-50 border-slate-200 cursor-not-allowed text-slate-400"
+            ? "bg-surface-subtle border-line cursor-not-allowed text-fg-subtle"
             : isOpen
-            ? "border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer"
-            : "border-slate-200 hover:border-slate-300 cursor-pointer"
+            ? "border-primary-500 ring-2 ring-primary-500/20 shadow-xs cursor-pointer"
+            : "border-line hover:border-line-strong cursor-pointer"
         }`}
       >
         <div className="flex items-center gap-1.5 flex-wrap flex-1 min-w-0 py-0.5">
           {selectedFormats.length === 0 ? (
-            <span className="text-slate-400 font-normal">Select formats...</span>
+            <span className="text-fg-subtle font-normal">Select formats...</span>
           ) : selectedFormats.length <= 4 ? (
             selectedFormats.map((fmt) => (
               <span
                 key={fmt}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70"
               >
                 .{fmt.toLowerCase()}
                 {isCustomExtension(category, fmt) && (
-                  <span className="text-[9px] text-amber-600 bg-amber-50 px-1 rounded font-bold">★</span>
+                  <span className="text-[9px] text-warning-fg-600 bg-warning-50 px-1 rounded font-bold">★</span>
                 )}
               </span>
             ))
@@ -246,21 +246,21 @@ export function MediaFormatDropdown({
               {selectedFormats.slice(0, 3).map((fmt) => (
                 <span
                   key={fmt}
-                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/70"
+                  className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200/70"
                 >
                   .{fmt.toLowerCase()}
                 </span>
               ))}
-              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-surface-muted text-fg-tertiary">
                 +{selectedFormats.length - 3} more
               </span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0 text-slate-400">
+        <div className="flex items-center gap-1.5 shrink-0 text-fg-subtle">
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180 text-blue-600" : ""}`}
+            className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180 text-primary-fg-600" : ""}`}
           />
         </div>
       </button>
@@ -277,13 +277,13 @@ export function MediaFormatDropdown({
               width: coords.width,
               zIndex,
             }}
-            className="bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden animate-in fade-in-80 zoom-in-95"
+            className="bg-surface border border-line rounded-xl shadow-2xl overflow-hidden animate-in fade-in-80 zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Search and Custom Extension Creation Input */}
-            <div className="p-2.5 bg-slate-50/90 border-b border-slate-200/80 space-y-2">
+            <div className="p-2.5 bg-surface-subtle/90 border-b border-line/80 space-y-2">
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-fg-subtle absolute left-2.5 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -298,13 +298,13 @@ export function MediaFormatDropdown({
                     }
                   }}
                   placeholder="Search or type extension (e.g. HEIC, SVG, DWG)..."
-                  className="w-full pl-8 pr-8 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  className="w-full pl-8 pr-8 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft placeholder:text-fg-subtle outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                    className="absolute right-2 text-fg-subtle hover:text-fg-tertiary p-0.5 cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -316,9 +316,9 @@ export function MediaFormatDropdown({
                 <button
                   type="button"
                   onClick={handleAddNewExtension}
-                  className="w-full py-1.5 px-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-xs font-semibold text-blue-700 flex items-center gap-1.5 transition-colors cursor-pointer group shadow-2xs text-left"
+                  className="w-full py-1.5 px-2.5 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-lg text-xs font-semibold text-primary-fg-700 flex items-center gap-1.5 transition-colors cursor-pointer group shadow-2xs text-left"
                 >
-                  <Plus className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <Plus className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />
                   <span className="truncate">
                     Add <strong className="font-mono">.{cleanedQuery.toLowerCase()}</strong> ({cleanedQuery})
                   </span>
@@ -326,19 +326,19 @@ export function MediaFormatDropdown({
               )}
 
               {/* Quick Actions Toolbar */}
-              <div className="flex items-center justify-between text-[11px] pt-1 text-slate-500">
+              <div className="flex items-center justify-between text-[11px] pt-1 text-fg-muted">
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={handleSelectAll}
-                    className="font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                    className="font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                   >
                     Select All
                   </button>
                   <button
                     type="button"
                     onClick={handleClearAll}
-                    className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="text-fg-subtle hover:text-fg-tertiary cursor-pointer"
                   >
                     Reset (Single)
                   </button>
@@ -347,7 +347,7 @@ export function MediaFormatDropdown({
                 <button
                   type="button"
                   onClick={handleResetToPresets}
-                  className="text-slate-400 hover:text-slate-600 flex items-center gap-1 cursor-pointer"
+                  className="text-fg-subtle hover:text-fg-tertiary flex items-center gap-1 cursor-pointer"
                   title="Reset to original preset formats"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -360,8 +360,8 @@ export function MediaFormatDropdown({
             <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
               {filteredFormats.length === 0 ? (
                 <div className="py-6 px-3 text-center space-y-1">
-                  <p className="text-xs font-semibold text-slate-600">No matching extension found</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs font-semibold text-fg-tertiary">No matching extension found</p>
+                  <p className="text-[11px] text-fg-subtle">
                     Click &ldquo;Add .{cleanedQuery.toLowerCase()}&rdquo; above to add this format.
                   </p>
                 </div>
@@ -376,26 +376,26 @@ export function MediaFormatDropdown({
                       onClick={() => handleToggle(fmt)}
                       className={`flex items-center justify-between px-3 py-1.5 rounded-lg cursor-pointer text-xs transition-colors select-none group ${
                         isSelected
-                          ? "bg-blue-50/80 text-blue-900 font-semibold"
-                          : "text-slate-700 hover:bg-slate-50 font-medium"
+                          ? "bg-primary-50/80 text-primary-fg-900 font-semibold"
+                          : "text-fg-secondary hover:bg-surface-subtle font-medium"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
                             isSelected
-                              ? "bg-blue-600 border-blue-600 text-white"
-                              : "border-slate-300 bg-white group-hover:border-slate-400"
+                              ? "bg-primary-600 border-primary-600 text-fg-on-emphasis"
+                              : "border-line-strong bg-surface group-hover:border-line-stronger"
                           }`}
                         >
                           {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
 
                         <div className="flex items-center gap-1.5 truncate">
-                          <span className="font-mono font-bold text-slate-800">
+                          <span className="font-mono font-bold text-fg-soft">
                             {fmt}
                           </span>
-                          <span className="text-[11px] text-slate-400 font-normal">
+                          <span className="text-[11px] text-fg-subtle font-normal">
                             (.{fmt.toLowerCase()})
                           </span>
                         </div>
@@ -403,7 +403,7 @@ export function MediaFormatDropdown({
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         {isCustom && (
-                          <span className="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1.5 py-0.5 rounded">
+                          <span className="text-[9px] font-bold text-warning-fg-700 bg-warning-50 border border-warning-200/80 px-1.5 py-0.5 rounded">
                             Custom
                           </span>
                         )}
@@ -412,7 +412,7 @@ export function MediaFormatDropdown({
                           <button
                             type="button"
                             onClick={(e) => handleDeleteCustomFormat(e, fmt)}
-                            className="p-1 text-slate-300 hover:text-red-500 rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                            className="p-1 text-fg-faint hover:text-danger-fg-500 rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                             title={`Delete custom format "${fmt}" permanently`}
                           >
                             <Trash2 className="w-3 h-3" />
@@ -426,12 +426,12 @@ export function MediaFormatDropdown({
             </div>
 
             {/* Persistent storage footer notice */}
-            <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+            <div className="px-3 py-1.5 bg-surface-subtle border-t border-line-subtle flex items-center justify-between text-[10px] text-fg-subtle">
               <span className="flex items-center gap-1">
-                <FileCode className="w-3 h-3 text-slate-400" />
+                <FileCode className="w-3 h-3 text-fg-subtle" />
                 <span>Format rules stored in field configuration</span>
               </span>
-              <span className="font-semibold text-slate-500">
+              <span className="font-semibold text-fg-muted">
                 {category.toUpperCase()}
               </span>
             </div>

@@ -363,26 +363,26 @@ export function AdvanceListDrawer({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-emphasis/40 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Drawer Panel */}
       <div
-        className="relative w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-slate-200"
+        className="relative w-full max-w-2xl bg-surface h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-250 border-l border-line"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center">
               <Layers className="w-4 h-4" />
             </div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="text-sm font-bold text-fg">
                 {editingList ? "Edit Advance List 2" : "Create Advance List 2"}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
                 Advance 2
               </span>
             </div>
@@ -390,21 +390,21 @@ export function AdvanceListDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="px-6 pt-2 border-b border-slate-200 bg-white flex items-center gap-4">
+        <div className="px-6 pt-2 border-b border-line bg-surface flex items-center gap-4">
           <button
             type="button"
             onClick={() => setActiveTab("schema")}
             className={`flex items-center gap-1.5 pb-2.5 px-1 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
               activeTab === "schema"
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-primary-600 text-primary-fg-600"
+                : "border-transparent text-fg-muted hover:text-fg-soft"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -416,8 +416,8 @@ export function AdvanceListDrawer({
             onClick={() => setActiveTab("data")}
             className={`flex items-center gap-1.5 pb-2.5 px-1 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
               activeTab === "data"
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-slate-500 hover:text-slate-800"
+                ? "border-primary-600 text-primary-fg-600"
+                : "border-transparent text-fg-muted hover:text-fg-soft"
             }`}
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -431,11 +431,11 @@ export function AdvanceListDrawer({
           {activeTab === "schema" && (
             <div className="space-y-5">
               {/* List Metadata */}
-              <div className="p-4 bg-slate-50/60 border border-slate-200 rounded-xl space-y-3.5">
+              <div className="p-4 bg-surface-subtle/60 border border-line rounded-xl space-y-3.5">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                      List Name <span className="text-red-500">*</span>
+                    <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
+                      List Name <span className="text-danger-fg-500">*</span>
                     </label>
                     <InfoTooltip text="Display name for this Advance List dataset (e.g., Procedures, Price Book, Inventory)." />
                   </div>
@@ -444,14 +444,14 @@ export function AdvanceListDrawer({
                     value={listName}
                     placeholder="e.g. Dental Procedures, Membership Tiers..."
                     onChange={(e) => setListName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none font-medium text-slate-800 shadow-2xs"
+                    className="w-full px-3 py-2 text-xs bg-surface border border-line rounded-lg focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none font-medium text-fg-soft shadow-2xs"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-1.5 mb-1">
-                    <label className="text-xs font-semibold text-slate-600">
-                      Description <span className="text-slate-400 font-normal">(Optional)</span>
+                    <label className="text-xs font-semibold text-fg-tertiary">
+                      Description <span className="text-fg-subtle font-normal">(Optional)</span>
                     </label>
                     <InfoTooltip text="Optional notes or documentation for this dataset." />
                   </div>
@@ -460,7 +460,7 @@ export function AdvanceListDrawer({
                     value={description}
                     placeholder="Brief description of this list dataset..."
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-slate-700"
+                    className="w-full px-3 py-1.5 text-xs bg-surface border border-line rounded-lg focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none text-fg-secondary"
                   />
                 </div>
               </div>
@@ -469,7 +469,7 @@ export function AdvanceListDrawer({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                       List Columns & Behavior Rules
                     </h3>
                     <InfoTooltip text="Define typed columns. Exactly one column must be marked Primary (acts as the record title). Editable allows per-record value overrides, and Disable locks columns as read-only." />
@@ -478,7 +478,7 @@ export function AdvanceListDrawer({
                   <button
                     type="button"
                     onClick={addColumn}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-50 border border-primary-200 text-primary-fg-700 hover:bg-primary-100 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add Column</span>
@@ -487,28 +487,28 @@ export function AdvanceListDrawer({
 
                 {/* Columns Table / Empty State */}
                 {columns.length === 0 ? (
-                  <div className="p-8 border border-dashed border-slate-200 rounded-xl bg-slate-50/50 text-center space-y-3">
-                    <div className="w-9 h-9 rounded-full bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center mx-auto">
+                  <div className="p-8 border border-dashed border-line rounded-xl bg-surface-subtle/50 text-center space-y-3">
+                    <div className="w-9 h-9 rounded-full bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center mx-auto">
                       <Layers className="w-4 h-4" />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-xs font-semibold text-slate-700">No columns defined yet</p>
-                      <p className="text-[11px] text-slate-400">Click &ldquo;Add Column&rdquo; above or below to build your column schema.</p>
+                      <p className="text-xs font-semibold text-fg-secondary">No columns defined yet</p>
+                      <p className="text-[11px] text-fg-subtle">Click &ldquo;Add Column&rdquo; above or below to build your column schema.</p>
                     </div>
                     <button
                       type="button"
                       onClick={addColumn}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer shadow-xs transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-semibold text-xs cursor-pointer shadow-xs transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Column</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs bg-white">
+                  <div className="border border-line rounded-xl overflow-hidden shadow-2xs bg-surface">
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-700">
+                        <tr className="bg-surface-subtle border-b border-line text-[11px] font-semibold text-fg-secondary">
                           <th className="px-3 py-2.5 min-w-[160px]">Column Name</th>
                           <th className="px-2 py-2.5 text-center w-28">
                             <span className="inline-flex items-center justify-center gap-1">
@@ -517,19 +517,19 @@ export function AdvanceListDrawer({
                             </span>
                           </th>
                           <th className="px-2 py-2.5 text-center w-20">
-                            <span className="inline-flex items-center justify-center gap-1 text-slate-700 font-bold">
+                            <span className="inline-flex items-center justify-center gap-1 text-fg-secondary font-bold">
                               Primary
                               <InfoTooltip text="Main title/label displayed when this item is selected in records. Exactly one column must be primary." />
                             </span>
                           </th>
                           <th className="px-2 py-2.5 text-center w-20">
-                            <span className="inline-flex items-center justify-center gap-1 text-slate-700 font-bold">
+                            <span className="inline-flex items-center justify-center gap-1 text-fg-secondary font-bold">
                               Editable
                               <InfoTooltip text="Allows users to edit and override this column's value on individual records." />
                             </span>
                           </th>
                           <th className="px-2 py-2.5 text-center w-20">
-                            <span className="inline-flex items-center justify-center gap-1 text-slate-700 font-bold">
+                            <span className="inline-flex items-center justify-center gap-1 text-fg-secondary font-bold">
                               Disable
                               <InfoTooltip text="Locks this column as read-only. Values cannot be changed on records." />
                             </span>
@@ -537,7 +537,7 @@ export function AdvanceListDrawer({
                           <th className="px-2 py-2.5 text-center w-16">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line-subtle">
                         {columns.map((col, idx) => {
                           const isPrimary = Boolean(col.isPrimary);
                           const isEditable = Boolean(col.isEditable);
@@ -547,7 +547,7 @@ export function AdvanceListDrawer({
                             <tr
                               key={col.id || idx}
                               className={`transition-colors ${
-                                isPrimary ? "bg-blue-50/25" : "hover:bg-slate-50/60"
+                                isPrimary ? "bg-primary-50/25" : "hover:bg-surface-subtle/60"
                               }`}
                             >
                               {/* Column Name */}
@@ -557,7 +557,7 @@ export function AdvanceListDrawer({
                                   value={col.name}
                                   placeholder="Column Name..."
                                   onChange={(e) => updateColumn(idx, { name: e.target.value })}
-                                  className="w-full px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-semibold text-slate-800"
+                                  className="w-full px-2.5 py-1 text-xs bg-surface border border-line rounded-lg outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 font-semibold text-fg-soft"
                                 />
                               </td>
 
@@ -568,7 +568,7 @@ export function AdvanceListDrawer({
                                   onChange={(e) =>
                                     updateColumn(idx, { type: e.target.value as AdvanceColumnType })
                                   }
-                                  className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-500 font-medium text-slate-700 cursor-pointer"
+                                  className="w-full px-2 py-1 text-xs bg-surface border border-line rounded-lg outline-none focus:border-primary-500 font-medium text-fg-secondary cursor-pointer"
                                 >
                                   <option value="string">String (Text)</option>
                                   <option value="number">Number</option>
@@ -586,7 +586,7 @@ export function AdvanceListDrawer({
                                     name="advanceListPrimaryColumn"
                                     checked={isPrimary}
                                     onChange={() => updateColumn(idx, { isPrimary: true })}
-                                    className="w-4 h-4 text-blue-600 cursor-pointer accent-blue-600"
+                                    className="w-4 h-4 text-primary-fg-600 cursor-pointer accent-primary-600"
                                   />
                                 </label>
                               </td>
@@ -601,7 +601,7 @@ export function AdvanceListDrawer({
                                     type="checkbox"
                                     checked={isEditable}
                                     onChange={(e) => updateColumn(idx, { isEditable: e.target.checked })}
-                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer accent-emerald-600"
+                                    className="w-4 h-4 text-success-fg-600 rounded cursor-pointer accent-success-600"
                                   />
                                 </label>
                               </td>
@@ -619,7 +619,7 @@ export function AdvanceListDrawer({
                                     disabled={isPrimary}
                                     checked={isDisable}
                                     onChange={(e) => updateColumn(idx, { isDisable: e.target.checked })}
-                                    className="w-4 h-4 text-slate-600 rounded cursor-pointer accent-slate-600"
+                                    className="w-4 h-4 text-fg-tertiary rounded cursor-pointer accent-neutral-solid-strong"
                                   />
                                 </label>
                               </td>
@@ -631,7 +631,7 @@ export function AdvanceListDrawer({
                                     type="button"
                                     disabled={idx === 0}
                                     onClick={() => moveColumn(idx, -1)}
-                                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                     title="Move up"
                                   >
                                     <ChevronUp className="w-3.5 h-3.5" />
@@ -640,7 +640,7 @@ export function AdvanceListDrawer({
                                     type="button"
                                     disabled={idx === columns.length - 1}
                                     onClick={() => moveColumn(idx, 1)}
-                                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                     title="Move down"
                                   >
                                     <ChevronDown className="w-3.5 h-3.5" />
@@ -648,7 +648,7 @@ export function AdvanceListDrawer({
                                   <button
                                     type="button"
                                     onClick={() => removeColumn(idx)}
-                                    className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer"
                                     title="Delete column"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -675,7 +675,7 @@ export function AdvanceListDrawer({
                     }
                     setActiveTab("data");
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer transition-all"
                 >
                   <span>Proceed to Data & CSV Import</span>
                   <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -688,14 +688,14 @@ export function AdvanceListDrawer({
           {activeTab === "data" && (
             <div className="space-y-5">
               {/* CSV Import & Template Actions Card */}
-              <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-4">
+              <div className="p-4 bg-surface-subtle/70 border border-line rounded-xl space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-fg-600 border border-primary-100 flex items-center justify-center">
                       <Upload className="w-4 h-4" />
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                      <h4 className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                         Import Data via CSV
                       </h4>
                       <InfoTooltip text="Download a sample template with your exact columns schema or upload an existing CSV file." />
@@ -706,7 +706,7 @@ export function AdvanceListDrawer({
                   <button
                     type="button"
                     onClick={handleDownloadSampleCsv}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-line text-fg-secondary hover:bg-surface-subtle font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download Sample CSV</span>
@@ -730,8 +730,8 @@ export function AdvanceListDrawer({
                   onClick={() => fileInputRef.current?.click()}
                   className={`p-5 border-2 border-dashed rounded-xl text-center cursor-pointer transition-all ${
                     isCsvDragging
-                      ? "border-blue-500 bg-blue-50/50"
-                      : "border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50/30"
+                      ? "border-primary-500 bg-primary-50/50"
+                      : "border-line bg-surface hover:border-primary-300 hover:bg-primary-50/30"
                   }`}
                 >
                   <input
@@ -746,11 +746,11 @@ export function AdvanceListDrawer({
                     }}
                   />
                   <div className="flex flex-col items-center gap-1.5">
-                    <FileSpreadsheet className="w-7 h-7 text-blue-600" />
-                    <span className="text-xs font-bold text-slate-700">
+                    <FileSpreadsheet className="w-7 h-7 text-primary-fg-600" />
+                    <span className="text-xs font-bold text-fg-secondary">
                       {csvFile ? csvFile.name : "Click to select or drag & drop CSV file"}
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-fg-subtle">
                       Columns expected: {columns.length > 0 ? columns.map((c) => c.name).join(", ") : "None defined"}
                     </span>
                   </div>
@@ -758,9 +758,9 @@ export function AdvanceListDrawer({
 
                 {/* CSV Errors / Warnings */}
                 {csvErrors.length > 0 && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-xl space-y-1 text-xs text-red-700">
+                  <div className="p-3 bg-danger-50 border border-danger-200 rounded-xl space-y-1 text-xs text-danger-fg-700">
                     <div className="flex items-center gap-1.5 font-bold">
-                      <AlertCircle className="w-4 h-4 text-red-500" />
+                      <AlertCircle className="w-4 h-4 text-danger-fg-500" />
                       <span>CSV Errors</span>
                     </div>
                     {csvErrors.map((err, i) => (
@@ -770,9 +770,9 @@ export function AdvanceListDrawer({
                 )}
 
                 {csvWarnings.length > 0 && (
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1 text-xs text-amber-800">
+                  <div className="p-3 bg-warning-50 border border-warning-200 rounded-xl space-y-1 text-xs text-warning-fg-800">
                     <div className="flex items-center gap-1.5 font-bold">
-                      <AlertCircle className="w-4 h-4 text-amber-600" />
+                      <AlertCircle className="w-4 h-4 text-warning-fg-600" />
                       <span>CSV Notices</span>
                     </div>
                     {csvWarnings.map((w, i) => (
@@ -783,11 +783,11 @@ export function AdvanceListDrawer({
 
                 {/* CSV Staged Preview */}
                 {csvPreviewRows.length > 0 && (
-                  <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-3 shadow-2xs">
+                  <div className="p-3 bg-surface border border-line rounded-xl space-y-3 shadow-2xs">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        <span className="text-xs font-bold text-slate-800">
+                        <CheckCircle2 className="w-4 h-4 text-success-fg-600" />
+                        <span className="text-xs font-bold text-fg-soft">
                           {csvPreviewRows.length} rows ready to import
                         </span>
                       </div>
@@ -799,9 +799,9 @@ export function AdvanceListDrawer({
                             name="csvMode"
                             checked={csvImportMode === "append"}
                             onChange={() => setCsvImportMode("append")}
-                            className="accent-blue-600"
+                            className="accent-primary-600"
                           />
-                          <span className="text-slate-700">Append to existing</span>
+                          <span className="text-fg-secondary">Append to existing</span>
                         </label>
                         <label className="inline-flex items-center gap-1.5 cursor-pointer">
                           <input
@@ -809,9 +809,9 @@ export function AdvanceListDrawer({
                             name="csvMode"
                             checked={csvImportMode === "replace"}
                             onChange={() => setCsvImportMode("replace")}
-                            className="accent-blue-600"
+                            className="accent-primary-600"
                           />
-                          <span className="text-slate-700">Replace current rows</span>
+                          <span className="text-fg-secondary">Replace current rows</span>
                         </label>
                       </div>
                     </div>
@@ -819,7 +819,7 @@ export function AdvanceListDrawer({
                     <button
                       type="button"
                       onClick={applyCsvImport}
-                      className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                      className="w-full py-2 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-1.5"
                     >
                       <Check className="w-3.5 h-3.5 stroke-[3]" />
                       <span>Apply CSV Import ({csvPreviewRows.length} Rows)</span>
@@ -832,7 +832,7 @@ export function AdvanceListDrawer({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                       Defined List Rows ({rows.length})
                     </h3>
                     <InfoTooltip text="Manage row entries and default choices for this dataset." />
@@ -841,7 +841,7 @@ export function AdvanceListDrawer({
                   <button
                     type="button"
                     onClick={addRow}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-50 border border-primary-200 text-primary-fg-700 hover:bg-primary-100 font-semibold text-xs cursor-pointer shadow-2xs transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Row</span>
@@ -849,30 +849,30 @@ export function AdvanceListDrawer({
                 </div>
 
                 {rows.length === 0 ? (
-                  <div className="p-8 bg-slate-50/50 border border-slate-200 border-dashed rounded-xl text-center space-y-2">
-                    <p className="text-xs text-slate-500 font-medium">
+                  <div className="p-8 bg-surface-subtle/50 border border-line border-dashed rounded-xl text-center space-y-2">
+                    <p className="text-xs text-fg-muted font-medium">
                       No data rows in this list yet.
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-fg-subtle">
                       Import a CSV file using the template above or click &ldquo;+ Add Row&rdquo; to insert manually.
                     </p>
                   </div>
                 ) : (
-                  <div className="border border-slate-200 rounded-xl overflow-x-auto max-h-96 shadow-2xs bg-white">
+                  <div className="border border-line rounded-xl overflow-x-auto max-h-96 shadow-2xs bg-surface">
                     <table className="w-full text-left text-xs border-collapse min-w-[480px]">
-                      <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 shadow-2xs">
-                        <tr className="text-[11px] font-bold text-slate-700">
-                          <th className="px-2.5 py-2 text-center w-12 text-slate-500 font-mono">#</th>
+                      <thead className="sticky top-0 z-10 bg-surface-muted border-b border-line shadow-2xs">
+                        <tr className="text-[11px] font-bold text-fg-secondary">
+                          <th className="px-2.5 py-2 text-center w-12 text-fg-muted font-mono">#</th>
                           {columns.map((col) => (
                             <th key={col.id} className="px-3 py-2 min-w-[140px]">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-semibold text-slate-800">{col.name}</span>
+                                <span className="font-semibold text-fg-soft">{col.name}</span>
                                 {col.isPrimary && (
-                                  <span className="text-[9px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                                  <span className="text-[9px] font-bold text-primary-fg-700 bg-primary-50 px-1.5 py-0.2 rounded border border-primary-200">
                                     Primary
                                   </span>
                                 )}
-                                <span className="text-[9px] font-mono text-slate-400 uppercase font-normal">
+                                <span className="text-[9px] font-mono text-fg-subtle uppercase font-normal">
                                   ({col.type})
                                 </span>
                               </div>
@@ -882,15 +882,15 @@ export function AdvanceListDrawer({
                           <th className="px-2 py-2 text-center w-16">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line-subtle">
                         {rows.map((row, rIdx) => (
                           <tr
                             key={row.id || rIdx}
-                            className={`hover:bg-slate-50/70 transition-colors ${
-                              row.isDefault ? "bg-blue-50/30" : ""
+                            className={`hover:bg-surface-subtle/70 transition-colors ${
+                              row.isDefault ? "bg-primary-50/30" : ""
                             }`}
                           >
-                            <td className="px-2.5 py-2 text-center font-mono font-bold text-slate-400 text-[11px]">
+                            <td className="px-2.5 py-2 text-center font-mono font-bold text-fg-subtle text-[11px]">
                               {rIdx + 1}
                             </td>
 
@@ -903,7 +903,7 @@ export function AdvanceListDrawer({
                                     value={val}
                                     placeholder={`${col.name}...`}
                                     onChange={(e) => updateRowCell(rIdx, col.id, e.target.value)}
-                                    className="w-full px-2.5 py-1 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 font-medium text-slate-800 transition-all"
+                                    className="w-full px-2.5 py-1 text-xs bg-surface border border-line rounded-md outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 font-medium text-fg-soft transition-all"
                                   />
                                 </td>
                               );
@@ -915,12 +915,12 @@ export function AdvanceListDrawer({
                                 onClick={() => toggleRowDefault(rIdx)}
                                 className={`p-1 rounded cursor-pointer transition-colors ${
                                   row.isDefault
-                                    ? "text-amber-500 hover:text-amber-600 bg-amber-50"
-                                    : "text-slate-300 hover:text-slate-500"
+                                    ? "text-warning-fg-500 hover:text-warning-fg-600 bg-warning-50"
+                                    : "text-fg-faint hover:text-fg-muted"
                                 }`}
                                 title={row.isDefault ? "Default row (Click to unset)" : "Set as default row"}
                               >
-                                <Star className={`w-3.5 h-3.5 ${row.isDefault ? "fill-amber-400 text-amber-500" : ""}`} />
+                                <Star className={`w-3.5 h-3.5 ${row.isDefault ? "fill-warning-fg-400 text-warning-fg-500" : ""}`} />
                               </button>
                             </td>
 
@@ -928,7 +928,7 @@ export function AdvanceListDrawer({
                               <button
                                 type="button"
                                 onClick={() => deleteRow(rIdx)}
-                                className="p-1 text-slate-400 hover:text-red-600 cursor-pointer transition-colors"
+                                className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer transition-colors"
                                 title="Delete row"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -946,11 +946,11 @@ export function AdvanceListDrawer({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between">
+        <div className="px-6 py-3.5 border-t border-line bg-surface-subtle/80 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-strong/60 transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -958,7 +958,7 @@ export function AdvanceListDrawer({
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer transition-all"
           >
             <Check className="w-4 h-4 stroke-[3]" />
             <span>Save & Apply Advance List</span>

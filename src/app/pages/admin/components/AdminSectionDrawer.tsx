@@ -618,16 +618,16 @@ export function AdminSectionDrawer({
   return (
     <div className="fixed inset-0 flex" style={{ zIndex, pointerEvents: "none" }}>
       <style>{`@keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
-      <div className="flex-1 bg-black/30 backdrop-blur-[1px]" style={{ pointerEvents: "auto" }} onClick={onClose} />
-      <div className="flex flex-col bg-white" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
+      <div className="flex-1 bg-scrim/30 backdrop-blur-[1px]" style={{ pointerEvents: "auto" }} onClick={onClose} />
+      <div className="flex flex-col bg-surface" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle-alt flex-shrink-0">
           <div>
-            <h2 className="text-base font-bold text-[#111827]">{isEdit ? "Edit Section" : "New Section"}</h2>
-            <p className="text-xs text-gray-400 mt-0.5">Sections group fields in record overview profiles</p>
+            <h2 className="text-base font-bold text-fg-alt">{isEdit ? "Edit Section" : "New Section"}</h2>
+            <p className="text-xs text-fg-subtle-alt mt-0.5">Sections group fields in record overview profiles</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors cursor-pointer text-gray-500" aria-label="Close">
+          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer text-fg-muted-alt" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -638,8 +638,8 @@ export function AdminSectionDrawer({
           {/* Module Multi-Select Dropdown */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="block text-xs font-semibold text-gray-700">
-                Module <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary-alt">
+                Module <span className="text-danger-fg-500">*</span>
               </label>
               <InfoTooltip text="Select the CRM entity modules this section belongs to. Selecting multiple modules shares this section across them." size="sm" />
             </div>
@@ -648,29 +648,29 @@ export function AdminSectionDrawer({
               <button
                 type="button"
                 onClick={() => setModulePickerOpen((v) => !v)}
-                className="w-full px-3.5 py-2.5 bg-white border border-gray-200 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] cursor-pointer shadow-2xs"
+                className="w-full px-3.5 py-2.5 bg-surface border border-line-alt hover:border-line-strong-alt focus:outline-none focus:ring-2 focus:ring-primary-500/20 rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] cursor-pointer shadow-2xs"
               >
                 <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                   {form.selectedModules.map((m) => {
                     const opt = MODULE_OPTIONS.find((o) => o.value === m);
                     return (
-                      <span key={m} className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
+                      <span key={m} className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
                         {opt?.label || m}
                       </span>
                     );
                   })}
                   {form.selectedModules.length > 1 && (
-                    <span className="text-[10px] text-gray-400 font-medium ml-1">
+                    <span className="text-[10px] text-fg-subtle-alt font-medium ml-1">
                       (Shared across {form.selectedModules.length} modules)
                     </span>
                   )}
                 </div>
-                <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${modulePickerOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${modulePickerOpen ? "rotate-180" : ""}`} />
               </button>
 
               {modulePickerOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden p-1.5">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 bg-gray-50/80 rounded-md mb-1">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-line-alt rounded-xl shadow-xl z-50 overflow-hidden p-1.5">
+                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-subtle-alt bg-surface-subtle/80 rounded-md mb-1">
                     Select Target Modules
                   </div>
                   <div className="space-y-0.5">
@@ -682,12 +682,12 @@ export function AdminSectionDrawer({
                           type="button"
                           onClick={() => toggleModuleSelection(opt.value)}
                           className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none ${
-                            isChecked ? "bg-blue-50/80 text-blue-900 font-semibold" : "text-gray-700 hover:bg-gray-50"
+                            isChecked ? "bg-primary-50/80 text-primary-fg-900 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                           }`}
                         >
                           <span>{opt.label}</span>
                           <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                            isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-gray-300 bg-white"
+                            isChecked ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong-alt bg-surface"
                           }`}>
                             {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                           </div>
@@ -708,17 +708,17 @@ export function AdminSectionDrawer({
             ).filter(Boolean);
 
             return (
-              <div className="space-y-2 p-3 bg-slate-50/80 border border-slate-200 rounded-xl">
+              <div className="space-y-2 p-3 bg-surface-subtle/80 border border-line rounded-xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Contact Category
                     </label>
                     <InfoTooltip text="Assign this section to a specific contact category (Lead, Client, Supplier, Vendor, or custom)." size="sm" />
                   </div>
                 </div>
 
-                <div className="relative border border-slate-200 rounded-xl bg-white px-3 py-2 flex items-center">
+                <div className="relative border border-line rounded-xl bg-surface px-3 py-2 flex items-center">
                   <select
                     value={currentCat}
                     onChange={(e) => {
@@ -741,7 +741,7 @@ export function AdminSectionDrawer({
                         });
                       }
                     }}
-                    className="w-full bg-transparent text-xs font-semibold text-slate-800 pr-6 outline-none cursor-pointer appearance-none"
+                    className="w-full bg-transparent text-xs font-semibold text-fg-soft pr-6 outline-none cursor-pointer appearance-none"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {dropdownCats.map((cat) => (
@@ -751,7 +751,7 @@ export function AdminSectionDrawer({
                     ))}
                     <option value="__add_new__">+ Add Category...</option>
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 {showAddCustomCategoryBox && (
@@ -761,7 +761,7 @@ export function AdminSectionDrawer({
                       value={newCustomCategoryInput}
                       onChange={(e) => setNewCustomCategoryInput(e.target.value)}
                       placeholder="New category name..."
-                      className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                      className="flex-1 px-3 py-1.5 text-xs border border-line-strong rounded-lg outline-none focus:ring-1 focus:ring-primary-500 bg-surface"
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && newCustomCategoryInput.trim()) {
@@ -806,7 +806,7 @@ export function AdminSectionDrawer({
                           setShowAddCustomCategoryBox(false);
                         }
                       }}
-                      className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 cursor-pointer shadow-xs"
+                      className="px-3 py-1.5 bg-primary-600 text-fg-on-emphasis text-xs font-semibold rounded-lg hover:bg-primary-700 cursor-pointer shadow-xs"
                     >
                       Save
                     </button>
@@ -816,7 +816,7 @@ export function AdminSectionDrawer({
                         setShowAddCustomCategoryBox(false);
                         setNewCustomCategoryInput("");
                       }}
-                      className="px-3 py-1.5 border border-slate-200 text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-100 cursor-pointer"
+                      className="px-3 py-1.5 border border-line text-fg-tertiary text-xs font-semibold rounded-lg hover:bg-surface-muted cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -844,7 +844,7 @@ export function AdminSectionDrawer({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <label className="block text-xs font-semibold text-gray-700">
+                    <label className="block text-xs font-semibold text-fg-secondary-alt">
                       Process Workflow
                     </label>
                     <InfoTooltip text="Select the process workflows this section applies to." size="sm" />
@@ -853,7 +853,7 @@ export function AdminSectionDrawer({
                     <button
                       type="button"
                       onClick={toggleSelectAllProcesses}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                      className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                     >
                       {allSelected ? "Deselect All" : "Select All"}
                     </button>
@@ -864,52 +864,52 @@ export function AdminSectionDrawer({
                   <button
                     type="button"
                     onClick={() => setProcessPickerOpen((v) => !v)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-lg text-xs font-medium flex items-center justify-between transition-all hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer shadow-2xs"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-line-alt rounded-lg text-xs font-medium flex items-center justify-between transition-all hover:border-line-strong-alt focus:outline-none focus:ring-2 focus:ring-primary-500/20 cursor-pointer shadow-2xs"
                   >
                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                       {noneSelected ? (
-                        <span className="text-gray-400 text-xs">
+                        <span className="text-fg-subtle-alt text-xs">
                           Select process workflows...
                         </span>
                       ) : allSelected ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
                           <span>All ({activeProcessList.length}) Processes Selected</span>
                         </span>
                       ) : (
                         form.processIds.map((pId) => {
                           const proc = allProcesses.find((p) => p.id === pId);
                           return (
-                            <span key={pId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                            <span key={pId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
                               <span className="truncate max-w-[150px]">{proc?.name || `Process #${pId}`}</span>
                             </span>
                           );
                         })
                       )}
                     </div>
-                    <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${processPickerOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${processPickerOpen ? "rotate-180" : ""}`} />
                   </button>
 
                   {processPickerOpen && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden p-1.5 max-h-60 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-line-alt rounded-xl shadow-xl z-50 overflow-hidden p-1.5 max-h-60 overflow-y-auto">
                       {/* Select All Row */}
                       <button
                         type="button"
                         onClick={toggleSelectAllProcesses}
                         className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none font-semibold ${
-                          allSelected ? "bg-blue-50 text-blue-900" : "text-gray-700 hover:bg-gray-50"
+                          allSelected ? "bg-primary-50 text-primary-fg-900" : "text-fg-secondary-alt hover:bg-surface-subtle"
                         }`}
                       >
                         <span>Select All Processes ({activeProcessList.length})</span>
                         <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                          allSelected ? "bg-blue-600 border-blue-600 text-white" : "border-gray-300 bg-white"
+                          allSelected ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong-alt bg-surface"
                         }`}>
                           {allSelected && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
                       </button>
 
-                      <div className="my-1 border-t border-gray-100" />
+                      <div className="my-1 border-t border-line-subtle-alt" />
 
                       <div className="space-y-0.5">
                         {activeProcessList.map((proc) => {
@@ -929,12 +929,12 @@ export function AdminSectionDrawer({
                                 });
                               }}
                               className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none ${
-                                isChecked ? "bg-blue-50/80 text-blue-900 font-semibold" : "text-gray-700 hover:bg-gray-50"
+                                isChecked ? "bg-primary-50/80 text-primary-fg-900 font-semibold" : "text-fg-secondary-alt hover:bg-surface-subtle"
                               }`}
                             >
                               <span className="truncate pr-2">{proc.name}</span>
                               <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                                isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-gray-300 bg-white"
+                                isChecked ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong-alt bg-surface"
                               }`}>
                                 {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
@@ -952,45 +952,45 @@ export function AdminSectionDrawer({
           {/* Admin Control Dropdown (Scope & Permissions) */}
           {isAdmin && (
             <div>
-              <div className="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+              <div className="border border-line-alt rounded-xl overflow-hidden bg-surface shadow-2xs">
                 {/* Admin Control Main Dropdown Header */}
                 <button
                   type="button"
                   onClick={() => setAdminControlOpen((v) => !v)}
-                  className="w-full px-3.5 py-2.5 bg-gray-50/80 hover:bg-gray-100/70 flex items-center justify-between text-left transition-colors cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-surface-subtle/80 hover:bg-surface-muted-alt/70 flex items-center justify-between text-left transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Shield className="w-4 h-4 text-gray-600 shrink-0" />
-                    <span className="text-xs font-semibold text-gray-800 uppercase tracking-wider" title="Configure scope rules and permissions">
+                    <Shield className="w-4 h-4 text-fg-tertiary-alt shrink-0" />
+                    <span className="text-xs font-semibold text-fg-soft-alt2 uppercase tracking-wider" title="Configure scope rules and permissions">
                       Admin Control
                     </span>
                   </div>
-                  <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${adminControlOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${adminControlOpen ? "rotate-180" : ""}`} />
                 </button>
 
                 {adminControlOpen && (
-                  <div className="p-3 space-y-2.5 border-t border-gray-100 bg-gray-50/30">
+                  <div className="p-3 space-y-2.5 border-t border-line-subtle-alt bg-surface-subtle/30">
                     {/* 1. Scope Option Dropdown */}
-                    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-2xs">
+                    <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
                       <button
                         type="button"
                         onClick={() => setScopeDropdownOpen((v) => !v)}
-                        className="w-full px-3 py-2 bg-gray-50/70 hover:bg-gray-100/60 flex items-center justify-between text-left transition-colors cursor-pointer"
+                        className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <Globe className="w-3.5 h-3.5 text-gray-600 shrink-0" />
-                          <span className="text-xs font-semibold text-gray-800">
+                          <Globe className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
+                          <span className="text-xs font-semibold text-fg-soft-alt2">
                             Scope Rules
                           </span>
                           <span onClick={(e) => e.stopPropagation()}>
                             <InfoTooltip text="Define which tenant organizations have visibility to this section." size="sm" />
                           </span>
                         </div>
-                        <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
 
                       {scopeDropdownOpen && (
-                        <div className="p-3 border-t border-gray-100 bg-white">
+                        <div className="p-3 border-t border-line-subtle-alt bg-surface">
                           <AdminScopingRulesEditor
                             rules={form.scopingRules}
                             onChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
@@ -1000,26 +1000,26 @@ export function AdminSectionDrawer({
                     </div>
 
                     {/* 2. Permissions Dropdown */}
-                    <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-2xs">
+                    <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
                       <button
                         type="button"
                         onClick={() => setPermissionsDropdownOpen((v) => !v)}
-                        className="w-full px-3 py-2 bg-gray-50/70 hover:bg-gray-100/60 flex items-center justify-between text-left transition-colors cursor-pointer"
+                        className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <Lock className="w-3.5 h-3.5 text-gray-600 shrink-0" />
-                          <span className="text-xs font-semibold text-gray-800">
+                          <Lock className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
+                          <span className="text-xs font-semibold text-fg-soft-alt2">
                             Permissions
                           </span>
                           <span onClick={(e) => e.stopPropagation()}>
                             <InfoTooltip text="Configure what tenant users are permitted to do with this section." size="sm" />
                           </span>
                         </div>
-                        <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
                       </button>
 
                       {permissionsDropdownOpen && (
-                        <div className="p-3 border-t border-gray-100 bg-white">
+                        <div className="p-3 border-t border-line-subtle-alt bg-surface">
                           <div className="flex items-center gap-6">
                             {/* 1. Hide permission */}
                             <div className="flex items-center">
@@ -1033,9 +1033,9 @@ export function AdminSectionDrawer({
                                     ...p,
                                     permissions: { ...p.permissions, canHide: e.target.checked }
                                   }))}
-                                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                 />
-                                <span className="text-xs font-medium text-gray-800">Hide</span>
+                                <span className="text-xs font-medium text-fg-soft-alt2">Hide</span>
                               </label>
                               <InfoTooltip text="Tenant users can choose to hide or collapse this section in record overviews." size="sm" />
                             </div>
@@ -1052,9 +1052,9 @@ export function AdminSectionDrawer({
                                     ...p,
                                     permissions: { ...p.permissions, canEdit: e.target.checked }
                                   }))}
-                                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                 />
-                                <span className="text-xs font-medium text-gray-800">Edit</span>
+                                <span className="text-xs font-medium text-fg-soft-alt2">Edit</span>
                               </label>
                               <InfoTooltip text="Tenant users can rename the section title and edit its description." size="sm" />
                             </div>
@@ -1075,9 +1075,9 @@ export function AdminSectionDrawer({
                                       canAddFields: e.target.checked,
                                     }
                                   }))}
-                                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                 />
-                                <span className="text-xs font-medium text-gray-800">Add</span>
+                                <span className="text-xs font-medium text-fg-soft-alt2">Add</span>
                               </label>
                               <InfoTooltip text="Tenant users can add more custom fields to this section in client and record profiles." size="sm" />
                             </div>
@@ -1097,9 +1097,9 @@ export function AdminSectionDrawer({
                                       canDelete: e.target.checked,
                                     }
                                   }))}
-                                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                 />
-                                <span className="text-xs font-medium text-gray-800">Delete</span>
+                                <span className="text-xs font-medium text-fg-soft-alt2">Delete</span>
                               </label>
                               <InfoTooltip text="Section will be deleted from the user only, not admin." size="sm" />
                             </div>
@@ -1115,44 +1115,44 @@ export function AdminSectionDrawer({
 
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Section Name <span className="text-red-500">*</span></label>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Section Name <span className="text-danger-fg-500">*</span></label>
             <input type="text" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
               placeholder="e.g. Insurance Details"
-              className={`w-full px-3.5 py-2.5 border rounded-lg text-sm transition-all ${errors.title ? "border-red-300 focus:ring-red-500/20 focus:border-red-500 focus:outline-none focus:ring-2" : "border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"}`}
+              className={`w-full px-3.5 py-2.5 border rounded-lg text-sm transition-all ${errors.title ? "border-danger-300 focus:ring-danger-500/20 focus:border-danger-500 focus:outline-none focus:ring-2" : "border-line-alt focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"}`}
             />
-            {errors.title && <p className="text-[11px] text-red-500 mt-1">{errors.title}</p>}
+            {errors.title && <p className="text-[11px] text-danger-fg-500 mt-1">{errors.title}</p>}
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-              Description <span className="text-[10px] font-normal text-gray-400">(optional)</span>
+            <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+              Description <span className="text-[10px] font-normal text-fg-subtle-alt">(optional)</span>
             </label>
             <textarea value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
               placeholder="Briefly describe what this section contains"
               rows={2}
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 resize-none"
+              className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 resize-none"
             />
           </div>
 
           {/* Field assignment */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-gray-700">
+              <label className="text-xs font-semibold text-fg-secondary-alt">
                 Fields in this section
-                <span className="ml-1.5 text-[10px] font-normal text-gray-400">({form.fieldKeys.length} selected)</span>
+                <span className="ml-1.5 text-[10px] font-normal text-fg-subtle-alt">({form.fieldKeys.length} selected)</span>
               </label>
               <div className="relative" ref={fieldPickerRef}>
                 <button type="button" onClick={() => setFieldPickerOpen(v => !v)}
-                  className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                  className="flex items-center gap-1 text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />Add fields
                 </button>
                 {fieldPickerOpen && (
-                  <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden flex flex-col" style={{ width: 300, maxHeight: 300 }}>
-                    <div className="px-3.5 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-gray-700">Available Fields</span>
-                      <span className="text-[10px] text-gray-500 font-medium">
+                  <div className="absolute right-0 top-full mt-1 bg-surface border border-line-alt rounded-xl shadow-xl z-50 overflow-hidden flex flex-col" style={{ width: 300, maxHeight: 300 }}>
+                    <div className="px-3.5 py-2 bg-surface-subtle border-b border-line-subtle-alt flex items-center justify-between text-xs">
+                      <span className="font-semibold text-fg-secondary-alt">Available Fields</span>
+                      <span className="text-[10px] text-fg-muted-alt font-medium">
                         {isClientModule && activeContactCategories.length > 0
                           ? `${activeContactCategories.join(", ")} fields`
                           : form.scopingRules.length > 0
@@ -1160,22 +1160,22 @@ export function AdminSectionDrawer({
                           : "All fields"}
                       </span>
                     </div>
-                    <div className="overflow-y-auto p-1 divide-y divide-gray-50">
+                    <div className="overflow-y-auto p-1 divide-y divide-line-faint">
                       {eligibleFields.length === 0 ? (
-                        <p className="px-4 py-4 text-xs text-gray-400 italic text-center">
+                        <p className="px-4 py-4 text-xs text-fg-subtle-alt italic text-center">
                           No fields match this section's category & scope.
                         </p>
                       ) : (
                         eligibleFields.map(f => (
                           <button key={f.key} type="button"
                             onClick={() => toggleFieldKey(f.key)}
-                            className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between rounded-lg hover:bg-blue-50 cursor-pointer transition-colors ${form.fieldKeys.includes(f.key) ? "bg-blue-50 text-blue-700 font-semibold" : "text-[#111827]"}`}
+                            className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between rounded-lg hover:bg-primary-50 cursor-pointer transition-colors ${form.fieldKeys.includes(f.key) ? "bg-primary-50 text-primary-fg-700 font-semibold" : "text-fg-alt"}`}
                           >
                             <div className="min-w-0 flex-1">
                               <span className="truncate block font-medium">{f.label}</span>
-                              <span className="text-[10px] text-gray-400 font-mono">{f.key}</span>
+                              <span className="text-[10px] text-fg-subtle-alt font-mono">{f.key}</span>
                             </div>
-                            {form.fieldKeys.includes(f.key) && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 ml-2" />}
+                            {form.fieldKeys.includes(f.key) && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0 ml-2" />}
                           </button>
                         ))
                       )}
@@ -1186,9 +1186,9 @@ export function AdminSectionDrawer({
             </div>
 
             {form.fieldKeys.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 py-6 border-2 border-dashed border-gray-200 rounded-xl">
-                <Layers className="w-4 h-4 text-gray-300" />
-                <p className="text-sm text-gray-400">No fields added yet. Click "Add fields" above.</p>
+              <div className="flex items-center justify-center gap-2 py-6 border-2 border-dashed border-line-alt rounded-xl">
+                <Layers className="w-4 h-4 text-fg-faint-alt" />
+                <p className="text-sm text-fg-subtle-alt">No fields added yet. Click "Add fields" above.</p>
               </div>
             ) : (
               <div className="space-y-1.5">
@@ -1203,23 +1203,23 @@ export function AdminSectionDrawer({
                       onDragEnter={(e) => handleFieldDragEnter(e, idx)}
                       onDrop={(e) => handleFieldDrop(e, idx)}
                       onDragEnd={handleFieldDragEnd}
-                      className={`group flex items-center gap-2.5 px-3 py-2 bg-gray-50 rounded-lg border transition-all select-none cursor-grab active:cursor-grabbing ${
+                      className={`group flex items-center gap-2.5 px-3 py-2 bg-surface-subtle rounded-lg border transition-all select-none cursor-grab active:cursor-grabbing ${
                         dragOverKeyIdx === idx
-                          ? "border-blue-500 bg-blue-50/80 ring-2 ring-blue-400/20 shadow-xs"
+                          ? "border-primary-500 bg-primary-50/80 ring-2 ring-primary-400/20 shadow-xs"
                           : draggedKeyIdx === idx
-                          ? "opacity-30 border-dashed border-blue-400 bg-white"
-                          : "border-gray-100 hover:border-gray-200 hover:bg-white"
+                          ? "opacity-30 border-dashed border-primary-400 bg-surface"
+                          : "border-line-subtle-alt hover:border-line-alt hover:bg-surface"
                       }`}
                     >
                       <div
-                        className="text-gray-400 group-hover:text-gray-600 p-0.5 pointer-events-none flex items-center justify-center shrink-0"
+                        className="text-fg-subtle-alt group-hover:text-fg-tertiary-alt p-0.5 pointer-events-none flex items-center justify-center shrink-0"
                         title="Drag to reorder"
                       >
                         <GripVertical className="w-4 h-4 pointer-events-none" />
                       </div>
                       <div className="flex-1 min-w-0 pointer-events-none">
-                        <p className="text-sm font-medium text-[#111827] truncate">{fieldDef?.label ?? key}</p>
-                        <p className="text-[10px] text-gray-400 font-mono">{key}</p>
+                        <p className="text-sm font-medium text-fg-alt truncate">{fieldDef?.label ?? key}</p>
+                        <p className="text-[10px] text-fg-subtle-alt font-mono">{key}</p>
                       </div>
                       <button
                         type="button"
@@ -1229,7 +1229,7 @@ export function AdminSectionDrawer({
                           e.stopPropagation();
                           toggleFieldKey(key);
                         }}
-                        className="p-1.5 text-gray-300 hover:text-red-500 cursor-pointer rounded-lg hover:bg-red-50 shrink-0"
+                        className="p-1.5 text-fg-faint-alt hover:text-danger-fg-500 cursor-pointer rounded-lg hover:bg-danger-50 shrink-0"
                         title="Remove field"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1242,48 +1242,48 @@ export function AdminSectionDrawer({
           </div>
 
           {/* Section Settings Dropdown (Global Rules & Configurations) — Placed BELOW Field Addition */}
-          <div className="pt-2 border-t border-gray-100">
-            <div className="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div className="pt-2 border-t border-line-subtle-alt">
+            <div className="border border-line-alt rounded-xl overflow-hidden bg-surface shadow-2xs">
               <button
                 type="button"
                 onClick={() => setSectionSettingsOpen((v) => !v)}
-                className="w-full px-4 py-3 bg-gray-50/80 hover:bg-gray-100/70 flex items-center justify-between text-left transition-colors cursor-pointer"
+                className="w-full px-4 py-3 bg-surface-subtle/80 hover:bg-surface-muted-alt/70 flex items-center justify-between text-left transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Settings2 className="w-4 h-4 text-gray-500 shrink-0" />
+                  <Settings2 className="w-4 h-4 text-fg-muted-alt shrink-0" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                      <span className="text-xs font-bold text-fg-soft-alt2 uppercase tracking-wider">
                         {isAdmin ? "Global Rules" : "Section Settings"}
                       </span>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {form.showAlways && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
                             Show Always
                           </span>
                         )}
                         {form.userVisibility !== false && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200">
                             User Visible
                           </span>
                         )}
                         {form.selectedModules.length > 1 && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200">
                             Shared ({form.selectedModules.length})
                           </span>
                         )}
                       </div>
                     </div>
-                    <p className="text-[11px] text-gray-400 mt-0.5 truncate">
+                    <p className="text-[11px] text-fg-subtle-alt mt-0.5 truncate">
                       Configure global section rules and field visibility
                     </p>
                   </div>
                 </div>
-                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${sectionSettingsOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${sectionSettingsOpen ? "rotate-180" : ""}`} />
               </button>
 
               {sectionSettingsOpen && (
-                <div className="p-4 space-y-4 border-t border-gray-100 bg-white">
+                <div className="p-4 space-y-4 border-t border-line-subtle-alt bg-surface">
                   {/* 1. Show Always Checkbox */}
                   <div className="flex items-center">
                     <label className="flex items-center gap-2 select-none cursor-pointer">
@@ -1291,9 +1291,9 @@ export function AdminSectionDrawer({
                         type="checkbox"
                         checked={form.showAlways}
                         onChange={(e) => setForm((p) => ({ ...p, showAlways: e.target.checked }))}
-                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                       />
-                      <span className="text-xs font-semibold text-gray-800">Show always</span>
+                      <span className="text-xs font-semibold text-fg-soft-alt2">Show always</span>
                     </label>
                     <InfoTooltip text="Display the section in the form even if none of its fields are filled in." size="sm" />
                   </div>
@@ -1306,9 +1306,9 @@ export function AdminSectionDrawer({
                           type="checkbox"
                           checked={form.userVisibility !== false}
                           onChange={(e) => setForm((p) => ({ ...p, userVisibility: e.target.checked }))}
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-semibold text-gray-800">User Visibility</span>
+                        <span className="text-xs font-semibold text-fg-soft-alt2">User Visibility</span>
                       </label>
                       <InfoTooltip text="Enable this to allow users in client records to restrict visibility of this section to specific team members." size="sm" />
                     </div>
@@ -1316,14 +1316,14 @@ export function AdminSectionDrawer({
 
                   {/* User Visibility & Team Members Selection (Client Mode) */}
                   {!isAdmin && form.userVisibility !== false && (
-                    <div className="space-y-3 p-3.5 rounded-xl bg-gray-50/80 border border-gray-200">
+                    <div className="space-y-3 p-3.5 rounded-xl bg-surface-subtle/80 border border-line-alt">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 select-none">
-                          <div className="w-4 h-4 rounded bg-blue-600 text-white flex items-center justify-center shadow-2xs">
+                          <div className="w-4 h-4 rounded bg-primary-600 text-fg-on-emphasis flex items-center justify-center shadow-2xs">
                             <Check className="w-3 h-3 stroke-[3]" />
                           </div>
-                          <span className="text-xs font-semibold text-gray-800">User Visibility</span>
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="text-xs font-semibold text-fg-soft-alt2">User Visibility</span>
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200">
                             Active
                           </span>
                         </div>
@@ -1332,7 +1332,7 @@ export function AdminSectionDrawer({
 
                       {/* Team Member Dropdown */}
                       <div className="space-y-2">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-fg-muted-alt">
                           Assigned Team Members ({form.visibleToUserIds.length > 0 ? form.visibleToUserIds.length : "All"})
                         </label>
 
@@ -1340,30 +1340,30 @@ export function AdminSectionDrawer({
                           <button
                             type="button"
                             onClick={() => setTeamPickerOpen((v) => !v)}
-                            className="w-full flex items-center justify-between px-3 py-2 bg-white border border-gray-200 hover:border-gray-300 focus:border-blue-500 rounded-xl text-xs font-semibold text-gray-800 transition-all cursor-pointer shadow-2xs outline-none group text-left"
+                            className="w-full flex items-center justify-between px-3 py-2 bg-surface border border-line-alt hover:border-line-strong-alt focus:border-primary-500 rounded-xl text-xs font-semibold text-fg-soft-alt2 transition-all cursor-pointer shadow-2xs outline-none group text-left"
                           >
                             <div className="flex items-center gap-2 truncate">
-                              <div className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px] shrink-0">
+                              <div className="w-5 h-5 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[10px] shrink-0">
                                 {form.visibleToUserIds.length > 0 ? form.visibleToUserIds.length : "👥"}
                               </div>
-                              <span className="truncate text-gray-700">
+                              <span className="truncate text-fg-secondary-alt">
                                 {form.visibleToUserIds.length === 0
                                   ? "Visible to all team members"
                                   : `${form.visibleToUserIds.length} team ${form.visibleToUserIds.length === 1 ? "member" : "members"} selected`}
                               </span>
                             </div>
-                            <ChevronDown className={`w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-150 shrink-0 ml-2 ${teamPickerOpen ? "rotate-180" : ""}`} />
+                            <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle-alt group-hover:text-fg-tertiary-alt transition-transform duration-150 shrink-0 ml-2 ${teamPickerOpen ? "rotate-180" : ""}`} />
                           </button>
 
                           {teamPickerOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-gray-100">
-                              <div className="p-2.5 bg-gray-50 flex items-center justify-between">
-                                <span className="text-xs font-bold text-gray-700">Select Team Members</span>
+                            <div className="absolute left-0 right-0 top-full mt-1.5 bg-surface border border-line-alt rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-line-subtle-alt">
+                              <div className="p-2.5 bg-surface-subtle flex items-center justify-between">
+                                <span className="text-xs font-bold text-fg-secondary-alt">Select Team Members</span>
                                 {form.visibleToUserIds.length > 0 && (
                                   <button
                                     type="button"
                                     onClick={() => setForm((p) => ({ ...p, visibleToUserIds: [] }))}
-                                    className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                                    className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer"
                                   >
                                     Reset to All
                                   </button>
@@ -1391,24 +1391,24 @@ export function AdminSectionDrawer({
                                         }
                                       }}
                                       className={`w-full px-2.5 py-2 rounded-lg text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
-                                        isAssigned ? "bg-blue-50 text-blue-800 font-semibold" : "hover:bg-gray-50 text-gray-700"
+                                        isAssigned ? "bg-primary-50 text-primary-fg-800 font-semibold" : "hover:bg-surface-subtle text-fg-secondary-alt"
                                       }`}
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px] shrink-0">
+                                        <div className="w-6 h-6 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[10px] shrink-0">
                                           {member.name.charAt(0)}
                                         </div>
                                         <div className="truncate">
                                           <span className="block truncate font-medium">{member.name}</span>
                                           {member.role && (
-                                            <span className="text-[10px] text-gray-400 block truncate">
+                                            <span className="text-[10px] text-fg-subtle-alt block truncate">
                                               {member.role}
                                             </span>
                                           )}
                                         </div>
                                       </div>
                                       <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                                        isAssigned ? "bg-blue-600 border-blue-600 text-white" : "border-gray-300 bg-white"
+                                        isAssigned ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong-alt bg-surface"
                                       }`}>
                                         {isAssigned && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                       </div>
@@ -1429,9 +1429,9 @@ export function AdminSectionDrawer({
                               return (
                                 <div
                                   key={userId}
-                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-200 text-gray-800 text-xs font-medium rounded-lg shadow-2xs"
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-surface border border-line-alt text-fg-soft-alt2 text-xs font-medium rounded-lg shadow-2xs"
                                 >
-                                  <div className="w-4 h-4 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[9px]">
+                                  <div className="w-4 h-4 rounded-full bg-primary-100 text-primary-fg-700 font-bold flex items-center justify-center text-[9px]">
                                     {memberName.charAt(0)}
                                   </div>
                                   <span className="truncate max-w-[140px]">{memberName}</span>
@@ -1443,7 +1443,7 @@ export function AdminSectionDrawer({
                                         visibleToUserIds: p.visibleToUserIds.filter((id) => id !== userId),
                                       }))
                                     }
-                                    className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer ml-0.5"
+                                    className="text-fg-subtle-alt hover:text-danger-fg-500 transition-colors cursor-pointer ml-0.5"
                                     title="Remove team member"
                                   >
                                     <X className="w-3 h-3" />
@@ -1458,9 +1458,9 @@ export function AdminSectionDrawer({
                   )}
 
                   {!isAdmin && form.userVisibility === false && (
-                    <div className="p-3 rounded-xl bg-gray-50/70 border border-gray-200 text-xs text-gray-500 flex items-center justify-between">
+                    <div className="p-3 rounded-xl bg-surface-subtle/70 border border-line-alt text-xs text-fg-muted-alt flex items-center justify-between">
                       <span className="font-medium">User Visibility</span>
-                      <span className="text-[11px] text-gray-400 italic">Disabled by Administrator</span>
+                      <span className="text-[11px] text-fg-subtle-alt italic">Disabled by Administrator</span>
                     </div>
                   )}
                 </div>
@@ -1470,10 +1470,10 @@ export function AdminSectionDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
-          <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">Cancel</button>
+        <div className="flex items-center justify-between px-6 py-4 border-t border-line-subtle-alt bg-surface-subtle flex-shrink-0">
+          <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-fg-tertiary-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer">Cancel</button>
           <button onClick={handleSave} disabled={!form.title.trim()}
-            className="px-5 py-2 bg-[#111827] text-white text-sm font-semibold rounded-lg hover:bg-[#1f2937] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="px-5 py-2 bg-emphasis-alt text-fg-on-emphasis text-sm font-semibold rounded-lg hover:bg-emphasis-soft-alt transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {isEdit ? "Save Changes" : "Create Section"}
           </button>

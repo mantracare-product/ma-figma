@@ -183,7 +183,7 @@ export default function AdminOrders() {
       key: "id",
       header: "ORDER ID",
       render: (row) => (
-        <span className="font-mono font-bold text-gray-900 text-xs tabular-nums">
+        <span className="font-mono font-bold text-fg-alt text-xs tabular-nums">
           {row.id}
         </span>
       ),
@@ -192,7 +192,7 @@ export default function AdminOrders() {
       key: "createdDate",
       header: "DATE",
       render: (row) => (
-        <span className="text-xs text-gray-600 font-mono tabular-nums whitespace-nowrap">
+        <span className="text-xs text-fg-tertiary-alt font-mono tabular-nums whitespace-nowrap">
           {new Date(row.createdDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
         </span>
       ),
@@ -201,7 +201,7 @@ export default function AdminOrders() {
       key: "orgCode",
       header: "ORG ID",
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
+        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
           {row.orgCode}
         </span>
       ),
@@ -210,7 +210,7 @@ export default function AdminOrders() {
       key: "orgName",
       header: "ORGANIZATION",
       render: (row) => (
-        <span className="text-xs font-medium text-gray-900 truncate max-w-[170px] block" title={row.orgName}>
+        <span className="text-xs font-medium text-fg-alt truncate max-w-[170px] block" title={row.orgName}>
           {row.orgName}
         </span>
       ),
@@ -219,12 +219,12 @@ export default function AdminOrders() {
       key: "type",
       header: "ORDER TYPE",
       render: (row) => {
-        let badgeColor = "bg-slate-100 text-slate-700";
-        if (row.type === "New plan") badgeColor = "bg-emerald-50 text-emerald-800 border border-emerald-200/60";
-        if (row.type === "Plan upgrade") badgeColor = "bg-indigo-50 text-indigo-800 border border-indigo-200/60";
-        if (row.type === "Credits top-up") badgeColor = "bg-blue-50 text-blue-800 border border-blue-200/60";
-        if (row.type === "Team member package") badgeColor = "bg-amber-50 text-amber-800 border border-amber-200/60";
-        if (row.type === "Add-on") badgeColor = "bg-purple-50 text-purple-800 border border-purple-200/60";
+        let badgeColor = "bg-surface-muted text-fg-secondary";
+        if (row.type === "New plan") badgeColor = "bg-success-50 text-success-fg-800 border border-success-200/60";
+        if (row.type === "Plan upgrade") badgeColor = "bg-accent-indigo-50 text-accent-indigo-fg-800 border border-accent-indigo-200/60";
+        if (row.type === "Credits top-up") badgeColor = "bg-primary-50 text-primary-fg-800 border border-primary-200/60";
+        if (row.type === "Team member package") badgeColor = "bg-warning-50 text-warning-fg-800 border border-warning-200/60";
+        if (row.type === "Add-on") badgeColor = "bg-accent-purple-50 text-accent-purple-fg-800 border border-accent-purple-200/60";
 
         return (
           <span className={`inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeColor}`}>
@@ -237,7 +237,7 @@ export default function AdminOrders() {
       key: "items",
       header: "ITEMS",
       render: (row) => (
-        <span className="text-xs text-gray-700 truncate max-w-[180px] inline-block" title={row.items.map((i) => `${i.title} (${i.quantity})`).join(", ")}>
+        <span className="text-xs text-fg-secondary-alt truncate max-w-[180px] inline-block" title={row.items.map((i) => `${i.title} (${i.quantity})`).join(", ")}>
           {row.items[0]?.title} {row.items.length > 1 ? `+${row.items.length - 1} more` : ""}
         </span>
       ),
@@ -247,7 +247,7 @@ export default function AdminOrders() {
       header: "AMOUNT",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono font-bold text-gray-900 tabular-nums">
+        <span className="text-xs font-mono font-bold text-fg-alt tabular-nums">
           ${(row.amount || 0).toFixed(2)}
         </span>
       ),
@@ -258,27 +258,27 @@ export default function AdminOrders() {
       render: (row) => {
         if (row.paymentStatus === "Paid") {
           return (
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+            <span className="text-[11px] font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
               Paid
             </span>
           );
         }
         if (row.paymentStatus === "Pending") {
           return (
-            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+            <span className="text-[11px] font-semibold text-warning-fg-700 bg-warning-50 px-2 py-0.5 rounded-full border border-warning-200/60">
               Pending
             </span>
           );
         }
         if (row.paymentStatus === "Refunded") {
           return (
-            <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200/60">
+            <span className="text-[11px] font-semibold text-accent-rose-fg-700 bg-accent-rose-50 px-2 py-0.5 rounded-full border border-accent-rose-200/60">
               Refunded
             </span>
           );
         }
         return (
-          <span className="text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-medium text-fg-tertiary bg-surface-muted px-2 py-0.5 rounded-full">
             {row.paymentStatus}
           </span>
         );
@@ -288,7 +288,7 @@ export default function AdminOrders() {
       key: "paymentMethod",
       header: "PAYMENT METHOD",
       render: (row) => (
-        <span className="text-xs text-gray-600 font-mono text-[11px] tabular-nums">
+        <span className="text-xs text-fg-tertiary-alt font-mono text-[11px] tabular-nums">
           {row.paymentMethod}
         </span>
       ),
@@ -299,31 +299,31 @@ export default function AdminOrders() {
   const rowActions: TableRowAction<AdminOrderItem>[] = [
     {
       label: "View Order & Receipts",
-      icon: <FileText className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <FileText className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => setSelectedOrder(item),
     },
     {
       label: "Mark as Paid",
-      icon: <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />,
+      icon: <CheckCircle2 className="w-3.5 h-3.5 text-success-fg-600" />,
       disabled: (item) => item.paymentStatus === "Paid",
       onClick: (item) => handleMarkPaid(item),
     },
     {
       label: "Issue Refund",
-      icon: <RotateCcw className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <RotateCcw className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       disabled: (item) => item.paymentStatus !== "Paid",
       onClick: (item) => setOrderToRefund(item),
     },
     {
       label: "Cancel Order",
-      icon: <XCircle className="w-3.5 h-3.5 text-amber-600" />,
+      icon: <XCircle className="w-3.5 h-3.5 text-warning-fg-600" />,
       disabled: (item) => item.orderStatus === "Cancelled",
       onClick: (item) => setOrderToCancel(item),
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       <PageHeader
         title="Orders"
         subtitle="Cross-tenant order tracking, payment settlements, top-ups, and reconciliation"
@@ -375,7 +375,7 @@ export default function AdminOrders() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
                 >
                   <option value="all">All Order Types</option>
                   <option value="New plan">New plan</option>
@@ -384,7 +384,7 @@ export default function AdminOrders() {
                   <option value="Team member package">Team member package</option>
                   <option value="Add-on">Add-on</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Payment Status filter */}
@@ -392,7 +392,7 @@ export default function AdminOrders() {
                 <select
                   value={paymentStatusFilter}
                   onChange={(e) => setPaymentStatusFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                 >
                   <option value="all">All Payment Statuses</option>
                   <option value="Paid">Paid</option>
@@ -400,7 +400,7 @@ export default function AdminOrders() {
                   <option value="Refunded">Refunded</option>
                   <option value="Failed">Failed</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Order Status filter */}
@@ -408,14 +408,14 @@ export default function AdminOrders() {
                 <select
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[125px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[125px] transition-colors"
                 >
                   <option value="all">All Order Statuses</option>
                   <option value="Completed">Completed</option>
                   <option value="Processing">Processing</option>
                   <option value="Cancelled">Cancelled</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -439,51 +439,51 @@ export default function AdminOrders() {
         title={`Order ${selectedOrder?.id}`}
         subtitle={`${selectedOrder?.orgName} (${selectedOrder?.orgCode})`}
         width="max-w-xl"
-        icon={<ShoppingCart className="w-5 h-5 text-blue-600" />}
+        icon={<ShoppingCart className="w-5 h-5 text-primary-fg-600" />}
       >
         {selectedOrder && (
           <div className="p-6 space-y-6">
             {/* Header Card */}
-            <div className="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-3">
+            <div className="bg-surface-subtle rounded-2xl border border-line/90 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">Total Amount</span>
-                  <div className="text-2xl font-bold font-display text-slate-900 tabular-nums">
+                  <span className="text-[11px] font-bold text-fg-muted uppercase">Total Amount</span>
+                  <div className="text-2xl font-bold font-display text-fg tabular-nums">
                     ${selectedOrder.amount.toFixed(2)}
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">Status</span>
+                  <span className="text-[11px] font-bold text-fg-muted uppercase">Status</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-50 text-success-fg-700 border border-success-200/60">
                       {selectedOrder.paymentStatus}
                     </span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-fg-secondary">
                       {selectedOrder.orderStatus}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-slate-200/60 pt-2 flex justify-between text-xs text-slate-600">
-                <span>Payment Method: <strong className="text-slate-900">{selectedOrder.paymentMethod}</strong></span>
+              <div className="border-t border-line/60 pt-2 flex justify-between text-xs text-fg-tertiary">
+                <span>Payment Method: <strong className="text-fg">{selectedOrder.paymentMethod}</strong></span>
                 <span>Date: {new Date(selectedOrder.createdDate).toLocaleDateString()}</span>
               </div>
             </div>
 
             {/* Line Items */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <div className="bg-surface rounded-2xl border border-line/90 p-4 space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
                 Purchased Line Items
               </h4>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-line-subtle">
                 {selectedOrder.items.map((item) => (
                   <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
-                      <div className="font-semibold text-slate-900">{item.title}</div>
-                      <div className="text-slate-500">Qty: {item.quantity} · Unit: ${item.unitPrice.toFixed(2)}</div>
+                      <div className="font-semibold text-fg">{item.title}</div>
+                      <div className="text-fg-muted">Qty: {item.quantity} · Unit: ${item.unitPrice.toFixed(2)}</div>
                     </div>
-                    <div className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="font-mono font-bold text-fg tabular-nums">
                       ${item.total.toFixed(2)}
                     </div>
                   </div>
@@ -493,40 +493,40 @@ export default function AdminOrders() {
 
             {/* Timeline */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-2">
+                <Clock className="w-3.5 h-3.5 text-fg-muted" />
                 Audit & Settlement Timeline
               </h4>
               <div className="space-y-2">
                 {selectedOrder.timeline.map((event, idx) => (
-                  <div key={idx} className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs">
-                    <div className="flex justify-between font-semibold text-slate-900">
+                  <div key={idx} className="p-3 bg-surface rounded-xl border border-line/80 text-xs">
+                    <div className="flex justify-between font-semibold text-fg">
                       <span>{event.status}</span>
-                      <span className="text-[11px] text-slate-400 font-normal">
+                      <span className="text-[11px] text-fg-subtle font-normal">
                         {new Date(event.date).toLocaleString()}
                       </span>
                     </div>
-                    <div className="text-slate-600 mt-1">{event.note}</div>
-                    {event.actor && <div className="text-[10px] text-slate-400 mt-0.5">Actor: {event.actor}</div>}
+                    <div className="text-fg-tertiary mt-1">{event.note}</div>
+                    {event.actor && <div className="text-[10px] text-fg-subtle mt-0.5">Actor: {event.actor}</div>}
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Bottom Admin Actions */}
-            <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
+            <div className="pt-4 border-t border-line flex items-center justify-between">
               {selectedOrder.receiptUrl ? (
                 <a
                   href={selectedOrder.receiptUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-blue-600 hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-primary-fg-600 hover:underline flex items-center gap-1"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   Download PDF Receipt
                 </a>
               ) : (
-                <span className="text-xs text-slate-400">No PDF attached</span>
+                <span className="text-xs text-fg-subtle">No PDF attached</span>
               )}
 
               <div className="flex items-center gap-2">
@@ -534,7 +534,7 @@ export default function AdminOrders() {
                   <button
                     type="button"
                     onClick={() => handleMarkPaid(selectedOrder)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-colors cursor-pointer shadow-xs"
+                    className="px-3 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-success-600 hover:bg-success-700 rounded-xl transition-colors cursor-pointer shadow-xs"
                   >
                     Mark Paid
                   </button>
@@ -543,7 +543,7 @@ export default function AdminOrders() {
                   <button
                     type="button"
                     onClick={() => setOrderToRefund(selectedOrder)}
-                    className="px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-accent-rose-fg-700 bg-accent-rose-50 hover:bg-accent-rose-100 rounded-xl transition-colors cursor-pointer"
                   >
                     Issue Refund
                   </button>
@@ -552,7 +552,7 @@ export default function AdminOrders() {
                   <button
                     type="button"
                     onClick={() => setOrderToCancel(selectedOrder)}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -572,14 +572,14 @@ export default function AdminOrders() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-fg-tertiary">
               You are about to issue a full refund of{" "}
-              <strong className="text-slate-900">${orderToRefund.amount.toFixed(2)}</strong> to{" "}
+              <strong className="text-fg">${orderToRefund.amount.toFixed(2)}</strong> to{" "}
               {orderToRefund.orgName}. This action will be permanently recorded in the Audit Logs.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Refund Reason
               </label>
               <textarea
@@ -588,22 +588,22 @@ export default function AdminOrders() {
                 value={refundReason}
                 onChange={(e) => setRefundReason(e.target.value)}
                 placeholder="e.g. Accidental double charge, client requested downgrade..."
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setOrderToRefund(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmRefund}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-accent-rose-600 hover:bg-accent-rose-700 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Confirm Refund
               </button>
@@ -621,13 +621,13 @@ export default function AdminOrders() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
-              Cancel order <strong className="text-slate-900">{orderToCancel.id}</strong> for{" "}
+            <p className="text-xs text-fg-tertiary">
+              Cancel order <strong className="text-fg">{orderToCancel.id}</strong> for{" "}
               {orderToCancel.orgName}.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Cancellation Reason
               </label>
               <textarea
@@ -636,22 +636,22 @@ export default function AdminOrders() {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="e.g. Unfulfilled payment verification..."
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setOrderToCancel(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmCancel}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis-soft hover:bg-emphasis rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Confirm Cancellation
               </button>

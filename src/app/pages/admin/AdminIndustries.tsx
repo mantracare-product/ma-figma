@@ -307,7 +307,7 @@ export function AdminIndustries() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7 animate-in fade-in duration-200">
         <PageHeader
           title="Industries"
@@ -317,14 +317,14 @@ export function AdminIndustries() {
       {/* ── Sub-nav Pill Toggle & Search Row ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Pill Segmented Tabs */}
-        <div className="inline-flex items-center gap-0 bg-gray-100 p-1 rounded-lg border border-gray-200">
+        <div className="inline-flex items-center gap-0 bg-surface-muted-alt p-1 rounded-lg border border-line-alt">
           <button
             type="button"
             onClick={() => setActiveTab("categories")}
             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === "categories"
-                ? "bg-white text-[#111827] shadow-xs font-bold"
-                : "text-gray-500 hover:text-gray-800"
+                ? "bg-surface text-fg-alt shadow-xs font-bold"
+                : "text-fg-muted-alt hover:text-fg-soft-alt2"
             }`}
           >
             <FolderTree className="w-3.5 h-3.5" />
@@ -335,8 +335,8 @@ export function AdminIndustries() {
             onClick={() => setActiveTab("industries")}
             className={`px-4 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === "industries"
-                ? "bg-white text-[#111827] shadow-xs font-bold"
-                : "text-gray-500 hover:text-gray-800"
+                ? "bg-surface text-fg-alt shadow-xs font-bold"
+                : "text-fg-muted-alt hover:text-fg-soft-alt2"
             }`}
           >
             <Building className="w-3.5 h-3.5" />
@@ -351,7 +351,7 @@ export function AdminIndustries() {
               <select
                 value={selectedCategoryFilter}
                 onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                className="pl-8 pr-8 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-gray-700 cursor-pointer"
+                className="pl-8 pr-8 py-1.5 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium text-fg-secondary-alt cursor-pointer"
               >
                 <option value="All">All Categories ({categories.length})</option>
                 {categories.map((c) => (
@@ -360,12 +360,12 @@ export function AdminIndustries() {
                   </option>
                 ))}
               </select>
-              <Filter className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Filter className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           )}
 
           <div className="relative w-64">
-            <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-subtle-alt absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder={
@@ -375,13 +375,13 @@ export function AdminIndustries() {
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-8 py-1.5 text-xs bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-gray-400"
+              className="w-full pl-8 pr-8 py-1.5 text-xs bg-surface border border-line-alt rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all placeholder:text-fg-subtle-alt"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-subtle-alt hover:text-fg-tertiary-alt"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -393,7 +393,7 @@ export function AdminIndustries() {
             <button
               type="button"
               onClick={() => handleOpenCreateIndustry()}
-              className="px-3.5 py-1.5 bg-[#111827] text-white rounded-lg text-xs font-semibold hover:bg-[#1f2937] transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
+              className="px-3.5 py-1.5 bg-emphasis-alt text-fg-on-emphasis rounded-lg text-xs font-semibold hover:bg-emphasis-soft-alt transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
               New Industry
@@ -402,7 +402,7 @@ export function AdminIndustries() {
             <button
               type="button"
               onClick={handleOpenCreateCategory}
-              className="px-3.5 py-1.5 bg-[#111827] text-white rounded-lg text-xs font-semibold hover:bg-[#1f2937] transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
+              className="px-3.5 py-1.5 bg-emphasis-alt text-fg-on-emphasis rounded-lg text-xs font-semibold hover:bg-emphasis-soft-alt transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
             >
               <Plus className="w-3.5 h-3.5" />
               New Category
@@ -412,7 +412,7 @@ export function AdminIndustries() {
       </div>
 
       {/* ── Main Unified Table Card ── */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-2xs overflow-hidden">
+      <div className="bg-surface rounded-xl border border-line-alt shadow-2xs overflow-hidden">
         {/* ── TAB 1: INDUSTRIES TABLE ── */}
         {activeTab === "industries" && (() => {
           const industryColumns: TableColumn<IndustryItem>[] = [
@@ -424,7 +424,7 @@ export function AdminIndustries() {
                 <button
                   type="button"
                   onClick={() => handleOpenEditIndustry(ind)}
-                  className="font-semibold text-sm text-[#111827] hover:text-blue-600 transition-colors text-left cursor-pointer"
+                  className="font-semibold text-sm text-fg-alt hover:text-primary-fg-600 transition-colors text-left cursor-pointer"
                 >
                   {ind.name}
                 </button>
@@ -435,7 +435,7 @@ export function AdminIndustries() {
               header: "Industry Category",
               align: "left",
               render: (ind) => (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface-muted text-fg-secondary">
                   {ind.category}
                 </span>
               ),
@@ -445,7 +445,7 @@ export function AdminIndustries() {
               header: "ID",
               align: "center",
               render: (ind) => (
-                <span className="font-mono text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+                <span className="font-mono text-xs text-fg-subtle-alt bg-surface-subtle px-2 py-0.5 rounded border border-line-subtle-alt">
                   #{ind.idNumber}
                 </span>
               ),
@@ -456,11 +456,11 @@ export function AdminIndustries() {
               align: "center",
               render: (ind) =>
                 ind.isSystemRecord ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted-alt text-fg-tertiary-alt">
                     System
                   </span>
                 ) : (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary-50 text-primary-fg-700">
                     Custom
                   </span>
                 ),
@@ -471,13 +471,13 @@ export function AdminIndustries() {
               align: "center",
               render: (ind) =>
                 ind.isActive ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/50">
-                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200/50">
+                    <CheckCircle2 className="w-2.5 h-2.5 text-success-fg-600" />
                     Active
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-500">
-                    <XCircle className="w-2.5 h-2.5 text-gray-400" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted-alt text-fg-muted-alt">
+                    <XCircle className="w-2.5 h-2.5 text-fg-subtle-alt" />
                     Inactive
                   </span>
                 ),
@@ -491,7 +491,7 @@ export function AdminIndustries() {
                   <button
                     type="button"
                     onClick={() => handleOpenEditIndustry(ind)}
-                    className="p-1.5 text-gray-400 hover:text-[#111827] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                     title="Edit Industry"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -499,7 +499,7 @@ export function AdminIndustries() {
                   <button
                     type="button"
                     onClick={() => handleDuplicateIndustry(ind)}
-                    className="p-1.5 text-gray-400 hover:text-[#111827] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                     title="Duplicate Industry"
                   >
                     <Copy className="w-3.5 h-3.5" />
@@ -514,7 +514,7 @@ export function AdminIndustries() {
                           name: ind.name,
                         })
                       }
-                      className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-fg-subtle-alt hover:text-danger-fg-600 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                       title="Delete Industry"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -549,7 +549,7 @@ export function AdminIndustries() {
                 <button
                   type="button"
                   onClick={() => handleOpenEditCategory(cat)}
-                  className="font-semibold text-sm text-[#111827] hover:text-blue-600 transition-colors text-left cursor-pointer"
+                  className="font-semibold text-sm text-fg-alt hover:text-primary-fg-600 transition-colors text-left cursor-pointer"
                 >
                   {cat.name}
                 </button>
@@ -574,7 +574,7 @@ export function AdminIndustries() {
                         {visibleIndustries.map((indName) => (
                           <span
                             key={indName}
-                            className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#eaf0f7] text-[#334155] text-[11px] font-medium"
+                            className="inline-flex items-center px-2.5 py-1 rounded-md bg-surface-muted-alt2 text-fg-secondary-alt4 text-[11px] font-medium"
                           >
                             <span className="truncate max-w-[160px]">{indName}</span>
                           </span>
@@ -583,7 +583,7 @@ export function AdminIndustries() {
                           <button
                             type="button"
                             onClick={() => toggleCategoryExpand(cat.id)}
-                            className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold transition-colors cursor-pointer border border-blue-200/60"
+                            className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-50 text-primary-fg-700 hover:bg-primary-100 text-[11px] font-semibold transition-colors cursor-pointer border border-primary-200/60"
                             title={isExpanded ? "Collapse" : `View ${remainingCount} more industries`}
                           >
                             {isExpanded ? "Show less" : `+${remainingCount} more`}
@@ -591,12 +591,12 @@ export function AdminIndustries() {
                         )}
                       </>
                     ) : (
-                      <span className="text-xs text-gray-400 italic">No industries attached</span>
+                      <span className="text-xs text-fg-subtle-alt italic">No industries attached</span>
                     )}
                     <button
                       type="button"
                       onClick={() => handleOpenCreateIndustry(cat.name)}
-                      className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gray-100 hover:bg-blue-50 text-gray-500 hover:text-blue-600 border border-gray-200 hover:border-blue-300 transition-all cursor-pointer"
+                      className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-surface-muted-alt hover:bg-primary-50 text-fg-muted-alt hover:text-primary-fg-600 border border-line-alt hover:border-primary-300 transition-all cursor-pointer"
                       title={`Add industry to ${cat.name}`}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -611,7 +611,7 @@ export function AdminIndustries() {
               align: "center",
               width: "10%",
               render: (cat) => (
-                <span className="font-mono text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded border border-gray-100">
+                <span className="font-mono text-xs text-fg-subtle-alt bg-surface-subtle px-2 py-0.5 rounded border border-line-subtle-alt">
                   #{cat.idNumber}
                 </span>
               ),
@@ -623,13 +623,13 @@ export function AdminIndustries() {
               width: "12%",
               render: (cat) =>
                 cat.isActive ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/50">
-                    <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-success-50 text-success-fg-700 border border-success-200/50">
+                    <CheckCircle2 className="w-2.5 h-2.5 text-success-fg-600" />
                     Active
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-500">
-                    <XCircle className="w-2.5 h-2.5 text-gray-400" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted-alt text-fg-muted-alt">
+                    <XCircle className="w-2.5 h-2.5 text-fg-subtle-alt" />
                     Inactive
                   </span>
                 ),
@@ -644,7 +644,7 @@ export function AdminIndustries() {
                   <button
                     type="button"
                     onClick={() => handleOpenEditCategory(cat)}
-                    className="p-1.5 text-gray-400 hover:text-[#111827] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                     title="Edit Category"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -652,7 +652,7 @@ export function AdminIndustries() {
                   <button
                     type="button"
                     onClick={() => handleDuplicateCategory(cat)}
-                    className="p-1.5 text-gray-400 hover:text-[#111827] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle-alt hover:text-fg-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                     title="Duplicate Category"
                   >
                     <Copy className="w-3.5 h-3.5" />
@@ -666,7 +666,7 @@ export function AdminIndustries() {
                         name: cat.name,
                       })
                     }
-                    className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    className="p-1.5 text-fg-subtle-alt hover:text-danger-fg-600 hover:bg-danger-50 rounded-lg transition-colors cursor-pointer"
                     title="Delete Category"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -692,12 +692,12 @@ export function AdminIndustries() {
         <div className="fixed inset-0 z-50 flex" style={{ pointerEvents: "none" }}>
           <style>{`@keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
           <div
-            className="flex-1 bg-black/30 backdrop-blur-[1px]"
+            className="flex-1 bg-scrim/30 backdrop-blur-[1px]"
             style={{ pointerEvents: "auto" }}
             onClick={() => setIndustryModalOpen(false)}
           />
           <div
-            className="flex flex-col bg-white"
+            className="flex flex-col bg-surface"
             style={{
               width: 520,
               maxWidth: "100%",
@@ -708,26 +708,26 @@ export function AdminIndustries() {
             }}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle-alt flex-shrink-0">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-base font-bold text-[#111827]">
+                  <h2 className="text-base font-bold text-fg-alt">
                     {editingIndustry ? "Edit Industry" : "Create Industry"}
                   </h2>
                   {editingIndustry && (
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-700">
+                    <span className="px-2 py-0.5 rounded-full bg-primary-50 border border-primary-200 text-[10px] font-semibold text-primary-fg-700">
                       Industry
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-fg-subtle-alt mt-0.5">
                   Specify category linkage, operational descriptions, and status.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIndustryModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors cursor-pointer text-gray-500"
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer text-fg-muted-alt"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -738,8 +738,8 @@ export function AdminIndustries() {
             <form onSubmit={handleSaveIndustry} className="flex-1 flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto p-6 space-y-5">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Industry Name <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                    Industry Name <span className="text-danger-fg-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -747,19 +747,19 @@ export function AdminIndustries() {
                     value={industryForm.name}
                     onChange={(e) => setIndustryForm({ ...industryForm, name: e.target.value })}
                     placeholder="e.g. Pediatric Cardiology"
-                    className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
+                    className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium"
                     autoFocus
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Industry Category <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                    Industry Category <span className="text-danger-fg-500">*</span>
                   </label>
                   <select
                     value={industryForm.category}
                     onChange={(e) => setIndustryForm({ ...industryForm, category: e.target.value })}
-                    className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium cursor-pointer"
+                    className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium cursor-pointer"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -770,30 +770,30 @@ export function AdminIndustries() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Description</label>
+                  <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Description</label>
                   <textarea
                     rows={4}
                     value={industryForm.description}
                     onChange={(e) => setIndustryForm({ ...industryForm, description: e.target.value })}
                     placeholder="Brief summary of clinical workflows and specialties covered..."
-                    className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium resize-none"
+                    className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium resize-none"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-200">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-surface-subtle border border-line-alt">
                   <div>
-                    <div className="text-xs font-semibold text-gray-800">Active Status</div>
-                    <div className="text-[11px] text-gray-500">Enable industry for provisioning</div>
+                    <div className="text-xs font-semibold text-fg-soft-alt2">Active Status</div>
+                    <div className="text-[11px] text-fg-muted-alt">Enable industry for provisioning</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIndustryForm({ ...industryForm, isActive: !industryForm.isActive })}
                     className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
-                      industryForm.isActive ? "bg-blue-600" : "bg-gray-300"
+                      industryForm.isActive ? "bg-primary-600" : "bg-surface-stronger-alt"
                     }`}
                   >
                     <div
-                      className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
+                      className={`bg-surface w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
                         industryForm.isActive ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
@@ -802,20 +802,20 @@ export function AdminIndustries() {
               </div>
 
               {/* Pinned Footer */}
-              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-line-subtle-alt bg-surface-subtle flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => setIndustryModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!industryForm.name.trim()}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#111827] hover:bg-[#1f2937] rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-emphasis-alt hover:bg-emphasis-soft-alt rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-success-fg-400" />
                   {editingIndustry ? "Save Changes" : "Save Industry"}
                 </button>
               </div>
@@ -829,12 +829,12 @@ export function AdminIndustries() {
         <div className="fixed inset-0 z-50 flex" style={{ pointerEvents: "none" }}>
           <style>{`@keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
           <div
-            className="flex-1 bg-black/30 backdrop-blur-[1px]"
+            className="flex-1 bg-scrim/30 backdrop-blur-[1px]"
             style={{ pointerEvents: "auto" }}
             onClick={() => setCategoryModalOpen(false)}
           />
           <div
-            className="flex flex-col bg-white"
+            className="flex flex-col bg-surface"
             style={{
               width: 520,
               maxWidth: "100%",
@@ -845,26 +845,26 @@ export function AdminIndustries() {
             }}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle-alt flex-shrink-0">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h2 className="text-base font-bold text-[#111827]">
+                  <h2 className="text-base font-bold text-fg-alt">
                     {editingCategory ? "Edit Industry Category" : "Create Industry Category"}
                   </h2>
                   {editingCategory && (
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[10px] font-semibold text-blue-700">
+                    <span className="px-2 py-0.5 rounded-full bg-primary-50 border border-primary-200 text-[10px] font-semibold text-primary-fg-700">
                       Category
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-fg-subtle-alt mt-0.5">
                   Define macro classifications and service boundaries.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCategoryModalOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors cursor-pointer text-gray-500"
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer text-fg-muted-alt"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -875,8 +875,8 @@ export function AdminIndustries() {
             <form onSubmit={handleSaveCategory} className="flex-1 flex flex-col min-h-0">
               <div className="flex-1 overflow-y-auto p-6 space-y-5">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Category Name <span className="text-red-500">*</span>
+                  <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">
+                    Category Name <span className="text-danger-fg-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -884,36 +884,36 @@ export function AdminIndustries() {
                     value={categoryForm.name}
                     onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
                     placeholder="e.g. Wellness & Lifestyle"
-                    className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
+                    className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium"
                     autoFocus
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Description</label>
+                  <label className="block text-xs font-semibold text-fg-secondary-alt mb-1.5">Description</label>
                   <textarea
                     rows={4}
                     value={categoryForm.description}
                     onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
                     placeholder="Overview of workflows and domains covered by this category..."
-                    className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium resize-none"
+                    className="w-full px-3.5 py-2.5 border border-line-alt rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all font-medium resize-none"
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-200">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-surface-subtle border border-line-alt">
                   <div>
-                    <div className="text-xs font-semibold text-gray-800">Active Status</div>
-                    <div className="text-[11px] text-gray-500">Enable category for new registrations</div>
+                    <div className="text-xs font-semibold text-fg-soft-alt2">Active Status</div>
+                    <div className="text-[11px] text-fg-muted-alt">Enable category for new registrations</div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCategoryForm({ ...categoryForm, isActive: !categoryForm.isActive })}
                     className={`w-11 h-6 flex items-center rounded-full p-1 transition-colors duration-200 cursor-pointer ${
-                      categoryForm.isActive ? "bg-blue-600" : "bg-gray-300"
+                      categoryForm.isActive ? "bg-primary-600" : "bg-surface-stronger-alt"
                     }`}
                   >
                     <div
-                      className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
+                      className={`bg-surface w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
                         categoryForm.isActive ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
@@ -922,20 +922,20 @@ export function AdminIndustries() {
               </div>
 
               {/* Pinned Footer */}
-              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-gray-100 bg-gray-50 flex-shrink-0">
+              <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-line-subtle-alt bg-surface-subtle flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => setCategoryModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!categoryForm.name.trim()}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#111827] hover:bg-[#1f2937] rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-emphasis-alt hover:bg-emphasis-soft-alt rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-success-fg-400" />
                   {editingCategory ? "Save Changes" : "Save Category"}
                 </button>
               </div>
@@ -946,31 +946,31 @@ export function AdminIndustries() {
 
       {/* ── Delete Confirmation Modal ── */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px]">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-line-alt animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-10 h-10 rounded-full bg-danger-50 text-danger-fg-600 flex items-center justify-center mb-4">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-bold text-fg-alt">
               Delete {deleteTarget.type === "industry" ? "Industry" : "Category"}?
             </h3>
-            <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+            <p className="text-xs text-fg-muted-alt mt-2 leading-relaxed">
               Are you sure you want to permanently delete{" "}
-              <strong className="text-gray-900 font-semibold">"{deleteTarget.name}"</strong>?
+              <strong className="text-fg-alt font-semibold">"{deleteTarget.name}"</strong>?
               This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-2.5 mt-6">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-danger-600 hover:bg-danger-700 rounded-lg transition-colors shadow-sm cursor-pointer"
               >
                 Delete Permanently
               </button>

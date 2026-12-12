@@ -212,7 +212,7 @@ export default function AdminSubscriptions() {
       key: "orgCode",
       header: "ORG ID",
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-600 tabular-nums">
+        <span className="font-mono text-xs font-medium text-fg-tertiary tabular-nums">
           {row.orgCode}
         </span>
       ),
@@ -221,7 +221,7 @@ export default function AdminSubscriptions() {
       key: "orgName",
       header: "ORGANIZATION",
       render: (row) => (
-        <span className="text-xs font-medium text-gray-900 truncate max-w-[170px] block" title={row.orgName}>
+        <span className="text-xs font-medium text-fg-alt truncate max-w-[170px] block" title={row.orgName}>
           {row.orgName}
         </span>
       ),
@@ -230,14 +230,14 @@ export default function AdminSubscriptions() {
       key: "planName",
       header: "CURRENT PLAN",
       render: (row) => (
-        <span className="text-xs font-semibold text-slate-800">{row.planName}</span>
+        <span className="text-xs font-semibold text-fg-soft">{row.planName}</span>
       ),
     },
     {
       key: "billingCycle",
       header: "CYCLE",
       render: (row) => (
-        <span className="text-xs text-gray-600 font-medium">{row.billingCycle}</span>
+        <span className="text-xs text-fg-tertiary-alt font-medium">{row.billingCycle}</span>
       ),
     },
     {
@@ -246,28 +246,28 @@ export default function AdminSubscriptions() {
       render: (row) => {
         if (row.status === "Active") {
           return (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
               Active
             </span>
           );
         }
         if (row.status === "Trial") {
           return (
-            <span className="inline-flex items-center text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60">
+            <span className="inline-flex items-center text-[11px] font-semibold text-primary-fg-700 bg-primary-50 px-2 py-0.5 rounded-full border border-primary-200/60">
               Trial
             </span>
           );
         }
         if (row.status === "Past due") {
           return (
-            <span className="inline-flex items-center text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200/60">
+            <span className="inline-flex items-center text-[11px] font-semibold text-accent-rose-fg-700 bg-accent-rose-50 px-2 py-0.5 rounded-full border border-accent-rose-200/60">
               Past Due
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-medium text-fg-tertiary bg-surface-muted px-2 py-0.5 rounded-full">
             {row.status}
           </span>
         );
@@ -278,7 +278,7 @@ export default function AdminSubscriptions() {
       header: "MRR",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono font-bold text-gray-900 tabular-nums">
+        <span className="text-xs font-mono font-bold text-fg-alt tabular-nums">
           ${(row.mrr || 0).toFixed(2)}
         </span>
       ),
@@ -288,7 +288,7 @@ export default function AdminSubscriptions() {
       header: "CREDITS USAGE",
       render: (row) => (
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-700 font-mono tabular-nums">
+          <span className="text-xs text-fg-secondary-alt font-mono tabular-nums">
             {row.creditsUsed.toLocaleString()} / {row.creditsIncluded.toLocaleString()}
           </span>
         </div>
@@ -298,7 +298,7 @@ export default function AdminSubscriptions() {
       key: "renewalDate",
       header: "RENEWAL / TRIAL END",
       render: (row) => (
-        <span className="text-xs text-gray-600 font-mono tabular-nums whitespace-nowrap">
+        <span className="text-xs text-fg-tertiary-alt font-mono tabular-nums whitespace-nowrap">
           {new Date(row.renewalDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
         </span>
       ),
@@ -309,7 +309,7 @@ export default function AdminSubscriptions() {
   const rowActions: TableRowAction<AdminSubscriptionItem>[] = [
     {
       label: "Change Plan",
-      icon: <CreditCard className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <CreditCard className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => {
         setSubForChangePlan(item);
         setSelectedPlanId(item.planId);
@@ -317,7 +317,7 @@ export default function AdminSubscriptions() {
     },
     {
       label: "Add Bonus Credits",
-      icon: <Coins className="w-3.5 h-3.5 text-amber-600" />,
+      icon: <Coins className="w-3.5 h-3.5 text-warning-fg-600" />,
       onClick: (item) => {
         setSubForAddCredits(item);
         setCreditAmountInput("1000");
@@ -325,7 +325,7 @@ export default function AdminSubscriptions() {
     },
     {
       label: "Extend Free Trial",
-      icon: <Calendar className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <Calendar className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       disabled: (item) => item.status !== "Trial",
       onClick: (item) => {
         setSubForExtendTrial(item);
@@ -334,20 +334,20 @@ export default function AdminSubscriptions() {
     },
     {
       label: "Pause Subscription",
-      icon: <Pause className="w-3.5 h-3.5 text-amber-600" />,
+      icon: <Pause className="w-3.5 h-3.5 text-warning-fg-600" />,
       disabled: (item) => item.status === "Paused" || item.status === "Cancelled",
       onClick: (item) => handlePause(item),
     },
     {
       label: "Cancel Subscription",
-      icon: <XCircle className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <XCircle className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       disabled: (item) => item.status === "Cancelled",
       onClick: (item) => handleCancel(item),
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       <PageHeader
         title="Subscriptions"
         subtitle="Manage recurring workspace subscription plans, MRR expansion, and credit allotments"
@@ -401,7 +401,7 @@ export default function AdminSubscriptions() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                 >
                   <option value="all">All Statuses</option>
                   <option value="Active">Active</option>
@@ -410,7 +410,7 @@ export default function AdminSubscriptions() {
                   <option value="Paused">Paused</option>
                   <option value="Cancelled">Cancelled</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Cycle filter */}
@@ -418,13 +418,13 @@ export default function AdminSubscriptions() {
                 <select
                   value={cycleFilter}
                   onChange={(e) => setCycleFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[140px] transition-colors"
                 >
                   <option value="all">All Billing Cycles</option>
                   <option value="Monthly">Monthly</option>
                   <option value="Yearly">Yearly</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -449,9 +449,9 @@ export default function AdminSubscriptions() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-fg-tertiary">
               Select the new target plan tier for{" "}
-              <strong className="text-slate-900">{subForChangePlan.orgName}</strong> ({subForChangePlan.orgCode}).
+              <strong className="text-fg">{subForChangePlan.orgName}</strong> ({subForChangePlan.orgCode}).
             </p>
 
             <div className="space-y-2">
@@ -460,8 +460,8 @@ export default function AdminSubscriptions() {
                   key={plan.id}
                   className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                     selectedPlanId === plan.id
-                      ? "border-blue-500 bg-blue-50/40"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-primary-500 bg-primary-50/40"
+                      : "border-line hover:border-line-strong"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -474,31 +474,31 @@ export default function AdminSubscriptions() {
                       className="cursor-pointer"
                     />
                     <div>
-                      <div className="text-xs font-bold text-slate-900">{plan.name}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs font-bold text-fg">{plan.name}</div>
+                      <div className="text-[11px] text-fg-muted">
                         {plan.credits.toLocaleString()} credits / mo
                       </div>
                     </div>
                   </div>
-                  <div className="text-xs font-mono font-bold text-slate-900">
+                  <div className="text-xs font-mono font-bold text-fg">
                     ${plan.mrr}/mo
                   </div>
                 </label>
               ))}
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setSubForChangePlan(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmChangePlan}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#1E293B] hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis-soft-alt3 hover:bg-emphasis-soft rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Update Plan
               </button>
@@ -516,12 +516,12 @@ export default function AdminSubscriptions() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-fg-tertiary">
               Inject bonus voice and automation workflow credits into {subForAddCredits.orgName}.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Credits to Add
               </label>
               <input
@@ -529,22 +529,22 @@ export default function AdminSubscriptions() {
                 step="100"
                 value={creditAmountInput}
                 onChange={(e) => setCreditAmountInput(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-mono border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setSubForAddCredits(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmAddCredits}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-warning-600 hover:bg-warning-700 rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Add Credits
               </button>
@@ -562,12 +562,12 @@ export default function AdminSubscriptions() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-fg-tertiary">
               Extend the trial evaluation window for {subForExtendTrial.orgName}.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Additional Days
               </label>
               <input
@@ -576,22 +576,22 @@ export default function AdminSubscriptions() {
                 max="90"
                 value={trialDaysInput}
                 onChange={(e) => setTrialDaysInput(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-mono border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setSubForExtendTrial(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmExtendTrial}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#1E293B] hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis-soft-alt3 hover:bg-emphasis-soft rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Extend Trial
               </button>

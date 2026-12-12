@@ -285,8 +285,8 @@ function OptionRowMenu({
         onClick={toggleMenu}
         className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
           open
-            ? "bg-slate-100 text-slate-800"
-            : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            ? "bg-surface-muted text-fg-soft"
+            : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted"
         }`}
         title="More actions"
       >
@@ -303,7 +303,7 @@ function OptionRowMenu({
               right: menuPos.right,
               zIndex: 100050,
             }}
-            className="w-40 p-1.5 bg-white border border-slate-200 rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100"
+            className="w-40 p-1.5 bg-surface border border-line rounded-xl shadow-2xl animate-in fade-in zoom-in-95 duration-100"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -314,25 +314,25 @@ function OptionRowMenu({
               }}
               className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
                 isDefault
-                  ? "text-amber-700 bg-amber-50 hover:bg-amber-100/80 font-semibold"
-                  : "text-slate-700 hover:bg-slate-100"
+                  ? "text-warning-fg-700 bg-warning-50 hover:bg-warning-100/80 font-semibold"
+                  : "text-fg-secondary hover:bg-surface-muted"
               }`}
             >
               <Star
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  isDefault ? "fill-amber-500 text-amber-500" : "text-slate-400"
+                  isDefault ? "fill-warning-fg-500 text-warning-fg-500" : "text-fg-subtle"
                 }`}
               />
               <span>{isDefault ? "Remove Default" : "Set as Default"}</span>
             </button>
-            <div className="my-1 border-t border-slate-100" />
+            <div className="my-1 border-t border-line-subtle" />
             <button
               type="button"
               onClick={() => {
                 onDelete();
                 setOpen(false);
               }}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-medium text-danger-fg-600 hover:bg-danger-50 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5 shrink-0" />
               <span>Delete Option</span>
@@ -812,24 +812,24 @@ function CsvOptionListImportModal({
   const columnNamesStr = columns.map((c) => c.name || c.id).join(", ");
 
   return (
-    <div className="absolute inset-0 z-50 bg-white flex flex-col animate-in fade-in duration-150">
+    <div className="absolute inset-0 z-50 bg-surface flex flex-col animate-in fade-in duration-150">
       {/* Header — Matching Reference Image */}
-      <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between bg-white flex-shrink-0">
+      <div className="px-6 py-5 border-b border-line-subtle flex items-start justify-between bg-surface flex-shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#eff6ff] text-[#2563eb] flex items-center justify-center border border-[#dbeafe] shrink-0">
+          <div className="w-10 h-10 rounded-full bg-primary-50 text-primary-fg-600-alt flex items-center justify-center border border-primary-100 shrink-0">
             <Upload className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#0f172a]">Import Option Rows</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Bulk CSV onboarding for <strong className="text-slate-700 font-semibold">{compositeName}</strong>
+            <h3 className="text-base font-bold text-fg">Import Option Rows</h3>
+            <p className="text-xs text-fg-muted mt-0.5">
+              Bulk CSV onboarding for <strong className="text-fg-secondary font-semibold">{compositeName}</strong>
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="w-6 h-6 rounded-full bg-[#ef4444] hover:bg-[#dc2626] text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0"
+          className="w-6 h-6 rounded-full bg-danger-500-alt hover:bg-danger-600-alt text-fg-on-emphasis flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0"
           title="Close"
         >
           <X className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -840,29 +840,29 @@ function CsvOptionListImportModal({
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {/* CSV Tab Badge */}
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 shadow-2xs">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-surface border border-line rounded-xl text-xs font-semibold text-fg-soft shadow-2xs">
+            <FileSpreadsheet className="w-3.5 h-3.5 text-fg-tertiary" />
             <span>CSV</span>
           </div>
         </div>
 
         {/* Guidance Text */}
-        <p className="text-xs text-slate-600 leading-relaxed">
+        <p className="text-xs text-fg-tertiary leading-relaxed">
           Upload a CSV file to import options. Make sure your file follows the correct format.
         </p>
 
         {/* "Need a template?" Card — Exact Match to Reference Image */}
-        <div className="p-3.5 bg-[#f0f7ff] border border-[#d0e5ff] rounded-2xl flex items-center justify-between gap-3">
+        <div className="p-3.5 bg-primary-50 border border-line-alt6 rounded-2xl flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#dbeafe] text-[#2563eb] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-primary-100 text-primary-fg-600-alt flex items-center justify-center shrink-0">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs font-bold text-slate-900">Need a template?</div>
+              <div className="text-xs font-bold text-fg">Need a template?</div>
               <button
                 type="button"
                 onClick={() => generateSampleCsvForComposite(columns, compositeName)}
-                className="text-[11px] text-[#2563eb] font-medium hover:underline cursor-pointer block text-left"
+                className="text-[11px] text-primary-fg-600-alt font-medium hover:underline cursor-pointer block text-left"
               >
                 Download our sample CSV file
               </button>
@@ -871,7 +871,7 @@ function CsvOptionListImportModal({
           <button
             type="button"
             onClick={() => generateSampleCsvForComposite(columns, compositeName)}
-            className="px-3.5 py-1.5 bg-white text-[#2563eb] hover:bg-[#eff6ff] border border-[#bfdbfe] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors shrink-0 cursor-pointer"
+            className="px-3.5 py-1.5 bg-surface text-primary-fg-600-alt hover:bg-primary-50 border border-primary-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Download</span>
@@ -898,33 +898,33 @@ function CsvOptionListImportModal({
             onClick={() => fileInputRef.current?.click()}
             className={`border-2 border-dashed rounded-2xl p-7 text-center cursor-pointer transition-all ${
               isDragging
-                ? "border-blue-500 bg-blue-50/50"
+                ? "border-primary-500 bg-primary-50/50"
                 : file
-                ? "border-emerald-400 bg-emerald-50/30"
-                : "border-slate-200 hover:border-blue-400 bg-white hover:bg-slate-50/50"
+                ? "border-success-400 bg-success-50/30"
+                : "border-line hover:border-primary-400 bg-surface hover:bg-surface-subtle/50"
             }`}
           >
             {file ? (
               <div className="space-y-1">
-                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                <div className="w-10 h-10 rounded-full bg-success-100 text-success-fg-600 flex items-center justify-center mx-auto mb-2">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-bold text-slate-800">{file.name}</p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs font-bold text-fg-soft">{file.name}</p>
+                <p className="text-[11px] text-fg-muted">
                   {(file.size / 1024).toFixed(1)} KB • {previewOptions.length} valid row(s) parsed
                 </p>
-                <p className="text-[10px] text-blue-600 font-semibold pt-1">Click to choose a different file</p>
+                <p className="text-[10px] text-primary-fg-600 font-semibold pt-1">Click to choose a different file</p>
               </div>
             ) : (
               <div className="space-y-1">
-                <div className="w-11 h-11 rounded-full bg-[#f1f5f9] text-[#64748b] flex items-center justify-center mx-auto mb-2">
+                <div className="w-11 h-11 rounded-full bg-surface-muted text-fg-muted-alt2 flex items-center justify-center mx-auto mb-2">
                   <Upload className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-semibold text-slate-700">Drag & drop your CSV file here</p>
-                <p className="text-xs text-slate-400">
-                  or <span className="text-[#2563eb] font-semibold">click to browse</span>
+                <p className="text-xs font-semibold text-fg-secondary">Drag & drop your CSV file here</p>
+                <p className="text-xs text-fg-subtle">
+                  or <span className="text-primary-fg-600-alt font-semibold">click to browse</span>
                 </p>
-                <p className="text-[10px] text-slate-400 pt-1">Maximum file size: 5MB</p>
+                <p className="text-[10px] text-fg-subtle pt-1">Maximum file size: 5MB</p>
               </div>
             )}
           </div>
@@ -932,20 +932,20 @@ function CsvOptionListImportModal({
 
         {/* CSV Columns Box — Matching Reference Image */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5">CSV columns:</label>
-          <div className="bg-[#f8fafc] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-600 overflow-x-auto whitespace-nowrap select-all shadow-2xs">
+          <label className="block text-xs font-semibold text-fg-secondary mb-1.5">CSV columns:</label>
+          <div className="bg-surface-subtle border border-line rounded-xl px-3.5 py-2.5 text-xs font-mono text-fg-tertiary overflow-x-auto whitespace-nowrap select-all shadow-2xs">
             {columnNamesStr}
           </div>
         </div>
 
         {/* Errors Banner */}
         {errors.length > 0 && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-red-800">
-              <AlertCircle className="w-4 h-4 text-red-600" />
+          <div className="p-3 bg-danger-50 border border-danger-200 rounded-xl space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-danger-fg-800">
+              <AlertCircle className="w-4 h-4 text-danger-fg-600" />
               <span>Import Errors</span>
             </div>
-            <ul className="list-disc list-inside text-xs text-red-700 pl-1">
+            <ul className="list-disc list-inside text-xs text-danger-fg-700 pl-1">
               {errors.map((err, i) => (
                 <li key={i}>{err}</li>
               ))}
@@ -955,12 +955,12 @@ function CsvOptionListImportModal({
 
         {/* Warnings Banner */}
         {warnings.length > 0 && (
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-              <AlertCircle className="w-4 h-4 text-amber-600" />
+          <div className="p-3 bg-warning-50 border border-warning-200 rounded-xl space-y-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-warning-fg-800">
+              <AlertCircle className="w-4 h-4 text-warning-fg-600" />
               <span>Import Warnings</span>
             </div>
-            <ul className="list-disc list-inside text-xs text-amber-700 pl-1">
+            <ul className="list-disc list-inside text-xs text-warning-fg-700 pl-1">
               {warnings.map((warn, i) => (
                 <li key={i}>{warn}</li>
               ))}
@@ -970,16 +970,16 @@ function CsvOptionListImportModal({
 
         {/* Import Mode Selector if file selected */}
         {previewOptions.length > 0 && (
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block">
+          <div className="p-3 bg-surface-subtle border border-line rounded-xl space-y-2">
+            <span className="text-[11px] font-bold text-fg-secondary uppercase tracking-wider block">
               Import Destination Mode
             </span>
             <div className="grid grid-cols-2 gap-2">
               <label
                 className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-all ${
                   importMode === "append"
-                    ? "bg-white border-blue-500 ring-1 ring-blue-500 text-blue-900 font-semibold"
-                    : "bg-white border-slate-200 text-slate-700"
+                    ? "bg-surface border-primary-500 ring-1 ring-primary-500 text-primary-fg-900 font-semibold"
+                    : "bg-surface border-line text-fg-secondary"
                 }`}
               >
                 <input
@@ -987,11 +987,11 @@ function CsvOptionListImportModal({
                   name="csvModeInDrawer"
                   checked={importMode === "append"}
                   onChange={() => setImportMode("append")}
-                  className="w-3.5 h-3.5 text-blue-600 accent-blue-600"
+                  className="w-3.5 h-3.5 text-primary-fg-600 accent-primary-600"
                 />
                 <div>
                   <div>Append</div>
-                  <div className="text-[10px] text-slate-500 font-normal">
+                  <div className="text-[10px] text-fg-muted font-normal">
                     Keep {currentOptionsCount} + Add {previewOptions.length}
                   </div>
                 </div>
@@ -999,8 +999,8 @@ function CsvOptionListImportModal({
               <label
                 className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-all ${
                   importMode === "replace"
-                    ? "bg-white border-rose-500 ring-1 ring-rose-500 text-rose-900 font-semibold"
-                    : "bg-white border-slate-200 text-slate-700"
+                    ? "bg-surface border-accent-rose-500 ring-1 ring-accent-rose-500 text-accent-rose-fg-900 font-semibold"
+                    : "bg-surface border-line text-fg-secondary"
                 }`}
               >
                 <input
@@ -1008,11 +1008,11 @@ function CsvOptionListImportModal({
                   name="csvModeInDrawer"
                   checked={importMode === "replace"}
                   onChange={() => setImportMode("replace")}
-                  className="w-3.5 h-3.5 text-rose-600 accent-rose-600"
+                  className="w-3.5 h-3.5 text-accent-rose-fg-600 accent-accent-rose-600"
                 />
                 <div>
                   <div>Replace All</div>
-                  <div className="text-[10px] text-slate-500 font-normal">
+                  <div className="text-[10px] text-fg-muted font-normal">
                     Overwrite with {previewOptions.length}
                   </div>
                 </div>
@@ -1023,11 +1023,11 @@ function CsvOptionListImportModal({
       </div>
 
       {/* Footer — Matching Reference Image */}
-      <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-end gap-3 bg-white flex-shrink-0">
+      <div className="px-6 py-4 border-t border-line-subtle flex items-center justify-end gap-3 bg-surface flex-shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="text-xs font-semibold text-slate-600 hover:text-slate-800 px-3 py-2 cursor-pointer transition-colors"
+          className="text-xs font-semibold text-fg-tertiary hover:text-fg-soft px-3 py-2 cursor-pointer transition-colors"
         >
           Cancel
         </button>
@@ -1037,8 +1037,8 @@ function CsvOptionListImportModal({
           disabled={previewOptions.length === 0 || errors.length > 0}
           className={`inline-flex items-center gap-1.5 px-5 py-2.5 font-semibold text-xs rounded-xl shadow-2xs transition-colors ${
             previewOptions.length > 0 && errors.length === 0
-              ? "bg-[#2563eb] hover:bg-[#1d4ed8] text-white cursor-pointer"
-              : "bg-[#94a3b8] text-white cursor-not-allowed opacity-80"
+              ? "bg-primary-600-alt hover:bg-primary-700-alt text-fg-on-emphasis cursor-pointer"
+              : "bg-neutral-solid-muted-alt2 text-fg-on-emphasis cursor-not-allowed opacity-80"
           }`}
         >
           <Upload className="w-3.5 h-3.5" />
@@ -2523,19 +2523,19 @@ export function AdminFieldDrawer({
     return form.label ? `${form.label} Options` : "List Options";
   }, [isCompositeOptionList, selectedCompositeDef, isAdvance2OptionList, selectedAdvanceListDef, form.label]);
 
-  const inputCls = (err?: string) => `w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-medium text-slate-800 transition-all ${err ? "border-red-300 focus:ring-2 focus:ring-red-500/20 focus:border-red-500" : "border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"}`;
-  const roCls = "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed";
+  const inputCls = (err?: string) => `w-full px-3.5 py-2.5 bg-surface border rounded-xl text-xs font-medium text-fg-soft transition-all ${err ? "border-danger-300 focus:ring-2 focus:ring-danger-500/20 focus:border-danger-500" : "border-line hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500"}`;
+  const roCls = "border-line-subtle bg-surface-subtle text-fg-subtle cursor-not-allowed";
 
   return (
     <div className="fixed inset-0 flex" style={{ pointerEvents: "none", zIndex }}>
       <style>{`@keyframes slideInFromRight { from { transform: translateX(100%); } to { transform: translateX(0); } }`}</style>
-      <div className="flex-1 bg-black/40 backdrop-blur-[1px]" style={{ pointerEvents: "auto" }} onClick={onClose} />
-      <div className="flex flex-col bg-white relative overflow-visible border-l border-slate-200/80" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
+      <div className="flex-1 bg-scrim/40 backdrop-blur-[1px]" style={{ pointerEvents: "auto" }} onClick={onClose} />
+      <div className="flex flex-col bg-surface relative overflow-visible border-l border-line/80" style={{ width: 540, maxWidth: "100%", height: "100vh", boxShadow: "-4px 0 40px rgba(0,0,0,0.14)", animation: "slideInFromRight 220ms cubic-bezier(0.16,1,0.3,1)", pointerEvents: "auto" }}>
         {/* Floating Outside-Left Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-[#1E293B] hover:bg-slate-900 text-white shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
+          className="absolute top-4 -left-10 w-10 h-10 rounded-l-full bg-emphasis-soft-alt3 hover:bg-emphasis text-fg-on-emphasis shadow-lg flex items-center justify-center transition-colors cursor-pointer z-50"
           title="Close (Esc)"
           aria-label="Close"
         >
@@ -2543,22 +2543,22 @@ export function AdminFieldDrawer({
         </button>
 
         {/* Pearl-White Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-[#FCFCFD]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line-subtle flex-shrink-0 bg-surface-subtle-alt">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-bold text-slate-900 truncate">
+            <h2 className="text-[17px] font-bold text-fg truncate">
               {isReadOnly ? "System Field" : isEdit ? "Edit Field" : "New Field"}
             </h2>
             {isReadOnly && (
-              <p className="text-xs text-slate-400 mt-0.5">System · Non-deletable</p>
+              <p className="text-xs text-fg-subtle mt-0.5">System · Non-deletable</p>
             )}
           </div>
         </div>
 
         {/* Scribe seed warning */}
         {isReadOnly && (
-          <div className="mx-6 mt-4 flex items-start gap-2.5 px-3.5 py-3 bg-amber-50 border border-amber-200 rounded-xl flex-shrink-0">
-            <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-amber-800 leading-relaxed">
+          <div className="mx-6 mt-4 flex items-start gap-2.5 px-3.5 py-3 bg-warning-50 border border-warning-200 rounded-xl flex-shrink-0">
+            <AlertCircle className="w-4 h-4 text-warning-fg-600 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-warning-fg-800 leading-relaxed">
               <strong>System Protected Field:</strong> Scribe seed fields are required by default workflows and re-injected automatically. Deletion is disabled to prevent silent data loss.
             </p>
           </div>
@@ -2570,8 +2570,8 @@ export function AdminFieldDrawer({
           {/* 1. Module Multi-Select Dropdown */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Module <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary">
+                Module <span className="text-danger-fg-500">*</span>
               </label>
               <InfoTooltip text="Select the CRM entity modules this field belongs to. Selecting multiple modules shares this field across them." size="sm" />
             </div>
@@ -2581,35 +2581,35 @@ export function AdminFieldDrawer({
                 type="button"
                 disabled={isReadOnly || lockModule}
                 onClick={() => !isReadOnly && !lockModule && setModulePickerOpen((v) => !v)}
-                className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
+                className={`w-full px-3.5 py-2.5 bg-surface border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
                   isReadOnly || lockModule
-                    ? "border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
-                    : "border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                    ? "border-line bg-surface-subtle text-fg-subtle cursor-not-allowed"
+                    : "border-line hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer shadow-2xs"
                 }`}
               >
                 <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                   {form.selectedModules.map((m) => {
                     const opt = MODULE_OPTIONS.find((o) => o.value === m);
                     return (
-                      <span key={m} className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
+                      <span key={m} className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
                         {opt?.label || m}
                       </span>
                     );
                   })}
                   {form.selectedModules.length > 1 && (
-                    <span className="text-[10px] text-slate-400 font-medium ml-1">
+                    <span className="text-[10px] text-fg-subtle font-medium ml-1">
                       (Shared across {form.selectedModules.length} modules)
                     </span>
                   )}
                 </div>
                 {!isReadOnly && !lockModule && (
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-2 ${modulePickerOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${modulePickerOpen ? "rotate-180" : ""}`} />
                 )}
               </button>
 
               {modulePickerOpen && !isReadOnly && !lockModule && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden p-1.5">
-                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/80 rounded-md mb-1">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1.5">
+                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-subtle bg-surface-subtle/80 rounded-md mb-1">
                     Select Target Modules
                   </div>
                   <div className="space-y-0.5">
@@ -2621,12 +2621,12 @@ export function AdminFieldDrawer({
                           type="button"
                           onClick={() => toggleModuleSelection(opt.value)}
                           className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none ${
-                            isChecked ? "bg-blue-50/80 text-blue-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                            isChecked ? "bg-primary-50/80 text-primary-fg-900 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
                           }`}
                         >
                           <span>{opt.label}</span>
                           <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${
-                            isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
+                            isChecked ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                           }`}>
                             {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                           </div>
@@ -2681,7 +2681,7 @@ export function AdminFieldDrawer({
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       {workflowNoun} Workflow
                     </label>
                     <InfoTooltip text={`Select the ${workflowNoun.toLowerCase()} workflows this field applies to.`} size="sm" />
@@ -2690,7 +2690,7 @@ export function AdminFieldDrawer({
                     <button
                       type="button"
                       onClick={toggleSelectAllProcesses}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                      className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                     >
                       {allSelected ? "Deselect All" : "Select All"}
                     </button>
@@ -2702,28 +2702,28 @@ export function AdminFieldDrawer({
                     type="button"
                     disabled={isReadOnly}
                     onClick={() => !isReadOnly && setProcessPickerOpen((v) => !v)}
-                    className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
+                    className={`w-full px-3.5 py-2.5 bg-surface border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
                       isReadOnly
-                        ? "border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
-                        : "border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                        ? "border-line bg-surface-subtle text-fg-subtle cursor-not-allowed"
+                        : "border-line hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer shadow-2xs"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                       {noneSelected ? (
-                        <span className="text-slate-400 text-xs">
+                        <span className="text-fg-subtle text-xs">
                           Select {workflowNoun.toLowerCase()} workflows...
                         </span>
                       ) : allSelected ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
                           <span>All ({activeProcessList.length}) Workflows Selected</span>
                         </span>
                       ) : (
                         form.processIds.map((pId) => {
                           const proc = allProcesses.find((p) => p.id === pId);
                           return (
-                            <span key={pId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200/80 text-blue-700 text-[11px] font-semibold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                            <span key={pId} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary-50 border border-primary-200/80 text-primary-fg-700 text-[11px] font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary-600" />
                               <span className="truncate max-w-[150px]">{proc?.name || `Workflow #${pId}`}</span>
                             </span>
                           );
@@ -2731,28 +2731,28 @@ export function AdminFieldDrawer({
                       )}
                     </div>
                     {!isReadOnly && (
-                      <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-2 ${processPickerOpen ? "rotate-180" : ""}`} />
+                      <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${processPickerOpen ? "rotate-180" : ""}`} />
                     )}
                   </button>
 
                   {processPickerOpen && !isReadOnly && (
-                    <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-hidden p-1.5 max-h-60 overflow-y-auto">
+                    <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-hidden p-1.5 max-h-60 overflow-y-auto">
                       <button
                         type="button"
                         onClick={toggleSelectAllProcesses}
                         className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none font-semibold ${
-                          allSelected ? "bg-blue-50 text-blue-900" : "text-slate-700 hover:bg-slate-50"
+                          allSelected ? "bg-primary-50 text-primary-fg-900" : "text-fg-secondary hover:bg-surface-subtle"
                         }`}
                       >
                         <span>Select All Workflows ({activeProcessList.length})</span>
                         <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                          allSelected ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
+                          allSelected ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                         }`}>
                           {allSelected && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
                       </button>
 
-                      <div className="my-1 border-t border-slate-100" />
+                      <div className="my-1 border-t border-line-subtle" />
 
                       <div className="space-y-0.5">
                         {activeProcessList.map((proc) => {
@@ -2772,12 +2772,12 @@ export function AdminFieldDrawer({
                                 });
                               }}
                               className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none ${
-                                isChecked ? "bg-blue-50/80 text-blue-900 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                                isChecked ? "bg-primary-50/80 text-primary-fg-900 font-semibold" : "text-fg-secondary hover:bg-surface-subtle"
                               }`}
                             >
                               <span className="truncate pr-2">{proc.name}</span>
                               <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                                isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
+                                isChecked ? "bg-primary-600 border-primary-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                               }`}>
                                 {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
@@ -2800,17 +2800,17 @@ export function AdminFieldDrawer({
             ).filter(Boolean);
 
             return (
-              <div className="space-y-2 p-3 bg-slate-50/80 border border-slate-200 rounded-xl">
+              <div className="space-y-2 p-3 bg-surface-subtle/80 border border-line rounded-xl">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Contact Category
                     </label>
                     <InfoTooltip text="Assign this field to a specific contact category (Lead, Client, Supplier, Vendor, or custom)." size="sm" />
                   </div>
                 </div>
 
-                <div className="relative border border-slate-200 rounded-xl bg-white px-3 py-2 flex items-center">
+                <div className="relative border border-line rounded-xl bg-surface px-3 py-2 flex items-center">
                   <select
                     disabled={isReadOnly}
                     value={currentCat}
@@ -2822,7 +2822,7 @@ export function AdminFieldDrawer({
                         setForm((p) => ({ ...p, contactCategories: [e.target.value] }));
                       }
                     }}
-                    className="w-full bg-transparent text-xs font-semibold text-slate-800 pr-6 outline-none cursor-pointer appearance-none disabled:cursor-not-allowed"
+                    className="w-full bg-transparent text-xs font-semibold text-fg-soft pr-6 outline-none cursor-pointer appearance-none disabled:cursor-not-allowed"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {dropdownCats.map((cat) => (
@@ -2834,7 +2834,7 @@ export function AdminFieldDrawer({
                       <option value="__add_new__">+ Add Category...</option>
                     )}
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 {showAddCustomCategoryBox && !isReadOnly && (
@@ -2844,7 +2844,7 @@ export function AdminFieldDrawer({
                       value={newCustomCategoryInput}
                       onChange={(e) => setNewCustomCategoryInput(e.target.value)}
                       placeholder="New contact category name..."
-                      className="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg outline-none focus:ring-1 focus:ring-blue-500 bg-white"
+                      className="flex-1 px-3 py-1.5 text-xs border border-line-strong rounded-lg outline-none focus:ring-1 focus:ring-primary-500 bg-surface"
                       autoFocus
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && newCustomCategoryInput.trim()) {
@@ -2867,7 +2867,7 @@ export function AdminFieldDrawer({
                           setShowAddCustomCategoryBox(false);
                         }
                       }}
-                      className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 cursor-pointer shadow-xs"
+                      className="px-3 py-1.5 bg-primary-600 text-fg-on-emphasis text-xs font-semibold rounded-lg hover:bg-primary-700 cursor-pointer shadow-xs"
                     >
                       Save
                     </button>
@@ -2877,7 +2877,7 @@ export function AdminFieldDrawer({
                         setShowAddCustomCategoryBox(false);
                         setNewCustomCategoryInput("");
                       }}
-                      className="px-3 py-1.5 border border-slate-200 text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-100 cursor-pointer"
+                      className="px-3 py-1.5 border border-line text-fg-tertiary text-xs font-semibold rounded-lg hover:bg-surface-muted cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -2890,8 +2890,8 @@ export function AdminFieldDrawer({
           {/* 2. Field Name */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Field Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary">
+                Field Name <span className="text-danger-fg-500">*</span>
               </label>
               <InfoTooltip text="User-facing label displayed across client records, tables, and forms." size="sm" />
             </div>
@@ -2903,14 +2903,14 @@ export function AdminFieldDrawer({
               placeholder="e.g. Policy Coverage"
               className={isReadOnly ? `${inputCls()} ${roCls}` : inputCls(errors.label)}
             />
-            {errors.label && <p className="text-[11px] text-red-500 mt-1">{errors.label}</p>}
+            {errors.label && <p className="text-[11px] text-danger-fg-500 mt-1">{errors.label}</p>}
           </div>
 
           {/* 3. Field Type Picker */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Field Type <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-fg-secondary">
+                Field Type <span className="text-danger-fg-500">*</span>
               </label>
               <InfoTooltip text="Select the data type and format for this field." size="sm" />
             </div>
@@ -2920,23 +2920,23 @@ export function AdminFieldDrawer({
                 type="button"
                 disabled={isReadOnly || lockCategory}
                 onClick={() => !isReadOnly && !lockCategory && setTypePickerOpen((v) => !v)}
-                className={`w-full px-3.5 py-2.5 bg-white border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
+                className={`w-full px-3.5 py-2.5 bg-surface border rounded-xl text-xs font-medium flex items-center justify-between transition-all select-none min-h-[40px] ${
                   isReadOnly || lockCategory
-                    ? "border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
-                    : "border-slate-200 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-2xs"
+                    ? "border-line bg-surface-subtle text-fg-subtle cursor-not-allowed"
+                    : "border-line hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer shadow-2xs"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-semibold text-slate-900">{selectedTypeItem.label}</span>
+                  <span className="font-semibold text-fg">{selectedTypeItem.label}</span>
                 </div>
-                {!isReadOnly && !lockCategory && <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${typePickerOpen ? "rotate-180" : ""}`} />}
+                {!isReadOnly && !lockCategory && <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 ${typePickerOpen ? "rotate-180" : ""}`} />}
               </button>
 
               {typePickerOpen && !isReadOnly && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 overflow-y-auto p-1.5" style={{ maxHeight: 320 }}>
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-line rounded-xl shadow-xl z-50 overflow-y-auto p-1.5" style={{ maxHeight: 320 }}>
                   {CONSOLIDATED_FIELD_TYPES.map((grp) => (
                     <div key={grp.category} className="mb-1.5 last:mb-0">
-                      <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/80 rounded-md mb-0.5">
+                      <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-fg-subtle bg-surface-subtle/80 rounded-md mb-0.5">
                         {grp.category}
                       </div>
                       {grp.items.map((item) => {
@@ -2954,13 +2954,13 @@ export function AdminFieldDrawer({
                               setTypePickerOpen(false);
                             }}
                             className={`w-full text-left px-3 py-2 rounded-lg text-xs flex items-center justify-between transition-colors cursor-pointer select-none ${
-                              isItemActive ? "bg-blue-50/90 text-blue-900 font-semibold" : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                              isItemActive ? "bg-primary-50/90 text-primary-fg-900 font-semibold" : "text-fg-secondary hover:bg-surface-subtle hover:text-fg"
                             }`}
                           >
                             <div>
                               <div className="font-semibold">{item.label}</div>
                             </div>
-                            {isItemActive && <Check className="w-3.5 h-3.5 text-blue-600 stroke-[2.5]" />}
+                            {isItemActive && <Check className="w-3.5 h-3.5 text-primary-fg-600 stroke-[2.5]" />}
                           </button>
                         );
                       })}
@@ -2977,10 +2977,10 @@ export function AdminFieldDrawer({
 
           {/* 3A. Text Configuration (Short Text vs Paragraph) - No formula */}
           {form.primaryCategory === "text" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                     Text Format
                   </label>
                   <InfoTooltip text="Choose between single-line short text or multiline paragraph." size="sm" />
@@ -2992,8 +2992,8 @@ export function AdminFieldDrawer({
                     onClick={() => setForm((p) => ({ ...p, textMode: "short" }))}
                     className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                       form.textMode === "short"
-                        ? "bg-white border-blue-500 text-blue-700 shadow-2xs"
-                        : "bg-white/60 border-slate-200 text-slate-600 hover:bg-white"
+                        ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                        : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
                     }`}
                   >
                     Short Text (Single Line)
@@ -3004,8 +3004,8 @@ export function AdminFieldDrawer({
                     onClick={() => setForm((p) => ({ ...p, textMode: "paragraph" }))}
                     className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                       form.textMode === "paragraph"
-                        ? "bg-white border-blue-500 text-blue-700 shadow-2xs"
-                        : "bg-white/60 border-slate-200 text-slate-600 hover:bg-white"
+                        ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                        : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
                     }`}
                   >
                     Paragraph (Multiline)
@@ -3016,7 +3016,7 @@ export function AdminFieldDrawer({
               {form.textMode === "short" && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Max Characters (Optional)
                     </label>
                     <InfoTooltip text="Limit the maximum number of characters allowed in this text field. Leave blank for unlimited." size="sm" />
@@ -3028,16 +3028,16 @@ export function AdminFieldDrawer({
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, maxChars: e.target.value ? Number(e.target.value) : undefined }))}
                     placeholder="e.g. 255"
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
               )}
 
               {form.textMode === "paragraph" && (
-                <div className="pt-2 border-t border-slate-200/80">
+                <div className="pt-2 border-t border-line/80">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <label className="text-xs font-semibold text-slate-700">
+                      <label className="text-xs font-semibold text-fg-secondary">
                         Rich Text Editor
                       </label>
                       <InfoTooltip text="Enable rich text formatting toolbar (bold, lists, links) on client-facing records." size="sm" />
@@ -3050,7 +3050,7 @@ export function AdminFieldDrawer({
                         onChange={(e) => setForm((p) => ({ ...p, richText: e.target.checked }))}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
                 </div>
@@ -3079,13 +3079,13 @@ export function AdminFieldDrawer({
             }) : "";
 
             return (
-              <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
+              <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-xs font-semibold text-slate-700">String Structure</label>
+                    <label className="text-xs font-semibold text-fg-secondary">String Structure</label>
                     <InfoTooltip text="Construct this string by combining field placeholders, custom text values, and separators." size="sm" />
                   </div>
-                  <span className="text-[11px] text-slate-400 font-medium">
+                  <span className="text-[11px] text-fg-subtle font-medium">
                     Placeholder / Value &amp; Separator
                   </span>
                 </div>
@@ -3098,7 +3098,7 @@ export function AdminFieldDrawer({
                     return (
                       <div key={item.id || idx} className="flex items-center gap-1.5 flex-nowrap">
                         {/* Sequence number */}
-                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-slate-200/80 text-[10px] font-bold text-slate-600 shrink-0">
+                        <span className="w-5 h-5 flex items-center justify-center rounded-full bg-surface-strong/80 text-[10px] font-bold text-fg-tertiary shrink-0">
                           {idx + 1}
                         </span>
 
@@ -3124,7 +3124,7 @@ export function AdminFieldDrawer({
                               formulaTemplate: computeTemplateFromStringItems(updated),
                             }));
                           }}
-                          className="w-28 sm:w-32 h-8 px-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 cursor-pointer shrink-0 shadow-2xs"
+                          className="w-28 sm:w-32 h-8 px-2 bg-surface border border-line rounded-lg text-xs font-semibold text-fg-secondary outline-none focus:border-primary-500 cursor-pointer shrink-0 shadow-2xs"
                         >
                           <option value="placeholder">Placeholder</option>
                           <option value="value">Value</option>
@@ -3146,7 +3146,7 @@ export function AdminFieldDrawer({
                                 formulaTemplate: computeTemplateFromStringItems(updated),
                               }));
                             }}
-                            className="flex-1 min-w-[120px] h-8 px-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 cursor-pointer shadow-2xs"
+                            className="flex-1 min-w-[120px] h-8 px-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer shadow-2xs"
                           >
                             <option value="">Select field...</option>
                             {availFields.map((f) => (
@@ -3173,7 +3173,7 @@ export function AdminFieldDrawer({
                                 formulaTemplate: computeTemplateFromStringItems(updated),
                               }));
                             }}
-                            className="flex-1 min-w-[120px] h-8 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 outline-none focus:border-blue-500 shadow-2xs"
+                            className="flex-1 min-w-[120px] h-8 px-2.5 bg-surface border border-line rounded-lg text-xs font-mono text-fg outline-none focus:border-primary-500 shadow-2xs"
                           />
                         )}
 
@@ -3193,7 +3193,7 @@ export function AdminFieldDrawer({
                                 formulaTemplate: computeTemplateFromStringItems(updated),
                               }));
                             }}
-                            className="w-24 sm:w-28 h-8 px-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-blue-700 outline-none focus:border-blue-500 cursor-pointer shrink-0 shadow-2xs"
+                            className="w-24 sm:w-28 h-8 px-1.5 bg-surface border border-line rounded-lg text-xs font-semibold text-primary-fg-700 outline-none focus:border-primary-500 cursor-pointer shrink-0 shadow-2xs"
                             title="Separator between this item and next"
                           >
                             <option value="">No gap</option>
@@ -3204,7 +3204,7 @@ export function AdminFieldDrawer({
                             <option value="/">/ (Slash)</option>
                           </select>
                         ) : (
-                          <div className="w-24 sm:w-28 shrink-0 text-center text-[10px] text-slate-400 font-medium select-none">
+                          <div className="w-24 sm:w-28 shrink-0 text-center text-[10px] text-fg-subtle font-medium select-none">
                             (End)
                           </div>
                         )}
@@ -3221,7 +3221,7 @@ export function AdminFieldDrawer({
                                 formulaTemplate: computeTemplateFromStringItems(filtered),
                               }));
                             }}
-                            className="p-1.5 text-slate-400 hover:text-red-500 transition-colors cursor-pointer shrink-0 rounded hover:bg-slate-100"
+                            className="p-1.5 text-fg-subtle hover:text-danger-fg-500 transition-colors cursor-pointer shrink-0 rounded hover:bg-surface-muted"
                             title="Remove item"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -3251,27 +3251,27 @@ export function AdminFieldDrawer({
                           formulaTemplate: computeTemplateFromStringItems(updated),
                         }));
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 rounded-lg text-xs font-semibold text-blue-600 transition-colors cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface border border-line hover:border-primary-400 hover:bg-primary-50/50 rounded-lg text-xs font-semibold text-primary-fg-600 transition-colors cursor-pointer shadow-2xs"
                     >
-                      <Plus className="w-3.5 h-3.5 text-blue-500" />
+                      <Plus className="w-3.5 h-3.5 text-primary-fg-500" />
                       <span>Add</span>
                     </button>
                   </div>
                 )}
 
                 {/* Live Preview Box */}
-                <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl space-y-1.5">
-                  <div className="flex items-center justify-between text-blue-900 font-semibold text-xs">
-                    <span className="flex items-center gap-1.5 text-blue-800">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <div className="p-3 bg-primary-50/70 border border-primary-200 rounded-xl space-y-1.5">
+                  <div className="flex items-center justify-between text-primary-fg-900 font-semibold text-xs">
+                    <span className="flex items-center gap-1.5 text-primary-fg-800">
+                      <Sparkles className="w-3.5 h-3.5 text-primary-fg-600" />
                       Live Preview:
                     </span>
-                    <span className="text-[11px] text-blue-600 font-normal">
+                    <span className="text-[11px] text-primary-fg-600 font-normal">
                       Evaluated String
                     </span>
                   </div>
-                  <div className="p-2 bg-white border border-blue-100 rounded-lg text-xs font-mono text-slate-900 break-all font-semibold">
-                    {previewResult || <span className="text-slate-400 font-normal italic">e.g. {"{name}"}_hi</span>}
+                  <div className="p-2 bg-surface border border-primary-100 rounded-lg text-xs font-mono text-fg break-all font-semibold">
+                    {previewResult || <span className="text-fg-subtle font-normal italic">e.g. {"{name}"}_hi</span>}
                   </div>
                 </div>
               </div>
@@ -3280,12 +3280,12 @@ export function AdminFieldDrawer({
 
           {/* 3B. Number & Currency / Money Configuration */}
           {(form.primaryCategory === "number" || form.primaryCategory === "money") && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
               {/* Currency Selector (for Money / Currency fields) */}
               {form.primaryCategory === "money" && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Currency</label>
+                    <label className="block text-xs font-semibold text-fg-secondary">Currency</label>
                     <InfoTooltip text="Select the currency denomination displayed alongside monetary amounts." size="sm" />
                   </div>
                   <AdminSelect
@@ -3305,7 +3305,7 @@ export function AdminFieldDrawer({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Min Value (Optional)</label>
+                    <label className="block text-xs font-semibold text-fg-secondary">Min Value (Optional)</label>
                     <InfoTooltip text="Optional minimum allowed value." size="sm" />
                   </div>
                   <input
@@ -3314,12 +3314,12 @@ export function AdminFieldDrawer({
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, minRange: e.target.value !== "" ? Number(e.target.value) : undefined }))}
                     placeholder="e.g. 0"
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Max Value (Optional)</label>
+                    <label className="block text-xs font-semibold text-fg-secondary">Max Value (Optional)</label>
                     <InfoTooltip text="Optional maximum allowed value." size="sm" />
                   </div>
                   <input
@@ -3328,15 +3328,15 @@ export function AdminFieldDrawer({
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, maxRange: e.target.value !== "" ? Number(e.target.value) : undefined }))}
                     placeholder="e.g. 100"
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
               </div>
 
               {/* Apply Formula Toggle (Positioned below Min Value / Max Value) */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-slate-200">
+              <div className="flex items-center justify-between pt-2.5 border-t border-line">
                 <div className="flex items-center gap-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Apply Formula</label>
+                  <label className="text-xs font-semibold text-fg-secondary">Apply Formula</label>
                   <InfoTooltip text="Automatically calculate this field value using a mathematical formula from other numeric/currency fields." size="sm" />
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -3367,13 +3367,13 @@ export function AdminFieldDrawer({
                     }}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
 
               {/* Formula applying functionality shown only if toggle is enabled (in same row with reduced width) */}
               {form.numberValueMode === "formula" && (
-                <div className="space-y-3 pt-2 border-t border-slate-200">
+                <div className="space-y-3 pt-2 border-t border-line">
                   {/* Select number fields and operators in the same row */}
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {(form.formulaTerms || []).map((term, tIdx) => {
@@ -3395,7 +3395,7 @@ export function AdminFieldDrawer({
                                   formulaTerms: (p.formulaTerms || []).map((tm, idx) => idx === tIdx ? { ...tm, fieldKey: val } : tm)
                                 }));
                               }}
-                              className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                              className="w-full px-2 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                             >
                               <option value="">Select field...</option>
                               {availFields.map((f) => (
@@ -3415,7 +3415,7 @@ export function AdminFieldDrawer({
                                   formulaTerms: (p.formulaTerms || []).map((tm, idx) => idx === tIdx ? { ...tm, operator: op } : tm)
                                 }));
                               }}
-                              className="w-11 px-1 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-blue-600 text-center outline-none focus:border-blue-500 cursor-pointer"
+                              className="w-11 px-1 py-1.5 bg-surface border border-line rounded-lg text-xs font-bold text-primary-fg-600 text-center outline-none focus:border-primary-500 cursor-pointer"
                             >
                               <option value="+">+</option>
                               <option value="-">−</option>
@@ -3434,7 +3434,7 @@ export function AdminFieldDrawer({
                                   return { ...p, formulaTerms: normalized };
                                 });
                               }}
-                              className="p-1 text-slate-400 hover:text-red-500 cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-danger-fg-500 cursor-pointer"
                               title="Remove operand"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -3461,7 +3461,7 @@ export function AdminFieldDrawer({
                           };
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Operand / Field</span>
@@ -3469,8 +3469,8 @@ export function AdminFieldDrawer({
                   )}
 
                   {/* Formula Preview Box */}
-                  <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 font-mono flex items-center gap-2">
-                    <span className="font-bold text-blue-700">Formula:</span>
+                  <div className="p-2.5 bg-primary-50/70 border border-primary-200 rounded-xl text-xs text-primary-fg-900 font-mono flex items-center gap-2">
+                    <span className="font-bold text-primary-fg-700">Formula:</span>
                     <span className="font-semibold">
                       {(form.formulaTerms || []).map((t) => `${t.fieldKey || "?"} ${t.operator ? `${t.operator} ` : ""}`).join("")}
                     </span>
@@ -3482,11 +3482,11 @@ export function AdminFieldDrawer({
 
           {/* 3C. Date & Time Configuration */}
           {form.primaryCategory === "date_time" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
               {/* Capture Format */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                     Capture Format
                   </label>
                   <InfoTooltip text="Choose whether to capture Date only, Time only, or Both Date & Time." size="sm" />
@@ -3500,8 +3500,8 @@ export function AdminFieldDrawer({
                       onClick={() => setForm((p) => ({ ...p, dateTimeCapture: mode }))}
                       className={`py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                         form.dateTimeCapture === mode
-                          ? "bg-white border-blue-500 text-blue-700 shadow-2xs"
-                          : "bg-white/60 border-slate-200 text-slate-600 hover:bg-white"
+                          ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                          : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
                       }`}
                     >
                       {mode === "date" ? "Date only" : mode === "time" ? "Time only" : "Both (Date & Time)"}
@@ -3514,7 +3514,7 @@ export function AdminFieldDrawer({
               {form.dateTimeCapture !== "time" && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Date Format
                     </label>
                     <InfoTooltip text="Standard date display format on client records and views." size="sm" />
@@ -3533,7 +3533,7 @@ export function AdminFieldDrawer({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-fg-secondary">
                         Time Format
                       </label>
                       <InfoTooltip text="Choose 12-hour or 24-hour clock display." size="sm" />
@@ -3550,7 +3550,7 @@ export function AdminFieldDrawer({
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-fg-secondary">
                         Timezone
                       </label>
                       <InfoTooltip text="Reference timezone for time formatting." size="sm" />
@@ -3566,10 +3566,10 @@ export function AdminFieldDrawer({
               )}
 
               {/* Min & Max Date/Time Bounds (Optional) — Positioned below formats */}
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60">
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line/60">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Min {form.dateTimeCapture === "time" ? "Time" : "Date"} (Optional)
                     </label>
                     <InfoTooltip text="Earliest selectable date or time constraint." size="sm" />
@@ -3579,12 +3579,12 @@ export function AdminFieldDrawer({
                     value={form.minDate || ""}
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, minDate: e.target.value || undefined }))}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Max {form.dateTimeCapture === "time" ? "Time" : "Date"} (Optional)
                     </label>
                     <InfoTooltip text="Latest selectable date or time constraint." size="sm" />
@@ -3594,7 +3594,7 @@ export function AdminFieldDrawer({
                     value={form.maxDate || ""}
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, maxDate: e.target.value || undefined }))}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-1.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
               </div>
@@ -3603,11 +3603,11 @@ export function AdminFieldDrawer({
 
           {/* 3D. Group Field (Group of Existing Fields) */}
           {form.primaryCategory === "composite" && (
-            <div className="space-y-3.5 p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl">
+            <div className="space-y-3.5 p-3.5 bg-surface-subtle/70 border border-line rounded-xl">
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                       Grouped Fields ({form.tableColumns.length})
                     </label>
                     <InfoTooltip text="Group existing fields in this module into this group structure. Each sub-field inherits its format, validation, and type rules without separate configuration." size="sm" />
@@ -3618,20 +3618,20 @@ export function AdminFieldDrawer({
                       <button
                         type="button"
                         onClick={() => setExistingFieldPickerOpen((v) => !v)}
-                        className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-md transition-colors cursor-pointer shadow-2xs"
+                        className="flex items-center gap-1.5 text-[11px] font-semibold text-primary-fg-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 px-2.5 py-1 rounded-md transition-colors cursor-pointer shadow-2xs"
                         title="Add a field to this group"
                       >
-                        <Plus className="w-3.5 h-3.5 text-blue-600" />
+                        <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                         <span>Add Field</span>
-                        <ChevronDown className={`w-3 h-3 text-blue-500 transition-transform ${existingFieldPickerOpen ? "rotate-180" : ""}`} />
+                        <ChevronDown className={`w-3 h-3 text-primary-fg-500 transition-transform ${existingFieldPickerOpen ? "rotate-180" : ""}`} />
                       </button>
                       {existingFieldPickerOpen && (
-                        <div className="absolute right-0 top-full mt-1 w-72 max-h-72 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-1 space-y-0.5">
-                          <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <div className="absolute right-0 top-full mt-1 w-72 max-h-72 overflow-y-auto bg-surface border border-line rounded-xl shadow-xl z-50 p-1 space-y-0.5">
+                          <div className="px-2.5 py-1 text-[10px] font-bold text-fg-subtle uppercase tracking-wider">
                             Existing Fields in {MODULE_OPTIONS.find((m) => m.value === form.module)?.label || form.module}
                           </div>
                           {availableFieldsForComposite.length === 0 ? (
-                            <div className="px-3 py-2 text-xs text-slate-400 italic">No existing fields found in this module</div>
+                            <div className="px-3 py-2 text-xs text-fg-subtle italic">No existing fields found in this module</div>
                           ) : (
                             <div className="space-y-0.5 max-h-48 overflow-y-auto">
                               {availableFieldsForComposite.map((f) => (
@@ -3642,13 +3642,13 @@ export function AdminFieldDrawer({
                                     importExistingFieldToColumn(f);
                                     setExistingFieldPickerOpen(false);
                                   }}
-                                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 flex items-center justify-between text-xs cursor-pointer group"
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-50 flex items-center justify-between text-xs cursor-pointer group"
                                 >
                                   <div className="min-w-0 pr-2">
-                                    <div className="font-semibold text-slate-700 group-hover:text-blue-700 truncate">{f.label}</div>
-                                    <div className="text-[10px] text-slate-400 font-mono truncate">{f.key}</div>
+                                    <div className="font-semibold text-fg-secondary group-hover:text-primary-fg-700 truncate">{f.label}</div>
+                                    <div className="text-[10px] text-fg-subtle font-mono truncate">{f.key}</div>
                                   </div>
-                                  <span className="text-[10px] text-slate-500 font-medium px-1.5 py-0.5 bg-slate-100 rounded shrink-0">
+                                  <span className="text-[10px] text-fg-muted font-medium px-1.5 py-0.5 bg-surface-muted rounded shrink-0">
                                     {f.inputType}
                                   </span>
                                 </button>
@@ -3656,7 +3656,7 @@ export function AdminFieldDrawer({
                             </div>
                           )}
 
-                          <div className="pt-1 mt-1 border-t border-slate-100">
+                          <div className="pt-1 mt-1 border-t border-line-subtle">
                             <button
                               type="button"
                               onClick={() => {
@@ -3664,9 +3664,9 @@ export function AdminFieldDrawer({
                                 setNestedDrawerCategory("text");
                                 setNestedDrawerOpen(true);
                               }}
-                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-blue-50 text-blue-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-primary-50 text-primary-fg-700 flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
                             >
-                              <Plus className="w-3.5 h-3.5 text-blue-600" />
+                              <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                               <span>Create New Field</span>
                             </button>
                           </div>
@@ -3677,11 +3677,11 @@ export function AdminFieldDrawer({
                 </div>
 
                 {form.tableColumns.length === 0 ? (
-                  <div className="p-4 bg-white border border-slate-200 border-dashed rounded-xl text-center space-y-2">
-                    <p className="text-xs font-semibold text-slate-700">
+                  <div className="p-4 bg-surface border border-line border-dashed rounded-xl text-center space-y-2">
+                    <p className="text-xs font-semibold text-fg-secondary">
                       No Fields Grouped Yet
                     </p>
-                    <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                    <p className="text-[11px] text-fg-muted max-w-sm mx-auto">
                       Select existing fields from this module to group into this group field, or click <strong>+ Add Field</strong> to create a new one.
                     </p>
                     {!isReadOnly && (
@@ -3689,9 +3689,9 @@ export function AdminFieldDrawer({
                         <button
                           type="button"
                           onClick={() => setExistingFieldPickerOpen((v) => !v)}
-                          className="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
+                          className="px-3 py-1.5 text-xs font-semibold text-primary-fg-700 bg-primary-50 hover:bg-primary-100 border border-primary-200 rounded-md transition-colors cursor-pointer flex items-center gap-1.5"
                         >
-                          <Plus className="w-3.5 h-3.5 text-blue-600" />
+                          <Plus className="w-3.5 h-3.5 text-primary-fg-600" />
                           <span>Add Field</span>
                         </button>
                       </div>
@@ -3700,19 +3700,19 @@ export function AdminFieldDrawer({
                 ) : (
                   <div className="space-y-2">
                     {form.tableColumns.map((col, idx) => (
-                      <div key={col.id} className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-2xs flex items-center justify-between gap-3">
+                      <div key={col.id} className="p-2.5 bg-surface border border-line rounded-xl shadow-2xs flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded shrink-0">
                             #{idx + 1}
                           </span>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-slate-800 truncate">{col.name}</span>
-                              <span className="text-[10px] font-semibold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
+                              <span className="text-xs font-bold text-fg-soft truncate">{col.name}</span>
+                              <span className="text-[10px] font-semibold text-primary-fg-700 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-100">
                                 {col.type || col.inputType}
                               </span>
                             </div>
-                            <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                            <div className="text-[10px] text-fg-subtle truncate mt-0.5">
                               Inheriting format and validation rules
                             </div>
                           </div>
@@ -3724,7 +3724,7 @@ export function AdminFieldDrawer({
                               type="button"
                               disabled={idx === 0}
                               onClick={() => moveColumn(idx, -1)}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                               title="Move up"
                             >
                               <ChevronUp className="w-3.5 h-3.5" />
@@ -3733,7 +3733,7 @@ export function AdminFieldDrawer({
                               type="button"
                               disabled={idx === form.tableColumns.length - 1}
                               onClick={() => moveColumn(idx, 1)}
-                              className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                              className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                               title="Move down"
                             >
                               <ChevronDown className="w-3.5 h-3.5" />
@@ -3741,7 +3741,7 @@ export function AdminFieldDrawer({
                             <button
                               type="button"
                               onClick={() => removeColumn(idx)}
-                              className="p-1 text-slate-300 hover:text-red-500 cursor-pointer rounded"
+                              className="p-1 text-fg-faint hover:text-danger-fg-500 cursor-pointer rounded"
                               title="Delete sub-field"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -3757,7 +3757,7 @@ export function AdminFieldDrawer({
               {/* Display Mode (placed below Grouped Fields as a Dropdown) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-fg-secondary">
                     Display Mode
                   </label>
                   <InfoTooltip text="Choose how this group field appears on records. Data structure is shared between Table View and Group View." size="sm" />
@@ -3775,10 +3775,10 @@ export function AdminFieldDrawer({
 
 
               {/* Min & Max Entries constraints */}
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70">
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-line/70">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Min Entries</label>
+                    <label className="block text-xs font-semibold text-fg-secondary">Min Entries</label>
                     <InfoTooltip text="Minimum number of entries/rows required. Leave blank or 0 for none." size="sm" />
                   </div>
                   <input
@@ -3791,13 +3791,13 @@ export function AdminFieldDrawer({
                       const val = e.target.value === "" ? undefined : Math.max(0, parseInt(e.target.value, 10));
                       setForm((p) => ({ ...p, minEntries: isNaN(val as any) ? undefined : val }));
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 shadow-2xs"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 shadow-2xs"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">Max Entries</label>
+                    <label className="block text-xs font-semibold text-fg-secondary">Max Entries</label>
                     <InfoTooltip text="Maximum number of entries/rows allowed. Leave blank for unlimited." size="sm" />
                   </div>
                   <input
@@ -3810,16 +3810,16 @@ export function AdminFieldDrawer({
                       const val = e.target.value === "" ? undefined : Math.max(1, parseInt(e.target.value, 10));
                       setForm((p) => ({ ...p, maxEntries: isNaN(val as any) ? undefined : val }));
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 shadow-2xs"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 shadow-2xs"
                   />
                 </div>
               </div>
 
               {/* Dynamic Group Field Binding */}
-              <div className="pt-3 border-t border-slate-200 space-y-2.5">
+              <div className="pt-3 border-t border-line space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                       Field Dependency Binding
                     </label>
                     <InfoTooltip text="Bind a secondary field's options or derived value based on the selection of a primary field (e.g. Process determines Stage)." size="sm" />
@@ -3832,23 +3832,23 @@ export function AdminFieldDrawer({
                       disabled={isReadOnly}
                       onChange={(e) => setForm((p) => ({ ...p, groupBindingEnabled: e.target.checked }))}
                     />
-                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
+                    <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600" />
                   </label>
                 </div>
 
                 {form.groupBindingEnabled && (
-                  <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2.5 animate-in fade-in duration-150">
-                    <div className="text-[11px] text-slate-500">
+                  <div className="p-3 bg-surface border border-line rounded-xl space-y-2.5 animate-in fade-in duration-150">
+                    <div className="text-[11px] text-fg-muted">
                       Configure secondary field values to be dynamically filtered or derived based on the primary field.
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Primary Driving Field</label>
+                        <label className="block text-[11px] font-semibold text-fg-secondary mb-1">Primary Driving Field</label>
                         <select
                           value={form.groupBindingPrimarySubFieldId || ""}
                           disabled={isReadOnly}
                           onChange={(e) => setForm((p) => ({ ...p, groupBindingPrimarySubFieldId: e.target.value, primarySubFieldId: e.target.value }))}
-                          className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                          className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
                         >
                           <option value="">Select primary field...</option>
                           {form.tableColumns.map((col) => (
@@ -3857,12 +3857,12 @@ export function AdminFieldDrawer({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">Secondary Dependent Field</label>
+                        <label className="block text-[11px] font-semibold text-fg-secondary mb-1">Secondary Dependent Field</label>
                         <select
                           value={form.groupBindingSecondarySubFieldId || ""}
                           disabled={isReadOnly}
                           onChange={(e) => setForm((p) => ({ ...p, groupBindingSecondarySubFieldId: e.target.value }))}
-                          className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 cursor-pointer"
+                          className="w-full px-2.5 py-2 bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500 cursor-pointer"
                         >
                           <option value="">Select dependent field...</option>
                           {form.tableColumns
@@ -3874,8 +3874,8 @@ export function AdminFieldDrawer({
                       </div>
                     </div>
                     {form.groupBindingPrimarySubFieldId && form.groupBindingSecondarySubFieldId && (
-                      <div className="p-2 bg-emerald-50 border border-emerald-200 rounded-lg text-[11px] text-emerald-800 flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <div className="p-2 bg-success-50 border border-success-200 rounded-lg text-[11px] text-success-fg-800 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-success-fg-600 shrink-0" />
                         <span>Binding active: Dependent field options are linked to the selected primary field value.</span>
                       </div>
                     )}
@@ -3887,10 +3887,10 @@ export function AdminFieldDrawer({
 
           {/* 3E. Media Attach Configuration (replaces File) */}
           {form.primaryCategory === "media" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                     Media Category
                   </label>
                   <InfoTooltip text="Select whether this field accepts Image, Document, or Audio uploads." size="sm" />
@@ -3908,8 +3908,8 @@ export function AdminFieldDrawer({
                       }))}
                       className={`py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer capitalize ${
                         form.mediaType === mType
-                          ? "bg-white border-blue-500 text-blue-700 shadow-2xs"
-                          : "bg-white/60 border-slate-200 text-slate-600 hover:bg-white"
+                          ? "bg-surface border-primary-500 text-primary-fg-700 shadow-2xs"
+                          : "bg-surface/60 border-line text-fg-tertiary hover:bg-surface"
                       }`}
                     >
                       {mType}
@@ -3930,7 +3930,7 @@ export function AdminFieldDrawer({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Max File Size (MB)
                     </label>
                     <InfoTooltip text="Maximum allowed file size per upload." size="sm" />
@@ -3951,7 +3951,7 @@ export function AdminFieldDrawer({
 
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Upload Mode
                     </label>
                     <InfoTooltip text="Allow uploading single file or multiple attachments." size="sm" />
@@ -3971,7 +3971,7 @@ export function AdminFieldDrawer({
               {form.allowMultipleFiles && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <label className="block text-xs font-semibold text-slate-700">
+                    <label className="block text-xs font-semibold text-fg-secondary">
                       Max File Count (Optional)
                     </label>
                     <InfoTooltip text="Maximum number of files users can attach. Leave blank for unlimited." size="sm" />
@@ -3983,7 +3983,7 @@ export function AdminFieldDrawer({
                     disabled={isReadOnly}
                     onChange={(e) => setForm((p) => ({ ...p, maxFiles: e.target.value ? Number(e.target.value) : undefined }))}
                     placeholder="Unlimited"
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-lg text-xs font-medium text-fg-soft outline-none focus:border-primary-500"
                   />
                 </div>
               )}
@@ -3992,10 +3992,10 @@ export function AdminFieldDrawer({
 
           {/* 3F. Phone Number Configuration */}
           {form.primaryCategory === "tel" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3">
-              <div className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3">
+              <div className="flex items-center justify-between p-2.5 bg-surface border border-line rounded-xl">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-800">Show country code separately</span>
+                  <span className="text-xs font-semibold text-fg-soft">Show country code separately</span>
                   <InfoTooltip text="When enabled, a separate country code selector box (e.g. US +1) is shown before the phone input." size="sm" />
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -4006,13 +4006,13 @@ export function AdminFieldDrawer({
                     onChange={(e) => setForm((p) => ({ ...p, phoneShowCountryCode: e.target.checked }))}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                 </label>
               </div>
 
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-fg-secondary">
                     Number Format Mask
                   </label>
                   <InfoTooltip text="Auto-formatting pattern applied as digits are typed." size="sm" />
@@ -4029,10 +4029,10 @@ export function AdminFieldDrawer({
 
           {/* 3G. Link to Mantra Entities (All 9 Modules + Column Selector) */}
           {form.primaryCategory === "crm_bind" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3.5">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-3.5">
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Link to Mantra Entity Module</label>
+                  <label className="text-xs font-semibold text-fg-secondary">Link to Mantra Entity Module</label>
                   <InfoTooltip text="Select which Mantra module to link to." size="sm" />
                 </div>
                 <AdminSelect
@@ -4060,7 +4060,7 @@ export function AdminFieldDrawer({
               {/* Column Selection for chosen module */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Select Column / Field</label>
+                  <label className="text-xs font-semibold text-fg-secondary">Select Column / Field</label>
                   <InfoTooltip text="Choose the specific column or property to display and link from this module." size="sm" />
                 </div>
                 <AdminSelect
@@ -4076,29 +4076,29 @@ export function AdminFieldDrawer({
 
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
-                  <label className="text-xs font-semibold text-slate-700">Selection Mode</label>
+                  <label className="text-xs font-semibold text-fg-secondary">Selection Mode</label>
                   <InfoTooltip text="Choose whether users can link a single record or multiple records." size="sm" />
                 </div>
                 <div className="flex items-center gap-4">
-                  <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs font-medium text-fg-secondary cursor-pointer select-none">
                     <input
                       type="radio"
                       name="crmSelectionMode"
                       disabled={isReadOnly}
                       checked={form.crmBindSelectionMode !== "multiple"}
                       onChange={() => setForm((p) => ({ ...p, crmBindSelectionMode: "single" }))}
-                      className="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer accent-blue-600"
+                      className="w-4 h-4 text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer accent-primary-600"
                     />
                     <span>Single Record</span>
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs font-medium text-fg-secondary cursor-pointer select-none">
                     <input
                       type="radio"
                       name="crmSelectionMode"
                       disabled={isReadOnly}
                       checked={form.crmBindSelectionMode === "multiple"}
                       onChange={() => setForm((p) => ({ ...p, crmBindSelectionMode: "multiple" }))}
-                      className="w-4 h-4 text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer accent-blue-600"
+                      className="w-4 h-4 text-primary-fg-600 border-line-strong focus:ring-primary-500 cursor-pointer accent-primary-600"
                     />
                     <span>Multiple Records</span>
                   </label>
@@ -4109,12 +4109,12 @@ export function AdminFieldDrawer({
 
           {/* 3H. REDESIGNED LIST FIELD CONFIGURATION */}
           {form.primaryCategory === "list" && (
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-4">
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-xl space-y-4">
               {/* 1. Value Type Selector (Applies to all options in this list) */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    List Option Value Type <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
+                    List Option Value Type <span className="text-danger-fg-500">*</span>
                   </label>
                   <InfoTooltip text="Choose the data type for every option in this list (Text, Phone Number, Money, Date & Time, Composite, etc.)." size="sm" />
                 </div>
@@ -4137,10 +4137,10 @@ export function AdminFieldDrawer({
               </div>
 
               {/* 2. Type Inheritance: "Inherit Format From" */}
-              <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2.5">
+              <div className="p-3 bg-surface border border-line rounded-xl space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <label className="text-xs font-semibold text-slate-800">
+                    <label className="text-xs font-semibold text-fg-soft">
                       Inherit Format From
                     </label>
                     <InfoTooltip text="Inherit input formatting, validation rules, and configuration (e.g. phone masking, currency, date format) from an existing field of the same type in this module." size="sm" />
@@ -4153,7 +4153,7 @@ export function AdminFieldDrawer({
                         setNestedDrawerCategory(form.listValueType as PrimaryFieldTypeCategory);
                         setNestedDrawerOpen(true);
                       }}
-                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/80 cursor-pointer transition-colors"
+                      className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 flex items-center gap-1 bg-primary-50 px-2 py-0.5 rounded-md border border-primary-200/80 cursor-pointer transition-colors"
                     >
                       <Plus className="w-3 h-3" />
                       <span>Add Field</span>
@@ -4182,19 +4182,19 @@ export function AdminFieldDrawer({
                       ]}
                     />
                     {form.inheritedFieldKey ? (
-                      <p className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                      <p className="text-[11px] text-success-fg-700 font-medium flex items-center gap-1">
                         <Check className="w-3 h-3 stroke-[3]" />
                         <span>Inheriting rules and format from <strong>{inheritedFieldDef?.label || form.inheritedFieldKey}</strong></span>
                       </p>
                     ) : (
-                      <p className="text-[11px] text-amber-600 font-medium">
+                      <p className="text-[11px] text-warning-fg-600 font-medium">
                         Please select an existing field or click &ldquo;+ Add Field&rdquo; above to inherit its configuration.
                       </p>
                     )}
                   </div>
                 ) : (
-                  <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-lg flex items-center justify-between gap-3">
-                    <p className="text-xs text-slate-500">
+                  <div className="p-3 bg-surface-subtle border border-line/80 rounded-lg flex items-center justify-between gap-3">
+                    <p className="text-xs text-fg-muted">
                       No existing <strong>{LIST_OPTION_VALUE_TYPES.find((t) => t.value === form.listValueType)?.label || form.listValueType}</strong> fields found in this module.
                     </p>
                     {!isReadOnly && (
@@ -4204,7 +4204,7 @@ export function AdminFieldDrawer({
                           setNestedDrawerCategory(form.listValueType as PrimaryFieldTypeCategory);
                           setNestedDrawerOpen(true);
                         }}
-                        className="px-2.5 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors cursor-pointer shrink-0"
+                        className="px-2.5 py-1 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-md transition-colors cursor-pointer shrink-0"
                       >
                         + Add Field
                       </button>
@@ -4217,7 +4217,7 @@ export function AdminFieldDrawer({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    <span className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                       Defined Options ({form.options.length})
                     </span>
                     <InfoTooltip text={`Each option has its own typed value under ${LIST_OPTION_VALUE_TYPES.find((t) => t.value === form.listValueType)?.label || form.listValueType}.`} size="sm" />
@@ -4232,8 +4232,8 @@ export function AdminFieldDrawer({
                         title={!form.inheritedFieldKey ? "Select an existing field first" : "Import options from a CSV file"}
                         className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors shadow-2xs ${
                           form.inheritedFieldKey
-                            ? "text-indigo-600 hover:text-indigo-700 cursor-pointer bg-indigo-50 hover:bg-indigo-100/70 border-indigo-200"
-                            : "text-slate-400 bg-slate-100 border-slate-200 cursor-not-allowed opacity-60"
+                            ? "text-accent-indigo-fg-600 hover:text-accent-indigo-fg-700 cursor-pointer bg-accent-indigo-50 hover:bg-accent-indigo-100/70 border-accent-indigo-200"
+                            : "text-fg-subtle bg-surface-muted border-line cursor-not-allowed opacity-60"
                         }`}
                       >
                         <Upload className="w-3 h-3" />
@@ -4247,8 +4247,8 @@ export function AdminFieldDrawer({
                         title={!form.inheritedFieldKey ? "Select an existing field or click '+ Add Field' above first" : undefined}
                         className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border transition-colors ${
                           form.inheritedFieldKey
-                            ? "text-blue-600 hover:text-blue-700 cursor-pointer bg-blue-50 border-blue-200"
-                            : "text-slate-400 bg-slate-100 border-slate-200 cursor-not-allowed opacity-60"
+                            ? "text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer bg-primary-50 border-primary-200"
+                            : "text-fg-subtle bg-surface-muted border-line cursor-not-allowed opacity-60"
                         }`}
                       >
                         <Plus className="w-3 h-3" /> Add Option
@@ -4259,11 +4259,11 @@ export function AdminFieldDrawer({
 
                 <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                   {!form.inheritedFieldKey ? (
-                    <div className="p-4 bg-slate-50 border border-slate-200 border-dashed rounded-xl text-center space-y-2">
-                      <p className="text-xs font-semibold text-slate-700">
+                    <div className="p-4 bg-surface-subtle border border-line border-dashed rounded-xl text-center space-y-2">
+                      <p className="text-xs font-semibold text-fg-secondary">
                         Inherited Field Required
                       </p>
-                      <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                      <p className="text-[11px] text-fg-muted max-w-sm mx-auto">
                         Please select an existing field or click <strong>+ Add Field</strong> in &ldquo;Inherit Format From&rdquo; above to enable adding options.
                       </p>
                       {matchingFieldsInModule.length === 0 && !isReadOnly && (
@@ -4273,7 +4273,7 @@ export function AdminFieldDrawer({
                             setNestedDrawerCategory(form.listValueType as PrimaryFieldTypeCategory);
                             setNestedDrawerOpen(true);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-2xs cursor-pointer transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 rounded-lg shadow-2xs cursor-pointer transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Create New {LIST_OPTION_VALUE_TYPES.find((t) => t.value === form.listValueType)?.label || "Field"}</span>
@@ -4281,28 +4281,28 @@ export function AdminFieldDrawer({
                       )}
                     </div>
                   ) : form.options.length === 0 ? (
-                    <div className="p-4 bg-white border border-slate-200 border-dashed rounded-xl text-xs text-slate-400 text-center space-y-1">
-                      <p className="font-semibold text-slate-600">No options defined yet</p>
-                      <p className="text-[11px] text-slate-400">Click &ldquo;+ Add Option&rdquo; above to define your first option value.</p>
+                    <div className="p-4 bg-surface border border-line border-dashed rounded-xl text-xs text-fg-subtle text-center space-y-1">
+                      <p className="font-semibold text-fg-tertiary">No options defined yet</p>
+                      <p className="text-[11px] text-fg-subtle">Click &ldquo;+ Add Option&rdquo; above to define your first option value.</p>
                     </div>
                   ) : (
                     form.options.map((opt, idx) => (
                       <div
                         key={opt.id || idx}
-                        className="p-3 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2.5 hover:border-slate-300 transition-colors"
+                        className="p-3 bg-surface border border-line rounded-xl shadow-2xs space-y-2.5 hover:border-line-strong transition-colors"
                       >
                         {form.listValueType === "composite" ? (
                           <div className="space-y-2.5">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                                <span className="text-[10px] font-mono font-bold text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded shrink-0">
                                   #{idx + 1}
                                 </span>
-                                <span className="text-xs font-bold text-slate-800">
+                                <span className="text-xs font-bold text-fg-soft">
                                   Option #{idx + 1}
                                 </span>
                                 {inheritedFieldDef?.label && (
-                                  <span className="text-[10px] font-medium text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200/80">
+                                  <span className="text-[10px] font-medium text-fg-muted bg-surface-subtle px-1.5 py-0.5 rounded border border-line/80">
                                     {inheritedFieldDef.label}
                                   </span>
                                 )}
@@ -4314,7 +4314,7 @@ export function AdminFieldDrawer({
                                     type="button"
                                     disabled={idx === 0}
                                     onClick={() => moveOption(idx, -1)}
-                                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                     title="Move up"
                                   >
                                     <ChevronUp className="w-3.5 h-3.5" />
@@ -4323,7 +4323,7 @@ export function AdminFieldDrawer({
                                     type="button"
                                     disabled={idx === form.options.length - 1}
                                     onClick={() => moveOption(idx, 1)}
-                                    className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                    className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                     title="Move down"
                                   >
                                     <ChevronDown className="w-3.5 h-3.5" />
@@ -4360,11 +4360,11 @@ export function AdminFieldDrawer({
                             </div>
 
                             {inheritedCompositeSubFields.length === 0 ? (
-                              <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-400 italic">
+                              <div className="p-2.5 bg-surface-subtle border border-line rounded-lg text-xs text-fg-subtle italic">
                                 No sub-fields configured on inherited composite field.
                               </div>
                             ) : (
-                              <div className="grid grid-cols-2 gap-2.5 p-2.5 bg-slate-50/70 border border-slate-200/80 rounded-lg">
+                              <div className="grid grid-cols-2 gap-2.5 p-2.5 bg-surface-subtle/70 border border-line/80 rounded-lg">
                                 {inheritedCompositeSubFields.map((sub) => {
                                   const optObj: Record<string, any> =
                                     opt.value && typeof opt.value === "object" && !Array.isArray(opt.value)
@@ -4372,8 +4372,8 @@ export function AdminFieldDrawer({
                                       : {};
                                   return (
                                     <div key={sub.id} className="space-y-1">
-                                      <label className="block text-[10px] font-semibold text-slate-600 uppercase tracking-wider truncate">
-                                        {sub.name} {sub.required && <span className="text-red-500">*</span>}
+                                      <label className="block text-[10px] font-semibold text-fg-tertiary uppercase tracking-wider truncate">
+                                        {sub.name} {sub.required && <span className="text-danger-fg-500">*</span>}
                                       </label>
                                       <FieldInputRenderer
                                         subField={sub}
@@ -4396,16 +4396,16 @@ export function AdminFieldDrawer({
                             )}
 
                             {/* Composite preview banner */}
-                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 border border-slate-200/70 rounded-md text-[11px]">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Display Preview:</span>
-                              <span className="font-semibold text-slate-700 truncate">
-                                {formatCompositePreview(opt.value) || <span className="text-slate-400 italic">No sub-field values entered</span>}
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-subtle border border-line/70 rounded-md text-[11px]">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle">Display Preview:</span>
+                              <span className="font-semibold text-fg-secondary truncate">
+                                {formatCompositePreview(opt.value) || <span className="text-fg-subtle italic">No sub-field values entered</span>}
                               </span>
                             </div>
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                            <span className="text-[10px] font-mono font-bold text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded shrink-0">
                               #{idx + 1}
                             </span>
 
@@ -4423,8 +4423,8 @@ export function AdminFieldDrawer({
 
                             {/* Subtle Default Badge */}
                             {opt.isDefault && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0">
-                                <Star className="w-2.5 h-2.5 fill-blue-500 text-blue-500" />
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary-50 text-primary-fg-700 border border-primary-200/80 shrink-0">
+                                <Star className="w-2.5 h-2.5 fill-primary-fg-500 text-primary-fg-500" />
                                 <span>Default</span>
                               </span>
                             )}
@@ -4435,7 +4435,7 @@ export function AdminFieldDrawer({
                                   type="button"
                                   disabled={idx === 0}
                                   onClick={() => moveOption(idx, -1)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                   title="Move up"
                                 >
                                   <ChevronUp className="w-3.5 h-3.5" />
@@ -4444,7 +4444,7 @@ export function AdminFieldDrawer({
                                   type="button"
                                   disabled={idx === form.options.length - 1}
                                   onClick={() => moveOption(idx, 1)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                   title="Move down"
                                 >
                                   <ChevronDown className="w-3.5 h-3.5" />
@@ -4487,16 +4487,16 @@ export function AdminFieldDrawer({
               </div>
 
               {/* 4. LIST BEHAVIOR CONFIGURATION (Applicable to all modes) */}
-              <div className="pt-3 border-t border-slate-200/80 space-y-3">
-                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="pt-3 border-t border-line/80 space-y-3">
+                <div className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider">
                   List Render & Behavior Configuration
                 </div>
 
                 {/* 1. Allow Search Bar Toggle */}
-                <div className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+                <div className="flex items-center justify-between p-2.5 bg-surface border border-line rounded-xl">
                   <div className="flex items-center gap-1.5">
-                    <Search className="w-3.5 h-3.5 text-slate-500" />
-                    <span className="text-xs font-semibold text-slate-800">Allow Search Bar</span>
+                    <Search className="w-3.5 h-3.5 text-fg-muted" />
+                    <span className="text-xs font-semibold text-fg-soft">Allow Search Bar</span>
                     <InfoTooltip text="Show a search and filter input at the top of the option dropdown." size="sm" />
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -4507,17 +4507,17 @@ export function AdminFieldDrawer({
                       onChange={(e) => setForm((p) => ({ ...p, allowSearch: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
 
                 {/* 2. Checkbox: Add options if not available */}
-                <div className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+                <div className="flex items-center justify-between p-2.5 bg-surface border border-line rounded-xl">
                   <div className="flex items-center gap-2">
-                    <PlusCircle className="w-4 h-4 text-blue-600 shrink-0" />
+                    <PlusCircle className="w-4 h-4 text-primary-fg-600 shrink-0" />
                     <div>
-                      <span className="text-xs font-semibold text-slate-800 block">Allow adding custom options if not available</span>
-                      <span className="text-[10px] text-slate-500 block">Users can type any new option at runtime to add and select it</span>
+                      <span className="text-xs font-semibold text-fg-soft block">Allow adding custom options if not available</span>
+                      <span className="text-[10px] text-fg-muted block">Users can type any new option at runtime to add and select it</span>
                     </div>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer select-none shrink-0 ml-3">
@@ -4528,7 +4528,7 @@ export function AdminFieldDrawer({
                       onChange={(e) => setForm((p) => ({ ...p, allowCustomOptions: e.target.checked }))}
                       className="sr-only peer"
                     />
-                    <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                   </label>
                 </div>
 
@@ -4536,8 +4536,8 @@ export function AdminFieldDrawer({
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <ArrowUpDown className="w-3.5 h-3.5 text-fg-muted" />
+                      <label className="block text-xs font-semibold text-fg-secondary">
                         Sorting Order
                       </label>
                       <InfoTooltip text="Order in which options are presented in client dropdowns." size="sm" />
@@ -4557,7 +4557,7 @@ export function AdminFieldDrawer({
 
                   <div>
                     <div className="flex items-center gap-1.5 mb-1.5">
-                      <label className="block text-xs font-semibold text-slate-700">
+                      <label className="block text-xs font-semibold text-fg-secondary">
                         Selection Mode
                       </label>
                       <InfoTooltip text="Allow picking a single choice or multiple options." size="sm" />
@@ -4575,11 +4575,11 @@ export function AdminFieldDrawer({
                 </div>
 
                 {/* 4. Link it with the value Toggle */}
-                <div className="p-3 bg-white border border-slate-200 rounded-xl">
+                <div className="p-3 bg-surface border border-line rounded-xl">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-blue-600" />
-                      <span className="text-xs font-bold text-slate-800">
+                      <Link2 className="w-3.5 h-3.5 text-primary-fg-600" />
+                      <span className="text-xs font-bold text-fg-soft">
                         Link it with the value
                       </span>
                       <InfoTooltip
@@ -4606,7 +4606,7 @@ export function AdminFieldDrawer({
                         }}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-9 h-5 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
                 </div>
@@ -4616,11 +4616,11 @@ export function AdminFieldDrawer({
 
           {/* 3H-2. NEW LIST FIELD CONFIGURATION (Basic List vs Advanced List vs Advance 2) */}
           {form.primaryCategory === "new_list" && (
-            <div className="p-4 bg-slate-50/70 border border-slate-200 rounded-xl space-y-3.5">
+            <div className="p-4 bg-surface-subtle/70 border border-line rounded-xl space-y-3.5">
               {/* LIST TYPE SELECTOR */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">List Type</label>
+                  <label className="block text-xs font-semibold text-fg-secondary">List Type</label>
                   <InfoTooltip text="Choose between Basic (single column) or Advance List (Multi Column)." size="sm" />
                 </div>
                 <AdminSelect
@@ -4643,7 +4643,7 @@ export function AdminFieldDrawer({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-slate-700">
+                        <span className="text-xs font-semibold text-fg-secondary">
                           Options ({form.options.length})
                         </span>
                         <InfoTooltip text="Add options and optionally set one as default value." size="sm" />
@@ -4654,7 +4654,7 @@ export function AdminFieldDrawer({
                           <button
                             type="button"
                             onClick={() => setCsvImportModalOpen(true)}
-                            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-indigo-600 hover:text-indigo-700 cursor-pointer bg-indigo-50 hover:bg-indigo-100/70 border-indigo-200 transition-colors shadow-2xs"
+                            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-accent-indigo-fg-600 hover:text-accent-indigo-fg-700 cursor-pointer bg-accent-indigo-50 hover:bg-accent-indigo-100/70 border-accent-indigo-200 transition-colors shadow-2xs"
                             title="Import options from a CSV file (or download template)"
                           >
                             <Upload className="w-3 h-3" />
@@ -4678,7 +4678,7 @@ export function AdminFieldDrawer({
                                 ],
                               }));
                             }}
-                            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-blue-600 hover:text-blue-700 cursor-pointer bg-blue-50 border-blue-200 transition-colors"
+                            className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer bg-primary-50 border-primary-200 transition-colors"
                           >
                             <Plus className="w-3 h-3" /> Add Option
                           </button>
@@ -4688,18 +4688,18 @@ export function AdminFieldDrawer({
 
                     <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                       {form.options.length === 0 ? (
-                        <div className="p-4 bg-white border border-slate-200 border-dashed rounded-xl text-xs text-slate-400 text-center">
+                        <div className="p-4 bg-surface border border-line border-dashed rounded-xl text-xs text-fg-subtle text-center">
                           No options defined yet. Click &ldquo;+ Add Option&rdquo; above.
                         </div>
                       ) : (
                         form.options.map((opt, idx) => (
                           <div
                             key={opt.id || idx}
-                            className={`flex items-center gap-2 p-2.5 bg-white border rounded-xl shadow-2xs transition-colors ${
-                              opt.isDefault ? "border-blue-300 bg-blue-50/20" : "border-slate-200 hover:border-slate-300"
+                            className={`flex items-center gap-2 p-2.5 bg-surface border rounded-xl shadow-2xs transition-colors ${
+                              opt.isDefault ? "border-primary-300 bg-primary-50/20" : "border-line hover:border-line-strong"
                             }`}
                           >
-                            <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                            <span className="text-[10px] font-mono font-bold text-fg-subtle bg-surface-muted px-1.5 py-0.5 rounded shrink-0">
                               #{idx + 1}
                             </span>
 
@@ -4713,14 +4713,14 @@ export function AdminFieldDrawer({
                                   const val = e.target.value;
                                   updateOption(idx, { value: val, label: val });
                                 }}
-                                className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-500 font-medium text-slate-800"
+                                className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-lg outline-none focus:border-primary-500 font-medium text-fg-soft"
                               />
                             </div>
 
                             {/* Subtle Default Badge */}
                             {opt.isDefault && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200/80 shrink-0">
-                                <Star className="w-2.5 h-2.5 fill-blue-500 text-blue-500" />
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary-50 text-primary-fg-700 border border-primary-200/80 shrink-0">
+                                <Star className="w-2.5 h-2.5 fill-primary-fg-500 text-primary-fg-500" />
                                 <span>Default</span>
                               </span>
                             )}
@@ -4731,7 +4731,7 @@ export function AdminFieldDrawer({
                                   type="button"
                                   disabled={idx === 0}
                                   onClick={() => moveOption(idx, -1)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                   title="Move up"
                                 >
                                   <ChevronUp className="w-3.5 h-3.5" />
@@ -4740,7 +4740,7 @@ export function AdminFieldDrawer({
                                   type="button"
                                   disabled={idx === form.options.length - 1}
                                   onClick={() => moveOption(idx, 1)}
-                                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                  className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                   title="Move down"
                                 >
                                   <ChevronDown className="w-3.5 h-3.5" />
@@ -4788,10 +4788,10 @@ export function AdminFieldDrawer({
               {form.newListSourceMode === "option_list" && (
                 <div className="space-y-4 pt-1">
                   {/* Select Source Group Field */}
-                  <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2">
+                  <div className="p-3 bg-surface border border-line rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Source Group Field <span className="text-red-500">*</span>
+                      <label className="text-xs font-bold text-fg-soft uppercase tracking-wider">
+                        Source Group Field <span className="text-danger-fg-500">*</span>
                       </label>
                       {!isReadOnly && availableCompositeFieldsInModule.length > 0 && (
                         <button
@@ -4800,7 +4800,7 @@ export function AdminFieldDrawer({
                             setNestedDrawerCategory("composite");
                             setNestedDrawerOpen(true);
                           }}
-                          className="flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                          className="flex items-center gap-1 text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                           <span>Create New</span>
@@ -4825,7 +4825,7 @@ export function AdminFieldDrawer({
                           ]}
                         />
                         {form.newListSourceCompositeKey && selectedCompositeDef && (
-                          <p className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                          <p className="text-[11px] text-success-fg-700 font-medium flex items-center gap-1">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                             <span>
                               Connected to <strong>{selectedCompositeDef.label}</strong> ({selectedCompositeColumns.length} columns)
@@ -4834,8 +4834,8 @@ export function AdminFieldDrawer({
                         )}
                       </div>
                     ) : (
-                      <div className="p-4 bg-slate-50 border border-slate-200 border-dashed rounded-xl text-center space-y-2.5">
-                        <p className="text-xs font-medium text-slate-600">No group fields found in this module</p>
+                      <div className="p-4 bg-surface-subtle border border-line border-dashed rounded-xl text-center space-y-2.5">
+                        <p className="text-xs font-medium text-fg-tertiary">No group fields found in this module</p>
                         {!isReadOnly && (
                           <button
                             type="button"
@@ -4843,7 +4843,7 @@ export function AdminFieldDrawer({
                               setNestedDrawerCategory("composite");
                               setNestedDrawerOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 font-semibold text-xs rounded-lg border border-blue-200 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-fg-600 hover:bg-primary-100 hover:text-primary-fg-700 font-semibold text-xs rounded-lg border border-primary-200 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Create Group Field</span>
@@ -4855,32 +4855,32 @@ export function AdminFieldDrawer({
 
                   {/* Column Properties Configuration Table */}
                   {selectedCompositeColumns.length > 0 && (
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-3 shadow-2xs">
+                    <div className="p-3 bg-surface border border-line rounded-xl space-y-3 shadow-2xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        <span className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                           Per-Column Behavior Properties
                         </span>
-                        <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
+                        <span className="text-[10px] bg-surface-muted text-fg-tertiary px-2 py-0.5 rounded-md font-medium">
                           {selectedCompositeColumns.length} Columns
                         </span>
                       </div>
 
                       {/* Matrix Grid */}
-                      <div className="border border-slate-200 rounded-lg overflow-x-auto">
+                      <div className="border border-line rounded-lg overflow-x-auto">
                         <table className="w-full min-w-[440px] text-left text-xs border-collapse">
                           <thead>
-                            <tr className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-700">
+                            <tr className="bg-surface-muted/80 border-b border-line text-[11px] font-bold text-fg-secondary">
                               <th className="px-3 py-2 min-w-[140px]">Column Name</th>
                               <th className="px-2 py-2 text-center w-24">Type</th>
                               <th className="px-2 py-2 text-center w-24">
-                                <span className="text-blue-700">Primary</span>
+                                <span className="text-primary-fg-700">Primary</span>
                               </th>
                               <th className="px-2 py-2 text-center w-24">
-                                <span className="text-emerald-700">Editable</span>
+                                <span className="text-success-fg-700">Editable</span>
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-line-subtle">
                             {selectedCompositeColumns.map((col, idx) => {
                               const existingCfg = form.newListColumnConfigs.find((c) => c.columnId === col.id) || {
                                 columnId: col.id,
@@ -4895,13 +4895,13 @@ export function AdminFieldDrawer({
                               const isEditable = Boolean(existingCfg.isEditable);
 
                               return (
-                                <tr key={col.id} className="hover:bg-slate-50/60 transition-colors">
+                                <tr key={col.id} className="hover:bg-surface-subtle/60 transition-colors">
                                   <td className="px-3 py-2.5">
-                                    <div className="font-semibold text-slate-800 text-xs">{col.name}</div>
-                                    <div className="text-[10px] font-mono text-slate-400">{col.id}</div>
+                                    <div className="font-semibold text-fg-soft text-xs">{col.name}</div>
+                                    <div className="text-[10px] font-mono text-fg-subtle">{col.id}</div>
                                   </td>
                                   <td className="px-2 py-2.5 text-center">
-                                    <span className="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded border border-slate-200/60 uppercase">
+                                    <span className="text-[10px] font-medium bg-surface-muted text-fg-tertiary px-1.5 py-0.5 rounded border border-line/60 uppercase">
                                       {col.inputType || "text"}
                                     </span>
                                   </td>
@@ -4936,7 +4936,7 @@ export function AdminFieldDrawer({
                                           });
                                           setForm((p) => ({ ...p, newListColumnConfigs: next }));
                                         }}
-                                        className="w-4 h-4 text-blue-600 cursor-pointer accent-blue-600"
+                                        className="w-4 h-4 text-primary-fg-600 cursor-pointer accent-primary-600"
                                       />
                                     </label>
                                   </td>
@@ -4972,7 +4972,7 @@ export function AdminFieldDrawer({
                                           });
                                           setForm((p) => ({ ...p, newListColumnConfigs: next }));
                                         }}
-                                        className="w-4 h-4 text-emerald-600 rounded cursor-pointer accent-emerald-600"
+                                        className="w-4 h-4 text-success-fg-600 rounded cursor-pointer accent-success-600"
                                       />
                                     </label>
                                   </td>
@@ -4990,7 +4990,7 @@ export function AdminFieldDrawer({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 px-1">
                         <div className="flex items-center gap-2">
-                          <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                          <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                             Option Rows ({form.options.length})
                           </label>
                           <InfoTooltip text="Options added to this list reflect the spreadsheet view of the selected group field." size="sm" />
@@ -5001,7 +5001,7 @@ export function AdminFieldDrawer({
                             <button
                               type="button"
                               onClick={() => setCsvImportModalOpen(true)}
-                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-indigo-600 hover:text-indigo-700 cursor-pointer bg-indigo-50 hover:bg-indigo-100/70 border-indigo-200 transition-colors shadow-2xs"
+                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-accent-indigo-fg-600 hover:text-accent-indigo-fg-700 cursor-pointer bg-accent-indigo-50 hover:bg-accent-indigo-100/70 border-accent-indigo-200 transition-colors shadow-2xs"
                               title="Import option rows from a CSV file (or download template)"
                             >
                               <Upload className="w-3 h-3" />
@@ -5029,7 +5029,7 @@ export function AdminFieldDrawer({
                                   ],
                                 }));
                               }}
-                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-blue-600 hover:text-blue-700 cursor-pointer bg-blue-50 hover:bg-blue-100/70 border-blue-200 transition-colors shadow-2xs"
+                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer bg-primary-50 hover:bg-primary-100/70 border-primary-200 transition-colors shadow-2xs"
                             >
                               <Plus className="w-3 h-3" /> Add Option Row
                             </button>
@@ -5038,8 +5038,8 @@ export function AdminFieldDrawer({
                       </div>
 
                       {form.options.length === 0 ? (
-                        <div className="p-4 text-center border border-slate-200 rounded-xl bg-white shadow-2xs space-y-1.5">
-                          <p className="text-xs text-slate-400">
+                        <div className="p-4 text-center border border-line rounded-xl bg-surface shadow-2xs space-y-1.5">
+                          <p className="text-xs text-fg-subtle">
                             Table starts empty by default.
                           </p>
                           {!isReadOnly && canClientAddOptions && (
@@ -5064,7 +5064,7 @@ export function AdminFieldDrawer({
                                     ],
                                   }));
                                 }}
-                                className="text-xs font-semibold flex items-center gap-1 cursor-pointer bg-transparent p-0 text-blue-600 hover:text-blue-700 hover:underline"
+                                className="text-xs font-semibold flex items-center gap-1 cursor-pointer bg-transparent p-0 text-primary-fg-600 hover:text-primary-fg-700 hover:underline"
                               >
                                 <Plus className="w-3 h-3" />
                                 <span>Pre-seed a Default Row</span>
@@ -5073,12 +5073,12 @@ export function AdminFieldDrawer({
                           )}
                         </div>
                       ) : (
-                        <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+                        <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
                           <div className="overflow-x-auto max-h-96">
                             <table className="w-full text-left border-collapse">
                               <thead>
-                                <tr className="bg-slate-50/80 border-b border-slate-200 sticky top-0 z-10">
-                                  <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">
+                                <tr className="bg-surface-subtle/80 border-b border-line sticky top-0 z-10">
+                                  <th className="w-8 px-2.5 py-2 text-[10px] font-bold text-fg-subtle uppercase tracking-wider text-center">
                                     #
                                   </th>
                                   {selectedCompositeColumns.map((col) => {
@@ -5087,12 +5087,12 @@ export function AdminFieldDrawer({
                                     return (
                                       <th
                                         key={col.id}
-                                        className="px-3 py-2 text-[11px] font-bold text-slate-600 uppercase tracking-wider min-w-[130px]"
+                                        className="px-3 py-2 text-[11px] font-bold text-fg-tertiary uppercase tracking-wider min-w-[130px]"
                                       >
                                         <div className="flex items-center gap-1.5">
                                           <span>{col.name}</span>
                                           {isPrimary && (
-                                            <span className="text-[9px] bg-blue-100 text-blue-700 px-1 py-0.2 rounded font-normal lowercase">
+                                            <span className="text-[9px] bg-primary-100 text-primary-fg-700 px-1 py-0.2 rounded font-normal lowercase">
                                               primary
                                             </span>
                                           )}
@@ -5100,15 +5100,15 @@ export function AdminFieldDrawer({
                                       </th>
                                     );
                                   })}
-                                  <th className="w-20 px-2 py-2 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                  <th className="w-20 px-2 py-2 text-center text-[10px] font-bold text-fg-muted uppercase tracking-wider">
                                     Default
                                   </th>
-                                  <th className="w-16 px-2 py-2 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                  <th className="w-16 px-2 py-2 text-center text-[10px] font-bold text-fg-muted uppercase tracking-wider">
                                     Actions
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-slate-100">
+                              <tbody className="divide-y divide-line-subtle">
                                 {form.options.map((opt, optIdx) => {
                                   const primaryCol = form.newListColumnConfigs.find((c) => c.isPrimary)?.columnId || selectedCompositeColumns[0]?.id;
                                   const rowVals: Record<string, any> = (typeof opt.value === "object" && opt.value !== null)
@@ -5118,11 +5118,11 @@ export function AdminFieldDrawer({
                                   return (
                                     <tr
                                       key={opt.id || optIdx}
-                                      className={`hover:bg-slate-50/50 transition-colors ${
-                                        opt.isDefault ? "bg-blue-50/30" : ""
+                                      className={`hover:bg-surface-subtle/50 transition-colors ${
+                                        opt.isDefault ? "bg-primary-50/30" : ""
                                       }`}
                                     >
-                                      <td className="px-2.5 py-2 text-center text-[10px] font-bold text-slate-400 bg-slate-50/30">
+                                      <td className="px-2.5 py-2 text-center text-[10px] font-bold text-fg-subtle bg-surface-subtle/30">
                                         {optIdx + 1}
                                       </td>
 
@@ -5184,12 +5184,12 @@ export function AdminFieldDrawer({
                                           }}
                                           className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                                             opt.isDefault
-                                              ? "bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs"
-                                              : "bg-slate-100 text-slate-400 hover:text-slate-600 hover:bg-slate-200 border border-transparent"
+                                              ? "bg-primary-100 text-primary-fg-700 border border-primary-200 shadow-2xs"
+                                              : "bg-surface-muted text-fg-subtle hover:text-fg-tertiary hover:bg-surface-strong border border-transparent"
                                           }`}
                                           title={opt.isDefault ? "Default Option (Click to unset)" : "Set as Default"}
                                         >
-                                          <Star className={`w-3 h-3 ${opt.isDefault ? "fill-blue-600 text-blue-600" : ""}`} />
+                                          <Star className={`w-3 h-3 ${opt.isDefault ? "fill-primary-fg-600 text-primary-fg-600" : ""}`} />
                                           <span className="text-[10px]">{opt.isDefault ? "Default" : "Set"}</span>
                                         </button>
                                       </td>
@@ -5202,7 +5202,7 @@ export function AdminFieldDrawer({
                                               type="button"
                                               disabled={optIdx === 0}
                                               onClick={() => moveOption(optIdx, -1)}
-                                              className="p-1 text-slate-300 hover:text-slate-600 disabled:opacity-20 cursor-pointer"
+                                              className="p-1 text-fg-faint hover:text-fg-tertiary disabled:opacity-20 cursor-pointer"
                                               title="Move up"
                                             >
                                               <ChevronUp className="w-3.5 h-3.5" />
@@ -5211,7 +5211,7 @@ export function AdminFieldDrawer({
                                               type="button"
                                               disabled={optIdx === form.options.length - 1}
                                               onClick={() => moveOption(optIdx, 1)}
-                                              className="p-1 text-slate-300 hover:text-slate-600 disabled:opacity-20 cursor-pointer"
+                                              className="p-1 text-fg-faint hover:text-fg-tertiary disabled:opacity-20 cursor-pointer"
                                               title="Move down"
                                             >
                                               <ChevronDown className="w-3.5 h-3.5" />
@@ -5219,7 +5219,7 @@ export function AdminFieldDrawer({
                                             <button
                                               type="button"
                                               onClick={() => removeOption(optIdx)}
-                                              className="p-1 text-slate-300 hover:text-red-600 cursor-pointer rounded"
+                                              className="p-1 text-fg-faint hover:text-danger-fg-600 cursor-pointer rounded"
                                               title="Delete row"
                                             >
                                               <Trash2 className="w-3.5 h-3.5" />
@@ -5249,11 +5249,11 @@ export function AdminFieldDrawer({
               {form.newListSourceMode === "advance_2" && (
                 <div className="space-y-4 pt-1">
                   {/* Advance List Selector Card */}
-                  <div className="p-3.5 bg-white border border-slate-200 rounded-xl space-y-2.5 shadow-2xs">
+                  <div className="p-3.5 bg-surface border border-line rounded-xl space-y-2.5 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-blue-600" />
-                        <span>Advance List 2 <span className="text-red-500">*</span></span>
+                      <label className="text-xs font-bold text-fg-soft uppercase tracking-wider flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-primary-fg-600" />
+                        <span>Advance List 2 <span className="text-danger-fg-500">*</span></span>
                       </label>
                       {!isReadOnly && (
                         <button
@@ -5262,7 +5262,7 @@ export function AdminFieldDrawer({
                             setAdvanceListEditingDef(null);
                             setAdvanceListDrawerOpen(true);
                           }}
-                          className="flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100/70 border border-blue-200/80 px-2 py-0.5 rounded-md cursor-pointer transition-colors"
+                          className="flex items-center gap-1 text-[11px] font-semibold text-primary-fg-700 hover:text-primary-fg-800 bg-primary-50 hover:bg-primary-100/70 border border-primary-200/80 px-2 py-0.5 rounded-md cursor-pointer transition-colors"
                         >
                           <Plus className="w-3 h-3 stroke-[2.5]" />
                           <span>Create New List</span>
@@ -5289,14 +5289,14 @@ export function AdminFieldDrawer({
 
                         {/* Connected List Details Card */}
                         {form.advanceListId && selectedAdvanceListDef && (
-                          <div className="p-2.5 bg-blue-50/50 border border-blue-200/70 rounded-lg flex items-center justify-between gap-2">
+                          <div className="p-2.5 bg-primary-50/50 border border-primary-200/70 rounded-lg flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-success-fg-600 shrink-0" />
                               <div>
-                                <div className="text-xs font-bold text-slate-800">
+                                <div className="text-xs font-bold text-fg-soft">
                                   {selectedAdvanceListDef.name}
                                 </div>
-                                <div className="text-[10px] text-slate-500">
+                                <div className="text-[10px] text-fg-muted">
                                   {selectedAdvanceListDef.columns.length} columns (
                                   {selectedAdvanceListDef.columns.map((c) => c.name).join(", ")})
                                 </div>
@@ -5310,7 +5310,7 @@ export function AdminFieldDrawer({
                                   setAdvanceListEditingDef(selectedAdvanceListDef);
                                   setAdvanceListDrawerOpen(true);
                                 }}
-                                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+                                className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
                               >
                                 <span>Edit Schema</span>
                               </button>
@@ -5319,8 +5319,8 @@ export function AdminFieldDrawer({
                         )}
                       </div>
                     ) : (
-                      <div className="p-4 bg-slate-50 border border-slate-200 border-dashed rounded-xl text-center space-y-2.5">
-                        <p className="text-xs font-medium text-slate-600">No Advance Lists available yet.</p>
+                      <div className="p-4 bg-surface-subtle border border-line border-dashed rounded-xl text-center space-y-2.5">
+                        <p className="text-xs font-medium text-fg-tertiary">No Advance Lists available yet.</p>
                         {!isReadOnly && (
                           <button
                             type="button"
@@ -5328,7 +5328,7 @@ export function AdminFieldDrawer({
                               setAdvanceListEditingDef(null);
                               setAdvanceListDrawerOpen(true);
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>Create New List</span>
@@ -5340,72 +5340,72 @@ export function AdminFieldDrawer({
 
                   {/* Advance List Column Properties Matrix Preview */}
                   {selectedAdvanceListDef && selectedAdvanceListDef.columns.length > 0 && (
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2.5 shadow-2xs">
+                    <div className="p-3 bg-surface border border-line rounded-xl space-y-2.5 shadow-2xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        <span className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                           Column Behavior Properties
                         </span>
-                        <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">
+                        <span className="text-[10px] bg-surface-muted text-fg-tertiary px-2 py-0.5 rounded-md font-medium">
                           {selectedAdvanceListDef.columns.length} Columns
                         </span>
                       </div>
 
-                      <div className="border border-slate-200 rounded-lg overflow-x-auto">
+                      <div className="border border-line rounded-lg overflow-x-auto">
                         <table className="w-full min-w-[440px] text-left text-xs border-collapse">
                           <thead>
-                            <tr className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold text-slate-700">
+                            <tr className="bg-surface-muted/80 border-b border-line text-[11px] font-bold text-fg-secondary">
                               <th className="px-3 py-2 min-w-[140px]">Column Name</th>
                               <th className="px-2 py-2 text-center w-24">Type</th>
                               <th className="px-2 py-2 text-center w-20">
-                                <span className="text-blue-700">Primary</span>
+                                <span className="text-primary-fg-700">Primary</span>
                               </th>
                               <th className="px-2 py-2 text-center w-20">
-                                <span className="text-emerald-700">Editable</span>
+                                <span className="text-success-fg-700">Editable</span>
                               </th>
                               <th className="px-2 py-2 text-center w-20">
-                                <span className="text-slate-600">Disable</span>
+                                <span className="text-fg-tertiary">Disable</span>
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-line-subtle">
                             {selectedAdvanceListDef.columns.map((col) => {
                               return (
-                                <tr key={col.id} className="hover:bg-slate-50/60 transition-colors">
+                                <tr key={col.id} className="hover:bg-surface-subtle/60 transition-colors">
                                   <td className="px-3 py-2">
-                                    <div className="font-semibold text-slate-800 text-xs">{col.name}</div>
-                                    <div className="text-[10px] font-mono text-slate-400">{col.id}</div>
+                                    <div className="font-semibold text-fg-soft text-xs">{col.name}</div>
+                                    <div className="text-[10px] font-mono text-fg-subtle">{col.id}</div>
                                   </td>
                                   <td className="px-2 py-2 text-center">
-                                    <span className="text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 uppercase">
+                                    <span className="text-[10px] font-semibold bg-surface-muted text-fg-secondary px-2 py-0.5 rounded border border-line uppercase">
                                       {col.type}
                                     </span>
                                   </td>
                                   <td className="px-2 py-2 text-center">
                                     {col.isPrimary ? (
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
-                                        <Star className="w-2.5 h-2.5 fill-blue-500 text-blue-500" />
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary-fg-700 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200">
+                                        <Star className="w-2.5 h-2.5 fill-primary-fg-500 text-primary-fg-500" />
                                         <span>Primary</span>
                                       </span>
                                     ) : (
-                                      <span className="text-slate-300">—</span>
+                                      <span className="text-fg-faint">—</span>
                                     )}
                                   </td>
                                   <td className="px-2 py-2 text-center">
                                     {col.isEditable ? (
-                                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                      <span className="text-[10px] font-bold text-success-fg-700 bg-success-50 px-1.5 py-0.5 rounded border border-success-200">
                                         Yes
                                       </span>
                                     ) : (
-                                      <span className="text-slate-300">—</span>
+                                      <span className="text-fg-faint">—</span>
                                     )}
                                   </td>
                                   <td className="px-2 py-2 text-center">
                                     {col.isDisable ? (
-                                      <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                                      <span className="text-[10px] font-bold text-fg-secondary bg-surface-muted px-1.5 py-0.5 rounded border border-line">
                                         Locked
                                       </span>
                                     ) : (
-                                      <span className="text-slate-300">—</span>
+                                      <span className="text-fg-faint">—</span>
                                     )}
                                   </td>
                                 </tr>
@@ -5419,11 +5419,11 @@ export function AdminFieldDrawer({
 
                   {/* Defined Option Items / Records for Advance List 2 (Table View) */}
                   {selectedAdvanceListDef && selectedAdvanceListDef.columns.length > 0 && (
-                    <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-3 shadow-2xs">
+                    <div className="p-3 bg-surface border border-line rounded-xl space-y-3 shadow-2xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-fg-soft uppercase tracking-wider flex items-center gap-1.5">
                           <span>Defined Option Rows</span>
-                          <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
+                          <span className="text-[10px] bg-surface-muted text-fg-tertiary px-2 py-0.5 rounded-full font-semibold">
                             {form.options.length}
                           </span>
                         </span>
@@ -5433,7 +5433,7 @@ export function AdminFieldDrawer({
                             <button
                               type="button"
                               onClick={() => setCsvImportModalOpen(true)}
-                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-indigo-600 hover:text-indigo-700 cursor-pointer bg-indigo-50 hover:bg-indigo-100/70 border-indigo-200 transition-colors shadow-2xs"
+                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-accent-indigo-fg-600 hover:text-accent-indigo-fg-700 cursor-pointer bg-accent-indigo-50 hover:bg-accent-indigo-100/70 border-accent-indigo-200 transition-colors shadow-2xs"
                               title="Import option rows from a CSV file (or download template)"
                             >
                               <Upload className="w-3 h-3" />
@@ -5461,7 +5461,7 @@ export function AdminFieldDrawer({
                                   ],
                                 }));
                               }}
-                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-blue-600 hover:text-blue-700 cursor-pointer bg-blue-50 hover:bg-blue-100/70 border-blue-200 transition-colors shadow-2xs"
+                              className="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer bg-primary-50 hover:bg-primary-100/70 border-primary-200 transition-colors shadow-2xs"
                             >
                               <Plus className="w-3 h-3" /> Add Option Row
                             </button>
@@ -5470,25 +5470,25 @@ export function AdminFieldDrawer({
                       </div>
 
                       {form.options.length === 0 ? (
-                        <div className="p-4 bg-white border border-slate-200 border-dashed rounded-xl text-xs text-slate-400 text-center">
+                        <div className="p-4 bg-surface border border-line border-dashed rounded-xl text-xs text-fg-subtle text-center">
                           No option rows defined yet. Click &ldquo;+ Add Option Row&rdquo; or &ldquo;Import CSV&rdquo; above.
                         </div>
                       ) : (
-                        <div className="border border-slate-200 rounded-lg overflow-x-auto max-h-96">
+                        <div className="border border-line rounded-lg overflow-x-auto max-h-96">
                           <table className="w-full text-left text-xs border-collapse min-w-[480px]">
-                            <thead className="sticky top-0 z-10 bg-slate-100 border-b border-slate-200 shadow-2xs">
-                              <tr className="text-[11px] font-bold text-slate-700">
-                                <th className="px-2.5 py-2 text-center w-12 text-slate-500 font-mono">#</th>
+                            <thead className="sticky top-0 z-10 bg-surface-muted border-b border-line shadow-2xs">
+                              <tr className="text-[11px] font-bold text-fg-secondary">
+                                <th className="px-2.5 py-2 text-center w-12 text-fg-muted font-mono">#</th>
                                 {selectedAdvanceListDef.columns.map((col) => (
                                   <th key={col.id} className="px-3 py-2 min-w-[140px]">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-semibold text-slate-800">{col.name}</span>
+                                      <span className="font-semibold text-fg-soft">{col.name}</span>
                                       {col.isPrimary && (
-                                        <span className="text-[9px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200">
+                                        <span className="text-[9px] font-bold text-primary-fg-700 bg-primary-50 px-1.5 py-0.2 rounded border border-primary-200">
                                           Primary
                                         </span>
                                       )}
-                                      <span className="text-[9px] font-mono text-slate-400 uppercase font-normal">
+                                      <span className="text-[9px] font-mono text-fg-subtle uppercase font-normal">
                                         ({col.type})
                                       </span>
                                     </div>
@@ -5498,7 +5498,7 @@ export function AdminFieldDrawer({
                                 {!isReadOnly && <th className="px-2 py-2 text-center w-20">Actions</th>}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 bg-white">
+                            <tbody className="divide-y divide-line-subtle bg-surface">
                               {form.options.map((opt, optIdx) => {
                                 const primaryCol = selectedAdvanceListDef.columns.find((c) => c.isPrimary) || selectedAdvanceListDef.columns[0];
                                 const rowVals: Record<string, any> =
@@ -5509,12 +5509,12 @@ export function AdminFieldDrawer({
                                 return (
                                   <tr
                                     key={opt.id || optIdx}
-                                    className={`hover:bg-slate-50/70 transition-colors ${
-                                      opt.isDefault ? "bg-blue-50/30" : ""
+                                    className={`hover:bg-surface-subtle/70 transition-colors ${
+                                      opt.isDefault ? "bg-primary-50/30" : ""
                                     }`}
                                   >
                                     {/* Row Index */}
-                                    <td className="px-2.5 py-2 text-center font-mono font-bold text-slate-400 text-[11px]">
+                                    <td className="px-2.5 py-2 text-center font-mono font-bold text-fg-subtle text-[11px]">
                                       {optIdx + 1}
                                     </td>
 
@@ -5550,7 +5550,7 @@ export function AdminFieldDrawer({
                                                 value: nextVals,
                                               });
                                             }}
-                                            className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 font-medium text-slate-800 transition-all"
+                                            className="w-full px-2.5 py-1.5 text-xs bg-surface border border-line rounded-md outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 font-medium text-fg-soft transition-all"
                                           />
                                         </td>
                                       );
@@ -5586,12 +5586,12 @@ export function AdminFieldDrawer({
                                         }}
                                         className={`p-1 rounded cursor-pointer transition-colors ${
                                           opt.isDefault
-                                            ? "text-amber-500 hover:text-amber-600 bg-amber-50"
-                                            : "text-slate-300 hover:text-slate-500"
+                                            ? "text-warning-fg-500 hover:text-warning-fg-600 bg-warning-50"
+                                            : "text-fg-faint hover:text-fg-muted"
                                         }`}
                                         title={opt.isDefault ? "Default option (Click to remove)" : "Set as default option"}
                                       >
-                                        <Star className={`w-3.5 h-3.5 ${opt.isDefault ? "fill-amber-400" : ""}`} />
+                                        <Star className={`w-3.5 h-3.5 ${opt.isDefault ? "fill-warning-fg-400" : ""}`} />
                                       </button>
                                     </td>
 
@@ -5603,7 +5603,7 @@ export function AdminFieldDrawer({
                                             type="button"
                                             disabled={optIdx === 0}
                                             onClick={() => moveOption(optIdx, -1)}
-                                            className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                            className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                             title="Move up"
                                           >
                                             <ChevronUp className="w-3.5 h-3.5" />
@@ -5612,7 +5612,7 @@ export function AdminFieldDrawer({
                                             type="button"
                                             disabled={optIdx === form.options.length - 1}
                                             onClick={() => moveOption(optIdx, 1)}
-                                            className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                                            className="p-1 text-fg-subtle hover:text-fg-secondary disabled:opacity-20 cursor-pointer"
                                             title="Move down"
                                           >
                                             <ChevronDown className="w-3.5 h-3.5" />
@@ -5620,7 +5620,7 @@ export function AdminFieldDrawer({
                                           <button
                                             type="button"
                                             onClick={() => removeOption(optIdx)}
-                                            className="p-1 text-slate-400 hover:text-red-600 cursor-pointer transition-colors"
+                                            className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer transition-colors"
                                             title="Delete row"
                                           >
                                             <Trash2 className="w-3.5 h-3.5" />
@@ -5648,7 +5648,7 @@ export function AdminFieldDrawer({
               {/* 1. Selection Type */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">Selection Type</label>
+                  <label className="block text-xs font-semibold text-fg-secondary">Selection Type</label>
                   <InfoTooltip text="Choose whether users can pick a single choice or select multiple options." size="sm" />
                 </div>
                 <AdminSelect
@@ -5671,10 +5671,10 @@ export function AdminFieldDrawer({
               {/* 2. Search Bar & Custom Options Settings (Shown only for Basic (single column); inherited for Advance List (Multi Column)) */}
               {form.newListSourceMode === "manual" ? (
                 <>
-                  <div className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+                  <div className="flex items-center justify-between p-2.5 bg-surface border border-line rounded-xl">
                     <div className="flex items-center gap-2">
-                      <Search className="w-4 h-4 text-slate-500 shrink-0" />
-                      <span className="text-xs text-slate-700 font-medium">Search Bar</span>
+                      <Search className="w-4 h-4 text-fg-muted shrink-0" />
+                      <span className="text-xs text-fg-secondary font-medium">Search Bar</span>
                       <InfoTooltip text="Enable search input within the dropdown." size="sm" />
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -5685,14 +5685,14 @@ export function AdminFieldDrawer({
                         onChange={(e) => setForm((p) => ({ ...p, allowSearch: e.target.checked }))}
                         className="sr-only peer"
                       />
-                      <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-8 h-4 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+                  <div className="flex items-center justify-between p-2.5 bg-surface border border-line rounded-xl">
                     <div className="flex items-center gap-2">
-                      <PlusCircle className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span className="text-xs text-slate-700 font-medium">Allow Custom Options</span>
+                      <PlusCircle className="w-4 h-4 text-primary-fg-600 shrink-0" />
+                      <span className="text-xs text-fg-secondary font-medium">Allow Custom Options</span>
                       <InfoTooltip text="Allow users to type and add new options at runtime." size="sm" />
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -5703,7 +5703,7 @@ export function AdminFieldDrawer({
                         onChange={(e) => setForm((p) => ({ ...p, allowCustomOptions: e.target.checked }))}
                         className="sr-only peer"
                       />
-                      <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div className="w-8 h-4 bg-surface-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-line-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary-600"></div>
                     </label>
                   </div>
                 </>
@@ -5714,16 +5714,16 @@ export function AdminFieldDrawer({
 
           {/* 3J. Rating Max Stars */}
           {form.primaryCategory === "rating" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-2.5">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <Star className="w-4 h-4 text-amber-500 fill-amber-500/20" />
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  <Star className="w-4 h-4 text-warning-fg-500 fill-warning-fg-500/20" />
+                  <label className="text-xs font-bold text-fg-soft uppercase tracking-wider">
                     Maximum Rating
                   </label>
                   <InfoTooltip text="Choose the maximum rating stars for this field." size="sm" />
                 </div>
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-bold text-warning-fg-700 bg-warning-50 border border-warning-200 px-2 py-0.5 rounded-md">
                   {form.maxRating || 5} Stars
                 </span>
               </div>
@@ -5736,8 +5736,8 @@ export function AdminFieldDrawer({
                     onClick={() => setForm((p) => ({ ...p, maxRating: num }))}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                       (form.maxRating || 5) === num
-                        ? "bg-[#111827] text-white border-[#111827] shadow-2xs"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        ? "bg-emphasis-alt text-fg-on-emphasis border-emphasis-alt shadow-2xs"
+                        : "bg-surface text-fg-secondary border-line hover:bg-surface-subtle"
                     }`}
                   >
                     {num} Stars
@@ -5751,7 +5751,7 @@ export function AdminFieldDrawer({
           {form.primaryCategory !== "composite" && form.primaryCategory !== "signature" && (
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-fg-secondary">
                   Placeholder
                 </label>
                 <InfoTooltip text="Hint or example text displayed inside the field when empty to guide user input." size="sm" />
@@ -5770,7 +5770,7 @@ export function AdminFieldDrawer({
           {/* 4. Tool tip */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="block text-xs font-semibold text-slate-700">
+              <label className="block text-xs font-semibold text-fg-secondary">
                 Tool tip
               </label>
               <InfoTooltip text="Shown as a tooltip next to this field's name when users fill it in." size="sm" />
@@ -5787,10 +5787,10 @@ export function AdminFieldDrawer({
 
           {/* 5. Default Value Configurator (Not shown for lists as defaults are configured per-option) */}
           {!isReadOnly && form.primaryCategory !== "signature" && form.primaryCategory !== "media" && form.primaryCategory !== "new_list" && form.primaryCategory !== "list" && (
-            <div className="p-3.5 bg-slate-50/70 border border-slate-200 rounded-xl space-y-2.5">
+            <div className="p-3.5 bg-surface-subtle/70 border border-line rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="text-xs font-bold text-fg-secondary uppercase tracking-wider">
                     Default Value
                   </label>
                   <InfoTooltip text="Pre-fill new client records with this default value. Leave blank for no default." size="sm" />
@@ -5799,7 +5799,7 @@ export function AdminFieldDrawer({
                   <button
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, defaultValue: undefined }))}
-                    className="text-[11px] font-medium text-slate-400 hover:text-red-500 cursor-pointer"
+                    className="text-[11px] font-medium text-fg-subtle hover:text-danger-fg-500 cursor-pointer"
                   >
                     Clear
                   </button>
@@ -5847,39 +5847,39 @@ export function AdminFieldDrawer({
           )}
 
           {/* 6. Field Settings & Admin Control */}
-          <div className="pt-2 border-t border-slate-100">
-            <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-2xs">
+          <div className="pt-2 border-t border-line-subtle">
+            <div className="border border-line rounded-xl overflow-hidden bg-surface shadow-2xs">
               <button
                 type="button"
                 onClick={() => setFieldSettingsOpen((v) => !v)}
-                className="w-full px-4 py-3 bg-slate-50/80 hover:bg-slate-100/70 flex items-center justify-between text-left transition-colors cursor-pointer"
+                className="w-full px-4 py-3 bg-surface-subtle/80 hover:bg-surface-muted/70 flex items-center justify-between text-left transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Settings2 className="w-4 h-4 text-slate-500 shrink-0" />
+                  <Settings2 className="w-4 h-4 text-fg-muted shrink-0" />
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Field Settings</span>
+                    <span className="text-xs font-bold text-fg-soft uppercase tracking-wider">Field Settings</span>
                     {form.required && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-warning-50 text-warning-fg-700 border border-warning-200">
                         Required
                       </span>
                     )}
                     {form.showAlways && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary-50 text-primary-fg-700 border border-primary-200">
                         Show always
                       </span>
                     )}
                     {form.selectedModules.length > 1 && (
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-accent-purple-50 text-accent-purple-fg-700 border border-accent-purple-200">
                         Shared ({form.selectedModules.length})
                       </span>
                     )}
                   </div>
                 </div>
-                <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ml-2 ${fieldSettingsOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-4 h-4 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${fieldSettingsOpen ? "rotate-180" : ""}`} />
               </button>
 
               {fieldSettingsOpen && (
-                <div className="p-4 space-y-3.5 border-t border-slate-100 bg-white">
+                <div className="p-4 space-y-3.5 border-t border-line-subtle bg-surface">
                   {/* Required Checkbox */}
                   <div className="space-y-2">
                     <div className="flex items-center">
@@ -5895,9 +5895,9 @@ export function AdminFieldDrawer({
                               required: checked,
                             }));
                           }}
-                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-semibold text-slate-800">Required field</span>
+                        <span className="text-xs font-semibold text-fg-soft">Required field</span>
                       </label>
                       <InfoTooltip text="Users must provide a value before saving records." size="sm" />
                     </div>
@@ -5906,10 +5906,10 @@ export function AdminFieldDrawer({
                     {form.required && targetProcessesForRequirement.length > 0 && (
                       <div className="mt-2.5 ml-6 space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-warning-fg-900">
                             Required on Stages
                           </span>
-                          <span className="text-[10px] font-medium text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-medium text-warning-fg-800 bg-warning-100/80 px-2 py-0.5 rounded-md">
                             {(() => {
                               const allStagesInAllProcs = targetProcessesForRequirement.flatMap((p) => p.stages || []);
                               const isAll = !form.requiredStages || form.requiredStages.length === 0 || form.requiredStages.includes("all") || form.requiredStages.length === allStagesInAllProcs.length;
@@ -5919,7 +5919,7 @@ export function AdminFieldDrawer({
                         </div>
 
                         {/* All Stages Toggle */}
-                        <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-100/60 border border-amber-200 text-xs font-semibold text-amber-950 cursor-pointer select-none hover:bg-amber-100 transition-colors">
+                        <label className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-warning-100/60 border border-warning-200 text-xs font-semibold text-warning-fg-950 cursor-pointer select-none hover:bg-warning-100 transition-colors">
                           <input
                             type="checkbox"
                             disabled={isReadOnly}
@@ -5934,7 +5934,7 @@ export function AdminFieldDrawer({
                                 requiredStages: e.target.checked ? ["all"] : [],
                               }));
                             }}
-                            className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                           />
                           <span>All Stages</span>
                         </label>
@@ -5979,11 +5979,11 @@ export function AdminFieldDrawer({
                             };
 
                             return (
-                              <div key={proc.id} className="p-3 bg-amber-50/70 border border-amber-200/90 rounded-xl space-y-2.5">
+                              <div key={proc.id} className="p-3 bg-warning-50/70 border border-warning-200/90 rounded-xl space-y-2.5">
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-1.5 min-w-0">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
-                                    <span className="text-xs font-bold text-slate-900 truncate" title={proc.name}>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
+                                    <span className="text-xs font-bold text-fg truncate" title={proc.name}>
                                       {proc.name}
                                     </span>
                                   </div>
@@ -5991,7 +5991,7 @@ export function AdminFieldDrawer({
                                     <button
                                       type="button"
                                       onClick={toggleSelectAllStagesInProc}
-                                      className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+                                      className="text-[11px] font-semibold text-primary-fg-600 hover:text-primary-fg-700 cursor-pointer"
                                     >
                                       {allStagesSelected ? "Deselect All" : "Select All"}
                                     </button>
@@ -5999,7 +5999,7 @@ export function AdminFieldDrawer({
                                 </div>
 
                                 <div className="space-y-1.5">
-                                  <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider">
+                                  <label className="block text-[10px] font-bold text-fg-tertiary uppercase tracking-wider">
                                     Stages ({selectedStagesInProc.length} of {procStages.length})
                                   </label>
 
@@ -6014,15 +6014,15 @@ export function AdminFieldDrawer({
                                           onClick={() => toggleStage(st.name)}
                                           className={`w-full px-3 py-2 rounded-xl border text-left text-xs flex items-center justify-between gap-3 transition-all cursor-pointer ${
                                             isChecked
-                                              ? "bg-amber-100/90 border-amber-300 text-amber-950 font-semibold shadow-2xs"
-                                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                                              ? "bg-warning-100/90 border-warning-300 text-warning-fg-950 font-semibold shadow-2xs"
+                                              : "bg-surface border-line text-fg-secondary hover:bg-surface-subtle"
                                           }`}
                                         >
                                           <div className="flex items-center gap-2.5 min-w-0">
                                             <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
                                               isChecked
-                                                ? "bg-amber-600 text-white"
-                                                : "bg-slate-100 text-slate-600 border border-slate-200"
+                                                ? "bg-warning-600 text-fg-on-emphasis"
+                                                : "bg-surface-muted text-fg-tertiary border border-line"
                                             }`}>
                                               {sIdx + 1}
                                             </span>
@@ -6030,7 +6030,7 @@ export function AdminFieldDrawer({
                                             <span className="truncate">{st.name}</span>
                                           </div>
                                           <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
-                                            isChecked ? "bg-amber-600 border-amber-600 text-white" : "border-slate-300 bg-white"
+                                            isChecked ? "bg-warning-600 border-warning-600 text-fg-on-emphasis" : "border-line-strong bg-surface"
                                           }`}>
                                             {isChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                           </div>
@@ -6040,9 +6040,9 @@ export function AdminFieldDrawer({
                                   </div>
                                 </div>
 
-                                <p className="text-[10px] text-amber-800/80 leading-relaxed">
+                                <p className="text-[10px] text-warning-fg-800/80 leading-relaxed">
                                   {selectedStagesInProc.length === 0 ? (
-                                    <span className="text-slate-400 italic">No stages selected for this process workflow.</span>
+                                    <span className="text-fg-subtle italic">No stages selected for this process workflow.</span>
                                   ) : allStagesSelected ? (
                                     <>Mandatory across <strong>all {procStages.length} stages</strong> in {proc.name}.</>
                                   ) : (
@@ -6065,15 +6065,15 @@ export function AdminFieldDrawer({
                         checked={form.showAlways}
                         disabled={isReadOnly}
                         onChange={(e) => setForm((p) => ({ ...p, showAlways: e.target.checked }))}
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                       />
-                      <span className="text-xs font-semibold text-slate-800">Show always</span>
+                      <span className="text-xs font-semibold text-fg-soft">Show always</span>
                     </label>
                     <InfoTooltip text="Display the field in the form even if it is not filled in." size="sm" />
                   </div>
 
                   {/* User Visibility Section (Same Settings as Configure Popup) */}
-                  <div className="space-y-3 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200">
+                  <div className="space-y-3 p-3.5 rounded-xl bg-surface-subtle/80 border border-line">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 select-none">
                         <label className={`flex items-center gap-2 ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
@@ -6082,19 +6082,19 @@ export function AdminFieldDrawer({
                             checked={form.userVisibility !== false}
                             disabled={isReadOnly}
                             onChange={(e) => setForm((p) => ({ ...p, userVisibility: e.target.checked }))}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                           />
-                          <span className="text-xs font-semibold text-slate-800">User Visibility</span>
+                          <span className="text-xs font-semibold text-fg-soft">User Visibility</span>
                         </label>
                         <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                           form.userVisibility !== false
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-slate-100 text-slate-500 border border-slate-200"
+                            ? "bg-success-50 text-success-fg-700 border border-success-200"
+                            : "bg-surface-muted text-fg-muted border border-line"
                         }`}>
                           {form.userVisibility !== false ? "Active" : "Disabled"}
                         </span>
                       </div>
-                      <span className="text-[10px] font-medium text-blue-600">
+                      <span className="text-[10px] font-medium text-primary-fg-600">
                         {(() => {
                           if (form.userVisibility === false) return "Disabled";
                           const vType = form.visibilityType || ((form.visibleToDepartmentIds && form.visibleToDepartmentIds.length > 0) ? "department" : (form.visibleToUserIds && form.visibleToUserIds.length > 0) ? "user" : "all");
@@ -6112,10 +6112,10 @@ export function AdminFieldDrawer({
                     </div>
 
                     {form.userVisibility !== false && (
-                      <div className="space-y-2.5 pt-1 border-t border-slate-200/80 animate-in fade-in duration-150">
+                      <div className="space-y-2.5 pt-1 border-t border-line/80 animate-in fade-in duration-150">
                         {/* Scope Selector */}
                         <div>
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                          <label className="text-[10px] font-bold text-fg-muted uppercase tracking-wider block mb-1">
                             Visibility Scope
                           </label>
                           <select
@@ -6130,7 +6130,7 @@ export function AdminFieldDrawer({
                                 visibleToUserIds: newType === "user" ? (p.visibleToUserIds || []) : [],
                               }));
                             }}
-                            className="w-full h-8 px-2.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 outline-none focus:border-blue-500 cursor-pointer"
+                            className="w-full h-8 px-2.5 bg-surface border border-line rounded-lg text-xs font-medium text-fg-secondary outline-none focus:border-primary-500 cursor-pointer"
                           >
                             <option value="all">All Users</option>
                             <option value="department">By Department (Department Level)</option>
@@ -6142,7 +6142,7 @@ export function AdminFieldDrawer({
                         {(form.visibilityType === "department" || (!form.visibilityType && form.visibleToDepartmentIds && form.visibleToDepartmentIds.length > 0)) && (
                           <div className="pt-1 space-y-1.5 animate-in fade-in duration-150">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-semibold text-slate-700">Select Departments:</span>
+                              <span className="font-semibold text-fg-secondary">Select Departments:</span>
                               <div className="flex items-center gap-1.5 text-[11px]">
                                 <button
                                   type="button"
@@ -6151,25 +6151,25 @@ export function AdminFieldDrawer({
                                     const depts = getStoredDepartments();
                                     setForm((p) => ({ ...p, visibleToDepartmentIds: depts.map((d) => d.id) }));
                                   }}
-                                  className="text-blue-600 hover:underline font-medium cursor-pointer"
+                                  className="text-primary-fg-600 hover:underline font-medium cursor-pointer"
                                 >
                                   Select all
                                 </button>
-                                <span className="text-slate-300">|</span>
+                                <span className="text-fg-faint">|</span>
                                 <button
                                   type="button"
                                   disabled={isReadOnly}
                                   onClick={() => {
                                     setForm((p) => ({ ...p, visibleToDepartmentIds: [] }));
                                   }}
-                                  className="text-slate-500 hover:underline font-medium cursor-pointer"
+                                  className="text-fg-muted hover:underline font-medium cursor-pointer"
                                 >
                                   Clear
                                 </button>
                               </div>
                             </div>
 
-                            <div className="max-h-40 overflow-y-auto space-y-1 pr-1 divide-y divide-slate-100 bg-white p-1 rounded-lg border border-slate-200/80 shadow-2xs">
+                            <div className="max-h-40 overflow-y-auto space-y-1 pr-1 divide-y divide-line-subtle bg-surface p-1 rounded-lg border border-line/80 shadow-2xs">
                               {getStoredDepartments().map((dept) => {
                                 const deptIds = form.visibleToDepartmentIds || [];
                                 const isChecked = deptIds.some(
@@ -6178,7 +6178,7 @@ export function AdminFieldDrawer({
                                 return (
                                   <label
                                     key={dept.id}
-                                    className="flex items-center gap-2 pt-1 pb-1 px-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded cursor-pointer select-none"
+                                    className="flex items-center gap-2 pt-1 pb-1 px-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-subtle rounded cursor-pointer select-none"
                                   >
                                     <input
                                       type="checkbox"
@@ -6193,7 +6193,7 @@ export function AdminFieldDrawer({
                                         }
                                         setForm((p) => ({ ...p, visibleToDepartmentIds: nextIds }));
                                       }}
-                                      className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+                                      className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer shrink-0"
                                     />
                                     <span className="truncate" title={dept.description || dept.name}>
                                       {dept.name}
@@ -6202,7 +6202,7 @@ export function AdminFieldDrawer({
                                 );
                               })}
                             </div>
-                            <p className="text-[10px] text-slate-400 italic">
+                            <p className="text-[10px] text-fg-subtle italic">
                               All users in selected departments (any role) can see this field.
                             </p>
                           </div>
@@ -6212,7 +6212,7 @@ export function AdminFieldDrawer({
                         {(form.visibilityType === "user" || (!form.visibilityType && form.visibleToUserIds && form.visibleToUserIds.length > 0)) && (
                           <div className="pt-1 space-y-1.5 animate-in fade-in duration-150">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-semibold text-slate-700">Select Users:</span>
+                              <span className="font-semibold text-fg-secondary">Select Users:</span>
                               <div className="flex items-center gap-1.5 text-[11px]">
                                 <button
                                   type="button"
@@ -6221,25 +6221,25 @@ export function AdminFieldDrawer({
                                     const members = getStoredTeamMembers();
                                     setForm((p) => ({ ...p, visibleToUserIds: members.map((m) => String(m.id)) }));
                                   }}
-                                  className="text-blue-600 hover:underline font-medium cursor-pointer"
+                                  className="text-primary-fg-600 hover:underline font-medium cursor-pointer"
                                 >
                                   Select all
                                 </button>
-                                <span className="text-slate-300">|</span>
+                                <span className="text-fg-faint">|</span>
                                 <button
                                   type="button"
                                   disabled={isReadOnly}
                                   onClick={() => {
                                     setForm((p) => ({ ...p, visibleToUserIds: [] }));
                                   }}
-                                  className="text-slate-500 hover:underline font-medium cursor-pointer"
+                                  className="text-fg-muted hover:underline font-medium cursor-pointer"
                                 >
                                   Clear
                                 </button>
                               </div>
                             </div>
 
-                            <div className="max-h-40 overflow-y-auto space-y-1 pr-1 divide-y divide-slate-100 bg-white p-1 rounded-lg border border-slate-200/80 shadow-2xs">
+                            <div className="max-h-40 overflow-y-auto space-y-1 pr-1 divide-y divide-line-subtle bg-surface p-1 rounded-lg border border-line/80 shadow-2xs">
                               {getStoredTeamMembers().map((member) => {
                                 const memberIdStr = String(member.id);
                                 const userIds = form.visibleToUserIds || [];
@@ -6249,7 +6249,7 @@ export function AdminFieldDrawer({
                                 return (
                                   <label
                                     key={memberIdStr}
-                                    className="flex items-center gap-2 pt-1 pb-1 px-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded cursor-pointer select-none"
+                                    className="flex items-center gap-2 pt-1 pb-1 px-1.5 text-xs font-medium text-fg-secondary hover:text-fg hover:bg-surface-subtle rounded cursor-pointer select-none"
                                   >
                                     <input
                                       type="checkbox"
@@ -6264,12 +6264,12 @@ export function AdminFieldDrawer({
                                         }
                                         setForm((p) => ({ ...p, visibleToUserIds: nextIds }));
                                       }}
-                                      className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer shrink-0"
+                                      className="w-3.5 h-3.5 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer shrink-0"
                                     />
                                     <div className="flex items-center justify-between w-full min-w-0 pr-1">
                                       <span className="truncate font-medium">{member.name}</span>
                                       {member.role && (
-                                        <span className="text-[10px] text-slate-400 truncate ml-1 shrink-0">
+                                        <span className="text-[10px] text-fg-subtle truncate ml-1 shrink-0">
                                           {member.role}
                                         </span>
                                       )}
@@ -6278,7 +6278,7 @@ export function AdminFieldDrawer({
                                 );
                               })}
                             </div>
-                            <p className="text-[10px] text-slate-400 italic">
+                            <p className="text-[10px] text-fg-subtle italic">
                               Only selected users and organization administrators can see this field.
                             </p>
                           </div>
@@ -6289,29 +6289,29 @@ export function AdminFieldDrawer({
 
                   {/* Admin Control (Scope Rules + Permissions) */}
                   {isAdmin && !hideAdminControls && initialModule !== "client" && (
-                    <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                    <div className="pt-3 border-t border-line-subtle space-y-2.5">
+                      <div className="text-[10px] font-bold text-fg-subtle uppercase tracking-wider mb-1">
                         Admin Controls
                       </div>
 
                       {/* Scope Rules Accordion */}
-                      <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50/50">
+                      <div className="border border-line rounded-lg overflow-hidden bg-surface-subtle/50">
                         <button
                           type="button"
                           onClick={() => setScopeDropdownOpen((v) => !v)}
-                          className="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between text-left transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 bg-surface-subtle hover:bg-surface-muted/80 flex items-center justify-between text-left transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <Globe className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                            <span className="text-xs font-semibold text-slate-800">Scope Rules</span>
+                            <Globe className="w-3.5 h-3.5 text-fg-tertiary shrink-0" />
+                            <span className="text-xs font-semibold text-fg-soft">Scope Rules</span>
                             <span onClick={(e) => e.stopPropagation()}>
                               <InfoTooltip text="Define which tenant organizations have visibility to this field." size="sm" />
                             </span>
                           </div>
-                          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${scopeDropdownOpen ? "rotate-180" : ""}`} />
                         </button>
                         {scopeDropdownOpen && (
-                          <div className="p-3 border-t border-slate-200 bg-white">
+                          <div className="p-3 border-t border-line bg-surface">
                             <AdminScopingRulesEditor
                               rules={form.scopingRules}
                               onChange={(rules) => setForm((p) => ({ ...p, scopingRules: rules }))}
@@ -6322,23 +6322,23 @@ export function AdminFieldDrawer({
                       </div>
 
                       {/* Permissions Accordion */}
-                      <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50/50">
+                      <div className="border border-line rounded-lg overflow-hidden bg-surface-subtle/50">
                         <button
                           type="button"
                           onClick={() => setPermissionsDropdownOpen((v) => !v)}
-                          className="w-full px-3 py-2 bg-slate-50 hover:bg-slate-100/80 flex items-center justify-between text-left transition-colors cursor-pointer"
+                          className="w-full px-3 py-2 bg-surface-subtle hover:bg-surface-muted/80 flex items-center justify-between text-left transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <Lock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                            <span className="text-xs font-semibold text-slate-800">Permissions</span>
+                            <Lock className="w-3.5 h-3.5 text-fg-tertiary shrink-0" />
+                            <span className="text-xs font-semibold text-fg-soft">Permissions</span>
                             <span onClick={(e) => e.stopPropagation()}>
                               <InfoTooltip text="Configure what tenant users are permitted to do with this field." size="sm" />
                             </span>
                           </div>
-                          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
+                          <ChevronDown className={`w-3.5 h-3.5 text-fg-subtle transition-transform duration-200 shrink-0 ml-2 ${permissionsDropdownOpen ? "rotate-180" : ""}`} />
                         </button>
                         {permissionsDropdownOpen && (
-                          <div className="p-3 border-t border-slate-200 bg-white">
+                          <div className="p-3 border-t border-line bg-surface">
                             <div className="grid grid-cols-2 gap-3">
                               <div className="flex items-center">
                                 <label className={`flex items-center gap-1.5 select-none ${isReadOnly ? "opacity-60" : "cursor-pointer"}`}>
@@ -6350,9 +6350,9 @@ export function AdminFieldDrawer({
                                       ...p,
                                       permissions: { ...p.permissions, canHide: e.target.checked }
                                     }))}
-                                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                   />
-                                  <span className="text-xs font-medium text-slate-800">Hide</span>
+                                  <span className="text-xs font-medium text-fg-soft">Hide</span>
                                 </label>
                                 <InfoTooltip text="Tenant users can choose to show or hide this field in workspace views." size="sm" />
                               </div>
@@ -6367,9 +6367,9 @@ export function AdminFieldDrawer({
                                       ...p,
                                       permissions: { ...p.permissions, canEdit: e.target.checked }
                                     }))}
-                                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                   />
-                                  <span className="text-xs font-medium text-slate-800">Edit</span>
+                                  <span className="text-xs font-medium text-fg-soft">Edit</span>
                                 </label>
                                 <InfoTooltip text="Tenant users can customize the label, placeholder, and configuration of this field." size="sm" />
                               </div>
@@ -6384,9 +6384,9 @@ export function AdminFieldDrawer({
                                       ...p,
                                       permissions: { ...p.permissions, canAdd: e.target.checked, canAddOptions: e.target.checked }
                                     }))}
-                                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                   />
-                                  <span className="text-xs font-medium text-slate-800">Add Options</span>
+                                  <span className="text-xs font-medium text-fg-soft">Add Options</span>
                                 </label>
                                 <InfoTooltip text="Tenant users can add custom options on top of admin-configured choices." size="sm" />
                               </div>
@@ -6401,9 +6401,9 @@ export function AdminFieldDrawer({
                                       ...p,
                                       permissions: { ...p.permissions, canDelete: e.target.checked }
                                     }))}
-                                    className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    className="w-4 h-4 rounded border-line-strong text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                                   />
-                                  <span className="text-xs font-medium text-slate-800">Delete</span>
+                                  <span className="text-xs font-medium text-fg-soft">Delete</span>
                                 </label>
                                 <InfoTooltip text="Field can be deleted by the user from workspace views (retained in Admin)." size="sm" />
                               </div>
@@ -6420,12 +6420,12 @@ export function AdminFieldDrawer({
         </div>
 
         {/* 7. Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-slate-100 bg-slate-50 flex-shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-line-subtle bg-surface-subtle flex-shrink-0">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-fg-tertiary hover:text-fg hover:bg-surface-muted rounded-lg transition-colors cursor-pointer"
             >
               {isReadOnly ? "Close" : "Cancel"}
             </button>
@@ -6439,7 +6439,7 @@ export function AdminFieldDrawer({
                     onHide(field);
                   }
                 }}
-                className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2 text-sm font-semibold text-fg-tertiary hover:text-fg-soft hover:bg-surface-strong/70 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Hide this field from view"
               >
                 <EyeOff className="w-3.5 h-3.5" />
@@ -6458,7 +6458,7 @@ export function AdminFieldDrawer({
                     onClose();
                   }
                 }}
-                className="px-3 py-2 text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-2 text-sm font-semibold text-accent-rose-fg-600 hover:text-accent-rose-fg-700 hover:bg-accent-rose-50 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                 title="Delete this field"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -6472,7 +6472,7 @@ export function AdminFieldDrawer({
               type="button"
               onClick={handleSave}
               disabled={!form.label.trim()}
-              className="px-5 py-2 bg-[#111827] text-white text-sm font-semibold rounded-lg hover:bg-[#1f2937] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="px-5 py-2 bg-emphasis-alt text-fg-on-emphasis text-sm font-semibold rounded-lg hover:bg-emphasis-soft-alt transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isEdit ? "Save Changes" : "Create Field"}
             </button>

@@ -54,38 +54,38 @@ export function AdminControlAccordion({
   const [permissionsDropdownOpen, setPermissionsDropdownOpen] = useState(defaultPermissionsOpen);
 
   return (
-    <div className={`border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs ${className}`}>
+    <div className={`border border-line-alt rounded-xl overflow-hidden bg-surface shadow-2xs ${className}`}>
       {/* Admin Control Main Header */}
       <button
         type="button"
         onClick={() => setAdminControlOpen((v) => !v)}
-        className="w-full px-3.5 py-2.5 bg-gray-50/80 hover:bg-gray-100/70 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+        className="w-full px-3.5 py-2.5 bg-surface-subtle/80 hover:bg-surface-muted-alt/70 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Shield className="w-4 h-4 text-gray-600 shrink-0" />
-          <span className="text-xs font-semibold text-gray-800 uppercase tracking-wider" title="Configure scope rules and permissions">
+          <Shield className="w-4 h-4 text-fg-tertiary-alt shrink-0" />
+          <span className="text-xs font-semibold text-fg-soft-alt2 uppercase tracking-wider" title="Configure scope rules and permissions">
             ADMIN CONTROL
           </span>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${
+          className={`w-4 h-4 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${
             adminControlOpen ? "rotate-180" : ""
           }`}
         />
       </button>
 
       {adminControlOpen && (
-        <div className="p-3 space-y-2.5 border-t border-gray-100 bg-gray-50/30">
+        <div className="p-3 space-y-2.5 border-t border-line-subtle-alt bg-surface-subtle/30">
           {/* 1. Scope Option Dropdown */}
-          <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-2xs">
+          <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
             <button
               type="button"
               onClick={() => setScopeDropdownOpen((v) => !v)}
-              className="w-full px-3 py-2 bg-gray-50/70 hover:bg-gray-100/60 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+              className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Globe className="w-3.5 h-3.5 text-gray-600 shrink-0" />
-                <span className="text-xs font-semibold text-gray-800">
+                <Globe className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
+                <span className="text-xs font-semibold text-fg-soft-alt2">
                   Scope Rules
                 </span>
                 <span onClick={(e) => e.stopPropagation()}>
@@ -93,14 +93,14 @@ export function AdminControlAccordion({
                 </span>
               </div>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${
+                className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${
                   scopeDropdownOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {scopeDropdownOpen && (
-              <div className="p-3 border-t border-gray-100 bg-white">
+              <div className="p-3 border-t border-line-subtle-alt bg-surface">
                 <AdminScopingRulesEditor
                   rules={scopingRules}
                   onChange={onScopingRulesChange}
@@ -113,15 +113,15 @@ export function AdminControlAccordion({
           </div>
 
           {/* 2. Permissions Dropdown */}
-          <div className="border border-gray-200 rounded-lg overflow-hidden bg-white shadow-2xs">
+          <div className="border border-line-alt rounded-lg overflow-hidden bg-surface shadow-2xs">
             <button
               type="button"
               onClick={() => setPermissionsDropdownOpen((v) => !v)}
-              className="w-full px-3 py-2 bg-gray-50/70 hover:bg-gray-100/60 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
+              className="w-full px-3 py-2 bg-surface-subtle/70 hover:bg-surface-muted-alt/60 flex items-center justify-between text-left transition-colors cursor-pointer select-none"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Lock className="w-3.5 h-3.5 text-gray-600 shrink-0" />
-                <span className="text-xs font-semibold text-gray-800">
+                <Lock className="w-3.5 h-3.5 text-fg-tertiary-alt shrink-0" />
+                <span className="text-xs font-semibold text-fg-soft-alt2">
                   Permissions
                 </span>
                 <span onClick={(e) => e.stopPropagation()}>
@@ -129,14 +129,14 @@ export function AdminControlAccordion({
                 </span>
               </div>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 shrink-0 ml-2 ${
+                className={`w-3.5 h-3.5 text-fg-subtle-alt transition-transform duration-200 shrink-0 ml-2 ${
                   permissionsDropdownOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
 
             {permissionsDropdownOpen && (
-              <div className="p-3 border-t border-gray-100 bg-white">
+              <div className="p-3 border-t border-line-subtle-alt bg-surface">
                 {permissionsContent ? (
                   permissionsContent
                 ) : (
@@ -154,9 +154,9 @@ export function AdminControlAccordion({
                               canHide: e.target.checked,
                             })
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800">Hide</span>
+                        <span className="text-xs font-medium text-fg-soft-alt2">Hide</span>
                       </label>
                       <InfoTooltip text="Tenant users can choose to show or hide this item in their workspace." size="sm" />
                     </div>
@@ -174,9 +174,9 @@ export function AdminControlAccordion({
                               canEdit: e.target.checked,
                             })
                           }
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                         />
-                        <span className="text-xs font-medium text-gray-800">Edit</span>
+                        <span className="text-xs font-medium text-fg-soft-alt2">Edit</span>
                       </label>
                       <InfoTooltip text="Tenant users can customize and edit this item." size="sm" />
                     </div>
@@ -195,9 +195,9 @@ export function AdminControlAccordion({
                                 canAdd: e.target.checked,
                               })
                             }
-                            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                           />
-                          <span className="text-xs font-medium text-gray-800">Add / Expand</span>
+                          <span className="text-xs font-medium text-fg-soft-alt2">Add / Expand</span>
                         </label>
                         <InfoTooltip text="Tenant users can add new sub-items or options." size="sm" />
                       </div>
@@ -217,9 +217,9 @@ export function AdminControlAccordion({
                                 canDelete: e.target.checked,
                               })
                             }
-                            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            className="w-4 h-4 rounded border-line-strong-alt text-primary-fg-600 focus:ring-primary-500 cursor-pointer"
                           />
-                          <span className="text-xs font-medium text-gray-800">Delete</span>
+                          <span className="text-xs font-medium text-fg-soft-alt2">Delete</span>
                         </label>
                         <InfoTooltip text="Tenant users can delete this item." size="sm" />
                       </div>

@@ -88,7 +88,7 @@ export function AdminCategoryDropdown({
     <div className="relative w-full">
       {label && (
         <div className="flex items-center mb-1">
-          <label className="block text-[11px] font-medium text-gray-700">
+          <label className="block text-[11px] font-medium text-fg-secondary-alt">
             {label}
           </label>
           {tooltipText && <InfoTooltip text={tooltipText} size="sm" />}
@@ -101,21 +101,21 @@ export function AdminCategoryDropdown({
         type="button"
         disabled={disabled}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-lg text-xs bg-white flex items-center justify-between gap-2 transition-all text-left ${
+        className={`w-full min-h-[38px] px-3 py-1.5 border rounded-lg text-xs bg-surface flex items-center justify-between gap-2 transition-all text-left ${
           disabled
-            ? "bg-gray-50 border-gray-200 cursor-not-allowed text-gray-400"
+            ? "bg-surface-subtle border-line-alt cursor-not-allowed text-fg-subtle-alt"
             : isOpen
-            ? "border-blue-500 ring-2 ring-blue-500/20 shadow-xs cursor-pointer"
-            : "border-gray-200 hover:border-gray-300 cursor-pointer"
+            ? "border-primary-500 ring-2 ring-primary-500/20 shadow-xs cursor-pointer"
+            : "border-line-alt hover:border-line-strong-alt cursor-pointer"
         }`}
       >
-        <span className="font-medium text-gray-800 text-xs truncate">
+        <span className="font-medium text-fg-soft-alt2 text-xs truncate">
           {value || "Select Category"}
         </span>
 
         <ChevronDown
-          className={`w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-blue-600" : ""
+          className={`w-3.5 h-3.5 text-fg-subtle-alt shrink-0 transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-primary-fg-600" : ""
           }`}
         />
       </button>
@@ -130,7 +130,7 @@ export function AdminCategoryDropdown({
               left: `${coords.left}px`,
               width: `${coords.width}px`,
             }}
-            className="fixed z-[999999] bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden flex flex-col max-h-[260px]"
+            className="fixed z-[999999] bg-surface border border-line-alt rounded-lg shadow-lg overflow-hidden flex flex-col max-h-[260px]"
           >
             <div className="overflow-y-auto p-1 space-y-0.5">
               {categories.map((cat) => {
@@ -143,12 +143,12 @@ export function AdminCategoryDropdown({
                     onClick={() => handleSelect(cat.name)}
                     className={`w-full text-left px-3 py-2 rounded-md text-xs flex items-center justify-between transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-blue-50 text-blue-600 font-medium"
-                        : "text-gray-700 hover:bg-gray-100"
+                        ? "bg-primary-50 text-primary-fg-600 font-medium"
+                        : "text-fg-secondary-alt hover:bg-surface-muted-alt"
                     }`}
                   >
                     <span className="truncate">{cat.name}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-primary-fg-600 shrink-0" />}
                   </button>
                 );
               })}

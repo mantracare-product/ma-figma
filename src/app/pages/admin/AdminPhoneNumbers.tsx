@@ -218,10 +218,10 @@ export default function AdminPhoneNumbers() {
       header: "PHONE NUMBER",
       render: (row) => (
         <div className="flex items-center gap-2">
-          <span className="font-mono font-semibold text-gray-900 text-xs tabular-nums">
+          <span className="font-mono font-semibold text-fg-alt text-xs tabular-nums">
             {row.number}
           </span>
-          <span className="text-[10px] font-bold text-gray-500 uppercase px-1.5 py-0.5 rounded bg-gray-100">
+          <span className="text-[10px] font-bold text-fg-muted-alt uppercase px-1.5 py-0.5 rounded bg-surface-muted-alt">
             {row.country}
           </span>
         </div>
@@ -231,7 +231,7 @@ export default function AdminPhoneNumbers() {
       key: "provider",
       header: "PROVIDER",
       render: (row) => (
-        <span className="text-xs font-medium text-gray-700 bg-slate-100 px-2 py-0.5 rounded-md">
+        <span className="text-xs font-medium text-fg-secondary-alt bg-surface-muted px-2 py-0.5 rounded-md">
           {row.provider}
         </span>
       ),
@@ -239,7 +239,7 @@ export default function AdminPhoneNumbers() {
     {
       key: "type",
       header: "TYPE",
-      render: (row) => <span className="text-xs text-gray-600">{row.type}</span>,
+      render: (row) => <span className="text-xs text-fg-tertiary-alt">{row.type}</span>,
     },
     {
       key: "assignedOrgName",
@@ -247,24 +247,24 @@ export default function AdminPhoneNumbers() {
       render: (row) =>
         row.assignedOrgName ? (
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-medium text-gray-900 truncate max-w-[160px]">
+            <span className="text-xs font-medium text-fg-alt truncate max-w-[160px]">
               {row.assignedOrgName}
             </span>
             {row.assignedOrgCode && (
-              <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60 tabular-nums">
+              <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-50 text-primary-fg-700 border border-primary-200/60 tabular-nums">
                 {row.assignedOrgCode}
               </span>
             )}
           </div>
         ) : (
-          <span className="text-xs text-gray-400 italic">Unassigned</span>
+          <span className="text-xs text-fg-subtle-alt italic">Unassigned</span>
         ),
     },
     {
       key: "assignedTo",
       header: "ASSIGNED TO",
       render: (row) => (
-        <span className="text-xs text-gray-700 truncate max-w-[150px] inline-block">
+        <span className="text-xs text-fg-secondary-alt truncate max-w-[150px] inline-block">
           {row.assignedTo || "—"}
         </span>
       ),
@@ -275,21 +275,21 @@ export default function AdminPhoneNumbers() {
       render: (row) => {
         if (row.status === "In Use") {
           return (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-fg-700 bg-success-50 px-2 py-0.5 rounded-full border border-success-200/60">
+              <span className="w-1.5 h-1.5 rounded-full bg-success-500 animate-pulse" />
               In Use
             </span>
           );
         }
         if (row.status === "Unassigned") {
           return (
-            <span className="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center text-[11px] font-medium text-fg-tertiary bg-surface-muted px-2 py-0.5 rounded-full">
               Unassigned
             </span>
           );
         }
         return (
-          <span className="inline-flex items-center text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+          <span className="inline-flex items-center text-[11px] font-medium text-warning-fg-700 bg-warning-50 px-2 py-0.5 rounded-full">
             {row.status}
           </span>
         );
@@ -299,19 +299,19 @@ export default function AdminPhoneNumbers() {
       key: "capabilities",
       header: "CAPABILITIES",
       render: (row) => (
-        <div className="flex items-center gap-1 text-slate-500">
+        <div className="flex items-center gap-1 text-fg-muted">
           {row.capabilities.includes("voice") && (
-            <span className="p-0.5 bg-gray-100 rounded text-slate-700" title="Voice">
+            <span className="p-0.5 bg-surface-muted-alt rounded text-fg-secondary" title="Voice">
               <PhoneCall className="w-3 h-3" />
             </span>
           )}
           {row.capabilities.includes("sms") && (
-            <span className="p-0.5 bg-gray-100 rounded text-slate-700" title="SMS">
+            <span className="p-0.5 bg-surface-muted-alt rounded text-fg-secondary" title="SMS">
               <MessageSquare className="w-3 h-3" />
             </span>
           )}
           {row.capabilities.includes("whatsapp") && (
-            <span className="p-0.5 bg-emerald-50 text-emerald-700 rounded font-bold text-[9px] px-1" title="WhatsApp">
+            <span className="p-0.5 bg-success-50 text-success-fg-700 rounded font-bold text-[9px] px-1" title="WhatsApp">
               WA
             </span>
           )}
@@ -323,7 +323,7 @@ export default function AdminPhoneNumbers() {
       header: "CALLS (30D)",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono font-medium text-gray-800 tabular-nums">
+        <span className="text-xs font-mono font-medium text-fg-soft-alt2 tabular-nums">
           {(row.callsLast30Days || 0).toLocaleString()}
         </span>
       ),
@@ -333,7 +333,7 @@ export default function AdminPhoneNumbers() {
       header: "COST/MO",
       align: "right",
       render: (row) => (
-        <span className="text-xs font-mono text-gray-700 tabular-nums">
+        <span className="text-xs font-mono text-fg-secondary-alt tabular-nums">
           ${(row.monthlyCost || 0).toFixed(2)}
         </span>
       ),
@@ -344,29 +344,29 @@ export default function AdminPhoneNumbers() {
   const rowActions: TableRowAction<PhoneNumberItem>[] = [
     {
       label: "View Details & Webhooks",
-      icon: <Activity className="w-3.5 h-3.5 text-blue-600" />,
+      icon: <Activity className="w-3.5 h-3.5 text-primary-fg-600" />,
       onClick: (item) => setSelectedNumberForDetail(item),
     },
     {
       label: "Assign / Reassign",
-      icon: <ArrowRightLeft className="w-3.5 h-3.5 text-indigo-600" />,
+      icon: <ArrowRightLeft className="w-3.5 h-3.5 text-accent-indigo-fg-600" />,
       onClick: (item) => handleAssignClick(item),
     },
     {
       label: "Unassign to Pool",
-      icon: <XCircle className="w-3.5 h-3.5 text-amber-600" />,
+      icon: <XCircle className="w-3.5 h-3.5 text-warning-fg-600" />,
       disabled: (item) => item.status !== "In Use",
       onClick: (item) => handleUnassignClick(item),
     },
     {
       label: "Release Number",
-      icon: <XCircle className="w-3.5 h-3.5 text-rose-600" />,
+      icon: <XCircle className="w-3.5 h-3.5 text-accent-rose-fg-600" />,
       onClick: (item) => handleReleaseClick(item),
     },
   ];
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#fafafa]">
+    <div className="flex-1 flex flex-col min-w-0 bg-canvas">
       <PageHeader
         title="Phone Numbers"
         subtitle="Manage cross-carrier phone numbers inventory, carrier routing, and workspace assignments"
@@ -375,48 +375,48 @@ export default function AdminPhoneNumbers() {
       <div className="p-6 space-y-5">
         {/* Top Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider">Total Active Fleet</span>
-              <Phone className="w-4 h-4 text-blue-600" />
+              <Phone className="w-4 h-4 text-primary-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-gray-900 tabular-nums">
+            <div className="text-2xl font-bold font-display text-fg-alt tabular-nums">
               {metrics.total}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">Cross-carrier DID stock</div>
+            <div className="text-[11px] text-fg-muted-alt mt-1">Cross-carrier DID stock</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider">Assigned & In Use</span>
-              <Radio className="w-4 h-4 text-emerald-600" />
+              <Radio className="w-4 h-4 text-success-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-emerald-700 tabular-nums">
+            <div className="text-2xl font-bold font-display text-success-fg-700 tabular-nums">
               {metrics.inUse}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">Routing live inbound calls</div>
+            <div className="text-[11px] text-fg-muted-alt mt-1">Routing live inbound calls</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider">Unassigned Stock</span>
-              <Clock className="w-4 h-4 text-slate-500" />
+              <Clock className="w-4 h-4 text-fg-muted" />
             </div>
-            <div className="text-2xl font-bold font-display text-gray-800 tabular-nums">
+            <div className="text-2xl font-bold font-display text-fg-soft-alt2 tabular-nums">
               {metrics.unassigned}
             </div>
-            <div className="text-[11px] text-gray-500 mt-1">Available for workspace allocation</div>
+            <div className="text-[11px] text-fg-muted-alt mt-1">Available for workspace allocation</div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 shadow-xs">
-            <div className="flex items-center justify-between text-gray-500 mb-2">
+          <div className="bg-surface rounded-2xl border border-line-alt/90 p-4 shadow-xs">
+            <div className="flex items-center justify-between text-fg-muted-alt mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider">Calls Handled (30d)</span>
-              <PhoneCall className="w-4 h-4 text-indigo-600" />
+              <PhoneCall className="w-4 h-4 text-accent-indigo-fg-600" />
             </div>
-            <div className="text-2xl font-bold font-display text-gray-900 tabular-nums">
+            <div className="text-2xl font-bold font-display text-fg-alt tabular-nums">
               {metrics.totalCalls30d.toLocaleString()}
             </div>
-            <div className="text-[11px] text-emerald-600 font-semibold mt-1">
+            <div className="text-[11px] text-success-fg-600 font-semibold mt-1">
               +18.4% monthly volume
             </div>
           </div>
@@ -438,21 +438,21 @@ export default function AdminPhoneNumbers() {
                 <select
                   value={activeTab}
                   onChange={(e) => setActiveTab(e.target.value as any)}
-                  className="h-[34px] px-3 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
+                  className="h-[34px] px-3 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-bold text-fg focus:outline-none cursor-pointer appearance-none shadow-2xs transition-colors"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                 >
                   <option value="all">All Numbers ({phoneNumbers.filter((p) => p.status !== "Released").length})</option>
                   <option value="in_use">In Use ({metrics.inUse})</option>
                   <option value="unassigned">Unassigned ({metrics.unassigned})</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-muted absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               <div className="relative">
                 <select
                   value={providerFilter}
                   onChange={(e) => setProviderFilter(e.target.value)}
-                  className="h-[34px] px-2.5 pr-7 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
+                  className="h-[34px] px-2.5 pr-7 bg-surface hover:bg-surface-subtle border border-line rounded-lg text-xs font-medium text-fg-secondary focus:outline-none cursor-pointer appearance-none shadow-2xs max-w-[130px] transition-colors"
                 >
                   <option value="all">All Providers</option>
                   <option value="Twilio">Twilio</option>
@@ -460,7 +460,7 @@ export default function AdminPhoneNumbers() {
                   <option value="Plivo">Plivo</option>
                   <option value="Telnyx">Telnyx</option>
                 </select>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-3.5 h-3.5 text-fg-subtle absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
           }
@@ -484,69 +484,69 @@ export default function AdminPhoneNumbers() {
         title={selectedNumberForDetail?.number || "Phone Number"}
         subtitle={`Carrier: ${selectedNumberForDetail?.provider} · ${selectedNumberForDetail?.country}`}
         width="max-w-xl"
-        icon={<Phone className="w-5 h-5 text-blue-600" />}
+        icon={<Phone className="w-5 h-5 text-primary-fg-600" />}
       >
         {selectedNumberForDetail && (
           <div className="p-6 space-y-6">
             {/* Status & Webhook Health */}
-            <div className="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-3">
+            <div className="bg-surface-subtle rounded-2xl border border-line/90 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">Status</span>
-                  <div className="text-sm font-semibold text-slate-900 mt-0.5">
+                  <span className="text-[11px] font-bold text-fg-muted uppercase">Status</span>
+                  <div className="text-sm font-semibold text-fg mt-0.5">
                     {selectedNumberForDetail.status}
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">Webhook Health</span>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-xs font-semibold text-emerald-700">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[11px] font-bold text-fg-muted uppercase">Webhook Health</span>
+                  <div className="flex items-center gap-1.5 mt-0.5 text-xs font-semibold text-success-fg-700">
+                    <span className="w-2 h-2 rounded-full bg-success-500 animate-pulse" />
                     {selectedNumberForDetail.webhookStatus}
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-slate-200/60 pt-2 text-xs font-mono text-slate-600 break-all">
-                <span className="text-slate-400 select-none">Webhook URL: </span>
+              <div className="border-t border-line/60 pt-2 text-xs font-mono text-fg-tertiary break-all">
+                <span className="text-fg-subtle select-none">Webhook URL: </span>
                 {selectedNumberForDetail.webhookUrl || "Not configured"}
               </div>
             </div>
 
             {/* Current Assignment */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+            <div className="bg-surface rounded-2xl border border-line/90 p-4 space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg">
                 Workspace Allocation
               </h4>
               {selectedNumberForDetail.assignedOrgName ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Workspace</span>
+                    <span className="text-xs text-fg-muted">Workspace</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-fg">
                         {selectedNumberForDetail.assignedOrgName}
                       </span>
                       {selectedNumberForDetail.assignedOrgCode && (
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
+                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary-50 text-primary-fg-700 border border-primary-200/60">
                           {selectedNumberForDetail.assignedOrgCode}
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Assigned Recipient</span>
-                    <span className="text-xs font-medium text-slate-800">
+                    <span className="text-xs text-fg-muted">Assigned Recipient</span>
+                    <span className="text-xs font-medium text-fg-soft">
                       {selectedNumberForDetail.assignedTo || "General Line"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Monthly DID Cost</span>
-                    <span className="text-xs font-mono font-semibold text-slate-800">
+                    <span className="text-xs text-fg-muted">Monthly DID Cost</span>
+                    <span className="text-xs font-mono font-semibold text-fg-soft">
                       ${selectedNumberForDetail.monthlyCost.toFixed(2)} / month
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="text-xs text-slate-500 italic py-2">
+                <div className="text-xs text-fg-muted italic py-2">
                   This number is currently unassigned and resting in fleet pool stock.
                 </div>
               )}
@@ -554,29 +554,29 @@ export default function AdminPhoneNumbers() {
 
             {/* Assignment & Activity History */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                <History className="w-3.5 h-3.5 text-slate-500" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-fg flex items-center gap-2">
+                <History className="w-3.5 h-3.5 text-fg-muted" />
                 Audit & Routing Timeline
               </h4>
               <div className="space-y-2.5">
                 {selectedNumberForDetail.history.map((hist, i) => (
                   <div
                     key={i}
-                    className="p-3 bg-white rounded-xl border border-slate-200/80 text-xs flex flex-col gap-1"
+                    className="p-3 bg-surface rounded-xl border border-line/80 text-xs flex flex-col gap-1"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-900">{hist.action}</span>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="font-semibold text-fg">{hist.action}</span>
+                      <span className="text-[11px] text-fg-subtle">
                         {new Date(hist.date).toLocaleDateString()}
                       </span>
                     </div>
                     {hist.orgName && (
-                      <div className="text-slate-600">
-                        Assigned to: <strong className="text-slate-900">{hist.orgName}</strong>{" "}
+                      <div className="text-fg-tertiary">
+                        Assigned to: <strong className="text-fg">{hist.orgName}</strong>{" "}
                         ({hist.orgCode})
                       </div>
                     )}
-                    {hist.note && <div className="text-[11px] text-slate-500 italic">{hist.note}</div>}
+                    {hist.note && <div className="text-[11px] text-fg-muted italic">{hist.note}</div>}
                   </div>
                 ))}
               </div>
@@ -594,18 +594,18 @@ export default function AdminPhoneNumbers() {
           maxWidth="md"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-fg-muted">
               Select which clinical workspace this number should route calls and inbound messages to.
             </p>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Target Organization
               </label>
               <select
                 value={assignOrgId}
                 onChange={(e) => setAssignOrgId(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500"
               >
                 {organizations.map((org) => (
                   <option key={org.id} value={org.id}>
@@ -616,7 +616,7 @@ export default function AdminPhoneNumbers() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Assigned Recipient / Department
               </label>
               <input
@@ -624,22 +624,22 @@ export default function AdminPhoneNumbers() {
                 value={assignedToInput}
                 onChange={(e) => setAssignedToInput(e.target.value)}
                 placeholder="e.g. Ophthalmology AI Receptionist"
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-line-subtle">
               <button
                 type="button"
                 onClick={() => setSelectedNumberForAssign(null)}
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmAssignment}
-                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#1E293B] hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis-soft-alt3 hover:bg-emphasis-soft rounded-xl transition-colors cursor-pointer shadow-xs"
               >
                 Confirm Assignment
               </button>
@@ -655,11 +655,11 @@ export default function AdminPhoneNumbers() {
         title="Add Phone Number"
         subtitle="Provision or register a new DID number into administrative stock"
         width="max-w-md"
-        icon={<Plus className="w-5 h-5 text-blue-600" />}
+        icon={<Plus className="w-5 h-5 text-primary-fg-600" />}
       >
         <form onSubmit={handleCreateNumber} className="p-6 space-y-4">
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
               Phone Number (E.164 Formatted)
             </label>
             <input
@@ -668,19 +668,19 @@ export default function AdminPhoneNumbers() {
               placeholder="+1 (555) 000-0000"
               value={newNumber}
               onChange={(e) => setNewNumber(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+              className="w-full px-3.5 py-2 text-xs font-mono border border-line rounded-xl focus:outline-none focus:border-primary-500"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Carrier Provider
               </label>
               <select
                 value={newProvider}
                 onChange={(e) => setNewProvider(e.target.value as TelephonyProviderName)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500"
               >
                 <option value="Twilio">Twilio</option>
                 <option value="Exotel">Exotel</option>
@@ -690,13 +690,13 @@ export default function AdminPhoneNumbers() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Country
               </label>
               <select
                 value={newCountry}
                 onChange={(e) => setNewCountry(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500"
               >
                 <option value="US">United States (US)</option>
                 <option value="IN">India (IN)</option>
@@ -708,13 +708,13 @@ export default function AdminPhoneNumbers() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Number Type
               </label>
               <select
                 value={newType}
                 onChange={(e) => setNewType(e.target.value as PhoneNumberType)}
-                className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-blue-500"
+                className="w-full px-3 py-2 text-xs border border-line rounded-xl bg-surface focus:outline-none focus:border-primary-500"
               >
                 <option value="Local">Local</option>
                 <option value="Toll-free">Toll-free</option>
@@ -723,7 +723,7 @@ export default function AdminPhoneNumbers() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-bold text-fg-secondary uppercase tracking-wider mb-1">
                 Monthly Cost ($)
               </label>
               <input
@@ -731,22 +731,22 @@ export default function AdminPhoneNumbers() {
                 step="0.01"
                 value={newCost}
                 onChange={(e) => setNewCost(e.target.value)}
-                className="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2 text-xs font-mono border border-line rounded-xl focus:outline-none focus:border-primary-500"
               />
             </div>
           </div>
 
-          <div className="pt-4 flex justify-end gap-2 border-t border-slate-100">
+          <div className="pt-4 flex justify-end gap-2 border-t border-line-subtle">
             <button
               type="button"
               onClick={() => setShowAddDrawer(false)}
-              className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              className="px-3 py-1.5 text-xs font-semibold text-fg-tertiary hover:bg-surface-muted rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 text-xs font-semibold text-white bg-[#1E293B] hover:bg-slate-800 rounded-xl transition-colors cursor-pointer shadow-xs"
+              className="px-4 py-1.5 text-xs font-semibold text-fg-on-emphasis bg-emphasis-soft-alt3 hover:bg-emphasis-soft rounded-xl transition-colors cursor-pointer shadow-xs"
             >
               Add to Inventory
             </button>

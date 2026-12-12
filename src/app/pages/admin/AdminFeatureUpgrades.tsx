@@ -562,7 +562,7 @@ export default function AdminFeatureUpgrades() {
       align: "left",
       width: "22%",
       render: (item) => (
-        <span className="font-semibold text-slate-900">{item.featureName}</span>
+        <span className="font-semibold text-fg">{item.featureName}</span>
       ),
     },
     {
@@ -577,7 +577,7 @@ export default function AdminFeatureUpgrades() {
             ? "integration"
             : "module");
         return (
-          <span className="text-slate-700 font-medium">
+          <span className="text-fg-secondary font-medium">
             {CATEGORY_DISPLAY_LABELS[resolved]}
           </span>
         );
@@ -589,7 +589,7 @@ export default function AdminFeatureUpgrades() {
       align: "left",
       width: "26%",
       render: (item) => (
-        <span className="text-xs font-mono text-slate-600 truncate block max-w-[280px]">
+        <span className="text-xs font-mono text-fg-tertiary truncate block max-w-[280px]">
           {item.routeKey || item.featureKey || item.moduleId}
         </span>
       ),
@@ -608,7 +608,7 @@ export default function AdminFeatureUpgrades() {
               e.stopPropagation();
               setLinkedPlansModalItem({ item, plans: linked });
             }}
-            className="text-xs font-semibold text-[#1456f0] hover:underline tabular-nums bg-transparent border-0 p-0 cursor-pointer"
+            className="text-xs font-semibold text-brand-fg hover:underline tabular-nums bg-transparent border-0 p-0 cursor-pointer"
           >
             {linked.length} {linked.length === 1 ? "plan" : "plans"}
           </button>
@@ -624,10 +624,10 @@ export default function AdminFeatureUpgrades() {
         const status = getFeatureDetailStatus(item);
         const cls =
           status === "published"
-            ? "bg-emerald-50 text-emerald-700"
+            ? "bg-success-50 text-success-fg-700"
             : status === "empty"
-              ? "bg-amber-50 text-amber-700"
-              : "bg-slate-100 text-slate-600";
+              ? "bg-warning-50 text-warning-fg-700"
+              : "bg-surface-muted text-fg-tertiary";
         const label =
           status === "published" ? "Published" : status === "empty" ? "Empty" : "Draft";
         return (
@@ -643,7 +643,7 @@ export default function AdminFeatureUpgrades() {
       align: "right",
       width: "13%",
       render: (item) => (
-        <span className="text-slate-500 font-mono tabular-nums">{item.updatedAt}</span>
+        <span className="text-fg-muted font-mono tabular-nums">{item.updatedAt}</span>
       ),
     },
   ];
@@ -670,7 +670,7 @@ export default function AdminFeatureUpgrades() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] pb-16">
+    <div className="min-h-screen bg-canvas pb-16">
       <div className="w-full px-6 pt-5 space-y-5">
         <PageHeader
           title="Feature Details"
@@ -683,7 +683,7 @@ export default function AdminFeatureUpgrades() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value as "all" | FeatureDetailCategory)}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Types</option>
@@ -696,7 +696,7 @@ export default function AdminFeatureUpgrades() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "all" | "published" | "draft" | "empty")}
-                className="h-[36px] px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 transition-colors"
+                className="h-[36px] px-3 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt transition-colors"
                 style={{ fontFamily: "Outfit, sans-serif" }}
               >
                 <option value="all">All Status</option>
@@ -741,7 +741,7 @@ export default function AdminFeatureUpgrades() {
         onClose={() => setIsDrawerOpen(false)}
         title={editingItem ? `Edit ${editingItem.featureName}` : "Add Feature Detail"}
         subtitle="Configure sections, headings, descriptions, and key points with resources"
-        icon={<Sparkles className="w-4 h-4 text-[#1456f0]" />}
+        icon={<Sparkles className="w-4 h-4 text-brand-fg" />}
         width="max-w-2xl"
         headerRight={
           <button
@@ -762,7 +762,7 @@ export default function AdminFeatureUpgrades() {
                 updatedAt: new Date().toISOString(),
               })
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-fg-secondary text-xs font-semibold cursor-pointer shadow-2xs"
           >
             <Eye className="w-3.5 h-3.5" />
             Preview
@@ -773,14 +773,14 @@ export default function AdminFeatureUpgrades() {
             <button
               type="button"
               onClick={() => setIsDrawerOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 rounded-full bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-5 py-2 rounded-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
             >
               {editingItem ? "Save Changes" : "Save Feature Content"}
             </button>
@@ -789,16 +789,16 @@ export default function AdminFeatureUpgrades() {
       >
         <div className="space-y-4">
           {/* ── Target Feature (Dropdown with Nested Tree) ── */}
-          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-2.5">
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Target Feature
               </span>
               {featureKey && (
                 <button
                   type="button"
                   onClick={() => setFeatureKey("")}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="text-[11px] font-semibold text-fg-muted hover:text-fg-soft px-2 py-0.5 rounded-lg hover:bg-surface-muted transition-colors cursor-pointer"
                 >
                   Clear
                 </button>
@@ -809,20 +809,20 @@ export default function AdminFeatureUpgrades() {
               <button
                 type="button"
                 onClick={() => setIsTargetDropdownOpen((prev) => !prev)}
-                className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 flex items-center justify-between gap-2 text-xs font-medium text-slate-800 transition-colors cursor-pointer"
+                className="w-full h-10 px-3 rounded-xl border border-line bg-surface hover:border-line-strong flex items-center justify-between gap-2 text-xs font-medium text-fg-soft transition-colors cursor-pointer"
               >
-                <span className={`truncate ${featureKey ? "text-slate-900 font-semibold" : "text-slate-400"}`}>
+                <span className={`truncate ${featureKey ? "text-fg font-semibold" : "text-fg-subtle"}`}>
                   {selectedTargetLabel}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
+                  className={`w-4 h-4 text-fg-subtle shrink-0 transition-transform duration-150 ${
                     isTargetDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
               {isTargetDropdownOpen && (
-                <div className="mt-1.5 border border-slate-200 rounded-xl bg-white shadow-sm overflow-hidden max-h-[260px] overflow-y-auto divide-y divide-slate-100">
+                <div className="mt-1.5 border border-line rounded-xl bg-surface shadow-sm overflow-hidden max-h-[260px] overflow-y-auto divide-y divide-line-subtle">
                   {(() => {
                     const renderTargetNodes = (nodes: ModuleTreeNode[]): React.ReactNode =>
                       nodes.map((node) => {
@@ -847,12 +847,12 @@ export default function AdminFeatureUpgrades() {
                               }}
                               className={`flex items-center justify-between pr-3 py-2 text-xs transition-colors ${
                                 isTakenByOther
-                                  ? "bg-slate-50/50 text-slate-400 cursor-not-allowed"
+                                  ? "bg-surface-subtle/50 text-fg-subtle cursor-not-allowed"
                                   : isSelected
-                                  ? "bg-blue-50/80 text-[#1456f0] font-semibold cursor-pointer"
+                                  ? "bg-primary-50/80 text-brand-fg font-semibold cursor-pointer"
                                   : node.level === 1
-                                  ? "bg-slate-50/60 hover:bg-slate-100/70 text-slate-900 font-semibold cursor-pointer"
-                                  : "bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+                                  ? "bg-surface-subtle/60 hover:bg-surface-muted/70 text-fg font-semibold cursor-pointer"
+                                  : "bg-surface hover:bg-surface-subtle text-fg-secondary cursor-pointer"
                               }`}
                               style={{ paddingLeft: `${paddingLeft}px` }}
                             >
@@ -867,7 +867,7 @@ export default function AdminFeatureUpgrades() {
                                         [node.key]: !prev[node.key],
                                       }));
                                     }}
-                                    className="w-5 h-5 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 shrink-0 cursor-pointer"
+                                    className="w-5 h-5 rounded-md flex items-center justify-center text-fg-subtle hover:text-fg-secondary hover:bg-surface-strong/60 shrink-0 cursor-pointer"
                                     aria-label={isExpanded ? "Collapse" : "Expand"}
                                   >
                                     <ChevronDown
@@ -880,19 +880,19 @@ export default function AdminFeatureUpgrades() {
                                   <span className="w-5 shrink-0" />
                                 )}
                                 {node.level > 1 && (
-                                  <span className="text-slate-300 select-none text-[11px]">└</span>
+                                  <span className="text-fg-faint select-none text-[11px]">└</span>
                                 )}
                                 <span className="truncate">{node.label}</span>
                               </div>
 
                               <div className="flex items-center gap-1.5 shrink-0">
                                 {isTakenByOther && (
-                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-surface-muted text-fg-muted">
                                     Assigned
                                   </span>
                                 )}
                                 {isSelected && (
-                                  <Check className="w-3.5 h-3.5 text-[#1456f0] shrink-0" />
+                                  <Check className="w-3.5 h-3.5 text-brand-fg shrink-0" />
                                 )}
                               </div>
                             </div>
@@ -909,16 +909,16 @@ export default function AdminFeatureUpgrades() {
           </div>
 
           {/* ── Drawer Header & Marketplace Tags Configuration ── */}
-          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
                 Drawer Header & Marketplace Tags
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-fg-soft">
                   Header Title
                 </label>
                 <input
@@ -926,12 +926,12 @@ export default function AdminFeatureUpgrades() {
                   value={headerTitle}
                   onChange={(e) => setHeaderTitle(e.target.value)}
                   placeholder="e.g., Cliniko"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
+                <label className="block text-xs font-semibold text-fg-soft">
                   Rating
                 </label>
                 <input
@@ -939,13 +939,13 @@ export default function AdminFeatureUpgrades() {
                   value={rating}
                   onChange={(e) => setRating(e.target.value)}
                   placeholder="e.g., 4.9"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-800">
+              <label className="block text-xs font-semibold text-fg-soft">
                 Header Description
               </label>
               <textarea
@@ -953,28 +953,28 @@ export default function AdminFeatureUpgrades() {
                 value={headerDescription}
                 onChange={(e) => setHeaderDescription(e.target.value)}
                 placeholder="Short description shown in the drawer header..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0] resize-none"
+                className="w-full px-3 py-2 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand resize-none"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
-                <span className="text-xs font-medium text-slate-700">Mark as Recommended</span>
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-line bg-surface-subtle/70 cursor-pointer">
+                <span className="text-xs font-medium text-fg-secondary">Mark as Recommended</span>
                 <input
                   type="checkbox"
                   checked={isRecommended}
                   onChange={(e) => setIsRecommended(e.target.checked)}
-                  className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+                  className="w-4 h-4 accent-brand cursor-pointer"
                 />
               </label>
 
-              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
-                <span className="text-xs font-medium text-slate-700">Show &quot;Included in your plan&quot;</span>
+              <label className="flex items-center justify-between px-3 py-2 rounded-xl border border-line bg-surface-subtle/70 cursor-pointer">
+                <span className="text-xs font-medium text-fg-secondary">Show &quot;Included in your plan&quot;</span>
                 <input
                   type="checkbox"
                   checked={includedInPlan}
                   onChange={(e) => setIncludedInPlan(e.target.checked)}
-                  className="w-4 h-4 accent-[#1456f0] cursor-pointer"
+                  className="w-4 h-4 accent-brand cursor-pointer"
                 />
               </label>
             </div>
@@ -982,14 +982,14 @@ export default function AdminFeatureUpgrades() {
 
           {/* ── Import Sections Bar (Above Section 1) ── */}
           <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-fg-muted">
               Sections ({sections.length})
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => downloadCsvFile("sample-sections-import.csv", SAMPLE_SECTIONS_CSV)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-600 cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-tertiary cursor-pointer transition-colors"
               >
                 <Download className="w-3 h-3" />
                 <span>Sample CSV</span>
@@ -997,7 +997,7 @@ export default function AdminFeatureUpgrades() {
               <button
                 type="button"
                 onClick={() => setIsSectionImportOpen((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-[#1456f0] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-brand-fg cursor-pointer transition-colors"
               >
                 <Upload className="w-3 h-3" />
                 <span>Import Sections</span>
@@ -1006,10 +1006,10 @@ export default function AdminFeatureUpgrades() {
           </div>
 
           {isSectionImportOpen && (
-            <div className="border border-blue-200 rounded-xl bg-blue-50/40 p-4 space-y-3">
+            <div className="border border-primary-200 rounded-xl bg-primary-50/40 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-[11px] font-semibold text-fg-secondary cursor-pointer">
                     <Upload className="w-3 h-3" />
                     <span>Upload .csv</span>
                     <input
@@ -1025,13 +1025,13 @@ export default function AdminFeatureUpgrades() {
                   <button
                     type="button"
                     onClick={() => setSectionImportCsvText(SAMPLE_SECTIONS_CSV)}
-                    className="text-[11px] font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-brand-fg hover:underline cursor-pointer"
                   >
                     Load sample CSV
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                <div className="flex items-center gap-3 text-[11px] text-fg-tertiary">
                   <label className="inline-flex items-center gap-1 cursor-pointer">
                     <input
                       type="radio"
@@ -1058,21 +1058,21 @@ export default function AdminFeatureUpgrades() {
                 value={sectionImportCsvText}
                 onChange={(e) => setSectionImportCsvText(e.target.value)}
                 placeholder="section_heading,section_description,point_title,point_description,resource_type,resource_value,resource_name"
-                className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-[11px] font-mono text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+                className="w-full rounded-xl border border-line bg-surface p-2.5 text-[11px] font-mono text-fg-soft outline-none focus:border-brand resize-y"
               />
 
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsSectionImportOpen(false)}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-600 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg border border-line bg-surface text-[11px] font-semibold text-fg-tertiary cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleRunSectionImport}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#1456f0] hover:bg-[#1046c8] text-white text-[11px] font-semibold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-[11px] font-semibold cursor-pointer"
                 >
                   Apply CSV Sections
                 </button>
@@ -1084,15 +1084,15 @@ export default function AdminFeatureUpgrades() {
           {sections.map((section, secIdx) => (
             <div
               key={section.id}
-              className="border border-slate-200 rounded-xl bg-white p-4 space-y-3.5"
+              className="border border-line rounded-xl bg-surface p-4 space-y-3.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">Section {secIdx + 1}</span>
+                <span className="text-xs font-bold text-fg">Section {secIdx + 1}</span>
                 {sections.length > 1 && (
                   <button
                     type="button"
                     onClick={() => handleRemoveSection(section.id)}
-                    className="p-1 text-slate-400 hover:text-red-600 cursor-pointer"
+                    className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer"
                     aria-label="Remove section"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -1101,34 +1101,34 @@ export default function AdminFeatureUpgrades() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
-                  Section Heading <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-fg-soft">
+                  Section Heading <span className="text-accent-rose-fg-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={section.heading}
                   onChange={(e) => handleUpdateSection(section.id, { heading: e.target.value })}
                   placeholder="e.g., What AI Scribe does for clinicians"
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0]"
+                  className="w-full h-10 px-3 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-800">
-                  Section Description <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-fg-soft">
+                  Section Description <span className="text-accent-rose-fg-500">*</span>
                 </label>
                 <textarea
                   rows={3}
                   value={section.description}
                   onChange={(e) => handleUpdateSection(section.id, { description: e.target.value })}
                   placeholder="Explain how this section helps your team..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+                  className="w-full px-3 py-2.5 rounded-xl border border-line bg-surface text-xs font-medium text-fg-soft outline-none focus:border-brand resize-y"
                 />
               </div>
 
               {/* Key Points with Hamburger Resource Menu */}
               <div className="space-y-2 pt-1">
-                <label className="block text-xs font-semibold text-slate-800">Key points</label>
+                <label className="block text-xs font-semibold text-fg-soft">Key points</label>
 
                 <div className="space-y-2">
                   {section.keyPoints.map((kp, kpIdx) => {
@@ -1141,7 +1141,7 @@ export default function AdminFeatureUpgrades() {
                     return (
                       <div
                         key={kp.id}
-                        className="rounded-xl border border-slate-200 bg-white overflow-hidden"
+                        className="rounded-xl border border-line bg-surface overflow-hidden"
                       >
                         <div className="flex items-center gap-2 px-3 py-2">
                           <input
@@ -1151,10 +1151,10 @@ export default function AdminFeatureUpgrades() {
                               handleUpdateKeyPoint(section.id, kp.id, { title: e.target.value })
                             }
                             placeholder={`Key point ${kpIdx + 1} title...`}
-                            className="flex-1 min-w-0 text-xs font-medium text-slate-800 bg-transparent outline-none"
+                            className="flex-1 min-w-0 text-xs font-medium text-fg-soft bg-transparent outline-none"
                           />
                           {(kp.description || kp.resourceType !== "none") && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-fg-tertiary shrink-0">
                               {kp.resourceType !== "none"
                                 ? kp.resourceType === "image"
                                   ? "Photo"
@@ -1168,8 +1168,8 @@ export default function AdminFeatureUpgrades() {
                             title="Description & Resources (Photo, Video, URL, HTML)"
                             className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
                               isMenuOpen
-                                ? "bg-blue-50 text-[#1456f0]"
-                                : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                                ? "bg-primary-50 text-brand-fg"
+                                : "text-fg-subtle hover:text-fg-secondary hover:bg-surface-muted"
                             }`}
                           >
                             <Menu className="w-3.5 h-3.5" />
@@ -1177,7 +1177,7 @@ export default function AdminFeatureUpgrades() {
                           <button
                             type="button"
                             onClick={() => handleDeleteKeyPoint(section.id, kp.id)}
-                            className="p-1 text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                            className="p-1 text-fg-subtle hover:text-danger-fg-600 cursor-pointer shrink-0"
                             aria-label="Remove key point"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -1185,7 +1185,7 @@ export default function AdminFeatureUpgrades() {
                         </div>
 
                         {isMenuOpen && (
-                          <div className="px-3 pb-3 pt-2.5 border-t border-slate-100 bg-slate-50/60 space-y-2.5">
+                          <div className="px-3 pb-3 pt-2.5 border-t border-line-subtle bg-surface-subtle/60 space-y-2.5">
                             <textarea
                               rows={2}
                               value={kp.description || ""}
@@ -1195,12 +1195,12 @@ export default function AdminFeatureUpgrades() {
                                 })
                               }
                               placeholder="Description (optional)..."
-                              className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#1456f0] resize-y"
+                              className="w-full px-2.5 py-2 rounded-xl border border-line bg-surface text-xs text-fg-secondary outline-none focus:border-brand resize-y"
                             />
 
                             {/* Resource Selector */}
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-fg-subtle mr-1">
                                 Resource:
                               </span>
                               {(["none", "image", "video", "url", "html", "file"] as const).map(
@@ -1218,8 +1218,8 @@ export default function AdminFeatureUpgrades() {
                                     }
                                     className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${
                                       kp.resourceType === rType
-                                        ? "bg-[#1E293B] text-white border-[#1E293B]"
-                                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                                        ? "bg-emphasis-soft-alt3 text-fg-on-emphasis border-emphasis-soft-alt3"
+                                        : "bg-surface text-fg-tertiary border-line hover:bg-surface-muted"
                                     }`}
                                   >
                                     {rType === "none"
@@ -1235,10 +1235,10 @@ export default function AdminFeatureUpgrades() {
                             </div>
 
                             {kp.resourceType !== "none" && (
-                              <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2">
+                              <div className="p-3 bg-surface rounded-xl border border-line space-y-2">
                                 {kp.resourceType === "html" ? (
                                   <div className="space-y-1.5">
-                                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                                    <label className="text-[10px] font-bold uppercase tracking-wider text-fg-muted flex items-center gap-1">
                                       <FileCode className="w-3.5 h-3.5" />
                                       <span>HTML Block</span>
                                     </label>
@@ -1251,13 +1251,13 @@ export default function AdminFeatureUpgrades() {
                                         })
                                       }
                                       placeholder="<div>Custom HTML block...</div>"
-                                      className="w-full text-xs font-mono p-2.5 bg-slate-900 text-emerald-400 border border-slate-700 rounded-xl outline-none"
+                                      className="w-full text-xs font-mono p-2.5 bg-emphasis text-success-fg-400 border border-emphasis-muted rounded-xl outline-none"
                                     />
                                   </div>
                                 ) : (
                                   <div className="space-y-2">
                                     {kp.resourceType !== "url" && (
-                                      <div className="flex items-center gap-1 p-0.5 bg-slate-100 border border-slate-200 rounded-lg w-fit text-xs font-semibold">
+                                      <div className="flex items-center gap-1 p-0.5 bg-surface-muted border border-line rounded-lg w-fit text-xs font-semibold">
                                         <button
                                           type="button"
                                           onClick={() =>
@@ -1267,8 +1267,8 @@ export default function AdminFeatureUpgrades() {
                                           }
                                           className={`px-2.5 py-1 rounded-md text-[11px] cursor-pointer ${
                                             kp.resourceSource === "url"
-                                              ? "bg-white text-slate-900 shadow-2xs"
-                                              : "text-slate-600"
+                                              ? "bg-surface text-fg shadow-2xs"
+                                              : "text-fg-tertiary"
                                           }`}
                                         >
                                           Online URL
@@ -1282,8 +1282,8 @@ export default function AdminFeatureUpgrades() {
                                           }
                                           className={`px-2.5 py-1 rounded-md text-[11px] cursor-pointer ${
                                             kp.resourceSource === "upload"
-                                              ? "bg-white text-slate-900 shadow-2xs"
-                                              : "text-slate-600"
+                                              ? "bg-surface text-fg shadow-2xs"
+                                              : "text-fg-tertiary"
                                           }`}
                                         >
                                           Upload File
@@ -1292,9 +1292,9 @@ export default function AdminFeatureUpgrades() {
                                     )}
 
                                     {kp.resourceSource === "upload" && kp.resourceType !== "url" ? (
-                                      <label className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs text-slate-600">
+                                      <label className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-dashed border-line-strong bg-surface-subtle hover:bg-surface-muted cursor-pointer text-xs text-fg-tertiary">
                                         <span className="flex items-center gap-2 truncate">
-                                          <Upload className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                                          <Upload className="w-3.5 h-3.5 text-fg-muted shrink-0" />
                                           <span className="truncate">
                                             {kp.resourceName || "Choose file from device..."}
                                           </span>
@@ -1317,7 +1317,7 @@ export default function AdminFeatureUpgrades() {
                                       </label>
                                     ) : (
                                       <div className="flex items-center gap-2">
-                                        <Link2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                        <Link2 className="w-3.5 h-3.5 text-fg-subtle shrink-0" />
                                         <input
                                           type="url"
                                           value={kp.resourceValue || ""}
@@ -1333,7 +1333,7 @@ export default function AdminFeatureUpgrades() {
                                                 ? "https://.../photo.png"
                                                 : "https://..."
                                           }
-                                          className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-[#1456f0]"
+                                          className="flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-fg-soft outline-none focus:border-brand"
                                         />
                                       </div>
                                     )}
@@ -1342,7 +1342,7 @@ export default function AdminFeatureUpgrades() {
                                       <img
                                         src={kp.resourceValue}
                                         alt={kp.title || "Preview"}
-                                        className="w-full max-h-40 object-contain rounded-lg border border-slate-200 bg-slate-50"
+                                        className="w-full max-h-40 object-contain rounded-lg border border-line bg-surface-subtle"
                                       />
                                     )}
                                     {kp.resourceType === "video" &&
@@ -1351,14 +1351,14 @@ export default function AdminFeatureUpgrades() {
                                         <iframe
                                           src={embedUrl}
                                           title={kp.title || "Video preview"}
-                                          className="w-full aspect-video rounded-lg border border-slate-200"
+                                          className="w-full aspect-video rounded-lg border border-line"
                                           allowFullScreen
                                         />
                                       ) : (
                                         <video
                                           src={kp.resourceValue}
                                           controls
-                                          className="w-full aspect-video rounded-lg border border-slate-200 bg-black"
+                                          className="w-full aspect-video rounded-lg border border-line bg-scrim"
                                         />
                                       ))}
                                   </div>
@@ -1376,7 +1376,7 @@ export default function AdminFeatureUpgrades() {
                   <button
                     type="button"
                     onClick={() => handleAddKeyPoint(section.id)}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+                    className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add key point
@@ -1391,7 +1391,7 @@ export default function AdminFeatureUpgrades() {
             <button
               type="button"
               onClick={handleAddSection}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline flex items-center gap-1 cursor-pointer transition-colors"
+              className="text-xs font-semibold text-fg-muted hover:text-fg-secondary hover:underline flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add section
@@ -1406,21 +1406,21 @@ export default function AdminFeatureUpgrades() {
         onClose={() => setIsImportOpen(false)}
         title="Import Feature Upgrades (CSV / JSON)"
         subtitle="Import multiple features, page toggles, sections, and key points with resources in one file."
-        icon={<Upload className="w-4 h-4 text-[#1456f0]" />}
+        icon={<Upload className="w-4 h-4 text-brand-fg" />}
         width="max-w-2xl"
         footer={
           <div className="flex items-center justify-between w-full">
             <button
               type="button"
               onClick={() => setIsImportOpen(false)}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-fg-tertiary hover:text-fg cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleRunImport}
-              className="px-5 py-2 rounded-full bg-[#1456f0] hover:bg-[#1046c8] text-white text-xs font-semibold shadow-xs cursor-pointer"
+              className="px-5 py-2 rounded-full bg-brand hover:bg-primary-800-alt text-fg-on-emphasis text-xs font-semibold shadow-xs cursor-pointer"
             >
               Import
             </button>
@@ -1428,10 +1428,10 @@ export default function AdminFeatureUpgrades() {
         }
       >
         <div className="space-y-4">
-          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface-subtle hover:bg-surface-muted text-xs font-semibold text-fg-secondary cursor-pointer">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload .csv / .json</span>
                   <input
@@ -1450,7 +1450,7 @@ export default function AdminFeatureUpgrades() {
                   onClick={() =>
                     downloadCsvFile("sample-feature-upgrades-import.csv", SAMPLE_FEATURE_UPGRADES_CSV)
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface hover:bg-surface-subtle text-xs font-semibold text-fg-secondary cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Sample CSV</span>
@@ -1461,14 +1461,14 @@ export default function AdminFeatureUpgrades() {
                 <button
                   type="button"
                   onClick={() => setImportText(SAMPLE_FEATURE_UPGRADES_CSV)}
-                  className="text-xs font-semibold text-[#1456f0] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-brand-fg hover:underline cursor-pointer"
                 >
                   Load sample CSV
                 </button>
                 <button
                   type="button"
                   onClick={() => setImportText(SAMPLE_IMPORT_JSON)}
-                  className="text-xs font-semibold text-slate-500 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-fg-muted hover:underline cursor-pointer"
                 >
                   Load sample JSON
                 </button>
@@ -1480,23 +1480,23 @@ export default function AdminFeatureUpgrades() {
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               placeholder="Paste CSV (module_id,feature_name,is_active,section_heading,section_description,point_title,point_description,resource_type,resource_value,resource_name) or JSON..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-800 outline-none focus:border-[#1456f0] resize-y"
+              className="w-full rounded-xl border border-line bg-surface-subtle p-3 text-xs font-mono text-fg-soft outline-none focus:border-brand resize-y"
             />
           </div>
 
           {/* Page Settings & Toggle Controls */}
-          <div className="border border-slate-200 rounded-xl bg-white p-4 space-y-3">
-            <h4 className="text-xs font-bold text-slate-900">Import Settings &amp; Page Toggles</h4>
+          <div className="border border-line rounded-xl bg-surface p-4 space-y-3">
+            <h4 className="text-xs font-bold text-fg">Import Settings &amp; Page Toggles</h4>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs">
-                <span className="font-semibold text-slate-700">Drawer Active Toggle:</span>
+                <span className="font-semibold text-fg-secondary">Drawer Active Toggle:</span>
                 <select
                   value={importActiveSetting}
                   onChange={(e) =>
                     setImportActiveSetting(e.target.value as "from_file" | "active" | "inactive")
                   }
-                  className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 outline-none"
+                  className="h-8 px-2.5 rounded-lg border border-line bg-surface text-xs font-medium text-fg-soft outline-none"
                 >
                   <option value="from_file">Use is_active from file</option>
                   <option value="active">Enable all imported (Active)</option>
@@ -1504,7 +1504,7 @@ export default function AdminFeatureUpgrades() {
                 </select>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-slate-600">
+              <div className="flex items-center gap-3 text-xs text-fg-tertiary">
                 <label className="inline-flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="radio"
@@ -1544,7 +1544,7 @@ export default function AdminFeatureUpgrades() {
             <button
               type="button"
               onClick={() => setLinkedPlansModalItem(null)}
-              className="h-9 px-4 rounded-xl bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+              className="h-9 px-4 rounded-xl bg-emphasis-soft-alt3 text-fg-on-emphasis text-xs font-semibold cursor-pointer"
             >
               Done
             </button>
@@ -1554,24 +1554,24 @@ export default function AdminFeatureUpgrades() {
         {linkedPlansModalItem && (
           <div className="space-y-2.5">
             {linkedPlansModalItem.plans.length === 0 ? (
-              <p className="text-xs text-slate-500 m-0">
+              <p className="text-xs text-fg-muted m-0">
                 No plans currently include this entry.
               </p>
             ) : (
               linkedPlansModalItem.plans.map((p) => (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70"
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-line bg-surface-subtle/70"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-slate-900">{p.name}</div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-xs font-semibold text-fg">{p.name}</div>
+                    <div className="text-[11px] text-fg-muted">
                       {p.industry} · {p.category} · {p.tier}
                     </div>
                   </div>
                   <span
                     className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                      p.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600"
+                      p.active ? "bg-success-50 text-success-fg-700" : "bg-surface-strong text-fg-tertiary"
                     }`}
                   >
                     {p.active ? "Active" : "Inactive"}

@@ -159,7 +159,7 @@ function renderScopeCell(item: {
   }
 
   return (
-    <span className="text-xs text-gray-600 font-medium">
+    <span className="text-xs text-fg-tertiary-alt font-medium">
       {indCount} {indCount === 1 ? "industry" : "industries"}, {locCount} {locCount === 1 ? "country" : "countries"}
     </span>
   );
@@ -172,7 +172,7 @@ function renderProcessesCell(
   const isAll = !item.processIds || item.processIds.length === 0 || item.processIds.includes("all");
   if (isAll) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg">
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-fg-tertiary-alt bg-surface-muted-alt px-2.5 py-1 rounded-lg">
         All Processes
       </span>
     );
@@ -185,10 +185,10 @@ function renderProcessesCell(
   if (selectedNames.length === 1) {
     return (
       <span
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-1 rounded-lg max-w-[200px] truncate"
+        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-fg-700 bg-primary-50 border border-primary-200/80 px-2.5 py-1 rounded-lg max-w-[200px] truncate"
         title={selectedNames[0]}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+        <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
         <span className="truncate">{selectedNames[0]}</span>
       </span>
     );
@@ -196,10 +196,10 @@ function renderProcessesCell(
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-1 rounded-lg cursor-help shadow-2xs"
+      className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-fg-700 bg-primary-50 border border-primary-200/80 px-2.5 py-1 rounded-lg cursor-help shadow-2xs"
       title={selectedNames.join(", ")}
     >
-      <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+      <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0" />
       <span>{selectedNames.length} Processes</span>
     </span>
   );
@@ -425,7 +425,7 @@ export function AdminCustomFields() {
     MODULE_TABS.find((m) => m.value === activeModule)?.label ?? activeModule;
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-canvas">
       <div className="px-10 sm:px-12 py-7.5 sm:py-8 w-full space-y-7 animate-in fade-in duration-200">
         <PageHeader
           title="Custom Fields & Sections"
@@ -456,7 +456,7 @@ export function AdminCustomFields() {
         leftElement={
           <div className="flex items-center gap-1.5 flex-nowrap shrink-0">
             {/* 1. Fields | Sections | Layouts at the left side corner */}
-            <div className="inline-flex items-center p-0.5 bg-gray-100/80 border border-gray-200/80 rounded-xl gap-0.5 shrink-0">
+            <div className="inline-flex items-center p-0.5 bg-surface-muted-alt/80 border border-line-alt/80 rounded-xl gap-0.5 shrink-0">
               {[
                 { id: "fields", label: "Fields" },
                 { id: "sections", label: "Sections" },
@@ -481,8 +481,8 @@ export function AdminCustomFields() {
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       isActive
-                        ? "bg-white text-gray-900 shadow-2xs font-bold"
-                        : "text-gray-500 hover:text-gray-900 hover:bg-white/50"
+                        ? "bg-surface text-fg-alt shadow-2xs font-bold"
+                        : "text-fg-muted-alt hover:text-fg-alt hover:bg-surface/50"
                     }`}
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
@@ -495,7 +495,7 @@ export function AdminCustomFields() {
             {/* 2. When activeTab === "layouts": show Layout Type in the topbar */}
             {activeTab === "layouts" ? (
               <div className="flex items-center gap-1 shrink-0">
-                <span className="text-xs font-bold text-gray-500 whitespace-nowrap ml-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <span className="text-xs font-bold text-fg-muted-alt whitespace-nowrap ml-0.5" style={{ fontFamily: "Outfit, sans-serif" }}>
                   Layout:
                 </span>
                 <div className="relative">
@@ -511,7 +511,7 @@ export function AdminCustomFields() {
                         return nextParams;
                       });
                     }}
-                    className="appearance-none h-[34px] pl-2.5 pr-6 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 hover:border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs max-w-[95px] truncate"
+                    className="appearance-none h-[34px] pl-2.5 pr-6 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-soft-alt2 hover:border-line-strong-alt focus:outline-none focus:ring-1 focus:ring-primary-500 cursor-pointer shadow-2xs max-w-[95px] truncate"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                     title="Layout Type"
                   >
@@ -524,17 +524,17 @@ export function AdminCustomFields() {
                     <option value="service">Services</option>
                     <option value="process">Processes</option>
                   </select>
-                  <ChevronDown className="w-3 h-3 text-gray-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3 h-3 text-fg-subtle-alt absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             ) : (
               /* When in Fields or Sections: Module & Category selectors */
               <>
-                <div className="relative border border-gray-200 rounded-lg bg-gray-50 px-2 py-1 flex items-center shrink-0">
+                <div className="relative border border-line-alt rounded-lg bg-surface-subtle px-2 py-1 flex items-center shrink-0">
                   <select
                     value={activeModule}
                     onChange={(e) => setActiveModule(e.target.value as any)}
-                    className="bg-transparent text-xs font-bold text-gray-800 pr-3.5 outline-none cursor-pointer appearance-none max-w-[105px] truncate"
+                    className="bg-transparent text-xs font-bold text-fg-soft-alt2 pr-3.5 outline-none cursor-pointer appearance-none max-w-[105px] truncate"
                     style={{ fontFamily: "Outfit, sans-serif" }}
                   >
                     {MODULE_TABS.map((m) => (
@@ -543,11 +543,11 @@ export function AdminCustomFields() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-3 h-3 text-gray-400 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3 h-3 text-fg-subtle-alt absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
 
                 {activeModule === "client" && (
-                  <div className="relative border border-blue-200 rounded-lg bg-blue-50/50 px-2 py-1 flex items-center shrink-0">
+                  <div className="relative border border-primary-200 rounded-lg bg-primary-50/50 px-2 py-1 flex items-center shrink-0">
                     <select
                       value={contactCategoryFilter}
                       onChange={(e) => {
@@ -557,7 +557,7 @@ export function AdminCustomFields() {
                           setContactCategoryFilter(e.target.value);
                         }
                       }}
-                      className="bg-transparent text-xs font-semibold text-blue-700 pr-3.5 outline-none cursor-pointer appearance-none max-w-[90px] truncate"
+                      className="bg-transparent text-xs font-semibold text-primary-fg-700 pr-3.5 outline-none cursor-pointer appearance-none max-w-[90px] truncate"
                       style={{ fontFamily: "Outfit, sans-serif" }}
                     >
                       {contactCategories.map((cat) => (
@@ -567,7 +567,7 @@ export function AdminCustomFields() {
                       ))}
                       <option value="__add_category__">+ Add Category</option>
                     </select>
-                    <ChevronDown className="w-3 h-3 text-blue-500 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <ChevronDown className="w-3 h-3 text-primary-fg-500 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                 )}
               </>
@@ -575,7 +575,7 @@ export function AdminCustomFields() {
 
             {/* 3. When activeTab === "layouts" and layoutEntity === "sidebar": Admin Scope filters */}
             {activeTab === "layouts" && layoutEntity === "sidebar" && (
-              <div className="flex items-center gap-1 flex-nowrap shrink-0 pl-1.5 border-l border-gray-200">
+              <div className="flex items-center gap-1 flex-nowrap shrink-0 pl-1.5 border-l border-line-alt">
                 {/* Category Filter */}
                 <select
                   value={sidebarCategoryFilter}
@@ -583,7 +583,7 @@ export function AdminCustomFields() {
                     setSidebarCategoryFilter(e.target.value);
                     setSidebarIndustryFilter("All");
                   }}
-                  className="h-[34px] px-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 max-w-[100px] truncate"
+                  className="h-[34px] px-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt max-w-[100px] truncate"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Category: ${sidebarCategoryFilter}`}
                 >
@@ -599,7 +599,7 @@ export function AdminCustomFields() {
                 <select
                   value={sidebarIndustryFilter}
                   onChange={(e) => setSidebarIndustryFilter(e.target.value)}
-                  className="h-[34px] px-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 max-w-[98px] truncate"
+                  className="h-[34px] px-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt max-w-[98px] truncate"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Industry: ${sidebarIndustryFilter}`}
                 >
@@ -615,7 +615,7 @@ export function AdminCustomFields() {
                 <select
                   value={sidebarLocationFilter}
                   onChange={(e) => setSidebarLocationFilter(e.target.value)}
-                  className="h-[34px] px-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 max-w-[95px] truncate"
+                  className="h-[34px] px-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt max-w-[95px] truncate"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Location: ${sidebarLocationFilter}`}
                 >
@@ -631,7 +631,7 @@ export function AdminCustomFields() {
                 <select
                   value={sidebarOrgFilter}
                   onChange={(e) => setSidebarOrgFilter(e.target.value)}
-                  className="h-[34px] px-2 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-700 outline-none cursor-pointer shadow-2xs hover:border-gray-300 max-w-[115px] truncate"
+                  className="h-[34px] px-2 bg-surface border border-line-alt rounded-xl text-xs font-semibold text-fg-secondary-alt outline-none cursor-pointer shadow-2xs hover:border-line-strong-alt max-w-[115px] truncate"
                   style={{ fontFamily: "Outfit, sans-serif" }}
                   title={`Target Organization: ${sidebarOrgFilter}`}
                 >
@@ -717,7 +717,7 @@ export function AdminCustomFields() {
             <button
               type="button"
               onClick={handleOpenCreateField}
-              className="h-[34px] px-3.5 bg-[#1E293B] hover:bg-black text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
+              className="h-[34px] px-3.5 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Plus className="w-3.5 h-3.5" />
@@ -730,7 +730,7 @@ export function AdminCustomFields() {
                 setEditingSection(null);
                 setSectionDrawerOpen(true);
               }}
-              className="h-[34px] px-3.5 bg-[#1E293B] hover:bg-black text-white rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
+              className="h-[34px] px-3.5 bg-emphasis-soft-alt3 hover:bg-scrim text-fg-on-emphasis rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0"
               style={{ fontFamily: "Outfit, sans-serif" }}
             >
               <Plus className="w-3.5 h-3.5" />
@@ -740,7 +740,7 @@ export function AdminCustomFields() {
             <button
               type="button"
               onClick={() => sidebarConfigRef.current?.openCreateDrawer()}
-              className="w-[34px] h-[34px] bg-[#111827] hover:bg-black text-white rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
+              className="w-[34px] h-[34px] bg-emphasis-alt hover:bg-scrim text-fg-on-emphasis rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
               title="Add Sidebar Template"
               aria-label="Add Sidebar Template"
             >
@@ -750,7 +750,7 @@ export function AdminCustomFields() {
             <button
               type="button"
               onClick={() => toast.info("New layout section added")}
-              className="w-[34px] h-[34px] bg-[#111827] hover:bg-black text-white rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
+              className="w-[34px] h-[34px] bg-emphasis-alt hover:bg-scrim text-fg-on-emphasis rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
               title="Add Layout"
               aria-label="Add Layout"
             >
@@ -767,13 +767,13 @@ export function AdminCustomFields() {
               key: "label",
               header: "Label",
               align: "left",
-              render: (field) => <span className="text-sm font-medium text-[#111827]">{field.label}</span>,
+              render: (field) => <span className="text-sm font-medium text-fg-alt">{field.label}</span>,
             },
             {
               key: "key",
               header: "Key",
               align: "left",
-              render: (field) => <span className="text-xs font-mono text-gray-600">{field.key}</span>,
+              render: (field) => <span className="text-xs font-mono text-fg-tertiary-alt">{field.key}</span>,
             },
             {
               key: "type",
@@ -819,40 +819,40 @@ export function AdminCustomFields() {
                       ? "List (Multi-Select)"
                       : "List (Select)"
                     : FIELD_TYPE_REVERSE_MAP[field.inputType] || field.inputType.toUpperCase();
-                let typeBadgeStyle = "bg-blue-50 text-blue-700";
+                let typeBadgeStyle = "bg-primary-50 text-primary-fg-700";
                 let TypeIcon = Type;
                 if (isCompositeField) {
-                  typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                  typeBadgeStyle = "bg-accent-indigo-50 text-accent-indigo-fg-700";
                   TypeIcon = field.compositeDisplayMode === "table" || field.inputType === "table" ? TableIcon : Layers;
                 }
                 else if (isAdvanceList) {
-                  typeBadgeStyle = "bg-purple-50 text-purple-700";
+                  typeBadgeStyle = "bg-accent-purple-50 text-accent-purple-fg-700";
                   TypeIcon = Layers;
                 }
-                else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = PenTool; }
+                else if (field.inputType === "signature" || field.inputType === "drawing") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = PenTool; }
                 else if (field.inputType === "select" || field.inputType === "list" || field.inputType === "list_select") {
-                  typeBadgeStyle = field.selectionMode === "multiple" ? "bg-teal-50 text-teal-700" : "bg-emerald-50 text-emerald-700";
+                  typeBadgeStyle = field.selectionMode === "multiple" ? "bg-accent-teal-50 text-accent-teal-fg-700" : "bg-success-50 text-success-fg-700";
                   TypeIcon = ClipboardList;
                 }
                 else if (field.inputType === "new_list") {
-                  typeBadgeStyle = "bg-indigo-50 text-indigo-700";
+                  typeBadgeStyle = "bg-accent-indigo-50 text-accent-indigo-fg-700";
                   TypeIcon = Layers;
                 }
-                else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-teal-50 text-teal-700"; TypeIcon = Tag; }
+                else if (field.inputType === "multiselect") { typeBadgeStyle = "bg-accent-teal-50 text-accent-teal-fg-700"; TypeIcon = Tag; }
                 else if (field.inputType === "list_open") {
-                  typeBadgeStyle = "bg-emerald-50 text-emerald-700";
+                  typeBadgeStyle = "bg-success-50 text-success-fg-700";
                   TypeIcon = Tag;
                 }
-                else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = LinkIcon; }
-                else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Calendar; }
-                else if (field.inputType === "number") { typeBadgeStyle = "bg-purple-50 text-purple-700"; TypeIcon = Hash; }
-                else if (field.inputType === "money") { typeBadgeStyle = "bg-green-50 text-green-700"; TypeIcon = DollarSign; }
-                else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-orange-50 text-orange-700"; TypeIcon = AlignLeft; }
-                else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-sky-50 text-sky-700"; TypeIcon = LinkIcon; }
-                else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-rose-50 text-rose-700"; TypeIcon = CheckCircle2; }
-                else if (field.inputType === "file") { typeBadgeStyle = "bg-violet-50 text-violet-700"; TypeIcon = FileText; }
-                else if (field.inputType === "rating") { typeBadgeStyle = "bg-amber-50 text-amber-700"; TypeIcon = Star; }
-                else if (field.inputType === "user") { typeBadgeStyle = "bg-blue-50 text-blue-700"; TypeIcon = User; }
+                else if (field.inputType === "crm_bind") { typeBadgeStyle = "bg-primary-50 text-primary-fg-700"; TypeIcon = LinkIcon; }
+                else if (field.inputType === "date" || field.inputType === "date_time") { typeBadgeStyle = "bg-warning-50 text-warning-fg-700"; TypeIcon = Calendar; }
+                else if (field.inputType === "number") { typeBadgeStyle = "bg-accent-purple-50 text-accent-purple-fg-700"; TypeIcon = Hash; }
+                else if (field.inputType === "money") { typeBadgeStyle = "bg-accent-green-50 text-accent-green-fg-700"; TypeIcon = DollarSign; }
+                else if (field.inputType === "textarea" || field.inputType === "richtext") { typeBadgeStyle = "bg-accent-orange-50 text-accent-orange-fg-700"; TypeIcon = AlignLeft; }
+                else if (field.inputType === "link" || field.inputType === "whatsapp_link") { typeBadgeStyle = "bg-info-50 text-info-fg-700"; TypeIcon = LinkIcon; }
+                else if (field.inputType === "yes_no") { typeBadgeStyle = "bg-accent-rose-50 text-accent-rose-fg-700"; TypeIcon = CheckCircle2; }
+                else if (field.inputType === "file") { typeBadgeStyle = "bg-accent-violet-50 text-accent-violet-fg-700"; TypeIcon = FileText; }
+                else if (field.inputType === "rating") { typeBadgeStyle = "bg-warning-50 text-warning-fg-700"; TypeIcon = Star; }
+                else if (field.inputType === "user") { typeBadgeStyle = "bg-primary-50 text-primary-fg-700"; TypeIcon = User; }
 
                 return (
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${typeBadgeStyle}`}>
@@ -878,9 +878,9 @@ export function AdminCustomFields() {
               align: "left",
               render: (field) =>
                 field.required ? (
-                  <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/50">Required</span>
+                  <span className="text-xs font-semibold text-warning-fg-700 bg-warning-50 px-2.5 py-1 rounded-lg border border-warning-200/50">Required</span>
                 ) : (
-                  <span className="text-xs text-gray-400">Optional</span>
+                  <span className="text-xs text-fg-subtle-alt">Optional</span>
                 ),
             },
             {
@@ -898,14 +898,14 @@ export function AdminCustomFields() {
             return [
               {
                 label: scribeSeed ? "View Details (Protected)" : "Edit Field",
-                icon: scribeSeed ? <Lock className="w-3.5 h-3.5 text-amber-500" /> : <Edit2 className="w-3.5 h-3.5 text-gray-700" />,
+                icon: scribeSeed ? <Lock className="w-3.5 h-3.5 text-warning-fg-500" /> : <Edit2 className="w-3.5 h-3.5 text-fg-secondary-alt" />,
                 onClick: () => handleOpenEditField(field),
               },
               ...(!systemField && !scribeSeed
                 ? [
                     {
                       label: "Delete Field",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
                       isDanger: true,
                       onClick: () => setDeleteTarget({ type: "field", id: field.id, name: field.label }),
                     },
@@ -934,7 +934,7 @@ export function AdminCustomFields() {
               key: "title",
               header: "Section",
               align: "left",
-              render: (sec) => <span className="text-sm font-medium text-[#111827]">{sec.title}</span>,
+              render: (sec) => <span className="text-sm font-medium text-fg-alt">{sec.title}</span>,
             },
             {
               key: "description",
@@ -942,10 +942,10 @@ export function AdminCustomFields() {
               align: "left",
               render: (sec) => (
                 <span
-                  className="text-xs text-gray-500 max-w-[240px] truncate inline-block"
+                  className="text-xs text-fg-muted-alt max-w-[240px] truncate inline-block"
                   title={sec.description || ""}
                 >
-                  {sec.description || <span className="text-gray-300 italic">—</span>}
+                  {sec.description || <span className="text-fg-faint-alt italic">—</span>}
                 </span>
               ),
             },
@@ -972,7 +972,7 @@ export function AdminCustomFields() {
               render: (sec) => {
                 const assignedFieldCount = (sec.fieldKeys || []).length;
                 return (
-                  <span className="text-xs text-gray-500 font-medium">
+                  <span className="text-xs text-fg-muted-alt font-medium">
                     {assignedFieldCount} {assignedFieldCount === 1 ? "field" : "fields"}
                   </span>
                 );
@@ -986,7 +986,7 @@ export function AdminCustomFields() {
             return [
               {
                 label: "Edit Section",
-                icon: <Edit2 className="w-3.5 h-3.5 text-gray-700" />,
+                icon: <Edit2 className="w-3.5 h-3.5 text-fg-secondary-alt" />,
                 onClick: () => {
                   setEditingSection(sec);
                   setSectionDrawerOpen(true);
@@ -996,7 +996,7 @@ export function AdminCustomFields() {
                 ? [
                     {
                       label: "Delete Section",
-                      icon: <Trash2 className="w-3.5 h-3.5 text-red-600" />,
+                      icon: <Trash2 className="w-3.5 h-3.5 text-danger-fg-600" />,
                       isDanger: true,
                       onClick: () => setDeleteTarget({ type: "section", id: sec.id, name: sec.title }),
                     },
@@ -1041,24 +1041,24 @@ export function AdminCustomFields() {
               </div>
             ) : (
               /* ── CLIENT & OTHER ENTITIES: Layout Builder & Preview (Matching Screenshot) ── */
-              <div className="bg-white border border-gray-200/80 rounded-2xl shadow-2xs overflow-hidden">
+              <div className="bg-surface border border-line-alt/80 rounded-2xl shadow-2xs overflow-hidden">
                 {/* Top Profile Banner */}
                 <div className="p-6 pb-4 flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
+                  <div className="w-12 h-12 rounded-full bg-primary-600 text-fg-on-emphasis font-bold flex items-center justify-center text-sm shadow-xs shrink-0" style={{ fontFamily: "Outfit, sans-serif" }}>
                     KP
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                    <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                       Kanak B Pandey
                     </h3>
-                    <p className="text-xs text-gray-500 font-medium mt-0.5">
+                    <p className="text-xs text-fg-muted-alt font-medium mt-0.5">
                       +1 1234567890
                     </p>
                   </div>
                 </div>
 
                 {/* Navigation Tabs */}
-                <div className="flex items-center gap-7 px-6 border-b border-gray-100 text-xs font-semibold overflow-x-auto scrollbar-none" style={{ fontFamily: "Outfit, sans-serif" }}>
+                <div className="flex items-center gap-7 px-6 border-b border-line-subtle-alt text-xs font-semibold overflow-x-auto scrollbar-none" style={{ fontFamily: "Outfit, sans-serif" }}>
                   {[
                     { id: "overview", label: "Overview" },
                     { id: "processes", label: "Processes" },
@@ -1075,8 +1075,8 @@ export function AdminCustomFields() {
                         onClick={() => setActivePreviewTab(tab.id)}
                         className={`pb-3 transition-colors cursor-pointer border-b-2 whitespace-nowrap ${
                           isActive
-                            ? "border-blue-600 text-blue-600 font-bold"
-                            : "border-transparent text-gray-500 hover:text-gray-900"
+                            ? "border-primary-600 text-primary-fg-600 font-bold"
+                            : "border-transparent text-fg-muted-alt hover:text-fg-alt"
                         }`}
                       >
                         {tab.label}
@@ -1091,84 +1091,84 @@ export function AdminCustomFields() {
                   <div className="lg:col-span-6 space-y-4">
                     {/* NAME */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <User className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <User className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Name</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="Kanak B Pandey"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
 
                     {/* EMAIL */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Mail className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Mail className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Email</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="kanak@mantracare.org"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
 
                     {/* PHONE */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Phone className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Phone className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Phone</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="+11234567890"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
 
                     {/* TIMEZONE */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Globe className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Globe className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Timezone</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="Asia/Kolkata"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
 
                     {/* SOURCE */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Layers className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Layers className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Source</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="Admin Layout Builder"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
 
                     {/* INQUIRY TYPE */}
                     <div className="space-y-1.5">
-                      <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
-                        <Tag className="w-3.5 h-3.5 text-gray-400" />
+                      <label className="text-[11px] font-bold text-fg-muted-alt uppercase tracking-wider flex items-center gap-1.5" style={{ fontFamily: "Outfit, sans-serif" }}>
+                        <Tag className="w-3.5 h-3.5 text-fg-subtle-alt" />
                         <span>Inquiry Type</span>
                       </label>
                       <input
                         type="text"
                         defaultValue="Client Consultation"
-                        className="w-full px-3.5 py-2.5 border border-gray-200/90 rounded-xl text-xs font-medium text-gray-800 bg-white shadow-2xs outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20"
+                        className="w-full px-3.5 py-2.5 border border-line-alt/90 rounded-xl text-xs font-medium text-fg-soft-alt2 bg-surface shadow-2xs outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
                     </div>
@@ -1177,17 +1177,17 @@ export function AdminCustomFields() {
                   {/* Right Column: Activity & Timeline */}
                   <div className="lg:col-span-6 space-y-6">
                     {/* Note Input Box */}
-                    <div className="border border-gray-200 rounded-xl p-3.5 bg-white shadow-2xs space-y-3">
+                    <div className="border border-line-alt rounded-xl p-3.5 bg-surface shadow-2xs space-y-3">
                       <textarea
                         rows={3}
                         value={previewNote}
                         onChange={(e) => setPreviewNote(e.target.value)}
                         placeholder="Record new client activity or note..."
-                        className="w-full text-xs font-medium text-gray-800 placeholder-gray-400 outline-none resize-none bg-transparent"
+                        className="w-full text-xs font-medium text-fg-soft-alt2 placeholder-fg-subtle-alt outline-none resize-none bg-transparent"
                         style={{ fontFamily: "Outfit, sans-serif" }}
                       />
-                      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                        <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
+                      <div className="flex items-center justify-between pt-2 border-t border-line-subtle-alt">
+                        <span className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-primary-50 text-primary-fg-600 border border-primary-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
                           Activity
                         </span>
                         <button
@@ -1201,7 +1201,7 @@ export function AdminCustomFields() {
                             setPreviewNote("");
                             toast.success("Activity note posted");
                           }}
-                          className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                          className="px-4 py-1.5 bg-primary-600 hover:bg-primary-700 text-fg-on-emphasis rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                           style={{ fontFamily: "Outfit, sans-serif" }}
                         >
                           <Send className="w-3 h-3" />
@@ -1214,14 +1214,14 @@ export function AdminCustomFields() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Clock className="w-3.5 h-3.5 text-gray-400" />
-                          <span className="text-[11px] font-bold text-gray-600 uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
+                          <Clock className="w-3.5 h-3.5 text-fg-subtle-alt" />
+                          <span className="text-[11px] font-bold text-fg-tertiary-alt uppercase tracking-wider" style={{ fontFamily: "Outfit, sans-serif" }}>
                             Activity Timeline ({3 + previewNotesList.length})
                           </span>
                         </div>
                         <div className="relative">
                           <select
-                            className="text-xs font-semibold text-gray-500 bg-transparent pr-4 outline-none cursor-pointer"
+                            className="text-xs font-semibold text-fg-muted-alt bg-transparent pr-4 outline-none cursor-pointer"
                             style={{ fontFamily: "Outfit, sans-serif" }}
                           >
                             <option value="all">All Events</option>
@@ -1229,52 +1229,52 @@ export function AdminCustomFields() {
                             <option value="calls">Calls</option>
                             <option value="notes">Notes</option>
                           </select>
-                          <ChevronDown className="w-3 h-3 text-gray-400 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <ChevronDown className="w-3 h-3 text-fg-subtle-alt absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
                         </div>
                       </div>
 
                       {/* Timeline Items */}
-                      <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100">
+                      <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-muted-alt">
                         {/* Dynamically added notes */}
                         {previewNotesList.map((n, idx) => (
                           <div key={idx} className="relative flex items-start gap-3">
-                            <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center ring-4 ring-white shadow-2xs">
+                            <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-accent-purple-600 text-fg-on-emphasis flex items-center justify-center ring-4 ring-line-surface shadow-2xs">
                               <FileText className="w-2.5 h-2.5" />
                             </div>
                             <div className="flex-1">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Internal Note
                                 </span>
-                                <span className="text-[11px] text-gray-400 font-medium">
+                                <span className="text-[11px] text-fg-subtle-alt font-medium">
                                   {n.date}
                                 </span>
                               </div>
-                              <p className="text-xs text-gray-600 mt-0.5 font-medium">{n.text}</p>
+                              <p className="text-xs text-fg-tertiary-alt mt-0.5 font-medium">{n.text}</p>
                             </div>
                           </div>
                         ))}
 
                         {/* Timeline Item 1: Stage Updated */}
                         <div className="relative flex items-start gap-3">
-                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center ring-4 ring-white shadow-2xs">
+                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-primary-600 text-fg-on-emphasis flex items-center justify-center ring-4 ring-line-surface shadow-2xs">
                             <Layers className="w-2.5 h-2.5" />
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Stage Updated
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-fg-700 border border-primary-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   In Progress
                                 </span>
                               </div>
-                              <span className="text-[11px] text-gray-400 font-medium">
+                              <span className="text-[11px] text-fg-subtle-alt font-medium">
                                 Sep 22, 2026, 1:59 PM
                               </span>
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5 font-medium">
+                            <p className="text-[11px] text-fg-muted-alt mt-0.5 font-medium">
                               via Pipeline Automation • EM new leads
                             </p>
                           </div>
@@ -1282,24 +1282,24 @@ export function AdminCustomFields() {
 
                         {/* Timeline Item 2: Outbound Call */}
                         <div className="relative flex items-start gap-3">
-                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center ring-4 ring-white shadow-2xs">
+                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-accent-teal-600 text-fg-on-emphasis flex items-center justify-center ring-4 ring-line-surface shadow-2xs">
                             <Phone className="w-2.5 h-2.5" />
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Outbound Call Completed
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-teal-50 text-accent-teal-fg-700 border border-accent-teal-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Scheduled
                                 </span>
                               </div>
-                              <span className="text-[11px] text-gray-400 font-medium">
+                              <span className="text-[11px] text-fg-subtle-alt font-medium">
                                 Sep 22, 2026, 1:59 PM
                               </span>
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5 font-medium">
+                            <p className="text-[11px] text-fg-muted-alt mt-0.5 font-medium">
                               via Voice Assistant
                             </p>
                           </div>
@@ -1307,24 +1307,24 @@ export function AdminCustomFields() {
 
                         {/* Timeline Item 3: Appointment Booked */}
                         <div className="relative flex items-start gap-3">
-                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center ring-4 ring-white shadow-2xs">
+                          <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-accent-indigo-600 text-fg-on-emphasis flex items-center justify-center ring-4 ring-line-surface shadow-2xs">
                             <Calendar className="w-2.5 h-2.5" />
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-xs font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Appointment Booked
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-indigo-50 text-accent-indigo-fg-700 border border-accent-indigo-200/60" style={{ fontFamily: "Outfit, sans-serif" }}>
                                   Confirmed
                                 </span>
                               </div>
-                              <span className="text-[11px] text-gray-400 font-medium">
+                              <span className="text-[11px] text-fg-subtle-alt font-medium">
                                 Sep 21, 2026, 11:30 AM
                               </span>
                             </div>
-                            <p className="text-[11px] text-gray-500 mt-0.5 font-medium">
+                            <p className="text-[11px] text-fg-muted-alt mt-0.5 font-medium">
                               via Calendar Integration
                             </p>
                           </div>
@@ -1368,10 +1368,10 @@ export function AdminCustomFields() {
 
       {/* ── Add Category Modal ── */}
       {isAddCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px]">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-line-alt animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-bold text-gray-900" style={{ fontFamily: "Outfit, sans-serif" }}>
+              <h3 className="text-base font-bold text-fg-alt" style={{ fontFamily: "Outfit, sans-serif" }}>
                 Add Contact Category
               </h3>
               <button
@@ -1380,12 +1380,12 @@ export function AdminCustomFields() {
                   setIsAddCategoryModalOpen(false);
                   setNewCategoryName("");
                 }}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                className="text-fg-subtle-alt hover:text-fg-tertiary-alt p-1 rounded-lg hover:bg-surface-muted-alt transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-gray-500 mb-4 leading-relaxed">
+            <p className="text-xs text-fg-muted-alt mb-4 leading-relaxed">
               Create a custom contact category (e.g. Partner, Distributor, Contractor) to segment your fields and sections.
             </p>
             <input
@@ -1393,7 +1393,7 @@ export function AdminCustomFields() {
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
               placeholder="e.g. Partner, Contractor..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-gray-900"
+              className="w-full px-3 py-2 border border-line-strong-alt rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-fg-alt"
               autoFocus
               onKeyDown={(e) => {
                 if (e.key === "Enter" && newCategoryName.trim()) {
@@ -1412,7 +1412,7 @@ export function AdminCustomFields() {
                   setIsAddCategoryModalOpen(false);
                   setNewCategoryName("");
                 }}
-                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -1427,7 +1427,7 @@ export function AdminCustomFields() {
                   setNewCategoryName("");
                 }}
                 disabled={!newCategoryName.trim()}
-                className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-primary-600 hover:bg-primary-700 disabled:opacity-50 rounded-lg transition-colors shadow-sm cursor-pointer"
               >
                 Add Category
               </button>
@@ -1440,31 +1440,31 @@ export function AdminCustomFields() {
 
       {/* ── Delete Confirmation Modal ── */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim/40 backdrop-blur-[2px]">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-line-alt animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-10 h-10 rounded-full bg-danger-50 text-danger-fg-600 flex items-center justify-center mb-4">
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-gray-900">
+            <h3 className="text-base font-bold text-fg-alt">
               Delete {deleteTarget.type === "field" ? "Custom Field" : "Custom Section"}?
             </h3>
-            <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+            <p className="text-xs text-fg-muted-alt mt-2 leading-relaxed">
               Are you sure you want to permanently delete{" "}
-              <strong className="text-gray-900 font-semibold">"{deleteTarget.name}"</strong>?
+              <strong className="text-fg-alt font-semibold">"{deleteTarget.name}"</strong>?
               This action cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-2.5 mt-6">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-tertiary-alt hover:bg-surface-muted-alt rounded-lg transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold text-fg-on-emphasis bg-danger-600 hover:bg-danger-700 rounded-lg transition-colors shadow-sm cursor-pointer"
               >
                 Delete Permanently
               </button>
