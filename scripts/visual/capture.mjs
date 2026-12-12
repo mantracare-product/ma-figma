@@ -28,6 +28,7 @@ export const ROUTES = [
   ["settings", "/settings"],
   ["settings-team", "/settings/team"],
   ["settings-billing", "/settings/billing"],
+  ["settings-appearance", "/settings/appearance"],
   ["profile", "/profile"],
   ["admin-users", "/admin/users"],
   ["login", "/login"],
@@ -56,6 +57,11 @@ for (const vp of vpArg.split(",")) {
   await ctx.addInitScript((t) => {
     try { localStorage.setItem("howItWorks_dontShowAgain", "true"); if (t !== "system") localStorage.setItem("mantraassist-theme", t); } catch {}
   }, theme);
+  // Optional: PRESET=<id> and/or CONFIG=<json> seed the v2 theme config.
+  if (process.env.PRESET || process.env.CONFIG) {
+    const cfg = { version: 2, mode: theme, preset: process.env.PRESET || "classic", ...JSON.parse(process.env.CONFIG || "{}") };
+    await ctx.addInitScript((c) => { try { localStorage.setItem("mantraassist-theme-config", c); } catch {} }, JSON.stringify(cfg));
+  }
   for (const [name, route] of ROUTES) {
     if (only && !only.includes(name)) continue;
     const page = await ctx.newPage();
