@@ -17,7 +17,7 @@
         var p = (cfg && cfg.mode) || get("mantraassist-theme");
         if (p !== "light" && p !== "dark" && p !== "system") p = "system";
         var boot = json("mantraassist-theme-boot");
-        if (!boot || boot.v !== 2) boot = null;
+        if (!boot || boot.v !== 2 || !/^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) boot = null;
         var dark = p === "dark" || (p === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
         if (boot && boot.only) dark = boot.only === "dark";
         var r = document.documentElement;
@@ -25,7 +25,7 @@
         if (dark) r.classList.add("dark");
         r.style.colorScheme = dark ? "dark" : "light";
         var color = dark ? "#0F172A" : "#fafafa";
-        if (boot && /^[a-z]+$/.test(boot.preset)) {
+        if (boot && /^(crystal|classic|slate|mint|ember|midnight|noir|volt|orchid|indigo)$/.test(boot.preset)) {
           r.setAttribute("data-preset", boot.preset);
           if (boot.glass) r.setAttribute("data-glass", "");
           var m = boot[dark ? "dark" : "light"] || {};
@@ -34,7 +34,7 @@
             if (/^--[a-z0-9-]+$/.test(k) && typeof v === "string" && !/[;{}<]|url\(/i.test(v)) r.style.setProperty(k, v);
           }
           /* an uploaded image is applied after load by ThemeProvider */
-          if (/^(color|gradient|pattern)$/.test(m.bg)) r.setAttribute("data-bg", m.bg);
+          if (/^(ambient|color|gradient|pattern)$/.test(m.bg)) r.setAttribute("data-bg", m.bg);
           if (/^#[0-9a-f]{6}$/i.test(m.canvas)) color = m.canvas;
         }
         var meta = document.querySelector("meta[name=theme-color]");

@@ -4,8 +4,13 @@ import { slate } from "./slate";
 import { mint } from "./mint";
 import { ember } from "./ember";
 import { midnight } from "./midnight";
+import { crystal } from "./crystal";
+import { noir } from "./noir";
+import { volt } from "./volt";
+import { orchid } from "./orchid";
+import { indigo } from "./indigo";
 
-export const PRESETS: PresetDefinition[] = [classic, slate, mint, ember, midnight];
+export const PRESETS: PresetDefinition[] = [crystal, classic, slate, mint, ember, midnight, noir, volt, orchid, indigo];
 export const DEFAULT_PRESET_ID = "classic";
 
 export function getPreset(id: string | undefined | null): PresetDefinition {
