@@ -8,7 +8,7 @@ import path from "node:path";
 import { dismissPopups } from "./helpers.mjs";
 
 const [outDir, base = "http://localhost:5199"] = process.argv.slice(2);
-const ROUTES = [["overview", "/"], ["clients", "/clients"], ["call-logs", "/call-logs"], ["process", "/process"], ["appointments", "/appointments"], ["chats", "/chats"], ["reports", "/reports"], ["invoices", "/invoices"], ["settings", "/settings"], ["appearance", "/settings/appearance"]];
+const ROUTES = [["overview", "/"], ["clients", "/clients"], ["call-logs", "/call-logs"], ["process", "/process"], ["deals", "/deals"], ["tasks", "/tasks"], ["appointments", "/appointments"], ["chats", "/chats"], ["reports", "/reports"], ["invoices", "/invoices"], ["settings", "/settings"], ["appearance", "/settings/appearance"]];
 const COMBOS = (process.env.COMBOS ?? "classic:light,classic:dark,slate:light,slate:dark,mint:light,mint:dark,ember:light,ember:dark,midnight:dark").split(",");
 const VIEWPORTS = (process.env.VIEWPORTS ?? "1440x900,390x844").split(",");
 const only = process.env.ONLY?.split(",");
@@ -34,7 +34,16 @@ for (const combo of COMBOS) {
       });
       results.push({ combo, vp, name, count: nodes.length, nodes });
     };
-    const list = [...ROUTES, ["drawer-appearance", "/clients"], ["drawer-add-lead", "/clients"]];
+    const list = [...ROUTES, ["drawer-appearance", "/clients"], ["drawer-add-lead", "/clients"], ["kanban", "/deals"], ["dropdown", "/clients"], ["palette", "/clients"], ["modal", "/clients"], ["toast", "/clients"]];
+    // Overlays are best effort: a screen without the control records an error instead of a shot.
+    const icon = (page, name) => page.locator(`button:has(svg.lucide-${name})`).filter({ visible: true }).first().click({ timeout: 4000 });
+    const actions = {
+      kanban: (page) => page.locator("button:has(svg.lucide-kanban), button:has(svg.lucide-square-kanban), button:has(svg.lucide-layout-grid), button:has(svg.lucide-columns-3)").filter({ visible: true }).first().click({ timeout: 4000 }),
+      dropdown: (page) => page.getByRole("button", { name: /^leads$/i }).first().click({ timeout: 4000 }),
+      palette: (page) => page.keyboard.press("Control+k"),
+      modal: (page) => icon(page, "upload"),
+      toast: (page) => icon(page, "download"),
+    };
     for (const [name, route] of list) {
       if (only && !only.includes(name)) continue;
       const page = await ctx.newPage();
@@ -44,7 +53,8 @@ for (const combo of COMBOS) {
         await dismissPopups(page, { first: 3500 });
         if (name === "drawer-appearance") await page.evaluate(() => window.dispatchEvent(new CustomEvent("mantraassist:open-appearance")));
         if (name === "drawer-add-lead") await page.getByRole("button", { name: /add lead/i }).first().click({ timeout: 4000 });
-        if (name.startsWith("drawer")) await page.waitForTimeout(1200);
+        if (actions[name]) await actions[name](page);
+        if (name.startsWith("drawer") || actions[name]) await page.waitForTimeout(name === "toast" ? 500 : 1200);
         await shoot(page, name);
       } catch (e) {
         results.push({ combo, vp, name, error: String(e.message).slice(0, 120) });
