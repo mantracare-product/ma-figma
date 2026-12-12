@@ -247,7 +247,7 @@ html[data-preset="azure"]:not([data-theme="dark"]) .app-canvas :is(.bg-surface, 
 }
 html[data-preset="azure"] tr.bg-table-row-selected > td:first-child { box-shadow: inset 2px 0 0 var(--primary); }
 /* Sky blue is a fill; as text on tints it uses the deeper link tone. */
-html:is([data-preset="azure"], [data-preset="cobalt"]):not([data-theme="dark"]) :is(.text-primary, .text-brand, .border-brand > span) { color: var(--link); }
+html:is([data-preset="azure"], [data-preset="cobalt"]):not([data-theme="dark"]) :is(.text-primary:not(.bg-primary\/20), .text-brand, .border-brand > span) { color: var(--link); }
 /* Unselected segmented tabs sit on the lightest drawer level in dark: use the secondary ink. */
 html:is([data-preset="volt"], [data-preset="cobalt"], [data-preset="azure"])[data-theme="dark"] [data-drawer-panel] [role="tab"][aria-selected="false"] { color: var(--fg-secondary); }
 /* The collapsed symbol mark is navy artwork: draw it white on the petrol chrome. */
