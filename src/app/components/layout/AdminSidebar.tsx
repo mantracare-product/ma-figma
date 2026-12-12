@@ -10,9 +10,10 @@
  * - 6 Group Restructure: CORPORATE, TELEPHONY, BILLING & ORDERS, PRODUCT ANALYTICS, TEMPLATES, INTEGRATIONS, SETTINGS.
  */
 
+import { OPEN_APPEARANCE_EVENT } from "../../../theme/events";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import {
+import { Palette,
   ChevronDown,
   ChevronRight,
   ShoppingCart,
@@ -432,6 +433,19 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps = {}) {
               >
                 <User className="w-4 h-4 text-fg-muted-alt" />
                 <span>Profile</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowUserMenu(false);
+                  window.dispatchEvent(new CustomEvent(OPEN_APPEARANCE_EVENT));
+                  if (onClose) onClose();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
+              >
+                <Palette className="w-4 h-4 text-fg-muted-alt" />
+                <span>Appearance</span>
               </button>
 
               <div className="border-t border-line-subtle-alt pt-1">

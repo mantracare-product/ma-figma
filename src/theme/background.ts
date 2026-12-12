@@ -21,9 +21,6 @@ export const PATTERNS: Array<{ id: string; name: string }> = [
   { id: "noise", name: "Noise" },
 ];
 
-const NOISE_SVG =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E\")";
-
 /** CSS `background` shorthand for the non-image types. Patterns use the theme's line colour. */
 export function backgroundCss(bg: BackgroundConfig): string | null {
   switch (bg.type) {
@@ -36,7 +33,7 @@ export function backgroundCss(bg: BackgroundConfig): string | null {
     case "pattern":
       if (bg.value === "grid") return "linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 28px 28px, var(--canvas)";
       if (bg.value === "dots") return "radial-gradient(var(--line-strong) 1px, transparent 1.5px) 0 0 / 18px 18px, var(--canvas)";
-      if (bg.value === "noise") return `${NOISE_SVG}, var(--canvas)`;
+      if (bg.value === "noise") return "var(--bg-noise), var(--canvas)"; // --bg-noise: appearance.css (no url() in stored values)
       return null;
     default:
       return null;

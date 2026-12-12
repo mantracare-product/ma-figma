@@ -90,9 +90,9 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
+    <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Full-Width Compact Top Header (Stays on top) ── */}
-      <header className="h-12 max-lg:h-auto max-lg:flex-wrap bg-surface border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none relative max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-surface border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none relative max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Left Area: Hamburger Menu Trigger + Brand Logo (Aligned with drawer partition: w-64 / 256px) */}
         <div className="h-full max-lg:h-12 w-64 min-w-[256px] max-w-[256px] max-lg:w-auto max-lg:min-w-0 max-lg:max-w-none max-lg:border-r-0 px-4 max-lg:px-3 flex items-center gap-3 shrink-0 border-r border-line-alt/90">
           <button
@@ -147,7 +147,7 @@ export default function AdminLayout() {
         )}
 
         {/* Main Content Area (100% full width) */}
-        <main className="w-full flex-1 overflow-y-auto relative min-w-0 bg-canvas">
+        <main className="app-canvas w-full flex-1 overflow-y-auto relative min-w-0 bg-canvas">
           <Outlet />
         </main>
       </div>

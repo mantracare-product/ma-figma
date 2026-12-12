@@ -9,10 +9,11 @@
  * - Flat SETTINGS hierarchy: all 9 settings pages listed directly under single SETTINGS heading.
  */
 
+import { OPEN_APPEARANCE_EVENT } from "../../../theme/events";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
-import {
+import { Palette,
   ChevronDown,
   ChevronUp,
   ChevronRight,
@@ -353,6 +354,18 @@ function CollapsedUserMenu({
             >
               <User className="w-4 h-4 text-fg-muted-alt" />
               <span>Profile</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                window.dispatchEvent(new CustomEvent(OPEN_APPEARANCE_EVENT));
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
+            >
+              <Palette className="w-4 h-4 text-fg-muted-alt" />
+              <span>Appearance</span>
             </button>
 
             <button
@@ -758,7 +771,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`h-full bg-sidebar-bg border-r border-line-alt/90 flex flex-col shrink-0 select-none transition-[width] duration-300 ease-in-out z-30 relative ${collapsed && !isConfiguring ? "w-[68px] min-w-[68px] max-w-[68px]" : "w-64 min-w-[256px] max-w-[256px]"
+      className={`app-sidebar h-full bg-sidebar-bg border-r border-line-alt/90 flex flex-col shrink-0 select-none transition-[width] duration-300 ease-in-out z-30 relative ${collapsed && !isConfiguring ? "w-[68px] min-w-[68px] max-w-[68px]" : "w-64 min-w-[256px] max-w-[256px]"
         }`}
     >
       {/* Floating Circular Collapse/Expand Toggle Button on the dividing border (hidden during configure mode) */}
@@ -1487,6 +1500,18 @@ export default function Sidebar() {
                   >
                     <User className="w-4 h-4 text-fg-muted-alt" />
                     <span>Profile</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      window.dispatchEvent(new CustomEvent(OPEN_APPEARANCE_EVENT));
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-fg-secondary-alt hover:text-brand-fg hover:bg-primary-50/60 transition-colors cursor-pointer"
+                  >
+                    <Palette className="w-4 h-4 text-fg-muted-alt" />
+                    <span>Appearance</span>
                   </button>
 
                   <button

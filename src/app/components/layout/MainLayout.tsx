@@ -84,9 +84,9 @@ export default function MainLayout() {
   }, [user]);
 
   return (
-    <div className="h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
+    <div className="app-shell h-screen max-lg:h-dvh flex flex-col overflow-hidden bg-canvas font-sans antialiased text-fg-display">
       {/* ── Fixed Compact Top Header ── */}
-      <header className="h-12 max-lg:h-auto max-lg:flex-wrap bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
+      <header className="app-header h-12 max-lg:h-auto max-lg:flex-wrap bg-header-bg border-b border-line-alt/90 flex items-center shrink-0 z-40 select-none max-lg:pl-[env(safe-area-inset-left)] max-lg:pr-[env(safe-area-inset-right)]">
         {/* Below lg: hamburger + compact logo that opens the off-canvas drawer */}
         <div className="lg:hidden h-12 flex items-center shrink-0 gap-1 pl-1 pr-2">
           <button
@@ -155,7 +155,7 @@ export default function MainLayout() {
         <MobileNavDrawer triggerRef={menuTriggerRef}>
           <Sidebar />
         </MobileNavDrawer>
-        <main className="flex-1 overflow-y-auto relative min-w-0 bg-canvas">
+        <main className="app-canvas flex-1 overflow-y-auto relative min-w-0 bg-canvas">
           <Outlet />
         </main>
       </div>

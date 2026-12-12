@@ -1,0 +1,82 @@
+/* Canvas backgrounds, glass chrome and preset polish. Nothing here applies to Classic light without
+   a background, which must stay pixel-identical. */
+:root {
+  --bg-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+/* ── Background: decoration + canvas-coloured scrim behind the app; surfaces stay opaque ── */
+html[data-bg] { background-color: var(--canvas) !important; }
+html[data-bg] body { background: transparent; }
+html[data-bg] body::before {
+  content: "";
+  position: fixed;
+  inset: calc(var(--app-blur, 0px) * -2);
+  z-index: -2;
+  pointer-events: none;
+  background: var(--app-bg);
+  filter: blur(var(--app-blur, 0px));
+}
+html[data-bg] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--canvas);
+  opacity: var(--app-scrim, 0);
+}
+html[data-bg] .app-shell,
+html[data-bg] .app-canvas,
+html[data-bg] .app-canvas .min-h-screen.bg-canvas {
+  background-color: transparent;
+}
+/* Faint text placed directly on the canvas is raised to the guaranteed level. */
+html[data-bg] .app-canvas .min-h-screen.bg-canvas { --color-fg-subtle: var(--fg-muted); }
+
+/* ── Optional glass sidebar/header (solid without backdrop-filter support) ── */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  html[data-glass][data-bg] .app-sidebar {
+    background-color: color-mix(in srgb, var(--sidebar-bg) 80%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  html[data-glass][data-bg] .app-header {
+    background-color: color-mix(in srgb, var(--header-bg) 80%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-glass][data-bg] .app-sidebar { background-color: var(--sidebar-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-glass][data-bg] .app-header { background-color: var(--header-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* High-contrast / forced colours: the system palette wins; no custom decoration. */
+@media (forced-colors: active) {
+  html[data-bg] body::before,
+  html[data-bg] body::after { display: none; }
+  html[data-glass][data-bg] .app-sidebar,
+  html[data-glass][data-bg] .app-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media print {
+  html[data-bg] body::before,
+  html[data-bg] body::after { display: none; }
+}
+
+/* ── Preset polish: every theme except Classic light (colour/elevation only, no sizing) ── */
+@layer base {
+  html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) ::selection {
+  background-color: var(--selection);
+}
+/* Neutral-bordered form controls get a 3:1 boundary. */
+html:is([data-theme="dark"], [data-preset]:not([data-preset="classic"])) :is(input, select, textarea):is(.border-line, .border-line-alt, .border-line-strong, .border-line-strong-alt):not(:focus) {
+  border-color: var(--control-border);
+}
+/* Overlays separate from the canvas with a border ring + highlight rather than a heavy shadow. */
+html[data-theme="dark"] :is(.shadow-xl, .shadow-2xl) {
+  box-shadow: var(--shadow-lg);
+}
